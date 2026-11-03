@@ -40,7 +40,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   // Cabecera
   doc.setFillColor(...CARBON); doc.rect(0, 0, W, 38, 'F')
   doc.setTextColor(255, 255, 255); doc.setFont(f, 'bold'); doc.setFontSize(26); doc.text(t(o.marca), M, 20)
-  doc.setFont(f, 'normal'); doc.setFontSize(11); doc.text(t('Cargotectura de lujo · Cotización preliminar'), M, 28)
+  doc.setFont(f, 'normal'); doc.setFontSize(11); doc.text(t(`Cargotectura ${d.acabado.toLowerCase() === 'lujo' ? 'de lujo' : 'acabado Alto'} · Cotización preliminar`), M, 28)
   const hoy = new Date()
   doc.setFontSize(9); doc.text(t(`${hoy.toLocaleDateString('es-EC', { day: '2-digit', month: 'long', year: 'numeric' })}`), W - M, 20, { align: 'right' })
   doc.text(t(`Para: ${o.cliente}`), W - M, 28, { align: 'right' })
@@ -71,7 +71,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
 
   titulo('Frente a la construcción tradicional')
   fila('Tu obra en contenedor (sin extras ni IVA)', `${usd(d.obraM2)}/m²`)
-  fila('Casa tradicional de lujo en tu región', `${usd(d.tradicionalM2)}/m²`)
+  fila(`Casa tradicional ${d.acabado.toLowerCase() === 'lujo' ? 'de lujo' : 'de gama alta'} en tu región`, `${usd(d.tradicionalM2)}/m²`)
   parrafo(d.difTradPct <= 0 ? `Construyes lo mismo ${Math.round(-d.difTradPct)} % más barato y en semanas, no en meses.` : `Por m² queda ${Math.round(d.difTradPct)} % sobre la casa tradicional; lo compensa el tiempo de obra y la renta que empieza antes.`)
 
   if (d.renta) {

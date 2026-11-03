@@ -47,9 +47,10 @@ export interface FilaPrecio {
   minimo: number | null
   /** Precio por región (cargotectura). */
   regiones: Partial<Record<Zona, number>> | null
-  /** Precio por unidad desde cierta cantidad, por región (Módulo 30 · 1 suite y Módulo 60 · 4 de 15 donde una sola pasa de $799/m²). */
   /** Id del producto en el cálculo de cargotectura (src/data/cargotectura-productos.json); null si no es calculado. */
   producto: string | null
+  /** Acabado de la cargotectura calculada (alto o lujo); no aplica al resto. */
+  acabado?: 'alto' | 'lujo' | null
   /** m² del producto, si los tiene (para comparar precios por m² escritos en piezas). */
   metros: number | null
   mas_iva: boolean
@@ -150,7 +151,7 @@ export function desde321(p: Fila321): FilaPrecio | null {
   const fila: FilaPrecio = {
     id: p.id, codigo: String(e.codigo || e.producto_id || p.id), nombre: p.nombre, marca: '321', fuente: 'catalogo_321',
     categoria: String(p.categoria || ''), modalidad, valor, hasta: tope && tope > valor ? tope : null, mensual: num(e.fee_mensual), minimo: num(e.minimo),
-    regiones, producto: e.producto_id ? String(e.producto_id) : null, metros: num(p.metros_cuadrados), mas_iva: e.mas_iva !== false, etiqueta: '', marcas: ['321'],
+    regiones, producto: e.producto_id ? String(e.producto_id) : null, acabado: e.origen === 'cargotectura.py' ? (e.acabado === 'alto' ? 'alto' : 'lujo') : null, metros: num(p.metros_cuadrados), mas_iva: e.mas_iva !== false, etiqueta: '', marcas: ['321'],
     origen: String(e.origen_precio || p.precio_fuente || e.origen || ''), fecha: p.precio_actualizado_at || p.updated_at || null,
     editar: `/catalogo-321?id=${p.id}`, calculado: e.origen === 'cargotectura.py',
   }

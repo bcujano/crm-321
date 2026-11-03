@@ -555,7 +555,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         desembolsos: DATOS.pago.desembolsos.map((pct, i) => ({ pct, hito: DATOS.pago.hitos[i], monto: r.inversionConIva * pct / 100 })), garantia: DATOS.garantia.texto,
       },
       fuentes: [
-        `Precio de cada módulo: su presupuesto por partidas, como mucho ${usd(LINEA.precio_max_m2)}/m² antes de IVA; las unidades pequeñas y algunos módulos de la Amazonía pasan de ahí. ${POR_QUE_CHICOS} Como referencia: ${trad.fuente}.`,
+        `Precio de cada módulo: su presupuesto por partidas. ${POR_QUE_CHICOS} Como referencia: ${trad.fuente}.`,
         ...(r.renta ? [`Ocupación y tarifa: ${MERCADO.fuente}, ${MERCADO.periodo}.`, `Gestión profesional: ${DATOS.gestion_321.fuente}.`] : []),
         `Flete: ${usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles.`,
       ],
@@ -989,7 +989,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
             )}
             {ventana === 'fuentes' && (
               <ul className="mt-4 space-y-1.5 text-[13px] font-normal opacity-85">
-                <li>· Precio de cada módulo: su presupuesto por partidas, como mucho {usd(LINEA.precio_max_m2)}/m² antes de IVA (las unidades pequeñas y algunos módulos de la Amazonía pasan de ahí: cuestan casi lo mismo en baño, cocina e instalaciones, repartido entre menos metros). Ese es nuestro compromiso: lujo por menos de lo que cuesta construir tradicional, y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
+                <li>· Precio de cada módulo: su presupuesto por partidas (las unidades pequeñas cuestan más por m²: llevan casi lo mismo en baño, cocina e instalaciones, repartido entre menos metros). Ese es nuestro compromiso: lujo por menos de lo que cuesta construir tradicional, y en semanas. <a className="underline" href="/cargotectura/costos">Ver el informe de costos completo</a>.</li>
                 <li>· Flete: {usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles ({DATOS.flete.detalle.toLowerCase()}). La obra se termina en tu terreno.</li>
                 <li>· Casa tradicional: metro cuadrado de la construcción tradicional de lujo. {trad.fuente}. Se compara con el precio por m² de tu obra sin extras ni IVA.</li>
                 {AMENIDADES.filter((a) => activos.has(a.id)).map((a) => <li key={a.id}>· {a.nombre}: {a.url ? <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">{a.fuente}</a> : a.fuente}.</li>)}

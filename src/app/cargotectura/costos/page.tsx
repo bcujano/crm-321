@@ -23,6 +23,7 @@ const ZONAS: { id: Zona; nombre: string; ciudades: string }[] = [
   { id: 'oriente', nombre: 'Amazonía', ciudades: 'Tena, Puyo, Macas' },
 ]
 const ACABADOS: { id: Acabado; nombre: string; detalle: string }[] = [
+  { id: 'alto', nombre: 'Alto', detalle: 'Ventanal de aluminio con vidrio laminado, paredes de gypsum resistente a la humedad, piso flotante, agua caliente.' },
   { id: 'lujo', nombre: 'Lujo', detalle: 'Ventanal de piso a techo en vidrio templado, pared de madera, cocina con mesón de granito, mejor aislamiento y casa inteligente.' },
 ]
 const TAMANOS = [15, 30, 60, 90, 120]
@@ -68,7 +69,7 @@ function GraficoPrecio({ a }: { a: Acabado }) {
       })}
     </svg>
     <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-normal">
-      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: '#c9c0ae' }} />Casa tradicional de lujo (precio de mercado)</span>
+      <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: '#c9c0ae' }} />Casa tradicional {a === 'lujo' ? 'de lujo (precio de mercado)' : 'de gama alta (catastro)'}</span>
       <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ background: PINO }} />Contenedor de 321</span>
     </div>
     </>

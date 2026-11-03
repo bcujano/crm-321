@@ -3,7 +3,7 @@
 //
 // Cada número sale de un dato con su origen (reglas C y F):
 //  · precio de cada módulo por acabado y región → modelo de costos de 321 (src/data/cargotectura-productos.json, que genera
-//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; precio = costo + 30 %, techo $799/m², piso costo + 20 %);
+//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; precio = Alto costo + 20 %, Lujo costo + 30 %, con la regla propia de las unidades pequeñas);
 //  · extras → CAMICON o la lista oficial del fabricante o distribuidor (src/data/calculadora-proyecto.json);
 //  · ocupación y tarifa → AirROI por ciudad y por número de dormitorios de cada suite (src/data/mercado-alquiler.json);
 //    la diferencia de una gestión profesional → AirROI (mediana de los mercados que publica);
@@ -34,21 +34,23 @@ export const PRODUCTOS = linea.productos as Producto[]
 export const AMENIDADES = datos.amenidades as Amenidad[]
 export const CIUDADES = mercado.ciudades as Ciudad[]
 export const OTRA: Ciudad = { id: 'otra', label: 'Otra ciudad', zona: '', url: mercado.pais.url, tarifa: mercado.pais.tarifa, ocupacion: mercado.pais.ocupacion, anuncios: null, por_dormitorios: {} }
-/** Precio por región de cada producto publicado en el Catálogo 321 (id del producto → sierra/costa/oriente). */
-export type PreciosVivos = Record<string, Partial<Record<ZonaModelo, number>>>
+/** Precio por acabado y región de cada producto publicado en el Catálogo 321 (id del producto → alto/lujo → sierra/costa/oriente). */
+export type PreciosVivos = Record<string, Partial<Record<AcabadoId, Partial<Record<ZonaModelo, number>>>>>
 /** Precio por unidad de un producto, sin IVA (el mismo con cualquier cantidad). */
 export function precioUnidad(p: Producto, acabado: AcabadoId, zona: ZonaModelo): number {
   return Math.round((p.precios as Record<string, Record<string, { precio: number }>>)[acabado][zona].precio)
 }
 /** Pone los precios vivos del Catálogo 321 sobre los del archivo del repo (que queda como respaldo si la base no responde).
- *  Así cambiar un precio en su fuente se ve en la página, la calculadora y el PDF sin desplegar. Solo Lujo (docs/47 §2b). */
+ *  Así cambiar un precio en su fuente se ve en la página, la calculadora y el PDF sin desplegar. Alto y Lujo (Byron, 2026-11-03). */
 export function aplicarPrecios(vivos: PreciosVivos | null | undefined) {
   if (!vivos) return
   for (const p of PRODUCTOS) {
-    const v = vivos[p.id]
-    if (!v) continue
-    for (const z of ['sierra', 'costa', 'oriente'] as ZonaModelo[]) {
-      if (Number(v[z]) > 0) p.precios.lujo[z].precio = Number(v[z])
+    for (const a of ['alto', 'lujo'] as AcabadoId[]) {
+      const v = vivos[p.id]?.[a]
+      if (!v) continue
+      for (const z of ['sierra', 'costa', 'oriente'] as ZonaModelo[]) {
+        if (Number(v[z]) > 0) p.precios[a][z].precio = Number(v[z])
+      }
     }
   }
 }
