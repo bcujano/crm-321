@@ -20,7 +20,7 @@ export const cotizacionArmada = () => ultima
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const CARBON: [number, number, number] = [35, 33, 44], PINO: [number, number, number] = [0, 100, 52], CREMA: [number, number, number] = [246, 241, 230], CALENDULA: [number, number, number] = [252, 189, 28]
 
-export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string }): Promise<Blob> {
+export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string; reserva?: { monto: number; dias: number } | null }): Promise<Blob> {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const f = await prepararFuente(doc)
@@ -90,6 +90,13 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
 
   titulo('Garantía')
   parrafo(d.pago.garantia)
+
+  // Reserva: monto y días del Catálogo 321 (los trae quien pide el PDF); sin ítem en el catálogo, no se ofrece.
+  if (o.reserva) {
+    titulo('Reserva tu precio')
+    fila('Reserva (se descuenta del total al firmar)', usd(o.reserva.monto), true)
+    parrafo(`Con la reserva congelamos el precio de esta cotización durante ${o.reserva.dias} días. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar o por el enlace que te enviamos por WhatsApp.`)
+  }
 
   titulo('Próximos pasos')
   ;['Visitamos o revisamos tu terreno (acceso, suelo, servicios).', 'Te enviamos el diseño y la cotización formal con lo propio de tu terreno.', 'Firmamos y empezamos: la obra se termina en tu terreno en semanas.', 'Si lo quieres para rentar, lo administramos y tú recibes el depósito cada mes.'].forEach((x, i) => parrafo(`${i + 1}. ${x}`, 10))

@@ -16,6 +16,8 @@ const CARBON = '#23212c', CALENDULA = '#fcbd1c', PAPEL = '#f6f5f1'
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
 type Reserva = { disponible: boolean; monto?: number; dias?: number; reembolso?: string | null }
+// Los UTM de la visita los guarda el embudo de /cargotectura con esta clave (los primeros que trajo).
+const utmGuardado = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem('cargotectura_utm') || '{}') } catch { return {} } }
 
 export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, utm = {}, onPdf }: {
   /** Ancla o página con fotos y video de obras reales. */
@@ -47,7 +49,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
     try {
       const res = await fetch('/api/publico/reserva', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...f, utm, referer: document.referrer, config: d ? { total: d.total, unidades: d.unidades, m2: d.m2, acabado: d.acabado, ciudad: d.ciudad, uso: d.uso, proyecto: `${d.unidades} · ${d.m2} m² · ${d.acabado}` } : {} }),
+        body: JSON.stringify({ ...f, utm: Object.keys(utm).length ? utm : utmGuardado(), referer: document.referrer, config: d ? { total: d.total, unidades: d.unidades, m2: d.m2, acabado: d.acabado, ciudad: d.ciudad, uso: d.uso, proyecto: `${d.unidades} · ${d.m2} m² · ${d.acabado}` } : {} }),
       })
       const j = await res.json()
       if (!res.ok) throw new Error(j.error || 'No pudimos preparar tu reserva.')

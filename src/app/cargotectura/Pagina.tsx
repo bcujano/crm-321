@@ -17,6 +17,7 @@ import linea from '@/data/cargotectura-productos.json'
 import Armado, { VISTA_ABIERTA } from '@/components/proyectos/Armado'
 import AntesDespues, { type Par } from '@/components/proyectos/AntesDespues'
 import Calculadora from '@/components/proyectos/Calculadora'
+import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 import Preguntas from '@/components/proyectos/Preguntas'
 import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
@@ -701,6 +702,9 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         <h2 data-titulo className="mt-3 mb-12 max-w-4xl text-[42px] sm:text-[64px] leading-[0.95] tracking-[-0.03em]"><Letras texto="Arma tu proyecto y mira cuánto te deja." /></h2>
         <Calculadora whatsapp={enlaceWa} onVerParecido={(s) => { const p = porSlug(s); if (p) abrir(p) }} nombreDe={(s) => porSlug(s)?.nombre} />
       </section>
+
+      {/* Reserva con el precio de hoy (monto del Catálogo 321) y, al lado, ver una obra o videollamada con Byron */}
+      <ReservaCargotectura obrasHref="#carrusel" />
 
       {/* Modelos listos, al estilo «del diario» */}
       {modelos.length > 0 && (
