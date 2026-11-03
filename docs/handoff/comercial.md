@@ -3,6 +3,15 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-02 (noche, 4) — Cargotectura publicada: $750 Sierra, $795 Costa/Oriente, $799 en los chicos
+
+Byron: «tope 799 en chicos». Donde costo + 20 % pasa del precio de arriba, se cobra costo + 20 % con techo de $799/m²
+(`TOPE_CHICOS_M2`; `PISO_COSTO` ya no existe). Son los de 30 m² en el Oriente y los de 4 × 15 m² en Costa y Oriente; en la Sierra
+el 4 × 15 queda en $798 (costo + 20 % exacto). Margen de esos: +8,0 % a +16,6 % (detalle en `docs/46-margenes-linea.md`). La
+promesa «lujo a menos de $800/m²» vale para toda la línea (`techoLujo` mira todos los módulos y regiones). Commit d48e3b6,
+catálogo publicado con `publicar-cargotectura.mjs --aplicar` (respaldo en `Documentos\respaldos-crm321\2026-11-03-catalogo-321`).
+La rama `claude/cargotectura-795` ya está fusionada.
+
 ## 2026-11-02 (noche, 3) — Cargotectura a $750/$795 lista SIN PUBLICAR; oferta de velocidad cargada
 
 **Cargotectura (rama `claude/cargotectura-795`, sin publicar):** `scripts/presupuesto/cargotectura.py` usa como comparable de lujo
