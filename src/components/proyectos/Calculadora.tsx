@@ -554,7 +554,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
         desembolsos: DATOS.pago.desembolsos.map((pct, i) => ({ pct, hito: DATOS.pago.hitos[i], monto: r.inversionConIva * pct / 100 })), garantia: DATOS.garantia.texto,
       },
       fuentes: [
-        `Precio de cada módulo: valor oficial del m² de la construcción tradicional del mismo nivel en tu región, ${Math.round(LINEA.descuento_mercado * 100)} % menos (${trad.fuente}).`,
+        `Precio de cada módulo: m² de la construcción tradicional de lujo en tu región, ${Math.round(LINEA.descuento_mercado * 100)} % menos, nunca más de ${usd(LINEA.precio_max_m2)}/m² (${usd(LINEA.tope_chicos_m2)} en los módulos más chicos). ${trad.fuente}.`,
         ...(r.renta ? [`Ocupación y tarifa: ${MERCADO.fuente}, ${MERCADO.periodo}.`, `Gestión profesional: ${DATOS.gestion_321.fuente}.`] : []),
         `Flete: ${usd(DATOS.flete.precio)} por contenedor fuera de Quito y los valles.`,
       ],
