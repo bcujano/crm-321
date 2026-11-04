@@ -4,6 +4,8 @@
 
 ## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
 
+**PUBLICADO (2026-11-03, con el «dale» de Byron):** CRM en main `6f16774` (etiquetas `bf-web-antes` / `bf-web-publicado`) y cotiza.321 en main `dfafac6` (`bf-antes` / `bf-publicado`). Comprobado en producción: /cargotectura (PC y celular, sin errores), /cargotectura/black-friday, el aviso del sitio de 321 y cotiza.321; PayPhone activo. Se apaga solo el 28-nov 00:00 de Ecuador. Los agentes (WhatsApp y redes) los encienden sus sesiones, bf-agente y bf-redes, por orden de Byron.
+
 **MÁS RECIENTE (2026-11-03, noche 5) — ahorro SIN IVA (COMERCIAL):** el ahorro de Black Friday se dice sin IVA en todas partes, igual que los privados de bf-redes y el agente: «ahorras $4.968 + IVA» (módulo 60 m² de 4 suites en Montañita, $49.679 × 10 %, redondeado una sola vez). Los totales con IVA siguen bajando también su IVA (`ahorroOferta(...).conIva`, solo para restar; nunca se muestra como ahorro): precio con Black Friday $53.706, igual que antes. Web, PDF, cobro, WhatsApp, nota del lead, glosario, condiciones y cotiza.321.
 
 **MÁS RECIENTE (2026-11-03, noche 4) — Byron cambió la oferta; manda sobre todo lo de abajo:**
