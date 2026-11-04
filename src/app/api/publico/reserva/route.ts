@@ -15,6 +15,8 @@ import { avisarError, resumirError } from '@/lib/errores'
 import { crearCobro, enlaceCobro, formasActivas, leerReserva } from '@/lib/cobros/servidor'
 import { CODIGO_RESERVA, usd } from '@/lib/cobros/reglas'
 import { redDe } from '@/lib/pagina/servidor'
+import { extraerRefPersonal } from '@/lib/redes-lead'
+import { unirTelefonoDeRedes } from '@/lib/redes-lead-servidor'
 
 const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 
@@ -54,6 +56,9 @@ export async function POST(request: NextRequest) {
   try {
     const db = getServiceClient()
     const { data: adm } = await db.from('agents').select('id').eq('active', true).in('role', ['superadmin', 'admin']).order('created_at', { ascending: true }).limit(1)
+    // Quien llega desde un privado de Instagram o Facebook trae su referencia personal en utm_content: el teléfono se une a ese lead
+    // de redes, así el cobro de la reserva cae en el mismo lead y se mide «comentario → reserva pagada» (sesión del agente, 2026-11-03).
+    if (extraerRefPersonal(utm.utm_content)) await unirTelefonoDeRedes(telefono, String(utm.utm_content), db).catch(() => null)
     const { lead } = await upsertLeadByPhone({
       nombre, telefono, email: t(b.email, 120) || null, source: /instagram|\big\b/.test(fuente) ? 'instagram' : /facebook|\bfb\b|meta/.test(fuente) ? 'facebook' : 'sitio_web',
       service_type: 'cargotectura', servicio_detalle: proyecto, presupuesto_estimado: precio, presupuesto_origen: precio ? 'simulador' : null,
