@@ -54,19 +54,20 @@ export async function publicarHistoriaFacebook(opts: { pageId: string; token: st
     }))
   }
 
-  // Espera a que Meta termine de subir y procesar (hasta ~2 min).
+  // Espera a que Meta termine de recibir el archivo (hasta ~2 min).
   let listo = false
   for (let i = 0; i < 60; i++) {
     const s = await json(await fetch(`${G}/${videoId}?fields=status&access_token=${token}`))
     const st = s.status?.video_status
-    if (st === 'ready') { listo = true; break }
+    // El procesamiento arranca con `finish`: basta con que la subida esté completa (verificado con una prueba real el 2026-11-04).
+    if (st === 'ready' || st === 'upload_complete' || s.status?.uploading_phase?.status === 'complete') { listo = true; break }
     if (st === 'error' || st === 'expired') {
       const msg = s.status?.processing_phase?.error?.message || s.status?.uploading_phase?.error?.message || st
       throw new Error(`Historia de video en Facebook: ${msg}`)
     }
     await new Promise((r) => setTimeout(r, 2000))
   }
-  if (!listo) throw new Error('Historia de video en Facebook: tiempo agotado procesando el video')
+  if (!listo) throw new Error('Historia de video en Facebook: tiempo agotado subiendo el video')
 
   const fin = await json(await fetch(`${G}/${pageId}/video_stories`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },

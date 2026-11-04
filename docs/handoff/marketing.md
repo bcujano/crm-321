@@ -16,7 +16,8 @@
   el usuario tiene la tarea `CREATE_CONTENT` en «321 Negocios Inmobiliario» y `/stories` responde. **No se publicó ninguna historia real**: la primera salida real aún no se ha probado
   (solo Byron la autoriza); si falla, el error exacto de Meta queda en `error_mensaje` de la pieza.
 - `api/marketing-ia/estrategia`: las piezas nuevas del plan, historias incluidas, salen por Instagram y Facebook (orden de Byron, 4-nov). Las ya programadas no se tocan.
-- **Prueba real hecha (4-nov, con el «dale» de Byron):** historia de foto publicada en la página «321 Negocios Inmobiliario» con la lámina del 4-nov «23 días» (de la pieza `1c846f46…`, que sigue pendiente solo para Instagram): `post_id 2193370728238390`, `photo_id 1501599725401225`. Funciona la foto; la historia de **video** aún no se ha probado con una salida real.
+- **Prueba real hecha (4-nov, con el «dale» de Byron):** historia de foto publicada en la página «321 Negocios Inmobiliario» con la lámina del 4-nov «23 días» (de la pieza `1c846f46…`, que sigue pendiente solo para Instagram): `post_id 2193370728238390`, `photo_id 1501599725401225`. Funciona la foto.
+- **Prueba real de video hecha (4-nov, «dale» de Byron; NO se borra):** animación MP4 9:16 de 8 s (1080×1920, H.264/AAC, hecha con ffmpeg a partir de la lámina «23 días», pieza `34ed16c0…`), alojada en `ai-generated-ads/pruebas/historia-video-bf-2026-11-04.mp4`. Salió como historia en **Instagram** (`media_id 18132208426816987`, cuenta 17841445688986577) y en **Facebook** (`post_id 1143574224804922`, video `2234580407098780`). Hallazgo: Meta no procesa el video hasta el `finish`; el estado tras subir es `upload_complete` (no `ready`). La librería esperaba `ready` y daba «tiempo agotado»: corregido. Quedó huérfano un video de historia sin publicar (`status` caducará solo) de la primera corrida.
 
 ## §0.41 · 2026-11-04 — Black Friday redes: nueva sesión dueña única (LEER antes de tocar la campaña)
 
