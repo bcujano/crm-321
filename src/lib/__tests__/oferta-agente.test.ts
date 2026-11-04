@@ -171,6 +171,25 @@ describe('control fijo', () => {
     expect(r.texto).not.toContain('Reservas con $600')
     expect(r.texto).toMatch(new RegExp(`${ENLACE}[\\s\\S]*¿Dónde está tu terreno\\?$`))
   })
+  it('precio por zona con flete, igual que los privados de bf-redes ($36.728 · ahorras $4.081 en Quito; $39.906 · $4.434 en la Costa)', () => {
+    const m = { nombre: 'Cargotectura de lujo · Casa 60 · 2 dormitorios', metros_cuadrados: 60, precio_desde: 40809.13,
+      especificaciones: { precios_region: { sierra: 40809.13, costa: 41940, oriente: 43068.7 }, contenedores: 2, flete_contenedor: 1200 } }
+    const e = armarOferta(reserva(PROMO), ENLACE, hoy, [m]); if (e.estado !== 'vigente') throw new Error()
+    expect(e.oferta.ahorros[0].zonas.filter((z) => z.zona === 'sierra' || z.zona === 'costa')).toEqual([
+      expect.objectContaining({ zona: 'sierra', precio: 40809, ahorro: 4081, final: 36728 }),
+      expect.objectContaining({ zona: 'costa', precio: 44340, ahorro: 4434, final: 39906 }),
+    ])
+    const r = ctl('En la Costa queda en $39.906 y ahorras $4.434. ¿Tienes terreno?', '¿cuánto en la costa?', e, null, true)
+    expect(r.texto).toContain('$39.906')
+    expect(bloqueOferta(e, null, true)).toContain('Costa $39.906 (antes $44.340, ahorras $4.434)')
+  })
+  it('«Byron Cujano, CEO de 321» se nombra completo', () => {
+    expect(ctl('Tienes 20 minutos gratis con Byron Cujano, CEO de 321, para revisar tu terreno.', 'hola', vigente(), null, true).texto)
+      .toContain('20 minutos gratis con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, para revisar')
+  })
+  it('los precios son + IVA: nunca «incluye IVA»', () => {
+    expect(ctl('El precio incluye IVA y aplica para Quito. ¿Te sirve?', 'hola', vigente(), null, true).texto).toBe('El precio es + IVA y aplica para Quito. ¿Te sirve?')
+  })
   it('«Byron (CEO)» se nombra completo', () => {
     expect(ctl('Incluye videollamada con Byron (CEO). ¿Te sirve?', 'hola', vigente(), null, true).texto).toContain('CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias')
   })

@@ -29,8 +29,10 @@ export type Oferta = {
 }
 
 export type Descuento = { desdeM2: number; pct: number }
-export type Ahorro = { nombre: string; m2: number; pct: number; precioDesde: number; precioHasta: number | null; desde: number; hasta: number | null }
-export type ModuloCatalogo = { nombre: string; metros_cuadrados?: unknown; precio?: unknown; precio_desde?: unknown; precio_hasta?: unknown }
+export type Zona = 'sierra' | 'sierra_resto' | 'costa' | 'oriente'
+export type AhorroZona = { zona: Zona; texto: string; precio: number; ahorro: number; final: number } // precio publicado (con flete), ahorro y precio final
+export type Ahorro = { nombre: string; m2: number; pct: number; precioDesde: number; precioHasta: number | null; desde: number; hasta: number | null; zonas: AhorroZona[] }
+export type ModuloCatalogo = { nombre: string; metros_cuadrados?: unknown; precio?: unknown; precio_desde?: unknown; precio_hasta?: unknown; especificaciones?: unknown }
 
 export type EstadoOferta =
   | { estado: 'apagada' } // interruptor del Panel de Control apagado: el agente sigue como siempre
@@ -67,13 +69,30 @@ export function leerDescuentos(p: Record<string, unknown>): Descuento[] {
 /** Porcentaje que le toca a un módulo según sus m² (null: ese tamaño no tiene descuento). */
 export const pctDeModulo = (descuentos: Descuento[], m2: number) => descuentos.find((d) => m2 >= d.desdeM2)?.pct ?? null
 
-/** Ahorro en dólares por módulo: porcentaje × precio del catálogo, redondeado al dólar (igual que la calculadora de la página). */
+// El resto de la Sierra (Loja, Cuenca, Ambato…) paga el precio de la Sierra más el flete (catálogo: flete «fuera de Quito y los valles»).
+const ZONAS: [Zona, string, 'sierra' | 'costa' | 'oriente'][] = [['sierra', 'Quito y los valles', 'sierra'], ['sierra_resto', 'resto de la Sierra', 'sierra'], ['costa', 'Costa', 'costa'], ['oriente', 'Amazonía', 'oriente']]
+
+/** Ahorro en dólares por módulo: porcentaje × precio publicado, redondeado al dólar. Precio publicado por zona (bf-redes, generar.py):
+ *  el del catálogo de esa zona más el flete por contenedor fuera de Quito y los valles. Sin precios por zona: el rango del catálogo. */
 export function calcularAhorros(descuentos: Descuento[], modulos: ModuloCatalogo[]): Ahorro[] {
   return modulos.flatMap((m) => {
-    const m2 = num(m.metros_cuadrados), desde = num(m.precio) ?? num(m.precio_desde), hasta = num(m.precio) ? null : num(m.precio_hasta)
+    const e = (m.especificaciones && typeof m.especificaciones === 'object' ? m.especificaciones : {}) as Record<string, unknown>
+    const m2 = num(m.metros_cuadrados)
     const pct = m2 ? pctDeModulo(descuentos, m2) : null
-    if (!m2 || !desde || !pct) return []
-    return [{ nombre: m.nombre, m2, pct, precioDesde: desde, precioHasta: hasta && hasta > desde ? hasta : null, desde: Math.round(desde * pct / 100), hasta: hasta && hasta > desde ? Math.round(hasta * pct / 100) : null }]
+    if (!m2 || !pct) return []
+    const region = (e.precios_region && typeof e.precios_region === 'object' ? e.precios_region : {}) as Record<string, unknown>
+    const flete = (num(e.flete_contenedor) ?? 0) * (num(e.contenedores) ?? 0)
+    const zonas = ZONAS.flatMap(([zona, texto, columna]) => {
+      const base = num(region[columna]); if (!base) return []
+      const precio = Math.round(base + (zona === 'sierra' ? 0 : flete)), ahorro = Math.round(precio * pct / 100)
+      return [{ zona, texto, precio, ahorro, final: precio - ahorro }]
+    })
+    const desde = num(m.precio) ?? num(m.precio_desde), hasta = num(m.precio) ? null : num(m.precio_hasta)
+    if (!zonas.length && !desde) return []
+    const ahorros = zonas.length ? zonas.map((z) => z.ahorro) : [Math.round(desde! * pct / 100), ...(hasta && hasta > desde! ? [Math.round(hasta * pct / 100)] : [])]
+    const precios = zonas.length ? zonas.map((z) => z.precio) : [desde!, ...(hasta && hasta > desde! ? [hasta] : [])]
+    const min = Math.min(...ahorros), max = Math.max(...ahorros)
+    return [{ nombre: m.nombre, m2, pct, precioDesde: Math.min(...precios), precioHasta: precios.length > 1 ? Math.max(...precios) : null, desde: min, hasta: max > min ? max : null, zonas }]
   })
 }
 
@@ -131,6 +150,10 @@ export function escalonesTexto(o: Oferta) {
 
 /** El ahorro en dólares de un módulo, como se le dice al cliente («$4.194» o «de $3.780 a $4.194»). */
 export const ahorroTexto = (a: Ahorro) => (a.hasta ? `de ${usd(a.desde)} a ${usd(a.hasta)}` : usd(a.desde))
+/** Por zona, para el agente: «Quito y los valles $36.728 (ahorras $4.081) · Costa $39.906 (ahorras $4.434) · …», + IVA, flete incluido. */
+export const ahorroZonasTexto = (a: Ahorro) => a.zonas.length
+  ? a.zonas.map((z) => `${z.texto} ${usd(z.final)} (antes ${usd(z.precio)}, ahorras ${usd(z.ahorro)})`).join(' · ')
+  : `ahorras ${ahorroTexto(a)}`
 
 /** El resumen corto que va al cliente. Sin terreno: sin fechas de fabricación. Cada frase aparece solo si su dato existe. */
 export function resumenOferta(o: Oferta, opts: { sinTerreno?: boolean } = {}) {
@@ -158,7 +181,8 @@ export const mencionaOferta = (t: string) => MENCION.test(t || '')
 const TERMINADA = new RegExp(MENCION.source + String.raw`|segunda\s+tanda|\bpromo(ci[oó]n)?\b|\bdescuento|\bahorr\w*\b[^.!?\n]{0,40}\$|precio\s+(especial|congelado)|congel\w*\s+(el|tu)\s+precio|\bcupos?\b`, 'i')
 
 // Un punto seguido de algo que no es espacio («$1.200», un enlace) no corta la oración.
-const oraciones = (t: string) => t.match(/(?:[^.!?\n]|[.!?](?=\S))+[.!?]*[ \t]*|\n+/g) || [t]
+// «CBR. Byron Cujano» tampoco: el título no cierra la oración.
+const oraciones = (t: string) => t.match(/(?:\bCBR\.\s|[^.!?\n]|[.!?](?=\S))+[.!?]*[ \t]*|\n+/g) || [t]
 const quitarOraciones = (t: string, re: RegExp) => oraciones(t).filter((o) => !re.test(o)).join('').replace(/\s{2,}/g, ' ').trim()
 
 /** Cómo se nombra a Byron (Byron, 2026-11-03). */
@@ -233,6 +257,10 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
     motivos.push('«La reserva vale más» es de la oferta anterior: quitado')
   }
 
+  // Los precios de cargotectura del catálogo son + IVA (`mas_iva`): nunca «incluye IVA».
+  const iva = t.replace(/\b(ya\s+)?incluye\s+(el\s+)?IVA\b/gi, 'es + IVA').replace(/\bcon\s+(el\s+)?IVA\s+incluido\b|\bIVA\s+incluido\b/gi, '+ IVA')
+  if (iva !== t) { t = iva; motivos.push('Precio + IVA: se corrigió «incluye IVA»') }
+
   // Ahorro en dólares: solo cifras que salen de la cuenta del sistema (porcentaje × precio del catálogo, o la suma de varios módulos).
   const ah = revisarAhorros(t, o)
   if (ah.quitado) { t = ah.texto.length >= 8 ? ah.texto : resumenOferta(o, { sinTerreno }); motivos.push('Ahorro en dólares que no sale de la cuenta del sistema: quitado') }
@@ -292,21 +320,18 @@ export function revisarAhorros(texto: string, o: Oferta): { texto: string; quita
   const sueltas = new Set<number>([o.monto])
   const unidades = new Set<number>()
   for (const a of o.ahorros) {
-    for (const [ah, p] of [[a.desde, a.precioDesde], [a.hasta, a.precioHasta]] as [number | null, number | null][]) {
+    const pares: [number | null, number | null][] = a.zonas.length ? a.zonas.map((z) => [z.ahorro, z.precio]) : [[a.desde, a.precioDesde], [a.hasta, a.precioHasta]]
+    for (const [ah, p] of pares) {
       if (ah === null || p === null) continue
       unidades.add(ah); sueltas.add(Math.round(p)); sueltas.add(Math.round(p - ah))
     }
   }
-  // Varios módulos: sumas de hasta 4 ahorros.
-  let nivel = new Set(unidades)
-  const sumas = new Set(unidades)
-  for (let k = 2; k <= 4 && unidades.size; k++) {
-    const sig = new Set<number>()
-    for (const x of nivel) for (const u of unidades) sig.add(x + u)
-    for (const s of sig) sumas.add(s)
-    nivel = sig
-  }
-  const vale = (n: number) => [Math.round(n) - 1, Math.round(n), Math.round(n) + 1].some((x) => sumas.has(x) || sueltas.has(x))
+  // Varios módulos: sumas de hasta 4 ahorros (pares precalculados; 3 o 4 = un par más uno o dos).
+  const pares = new Set<number>()
+  for (const x of unidades) for (const u of unidades) pares.add(x + u)
+  const uno = (n: number) => unidades.has(n) || sueltas.has(n)
+  const suma = (n: number) => uno(n) || pares.has(n) || [...pares].some((p) => n - p > 0 && (unidades.has(n - p) || pares.has(n - p)))
+  const vale = (n: number) => [Math.round(n) - 1, Math.round(n), Math.round(n) + 1].some(suma)
   const mala = (s: string) => AHORRO.test(s) && cifras(s).some((n) => !vale(n))
   if (!oraciones(texto).some(mala)) return { texto, quitado: false }
   return { texto: oraciones(texto).filter((s) => !mala(s)).join('').replace(/\s{2,}/g, ' ').trim(), quitado: true }
@@ -354,7 +379,8 @@ export function reglasDeVoz(texto: string): { texto: string; motivos: string[] }
   }
   // «CBR.» delante de su nombre completo, en todos lados (Byron, 2026-11-03).
   // «Byron, nuestro CEO» o «el CEO Byron» también: se nombra completo.
-  t = t.replace(/\bByron(?! Cujano)\s*\((nuestro\s+|el\s+)?CEO[^)]*\)/g, BYRON).replace(/\bByron(?! Cujano)(,)?\s+((nuestro|el)\s+)?CEO( de 321( Soluciones Inmobiliarias)?)?\b/g, BYRON).replace(/\b(nuestro|el)\s+CEO,?\s+Byron(?! Cujano)\b/g, BYRON)
+  t = t.replace(/(CBR\.\s?)?\bByron Cujano,\s+(el\s+)?CEO de 321(?! Soluciones Inmobiliarias)/g, BYRON)
+    .replace(/\bByron(?! Cujano)\s*\((nuestro\s+|el\s+)?CEO[^)]*\)/g, BYRON).replace(/\bByron(?! Cujano)(,)?\s+((nuestro|el)\s+)?CEO( de 321( Soluciones Inmobiliarias)?)?\b/g, BYRON).replace(/\b(nuestro|el)\s+CEO,?\s+Byron(?! Cujano)\b/g, BYRON)
   const conTitulo = t.replace(/(?<!CBR\.\s?)\bByron Cujano\b/g, 'CBR. Byron Cujano')
   if (conTitulo !== t) { t = conTitulo; motivos.push('Byron con su título «CBR.»') }
   return { texto: t, motivos }
@@ -381,8 +407,9 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
     `- Texto para el cliente: «${resumenOferta(o, { sinTerreno })}»`,
     `- El gancho: «Hasta ${pct(o.hastaPct)} de descuento en Black Friday». El descuento es ${escalonesTexto(o)}.`,
     o.ahorros.length
-      ? `- Ahorro en dólares por módulo (calculado por el sistema con el precio del catálogo; dilo tal cual, no calcules porcentajes tú):\n${o.ahorros.map((a) => `  · ${a.nombre} (${a.m2} m², ${pct(a.pct)}): ahorras ${ahorroTexto(a)}`).join('\n')}\n` +
-        '- Cuando sepas qué quiere armar, dile cuánto ahorra en dólares con la línea de ese módulo. Si son varios módulos, suma sus líneas. Si todavía no sabes qué quiere, pregúntaselo; el total exacto lo ve en el enlace.'
+      ? `- Precio de Black Friday y ahorro en dólares por módulo y zona (calculado por el sistema: precio del catálogo con el flete fuera de Quito y los valles, + IVA; dilo tal cual, no calcules porcentajes tú):\n${o.ahorros.map((a) => `  · ${a.nombre} (${a.m2} m², ${pct(a.pct)}): ${ahorroZonasTexto(a)}`).join('\n')}\n` +
+        '- Zonas: «Quito y los valles» es Quito, Cumbayá, Tumbaco, Puembo, Pifo, Los Chillos y Nayón; «resto de la Sierra» es Loja, Vilcabamba, Cuenca, Ambato, Riobamba, Baños, Latacunga, Ibarra, Otavalo y demás ciudades andinas; «Costa» es la playa y el litoral; «Amazonía» es Tena, Puyo, Macas, Coca y la selva. Si no estás seguro de la zona, pregúntala antes de dar el precio.\n' +
+        '- Cuando sepas qué quiere armar y dónde, dile su precio de Black Friday y cuánto ahorra en dólares con la línea de ese módulo y esa zona. Si son varios módulos, suma sus líneas. Si todavía no sabes qué quiere, pregúntaselo; el total exacto lo ve en el enlace.'
       : '- Ahorro en dólares: sin precios del catálogo en este momento; no digas cifras de ahorro, solo el porcentaje y el enlace.',
     `- Reserva: ${usd(o.monto)}, se descuenta completa del total${o.diasFirma ? `; después tiene ${o.diasFirma} días para firmar` : ''}. Nunca digas que la reserva «vale» más de lo que se paga.`,
     o.reembolso ? `- Reembolso (dilo tal cual si preguntan): «${o.reembolso}»` : '- Reembolso: sin dato; si preguntan, lo explica Byron en la llamada.',

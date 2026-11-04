@@ -16,6 +16,12 @@ Sigue todo apagado (interruptor «Agente: oferta vigente», SQL 101): lo enciend
 - **Ahorro por módulo** (`calcularAhorros`): porcentaje × precio del Catálogo 321 (desde y hasta), redondeado al dólar, para cada módulo
   de cargotectura con precio oficial (`modulosCatalogo` en `oferta-agente-servidor.ts`). Va al agente como lista («Módulo 60 · 2 suites
   de 30 (60 m², 10 %): ahorras de $4.194 a $4.370»); con varios módulos suma las líneas.
+- **Precio por zona, igual que los privados de bf-redes** (`generar.py`): precio del catálogo de la zona (`precios_region`) más el flete
+  por contenedor fuera de Quito y los valles (`flete_contenedor` × `contenedores`), + IVA; el porcentaje se aplica sobre ese precio. Zonas:
+  Quito y los valles (sin flete), resto de la Sierra (precio de Sierra + flete), Costa y Amazonía. El agente recibe por módulo y zona
+  «precio final (antes $X, ahorras $Y)». Repasados los 7 privados distintos de las 100 piezas: todas sus cifras cuadran con esta cuenta.
+- **Otros controles nuevos:** «incluye IVA» → «+ IVA»; «Byron Cujano, CEO de 321» y «Byron (CEO)» → nombre completo con CBR.; «CBR.» ya no
+  corta la oración.
 - **Control fijo** (`revisarAhorros`): en una frase con ahorro o precio con descuento, cada cifra en dólares debe salir de la cuenta del
   sistema (ahorro de un módulo, suma de hasta 4, precio del catálogo, precio con descuento o la reserva, ±$1). Si no, la frase se quita.
   Cualquier frase de la oferta anterior («la reserva vale $…») se quita siempre. Si el lead ya conoce la oferta y el agente le da su

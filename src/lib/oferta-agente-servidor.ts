@@ -29,7 +29,7 @@ export async function leerOferta(db: Db = getServiceClient()): Promise<EstadoOfe
 
 /** Módulos de cargotectura con precio oficial del Catálogo 321 (los mismos que ve el agente), para el ahorro en dólares por módulo. */
 async function modulosCatalogo(db: Db): Promise<ModuloCatalogo[]> {
-  const { data } = await db.from('catalogo_321').select('nombre,metros_cuadrados,precio,precio_desde,precio_hasta,precio_fuente,roi_unit_id,subcategoria')
+  const { data } = await db.from('catalogo_321').select('nombre,metros_cuadrados,precio,precio_desde,precio_hasta,precio_fuente,roi_unit_id,subcategoria,especificaciones')
     .eq('activo', true).eq('categoria', 'cargotectura').order('orden')
   return (data || []).filter((p) => !p.roi_unit_id && p.precio_fuente && p.subcategoria !== 'reserva' && Number(p.metros_cuadrados) > 0)
 }

@@ -51,7 +51,7 @@ const CASOS: Caso[] = [
 const base = await contextoAgente({})
 // Los mismos módulos del catálogo que lee el servidor (lib/oferta-agente-servidor.ts → modulosCatalogo), solo lectura.
 const { getServiceClient } = await import('../src/lib/supabase.ts')
-const { data: cat } = await getServiceClient().from('catalogo_321').select('nombre,metros_cuadrados,precio,precio_desde,precio_hasta,precio_fuente,roi_unit_id,subcategoria').eq('activo', true).eq('categoria', 'cargotectura').order('orden')
+const { data: cat } = await getServiceClient().from('catalogo_321').select('nombre,metros_cuadrados,precio,precio_desde,precio_hasta,precio_fuente,roi_unit_id,subcategoria,especificaciones').eq('activo', true).eq('categoria', 'cargotectura').order('orden')
 const MODULOS = (cat || []).filter((p) => !p.roi_unit_id && p.precio_fuente && p.subcategoria !== 'reserva' && Number(p.metros_cuadrados) > 0)
 const fecha = new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'full', timeStyle: 'short' }).format(hoy)
 const salida: string[] = []
