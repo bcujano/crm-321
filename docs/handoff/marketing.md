@@ -3,6 +3,15 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.39 · 2026-11-03 (22:40) — Reel del 3-nov publicado, con voz (LEER si tocas el reel o la voz)
+
+Byron: «el reel debe salir ya, hoy mismo» → el reel corregido salió mudo (https://www.instagram.com/reel/DfTfux9D4HC/). Luego «ponle
+sonido, está mudo» · «ponle voz de OpenAI» (la voz Gemini estaba agotada hasta las 08:10 UTC). Instagram no deja cambiar el audio de un
+reel publicado, así que se publicó otro con voz OpenAI (`ash`, motor `estudio_audio._openai_wav`, una frase por tramo, saneada) y la
+música por código del motor (chill, bajo), −14,6 LUFS, cuadro final alargado 2,3 s para no acelerar la voz:
+https://www.instagram.com/reel/DfTg32hAR9j/ (fila `af053751…`, `bf_clave 2026-11-03-reel-con-voz`, código R-V9RP).
+**Pendiente de Byron:** borrar o archivar a mano el reel mudo (la API no lo permite). Las piezas programadas siguen igual.
+
 ## §0.38 · 2026-11-03 (22:30) — Black Friday: oferta nueva «hasta 10 %» en las 100 piezas (LEER antes de tocar la campaña)
 
 Byron cambió la oferta (vía COMERCIAL 321): 10 % de descuento en módulos de 60 m² o más y 5 % en los de 30 m², sobre el precio del
