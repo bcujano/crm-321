@@ -3,6 +3,36 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.36 · 2026-11-03 (noche, 3.ª vuelta) — Black Friday: el éxito es la reserva pagada (LEER si mides la campaña o configuras Meta)
+
+Byron (vía COMERCIAL 321): «solo la reserva o compra es evento exitoso, chat a wtpp no». Además: sin informe del predio en los bonos;
+las tandas son internas (solo «Cupos limitados», nunca un número ni «tanda»); firma «CBR. Byron Cujano, empresario, constructor y CEO
+de 321 Soluciones Inmobiliarias». Aplicado a todo (nada se publicó).
+- **Medición:** `scripts/redes/black-friday-2026/medir.py` → reservas pagadas por pieza, palabra y anuncio (cobro pagado → lead →
+  `pieza_codigo` / `anuncio_id`); informe en Storage `campanas/black-friday-2026/resultados.md`. Las historias no llevan código.
+- **Meta:** ya se manda `Purchase` por Conversions API al confirmarse un cobro (`action_source: website`). La cuenta Le Paysage puede usar
+  el píxel «321 Constructora Inmobiliaria» (698958766431367): 0 compras en 30 días. Para atribuir compras a anuncios de WhatsApp falta
+  guardar `ctwa_clid` en el lead y mandar la compra como `business_messaging` (no es de esta sesión). Regla de Meta: ~50 eventos por
+  semana para salir de aprendizaje; con $5/día no se llega. Opciones A/B/C y fuentes: `MEDICION.md`. Configuración dejada en mensajes;
+  la decisión es de Byron.
+- **Acuerdo con bf-agente:** el lugar único de «Comenta X» es `parametros` de cada pieza (`palabra_clave`, `respuesta_comentario`,
+  `mensaje_dm` que ya cumple la promesa con precios, enlace `wa.me/…?text=PALABRA` sin «Ref», `codigo_pieza`, `servicio: cargotectura`).
+
+## §0.35 · 2026-11-03 (noche) — Black Friday: segmentos, «Comenta X», cupos por cliente y bonos nuevos (LEER antes de tocar la campaña)
+
+Byron revisó: «no me gustan pero hay que probar». Cambios (vía COMERCIAL 321), aplicados a todo lo no publicado (todo):
+- **Un segmento por pieza y por anuncio** (Costa/AIRBNB, Sierra/TERRENO, migrante/ECUADOR, Amazonía/GLAMPING, oficina o local/OFICINA,
+  CEO, general/PRECIO): imagen, precio de catálogo y palabra de ese segmento. Investigación de Andromeda y Advantage+ con fuentes y
+  tabla de segmentos: `scripts/redes/black-friday-2026/SEGMENTOS.md`. Anuncios: 6 creativos (5 segmentos + reel) en un conjunto amplio a $5/día.
+- **«Comenta PALABRA y PROMESA»** en cada pieza (historias: «Responde PALABRA»). Palabras, promesas y entrega en un solo lugar
+  compartido con `bf-agente`: `src/data/black-friday-palabras.json`. Cada pieza guarda `palabra_clave`, `segmento`, `promesa` y el DM.
+- **Cupos:** un cupo es un cliente; «Cupos limitados» o «Quedan X cupos en esta tanda» con `promo.cupos_quedan`; nunca el total.
+- **Bonos:** sin crédito acompañado; videollamada de 20 minutos gratis con Byron Cujano, CEO; se suman estudio de mercado y factibilidad.
+  El estudio de mercado va **sin precio**: el catálogo tiene tres niveles ($1.500 / $3.500 / $7.500) y no está dicho cuál se regala.
+- **Byron:** «Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias»; nunca solo «constructor desde 2015».
+- **Precios:** solo cuando el ángulo lo pide, de `/api/publico/precios → cargotectura` (lujo, por región, + IVA, + flete fuera de Quito).
+- Los creativos viejos de la Biblioteca (`bf-precio`, `bf-reserva`) quedaron con la etiqueta `reemplazado` (no se borraron).
+
 ## §0.34 · 2026-11-03 — Black Friday de cargotectura: redes y anuncios (LEER si tocas la campaña, sus piezas o los cupos)
 
 Oferta aprobada por Byron el 2026-11-03 (hasta el viernes 27-nov 23:59 de Ecuador; reserva $600 que vale $1.200 al firmar; 10 días;
