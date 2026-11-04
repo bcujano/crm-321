@@ -13,6 +13,7 @@ import { EMPRESA } from '@/lib/empresa'
 import { ajustarEnlacesProyectos, esCargotectura } from '@/lib/enlace-proyectos'
 import { controlarCitaVivo } from '@/lib/control-citas'
 import { controlarOferta } from '@/lib/oferta-agente'
+import { frenarBotWhatsapp } from '@/lib/freno-bots-servidor'
 import { anotarMencion, avisarSiCorresponde, leerOferta, ultimoMensajeCliente, yaMencionada } from '@/lib/oferta-agente-servidor'
 
 export const maxDuration = 30
@@ -47,6 +48,18 @@ export async function POST(request: NextRequest) {
   // Enlaces de proyectos (Byron, 2026-10-30): nunca carpetas de Drive; la página de proyectos solo en cargotectura. Lo escrito a mano se respeta.
   const enlaces = b.manual ? { texto, motivo: null } : ajustarEnlacesProyectos(texto, esCargotectura(lead))
   texto = enlaces.texto
+
+  // Freno de bots (Byron, 2026-11-04): si quien escribe es un bot (responde textos largos en segundos, repite lo nuestro o ráfaga), su
+  // conversación queda con la etiqueta «humano» y n8n deja de responderla; este último mensaje solo dice que lo atiende una persona.
+  // Siempre encendido: es un control de seguridad, no una función.
+  if (vivo && !b.manual && b.telefono) {
+    const bot = await frenarBotWhatsapp({ telefono: String(b.telefono), lead }).catch(() => null)
+    if (bot) {
+      if (lead) await s.from('lead_activities').insert({ lead_id: lead.id, type: 'nota', description: `🛡️ Supervisor: conversación con un bot frenada — ${bot}`.slice(0, 900), metadata: { origen: 'supervisor', decision: 'bot', original } })
+      const aviso = 'Gracias por tu mensaje. Una persona del equipo te escribe por aquí.'
+      return NextResponse.json({ decision: 'reescribir', motivo: `Bot detectado: ${bot}`, texto_final: aviso, texto_template: aviso })
+    }
+  }
 
   // Oferta vigente (Black Friday de cargotectura, Byron 2026-11-03): control fijo sin IA y aviso a Byron. Apagado en el Panel de
   // Control, no hace nada (ni lee Chatwoot). Ver lib/oferta-agente.ts.

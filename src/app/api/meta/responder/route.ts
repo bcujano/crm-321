@@ -11,6 +11,7 @@ import { tokenDePagina } from '@/lib/meta-pagina'
 import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
 import { atenderPrivado } from '@/lib/setter-redes-servidor'
+import { evaluarFreno, PAUSA_BOT_MS } from '@/lib/freno-bots'
 import { CANALES, cuentasPropias, destino, esDM, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, type Canal } from '@/lib/redes-respuestas'
 
 export const maxDuration = 60
@@ -94,15 +95,16 @@ export async function POST(request: NextRequest) {
 
   // Freno de bucle (Byron, 2026-11-04: «están hablando el agente de 321 con mi agente de mi IG personal. ¡PÁRALO YA!»): dos cuentas
   // propias se respondían entre sí por privado, porque Meta da a cada una un id distinto de la otra y la lista de cuentas propias no lo
-  // reconoce. Un privado que repite lo que una cuenta nuestra acaba de enviar, o una persona que ya recibió muchas respuestas en pocos
-  // minutos, no se responde: queda la traza y se avisa a Byron una vez.
+  // reconoce. Lo mismo con el agente de cualquier persona que escribe (lib/freno-bots.ts): con un bot no se conversa; esa persona queda
+  // en pausa 12 horas, queda la traza y se avisa a Byron una vez.
   if (esDM(canal) && !probar) {
-    const freno = await frenoDeBucle(db, replyId, texto)
-    if (freno) {
-      await traza(db, marca, 'ignorado', { canal, texto, reply_id: replyId, motivo: freno })
-      await notificar({ nivel: 'importante', departamento: 'marketing', clave: `redes-bucle-${replyId}`, titulo: `${marca.nombre}: se frenó un privado automático`,
-        detalle: `${freno}. Último mensaje: «${texto.slice(0, 200)}». No se respondió; si es una persona, escríbele tú.` }).catch(() => undefined)
-      return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: freno })
+    const f = await frenoDeBucle(db, replyId, texto)
+    if (f.sospecha) await traza(db, marca, 'sospecha_bot', { canal, texto, reply_id: replyId })
+    if (f.frenar) {
+      await traza(db, marca, 'ignorado', { canal, texto, reply_id: replyId, motivo: f.frenar, freno_bot: true })
+      if (f.nuevo) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `redes-bucle-${replyId}`, titulo: `${marca.nombre}: se frenó una conversación con un bot`,
+        detalle: `${f.frenar}. Último mensaje: «${texto.slice(0, 200)}». No se le responde en 12 horas; si es una persona, escríbele tú.` }).catch(() => undefined)
+      return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: f.frenar })
     }
   }
 
@@ -181,21 +183,20 @@ export async function POST(request: NextRequest) {
   }
 }
 
-const normal = (t: unknown) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-
-/** Motivo para NO responder un privado, o null. Eco: el texto es (o empieza como) una respuesta que alguna cuenta nuestra envió en las
- *  últimas 2 horas. Ráfaga: 6 respuestas o más a esa misma persona en 15 minutos (ninguna persona escribe así; dos bots, sí). */
-async function frenoDeBucle(db: Awaited<ReturnType<typeof clienteDeOServicio>>, replyId: string, texto: string): Promise<string | null> {
-  const { data } = await db.from('trazas').select('created_at,detalle').eq('entidad', 'redes').eq('evento', 'respuesta')
-    .gte('created_at', new Date(Date.now() - 2 * 3600e3).toISOString()).order('created_at', { ascending: false }).limit(300)
-  const t = normal(texto)
-  if (t.length >= 25) {
-    const eco = (data || []).some((x) => { const r = normal((x.detalle as { respuesta?: string })?.respuesta); return !!r && (r === t || r.startsWith(t.slice(0, 80)) || t.startsWith(r.slice(0, 80))) })
-    if (eco) return 'El mensaje repite una respuesta que una cuenta nuestra acaba de enviar (dos agentes hablando entre sí)'
-  }
-  const desde = Date.now() - 15 * 60e3
-  const rafaga = (data || []).filter((x) => (x.detalle as { reply_id?: string })?.reply_id === replyId && new Date(x.created_at).getTime() > desde).length
-  return rafaga >= 6 ? 'Ya se le respondieron 6 privados en 15 minutos (parece otro bot)' : null
+/** Lee de las trazas de redes lo que necesita el freno (lib/freno-bots.ts): respuestas de las últimas 2 h (de todas las cuentas, para el
+ *  eco), los frenos de las últimas 12 h y las sospechas de los últimos 10 min de esta persona. */
+async function frenoDeBucle(db: Awaited<ReturnType<typeof clienteDeOServicio>>, replyId: string, texto: string) {
+  const ahora = Date.now()
+  const { data } = await db.from('trazas').select('created_at,evento,detalle').eq('entidad', 'redes').in('evento', ['respuesta', 'ignorado', 'sospecha_bot'])
+    .gte('created_at', new Date(ahora - PAUSA_BOT_MS).toISOString()).order('created_at', { ascending: false }).limit(500)
+  const filas = (data || []).map((x) => ({ at: new Date(x.created_at).getTime(), evento: x.evento, d: (x.detalle || {}) as Record<string, unknown> }))
+  const rid = (d: Record<string, unknown>) => (typeof d.reply_id === 'string' ? d.reply_id : null)
+  return evaluarFreno({
+    replyId, texto, ahora,
+    respuestas: filas.filter((f) => f.evento === 'respuesta').map((f) => ({ at: f.at, reply_id: rid(f.d), texto: String(f.d.texto || ''), respuesta: String(f.d.respuesta || '') })),
+    frenos: filas.filter((f) => f.evento === 'ignorado' && f.d.freno_bot === true).map((f) => ({ at: f.at, reply_id: rid(f.d) })),
+    sospechas: filas.filter((f) => f.evento === 'sospecha_bot').map((f) => ({ at: f.at, reply_id: rid(f.d) })),
+  })
 }
 
 async function traza(db:Awaited<ReturnType<typeof clienteDeOServicio>>, marca: { id: string; empresa_id: string | null }, evento: string, detalle: Record<string, unknown>) {

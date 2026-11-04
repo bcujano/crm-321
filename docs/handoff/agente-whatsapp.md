@@ -3,6 +3,22 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-04 (00:40) — Freno de bots en producción: ningún agente nuestro conversa con otro agente (LEER si tocas redes o el supervisor)
+
+**Byron:** «si alguien que escribe también tiene agente, no debe pasar esto. HAZLO».
+- **Regla única** (`lib/freno-bots.ts`, pura, con pruebas): se deja de responder a una persona cuando (1) su mensaje repite una respuesta que
+  una cuenta nuestra envió en las últimas 2 h (eco: dos agentes nuestros), (2) manda un texto largo (25 letras o más) a menos de 8 s de
+  nuestra respuesta dos veces en 10 minutos (rapidez: ninguna persona lee y escribe así; cualquier bot sí) o (3) ya recibió 10 respuestas
+  en 15 minutos (ráfaga). Siempre encendido: es un control de seguridad.
+- **Instagram y Facebook** (`/api/meta/responder`): se aplica a todo privado, setter o voz de la marca. Frenado = pausa de 12 h con esa
+  persona, traza `ignorado` (`freno_bot`) y un aviso a Byron. Las sospechas quedan como traza `sospecha_bot`; las respuestas guardan `reply_id`.
+- **WhatsApp** (`/api/supervisor/mensaje` en vivo, `lib/freno-bots-servidor.ts`): lee la conversación en Chatwoot y, si es un bot, le pone la
+  etiqueta «humano» (el «Filtro Humano» de n8n deja de responder; **n8n no se tocó**), anota en el lead, avisa a Byron y el último mensaje
+  solo dice «Gracias por tu mensaje. Una persona del equipo te escribe por aquí.». Para reactivar a esa persona: quitar la etiqueta.
+- **Probado con datos reales:** el bucle de esta noche (19 mensajes) lo corta al 2.º (eco) o al 3.º mensaje aunque el otro bot fuera ajeno;
+  80 conversaciones reales de WhatsApp (641 mensajes, solo lectura): **0** frenadas por error.
+- **Estado:** el flujo de redes de n8n sigue despublicado y `redes_lead` apagado hasta que Byron diga; WhatsApp encendido con el freno.
+
 ## 2026-11-04 (00:10) — PARADO: dos agentes nuestros hablando entre sí por privado (LEER antes de volver a encender redes)
 
 **Byron:** probó con su IG personal y «están hablando el agente de 321 con mi agente de mi IG personal. ¡PÁRALO YA!».
