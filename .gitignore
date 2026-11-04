@@ -35,3 +35,6 @@ tmp-vectorial/
 tmp-ebook/
 supabase/migrations/
 instalacion/base-completa.sql
+
+# datos privados (teléfonos de leads): nunca a git
+docs/privado/

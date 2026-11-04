@@ -10,13 +10,16 @@ import { useEffect, useState } from 'react'
 import { ShieldCheck, CalendarClock, Hammer, Video, ArrowRight, Loader2, ChevronDown, CreditCard, Landmark } from 'lucide-react'
 import { marcar } from '@/lib/pagina/rastreo'
 import { cotizacionArmada } from '@/lib/cotizacion-cargotectura-pdf'
-import { whatsappRedes } from '@/lib/empresa'
+import { EMPRESA, whatsappRedes } from '@/lib/empresa'
 import { DATOS } from '@/lib/calculadora-proyecto'
+import { cuentaDeCotizacion, fraseDescuento, marcaOferta, promoVigente, textoTramos, type OfertaPublica } from '@/lib/oferta-reserva'
+import { CuentaRegresiva, Cupos, CONDICIONES_HREF } from '@/components/proyectos/BlackFriday'
+import Ayuda from '@/components/Ayuda'
 
 const CARBON = '#23212c', CALENDULA = '#fcbd1c', PAPEL = '#f6f5f1'
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
-type Reserva = { disponible: boolean; monto?: number; dias?: number; reembolso?: string | null }
+type Reserva = { disponible: boolean; tarjeta?: boolean; monto?: number; dias?: number; reembolso?: string | null; promo?: OfertaPublica | null }
 // Los UTM de la visita los guarda el embudo de /cargotectura con esta clave (los primeros que trajo).
 const utmGuardado = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem('cargotectura_utm') || '{}') } catch { return {} } }
 
@@ -32,6 +35,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   const [r, setR] = useState<Reserva | null>(null)
   const [d, setD] = useState(() => cotizacionArmada())
   const [form, setForm] = useState(false)
+  // Un solo botón que despliega los dos medios de pago, tarjeta y transferencia (Byron, 2026-11-03, noche).
   const [menu, setMenu] = useState(false)
   const [transf, setTransf] = useState(false)
   const [f, setF] = useState({ nombre: '', telefono: '', consentimiento: false, sitio: '' })
@@ -44,7 +48,17 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
     return () => window.clearInterval(id)
   }, [])
 
+  // Reloj para apagar la oferta al vencer sin recargar (con la oferta, los días y el reembolso del servidor ya son los de la oferta;
+  // al vencer, se vuelve a pedir la reserva y llegan los normales).
+  const [ahora, setAhora] = useState<number | null>(null)
+  useEffect(() => { setAhora(Date.now()); const id = window.setInterval(() => setAhora(Date.now()), 1000); return () => window.clearInterval(id) }, [])
+  const vencida = !!r?.promo && ahora != null && !promoVigente(r.promo, ahora)
+  useEffect(() => { if (vencida) fetch('/api/publico/reserva').then((x) => x.json()).then(setR).catch(() => undefined) }, [vencida])
+  const promo = r?.promo && !vencida ? r.promo : null
   const dias = r?.dias || 30
+  // La cuenta honesta: el descuento de sus módulos, el precio total que de verdad paga y lo que falta después de la reserva.
+  const bf = promo && d ? cuentaDeCotizacion(promo, d) : null
+  const k = bf?.k ?? null
   const detalle = d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''
   const waComprobante = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, hice la transferencia de mi reserva de cargotectura${d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''}. Te envío el comprobante.`)}`
   const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, quiero ver una obra o agendar una videollamada antes de reservar mi cargotectura${detalle}.`)}`
@@ -54,7 +68,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
     try {
       const res = await fetch('/api/publico/reserva', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...f, utm: Object.keys(utm).length ? utm : utmGuardado(), referer: document.referrer, config: d ? { total: d.total, unidades: d.unidades, m2: d.m2, acabado: d.acabado, ciudad: d.ciudad, uso: d.uso, proyecto: `${d.unidades} · ${d.m2} m² · ${d.acabado}` } : {} }),
+        body: JSON.stringify({ ...f, utm: Object.keys(utm).length ? utm : utmGuardado(), referer: document.referrer, config: d ? { total: d.total, subtotal: d.subtotal, iva: d.iva, modulos: d.lineas.map((l) => ({ m2: l.m2, monto: l.monto })), unidades: d.unidades, contenedores: d.contenedores, m2: d.m2, acabado: d.acabado, ciudad: d.ciudad, uso: d.uso, proyecto: `${d.unidades} · ${d.m2} m² · ${d.acabado}` } : {} }),
       })
       const j = await res.json()
       if (!res.ok) throw new Error(j.error || 'No pudimos preparar tu reserva.')
@@ -64,7 +78,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   }
 
   const confianza = [
-    { t: 'Quién construye', x: 'Byron Cujano: constructor civil y desarrollador inmobiliario desde 2015, corredor profesional de bienes raíces con licencia ACBR-B 280. Te atiende él, no un intermediario.' },
+    { t: 'Hablas directo con el CEO de la empresa, gratis', x: `${EMPRESA.director}, ${EMPRESA.directorCargo}. Te atiende él, no un intermediario. ${EMPRESA.directorApoyo}` },
     { t: 'Obras reales', x: 'Fotos y video de proyectos terminados.', href: obrasHref, cta: 'Ver obras' },
     planosHref ? { t: 'Planos', x: 'La distribución de tu configuración.', href: planosHref, cta: 'Ver planos' } : null,
     d?.pago.garantia ? { t: 'Garantía', x: d.pago.garantia } : null,
@@ -74,16 +88,34 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   const preguntas = [
     { p: '¿Qué pasa si al final no firmo?', r: r?.reembolso || 'Escríbenos antes de pagar y te explicamos la regla de reembolso por escrito.' },
     { p: '¿La reserva es un pago extra?', r: `No. Se descuenta completa del valor de tu proyecto al firmar.` },
-    { p: '¿Qué precio me respetan?', r: d ? `El de tu configuración de hoy: ${usd(d.total)}, durante ${dias} días.` : `El de la cotización que armes en la calculadora, durante ${dias} días.` },
+    ...(promo ? [{ p: '¿Cuánto es el descuento?', r: `${fraseDescuento(promo)}: ${textoTramos(promo)}, sobre el precio de cada módulo con el transporte incluido. Reservando hasta el ${promo.termina_texto}.` }] : []),
+    { p: '¿Qué precio me respetan?', r: promo ? `${d ? `El de tu configuración de hoy: ${usd(d.total)}. ` : ''}${promo.precio_siguiente}` : d ? `El de tu configuración de hoy: ${usd(d.total)}, durante ${dias} días.` : `El de la cotización que armes en la calculadora, durante ${dias} días.` },
+    ...(promo?.bonos.length ? [{ p: '¿Qué bonos recibo?', r: promo.bonos.map((b) => `· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}: ${b.precio || b.etiqueta || "Incluido"}`).join('\n') }] : []),
+    ...(promo?.plazos ? [{ p: '¿Cuándo estaría listo?', r: promo.plazos }] : []),
     { p: '¿Cómo pago?', r: `Con tarjeta de débito o crédito por PayPhone, desde tu teléfono, o por transferencia.\n${DATOS.pago.cuenta.banco} · ${DATOS.pago.cuenta.tipo} ${DATOS.pago.cuenta.numero}\n${DATOS.pago.cuenta.titular} · RUC ${DATOS.pago.cuenta.ruc}\nEnvía el comprobante por WhatsApp para confirmar tu reserva.` },
-    { p: '¿Puedo verlo antes?', r: 'Sí: agenda una videollamada con Byron o visita una obra. Después te mandamos este mismo enlace de reserva por WhatsApp.' },
+    { p: '¿Puedo verlo antes?', r: `Sí: agenda una videollamada gratis con ${EMPRESA.directorNombre} o visita una obra. Después te mandamos este mismo enlace de reserva por WhatsApp.` },
   ]
 
   return (
     <section id="reservar" className="px-4 py-16" style={{ background: PAPEL, color: CARBON }}>
       <div className="mx-auto max-w-5xl">
         <p className="text-xs tracking-[0.25em] uppercase opacity-60">Reserva</p>
-        <h2 className="mt-2 text-3xl md:text-4xl font-semibold leading-tight">Separa tu cargotectura con el precio de hoy</h2>
+        <h2 className="mt-2 text-3xl md:text-4xl font-semibold leading-tight">{promo ? `${fraseDescuento(promo)} reservando en ${marcaOferta(promo.nombre)}` : 'Separa tu cargotectura con el precio de hoy'}</h2>
+
+        {/* Oferta vigente: el texto aprobado tal cual, la cuenta regresiva y los cupos (lib/oferta-reserva.ts) */}
+        {promo && (
+          <div className="mt-8 grid gap-6 rounded-2xl p-6 md:grid-cols-[1.3fr_1fr] md:items-center md:p-8" style={{ background: '#0b0a0f', color: '#fdf8ec' }}>
+            <div>
+              <p className="text-xs font-semibold tracking-[0.28em] uppercase" style={{ color: CALENDULA }}>{promo.nombre} · hasta el {promo.termina_texto}</p>
+              <p className="mt-3 text-[15px] leading-relaxed opacity-90">{promo.texto_reserva}</p>
+              <p className="mt-3 flex flex-wrap items-center gap-2 text-sm"><b>{promo.dias_firma} días para firmar</b> <Ayuda termino="plazo_firma" /> · <a href={CONDICIONES_HREF} className="underline underline-offset-4">Condiciones completas</a></p>
+            </div>
+            <div className="space-y-4">
+              <CuentaRegresiva termina={promo.termina} ahora={ahora} />
+              <div className="text-sm"><Cupos o={promo} /></div>
+            </div>
+          </div>
+        )}
 
         <div className="mt-10 grid gap-8 md:grid-cols-[1.1fr_1fr]">
           <div className="flex flex-col justify-center rounded-2xl bg-white p-6 md:p-8 border border-black/5 text-center">
@@ -91,21 +123,38 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
               <>
                 <p className="text-sm opacity-70">Tu configuración</p>
                 <p className="mt-1 font-medium">{d.unidades} · {d.m2} m² · acabado {d.acabado} · {d.ciudad}</p>
-                <p className="mt-4 text-sm opacity-70">Precio cerrado con IVA</p>
-                <p className="text-3xl font-bold">{usd(d.total)}</p>
+                <p className="mt-4 text-sm opacity-70">{k ? 'Precio normal con IVA' : 'Precio cerrado con IVA'}</p>
+                <p className={`text-3xl font-bold ${k ? 'opacity-50 line-through decoration-1' : ''}`}>{usd(d.total)}</p>
+                {promo && k && (
+                  <>
+                    <p className="mt-3 flex items-center justify-center gap-1.5 text-sm opacity-70">Precio total con Black Friday <Ayuda termino="oferta_reserva" /></p>
+                    <p className="text-4xl font-bold">{usd(k.precioTotal)}</p>
+                    <p className="mt-1 text-sm font-semibold" style={{ color: '#0b7a3e' }}>Black Friday {bf!.etiqueta} · Ahorras {usd(bf!.ahorro)} + IVA</p>
+                    <ul className="mx-auto mt-3 w-full max-w-[300px] space-y-1 text-left text-sm">
+                      <li className="flex justify-between gap-3"><span className="opacity-70">Reserva hoy (se descuenta al firmar)</span><span>{usd(k.reserva)}</span></li>
+                      <li className="flex justify-between gap-3 border-t border-black/10 pt-1"><span className="opacity-70">Saldo después de la reserva</span><span className="font-semibold">{usd(k.saldo)}</span></li>
+                    </ul>
+                  </>
+                )}
                 {onPdf && <button onClick={onPdf} className="mt-2 text-sm underline underline-offset-4 opacity-80 hover:opacity-100">Descargar mi cotización en PDF</button>}
               </>
             ) : <p className="text-sm opacity-80">Arma tu proyecto en la calculadora de arriba: el precio que te dé es el que congela la reserva.</p>}
 
             <ul className="mx-auto mt-6 w-fit space-y-3 text-left text-sm">
-              <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />Congela el precio de tu configuración {dias} días.</li>
-              <li className="flex gap-3"><Hammer size={18} className="shrink-0" style={{ color: CALENDULA }} />Separa tu turno de fabricación.</li>
-              <li className="flex gap-3"><CalendarClock size={18} className="shrink-0" style={{ color: CALENDULA }} />Se descuenta completa del valor al firmar.</li>
-              {r?.reembolso && <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />{r.reembolso}</li>}
+              {promo ? <>
+                <li className="flex gap-3"><Hammer size={18} className="shrink-0" style={{ color: CALENDULA }} />Te guarda el cupo y congela el precio.</li>
+                <li className="flex gap-3"><CalendarClock size={18} className="shrink-0" style={{ color: CALENDULA }} />Se descuenta completa del valor de tu proyecto al firmar.</li>
+                <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />Tienes {promo.dias_firma} días para firmar.</li>
+              </> : <>
+                <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />Congela el precio de tu configuración {dias} días.</li>
+                <li className="flex gap-3"><Hammer size={18} className="shrink-0" style={{ color: CALENDULA }} />Separa tu cupo de fabricación.</li>
+                <li className="flex gap-3"><CalendarClock size={18} className="shrink-0" style={{ color: CALENDULA }} />Se descuenta completa del valor al firmar.</li>
+                {r?.reembolso && <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />{r.reembolso}</li>}
+              </>}
             </ul>
 
             <div className="mx-auto mt-8 flex w-full max-w-[340px] flex-col gap-3">
-              {r?.disponible && r.monto ? (
+              {r?.monto ? (
                 <>
                   <button onClick={() => { if (!menu) marcar('reserva_clic', d ? `${d.m2} m²` : 'sin configuración'); setMenu((v) => !v); if (menu) { setForm(false); setTransf(false) } }} aria-expanded={menu}
                     className="flex h-14 w-full items-center justify-center gap-2 rounded-xl px-5 font-semibold" style={{ background: CALENDULA, color: CARBON }}>
@@ -113,9 +162,14 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
                   </button>
                   {menu && (
                     <>
-                      <button onClick={() => { setForm(true); setTransf(false) }} aria-pressed={form} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border px-5 font-medium" style={form ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(0,0,0,.15)' }}>
+                      {/* Sin PayPhone disponible (p. ej. en local), el pago con tarjeta se pide por WhatsApp: el botón nunca desaparece. */}
+                      {!r.disponible ? (
+                        <a href={`https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola, quiero pagar con tarjeta mi reserva de cargotectura de ${usd(r.monto)}${detalle}.`)}`} onClick={() => marcar('reserva_tarjeta_wa', 'tarjeta')} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border px-5 font-medium" style={{ borderColor: 'rgba(0,0,0,.15)' }}>
+                          <CreditCard size={16} /> Pago con tarjeta
+                        </a>
+                      ) : <button onClick={() => { if (!form) marcar('reserva_clic', d ? `${d.m2} m²` : 'sin configuración'); setForm(true); setTransf(false) }} aria-pressed={form} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border px-5 font-medium" style={form ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(0,0,0,.15)' }}>
                         <CreditCard size={16} /> Pago con tarjeta
-                      </button>
+                      </button>}
                       <button onClick={() => { setTransf(true); setForm(false); marcar('reserva_transferencia', 'transferencia') }} aria-pressed={transf} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border px-5 font-medium" style={transf ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(0,0,0,.15)' }}>
                         <Landmark size={16} /> Pago con transferencia
                       </button>
@@ -128,7 +182,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
               </a>
             </div>
 
-            {transf && r?.disponible && (
+            {transf && r?.monto && (
               <div className="mx-auto mt-6 w-full max-w-[340px] space-y-3 border-t border-black/10 pt-6 text-sm">
                 <p className="font-semibold">{DATOS.pago.cuenta.banco} · {DATOS.pago.cuenta.tipo}</p>
                 <p className="text-2xl font-bold tracking-wide">{DATOS.pago.cuenta.numero}</p>

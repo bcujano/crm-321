@@ -36,6 +36,13 @@ export const EMPRESA = {
   /** Como se muestra impreso. */
   telefonoVisible: process.env.NEXT_PUBLIC_EMPRESA_TELEFONO_VISIBLE || '+593 963 987 124',
   sitio: process.env.NEXT_PUBLIC_EMPRESA_SITIO || 'www.321archlab.com',
+  /** Quien atiende al cliente y cómo se le nombra en todos lados (Byron, 2026-11-03: nunca solo «constructor desde 2015»). */
+  director: process.env.NEXT_PUBLIC_EMPRESA_DIRECTOR || 'CBR. Byron Cujano',
+  /** Solo el nombre, sin título ni cargo (para frases simples: «agenda una videollamada con Byron Cujano»). */
+  directorNombre: process.env.NEXT_PUBLIC_EMPRESA_DIRECTOR_NOMBRE || 'Byron Cujano',
+  directorCargo: process.env.NEXT_PUBLIC_EMPRESA_DIRECTOR_CARGO || 'empresario, constructor y CEO de 321 Soluciones Inmobiliarias',
+  /** Dato de apoyo (experiencia y licencia), nunca el titular. */
+  directorApoyo: process.env.NEXT_PUBLIC_EMPRESA_DIRECTOR_APOYO || 'Construye desde 2015 y es corredor profesional de bienes raíces con licencia ACBR-B 280.',
 }
 
 /** WhatsApp de ventas que se da en redes (comentarios, DMs, palabra clave de los reels). Nunca el personal del dueño. */

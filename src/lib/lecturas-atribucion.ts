@@ -2,6 +2,7 @@
 // (lib/marketing/atribucion-resultados.ts); ninguna la escribe un modelo. Si falta el dato, la lectura no sale y se dice qué falta.
 import type { Lectura } from './hoy-lectura'
 import { MIN_LEADS_GRUPO, type Atribucion, type GrupoAtr } from './marketing/atribucion-resultados'
+import type { EmbudoPalabras } from './marketing/embudo-palabras'
 
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
@@ -78,6 +79,25 @@ export function lecturasAtribucion(a: Atribucion, nombre: (clave: string) => str
     titulo: `${plural(a.trazadosSinPieza, 'lead trae', 'leads traen')} un código que el CRM no conoce`,
     texto: 'Puede ser una pieza publicada fuera del CRM o un código mal copiado. Se cuentan como rastreados pero no entran en marcas ni estilos.',
     fuente: 'Leads con código cuya pieza no está entre las piezas con código', tono: 'alerta', para: 'Marketing',
+  })
+  return c
+}
+
+/** Lecturas del embudo de palabras clave (Byron, 2026-11-03: el único éxito es la reserva o la compra). */
+export function lecturasPalabras(e: EmbudoPalabras | null | undefined): Lectura[] {
+  if (!e || !e.comentarios) return []
+  const c: Lectura[] = []
+  const base = `Comentarios con palabra clave de los últimos ${90} días y sus leads (sin los de prueba)`
+  const mejor = e.porPalabra.find((f) => f.reservas > 0)
+  c.push(mejor ? {
+    titulo: `${mejor.palabra} llevó ${plural(mejor.reservas, 'persona', 'personas')} a la reserva pagada (${usd(mejor.dolaresReserva)})`,
+    texto: mejor.reservas === 1 ? 'Es una sola reserva: úsala como pista del segmento, no como regla todavía.' : 'Repite esa promesa y ese segmento en más piezas; compara con las palabras que no llegan a reservar.',
+    fuente: `${base}; reservas pagadas del CRM`, tono: 'oportunidad', para: 'Marketing y ventas', cruzar: { texto: 'Ver los leads', href: '/leads' },
+  } : {
+    titulo: `${plural(e.comentarios, 'comentario', 'comentarios')} con palabra clave y todavía ninguna reserva pagada`,
+    texto: e.personas && e.porPalabra.some((f) => f.conTelefono > 0) ? 'Hay personas que ya dejaron su teléfono: el siguiente paso es la videollamada con Byron o la reserva, no otro mensaje.'
+      : 'Nadie pasó todavía del privado a dejar su teléfono o reservar. Revisa qué promete el privado y que el enlace a la calculadora llegue.',
+    fuente: base, tono: 'alerta', para: 'Marketing y ventas', cruzar: { texto: 'Ver los leads de redes', href: '/leads' },
   })
   return c
 }

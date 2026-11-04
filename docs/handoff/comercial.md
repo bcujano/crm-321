@@ -3,6 +3,12 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-03 (3) — Comparable de construcción tradicional de lujo: $1.100/m² en la Sierra
+
+Byron: «Subir a $1.100». `COMPARABLE_LUJO_SIERRA = 1100` en `scripts/presupuesto/cargotectura.py`; Costa y Amazonía con la misma
+proporción del catastro (896/844) = $1.168/m². Se regeneró `cargotectura-costos.json` (topes y topes_fuente) y docs/45-46. Los precios
+de 321 no cambian; la calculadora, /cargotectura/costos, Preguntas, el PDF y cotiza leen el comparable de ese JSON (nada escrito a mano).
+
 ## 2026-11-03 (2) — Calculadora: el flete va dentro del precio de cada módulo; marca «módulo elegido» en una sola tarjeta
 
 Byron: «incluyelo en el costo en este caso seria 22810+1200=24010 . no quiero numero que no cuadre. y eso en todas la unidades».

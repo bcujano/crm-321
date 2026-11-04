@@ -1,0 +1,705 @@
+{
+  "_leeme": "Black Friday de cargotectura (321, 2026-11-03 → 27). Cada pieza le habla a UN segmento (el creativo es la segmentación: ver SEGMENTOS.md) y cierra con «Comenta PALABRA y PROMESA» (palabras en src/data/black-friday-palabras.json, compartido con el agente). Las cifras no se escriben aquí: marcas que generar.py llena al generar: {cprecio:CODIGO:region} ({cahorro:CODIGO:region}) y {cm2:CODIGO:region} (Catálogo 321, /api/publico/precios → cargotectura, lujo), {cat:CODIGO} (etiqueta del catálogo), {trad:sierra}, {airroi:ciudad:p75|p50}, {cupos_titulo}, {cupos_frase}, {faltan}, {semanas_carnaval}. Byron se nombra siempre «CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias».",
+  "oferta": {
+    "termina": "2026-11-28T00:00:00-05:00",
+    "reserva": 600,
+    "dias_firma": 10,
+    "whatsapp": "593963970078",
+    "whatsapp_texto": "+593 96 397 0078",
+    "carnaval": "2027-02-06",
+    "byron": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias",
+    "descuento_pct": {
+      "60": 10,
+      "30": 5
+    },
+    "descuento_regla": "10 % en módulos de 60 m² o más, 5 % en los de 30 m²; sobre el precio del catálogo con el flete incluido"
+  },
+  "caption_cola": "Black Friday de cargotectura, hasta el viernes 27 de noviembre de 2026 a las 23:59 (hora de Ecuador):\n· Hasta 10 % de descuento: 10 % en módulos de 60 m² o más (60, 90 y 120 m²) y 5 % en los de 30 m², sobre el precio con el flete incluido.\n· Aseguras el precio con una reserva de $600, que se descuenta completa del total.\n· Tienes 10 días para firmar. Si desistes dentro del plazo, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.\n· {cupos_frase}.\n· Videollamada gratis de 20 minutos con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias.\n· Bonos de quien reserva: estudio de mercado básico (en el catálogo de 321, {catbasico:ESTUDIO_MERCADO}), factibilidad del proyecto ({cat:FACTIBILIDAD}), inspección técnica preentrega con informe firmado ({cat:INSPECCION_PREENTREGA}), los 3 primeros meses de administración de Airbnb sin comisión si 321 administra tu proyecto (normalmente {cat:ADMIN_AIRBNB}) y tu suite publicada en las cuentas de 321.\n· Aseguras el precio 2026: en el primer trimestre de 2027 entran los precios nuevos del año.\nComenta {palabra} y {promesa}.\n#cargotectura #casascontenedor #blackfriday #ecuador #arquitecturadelujo",
+  "dias": [
+    {
+      "fecha": "2026-11-04",
+      "segmento": "costa",
+      "palabra": "AIRBNB",
+      "angulo": "renta en la playa",
+      "caption": "cuánto factura un Airbnb en la playa en Ecuador\nEn Olón, el 25 % de alojamientos que más factura gana {airroi:olon:p75} al mes y la mitad pasa de {airroi:olon:p50} (AirROI, 12 meses a septiembre de 2026). Es un dato del mercado, no una garantía. Una suite de lujo de 60 m² en la Costa cuesta {cprecio:CARGO_S60_1D:costa} + IVA ({cahorro:CARGO_S60_1D:costa}).",
+      "laminas": [
+        {
+          "foto": "aldea/02",
+          "t": "¿Tu Airbnb frente al mar?",
+          "s": "Suites de lujo en contenedor para la Costa."
+        },
+        {
+          "foto": "aldea/10",
+          "t": "En Olón, el 25 % que más factura gana {airroi:olon:p75} al mes",
+          "s": "La mitad pasa de {airroi:olon:p50}. Fuente: AirROI, 12 meses a septiembre de 2026. Dato del mercado, no garantía."
+        },
+        {
+          "foto": "ayangue/09",
+          "t": "Suite de 60 m², lujo, Costa: {cprecio:CARGO_S60_1D:costa} + IVA ({cahorro:CARGO_S60_1D:costa})",
+          "s": "Con el descuento de Black Friday ya aplicado."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-05",
+      "segmento": "sierra",
+      "palabra": "TERRENO",
+      "angulo": "terreno en la Sierra",
+      "caption": "qué construir en un terreno en la Sierra\nSi tienes un terreno en la Sierra, una casa de lujo de 60 m² con 2 dormitorios cuesta {cprecio:CARGO_C60_2D:sierra} + IVA ({cahorro:CARGO_C60_2D:sierra}) en Quito y los valles ({cm2:CARGO_C60_2D:sierra} por m²). La construcción tradicional de lujo está en {trad:sierra} por m². Esta es Stellar Suite, en el Chimborazo: hoy recibe huéspedes.",
+      "laminas": [
+        {
+          "foto": "chim/10",
+          "t": "¿Tienes un terreno en la Sierra?",
+          "s": "Así se ve una casa de lujo en contenedor frente al Chimborazo."
+        },
+        {
+          "foto": "chim/03",
+          "t": "Casa de 60 m², 2 dormitorios: {cprecio:CARGO_C60_2D:sierra} + IVA ({cahorro:CARGO_C60_2D:sierra})",
+          "s": "Lujo, Quito y los valles: {cm2:CARGO_C60_2D:sierra} por m². La tradicional de lujo: {trad:sierra} por m²."
+        },
+        {
+          "foto": "chim/09",
+          "t": "4 semanas de fábrica y 1 de instalación",
+          "s": "Con tu terreno listo. El precio 2026 se asegura reservando hasta el viernes 27 de noviembre."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-06",
+      "segmento": "migrante",
+      "palabra": "ECUADOR",
+      "angulo": "casa en Ecuador desde fuera",
+      "caption": "construir tu casa en Ecuador viviendo en el exterior\nReservas con el enlace de pago desde donde vives y hablas por videollamada, gratis, con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. Una casa de lujo de 90 m² con 3 dormitorios en Quito y los valles cuesta {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra}).",
+      "laminas": [
+        {
+          "foto": "yambo/04",
+          "t": "Tu casa en Ecuador, aunque vivas lejos",
+          "s": "Reservas desde donde estés y hablas directo con el CEO."
+        },
+        {
+          "foto": "byron/retrato-oficina",
+          "t": "20 minutos gratis con el CEO",
+          "s": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. A la hora de tu país."
+        },
+        {
+          "foto": "chim/10",
+          "t": "Casa de 90 m², 3 dormitorios: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra})",
+          "s": "Lujo, Quito y los valles. Con el descuento de Black Friday ya aplicado."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-07",
+      "segmento": "amazonia",
+      "palabra": "GLAMPING",
+      "angulo": "glamping en la Amazonía",
+      "caption": "cuánto cuesta un glamping en contenedor en la Amazonía\nCuatro suites de 15 m², cada una con su baño y mesón de cocina, en un módulo de 60 m²: {cprecio:CARGO_M60_4X15:oriente} + IVA ({cahorro:CARGO_M60_4X15:oriente}) en la Amazonía. La foto es La Aldea, en Olón: cabañas en contenedor que ya reciben huéspedes.",
+      "laminas": [
+        {
+          "foto": "aldea/11",
+          "t": "Tu glamping en la Amazonía",
+          "s": "Suites de lujo en contenedor, entre árboles."
+        },
+        {
+          "foto": "aldea/10",
+          "t": "4 suites de 15 m²: {cprecio:CARGO_M60_4X15:oriente} + IVA ({cahorro:CARGO_M60_4X15:oriente})",
+          "s": "Precio de lujo para la Amazonía, cada suite con baño y mesón de cocina."
+        },
+        {
+          "foto": "aldea/04",
+          "t": "Llega armado en camión",
+          "s": "Va sobre plintos, sin cimientos corridos: menos obra en tu terreno."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-08",
+      "segmento": "comercial",
+      "palabra": "OFICINA",
+      "angulo": "oficina en semanas",
+      "caption": "oficina en contenedor: precio y plazo\nUna oficina de lujo de 30 m² con baño y mesón cuesta {cprecio:CARGO_O30:sierra} + IVA ({cahorro:CARGO_O30:sierra}) en Quito y los valles: 3 semanas de fábrica y 1 de instalación, con el terreno listo. La foto es una oficina en contenedor en voladizo sobre una gasolinera en Riobamba.",
+      "laminas": [
+        {
+          "foto": "gasol/03",
+          "t": "Tu oficina, lista en semanas",
+          "s": "Oficina en contenedor en voladizo, en una gasolinera de Riobamba."
+        },
+        {
+          "foto": "gasol/05",
+          "t": "Oficina de 30 m²: {cprecio:CARGO_O30:sierra} + IVA ({cahorro:CARGO_O30:sierra})",
+          "s": "Lujo, Quito y los valles, con baño y mesón."
+        },
+        {
+          "foto": "gasol/02",
+          "t": "3 semanas de fábrica, 1 de instalación",
+          "s": "Con tu terreno listo."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-09",
+      "segmento": "ceo",
+      "palabra": "CEO",
+      "angulo": "habla con el CEO",
+      "caption": "habla directo con el CEO de 321, gratis\nCBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, te atiende 20 minutos por videollamada, gratis, durante el Black Friday. Te dice cuánto cuesta tu proyecto con IVA, cuánto tarda y si da o no da.",
+      "laminas": [
+        {
+          "foto": "byron/retrato",
+          "t": "Habla directo con el CEO, gratis",
+          "s": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias."
+        },
+        {
+          "foto": "byron/obra-con-el-maestro",
+          "t": "20 minutos por videollamada",
+          "s": "Cuánto cuesta tu proyecto con IVA, cuánto tarda y si da o no da."
+        },
+        {
+          "foto": "byron/retrato-silla",
+          "t": "Sin intermediarios",
+          "s": "Quien decide es quien te responde."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-10",
+      "segmento": "costa",
+      "palabra": "AIRBNB",
+      "angulo": "administración incluida",
+      "caption": "Airbnb en contenedor frente al mar, administrado\nCabina Ayangue, en Santa Elena: casa en contenedor frente al mar, con terraza en la cubierta. Quien reserve en Black Friday tiene los primeros 3 meses de administración de Airbnb de 321 sin comisión (normalmente {cat:ADMIN_AIRBNB}) y su suite publicada en las cuentas de 321.",
+      "laminas": [
+        {
+          "foto": "ayangue/09",
+          "t": "Frente al mar, sobre pilotes",
+          "s": "Cabina Ayangue, Santa Elena: casa en contenedor con terraza en la cubierta."
+        },
+        {
+          "foto": "ayangue/07",
+          "t": "3 meses de administración sin comisión",
+          "s": "La administración de Airbnb de 321 cobra {cat:ADMIN_AIRBNB}. Los primeros 3 meses, nada."
+        },
+        {
+          "foto": "ayangue/06",
+          "t": "Tu suite, publicada en las cuentas de 321",
+          "s": "Para que la vean quienes ya nos siguen."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-11",
+      "segmento": "sierra",
+      "palabra": "TERRENO",
+      "angulo": "estudio de mercado y factibilidad",
+      "caption": "qué se puede construir en mi terreno\nQuien reserve en Black Friday recibe sin costo el estudio de mercado y la factibilidad del proyecto (en el catálogo de 321, {cat:FACTIBILIDAD}). Si tu proyecto no da, te lo decimos antes de que firmes.",
+      "laminas": [
+        {
+          "foto": "byron/obra-equipo-planos",
+          "t": "¿Qué se puede hacer en tu terreno?",
+          "s": "Antes de fabricar, se revisa."
+        },
+        {
+          "foto": "yambo/05",
+          "t": "Estudio de mercado y factibilidad",
+          "s": "Sin costo para quien reserva. En el catálogo, la factibilidad cuesta {cat:FACTIBILIDAD}."
+        },
+        {
+          "foto": "chim/04",
+          "t": "Si no da, te lo decimos antes",
+          "s": "Antes de que firmes."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-12",
+      "segmento": "migrante",
+      "palabra": "ECUADOR",
+      "angulo": "lo recibe un inspector",
+      "caption": "construir en Ecuador sin estar presente\nSi vives fuera, antes de la entrega una inspección técnica revisa la obra y te deja un informe firmado (en el catálogo de 321, {cat:INSPECCION_PREENTREGA}). Quien reserve en Black Friday la recibe sin costo, junto con la videollamada gratis de 20 minutos con Byron Cujano, CEO de 321.",
+      "laminas": [
+        {
+          "foto": "ayangue/02",
+          "t": "No estás aquí. Igual sabes cómo quedó",
+          "s": "Inspección técnica preentrega con informe firmado."
+        },
+        {
+          "foto": "ayangue/03",
+          "t": "En el catálogo: {cat:INSPECCION_PREENTREGA}",
+          "s": "Con la reserva de Black Friday va sin costo."
+        },
+        {
+          "foto": "byron/retrato-oficina",
+          "t": "Y hablas con el CEO",
+          "s": "20 minutos gratis con Byron Cujano, empresario, constructor y CEO de 321."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-13",
+      "segmento": "amazonia",
+      "palabra": "GLAMPING",
+      "angulo": "glamping que ya recibe huéspedes",
+      "caption": "así se ve un glamping en contenedor\nHawkay Glamping, en Yambo (Tungurahua): suites en contenedor apiladas, deck de madera y luz cálida. Recibe huéspedes. Para la Amazonía, una suite de lujo de 30 m² cuesta {cprecio:CARGO_M30_SUITE:oriente} + IVA ({cahorro:CARGO_M30_SUITE:oriente}).",
+      "laminas": [
+        {
+          "foto": "yambo/01",
+          "t": "Un glamping que ya recibe huéspedes",
+          "s": "Hawkay Glamping, Yambo: suites en contenedor apiladas."
+        },
+        {
+          "foto": "yambo/04",
+          "t": "Por dentro no se siente contenedor",
+          "s": "Madera, luz indirecta y un ventanal grande."
+        },
+        {
+          "foto": "yambo/02",
+          "t": "Suite de 30 m², Amazonía: {cprecio:CARGO_M30_SUITE:oriente} + IVA ({cahorro:CARGO_M30_SUITE:oriente})",
+          "s": "Lujo. 3 semanas de fábrica y 1 de instalación."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-14",
+      "segmento": "comercial",
+      "palabra": "OFICINA",
+      "angulo": "plaza comercial",
+      "caption": "locales comerciales en contenedor\nGas Plaza, en Riobamba: plaza gastronómica de contenedores con pasaje adoquinado, locales y terraza. Dos locales de 30 m², de lujo, en un módulo de 60 m²: {cprecio:CARGO_L60_2X30:sierra} + IVA ({cahorro:CARGO_L60_2X30:sierra}) en Quito y los valles.",
+      "laminas": [
+        {
+          "foto": "gasplaza/11",
+          "t": "Una plaza de locales, en contenedor",
+          "s": "Gas Plaza, Riobamba."
+        },
+        {
+          "foto": "gasplaza/02",
+          "t": "2 locales de 30 m²: {cprecio:CARGO_L60_2X30:sierra} + IVA ({cahorro:CARGO_L60_2X30:sierra})",
+          "s": "Lujo, Quito y los valles, cada uno con su baño y su puerta a la calle."
+        },
+        {
+          "foto": "gasplaza/10",
+          "t": "Abres antes que con obra tradicional",
+          "s": "4 semanas de fábrica y 1 de instalación, con el terreno listo."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-15",
+      "segmento": "ceo",
+      "palabra": "CEO",
+      "angulo": "te dice si da",
+      "caption": "antes de invertir, pregúntale al CEO\nCBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, revisa tu idea en 20 minutos por videollamada, gratis: precio con IVA, plazo y si tu proyecto da. Si no da, también te lo dice.",
+      "laminas": [
+        {
+          "foto": "byron/obra-revision",
+          "t": "Antes de invertir, pregúntale al CEO",
+          "s": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias."
+        },
+        {
+          "foto": "byron/obra-equipo-planos",
+          "t": "Si tu proyecto no da, te lo dice",
+          "s": "Precio con IVA, plazo real y lo que no hacemos."
+        },
+        {
+          "foto": "byron/retrato-calle",
+          "t": "20 minutos, gratis",
+          "s": "Por videollamada, durante el Black Friday."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-16",
+      "segmento": "costa",
+      "palabra": "AIRBNB",
+      "angulo": "rentar en Carnaval",
+      "caption": "Airbnb listo para Carnaval 2027\nSolo si tu terreno ya está listo: una suite de 60 m² son 4 semanas de fábrica, 1 de instalación y 2 de lanzamiento. Carnaval 2027 es del 6 al 9 de febrero. La fecha de inicio te la confirma Byron Cujano en la videollamada.",
+      "laminas": [
+        {
+          "foto": "aldea/12",
+          "t": "¿Rentar en Carnaval 2027?",
+          "s": "Del 6 al 9 de febrero. Solo si tu terreno ya está listo."
+        },
+        {
+          "foto": "aldea/04",
+          "t": "7 semanas para una suite de 60 m²",
+          "s": "4 de fábrica, 1 de instalación y 2 de lanzamiento."
+        },
+        {
+          "foto": "aldea/02",
+          "t": "La fecha de inicio te la confirma el CEO",
+          "s": "En la videollamada gratis con Byron Cujano."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-17",
+      "segmento": "sierra",
+      "palabra": "TERRENO",
+      "angulo": "lujo bajo $700 por m²",
+      "caption": "casa de lujo a menos de 700 dólares el metro\nCasa de 120 m² con 3 dormitorios y estudio, de lujo, en Quito y los valles: {cprecio:CARGO_C120_3D:sierra} + IVA ({cahorro:CARGO_C120_3D:sierra}) ({cm2:CARGO_C120_3D:sierra} por m²). La construcción tradicional de lujo en la Sierra está en {trad:sierra} por m². En el primer trimestre de 2027 entran los precios nuevos.",
+      "laminas": [
+        {
+          "foto": "chim/09",
+          "t": "Lujo a menos de $700 por m²",
+          "s": "En casas de 60 m² o más, en Quito y los valles, + IVA."
+        },
+        {
+          "foto": "yambo/03",
+          "t": "Casa de 120 m²: {cprecio:CARGO_C120_3D:sierra} + IVA ({cahorro:CARGO_C120_3D:sierra})",
+          "s": "3 dormitorios y estudio, lujo: {cm2:CARGO_C120_3D:sierra} por m². La tradicional de lujo: {trad:sierra} por m²."
+        },
+        {
+          "foto": "chim/05",
+          "t": "Precio 2026 hasta el viernes 27 de noviembre",
+          "s": "En el primer trimestre de 2027 entran los precios nuevos."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-18",
+      "segmento": "migrante",
+      "palabra": "ECUADOR",
+      "angulo": "quién responde",
+      "caption": "lo que más preocupa al construir desde el exterior\nQuién responde. En 321 te responde CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. Plazos, pagos y garantía van por escrito en el contrato.",
+      "laminas": [
+        {
+          "foto": "byron/retrato",
+          "t": "Desde fuera, lo que preocupa es quién responde",
+          "s": "En 321 responde el CEO."
+        },
+        {
+          "foto": "byron/obra-revision",
+          "t": "Todo por escrito",
+          "s": "Plazos, pagos y garantía van en el contrato."
+        },
+        {
+          "foto": "ayangue/06",
+          "t": "Hablas directo con el CEO",
+          "s": "20 minutos gratis con CBR. Byron Cujano para empezar."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-19",
+      "segmento": "amazonia",
+      "palabra": "GLAMPING",
+      "angulo": "plazo del glamping",
+      "caption": "en cuánto tiempo se construye un glamping\nUna suite de 30 m² son 3 semanas de fábrica, 1 de instalación y 2 de lanzamiento, con el terreno listo. Va sobre plintos, sin cimientos corridos: menos hormigón y menos escombro en la selva. En la Amazonía: {cprecio:CARGO_M30_SUITE:oriente} + IVA ({cahorro:CARGO_M30_SUITE:oriente}).",
+      "laminas": [
+        {
+          "foto": "aldea/05",
+          "t": "6 semanas de la fábrica a tus huéspedes",
+          "s": "3 de fábrica, 1 de instalación y 2 de lanzamiento."
+        },
+        {
+          "foto": "aldea/01",
+          "t": "Sobre plintos, sin cimientos corridos",
+          "s": "Menos hormigón y menos escombro en tu terreno."
+        },
+        {
+          "foto": "aldea/11",
+          "t": "Suite de 30 m², Amazonía: {cprecio:CARGO_M30_SUITE:oriente} + IVA ({cahorro:CARGO_M30_SUITE:oriente})",
+          "s": "Lujo."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-20",
+      "segmento": "comercial",
+      "palabra": "OFICINA",
+      "angulo": "oficina amplia",
+      "caption": "oficina de 60 m² en contenedor\nUna oficina de lujo de 60 m² en planta libre, con baño y cocineta, cuesta {cprecio:CARGO_O60:sierra} + IVA ({cahorro:CARGO_O60:sierra}) en Quito y los valles: 4 semanas de fábrica y 1 de instalación. La foto es un restaurante en contenedor en Riobamba.",
+      "laminas": [
+        {
+          "foto": "hambur/10",
+          "t": "60 m² para tu negocio",
+          "s": "Restaurante en contenedor, Riobamba."
+        },
+        {
+          "foto": "hambur/05",
+          "t": "Oficina de 60 m²: {cprecio:CARGO_O60:sierra} + IVA ({cahorro:CARGO_O60:sierra})",
+          "s": "Lujo, Quito y los valles, planta libre con baño y cocineta."
+        },
+        {
+          "foto": "hambur/02",
+          "t": "4 semanas de fábrica, 1 de instalación",
+          "s": "Con tu terreno listo."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-21",
+      "segmento": "ceo",
+      "palabra": "CEO",
+      "angulo": "cupos y CEO",
+      "caption": "habla con el CEO antes de que se acaben los cupos\n{cupos_frase}. Antes de reservar, habla 20 minutos por videollamada, gratis, con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias.",
+      "laminas": [
+        {
+          "foto": "byron/retrato-silla",
+          "t": "{cupos_titulo}",
+          "s": "Antes de reservar, habla con el CEO."
+        },
+        {
+          "foto": "byron/obra-con-el-maestro",
+          "t": "20 minutos gratis con Byron Cujano",
+          "s": "Empresario, constructor y CEO de 321 Soluciones Inmobiliarias."
+        },
+        {
+          "foto": "byron/obra-maestro-planos",
+          "t": "Reservar no te ata",
+          "s": "10 días para firmar y el 100 % de vuelta si desistes dentro del plazo."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-22",
+      "segmento": "costa",
+      "palabra": "AIRBNB",
+      "angulo": "renta en Ayangue",
+      "caption": "cuánto renta un alojamiento en Ayangue\nEn Ayangue, el 25 % de alojamientos que más factura gana {airroi:ayangue:p75} al mes (AirROI, 12 meses a septiembre de 2026). Dato del mercado, no garantía. Casa de lujo de 60 m² con 2 dormitorios en la Costa: {cprecio:CARGO_C60_2D:costa} + IVA ({cahorro:CARGO_C60_2D:costa}).",
+      "laminas": [
+        {
+          "foto": "ayangue/09",
+          "t": "En Ayangue, el 25 % que más factura gana {airroi:ayangue:p75} al mes",
+          "s": "Fuente: AirROI, 12 meses a septiembre de 2026. Dato del mercado, no garantía."
+        },
+        {
+          "foto": "ayangue/07",
+          "t": "Casa de 60 m², 2 dormitorios: {cprecio:CARGO_C60_2D:costa} + IVA ({cahorro:CARGO_C60_2D:costa})",
+          "s": "Lujo, Costa."
+        },
+        {
+          "foto": "ayangue/06",
+          "t": "Ventanales al mar",
+          "s": "Cabina Ayangue, Santa Elena."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-23",
+      "segmento": "sierra",
+      "palabra": "TERRENO",
+      "angulo": "casa de campo",
+      "caption": "casa de campo en contenedor en la Sierra\nCasa de lujo de 90 m² con 3 dormitorios en Quito y los valles: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra}) ({cm2:CARGO_C90_3D:sierra} por m²). Quien reserve hasta el viernes 27 de noviembre asegura el precio 2026 y recibe el estudio de mercado y la factibilidad sin costo.",
+      "laminas": [
+        {
+          "foto": "chim/07",
+          "t": "Tu casa de campo, frente a la montaña",
+          "s": "Lujo en contenedor para la Sierra."
+        },
+        {
+          "foto": "chim/03",
+          "t": "Casa de 90 m²: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra})",
+          "s": "3 dormitorios, lujo, Quito y los valles: {cm2:CARGO_C90_3D:sierra} por m²."
+        },
+        {
+          "foto": "chim/06",
+          "t": "Con estudio de mercado y factibilidad",
+          "s": "Sin costo para quien reserva en Black Friday."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "segmento": "migrante",
+      "palabra": "ECUADOR",
+      "angulo": "casa en la playa",
+      "caption": "tu casa en la playa en Ecuador\nCasa de lujo de 90 m² con 3 dormitorios en la Costa: {cprecio:CARGO_C90_3D:costa} + IVA ({cahorro:CARGO_C90_3D:costa}). Reservas con el enlace de pago desde donde vives, y hablas gratis con Byron Cujano, CEO de 321.",
+      "laminas": [
+        {
+          "foto": "ayangue/05",
+          "t": "La casa en la playa que sueñas desde lejos",
+          "s": "En contenedor, de lujo, frente al mar."
+        },
+        {
+          "foto": "ayangue/08",
+          "t": "Casa de 90 m², Costa: {cprecio:CARGO_C90_3D:costa} + IVA ({cahorro:CARGO_C90_3D:costa})",
+          "s": "3 dormitorios, lujo."
+        },
+        {
+          "foto": "byron/reunion-cliente",
+          "t": "Reservas desde donde vives",
+          "s": "Con el enlace de pago, y hablas gratis con el CEO."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-25",
+      "segmento": "general",
+      "palabra": "PRECIO",
+      "angulo": "faltan 2 días",
+      "caption": "últimos días del Black Friday de cargotectura\nFaltan {faltan} días. {cupos_frase}. Quien reserve hasta el viernes 27 de noviembre a las 23:59 asegura el descuento de hasta 10 %, el precio 2026 y los bonos.",
+      "laminas": [
+        {
+          "foto": "yambo/01",
+          "t": "Faltan {faltan} días",
+          "s": "Para asegurar hasta 10 % de descuento y el precio 2026."
+        },
+        {
+          "foto": "aldea/12",
+          "t": "{cupos_titulo}",
+          "s": "Cuando se acaban, la oferta queda agotada."
+        },
+        {
+          "foto": "chim/08",
+          "t": "Termina el viernes 27 de noviembre, 23:59",
+          "s": "No se extiende."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-26",
+      "segmento": "general",
+      "palabra": "PRECIO",
+      "angulo": "mañana termina",
+      "caption": "mañana termina el Black Friday de cargotectura\nViernes 27 de noviembre a las 23:59 se acaban el descuento de hasta 10 %, el precio 2026 y los bonos. Quien reserve hasta entonces tiene 10 días para firmar y el 100 % de vuelta si desiste dentro del plazo.",
+      "laminas": [
+        {
+          "foto": "chim/04",
+          "t": "Mañana termina",
+          "s": "Black Friday de cargotectura: viernes 27 de noviembre, 23:59."
+        },
+        {
+          "foto": "yambo/02",
+          "t": "Lo que se acaba",
+          "s": "El descuento de hasta 10 %, el precio 2026 y los bonos."
+        },
+        {
+          "foto": "aldea/06",
+          "t": "Lo que te protege",
+          "s": "10 días para firmar y el 100 % de vuelta si desistes dentro del plazo."
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-27",
+      "segmento": "general",
+      "palabra": "PRECIO",
+      "angulo": "último día",
+      "caption": "último día del Black Friday de cargotectura\nHoy, hasta las 23:59. Hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². No se extiende.",
+      "laminas": [
+        {
+          "foto": "chim/05",
+          "t": "Hoy, hasta las 23:59",
+          "s": "Último día del Black Friday de cargotectura."
+        },
+        {
+          "foto": "yambo/03",
+          "t": "Hasta 10 % de descuento",
+          "s": "10 días para firmar. Si desistes dentro del plazo, te devolvemos el 100 %."
+        },
+        {
+          "foto": "aldea/07",
+          "t": "No se extiende",
+          "s": "A las 23:59 termina."
+        }
+      ]
+    }
+  ],
+  "hoy": {
+    "fecha": "2026-11-03",
+    "palabra": "PRECIO",
+    "caption": "casas y suites de lujo en contenedor en Ecuador\nLujo a menos de $700 por m² + IVA en suites y casas de 60 m² o más, en Quito y los valles. Obras reales que hoy reciben huéspedes: Stellar Suite en el Chimborazo, Hawkay Glamping en Yambo y Cabina Ayangue frente al mar."
+  },
+  "anuncios": [
+    {
+      "id": "bf-costa",
+      "segmento": "costa",
+      "palabra": "AIRBNB",
+      "formato": "4:5 imagen",
+      "fuente": "ayangue/09",
+      "titulo": "Tu Airbnb frente al mar: {cprecio:CARGO_S60_1D:costa} + IVA ({cahorro:CARGO_S60_1D:costa})",
+      "texto": "Suite de lujo de 60 m² en contenedor para la Costa: {cprecio:CARGO_S60_1D:costa} + IVA ({cahorro:CARGO_S60_1D:costa}).\nEn Olón, el 25 % de alojamientos que más factura gana {airroi:olon:p75} al mes (AirROI, 12 meses a sep-2026; dato del mercado, no garantía).\nBlack Friday hasta el viernes 27 de noviembre, 23:59: hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². Aseguras el precio con una reserva de $600, que se descuenta completa del total. {cupos_frase}.\nEscríbenos AIRBNB y te mandamos cuánto factura un alojamiento en tu playa.",
+      "descripcion": "Black Friday · hasta el 27 de noviembre",
+      "imagen": {
+        "t": "Tu Airbnb frente al mar",
+        "s": "Suite de 60 m², lujo, Costa: {cprecio:CARGO_S60_1D:costa} + IVA ({cahorro:CARGO_S60_1D:costa})."
+      }
+    },
+    {
+      "id": "bf-sierra",
+      "segmento": "sierra",
+      "palabra": "TERRENO",
+      "formato": "4:5 imagen",
+      "fuente": "chim/10",
+      "titulo": "¿Tienes un terreno en la Sierra?",
+      "texto": "Casa de lujo de 60 m² con 2 dormitorios en contenedor: {cprecio:CARGO_C60_2D:sierra} + IVA ({cahorro:CARGO_C60_2D:sierra}) en Quito y los valles ({cm2:CARGO_C60_2D:sierra} por m²; la tradicional de lujo está en {trad:sierra} por m²).\n4 semanas de fábrica y 1 de instalación, con el terreno listo.\nBlack Friday hasta el viernes 27 de noviembre, 23:59: hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². Aseguras el precio con una reserva de $600, que se descuenta completa del total. {cupos_frase}.\nEscríbenos TERRENO y te mandamos el precio para tu terreno.",
+      "descripcion": "Lujo a menos de $700 por m² en 60 m² o más",
+      "imagen": {
+        "t": "¿Tienes un terreno en la Sierra?",
+        "s": "Casa de 60 m², 2 dormitorios, lujo: {cprecio:CARGO_C60_2D:sierra} + IVA ({cahorro:CARGO_C60_2D:sierra}). Quito y los valles."
+      }
+    },
+    {
+      "id": "bf-migrante",
+      "segmento": "migrante",
+      "palabra": "ECUADOR",
+      "formato": "4:5 imagen",
+      "fuente": "yambo/04",
+      "titulo": "Tu casa en Ecuador, aunque vivas lejos",
+      "texto": "Reservas con el enlace de pago desde donde vives y hablas 20 minutos por videollamada, gratis, con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias.\nCasa de lujo de 90 m² con 3 dormitorios en Quito y los valles: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra}).\nBlack Friday hasta el viernes 27 de noviembre, 23:59: hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². Aseguras el precio con una reserva de $600, que se descuenta completa del total. {cupos_frase}.\nEscríbenos ECUADOR y te mandamos el precio de tu casa.",
+      "descripcion": "Habla gratis con el CEO de 321",
+      "imagen": {
+        "t": "Tu casa en Ecuador, aunque vivas lejos",
+        "s": "Reservas desde donde estés y hablas gratis con el CEO de 321."
+      }
+    },
+    {
+      "id": "bf-amazonia",
+      "segmento": "amazonia",
+      "palabra": "GLAMPING",
+      "formato": "4:5 imagen",
+      "fuente": "aldea/10",
+      "titulo": "Tu glamping en la Amazonía",
+      "texto": "Cuatro suites de lujo de 15 m² en contenedor, cada una con baño y mesón de cocina: {cprecio:CARGO_M60_4X15:oriente} + IVA ({cahorro:CARGO_M60_4X15:oriente}) en la Amazonía.\nFoto: La Aldea, Olón: cabañas en contenedor que hoy reciben huéspedes.\nBlack Friday hasta el viernes 27 de noviembre, 23:59: hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². Aseguras el precio con una reserva de $600, que se descuenta completa del total. {cupos_frase}.\nEscríbenos GLAMPING y te mandamos el precio.",
+      "descripcion": "Black Friday · hasta el 27 de noviembre",
+      "imagen": {
+        "t": "Tu glamping en la Amazonía",
+        "s": "4 suites de 15 m², lujo: {cprecio:CARGO_M60_4X15:oriente} + IVA ({cahorro:CARGO_M60_4X15:oriente})."
+      }
+    },
+    {
+      "id": "bf-comercial",
+      "segmento": "comercial",
+      "palabra": "OFICINA",
+      "formato": "4:5 imagen",
+      "fuente": "gasol/03",
+      "titulo": "Tu oficina, lista en semanas",
+      "texto": "Oficina de lujo de 30 m² en contenedor, con baño y mesón: {cprecio:CARGO_O30:sierra} + IVA ({cahorro:CARGO_O30:sierra}) en Quito y los valles. 3 semanas de fábrica y 1 de instalación, con el terreno listo.\nFoto: oficina en contenedor en una gasolinera de Riobamba.\nBlack Friday hasta el viernes 27 de noviembre, 23:59: hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². Aseguras el precio con una reserva de $600, que se descuenta completa del total. {cupos_frase}.\nEscríbenos OFICINA y te mandamos el precio de tu oficina o local.",
+      "descripcion": "Black Friday · hasta el 27 de noviembre",
+      "imagen": {
+        "t": "Tu oficina, lista en semanas",
+        "s": "Oficina de 30 m², lujo: {cprecio:CARGO_O30:sierra} + IVA ({cahorro:CARGO_O30:sierra}). Quito y los valles."
+      }
+    },
+    {
+      "id": "bf-video",
+      "segmento": "general",
+      "palabra": "PRECIO",
+      "formato": "9:16 video",
+      "fuente": "reel",
+      "titulo": "Lujo a menos de $700 por m²",
+      "texto": "Cargotectura de lujo en Ecuador, con obras reales que hoy reciben huéspedes.\nBlack Friday hasta el viernes 27 de noviembre, 23:59: hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². Aseguras el precio con una reserva de $600, que se descuenta completa del total. 10 días para firmar; si desistes dentro del plazo, te devolvemos el 100 %. {cupos_frase}.\nEscríbenos PRECIO y te mandamos el precio Black Friday de tu suite.",
+      "descripcion": "+ IVA · 60 m² o más · Quito y los valles"
+    }
+  ],
+  "anuncios_config": {
+    "cuenta": "Le Paysage Properties (elegir en Marketing → Publicidad; la predeterminada no se toca)",
+    "pagina": "321 Negocios Inmobiliario",
+    "instagram": "@tresdosuno.inmo",
+    "nombre_campana": "Black Friday cargotectura 2026 (el nombre debe decir «Black Friday»: así la pausa sola apagar.py el 28 a las 00:00)",
+    "objetivo": "Interacción · mensajes a WhatsApp (OUTCOME_ENGAGEMENT, destino WhatsApp)",
+    "boton": {
+      "type": "WHATSAPP_MESSAGE",
+      "value": {
+        "app_destination": "WHATSAPP"
+      },
+      "mensaje_predefinido": "la palabra de cada anuncio (AIRBNB, TERRENO, ECUADOR, GLAMPING, OFICINA, PRECIO)"
+    },
+    "presupuesto": "$5 al día en un solo conjunto (ABO, is_adset_budget_sharing_enabled=false), del 4 al 27 de noviembre: $120 como máximo",
+    "inicio": "2026-11-04T00:00:00-05:00",
+    "fin": "2026-11-27T23:59:00-05:00",
+    "publico": "Amplio: Ecuador, 25 a 65 años, Advantage+ audiencia (Meta pide age_min ≤ 25 y age_max 65), sin intereses. El segmento lo eligen los creativos (ver SEGMENTOS.md). Para el creativo de migrantes, Byron puede decidir sumar países donde viven ecuatorianos (EE. UU., España, Italia): cambia el gasto, se decide aparte.",
+    "anuncios": "los 6 creativos (5 segmentos + reel) en el mismo conjunto; Meta reparte el gasto hacia el que mejor responde. La palabra llega como primer mensaje y el agente sabe el segmento.",
+    "estado": "Nada creado en Meta. Se crea en pausa solo con el «dale» de Byron, y el 28 a las 00:00 se pausa (apagar.py).",
+    "nombre_anuncios": "cada anuncio lleva en su nombre el id de su creativo (bf-costa, bf-sierra, bf-migrante, bf-amazonia, bf-comercial, bf-video) para medir reservas por anuncio",
+    "optimizacion": "Por ahora mensajes de WhatsApp; el éxito se mide en reservas pagadas con medir.py. Optimizar a Purchase (OUTCOME_SALES, píxel 698958766431367) es la opción A de MEDICION.md: decide Byron."
+  }
+}

@@ -3,11 +3,15 @@
 import { normalizar, prepararFuente } from '@/lib/pdf-321'
 import { POR_QUE_CHICOS } from '@/lib/cargotectura-promesa'
 import datos from '@/data/calculadora-proyecto.json'
+import { cuentaDeCotizacion, fraseDescuento, textoTramos, ofertaAbierta, type OfertaPublica } from '@/lib/oferta-reserva'
 
 export type DatosCotizacion = {
   ciudad: string; uso: string; acabado: string; incluye: string[]
-  lineas: { texto: string; monto: number }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
+  /** `m2`: m² de un módulo de la línea (define su descuento en la oferta). */
+  lineas: { texto: string; monto: number; m2?: number }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
   flete: number; subtotal: number; iva: number; total: number; m2: number; unidades: string
+  /** Contenedores (cuentan los cupos de fabricación de la oferta). */
+  contenedores?: number
   obraM2: number; tradicionalM2: number; difTradPct: number; semanas: number | null
   renta: null | { ganancia: number; roi: number; recupera: string; diezAnios: number; mesInicio: number; administra: string; supuesto: string; tipos: { texto: string; ocupacion: number; tarifa: number }[] }
   fuentes: string[]
@@ -22,7 +26,12 @@ export const cotizacionArmada = () => ultima
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const CARBON: [number, number, number] = [35, 33, 44], PINO: [number, number, number] = [0, 100, 52], CREMA: [number, number, number] = [246, 241, 230], CALENDULA: [number, number, number] = [252, 189, 28]
 
-export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string; reserva?: { monto: number; dias: number } | null }): Promise<Blob> {
+export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string; reserva?: { monto: number; dias: number; promo?: OfertaPublica | null } | null }): Promise<Blob> {
+  // Oferta vigente al descargar (lib/oferta-reserva.ts): el descuento por tamaño de módulo en el resumen, en el total y en la reserva.
+  const promo = ofertaAbierta(o.reserva?.promo) ? o.reserva!.promo! : null
+  // La cuenta honesta: precio total que de verdad paga con el descuento y el saldo después de la reserva.
+  const bf = promo ? cuentaDeCotizacion(promo, d) : null
+  const k = bf?.k ?? null
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const f = await prepararFuente(doc)
@@ -57,6 +66,14 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   if (d.difTradPct < 0) { doc.setTextColor(...PINO); doc.setFont(f, 'bold'); doc.text(t(`${Math.round(-d.difTradPct)} % menos que construir tradicional`), W - M - 5, y + 20, { align: 'right' }); doc.setTextColor(...CARBON) }
   if (d.semanas) { doc.setFont(f, 'normal'); doc.text(t(`Listo en ${d.semanas} semanas`), W - M - 5, y + 26, { align: 'right' }) }
   y += 38
+  if (promo && k) {
+    doc.setFillColor(11, 10, 15); doc.roundedRect(M, y - 4, W - 2 * M, 22, 3, 3, 'F')
+    doc.setTextColor(...CALENDULA); doc.setFont(f, 'bold'); doc.setFontSize(9); doc.text(t(`${promo.nombre.toUpperCase()} · HASTA EL ${promo.termina_texto.toUpperCase()}`), M + 5, y + 3)
+    doc.setTextColor(255, 255, 255); doc.setFont(f, 'normal'); doc.setFontSize(10)
+    doc.text(t(`${bf!.etiqueta} sobre tus módulos: ahorras ${usd(bf!.ahorro)} + IVA. Tu reserva de ${usd(k.reserva)} se descuenta al firmar.`), M + 5, y + 10)
+    doc.setFont(f, 'bold'); doc.setFontSize(13); doc.text(t(`Precio total ${usd(k.precioTotal)}`), W - M - 5, y + 11, { align: 'right' })
+    doc.setTextColor(...CARBON); y += 26
+  }
 
   titulo('Tu proyecto')
   d.lineas.forEach((l) => fila(l.texto, usd(l.monto)))
@@ -66,6 +83,11 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   fila(d.flete ? `Transporte, logística y maniobras (${usd(d.flete)}, ya sumados en cada módulo)` : 'Transporte, logística y maniobras', d.flete ? 'Incluido' : 'Sin costo')
   doc.setDrawColor(200, 196, 186); doc.line(M, y - 2, W - M, y - 2); y += 2
   fila('Subtotal sin IVA', usd(d.subtotal)); fila('IVA (15 %)', usd(d.iva)); fila('Total con IVA', usd(d.total), true)
+  if (promo && k) {
+    fila(`${promo.nombre} ${bf!.etiqueta} sobre el precio de tus módulos`, `-${usd(bf!.ahorro)} + IVA`)
+    fila(`Precio total con ${promo.nombre}`, usd(k.precioTotal), true)
+    fila('· Reserva hoy (se descuenta del total al firmar)', usd(k.reserva)); fila('· Saldo después de la reserva', usd(k.saldo))
+  }
 
   titulo(`Acabado ${d.acabado}: incluye`)
   d.incluye.forEach((x) => parrafo(`· ${x}`, 10))
@@ -97,8 +119,21 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   // Reserva: monto y días del Catálogo 321 (los trae quien pide el PDF); sin ítem en el catálogo, no se ofrece.
   if (o.reserva) {
     titulo('Reserva tu precio')
-    fila('Reserva (se descuenta del total al firmar)', usd(o.reserva.monto), true)
-    parrafo(`Con la reserva congelamos el precio de esta cotización durante ${o.reserva.dias} días. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar, por el enlace que te enviamos por WhatsApp o por transferencia.`)
+    if (promo) {
+      fila(`Reserva ${promo.nombre} (se descuenta del total al firmar)`, usd(o.reserva.monto), true)
+      parrafo(`${fraseDescuento(promo)}: ${textoTramos(promo)}, sobre el precio de cada módulo con el transporte incluido.`)
+      parrafo(promo.texto_reserva)
+      if (promo.precio_siguiente) parrafo(promo.precio_siguiente)
+      if (promo.bonos.length) {
+        fila(`Bonos si reservas hasta el ${promo.termina_texto}`, promo.bonos_minimo > 0 ? `al menos ${usd(promo.bonos_minimo)}` : '', true)
+        promo.bonos.forEach((b) => fila(`· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}`, b.precio || b.etiqueta || 'Incluido'))
+      }
+      if (promo.plazos) parrafo(promo.plazos)
+      parrafo(`Condiciones completas: ${o.web}/cargotectura/black-friday. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar, por el enlace que te enviamos por WhatsApp o por transferencia.`)
+    } else {
+      fila('Reserva (se descuenta del total al firmar)', usd(o.reserva.monto), true)
+      parrafo(`Con la reserva congelamos el precio de esta cotización durante ${o.reserva.dias} días. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar, por el enlace que te enviamos por WhatsApp o por transferencia.`)
+    }
     const c = datos.pago.cuenta
     parrafo(`Transferencia: ${c.banco}, ${c.tipo.toLowerCase()} ${c.numero}, a nombre de ${c.titular} (RUC ${c.ruc}). Envía el comprobante por WhatsApp para confirmar tu reserva.`)
   }

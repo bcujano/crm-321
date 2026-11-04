@@ -7,10 +7,11 @@ import { Loader2, RefreshCw } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { acaFetch } from '@/lib/academy/cliente'
-import { lecturasAtribucion } from '@/lib/lecturas-atribucion'
+import { lecturasAtribucion, lecturasPalabras } from '@/lib/lecturas-atribucion'
+import type { EmbudoPalabras, FilaEmbudo } from '@/lib/marketing/embudo-palabras'
 import type { Atribucion, GrupoAtr } from '@/lib/marketing/atribucion-resultados'
 
-type Respuesta = Atribucion & { pendienteMigracion?: boolean }
+type Respuesta = Atribucion & { pendienteMigracion?: boolean; palabras?: EmbudoPalabras | null }
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 
 function Tabla({ titulo, filas, nombre }: { titulo: string; filas: GrupoAtr[]; nombre: (c: string) => React.ReactNode }) {
@@ -48,7 +49,7 @@ export function QuePiezasTraenClientes() {
   }, [])
   useEffect(() => { void cargar() }, [cargar])
   const nombre = useCallback((c: string) => (c === 'reel' ? 'Reels' : c === 'carrusel' ? 'Carruseles' : c), [])
-  const lecturas = useMemo(() => (a && !a.pendienteMigracion ? lecturasAtribucion(a, nombre) : []), [a, nombre])
+  const lecturas = useMemo(() => (a && !a.pendienteMigracion ? [...lecturasPalabras(a.palabras), ...lecturasAtribucion(a, nombre)] : []), [a, nombre])
   const nombrePieza = useCallback((c: string) => {
     const f = a?.porPieza.find((x) => x.clave === c)
     return <span><span className="font-mono">{c}</span>{f?.pieza ? ` · ${f.pieza.tema.slice(0, 60) || 'sin tema'}` : ' · pieza desconocida'}</span>
@@ -82,9 +83,39 @@ export function QuePiezasTraenClientes() {
                 <Tabla titulo="Por estilo" filas={a.porEstilo} nombre={nombre} />
                 <Tabla titulo="Por tipo" filas={a.porTipo} nombre={nombre} />
               </div>}
+          {!!a.palabras?.comentarios && <Embudo filas={a.palabras.porPalabra} porPieza={a.palabras.porPieza} />}
           <p className="text-[11px] text-text-muted">Solo cuenta lo que se puede rastrear (enlace con código, mensaje de WhatsApp con código o palabra clave). Se toma la primera pieza que trajo al lead.</p>
         </div>
       )}
     </section>
+  )
+}
+
+/** De la palabra clave a la reserva pagada: el único éxito es la reserva o la compra (Byron, 2026-11-03). */
+function Embudo({ filas, porPieza }: { filas: FilaEmbudo[]; porPieza: FilaEmbudo[] }) {
+  const [verPiezas, setVerPiezas] = useState(false)
+  const lista = verPiezas ? porPieza.slice(0, 20) : filas
+  return (
+    <div className="overflow-x-auto">
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <p className="flex items-center gap-1 text-xs font-medium text-text-muted">De la palabra clave a la reserva <Ayuda termino="embudo_palabra_clave" /></p>
+        <button type="button" onClick={() => setVerPiezas((v) => !v)} className="text-[11px] text-accent hover:underline">{verPiezas ? 'Ver por palabra' : 'Ver por pieza'}</button>
+      </div>
+      <table className="w-full text-xs">
+        <thead><tr className="border-b border-border text-left text-text-muted">
+          <th className="py-1 pr-3 font-medium">{verPiezas ? 'Pieza · palabra' : 'Palabra'}</th><th className="px-2 text-right font-medium">Comentarios</th><th className="px-2 text-right font-medium">Personas</th>
+          <th className="px-2 text-right font-medium">Con teléfono</th><th className="px-2 text-right font-medium">Videollamada</th><th className="px-2 text-right font-medium">Reservas pagadas</th><th className="pl-2 text-right font-medium">Ventas</th>
+        </tr></thead>
+        <tbody>{lista.map((f) => (
+          <tr key={f.clave} className="border-b border-border/50">
+            <td className="py-1 pr-3 font-mono">{f.clave}</td>
+            <td className="px-2 text-right tabular-nums">{f.comentarios}</td><td className="px-2 text-right tabular-nums">{f.personas}</td>
+            <td className="px-2 text-right tabular-nums">{f.conTelefono}</td><td className="px-2 text-right tabular-nums">{f.videollamada}</td>
+            <td className="px-2 text-right tabular-nums font-semibold">{f.reservas}{f.dolaresReserva ? ` · ${usd(f.dolaresReserva)}` : ''}</td>
+            <td className="pl-2 text-right tabular-nums">{f.ventas}{f.dolaresVenta ? ` · ${usd(f.dolaresVenta)}` : ''}</td>
+          </tr>))}
+        </tbody>
+      </table>
+    </div>
   )
 }

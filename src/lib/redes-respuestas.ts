@@ -74,8 +74,12 @@ const PROHIBIDAS = ['gracias por tu interés', 'gracias por tu interes', 'no dud
 // Spam típico de cuentas que venden promoción (en inglés casi siempre): no se responde aunque la IA conteste
 const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes)|pulsa (el )?bot[oó]n|te (env[ií]o|mando|comparto) (la|el|mi) (gu[ií]a|ebook|training|masterclass)|(gu[ií]a|ebook) (gratis|gratuita))/i
 // Flujo automático de otra cuenta (la marca comentó en su video y su bot manda la guía): no es un cliente y contestarle arma un ida y
-// vuelta entre bots (caso Byron Cujano, 2026-11-03)
-const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy)/i
+// vuelta entre bots (caso Byron Cujano, 2026-11-03). También el setter de otra cuenta que le pregunta a la marca por SU nicho o lo
+// que vende para ofrecerle su servicio: un cliente habla de su caso, no del nicho de la marca
+const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“']|(sobre|cu[aá]l es) tu nicho|qu[eé] (tipo de )?contenido est[aá]s (creando|haciendo|subiendo)|qu[eé] est[aá]s vendiendo (con|por|en) (ig|instagram)\b)/i
+// Reclamo de quien sale en una publicación (pide quitar su nombre, fotos o el post, o dice que no dio permiso): solo una persona del
+// equipo puede hacerlo, así que el agente no promete nada (caso Stelar Suites en 321, 2026-11-04: «procedemos a retirar las imágenes»)
+const RECLAMO = /(\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b[^.?!]{0,60}\b(publicaci[oó]n|post|fotos?|im[aá]gen(es)?|videos?|nombre|logo|contenido)|\b(publicaci[oó]n|fotos?|im[aá]gen(es)?|nombre|logo)\b[^.?!]{0,40}\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b|sin (nuestro|mi|su) (permiso|autorizaci[oó]n|consentimiento)|derechos de autor)/i
 // Comentario sin pregunta ni intención: solo emojis, etiquetas o un saludo corto
 export const soloCortesia = (t: string) => !/[?¿]/.test(t) && t.replace(/@[\w.]+/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\s!.,]/gu, '').length <= 30 &&
   !/(info|precio|costo|cuánto|cuanto|pedido|quiero|necesito|ayuda|interesa)/i.test(t)
@@ -86,10 +90,12 @@ const frases = (t: string) => t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).
  * Control fijo, sin IA, antes de enviar (regla C y «el agente cumple siempre»). Devuelve el texto listo o '' si no se debe enviar, con
  * lo que quitó y por qué.
  */
-export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: number, entrante = ''): { texto: string; quitado: string[]; avisar: boolean } {
+export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: number, entrante = '', dm = max > 280): { texto: string; quitado: string[]; avisar: boolean } {
   const quitado: string[] = []
   if (SPAM.test(entrante)) return { texto: '', quitado: ['IGNORAR', 'spam de promoción'], avisar: false }
   if (BOT_AJENO.test(entrante)) return { texto: '', quitado: ['IGNORAR', 'mensaje automático de otra cuenta'], avisar: false }
+  const pase = (inicio: string) => dm ? `${inicio} En un momento te responde una persona del equipo.` : `${inicio.replace(/\.$/, ',')} te escribo por mensaje directo.`
+  if (RECLAMO.test(entrante)) return { texto: pase('Gracias por avisarnos.'), quitado: ['reclamo: lo atiende una persona'], avisar: true }
   const cortesia = !!entrante && soloCortesia(entrante)
   let t = (crudo || '').trim().replace(/^["«]|["»]$/g, '').trim()
   // [AVISAR]: la persona pidió que la contacten; la respuesta sale y además se avisa a una persona del equipo
@@ -115,8 +121,13 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     if (inventada) { quitado.push(`precio que no está en la publicación «${inventada}»`); return false }
     return true
   })
-  // Si pidió que lo contacten, solo va el «te escribo»: nada de vender encima
-  if (avisar && buenas.length > 1) { quitado.push('pidió que lo contacten: solo la primera frase'); buenas.splice(1) }
+  // Si pidió que lo contacten, solo va el «te escribo» (en un DM, que responde una persona): nada de vender encima. Si la IA no lo dijo
+  // en la primera frase, sale el pase fijo
+  if (avisar && (buenas.length > 1 || !buenas.length)) {
+    const dice = dm ? /(una persona|te (respond|contest|escrib))/i : /(mensaje directo|te escrib)/i
+    quitado.push('pidió que lo contacten: solo el pase a una persona')
+    buenas.splice(0, buenas.length, buenas[0] && dice.test(buenas[0]) ? buenas[0] : pase('Gracias por escribir.'))
+  }
   // A un emoji o una felicitación se le agradece, no se le vende
   if (cortesia && !avisar) {
     const VENTA = /(si quieres|cuando quieras|wa\.me|https?:|whatsapp|escr[ií]b|mensaje directo|pedido|diagn[oó]stico)/i
@@ -126,6 +137,10 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     if (sinVenta.length && (sinVenta.length < buenas.length || sinVenta[0] !== buenas[0])) { quitado.push('cortesía: una frase y sin venta'); buenas.splice(0, buenas.length, ...sinVenta) }
   }
   t = buenas.join(' ').replace(/\s{2,}/g, ' ').trim()
+  // La IA se quedó sin espacio a mitad de frase: esa frase no sale (nada cortado a la mitad)
+  if (frases(t).length > 1 && !/([.!?…)»"]|\p{Extended_Pictographic}|wa\.me\/\S+|https?:\/\/\S+)\s*$/u.test(t)) {
+    quitado.push('frase cortada a la mitad'); t = frases(t).slice(0, -1).join(' ')
+  }
   if (t.length > max) {
     const corte = t.slice(0, max), fin = Math.max(corte.lastIndexOf('. '), corte.lastIndexOf('! '), corte.lastIndexOf('? '))
     t = (fin > max * 0.5 ? corte.slice(0, fin + 1) : corte).trim()

@@ -3,6 +3,155 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.42 · 2026-11-04 — Historias de Facebook (foto y video 9:16) desde el publicador (LEER si publicas historias)
+
+- Antes una pieza `story` con plataforma Facebook se omitía en silencio. Ahora sale como **historia de la página** (`lib/historia-facebook.ts`):
+  foto → `/photos` sin publicar + `/photo_stories`; video/animación MP4 → `/video_stories` (start → subida por `file_url`, con respaldo binario → espera `ready` → finish).
+  Lo usan el publicador programado (`api/post-pro/schedule`) y la publicación inmediata (`api/post-pro/publish`). El camino de Instagram no cambió.
+  El resultado queda como `{platform:'facebook', tipo:'story', post_id}`; los lectores de métricas ya ignoran `tipo:'story'`.
+- Uso: crear la pieza con `tipo: story`, `plataformas: ['instagram','facebook']` (o solo una) y la foto/MP4 en `media_urls`. Cada red se reintenta por separado.
+- Requisitos de Meta (doc page-stories-api): video 9:16 (1080×1920 ideal, mín. 540×960), 24–60 fps, H.264/AAC, **máx. 60 s**; foto ≤10 MB; la imagen/video no puede haberse usado en otra publicación.
+  Si el video es de IA se puede mandar `parametros.generada_con_ia = true`.
+- Validado el 4-nov SIN publicar (`node scripts/validar-historias-fb.mjs <ruta .env.local>`, solo lecturas): el token tiene `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`;
+  el usuario tiene la tarea `CREATE_CONTENT` en «321 Negocios Inmobiliario» y `/stories` responde. **No se publicó ninguna historia real**: la primera salida real aún no se ha probado
+  (solo Byron la autoriza); si falla, el error exacto de Meta queda en `error_mensaje` de la pieza.
+- `api/marketing-ia/estrategia`: las piezas nuevas del plan, historias incluidas, salen por Instagram y Facebook (orden de Byron, 4-nov). Las ya programadas no se tocan.
+- **Prueba real hecha (4-nov, con el «dale» de Byron):** historia de foto publicada en la página «321 Negocios Inmobiliario» con la lámina del 4-nov «23 días» (de la pieza `1c846f46…`, que sigue pendiente solo para Instagram): `post_id 2193370728238390`, `photo_id 1501599725401225`. Funciona la foto.
+- **Prueba real de video hecha (4-nov, «dale» de Byron; NO se borra):** animación MP4 9:16 de 8 s (1080×1920, H.264/AAC, hecha con ffmpeg a partir de la lámina «23 días», pieza `34ed16c0…`), alojada en `ai-generated-ads/pruebas/historia-video-bf-2026-11-04.mp4`. Salió como historia en **Instagram** (`media_id 18132208426816987`, cuenta 17841445688986577) y en **Facebook** (`post_id 1143574224804922`, video `2234580407098780`). Hallazgo: Meta no procesa el video hasta el `finish`; el estado tras subir es `upload_complete` (no `ready`). La librería esperaba `ready` y daba «tiempo agotado»: corregido. Quedó huérfano un video de historia sin publicar (`status` caducará solo) de la primera corrida.
+
+## §0.41 · 2026-11-04 — Black Friday redes: nueva sesión dueña única (LEER antes de tocar la campaña)
+
+- Desde hoy una sola sesión («Black Friday redes — dueña») modifica `scripts/redes/black-friday-2026/`, `src/data/black-friday-palabras.json` y las piezas
+  de la campaña; las demás piden en la tabla «Solicitudes» de `docs/handoff/black-friday-redes.md`.
+- Estado verificado con `medir.py` (4-nov 00:41): reel R-V9RP y R-ERMM publicados; 24 carruseles pendientes del 4 al 27-nov; 0 reservas pagadas, 0 leads por pieza salvo 1 en R-V9RP. Solicitudes: ninguna. Nada se regeneró.
+- Pendiente de Byron: borrar a mano el reel mudo (https://www.instagram.com/reel/DfTfux9D4HC/). Apagado automático: 28-nov 00:00.
+
+## §0.40 · 2026-11-03 (23:00) — BF arrancó: agente de comentarios encendido, ahorro «+ IVA» (LEER antes de tocar la campaña)
+
+- bf-agente creó y encendió `oferta_agente` y `redes_lead` (mismo contenido de las SQL 101 y 102) y probó el camino completo con el reel
+  con voz (R-V9RP); ver `docs/handoff/setter-redes-encendido-2026-11-03.md`. Los comentarios previos al encendido recibieron textos por defecto.
+- El ahorro se dice sin IVA, igual que la web y el agente: «−10 % · ahorras $4.235 + IVA» (`{cahorro}`). Las 96 piezas pendientes, los
+  anuncios y los privados se regeneraron con `--corregir-programadas` (horas y aprobación intactas); verificado: 0 textos viejos.
+- Estado: 2 reels y 3 historias del 3-nov publicados; 24 carruseles y 72 historias pendientes hasta el 27-nov 20:30.
+
+## §0.39 · 2026-11-03 (22:40) — Reel del 3-nov publicado, con voz (LEER si tocas el reel o la voz)
+
+Byron: «el reel debe salir ya, hoy mismo» → el reel corregido salió mudo (https://www.instagram.com/reel/DfTfux9D4HC/). Luego «ponle
+sonido, está mudo» · «ponle voz de OpenAI» (la voz Gemini estaba agotada hasta las 08:10 UTC). Instagram no deja cambiar el audio de un
+reel publicado, así que se publicó otro con voz OpenAI (`ash`, motor `estudio_audio._openai_wav`, una frase por tramo, saneada) y la
+música por código del motor (chill, bajo), −14,6 LUFS, cuadro final alargado 2,3 s para no acelerar la voz:
+https://www.instagram.com/reel/DfTg32hAR9j/ (fila `af053751…`, `bf_clave 2026-11-03-reel-con-voz`, código R-V9RP).
+**Pendiente de Byron:** borrar o archivar a mano el reel mudo (la API no lo permite). Las piezas programadas siguen igual.
+
+## §0.38 · 2026-11-03 (22:30) — Black Friday: oferta nueva «hasta 10 %» en las 100 piezas (LEER antes de tocar la campaña)
+
+Byron cambió la oferta (vía COMERCIAL 321): 10 % de descuento en módulos de 60 m² o más y 5 % en los de 30 m², sobre el precio del
+catálogo con el flete incluido. Fuera «Ahorras $600» y «$600 vale $1.200»: la reserva de $600 solo asegura el precio y se descuenta
+completa del total. A las 22:15 se frenaron el reel y las historias de hoy (volvieron a por aprobar; nada salió con el texto viejo).
+- `generar.py`: `Datos.descuento()` / `precio_bf()` (regla en `campana.json → oferta.descuento_pct`); `{cprecio}` = precio final con
+  descuento y `{cahorro}` = «−10 % · ahorras $X», que en láminas e historias va como etiqueta latón sobre el título. Lámina y historia
+  de oferta: «Hasta 10 % de descuento en Black Friday». `--corregir-programadas` actualiza también las pendientes sin cambiar hora ni aprobación.
+- Reprogramado: reel → 4-nov 22:15 (no llegó a las 22:15 de hoy); historias del 3-nov → 22:40, 22:45 y 22:50; el resto en su hora.
+  Las 100 en `pendiente`, verificadas sin textos viejos. Los 6 anuncios corregidos en la Biblioteca (sin crear en Meta).
+- Los privados llevan el precio final y el ahorro de cada módulo, calculados del catálogo al generar (bf-agente sugiere no poner cifras
+  fijas; se mantuvieron porque la promesa de la pieza es «te envío el precio»). bf-web agrega `promo.descuentos` en `/api/publico/reserva`:
+  cuando esté, conviene leer los porcentajes de ahí en vez de `campana.json`.
+
+## §0.37 · 2026-11-03 (noche, final) — Black Friday PROGRAMADO (LEER antes de tocar cualquier pieza de la campaña)
+
+Byron revisó la 4.ª versión y dijo «listo, esas deben programarse… a partir de aquí genero contenido con mi sistema». Las **100 piezas
+están en estado `pendiente`** (aprobadas a nombre de Byron, evento «aprobada» en `publicaciones_eventos`): el reel del 3-nov sale a las
+22:15, sus 3 historias a las 22:20/22:25/22:30, y del 4 al 27-nov un carrusel a las 19:00 y 3 historias a las 08:30, 13:00 y 20:30. La
+última sale el 27-nov 20:30. `generar.py --subir` ya **no las toca** (solo actualiza filas por aprobar). Los 6 anuncios siguen en la
+Biblioteca: no se creó nada en Meta.
+- **Cambios de la 4.ª vuelta (Byron):** «Ahorras $600: reservas con $600 y al firmar te descontamos $1.200 del precio de tu proyecto» (el
+  texto aprobado de la reserva dice que los $600 se descuentan completos del proyecto); precios finales + IVA con el flete dentro
+  (`Datos.precio_final`: Costa y Amazonía suman $1.200 por contenedor); siempre «27 de noviembre»; nada de «ves tu casa por videollamada».
+- **Control de fotos:** `scripts/redes/black-friday-2026/fotos.json` (74 fotos, 62 en uso; `usar` y `foco` para que no se corten
+  cabezas). El generador elige las fotos del cierre y de las historias entre las menos usadas del segmento; la del ángulo, de la misma obra
+  que la portada. `generar.py --fotos` escribe qué foto va en qué pieza. Ninguna sale más de 5 veces en 192 posiciones.
+- **Para que funcione «Comenta X»:** el agente de comentarios lee `parametros` de cada pieza; su interruptor «redes_lead» (SQL 102,
+  sesión bf-agente) estaba apagado y lo enciende Byron. Apagado del 28-nov 00:00: tarea programada (`apagar.py`).
+
+## §0.36 · 2026-11-03 (noche, 3.ª vuelta) — Black Friday: el éxito es la reserva pagada (LEER si mides la campaña o configuras Meta)
+
+Byron (vía COMERCIAL 321): «solo la reserva o compra es evento exitoso, chat a wtpp no». Además: sin informe del predio en los bonos;
+las tandas son internas (solo «Cupos limitados», nunca un número ni «tanda»); firma «CBR. Byron Cujano, empresario, constructor y CEO
+de 321 Soluciones Inmobiliarias». Aplicado a todo (nada se publicó).
+- **Medición:** `scripts/redes/black-friday-2026/medir.py` → reservas pagadas por pieza, palabra y anuncio (cobro pagado → lead →
+  `pieza_codigo` / `anuncio_id`); informe en Storage `campanas/black-friday-2026/resultados.md`. Las historias no llevan código.
+- **Meta:** ya se manda `Purchase` por Conversions API al confirmarse un cobro (`action_source: website`). La cuenta Le Paysage puede usar
+  el píxel «321 Constructora Inmobiliaria» (698958766431367): 0 compras en 30 días. Para atribuir compras a anuncios de WhatsApp falta
+  guardar `ctwa_clid` en el lead y mandar la compra como `business_messaging` (no es de esta sesión). Regla de Meta: ~50 eventos por
+  semana para salir de aprendizaje; con $5/día no se llega. Opciones A/B/C y fuentes: `MEDICION.md`. Configuración dejada en mensajes;
+  la decisión es de Byron.
+- **Acuerdo con bf-agente:** el lugar único de «Comenta X» es `parametros` de cada pieza (`palabra_clave`, `respuesta_comentario`,
+  `mensaje_dm` que ya cumple la promesa con precios, enlace `wa.me/…?text=PALABRA` sin «Ref», `codigo_pieza`, `servicio: cargotectura`).
+
+## §0.35 · 2026-11-03 (noche) — Black Friday: segmentos, «Comenta X», cupos por cliente y bonos nuevos (LEER antes de tocar la campaña)
+
+Byron revisó: «no me gustan pero hay que probar». Cambios (vía COMERCIAL 321), aplicados a todo lo no publicado (todo):
+- **Un segmento por pieza y por anuncio** (Costa/AIRBNB, Sierra/TERRENO, migrante/ECUADOR, Amazonía/GLAMPING, oficina o local/OFICINA,
+  CEO, general/PRECIO): imagen, precio de catálogo y palabra de ese segmento. Investigación de Andromeda y Advantage+ con fuentes y
+  tabla de segmentos: `scripts/redes/black-friday-2026/SEGMENTOS.md`. Anuncios: 6 creativos (5 segmentos + reel) en un conjunto amplio a $5/día.
+- **«Comenta PALABRA y PROMESA»** en cada pieza (historias: «Responde PALABRA»). Palabras, promesas y entrega en un solo lugar
+  compartido con `bf-agente`: `src/data/black-friday-palabras.json`. Cada pieza guarda `palabra_clave`, `segmento`, `promesa` y el DM.
+- **Cupos:** un cupo es un cliente; «Cupos limitados» o «Quedan X cupos en esta tanda» con `promo.cupos_quedan`; nunca el total.
+- **Bonos:** sin crédito acompañado; videollamada de 20 minutos gratis con Byron Cujano, CEO; se suman estudio de mercado y factibilidad.
+  El estudio de mercado va **sin precio**: el catálogo tiene tres niveles ($1.500 / $3.500 / $7.500) y no está dicho cuál se regala.
+- **Byron:** «Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias»; nunca solo «constructor desde 2015».
+- **Precios:** solo cuando el ángulo lo pide, de `/api/publico/precios → cargotectura` (lujo, por región, + IVA, + flete fuera de Quito).
+- Los creativos viejos de la Biblioteca (`bf-precio`, `bf-reserva`) quedaron con la etiqueta `reemplazado` (no se borraron).
+
+## §0.34 · 2026-11-03 — Black Friday de cargotectura: redes y anuncios (LEER si tocas la campaña, sus piezas o los cupos)
+
+Oferta aprobada por Byron el 2026-11-03 (hasta el viernes 27-nov 23:59 de Ecuador; reserva $600 que vale $1.200 al firmar; 10 días;
+precio 2026). **Cambios de Byron el mismo día (vía COMERCIAL 321), ya aplicados:** 8 cupos, uno por contenedor (30 m² = 1, 60 m² = 2),
+sin segunda tanda: llenos = oferta agotada; bonos con su precio del Catálogo 321 (`{cat:CODIGO}` desde `/api/publico/precios`, sin
+sumar un total): informe del predio, factibilidad, videollamada de 60 min con Byron, crédito acompañado si lo necesita, inspección
+preentrega con informe firmado, 3 meses de administración de Airbnb sin comisión y su suite publicada en las cuentas de 321; nada
+promete algo después del 27. Días de bonos: 8, 11, 12, 19 y 23. La página la hace la sesión `bf-web` y el WhatsApp `bf-agente`. Esta
+sesión: contenido orgánico de 321 y creativos de Meta. **Nada se publicó: todo quedó por aprobar.** Si Byron no las quiere, las
+rehace la sesión de redes: todo lo necesario está en `scripts/redes/black-friday-2026/LEEME.md`.
+
+- **Apagado (Byron: «se borra, y nada de promos ni nada»):** sábado 28-nov 00:00. Ninguna pieza está programada después del 27.
+  `apagar.py` (sin `--aplicar` solo lista) cancela lo no publicado, marca vencidos los creativos, pausa en Meta toda campaña activa
+  con «Black Friday» en el nombre y deja la lista manual en Storage `campanas/black-friday-2026/apagado.md`. Tarea programada de la
+  app de escritorio **«Apagar Black Friday de cargotectura»** (`apagar-black-friday-cargotectura`, una vez, 28-nov 00:00; corre si la
+  app está abierta, si no al abrirla; puede pedir permiso al correr: conviene darle «Ejecutar ahora» antes para aprobar). A mano
+  (Instagram no lo permite por API): archivar posts y reels, borrar las historias del 27 que siguen vivas 24 h, quitar destacada, desfijar.
+- **Meta, configuración lista (no creada):** `campana.json → anuncios_config`: cuenta Le Paysage, mensajes a WhatsApp, un conjunto
+  ABO a $5/día del 4 al 27 (máximo $120), Ecuador 25–65 con Advantage+, los 3 creativos juntos; la campaña se llama «Black Friday
+  cargotectura 2026» para que el apagado la encuentre.
+
+- **Todo sale de `scripts/redes/black-friday-2026/`:** `campana.json` (textos de cada día, ángulo y fotos) y `generar.py` (dibuja con
+  Playwright + Chrome, marca de agua de `postpro-321/motor/marca_agua.py` por el borde sin tapar letras, sube a Storage y crea o
+  actualiza las filas). Las cifras no están escritas: se llenan al generar desde `cargotectura-productos.json` (precio lujo sin IVA,
+  Quito y valles), `cargotectura-costos.json` (tradicional de lujo $1.100/$1.168), `mercado-percentiles.json` (AirROI) y
+  `GET /api/publico/reserva → promo.cupos_quedan`. Una fila aprobada o publicada nunca se toca. Correr con
+  `C:\dev\postpro-321\.venv\Scripts\python.exe` (trae Playwright y Pillow).
+- **En el sistema (filas `publicaciones_programadas`, `parametros.campana = black-friday-2026`, `bf_clave` = día y pieza):**
+  - 3-nov: reel principal (HyperFrames, videos reales de Stellar Suite, Hawkay y Cabina Ayangue; fuente en `reel/index.html`) a las
+    20:00 + 3 historias (19:30, 20:30, 21:30).
+  - 4 al 27-nov: un carrusel diario de 5 láminas a las 19:00 (Marketing → Carruseles) + 3 historias diarias a las 08:30, 13:00 y
+    20:30 (Marketing → Contenido → Por aprobar; tipo `story`, `origen = campana` para que no salgan en Reels). 26 y 27 = último aviso.
+  - Ángulos rotando: renta que no llega (AirROI por ciudad), Carnaval 2027 (6–9 feb, solo terreno listo), precios 2027, cupos,
+    obras reales, Byron en persona (constructor desde 2015, ACBR-B 280).
+  - Palabra clave BLACK en todas; DM con `wa.me/593963970078?text=BLACK (Ref: C-…)` (código de pieza para la atribución).
+- **Anuncios de Meta (cuenta Le Paysage, botón WhatsApp, mensaje «BLACK»):** 3 creativos en la Biblioteca (`estudio_biblioteca`,
+  tipo archivo, etiquetas `anuncio`, `black-friday-2026`, `le-paysage`): el reel en video 9:16, «Lujo a menos de $700 por m²» y
+  «Tu reserva de $600 vale $1.200» (4:5). **No se creó nada en Meta**; el presupuesto lo decide Byron y la cuenta predeterminada no
+  se tocó.
+- **Cupos:** mientras `bf-web` no publique `promo.cupos_quedan`, las piezas dicen el total («8 cupos de fabricación»).
+  Cuando haya reservas pagadas, la víspera de cada pieza de cupos (9, 15, 21 y 25-nov) se vuelve a dibujar con
+  `generar.py --subir --dia 2026-11-21` (solo cambia si sigue por aprobar).
+- **Precisión del titular:** «menos de $700 por m²» es cierto en suites y casas de 60 m² o más, en Quito y los valles, sin IVA
+  (fuera se suma el flete de $1.200 por contenedor; las de 30 m² están en $732–760/m²). Las piezas lo dicen así.
+- **Pendiente de Byron:** (1) confirmar que las obras de la galería (Stellar Suite, Hawkay, Cabina Ayangue, La Aldea) se pueden
+  presentar como obra real de cargotectura: las piezas nunca dicen «nuestra»; (2) el reel no tiene sonido (la API no pone música de
+  Instagram): añadirle audio al publicar a mano o pedir voz; (3) las historias no llevan la cuenta regresiva interactiva de Instagram
+  (la API no la permite): el número va dibujado y es el real de cada día; (4) dar su «dale» pieza por pieza o por semana.
+
 ## §0.33 · 2026-11-02 — Atribución pieza → lead (Fase 1 HECHA; LEER si mides qué contenido genera dinero o tocas leads, palabra clave o fábricas)
 
 Byron: «dale todo». Plan: [`marketing-atribucion-plan.md`](marketing-atribucion-plan.md). Hecho en el código (sin cambiar al agente de WhatsApp ni n8n):

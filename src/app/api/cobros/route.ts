@@ -6,6 +6,7 @@
 //  POST { accion: 'pagado', id }          → transferencia recibida (la confirma quien tiene sesión).
 //  POST { accion: 'reembolsar', id, motivo } · { accion: 'cancelar', id } · { accion: 'texto', id }
 import { NextRequest, NextResponse } from 'next/server'
+import { condicionesDe } from '@/lib/oferta-reserva'
 import { verifyAuth, type AuthContext } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { esDeOtraEmpresa } from '@/lib/empresa-sesion'
@@ -80,6 +81,8 @@ export async function POST(request: NextRequest) {
         const r = await leerReserva(db)
         if (!r) return NextResponse.json({ error: 'La reserva todavía no tiene monto en el Catálogo 321.' }, { status: 409 })
         pedido.montoBase = r.monto; pedido.codigoCatalogo = 'RESERVA_CARGOTECTURA'
+        // Quien reserva dentro de la oferta conserva sus condiciones (lib/oferta-reserva.ts): se guardan en el cobro.
+        pedido.detalle = { dias: r.dias, promo: r.abierta && r.promo ? condicionesDe(r.promo) : null }
       }
       const c = await crearCobro(db, pedido, { creadoPor: por })
       return NextResponse.json({ cobro: { ...c, enlace: enlaceCobro(c) }, texto: await textoParaEnviar(db, c) })

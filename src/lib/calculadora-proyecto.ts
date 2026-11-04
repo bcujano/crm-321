@@ -191,10 +191,12 @@ export function semanasObra(modulos: { m2: number; cant: number }[]): number | n
 export type Ajuste = { ocupacion: number | null; tarifas: Record<string, number>; con321: boolean }
 export type Suite = { m2: number; dorm: number; producto: string }
 /** `unitario`: precio del módulo con su flete; `sinFlete`: el mismo sin el flete (para el precio por m² del módulo). */
-export type LineaInversion = { id: string; nombre: string; cant: number; unitario: number; sinFlete: number; precio: number }
+export type LineaInversion = { id: string; nombre: string; cant: number; /** m² de un módulo de la línea. */ m2: number; unitario: number; sinFlete: number; precio: number }
 export type Renta = {
   noches: number; bruto: number; comision: number; limpieza: number; servicios: number; mantenimiento: number; internet: number
   operativo: number; gestion: number; ganancia: number; roi: number; mesInicio: number; mesRecupera: number | null; diezAnios: number
+  /** Lo que se recupera con la renta, con IVA: todo el proyecto o, con tipos mezclados, solo la parte de renta (la base de roi y mesRecupera). */
+  inversion: number
   porTipo: { clave: string; etiqueta: string; cant: number; mercado: Mercado; medido: Mercado; noches: number; bruto: number; ganancia: number }[]
 }
 export type Resultado = {
@@ -217,7 +219,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   if (!elegidos.length) return null
   const lineas: LineaInversion[] = elegidos.map(({ p, cant }) => {
     const unitario = precioModulo(p, e.acabado, e.ciudad)
-    return { id: p.id, nombre: p.nombre, cant, unitario, sinFlete: precioUnidad(p, e.acabado, zona), precio: unitario * cant }
+    return { id: p.id, nombre: p.nombre, cant, m2: p.m2, unitario, sinFlete: precioUnidad(p, e.acabado, zona), precio: unitario * cant }
   })
   const modulos = elegidos.reduce((s, x) => s + x.cant, 0)
   const contenedores = elegidos.reduce((s, x) => s + x.cant * x.p.contenedores, 0)
@@ -288,7 +290,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
       const mesRecupera = ganancia > 0 ? mesInicio - 1 + Math.ceil(total / ganancia) : null
       renta = {
         noches, bruto, comision, limpieza, servicios, mantenimiento, internet: mensualFijo, operativo, gestion, ganancia,
-        roi: total > 0 ? (ganancia * 12) / total * 100 : 0, mesInicio, mesRecupera, diezAnios: ganancia * Math.max(0, 120 - (mesInicio - 1)), porTipo,
+        roi: total > 0 ? (ganancia * 12) / total * 100 : 0, mesInicio, mesRecupera, diezAnios: ganancia * Math.max(0, 120 - (mesInicio - 1)), porTipo, inversion: total,
       }
     }
   }
@@ -352,6 +354,21 @@ export function escenarioRetorno(e: { sel: Seleccion; uso: Uso; acabado: Acabado
     precio: sube > 0 ? { subePct: sube, tope: pct.tarifa?.p90 ?? null } : null,
     llegaAlMaximo: a1 !== null && a1 <= RETORNO_META.maximo,
   }
+}
+
+/** Ejemplo del resumen de /cargotectura (Byron, 2026-11-04: «el ejemplo más rentable en Cumbayá»): de los módulos de renta, uno solo,
+ *  en lujo, administrado por 321 y con el mismo escenario de arranque que muestra la calculadora, el de mayor rentabilidad. La ciudad
+ *  sale de `resumen.ciudad` (datos, no código). null si la ciudad no existe o ningún módulo da renta (regla C). */
+export function ejemploMasRentable(ciudadId = (datos as { resumen?: { ciudad?: string } }).resumen?.ciudad || '') {
+  const ciudad = CIUDADES.find((c) => c.id === ciudadId)
+  if (!ciudad) return null
+  let mejor: { producto: Producto; r: Resultado; ciudad: Ciudad; tradicionalM2: number } | null = null
+  for (const p of PRODUCTOS.filter((x) => categoriaDe(x) === 'renta')) {
+    const e = { sel: { [p.id]: 1 }, uso: 'airbnb' as Uso, acabado: 'lujo' as AcabadoId, ciudad, extras: [] as string[], administra321: true }
+    const r = calcular({ ...e, ajuste: escenarioRetorno(e, percentilesDe(ciudad.id)).ajuste })
+    if (r?.renta && r.renta.ganancia > 0 && (!mejor || r.renta.roi > mejor.r.renta!.roi)) mejor = { producto: p, r, ciudad, tradicionalM2: tradicional(ciudad, 'lujo').m2 }
+  }
+  return mejor
 }
 
 /** Percentiles publicados de la ciudad (tarifa y ocupación); null si la página no los trae. */
