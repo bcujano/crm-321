@@ -117,6 +117,8 @@ class Datos:
             if k[0] == "airroi":
                 c = self.airroi[k[1]]
                 return str(c["ocupacion"][k[2][5:]]) if k[2].startswith("ocup_") else usd(c["ingreso_mes"][k[2]])
+            if k[0] == "calculadora":   # la llena el agente al mandar el privado (enlace con pieza y persona)
+                return m.group(0)
             if k[0] == "cprecio":
                 return usd(self.cargo[k[1]]["precios_region"][k[2]])
             if k[0] == "cm2":
@@ -371,8 +373,9 @@ def parametros_base(crm: CRM, d: Datos, extra: dict, palabra: str = "PRECIO") ->
         # Palabra, promesa y entrega documentadas en src/data/black-friday-palabras.json; el agente lee estos parametros de la pieza.
         "palabra_clave": palabra, "segmento": pal["segmento"], "promesa": pal["promesa"], "servicio": "cargotectura",
         "entregable": {"id": "whatsapp", "url": f"https://wa.me/{wa}", "tipo": "whatsapp", "nombre": "Conversación con 321 Negocios Inmobiliario por WhatsApp"},
-        # El privado cumple la promesa: trae los precios o datos de la palabra, llenados desde el catálogo.
-        "mensaje_dm": f"Hola, gracias por comentar {palabra}. " + d.llenar(pal["dm"], dt.date.today(), palabra) + f"\n\n👉 {enlace}",
+        # El privado cumple la promesa (precios o datos, llenados desde el catálogo) y la cita se propone ahí mismo: el agente agenda.
+        # WhatsApp queda como alternativa. {calculadora} lo cambia el agente por /cargotectura con pieza y persona.
+        "mensaje_dm": f"Hola, gracias por comentar {palabra}. " + d.llenar(pal["dm"], dt.date.today(), palabra) + f"\n\nTambién puedes escribirnos por WhatsApp: {enlace}",
         "respuesta_comentario": pal["respuesta_comentario"],
     }
     base.update(extra)
