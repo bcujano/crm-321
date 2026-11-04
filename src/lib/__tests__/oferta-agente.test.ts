@@ -4,7 +4,10 @@ import { armarOferta, bloqueOferta, controlarOferta, esCaliente, resumenOferta, 
 const ENLACE = 'https://crm.321archlab.com/cargotectura'
 const reserva = (promo: Record<string, unknown> | null) => ({ monto: 600, dias: 10, reembolso: null, promo })
 // La forma real de bf-web (lib/oferta-reserva.ts → leerReserva().promo).
-const PROMO = { id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00', monto_reserva: 600, valor_reserva: 1200, dias_firma: 10, cupos: 4, cupos_quedan: 4, cupos_llenos: false, cupos_mes: 'diciembre', lleno: 'Diciembre lleno · segunda tanda: fabricación desde enero', precio_siguiente: 'En el primer trimestre de 2027 entran los precios nuevos; reservando ahora aseguras el precio 2026.' }
+const PROMO = { id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00', monto_reserva: 600, valor_reserva: 1200, dias_firma: 10,
+  cupos: 8, cupos_unidad: 'contenedor', cupos_quedan: 8, cupos_llenos: false, cupos_mes: 'diciembre', agotado: 'Cupos agotados', plazos: 'Fabricado en diciembre, rentando antes de Carnaval, si tu terreno está listo.',
+  bonos: [{ codigo: 'INFORME_PREDIO', texto: 'Informe del predio', precio: '$250' }, { codigo: null, texto: '3 meses de administración de Airbnb sin comisión', precio: null }, { codigo: 'CREDITO', texto: 'Acompañamiento de crédito', precio: 'desde $300', condicion: 'si lo necesitas' }],
+  precio_siguiente: 'En el primer trimestre de 2027 entran los precios nuevos; reservando ahora aseguras el precio 2026.' }
 const hoy = new Date('2026-11-03T15:00:00Z')
 const vigente = (extra: Record<string, unknown> = {}) => armarOferta(reserva({ ...PROMO, ...extra }), ENLACE, hoy) as EstadoOferta
 const ctl = (texto: string, mensajeCliente: string, estado: EstadoOferta, lead: Record<string, unknown> | null = null, yaMencionada = false) =>
@@ -36,7 +39,7 @@ describe('resumen', () => {
     const e = vigente(); if (e.estado !== 'vigente') throw new Error()
     const r = resumenOferta(e.oferta)
     expect(r).toContain('tu reserva de $600 vale $1.200')
-    expect(r).toContain('Quedan 4 cupos de fabricación para diciembre')
+    expect(r).toContain('Quedan 8 de 8 cupos de fabricación en diciembre (cada contenedor es un cupo)')
     expect(r).toContain('viernes 27 de noviembre a las 23:59')
     expect(r).toContain('precio 2026')
     expect(r).toContain(ENLACE)
@@ -45,9 +48,8 @@ describe('resumen', () => {
     const e = vigente(); if (e.estado !== 'vigente') throw new Error()
     expect(resumenOferta(e.oferta, { sinTerreno: true })).not.toMatch(/diciembre/)
   })
-  it('con 0 cupos ofrece la segunda tanda', () => {
-    const e = vigente({ cupos_quedan: 0, cupos_llenos: true }); if (e.estado !== 'vigente') throw new Error()
-    expect(resumenOferta(e.oferta)).toContain('segunda tanda, con fabricación desde enero')
+  it('con los cupos llenos la oferta queda agotada', () => {
+    expect(vigente({ cupos_quedan: 0, cupos_llenos: true }).estado).toBe('agotada')
   })
   it('sin el dato de cupos no se dice ningún número', () => {
     const e = vigente({ cupos_quedan: null }); if (e.estado !== 'vigente') throw new Error()
@@ -96,7 +98,7 @@ describe('control fijo', () => {
     expect(r.texto).toBe('Lo calcula nuestro sistema propio y separamos tu cupo.')
   })
   it('cupos inventados se corrigen al número real', () => {
-    expect(ctl('Solo quedan 2 cupos para diciembre.', 'hola', vigente()).texto).toContain('quedan 4 cupos')
+    expect(ctl('Solo quedan 2 cupos para diciembre.', 'hola', vigente()).texto).toContain('quedan 8 cupos')
   })
   it('vencida: se quita la mención', () => {
     const vencida = armarOferta(reserva(PROMO), ENLACE, new Date('2026-11-29T00:00:00Z'))
@@ -125,10 +127,25 @@ describe('control fijo', () => {
     const r = ctl('Te lo entregamos en diciembre. ¿Cuánto piensas invertir?', 'quiero una casa', vigente(), { tiene_terreno: false })
     expect(r.texto).toBe('¿Cuánto piensas invertir?')
   })
-  it('0 cupos: cambia diciembre por la segunda tanda', () => {
-    const r = ctl('Hay cupos disponibles para diciembre. ¿Tienes terreno?', 'hola', vigente({ cupos_quedan: 0, cupos_llenos: true }))
-    expect(r.texto).toContain('segunda tanda')
-    expect(r.texto).not.toMatch(/cupos disponibles/)
+  it('agotada: BLACK → se agotó, sin segunda tanda ni otra promo', () => {
+    const r = ctl('Puedes reservar en la segunda tanda. ¿Qué proyecto tienes?', 'BLACK', vigente({ cupos_quedan: 0, cupos_llenos: true }))
+    expect(r.texto).toBe('Black Friday se agotó: ya se tomaron todos los cupos. ¿Qué proyecto tienes?')
+  })
+  it('bonos: solo los de la oferta', () => {
+    const r = ctl('Te incluimos el informe del predio sin costo. También te regalamos los muebles. ¿Tienes terreno?', 'hola', vigente(), null, true)
+    expect(r.texto).toBe('Te incluimos el informe del predio sin costo. ¿Tienes terreno?')
+  })
+  it('fechas: con terreno solo las de la oferta', () => {
+    const lead = { tiene_terreno: true }
+    expect(ctl('Lo fabricamos en diciembre. ¿Te llamo?', 'hola', vigente(), lead, true).texto).toBe('Lo fabricamos en diciembre. ¿Te llamo?')
+    expect(ctl('Te lo entregamos en 6 semanas. ¿Te llamo?', 'hola', vigente(), lead, true).texto).toBe('¿Te llamo?')
+  })
+  it('el bloque lista los bonos con su precio y su condición', () => {
+    const b = bloqueOferta(vigente(), { tiene_terreno: true }, false)
+    expect(b).toContain('Informe del predio (valor $250)')
+    expect(b).toContain('Acompañamiento de crédito (valor desde $300) — solo si lo necesitas')
+    expect(b).toContain('rentando antes de Carnaval')
+    expect(bloqueOferta(vigente(), { tiene_terreno: false }, false)).not.toContain('Carnaval')
   })
 })
 

@@ -14,7 +14,7 @@ Con el interruptor apagado (o sin la fila de la 101) el agente y el supervisor s
   enlace + «Le aviso a Byron»). Vencida, sin datos o apagada: no aparece nada. **No hubo que cambiar el prompt ni n8n**: el bloque viaja
   como dato, igual que «OFRÉCELO SOLO SI» del catálogo.
 - `/api/supervisor/mensaje` (modo vivo) aplica el **control fijo sin IA** `controlarOferta` (`lib/oferta-agente.ts`):
-  «IA» → «sistema propio», «turno» → «cupo»; cupos solo con el número real (sin dato, ningún número); 0 cupos → segunda tanda (enero);
+  «IA» → «sistema propio», «turno» → «cupo»; cupos solo con el número real (sin dato, ningún número); cupos agotados → «se agotó» y nada más (sin segunda tanda);
   vencida o sin datos → se quita toda mención; si el cliente escribió BLACK/promo/reservar y la respuesta no trae el valor → se antepone el
   resumen completo con el enlace (y se quita lo repetido); si lo trae pero falta el cierre, el precio 2027 o el enlace → se completan;
   lead de contenedor que aún no la conoce → una línea antes de la pregunta; ya mencionada y no preguntó → no se repite; sin terreno →
@@ -25,6 +25,14 @@ Con el interruptor apagado (o sin la fila de la 101) el agente y el supervisor s
   Mejora opcional en n8n (no hecha): agregar `mensaje_cliente: $('Preparar Mensaje Final').item.json.message_text` al cuerpo de
   «Supervisor Vivo» → ahorra 3 llamadas a Chatwoot. En n8n hay un **borrador sin publicar de otra sesión** (Viviana, `tiene_terreno: false`,
   versión `2e7bae95…` sobre la activa `a6c7f527…`): no lo toqué.
+
+**Cambios de Byron (2026-11-03, reemplazan lo anterior):** **8 cupos**, un cupo = un contenedor (30 m² ocupa 1, 60 m² ocupa 2). Se acabó
+la segunda tanda: con `cupos_llenos` el estado es **«agotada»** y el agente se comporta como con la oferta terminada (a quien escribe BLACK:
+«Black Friday se agotó: ya se tomaron todos los cupos.», sin ofrecer nada más). **Bonos:** el bloque lista solo los de `promo.bonos` con
+el precio que trae bf-web del catálogo (`/api/publico/precios`; sin precio, sin valor) y su condición (crédito: solo si lo necesita). Control
+fijo nuevo: una frase que promete algo gratis, de regalo, sin costo o como bono y no corresponde a ningún bono de la oferta se quita.
+**Fechas:** sin terreno, ninguna; con terreno, solo las de la oferta (el mes de los cupos y los `plazos`, que se dicen con su condición
+«si tu terreno está listo»); cualquier otra fecha prometida se quita. Probado: casos 5 y 5b de la prueba y 30 pruebas unitarias.
 
 **Cierre automático (Byron, 2026-11-03: «se borra, y nada de promos ni nada»):** desde el **sábado 28-nov 00:00 de Ecuador** (o en
 cuanto la reserva deje de traer `promo`) el agente no menciona la oferta, aunque el interruptor siga encendido y aunque nadie lo apague:
@@ -41,7 +49,7 @@ existiendo y el agente puede ofrecerla; su texto del catálogo dice «turno» y 
 → `promo` de la sesión **bf-web** (rama `claude/black-friday-web-16c5cd`, **aún no en `main`**; la oferta ya está cargada en el Catálogo 321 →
 ítem de la reserva → `especificaciones.promo`). Campos que lee `armarOferta`: `termina` (exclusivo, 28-nov 00:00), `empieza`, `monto_reserva`,
 `valor_reserva`, `dias_firma`, `texto_reserva` (reembolso, tal cual), `cupos`, `cupos_quedan` (null → ningún número), `cupos_llenos`,
-`cupos_mes`, `lleno` (de ahí sale «enero»), `precio_siguiente`. Mientras la rama de bf-web no esté en `main`, `leerReserva()` no trae `promo`
+`cupos_mes`, `cupos_unidad`, `plazos`, `bonos[]` (`texto`, `precio` del catálogo, `condicion`), `precio_siguiente`. Mientras la rama de bf-web no esté en `main`, `leerReserva()` no trae `promo`
 y el agente **no menciona nada** aunque el interruptor esté encendido. Fuera de fecha `leerReserva()` devuelve `promo: null`: para decir
 «terminó el viernes 27» el agente mira la misma oferta guardada en el catálogo; si alguien la quitó (`--quitar`), dice «ya no está vigente».
 **Orden para encender:** «dale» de Byron → bf-web sube su rama a `main` → Byron pega la SQL 101 → enciende «Agente: oferta vigente».
@@ -49,7 +57,7 @@ y el agente **no menciona nada** aunque el interruptor esté encendido. Fuera de
 **Pendiente de otros:** el ítem «Reserva de cargotectura» del catálogo (entra al catálogo del agente) dice «30 días» y «turno»; choca con
 la oferta (10 días, cupos). Lo corrige quien lleva la reserva/el catálogo.
 
-**Pruebas:** `src/lib/__tests__/oferta-agente.test.ts` (27) y `scripts/prueba-oferta-agente.mts`: 11 conversaciones **inventadas** con las
+**Pruebas:** `src/lib/__tests__/oferta-agente.test.ts` (30) y `scripts/prueba-oferta-agente.mts`: 12 conversaciones **inventadas** con las
 mismas instrucciones, gpt-4.1 y el catálogo real (solo lectura), más el control fijo. Resultado completo:
 [`agente-oferta-prueba-2026-11-03.md`](agente-oferta-prueba-2026-11-03.md). Ningún mensaje a nadie, nada escrito en la base.
 
@@ -59,7 +67,7 @@ negociación), 10 con terreno, 10 calientes sin terreno confirmado. Columnas: gr
 presupuesto, proyecto, último mensaje (100 letras, de Actividad), fecha y enlace a la ficha. Mensaje para que Byron mande desde su WhatsApp:
 - Con terreno: «Hola {nombre}, soy Byron Cujano, de 321. Te escribo yo por tu proyecto en contenedor. Hasta el viernes 27 de noviembre, la
   reserva de $600 vale $1.200 en tu proyecto y te asegura el precio 2026; en el primer trimestre de 2027 entran los precios nuevos. Tengo
-  4 cupos de fabricación para diciembre. Arma tu proyecto y reserva aquí: crm.321archlab.com/cargotectura. ¿Te llamo esta semana y lo vemos juntos?»
+  8 cupos de fabricación para diciembre (cada contenedor es un cupo). Arma tu proyecto y reserva aquí: crm.321archlab.com/cargotectura. ¿Te llamo esta semana y lo vemos juntos?»
 - Sin terreno confirmado: igual, cambiando la frase de cupos por «La fecha de fabricación la fijamos cuando tengas el terreno listo.»
 - Ojo: Jacobo Steiner (A, Cayambe) escribió «ya me he cansado de buscarles»: va primero y con disculpa. «Kairos» pidió no hablar con el
   agente. Confirmar el número de cupos el día que se envía.

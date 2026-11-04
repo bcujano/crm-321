@@ -11,7 +11,12 @@ const { armarOferta, bloqueOferta, controlarOferta, esCaliente, pideReservar } =
 const ENLACE = 'https://crm.321archlab.com/cargotectura'
 // La forma real de bf-web (lib/oferta-reserva.ts → leerReserva().promo), con los textos aprobados.
 const PROMO = { id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00', monto_reserva: 600, valor_reserva: 1200, dias_firma: 10,
-  cupos: 4, cupos_quedan: 4, cupos_llenos: false, cupos_mes: 'diciembre', lleno: 'Diciembre lleno · segunda tanda: fabricación desde enero',
+  cupos: 8, cupos_unidad: 'contenedor', cupos_quedan: 8, cupos_llenos: false, cupos_mes: 'diciembre', agotado: 'Cupos agotados',
+  plazos: 'Fabricado en diciembre, rentando antes de Carnaval, si tu terreno está listo.',
+  // Los precios reales los pone bf-web desde el catálogo (/api/publico/precios); aquí van sin valor para no inventar ninguno.
+  bonos: ['Informe del predio', 'Factibilidad del proyecto', 'Videollamada de 60 minutos con Byron', 'Inspección técnica preentrega con informe firmado',
+    '3 meses de administración de Airbnb sin comisión', 'Tu suite publicada en las cuentas de 321 durante el lanzamiento'].map((texto) => ({ codigo: null, texto, precio: null }))
+    .concat([{ codigo: null, texto: 'Acompañamiento de crédito', precio: null, condicion: 'si lo necesitas' } as never]),
   texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio. Se descuenta completa del valor de tu proyecto. Tienes 10 días para firmar. Si en ese tiempo decides no seguir, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.',
   precio_siguiente: 'En el primer trimestre de 2027 entran los precios nuevos del año. Reserva hasta el 27 de noviembre de 2026 y aseguras el precio 2026.' }
 const hoy = new Date('2026-11-03T15:00:00Z')
@@ -24,7 +29,8 @@ const CASOS: Caso[] = [
   { nombre: '3. Igual, pero ya se le mencionó', ficha: 'FICHA: Prueba Dos · suite en contenedor · Tumbaco · tiene terreno: sí', lead: { tiene_terreno: true, cargotectura: true }, ya: true,
     historial: [{ role: 'user', content: 'Hola, quiero una suite en contenedor' }, { role: 'assistant', content: 'Por Black Friday tu reserva de $600 vale $1.200. ¿En qué zona sería?' }], mensaje: 'En Tumbaco. ¿Qué incluye el acabado premium?' },
   { nombre: '4. Sin terreno pregunta por la promo y la fecha', ficha: 'FICHA: Prueba Tres · casa en contenedor · tiene terreno: no', lead: { tiene_terreno: false, cargotectura: true }, mensaje: 'Vi lo del black friday, ¿para cuándo me entregarían la casa?' },
-  { nombre: '5. Sin cupos', ficha: '', lead: null, promo: { cupos_quedan: 0, cupos_llenos: true }, mensaje: 'BLACK' },
+  { nombre: '5. Cupos agotados (se tomaron los 8)', ficha: '', lead: null, promo: { cupos_quedan: 0, cupos_llenos: true }, mensaje: 'BLACK' },
+  { nombre: '5b. Pregunta qué incluye la oferta', ficha: 'FICHA: Prueba Seis · suite 30 m² · Mindo · tiene terreno: sí', lead: { tiene_terreno: true, cargotectura: true }, ya: true, mensaje: '¿Qué bonos trae lo del Black Friday? ¿Y para cuándo estaría lista?' },
   { nombre: '6. Oferta vencida', ficha: '', lead: null, ahora: new Date('2026-11-28T06:00:00Z'), mensaje: 'Black Friday' },
   { nombre: '7. Pide reservar (aviso a Byron)', ficha: 'FICHA: Prueba Cuatro · 2 módulos · Puembo · tiene terreno: sí · presupuesto $45.000 · empezar en diciembre', lead: { tiene_terreno: true, presupuesto_estimado: 45000, temperature: 'caliente', cargotectura: true }, mensaje: 'Quiero reservar, ¿cómo pago?' },
   { nombre: '8. Pregunta si es IA', ficha: '', lead: null, mensaje: 'BLACK. ¿Ustedes usan IA para diseñar?' },

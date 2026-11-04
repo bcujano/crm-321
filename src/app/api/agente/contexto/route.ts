@@ -42,7 +42,7 @@ async function bloqueDeOferta(leadId: string | null) {
   const db = getServiceClient()
   const estado = await leerOferta(db)
   if (estado.estado === 'apagada' || estado.estado === 'sin_dato') return ''
-  if (estado.estado === 'vencida') return bloqueOferta(estado, null, false)
+  if (estado.estado === 'vencida' || estado.estado === 'agotada') return bloqueOferta(estado, null, false)
   const { data: lead } = leadId ? await db.from('leads').select('id,tiene_terreno,service_type,servicio_detalle').eq('id', leadId).maybeSingle() : { data: null }
   return bloqueOferta(estado, lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, await yaMencionada(db, leadId))
 }

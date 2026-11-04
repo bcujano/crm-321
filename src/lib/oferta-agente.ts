@@ -3,7 +3,8 @@
 // aquí no hay ningún número escrito. Si falta un dato, la frase que lo usa no aparece (regla C).
 // Reglas de Byron que se cumplen aquí, sin IA: nunca «IA» (se dice «sistema propio»), «cupos» y nunca «turnos», la oferta se menciona
 // una vez a cada lead de cargotectura y sin presionar, a quien escribe «BLACK» se le responde enseguida con el resumen y el enlace,
-// con 0 cupos se ofrece la segunda tanda, vencida no se menciona, y a quien no tiene terreno no se le promete fecha.
+// con los cupos agotados la oferta se cierra («se agotó», sin segunda tanda), terminada no se menciona, nunca se prometen bonos ni
+// fechas que no estén en la oferta, y a quien no tiene terreno no se le promete ninguna fecha.
 
 export type Oferta = {
   nombre: string
@@ -14,8 +15,10 @@ export type Oferta = {
   reembolso: string | null
   cuposTotal: number | null
   cuposQuedan: number | null
+  cuposUnidad: string | null // en qué se cuentan los cupos («contenedor»)
   mesFabricacion: string | null
-  siguienteTanda: string | null
+  plazos: string | null // la promesa de plazos con su condición, tal cual
+  bonos: { texto: string; precio: string | null; condicion: string | null }[] // precio del catálogo (/api/publico/precios), nunca a mano
   precio2027: string | null
   enlace: string
 }
@@ -24,6 +27,7 @@ export type EstadoOferta =
   | { estado: 'apagada' } // interruptor del Panel de Control apagado: el agente sigue como siempre
   | { estado: 'sin_dato'; falta: string[] } // encendido, pero la reserva no trae la oferta completa: no se menciona
   | { estado: 'vencida'; oferta: Oferta }
+  | { estado: 'agotada'; oferta: Oferta } // se acabaron los cupos: la oferta se cierra antes de la fecha
   | { estado: 'vigente'; oferta: Oferta }
 
 export type LeadOferta = { id?: string; nombre?: string | null; cargotectura?: boolean | null; tiene_terreno?: boolean | null; presupuesto_estimado?: number | string | null; temperature?: string | null; stage?: string | null } | null
@@ -53,20 +57,23 @@ export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembols
   const falta = [!hasta && 'fecha de fin', !monto && 'monto de la reserva', !valor && 'valor de la reserva en la oferta'].filter(Boolean) as string[]
   if (falta.length || !hasta || !monto || !valor) return { estado: 'sin_dato', falta }
   if (empieza && ahora.getTime() < empieza.getTime()) return { estado: 'sin_dato', falta: ['todavía no empieza'] }
-  const llena = p.cupos_llenos === true
   const oferta: Oferta = {
     nombre: (txt(p.nombre) || 'Black Friday').replace(/\s+de\s+cargotectura$/i, ''),
     hasta, monto, valor,
     diasFirma: num(p.dias_firma ?? reserva.dias),
     reembolso: txt(p.texto_reserva) || txt(p.reembolso) || txt(reserva.reembolso),
     cuposTotal: num(p.cupos ?? p.cupos_total),
-    cuposQuedan: llena ? 0 : num(p.cupos_quedan),
+    cuposQuedan: p.cupos_llenos === true ? 0 : num(p.cupos_quedan),
+    cuposUnidad: txt(p.cupos_unidad),
     mesFabricacion: txt(p.cupos_mes ?? p.mes_fabricacion),
-    siguienteTanda: txt(p.siguiente_tanda) || (txt(p.lleno)?.match(/desde\s+(\p{L}+)/u)?.[1] ?? null),
+    plazos: txt(p.plazos),
+    bonos: (Array.isArray(p.bonos) ? p.bonos : []).map((b) => (b && typeof b === 'object' ? b : {}) as Record<string, unknown>)
+      .map((b) => ({ texto: txt(b.texto) || '', precio: txt(b.precio), condicion: txt(b.condicion) })).filter((b) => b.texto),
     precio2027: txt(p.precio_siguiente ?? p.precio_2027),
     enlace,
   }
-  return ahora.getTime() > hasta.getTime() ? { estado: 'vencida', oferta } : { estado: 'vigente', oferta }
+  if (ahora.getTime() > hasta.getTime()) return { estado: 'vencida', oferta }
+  return p.cupos_llenos === true ? { estado: 'agotada', oferta } : { estado: 'vigente', oferta }
 }
 
 /** «viernes 27 de noviembre a las 23:59» en hora de Ecuador. */
@@ -78,11 +85,9 @@ export function cierreTexto(d: Date) {
 
 /** El resumen corto que va al cliente. Sin terreno: sin fechas de fabricación. Cada frase aparece solo si su dato existe. */
 export function resumenOferta(o: Oferta, opts: { sinTerreno?: boolean } = {}) {
-  const sinCupos = o.cuposQuedan === 0
   const partes = [`${o.nombre} de cargotectura: tu reserva de ${usd(o.monto)} vale ${usd(o.valor)}; se descuentan ${usd(o.valor)} del valor de tu proyecto al firmar.`]
   if (opts.sinTerreno) partes.push('Te congela el precio, y la fecha de fabricación se define cuando tengas el terreno.')
-  else if (sinCupos) partes.push(`Los cupos${o.mesFabricacion ? ` de ${o.mesFabricacion}` : ''} ya se completaron; puedes reservar en la segunda tanda${o.siguienteTanda ? `, con fabricación desde ${o.siguienteTanda}` : ''}.`)
-  else if (o.cuposQuedan !== null) partes.push(`${o.cuposQuedan === 1 ? 'Queda 1 cupo' : `Quedan ${o.cuposQuedan} cupos`} de fabricación${o.mesFabricacion ? ` para ${o.mesFabricacion}` : ''}.`)
+  else if (o.cuposQuedan) partes.push(`${o.cuposQuedan === 1 ? 'Queda 1' : `Quedan ${o.cuposQuedan}`}${o.cuposTotal ? ` de ${o.cuposTotal}` : ''} cupos de fabricación${o.mesFabricacion ? ` en ${o.mesFabricacion}` : ''}${o.cuposUnidad ? ` (cada ${o.cuposUnidad} es un cupo)` : ''}.`)
   partes.push(`La reserva cierra el ${cierreTexto(o.hasta)}.`)
   if (o.precio2027) partes.push(o.precio2027)
   partes.push(`Arma tu proyecto y reserva aquí: ${o.enlace}`)
@@ -105,6 +110,7 @@ const TERMINADA = new RegExp(MENCION.source + String.raw`|segunda\s+tanda|\bprom
 const oraciones = (t: string) => t.match(/(?:[^.!?\n]|[.!?](?=\S))+[.!?]*[ \t]*|\n+/g) || [t]
 const quitarOraciones = (t: string, re: RegExp) => oraciones(t).filter((o) => !re.test(o)).join('').replace(/\s{2,}/g, ' ').trim()
 
+const PROMESA = /\b(gratis|de regalo|regal\w*|sin costo|sin cargo|bonos?|cortes[ií]a|obsequi\w*|sin comisi[oó]n|te incluimos)\b/i
 const FECHA_PROMETIDA = /\b(entreg\w*|list[oa]s?|fabric\w*|arranc\w*|empez\w*|instal\w*)\b[^.!?\n]{0,50}\b(diciembre|enero|febrero|marzo|navidad|\d+\s*(semanas|d[ií]as|meses))\b|\b(diciembre|enero)\b[^.!?\n]{0,40}\b(entreg\w*|list[oa]s?|fabric\w*)\b/i
 
 /**
@@ -117,17 +123,18 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
   if (a.estado.estado === 'apagada') return { texto: t, motivos, mencionada: false }
 
   if (a.estado.estado !== 'vigente') {
-    // Terminada (Byron, 2026-11-03: desde el 28-nov 00:00 «se borra, y nada de promos ni nada»), o la reserva ya no trae la promo:
-    // ninguna mención, ni segunda tanda ni precios especiales. Si el cliente pregunta, se le dice que terminó y se sigue normal.
+    // Terminada (Byron, 2026-11-03: desde el 28-nov 00:00 «se borra, y nada de promos ni nada»), agotada (se acabaron los cupos) o la
+    // reserva ya no trae la promo: ninguna mención, ni segunda tanda ni precios especiales. Si el cliente pregunta, se le dice y se sigue normal.
     if (TERMINADA.test(t)) {
       const limpio = quitarOraciones(t, TERMINADA)
       t = limpio.length >= 8 ? limpio : 'Cuéntame, ¿qué proyecto tienes en mente y en qué zona sería?'
-      motivos.push(a.estado.estado === 'vencida' ? 'La oferta ya terminó: se quitó la mención' : 'La reserva ya no trae la oferta: se quitó la mención')
+      motivos.push({ vencida: 'La oferta ya terminó', agotada: 'La oferta se agotó', sin_dato: 'La reserva ya no trae la oferta' }[a.estado.estado] + ': se quitó la mención')
     }
-    if (PREGUNTA.test(a.mensajeCliente || '') && !/\b(termin|finaliz|ya no est)/i.test(t)) {
-      const aviso = a.estado.estado === 'vencida' ? `La promoción ${a.estado.oferta.nombre} terminó el ${cierreTexto(a.estado.oferta.hasta).replace(/ a las .*/, '')}.` : 'Esa promoción ya no está vigente.'
+    if (PREGUNTA.test(a.mensajeCliente || '') && !/\b(termin|finaliz|agot|ya no est)/i.test(t)) {
+      const aviso = a.estado.estado === 'vencida' ? `La promoción ${a.estado.oferta.nombre} terminó el ${cierreTexto(a.estado.oferta.hasta).replace(/ a las .*/, '')}.`
+        : a.estado.estado === 'agotada' ? `${a.estado.oferta.nombre} se agotó: ya se tomaron todos los cupos.` : 'Esa promoción ya no está vigente.'
       t = `${aviso} ${t}`.trim()
-      motivos.push('Preguntó por la promoción terminada: se le dijo que terminó')
+      motivos.push('Preguntó por la promoción cerrada: se le dijo que terminó')
     }
     return { texto: t, motivos, mencionada: false }
   }
@@ -150,17 +157,22 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
     if (o.cuposQuedan === null) return 'hay cupos limitados'
     return o.cuposQuedan === 1 ? 'queda 1 cupo' : `${verbo.toLowerCase() === 'quedan' ? 'quedan' : verbo} ${o.cuposQuedan} cupos`
   })
-  if (o.cuposQuedan === 0 && /\bcupos?\b[^.!?\n]{0,40}\b(diciembre|disponibles?)\b/i.test(t) && !/segunda tanda/i.test(t)) {
-    t = quitarOraciones(t, /\bcupos?\b[^.!?\n]{0,40}\b(diciembre|disponibles?)\b/i)
-    t = `${t} Los cupos${o.mesFabricacion ? ` de ${o.mesFabricacion}` : ''} ya se completaron; puedes reservar en la segunda tanda${o.siguienteTanda ? `, con fabricación desde ${o.siguienteTanda}` : ''}.`.trim()
-    motivos.push('Sin cupos: se ofrece la segunda tanda')
+  // Fechas: sin terreno, ninguna. Con terreno, solo las de la oferta (el mes de los cupos y lo que digan sus plazos).
+  const fechasOferta = [o.mesFabricacion || '', ...((o.plazos || '').toLowerCase().match(/\p{L}+/gu) || [])].filter((f) => f.length > 4).map((f) => f.toLowerCase())
+  const fechaAjena = (s: string) => FECHA_PROMETIDA.test(s) && (sinTerreno || !fechasOferta.some((f) => s.toLowerCase().includes(f)))
+  if (oraciones(t).some(fechaAjena)) {
+    const limpio = oraciones(t).filter((s) => !fechaAjena(s)).join('').replace(/\s{2,}/g, ' ').trim()
+    t = limpio.length >= 8 ? limpio : resumenOferta(o, { sinTerreno })
+    motivos.push(sinTerreno ? 'Sin terreno: se quitó la fecha prometida' : 'Fecha que no está en la oferta: quitada')
   }
 
-  // Sin terreno: ninguna fecha de entrega o fabricación.
-  if (sinTerreno && FECHA_PROMETIDA.test(t)) {
-    const limpio = quitarOraciones(t, FECHA_PROMETIDA)
-    t = limpio.length >= 8 ? limpio : resumenOferta(o, { sinTerreno: true })
-    motivos.push('Sin terreno: se quitó la fecha prometida')
+  // Bonos: solo los de la oferta. Una promesa de algo gratis o de regalo que no corresponde a ningún bono se quita.
+  const clave = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  const palabrasBonos = new Set(['reserva', ...o.bonos.flatMap((b) => clave(b.texto).match(/[a-z]{6,}/g) || [])])
+  const bonoAjeno = (s: string) => PROMESA.test(s) && !(clave(s).match(/[a-z]{6,}/g) || []).some((w) => palabrasBonos.has(w))
+  if (oraciones(t).some(bonoAjeno)) {
+    const limpio = oraciones(t).filter((s) => !bonoAjeno(s)).join('').replace(/\s{2,}/g, ' ').trim()
+    if (limpio.length >= 8) { t = limpio; motivos.push('Bono que no está en la oferta: quitado') }
   }
 
   // Preguntó por la oferta (BLACK, promoción, reservar): valor, cierre, precio 2027 y enlace van siempre, enseguida.
@@ -223,6 +235,7 @@ export function esCaliente(l: LeadOferta) {
 /** El bloque que el agente recibe dentro de DATOS DEL CRM. Solo datos y cuándo usarlos; con la oferta apagada o vencida no aparece. */
 export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: boolean) {
   if (e.estado === 'vencida') return `PROMOCIÓN TERMINADA: ${e.oferta.nombre} terminó el ${cierreTexto(e.oferta.hasta)}. No la menciones. Si el cliente la pide, dile en una línea que terminó y sigue normal: no ofrezcas otra promoción, ni segunda tanda, ni precios especiales.`
+  if (e.estado === 'agotada') return `PROMOCIÓN AGOTADA: ${e.oferta.nombre} se agotó (se tomaron todos los cupos). No la menciones. Si el cliente la pide, dile en una línea que se agotó y sigue normal: no ofrezcas otra promoción, ni segunda tanda, ni precios especiales.`
   if (e.estado !== 'vigente') return ''
   const o = e.oferta
   const sinTerreno = lead?.tiene_terreno === false
@@ -231,12 +244,15 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
     `- Texto para el cliente: «${resumenOferta(o, { sinTerreno })}»`,
     o.diasFirma ? `- Plazo para firmar después de reservar: ${o.diasFirma} días.` : '',
     o.reembolso ? `- Reembolso (dilo tal cual si preguntan): «${o.reembolso}»` : '- Reembolso: sin dato; si preguntan, lo explica Byron en la llamada.',
+    o.bonos.length ? `- Bonos de la oferta (los ÚNICOS que puedes nombrar; el valor es el del catálogo, sin valor si no lo trae):\n${o.bonos.map((b) => `  · ${b.texto}${b.precio ? ` (valor ${b.precio})` : ''}${b.condicion ? ` — solo ${b.condicion}` : ''}`).join('\n')}` : '',
+    o.plazos && !sinTerreno ? `- Plazos (dilo tal cual, siempre con su condición): «${o.plazos}»` : '',
     '- Si el cliente escribe «BLACK», «Black Friday» o pregunta por la promoción: responde YA con el texto para el cliente, completo y con el enlace, y después sigue calificando con una sola pregunta (el dato que falte).',
     '- Si pide reservar o pagar: dale el enlace (ahí arma su proyecto y paga con tarjeta o transferencia) y dile «Le aviso a Byron ahora mismo». No pidas datos bancarios ni ofrezcas enviar otro enlace.',
     lead?.cargotectura === false ? '- Este cliente no busca contenedores: menciónala solo si la pide.'
       : yaMencionada ? '- Ya se le mencionó la oferta a este cliente: no la repitas salvo que pregunte por ella.'
         : '- Si el proyecto es en contenedor y aún no se la mencionaste: menciónala UNA vez, en una línea y sin presionar, cuando encaje.',
     sinTerreno ? '- Este cliente NO tiene terreno: no le prometas ninguna fecha de fabricación ni de entrega.' : '- Si el cliente no tiene terreno, no le prometas fecha de fabricación ni de entrega.',
-    '- Di «cupos», nunca «turnos». Nunca digas «IA»: di «sistema propio». No inventes cupos, testimonios ni urgencia.',
+    o.cuposUnidad ? `- Cupos: cada ${o.cuposUnidad} es un cupo; un módulo de dos ${o.cuposUnidad}es ocupa dos.` : '',
+    '- Di «cupos», nunca «turnos». Nunca digas «IA»: di «sistema propio». No inventes cupos, testimonios ni urgencia. Nunca prometas fechas ni bonos que no estén aquí.',
   ].filter(Boolean).join('\n')
 }
