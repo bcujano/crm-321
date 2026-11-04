@@ -268,9 +268,9 @@ describe('oferta de bf-web (eb862cd)', () => {
       especificaciones: { precios_region: { sierra: 47861.6, costa: 47279.46, oriente: 51032.19 }, contenedores: 2, flete_contenedor: 1200 } }
     const e = armarOferta({ monto: 600, promo }, ENLACE, hoy, [m]); if (e.estado !== 'vigente') throw new Error(e.estado)
     expect(e.oferta.hastaPct).toBe(10)
-    // Montañita (Costa): $49.679 + IVA → la página dice «Ahorras $5.713» (con el IVA que se deja de pagar); el privado, $4.968 + IVA.
+    // Montañita (Costa): $49.679 + IVA → ahorras $4.968. COMERCIAL (2026-11-03): el ahorro va siempre sin IVA; $5.713 (con IVA) no sale.
     expect(e.oferta.ahorros[0].zonas.find((z) => z.zona === 'costa')).toMatchObject({ precio: 49679, ahorro: 4968 })
-    expect(ctl('En Montañita ahorras $5.713. ¿Te sirve?', 'hola', e, null, true).texto).toContain('$5.713')
+    expect(ctl('En Montañita ahorras $5.713. ¿Te sirve?', 'hola', e, null, true).texto).not.toContain('$5.713')
     expect(ctl('En Montañita ahorras $4.968. ¿Te sirve?', 'hola', e, null, true).texto).toContain('$4.968')
   })
 })

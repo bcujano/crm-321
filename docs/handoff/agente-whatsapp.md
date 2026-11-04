@@ -22,9 +22,9 @@ Sigue todo apagado (interruptor «Agente: oferta vigente», SQL 101): lo enciend
   «precio final (antes $X, ahorras $Y)». Repasados los 7 privados distintos de las 100 piezas: todas sus cifras cuadran con esta cuenta.
 - **Campos finales de bf-web (eb862cd):** `promo.descuentos: [{ desde_m2: 30, pct: 5 }, { desde_m2: 60, pct: 10 }]` (ya cargado en el catálogo);
   no hay `descuento_pct` ni `valor_reserva`. Probado con la configuración real: la oferta sale «vigente» con el resumen y los precios por zona.
-  El ahorro se calcula sobre el precio sin redondear (igual que bf-web y bf-redes). **Diferencia abierta:** la página suma al ahorro el IVA
-  que se deja de pagar (60 m² en Montañita: «Ahorras $5.713»); los privados y el agente lo dan + IVA ($4.968). El control acepta las dos
-  cifras; cuál se usa en todos lados lo decide Byron (preguntado a COMERCIAL).
+  El ahorro se calcula sobre el precio sin redondear (igual que bf-web y bf-redes). **Decidido (COMERCIAL, 2026-11-03):** el ahorro va
+  siempre sin IVA, como las piezas y el catálogo (60 m² en Montañita: «ahorras $4.968»). El control quita la cifra con IVA ($5.713); bf-web
+  cambia la página.
 - **Otros controles nuevos:** «incluye IVA» → «+ IVA»; «Byron Cujano, CEO de 321» y «Byron (CEO)» → nombre completo con CBR.; «CBR.» ya no
   corta la oración.
 - **Control fijo** (`revisarAhorros`): en una frase con ahorro o precio con descuento, cada cifra en dólares debe salir de la cuenta del
