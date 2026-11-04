@@ -3,6 +3,33 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-03 (noche) — Oferta nueva: hasta 10 % de descuento, ahorro en dólares por módulo (LEER si tocas la oferta, el agente o el setter)
+
+**Byron (vía COMERCIAL 321):** el descuento es del 10 % en los módulos de 60 m² o más y del 5 % en los de 30 m², sobre el precio del
+catálogo. El agente da el ahorro **en dólares** para lo que el lead quiere armar. Se quita «$600 vale $1.200» de todos los textos: la
+reserva es de $600, se descuenta completa del total y hay 10 días para firmar. El gancho es «Hasta 10 % de descuento en Black Friday».
+Sigue todo apagado (interruptor «Agente: oferta vigente», SQL 101): lo enciende Byron.
+
+- **Datos** (`armarOferta`, `lib/oferta-agente.ts`): el porcentaje se lee de `promo.descuentos: [{ desde_m2, porcentaje }]`
+  (propuesto a bf-web); si no viene, de `promo.descuento_pct` para todos los módulos. Sin porcentaje la oferta queda «sin dato» y no se
+  menciona. `valor_reserva` ya no se usa.
+- **Ahorro por módulo** (`calcularAhorros`): porcentaje × precio del Catálogo 321 (desde y hasta), redondeado al dólar, para cada módulo
+  de cargotectura con precio oficial (`modulosCatalogo` en `oferta-agente-servidor.ts`). Va al agente como lista («Módulo 60 · 2 suites
+  de 30 (60 m², 10 %): ahorras de $4.194 a $4.370»); con varios módulos suma las líneas.
+- **Control fijo** (`revisarAhorros`): en una frase con ahorro o precio con descuento, cada cifra en dólares debe salir de la cuenta del
+  sistema (ahorro de un módulo, suma de hasta 4, precio del catálogo, precio con descuento o la reserva, ±$1). Si no, la frase se quita.
+  Cualquier frase de la oferta anterior («la reserva vale $…») se quita siempre. Si el lead ya conoce la oferta y el agente le da su
+  ahorro, no se repite el resumen: solo se agrega el enlace.
+- **Resumen nuevo** (BLACK): «Black Friday: hasta 10 % de descuento en cargotectura (10 % en los módulos de 60 m² o más y 5 % en los de
+  30 m², sobre el precio del catálogo). Reservas con $600, que se descuentan completos del total, y tienes 10 días para firmar. Los cupos
+  son limitados. La reserva cierra el viernes 27 de noviembre a las 23:59. …precio 2027… Arma tu proyecto y reserva aquí: <enlace>».
+- **Setter de redes:** usa el mismo bloque y el mismo control, así que también responde con la oferta nueva. Los textos fijos de los
+  privados de «Comenta X» (`mensaje_dm` de cada pieza) son de bf-redes: se le pidió quitar «vale $1.200» / «Ahorras $600» y dejar el ahorro
+  en dólares para el setter o la calculadora.
+- **Prueba** (conversaciones inventadas, gpt-4.1, catálogo real de solo lectura): `docs/handoff/agente-oferta-descuento-prueba-2026-11-03.md`.
+  Casos nuevos: módulo de 60 (ahorras de $4.194 a $4.370), dos casas de 30 Alto ($2.062 a $2.422) y casa de 90 ($5.586 a $6.291).
+- **Falta:** que bf-web confirme el nombre `descuentos` (o diga el suyo) y lo cargue en la promo; su rama en `main`; el «dale» de Byron.
+
 ## 2026-11-03 (madrugada) — Setter de redes en el privado y métrica «comentario → reserva pagada» (LEER si tocas redes, la reserva o la atribución)
 
 **Byron:** el agente de redes no es solo un mensajero; en el mismo privado captura los 5 datos, califica, filtra y agenda la

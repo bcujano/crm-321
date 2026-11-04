@@ -6,14 +6,14 @@ import { leerReserva } from '@/lib/cobros/servidor'
 import { proyectosUrl } from '@/lib/empresa'
 import { notificar } from '@/lib/notificar'
 import { telefonoWa } from '@/lib/whatsapp-nativo'
-import { armarOferta, esCaliente, pideReservar, type EstadoOferta, type LeadOferta } from '@/lib/oferta-agente'
+import { armarOferta, esCaliente, pideReservar, type EstadoOferta, type LeadOferta, type ModuloCatalogo } from '@/lib/oferta-agente'
 
 type Db = ReturnType<typeof getServiceClient>
 
 /** La oferta, leída de la misma función que la página (/api/publico/reserva). Nunca escrita aquí. */
 export async function leerOferta(db: Db = getServiceClient()): Promise<EstadoOferta> {
   const r = await leerReserva(db).catch(() => null)
-  let e = armarOferta(r as Parameters<typeof armarOferta>[0], proyectosUrl())
+  let e = armarOferta(r as Parameters<typeof armarOferta>[0], proyectosUrl(), new Date(), await modulosCatalogo(db))
   // Fuera de fecha `leerReserva()` ya no trae `promo`. Para poder decir «terminó el viernes 27» se mira la misma oferta guardada en el
   // ítem de la reserva (Catálogo 321 → especificaciones.promo, el único lugar donde vive); si alguien la quitó, queda «sin dato».
   if (e.estado === 'sin_dato' && r) {
@@ -25,6 +25,13 @@ export async function leerOferta(db: Db = getServiceClient()): Promise<EstadoOfe
   // Pasados 60 días ya no hace falta vigilar (y se ahorra leer Chatwoot en cada mensaje).
   if (e.estado === 'vencida') return Date.now() - e.oferta.hasta.getTime() < 60 * 86400e3 ? e : { estado: 'apagada' }
   return (await activa('oferta_agente', false)) ? e : { estado: 'apagada' }
+}
+
+/** Módulos de cargotectura con precio oficial del Catálogo 321 (los mismos que ve el agente), para el ahorro en dólares por módulo. */
+async function modulosCatalogo(db: Db): Promise<ModuloCatalogo[]> {
+  const { data } = await db.from('catalogo_321').select('nombre,metros_cuadrados,precio,precio_desde,precio_hasta,precio_fuente,roi_unit_id,subcategoria')
+    .eq('activo', true).eq('categoria', 'cargotectura').order('orden')
+  return (data || []).filter((p) => !p.roi_unit_id && p.precio_fuente && p.subcategoria !== 'reserva' && Number(p.metros_cuadrados) > 0)
 }
 
 /** ¿Ya le mencionamos la oferta a este lead? Queda anotado en su Actividad la primera vez que sale. */

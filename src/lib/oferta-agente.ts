@@ -5,12 +5,17 @@
 // una vez a cada lead de cargotectura y sin presionar, a quien escribe «BLACK» se le responde enseguida con el resumen y el enlace,
 // con los cupos agotados la oferta se cierra («se agotó», sin segunda tanda), terminada no se menciona, nunca se prometen bonos ni
 // fechas que no estén en la oferta, y a quien no tiene terreno no se le promete ninguna fecha.
+// Oferta de Byron desde el 2026-11-03 (noche): descuento por tamaño de módulo sobre el precio del catálogo (10 % en 60 m² o más, 5 % en
+// 30 m²), el ahorro se dice en dólares y lo calcula el sistema con el precio del catálogo; la reserva de $600 se descuenta completa del
+// total y hay 10 días para firmar. Ya no se dice que la reserva «vale» más de lo que se paga.
 
 export type Oferta = {
   nombre: string
   hasta: Date
-  monto: number // lo que se paga por la reserva
-  valor: number // lo que vale la reserva en la oferta (se descuenta del total al firmar)
+  monto: number // lo que se paga por la reserva (se descuenta completa del total al firmar)
+  descuentos: Descuento[] // de mayor a menor tamaño: cada módulo toma el primero cuyo desde_m2 alcanza
+  hastaPct: number // el mayor porcentaje: «Hasta 10 % de descuento»
+  ahorros: Ahorro[] // ahorro en dólares por módulo del catálogo (lo calcula el sistema; vacío si no se leyó el catálogo)
   diasFirma: number | null
   reembolso: string | null
   cuposTotal: number | null
@@ -22,6 +27,10 @@ export type Oferta = {
   precio2027: string | null
   enlace: string
 }
+
+export type Descuento = { desdeM2: number; pct: number }
+export type Ahorro = { nombre: string; m2: number; pct: number; precioDesde: number; precioHasta: number | null; desde: number; hasta: number | null }
+export type ModuloCatalogo = { nombre: string; metros_cuadrados?: unknown; precio?: unknown; precio_desde?: unknown; precio_hasta?: unknown }
 
 export type EstadoOferta =
   | { estado: 'apagada' } // interruptor del Panel de Control apagado: el agente sigue como siempre
@@ -45,7 +54,30 @@ export function fechaFin(v: unknown): Date | null {
 }
 
 /** Arma la oferta desde la reserva. Acepta los nombres acordados con la sesión de la página (docs/handoff/agente-whatsapp.md). */
-export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembolso?: unknown; promo?: unknown } | null, enlace: string, ahora = new Date()): Exclude<EstadoOferta, { estado: 'apagada' }> {
+/** Escalones del descuento (bf-web: `descuentos: [{ desde_m2, porcentaje }]`; si no vienen, `descuento_pct` para todos los módulos). */
+export function leerDescuentos(p: Record<string, unknown>): Descuento[] {
+  const lista = (Array.isArray(p.descuentos) ? p.descuentos : []).map((d) => (d && typeof d === 'object' ? d : {}) as Record<string, unknown>)
+    .map((d) => ({ desdeM2: num(d.desde_m2 ?? d.m2_desde ?? d.desde) ?? 0, pct: num(d.porcentaje ?? d.pct) ?? 0 }))
+    .filter((d) => d.pct > 0 && d.pct < 100)
+  if (lista.length) return lista.sort((a, b) => b.desdeM2 - a.desdeM2)
+  const pct = num(p.descuento_pct)
+  return pct && pct > 0 && pct < 100 ? [{ desdeM2: 0, pct }] : []
+}
+
+/** Porcentaje que le toca a un módulo según sus m² (null: ese tamaño no tiene descuento). */
+export const pctDeModulo = (descuentos: Descuento[], m2: number) => descuentos.find((d) => m2 >= d.desdeM2)?.pct ?? null
+
+/** Ahorro en dólares por módulo: porcentaje × precio del catálogo, redondeado al dólar (igual que la calculadora de la página). */
+export function calcularAhorros(descuentos: Descuento[], modulos: ModuloCatalogo[]): Ahorro[] {
+  return modulos.flatMap((m) => {
+    const m2 = num(m.metros_cuadrados), desde = num(m.precio) ?? num(m.precio_desde), hasta = num(m.precio) ? null : num(m.precio_hasta)
+    const pct = m2 ? pctDeModulo(descuentos, m2) : null
+    if (!m2 || !desde || !pct) return []
+    return [{ nombre: m.nombre, m2, pct, precioDesde: desde, precioHasta: hasta && hasta > desde ? hasta : null, desde: Math.round(desde * pct / 100), hasta: hasta && hasta > desde ? Math.round(hasta * pct / 100) : null }]
+  })
+}
+
+export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembolso?: unknown; promo?: unknown } | null, enlace: string, ahora = new Date(), modulos: ModuloCatalogo[] = []): Exclude<EstadoOferta, { estado: 'apagada' }> {
   const p = (reserva?.promo && typeof reserva.promo === 'object' ? reserva.promo : null) as Record<string, unknown> | null
   if (!reserva || !p) return { estado: 'sin_dato', falta: [!reserva ? 'reserva' : 'promo'] }
   // Byron la cerró antes de tiempo (`cerrada`, bf-web): no se menciona y nunca se dice que «terminó el 27».
@@ -55,13 +87,13 @@ export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembols
   const hasta = termina ? new Date(termina.getTime() - 1) : fechaFin(p.hasta ?? p.fin ?? p.fecha_fin)
   const empieza = fechaFin(p.empieza)
   const monto = num(p.monto_reserva ?? reserva.monto)
-  const valor = num(p.valor_reserva ?? p.valor ?? p.monto_promo)
-  const falta = [!hasta && 'fecha de fin', !monto && 'monto de la reserva', !valor && 'valor de la reserva en la oferta'].filter(Boolean) as string[]
-  if (falta.length || !hasta || !monto || !valor) return { estado: 'sin_dato', falta }
+  const descuentos = leerDescuentos(p)
+  const falta = [!hasta && 'fecha de fin', !monto && 'monto de la reserva', !descuentos.length && 'porcentaje de descuento'].filter(Boolean) as string[]
+  if (falta.length || !hasta || !monto || !descuentos.length) return { estado: 'sin_dato', falta }
   if (empieza && ahora.getTime() < empieza.getTime()) return { estado: 'sin_dato', falta: ['todavía no empieza'] }
   const oferta: Oferta = {
     nombre: (txt(p.nombre) || 'Black Friday').replace(/\s+de\s+cargotectura$/i, ''),
-    hasta, monto, valor,
+    hasta, monto, descuentos, hastaPct: Math.max(...descuentos.map((d) => d.pct)), ahorros: calcularAhorros(descuentos, modulos),
     diasFirma: num(p.dias_firma ?? reserva.dias),
     reembolso: txt(p.texto_reserva) || txt(p.reembolso) || txt(reserva.reembolso),
     cuposTotal: num(p.cupos ?? p.cupos_total),
@@ -85,9 +117,25 @@ export function cierreTexto(d: Date) {
   return `${f} a las ${h}`
 }
 
+const pct = (n: number) => `${String(n).replace('.', ',')} %`
+/** «10 % en los módulos de 60 m² o más y 5 % en los de 30 m²», de los escalones de la oferta. */
+export function escalonesTexto(o: Oferta) {
+  if (o.descuentos.length === 1 && !o.descuentos[0].desdeM2) return `${pct(o.descuentos[0].pct)} sobre el precio del catálogo`
+  const partes = o.descuentos.map((d, i) => {
+    const siguiente = o.descuentos[i - 1] // escalón más grande
+    const rango = i === 0 ? `los módulos de ${d.desdeM2} m² o más` : siguiente && siguiente.desdeM2 - d.desdeM2 <= 30 ? `los de ${d.desdeM2} m²` : `los de ${d.desdeM2} m² o más`
+    return `${pct(d.pct)} en ${rango}`
+  })
+  return `${partes.slice(0, -1).join(', ')}${partes.length > 1 ? ' y ' : ''}${partes.at(-1)}, sobre el precio del catálogo`
+}
+
+/** El ahorro en dólares de un módulo, como se le dice al cliente («$4.194» o «de $3.780 a $4.194»). */
+export const ahorroTexto = (a: Ahorro) => (a.hasta ? `de ${usd(a.desde)} a ${usd(a.hasta)}` : usd(a.desde))
+
 /** El resumen corto que va al cliente. Sin terreno: sin fechas de fabricación. Cada frase aparece solo si su dato existe. */
 export function resumenOferta(o: Oferta, opts: { sinTerreno?: boolean } = {}) {
-  const partes = [`${o.nombre} de cargotectura: tu reserva de ${usd(o.monto)} vale ${usd(o.valor)}; se descuentan ${usd(o.valor)} del valor de tu proyecto al firmar.`]
+  const partes = [`${o.nombre}: hasta ${pct(o.hastaPct)} de descuento en cargotectura (${escalonesTexto(o)}).`,
+    `Reservas con ${usd(o.monto)}, que se descuentan completos del total${o.diasFirma ? `, y tienes ${o.diasFirma} días para firmar` : ''}.`]
   if (opts.sinTerreno) partes.push('Te congela el precio, y la fecha de fabricación se define cuando tengas el terreno.')
   else partes.push('Los cupos son limitados.')
   partes.push(`La reserva cierra el ${cierreTexto(o.hasta)}.`)
@@ -103,10 +151,11 @@ export const preguntaPorOferta = (m: string) => PREGUNTA.test(m || '') || RESERV
 export const pideReservar = (m: string) => RESERVAR.test(m || '')
 
 // ── Qué dice la respuesta ──
-const MENCION = /black\s*friday|vale\s+\$\s?1[.,]?200|\breserva\b[^.!?\n]{0,60}\bvale\b|\bcupos?\b[^.!?\n]{0,40}(diciembre|fabricaci[oó]n)|precio\s+2026/i
+// El ahorro en dólares del módulo que quiere no cuenta como «mencionar la oferta»: es la respuesta a lo que pregunta (y se revisa aparte).
+const MENCION = /black\s*friday|hasta\s+(un\s+)?\d+\s?%|\d+\s?%\s+de\s+descuento|vale\s+\$\s?1[.,]?200|\breserva\b[^.!?\n]{0,60}\bvale\b|\bcupos?\b[^.!?\n]{0,40}(diciembre|fabricaci[oó]n)|precio\s+2026/i
 export const mencionaOferta = (t: string) => MENCION.test(t || '')
 // Después de la oferta, además de la mención, fuera todo lo que suene a promoción: segunda tanda, descuentos, precio especial o congelado.
-const TERMINADA = new RegExp(MENCION.source + String.raw`|segunda\s+tanda|\bpromo(ci[oó]n)?\b|\bdescuento|precio\s+(especial|congelado)|congel\w*\s+(el|tu)\s+precio|\bcupos?\b`, 'i')
+const TERMINADA = new RegExp(MENCION.source + String.raw`|segunda\s+tanda|\bpromo(ci[oó]n)?\b|\bdescuento|\bahorr\w*\b[^.!?\n]{0,40}\$|precio\s+(especial|congelado)|congel\w*\s+(el|tu)\s+precio|\bcupos?\b`, 'i')
 
 // Un punto seguido de algo que no es espacio («$1.200», un enlace) no corta la oración.
 const oraciones = (t: string) => t.match(/(?:[^.!?\n]|[.!?](?=\S))+[.!?]*[ \t]*|\n+/g) || [t]
@@ -177,19 +226,36 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
     if (limpio.length >= 8) { t = limpio; motivos.push('Bono que no está en la oferta: quitado') }
   }
 
-  // Preguntó por la oferta (BLACK, promoción, reservar): valor, cierre, precio 2027 y enlace van siempre, enseguida.
+  // La oferta vieja («tu reserva de $600 vale $1.200») ya no existe (Byron, 2026-11-03): ninguna frase así sale.
+  if (oraciones(t).some((s) => VALE_VIEJO.test(s))) {
+    const limpio = quitarOraciones(t, VALE_VIEJO)
+    t = limpio.length >= 8 ? limpio : resumenOferta(o, { sinTerreno })
+    motivos.push('«La reserva vale más» es de la oferta anterior: quitado')
+  }
+
+  // Ahorro en dólares: solo cifras que salen de la cuenta del sistema (porcentaje × precio del catálogo, o la suma de varios módulos).
+  const ah = revisarAhorros(t, o)
+  if (ah.quitado) { t = ah.texto.length >= 8 ? ah.texto : resumenOferta(o, { sinTerreno }); motivos.push('Ahorro en dólares que no sale de la cuenta del sistema: quitado') }
+
+  // Preguntó por la oferta (BLACK, promoción, reservar): descuento, reserva, cierre, precio 2027 y enlace van siempre, enseguida.
   if (pregunto) {
-    const tieneValor = new RegExp(String.raw`vale\s+\$\s?` + String(o.valor).replace(/\B(?=(\d{3})+$)/g, '[.,]?'), 'i').test(t)
-    if (!tieneValor) {
+    const tieneDescuento = new RegExp(String.raw`hasta\s+(un\s+)?` + String(o.hastaPct) + String.raw`\s?%`, 'i').test(t)
+    // Ya conoce la oferta y el agente le da el ahorro en dólares de lo que quiere armar: no se le repite el resumen, solo el enlace.
+    const conAhorro = a.yaMencionada && /\bahorr\w*\b[^.!?\n]{0,60}\$/i.test(t)
+    if (conAhorro) {
+      if (!t.includes(o.enlace)) { t = antesDeLaPregunta(t, `Arma tu proyecto y mira el total exacto aquí: ${o.enlace}`); motivos.push('Ya conoce la oferta: solo se agregó el enlace') }
+    } else if (!tieneDescuento) {
       // El resumen completo va primero; del texto del agente se quita lo que el resumen ya dice (reserva, cupos, precio, fechas, enlace).
+      // El ahorro en dólares del módulo que quiere (ya revisado arriba) se queda: es lo que el resumen no dice.
       const repetido = new RegExp(MENCION.source + String.raw`|\b(reserv\w*|cupos?|precio\s+20\d\d|fecha de (fabricaci|entrega)\w*)\b|` + escapar(o.enlace), 'i')
-      const resto = quitarOraciones(t, repetido)
+      const resto = oraciones(t).filter((s) => !repetido.test(s) || (AHORRO.test(s) && !/hasta\s+(un\s+)?\d+\s?%|\breserv/i.test(s))).join('').replace(/\s{2,}/g, ' ').trim()
       t = `${resumenOferta(o, { sinTerreno })}${resto ? `\n\n${resto}` : ''}`
       motivos.push('Preguntó por la oferta: se agregó el resumen con el enlace')
     } else {
       // El texto del precio 2027 de la oferta reemplaza la versión corta del agente («aseguras el precio 2026»): nunca dos veces.
       if (o.precio2027 && !/2027/.test(t) && /precio\s+2026/i.test(t)) t = quitarOraciones(t, /precio\s+2026/i)
       const faltan = [
+        !new RegExp(String.raw`\$\s?` + miles(o.monto) + String.raw`\b`).test(t) ? `Reservas con ${usd(o.monto)}, que se descuentan completos del total${o.diasFirma ? `, y tienes ${o.diasFirma} días para firmar` : ''}.` : '',
         !/(cierra|hasta el)[^.!?\n]{0,40}\d{1,2} de \w+/i.test(t) ? `La reserva cierra el ${cierreTexto(o.hasta)}.` : '',
         o.precio2027 && !/2027/.test(t) ? o.precio2027 : '',
         !t.includes(o.enlace) ? `Arma tu proyecto y reserva aquí: ${o.enlace}` : '',
@@ -214,6 +280,38 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
 
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+const miles = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '[.,]?')
+// Frases con el ahorro o el precio con descuento («ahorras $4.194», «baja de $55.863 a $50.277», «queda en $37.746»).
+const AHORRO = /\bahorr\w*|\bte\s+descontamos\b|\bmenos\s+\$|\bqueda(r[ií]a)?\s+en\s+\$|\bbaja\s+(de|a)\s+\$/i
+const VALE_VIEJO =/\breserva\b[^.!?\n]{0,60}\bvale\s+\$|vale\s+\$\s?1[.,]?200\b/i
+
+/** Cifras en dólares que el agente puede decir junto a «ahorro»: el ahorro de cada módulo (o la suma de hasta 4 módulos), el precio del
+ *  catálogo, el precio con el descuento y la reserva. Lo demás no sale de ninguna cuenta del sistema y se quita (regla C). */
+export function revisarAhorros(texto: string, o: Oferta): { texto: string; quitado: boolean } {
+  const cifras = (s: string) => [...s.matchAll(/\$\s?(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d{1,2}))?(?!\d)/g)].map((m) => Number(m[1].replace(/[.,]/g, '')) + (m[2] ? Number(`0.${m[2]}`) : 0))
+  const sueltas = new Set<number>([o.monto])
+  const unidades = new Set<number>()
+  for (const a of o.ahorros) {
+    for (const [ah, p] of [[a.desde, a.precioDesde], [a.hasta, a.precioHasta]] as [number | null, number | null][]) {
+      if (ah === null || p === null) continue
+      unidades.add(ah); sueltas.add(Math.round(p)); sueltas.add(Math.round(p - ah))
+    }
+  }
+  // Varios módulos: sumas de hasta 4 ahorros.
+  let nivel = new Set(unidades)
+  const sumas = new Set(unidades)
+  for (let k = 2; k <= 4 && unidades.size; k++) {
+    const sig = new Set<number>()
+    for (const x of nivel) for (const u of unidades) sig.add(x + u)
+    for (const s of sig) sumas.add(s)
+    nivel = sig
+  }
+  const vale = (n: number) => [Math.round(n) - 1, Math.round(n), Math.round(n) + 1].some((x) => sumas.has(x) || sueltas.has(x))
+  const mala = (s: string) => AHORRO.test(s) && cifras(s).some((n) => !vale(n))
+  if (!oraciones(texto).some(mala)) return { texto, quitado: false }
+  return { texto: oraciones(texto).filter((s) => !mala(s)).join('').replace(/\s{2,}/g, ' ').trim(), quitado: true }
+}
+
 /** Inserta una frase antes de la pregunta final del agente (así la respuesta sigue terminando en su única pregunta). */
 function antesDeLaPregunta(t: string, frase: string) {
   const partes = oraciones(t.trim())
@@ -223,7 +321,7 @@ function antesDeLaPregunta(t: string, frase: string) {
 }
 
 /** La mención de una línea para quien no preguntó (sin cupos ni fechas: nada de urgencia). */
-export const lineaOferta = (o: Oferta) => `Por cierto: hasta el ${cierreTexto(o.hasta)}, tu reserva de ${usd(o.monto)} vale ${usd(o.valor)} en tu proyecto (${o.enlace}).`
+export const lineaOferta = (o: Oferta) => `Por cierto: hasta el ${cierreTexto(o.hasta)} tenemos hasta ${pct(o.hastaPct)} de descuento en cargotectura (${o.enlace}).`
 
 /** Reglas de voz de Byron (2026-11-03), sin IA: nunca «IA» (se dice «sistema propio»), «cupo» y nunca «turno», solo «cupos limitados»
  *  (nunca cuántos quedan), nada de tandas (información interna) y Byron con su título completo. */
@@ -256,7 +354,7 @@ export function reglasDeVoz(texto: string): { texto: string; motivos: string[] }
   }
   // «CBR.» delante de su nombre completo, en todos lados (Byron, 2026-11-03).
   // «Byron, nuestro CEO» o «el CEO Byron» también: se nombra completo.
-  t = t.replace(/\bByron(?! Cujano)(,)?\s+((nuestro|el)\s+)?CEO( de 321( Soluciones Inmobiliarias)?)?\b/g, BYRON).replace(/\b(nuestro|el)\s+CEO,?\s+Byron(?! Cujano)\b/g, BYRON)
+  t = t.replace(/\bByron(?! Cujano)\s*\((nuestro\s+|el\s+)?CEO[^)]*\)/g, BYRON).replace(/\bByron(?! Cujano)(,)?\s+((nuestro|el)\s+)?CEO( de 321( Soluciones Inmobiliarias)?)?\b/g, BYRON).replace(/\b(nuestro|el)\s+CEO,?\s+Byron(?! Cujano)\b/g, BYRON)
   const conTitulo = t.replace(/(?<!CBR\.\s?)\bByron Cujano\b/g, 'CBR. Byron Cujano')
   if (conTitulo !== t) { t = conTitulo; motivos.push('Byron con su título «CBR.»') }
   return { texto: t, motivos }
@@ -281,7 +379,12 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
   return [
     `OFERTA VIGENTE DE CARGOTECTURA (${o.nombre}; datos en vivo del sistema, no cambies ninguna cifra ni fecha):`,
     `- Texto para el cliente: «${resumenOferta(o, { sinTerreno })}»`,
-    o.diasFirma ? `- Plazo para firmar después de reservar: ${o.diasFirma} días.` : '',
+    `- El gancho: «Hasta ${pct(o.hastaPct)} de descuento en Black Friday». El descuento es ${escalonesTexto(o)}.`,
+    o.ahorros.length
+      ? `- Ahorro en dólares por módulo (calculado por el sistema con el precio del catálogo; dilo tal cual, no calcules porcentajes tú):\n${o.ahorros.map((a) => `  · ${a.nombre} (${a.m2} m², ${pct(a.pct)}): ahorras ${ahorroTexto(a)}`).join('\n')}\n` +
+        '- Cuando sepas qué quiere armar, dile cuánto ahorra en dólares con la línea de ese módulo. Si son varios módulos, suma sus líneas. Si todavía no sabes qué quiere, pregúntaselo; el total exacto lo ve en el enlace.'
+      : '- Ahorro en dólares: sin precios del catálogo en este momento; no digas cifras de ahorro, solo el porcentaje y el enlace.',
+    `- Reserva: ${usd(o.monto)}, se descuenta completa del total${o.diasFirma ? `; después tiene ${o.diasFirma} días para firmar` : ''}. Nunca digas que la reserva «vale» más de lo que se paga.`,
     o.reembolso ? `- Reembolso (dilo tal cual si preguntan): «${o.reembolso}»` : '- Reembolso: sin dato; si preguntan, lo explica Byron en la llamada.',
     o.bonos.length ? `- Bonos de la oferta (los ÚNICOS que puedes nombrar; el valor es el del catálogo, sin valor si no lo trae):\n${o.bonos.map((b) => `  · ${b.texto}${b.precio ? ` (valor ${b.precio})` : ''}${b.condicion ? ` — solo ${b.condicion}` : ''}`).join('\n')}` : '',
     o.plazos && !sinTerreno ? `- Plazos (dilo tal cual, siempre con su condición): «${o.plazos}»` : '',

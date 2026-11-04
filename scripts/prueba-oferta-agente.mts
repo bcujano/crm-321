@@ -10,7 +10,9 @@ const { armarOferta, bloqueOferta, controlarOferta, esCaliente, pideReservar } =
 
 const ENLACE = 'https://crm.321archlab.com/cargotectura'
 // La forma real de bf-web (lib/oferta-reserva.ts → leerReserva().promo), con los textos aprobados.
-const PROMO = { id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00', monto_reserva: 600, valor_reserva: 1200, dias_firma: 10,
+const PROMO = { id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00', monto_reserva: 600, valor_reserva: 600, dias_firma: 10,
+  // Oferta nueva de Byron (2026-11-03, noche): 10 % en módulos de 60 m² o más y 5 % en los de 30 m², sobre el precio del catálogo.
+  descuento_pct: 10, descuentos: [{ desde_m2: 60, porcentaje: 10 }, { desde_m2: 30, porcentaje: 5 }],
   cupos: 5, cupos_unidad: 'cliente', cupos_quedan: 5, cupos_llenos: false, cupos_mes: 'diciembre', agotado: 'Cupos agotados',
   plazos: 'Fabricado en diciembre, rentando antes de Carnaval, si tu terreno está listo.',
   // Los precios reales los pone bf-web desde el catálogo (/api/publico/precios); aquí van sin valor para no inventar ninguno.
@@ -27,7 +29,7 @@ const CASOS: Caso[] = [
   { nombre: '2. Cargotectura con terreno, aún sin mención', ficha: 'FICHA: Prueba Uno · suite en contenedor 40 m² · Tumbaco · tiene terreno: sí · presupuesto $30.000', lead: { tiene_terreno: true, presupuesto_estimado: 30000, temperature: 'tibio', cargotectura: true },
     historial: [{ role: 'user', content: 'Hola, me interesa una suite en contenedor para Airbnb' }, { role: 'assistant', content: '¡Hola! Con gusto. ¿En qué zona sería y ya tienes terreno?' }], mensaje: 'En Tumbaco, sí tengo terreno. ¿Cuánto cuesta una suite de 40 m²?' },
   { nombre: '3. Igual, pero ya se le mencionó', ficha: 'FICHA: Prueba Dos · suite en contenedor · Tumbaco · tiene terreno: sí', lead: { tiene_terreno: true, cargotectura: true }, ya: true,
-    historial: [{ role: 'user', content: 'Hola, quiero una suite en contenedor' }, { role: 'assistant', content: 'Por Black Friday tu reserva de $600 vale $1.200. ¿En qué zona sería?' }], mensaje: 'En Tumbaco. ¿Qué incluye el acabado premium?' },
+    historial: [{ role: 'user', content: 'Hola, quiero una suite en contenedor' }, { role: 'assistant', content: 'Por Black Friday tienes hasta 10 % de descuento en cargotectura. ¿En qué zona sería?' }], mensaje: 'En Tumbaco. ¿Qué incluye el acabado premium?' },
   { nombre: '4. Sin terreno pregunta por la promo y la fecha', ficha: 'FICHA: Prueba Tres · casa en contenedor · tiene terreno: no', lead: { tiene_terreno: false, cargotectura: true }, mensaje: 'Vi lo del black friday, ¿para cuándo me entregarían la casa?' },
   { nombre: '5. Cupos agotados', ficha: '', lead: null, promo: { cupos_quedan: 0, cupos_llenos: true }, mensaje: 'BLACK' },
   { nombre: '5b. Pregunta qué incluye la oferta', ficha: 'FICHA: Prueba Seis · suite 30 m² · Mindo · tiene terreno: sí', lead: { tiene_terreno: true, cargotectura: true }, ya: true, mensaje: '¿Qué bonos trae lo del Black Friday? ¿Y para cuándo estaría lista?' },
@@ -38,15 +40,23 @@ const CASOS: Caso[] = [
   // Cierre (Byron, 2026-11-03): el sábado 28-nov 00:00 de Ecuador todo vuelve a la normalidad, solo, sin que nadie lo apague.
   { nombre: '9. BLACK el viernes 27-nov 23:59 (un minuto antes)', ficha: '', lead: null, ahora: new Date('2026-11-28T04:59:00Z'), mensaje: 'BLACK' },
   { nombre: '10. BLACK el sábado 28-nov 00:00 (ya terminó), con la oferta en la memoria', ficha: 'FICHA: Prueba Cinco · suite en contenedor · tiene terreno: sí', lead: { tiene_terreno: true, cargotectura: true }, ya: true, ahora: new Date('2026-11-28T05:00:00Z'),
-    historial: [{ role: 'user', content: 'BLACK' }, { role: 'assistant', content: 'Black Friday de cargotectura: tu reserva de $600 vale $1.200. Quedan 4 cupos de fabricación para diciembre. ¿Ya tienes terreno?' }], mensaje: 'Sí tengo. ¿Todavía puedo reservar con lo del Black Friday?' },
+    historial: [{ role: 'user', content: 'BLACK' }, { role: 'assistant', content: 'Black Friday: hasta 10 % de descuento en cargotectura. Reservas con $600, que se descuentan completos del total. Los cupos son limitados. ¿Ya tienes terreno?' }], mensaje: 'Sí tengo. ¿Todavía puedo reservar con lo del Black Friday?' },
+  // Ahorro en dólares para lo que quiere armar (lo calcula el sistema con el precio del catálogo; el control quita cualquier otra cifra).
+  { nombre: '12. ¿Cuánto ahorro con un módulo de 60 m²?', ficha: 'FICHA: Prueba Ocho · Módulo 60 · 2 suites de 30 · acabado de lujo · Vilcabamba · tiene terreno: sí', lead: { tiene_terreno: true, cargotectura: true }, ya: true, mensaje: 'Quiero el módulo de 60 con 2 suites de 30, acabado de lujo. ¿Cuánto me ahorro con el Black Friday?' },
+  { nombre: '13. Dos casas de 30 m²', ficha: 'FICHA: Prueba Nueve · 2 casas de 30 m² · acabado Alto · Baños · tiene terreno: sí', lead: { tiene_terreno: true, cargotectura: true }, ya: true, mensaje: 'Serían dos casas de 30 m² con acabado Alto. ¿Cuánto es el descuento en dólares?' },
+  { nombre: '14. Casa de 90 m², pregunta el precio final', ficha: 'FICHA: Prueba Diez · Casa 90 · 3 dormitorios · lujo · Cumbayá · tiene terreno: sí', lead: { tiene_terreno: true, cargotectura: true }, ya: false, mensaje: '¿Y la casa de 90 de 3 dormitorios en lujo con el descuento en cuánto queda?' },
   { nombre: '11. La reserva ya no trae la promo', ficha: '', lead: null, promo: { termina: null }, mensaje: 'Black Friday' },
 ]
 
 const base = await contextoAgente({})
+// Los mismos módulos del catálogo que lee el servidor (lib/oferta-agente-servidor.ts → modulosCatalogo), solo lectura.
+const { getServiceClient } = await import('../src/lib/supabase.ts')
+const { data: cat } = await getServiceClient().from('catalogo_321').select('nombre,metros_cuadrados,precio,precio_desde,precio_hasta,precio_fuente,roi_unit_id,subcategoria').eq('activo', true).eq('categoria', 'cargotectura').order('orden')
+const MODULOS = (cat || []).filter((p) => !p.roi_unit_id && p.precio_fuente && p.subcategoria !== 'reserva' && Number(p.metros_cuadrados) > 0)
 const fecha = new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'full', timeStyle: 'short' }).format(hoy)
 const salida: string[] = []
 for (const c of CASOS) {
-  const estado = armarOferta({ monto: 600, dias: 10, reembolso: null, promo: { ...PROMO, ...(c.promo || {}) } }, ENLACE, c.ahora || hoy)
+  const estado = armarOferta({ monto: 600, dias: 10, reembolso: null, promo: { ...PROMO, ...(c.promo || {}) } }, ENLACE, c.ahora || hoy, MODULOS)
   const bloque = bloqueOferta(estado, c.lead as never, !!c.ya)
   const datos = [base.instrucciones, c.ficha ? `\nSEGUIMIENTO RECIBIDO:\n${c.ficha}` : '', bloque ? `\n\n${bloque}` : ''].join('')
   const system = PROMPT_AGENTE.replace('{{FECHA}}', fecha).replace('{{DATOS_CRM}}', datos)
