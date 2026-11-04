@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       detalle: { config, utm, precio_congelado: precio, dias: reserva.dias, sesion: t(b.sesion, 36) || null,
         promo: reserva.abierta && reserva.promo ? condicionesDe(reserva.promo) : null },
     }, { creadoPor: 'Sitio' })
-    await createActivity({ lead_id: lead.id, type: 'nota', description: `Pidió reservar su cargotectura desde la página (${usd(reserva.monto)}, fuente ${fuente}).${precio ? ` Precio de su configuración: ${usd(precio)}.` : ''}${reserva.abierta && reserva.promo ? ((a) => a ? ` ${reserva.promo!.nombre} ${etiquetaPct(a.pcts)}: ahorra ${usd(a.ahorro)}.` : ` ${reserva.promo!.nombre}.`)(ahorroDeConfig(reserva.promo.descuentos, config)) : ''}`, metadata: { cobro_id: cobro.id, utm } }).catch(() => undefined)
+    await createActivity({ lead_id: lead.id, type: 'nota', description: `Pidió reservar su cargotectura desde la página (${usd(reserva.monto)}, fuente ${fuente}).${precio ? ` Precio de su configuración: ${usd(precio)}.` : ''}${reserva.abierta && reserva.promo ? ((a) => a ? ` ${reserva.promo!.nombre} ${etiquetaPct(a.pcts)}: ahorra ${usd(a.ahorro)} + IVA.` : ` ${reserva.promo!.nombre}.`)(ahorroDeConfig(reserva.promo.descuentos, config)) : ''}`, metadata: { cobro_id: cobro.id, utm } }).catch(() => undefined)
     return NextResponse.json({ ok: true, url: enlaceCobro(cobro), pagar: `/api/publico/cobro/${cobro.token}` })
   } catch (e) {
     await avisarError(resumirError(e, '/api/publico/reserva', 'POST')).catch(() => undefined)

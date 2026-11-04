@@ -53,9 +53,12 @@ describe('oferta de la reserva', () => {
   it('descuento por tamaño de módulo: 5 % en 30 m², 10 % desde 60 m², sobre el precio con flete y más su IVA', () => {
     const t = leerPromo(promo)!.descuentos
     expect([20, 30, 59, 60, 90, 120].map((m) => pctModulo(t, m))).toEqual([0, 5, 5, 10, 10, 10])
-    // Un 60 m² de $36.470 sin IVA (flete dentro) y dos 30 m² de $20.000: 3.647 + 2 × 1.000 = 5.647, más 15 % de IVA = 6.494
+    // Un 60 m² de $36.470 sin IVA (flete dentro) y dos 30 m² de $20.000: 3.647 + 2 × 1.000 = 5.647 sin IVA (lo que se dice al cliente);
+    // al total con IVA le baja 5.647 × 1,15 = 6.494
     const a = ahorroOferta(t, [{ m2: 60, monto: 36470 }, { m2: 30, monto: 40000 }], 0.15)
-    expect(a).toEqual({ ahorro: 6494, pcts: [5, 10] })
+    expect(a).toEqual({ ahorro: 5647, conIva: 6494, pcts: [5, 10] })
+    // El módulo de 60 m² de 4 suites en Montañita: $49.679 → ahorras $4.968 + IVA (igual que los privados y el agente)
+    expect(ahorroOferta(t, [{ m2: 60, monto: 49679 }], 0.15)).toEqual({ ahorro: 4968, conIva: 5713, pcts: [10] })
     expect(etiquetaPct(a.pcts)).toBe('−5 % y −10 %')
     expect(etiquetaPct([10])).toBe('−10 %')
     expect(fraseDescuento(promo)).toBe('Hasta 10 % de descuento')
@@ -68,12 +71,13 @@ describe('oferta de la reserva', () => {
     expect(cuentaOferta(1000, 600, 5000).precioTotal).toBe(0) // nunca negativo
     const d = cuentaDeCotizacion(publica({}), { lineas: [{ m2: 60, monto: 36470 }], subtotal: 36470, iva: 5470.5, total: 41940.5 })
     expect(d?.etiqueta).toBe('−10 %')
-    expect(d?.k.ahorro).toBe(4194)
+    expect(d?.ahorro).toBe(3647) // sin IVA: lo que se le dice al cliente
+    expect(d?.k.precioTotal).toBe(41940.5 - 4194) // el total con IVA baja también el IVA
     expect(cuentaDeCotizacion(publica({}), { lineas: [{ monto: 36470 }], subtotal: 36470, iva: 5470, total: 41940 })).toBeNull() // sin m², sin monto
   })
   it('el cobro guarda los módulos: sin ellos no se dice ningún monto', () => {
     const t = leerPromo(promo)!.descuentos
-    expect(ahorroDeConfig(t, { modulos: [{ m2: 60, monto: 36470 }], subtotal: 36470, iva: 5470.5 })?.ahorro).toBe(4194)
+    expect(ahorroDeConfig(t, { modulos: [{ m2: 60, monto: 36470 }], subtotal: 36470, iva: 5470.5 })).toMatchObject({ ahorro: 3647, conIva: 4194 })
     expect(ahorroDeConfig(t, { total: 41940 })).toBeNull()
     expect(ahorroDeConfig(t, null)).toBeNull()
   })

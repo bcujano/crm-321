@@ -129,7 +129,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
                   <>
                     <p className="mt-3 flex items-center justify-center gap-1.5 text-sm opacity-70">Precio total con Black Friday <Ayuda termino="oferta_reserva" /></p>
                     <p className="text-4xl font-bold">{usd(k.precioTotal)}</p>
-                    <p className="mt-1 text-sm font-semibold" style={{ color: '#0b7a3e' }}>Black Friday {bf!.etiqueta} · Ahorras {usd(k.ahorro)}</p>
+                    <p className="mt-1 text-sm font-semibold" style={{ color: '#0b7a3e' }}>Black Friday {bf!.etiqueta} · Ahorras {usd(bf!.ahorro)} + IVA</p>
                     <ul className="mx-auto mt-3 w-full max-w-[300px] space-y-1 text-left text-sm">
                       <li className="flex justify-between gap-3"><span className="opacity-70">Reserva hoy (se descuenta al firmar)</span><span>{usd(k.reserva)}</span></li>
                       <li className="flex justify-between gap-3 border-t border-black/10 pt-1"><span className="opacity-70">Saldo después de la reserva</span><span className="font-semibold">{usd(k.saldo)}</span></li>

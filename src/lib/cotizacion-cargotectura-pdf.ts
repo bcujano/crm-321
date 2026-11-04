@@ -70,7 +70,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
     doc.setFillColor(11, 10, 15); doc.roundedRect(M, y - 4, W - 2 * M, 22, 3, 3, 'F')
     doc.setTextColor(...CALENDULA); doc.setFont(f, 'bold'); doc.setFontSize(9); doc.text(t(`${promo.nombre.toUpperCase()} · HASTA EL ${promo.termina_texto.toUpperCase()}`), M + 5, y + 3)
     doc.setTextColor(255, 255, 255); doc.setFont(f, 'normal'); doc.setFontSize(10)
-    doc.text(t(`${bf!.etiqueta} sobre tus módulos: ahorras ${usd(k.ahorro)}. Tu reserva de ${usd(k.reserva)} se descuenta al firmar.`), M + 5, y + 10)
+    doc.text(t(`${bf!.etiqueta} sobre tus módulos: ahorras ${usd(bf!.ahorro)} + IVA. Tu reserva de ${usd(k.reserva)} se descuenta al firmar.`), M + 5, y + 10)
     doc.setFont(f, 'bold'); doc.setFontSize(13); doc.text(t(`Precio total ${usd(k.precioTotal)}`), W - M - 5, y + 11, { align: 'right' })
     doc.setTextColor(...CARBON); y += 26
   }
@@ -84,7 +84,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   doc.setDrawColor(200, 196, 186); doc.line(M, y - 2, W - M, y - 2); y += 2
   fila('Subtotal sin IVA', usd(d.subtotal)); fila('IVA (15 %)', usd(d.iva)); fila('Total con IVA', usd(d.total), true)
   if (promo && k) {
-    fila(`${promo.nombre} ${bf!.etiqueta} sobre el precio de tus módulos`, `-${usd(k.ahorro)}`)
+    fila(`${promo.nombre} ${bf!.etiqueta} sobre el precio de tus módulos`, `-${usd(bf!.ahorro)} + IVA`)
     fila(`Precio total con ${promo.nombre}`, usd(k.precioTotal), true)
     fila('· Reserva hoy (se descuenta del total al firmar)', usd(k.reserva)); fila('· Saldo después de la reserva', usd(k.saldo))
   }

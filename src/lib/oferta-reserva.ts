@@ -8,7 +8,7 @@
 //    sin número ni barra: `paraPublico()` quita esos campos antes de que salgan del servidor (endpoint, página, condiciones).
 //  · Byron cierra la oferta antes de tiempo con `cerrada: true` en la configuración (lo mismo que si hubiera llegado la fecha).
 //  · el descuento (Byron, 2026-11-03, noche): un porcentaje del precio de cada módulo según su tamaño (`descuentos`: 5 % los de 30 m²,
-//    10 % desde 60 m²), sobre el precio vigente del catálogo con el flete dentro, más su IVA. Se muestra en dólares según lo que arme el
+//    10 % desde 60 m²), sobre el precio vigente del catálogo con el flete dentro, SIN IVA («ahorras $X + IVA»). Se muestra en dólares según lo que arme el
 //    cliente. La reserva es la de siempre: se descuenta completa del total al firmar (ya no «vale más»).
 //  · los bonos llevan el precio real del catálogo (la misma lista de /api/publico/precios); el que no está en el catálogo va con su
 //    `etiqueta` («Gratis») y sin valor.
@@ -103,14 +103,16 @@ export function textoTramos(o: { descuentos: TramoDescuento[] }) {
 }
 const unirTramos = (n: number) => (n > 2 ? ', ' : ' y ')
 
-/** Lo que ahorra un proyecto: el porcentaje de cada módulo sobre su precio con flete (sin IVA), más el IVA que deja de pagar.
- *  `modulos`: una fila por línea de la calculadora, con el m² del módulo y el precio de la línea sin IVA. `pcts`: los porcentajes
- *  que se aplicaron, para la etiqueta («−10 %»). */
+/** Lo que ahorra un proyecto: el porcentaje de cada módulo sobre su precio con flete, SIN IVA (COMERCIAL, 2026-11-03: el mismo número
+ *  en la web, el PDF, el cobro, los privados de redes y el agente; se escribe «ahorras $4.968 + IVA»). Se redondea al dólar una sola vez.
+ *  `conIva`: lo que de verdad baja el total con IVA; solo para restar del total, nunca se muestra como ahorro.
+ *  `modulos`: una fila por línea, con el m² del módulo y el precio de la línea sin IVA. `pcts`: los porcentajes aplicados («−10 %»). */
 export function ahorroOferta(tramos: TramoDescuento[], modulos: { m2: number; monto: number }[], ivaTasa: number) {
-  let sinIva = 0
+  let exacto = 0
   const pcts = new Set<number>()
-  for (const m of modulos) { const p = pctModulo(tramos, m.m2); if (p > 0 && m.monto > 0) { sinIva += Math.round(m.monto * p / 100); pcts.add(p) } }
-  return { ahorro: Math.round(sinIva * (1 + Math.max(0, ivaTasa))), pcts: [...pcts].sort((a, b) => a - b) }
+  for (const m of modulos) { const p = pctModulo(tramos, m.m2); if (p > 0 && m.monto > 0) { exacto += m.monto * p / 100; pcts.add(p) } }
+  const ahorro = Math.round(exacto)
+  return { ahorro, conIva: Math.round(exacto * (1 + Math.max(0, ivaTasa))), pcts: [...pcts].sort((a, b) => a - b) }
 }
 /** El ahorro de la configuración que guardó la reserva (`detalle.config`: `modulos` con m² y precio sin IVA, `subtotal` e `iva`).
  *  null si la reserva no trae sus módulos: entonces no se dice ningún monto (regla C). */
@@ -127,7 +129,7 @@ export function ahorroDeConfig(tramos: TramoDescuento[], config: unknown) {
  *  sin IVA. null si no hay módulos con descuento. */
 export function cuentaDeCotizacion(o: Pick<OfertaPublica, 'descuentos' | 'monto_reserva'>, d: { lineas: { m2?: number; monto: number }[]; subtotal: number; iva: number; total: number }) {
   const a = ahorroOferta(o.descuentos, d.lineas.map((l) => ({ m2: l.m2 || 0, monto: l.monto })), d.subtotal > 0 ? d.iva / d.subtotal : 0)
-  return a.ahorro > 0 ? { pcts: a.pcts, etiqueta: etiquetaPct(a.pcts), k: cuentaOferta(d.total, o.monto_reserva, a.ahorro) } : null
+  return a.ahorro > 0 ? { pcts: a.pcts, etiqueta: etiquetaPct(a.pcts), ahorro: a.ahorro, k: cuentaOferta(d.total, o.monto_reserva, a.conIva) } : null
 }
 /** «−10 %» o, con módulos de dos tamaños, «−5 % y −10 %». */
 export const etiquetaPct = (pcts: number[]) => pcts.map((p) => `−${p} %`).join(' y ')
@@ -202,6 +204,7 @@ export function condicionesDeCobro(c: { detalle?: unknown; estado?: string; paga
 }
 
 /** La cuenta honesta de la oferta: lo que paga en total con el descuento y lo que falta después de la reserva.
+ *  `ahorro` aquí es lo que baja el total que se le pasa (con IVA si el total lleva IVA); al cliente el ahorro se le dice sin IVA.
  *  · precioTotal = total − ahorro. Nunca se muestra un total menor a lo que paga de verdad.
  *  · reserva: se descuenta completa al firmar.  · saldo = precioTotal − reserva. */
 export function cuentaOferta(total: number, montoReserva: number, ahorro: number) {

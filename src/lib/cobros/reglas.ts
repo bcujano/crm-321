@@ -117,7 +117,7 @@ export function textoWhatsApp(c: Pick<Cobro, 'concepto' | 'monto' | 'tipo' | 'fo
     // En oferta (lib/oferta-reserva.ts) va el descuento de SU proyecto (si la reserva trajo sus módulos) y el texto aprobado tal cual
     // (llega en `reembolso`). Sin los módulos no se dice ningún monto: solo el «hasta».
     if (o.promo) lineas.push('', o.promo.ahorro && o.promo.etiqueta
-      ? `${o.promo.nombre} ${o.promo.etiqueta}: en tu proyecto ahorras ${usd(o.promo.ahorro)}. Tu reserva de ${usd(c.monto)} se descuenta completa del total al firmar.`
+      ? `${o.promo.nombre} ${o.promo.etiqueta}: en tu proyecto ahorras ${usd(o.promo.ahorro)} + IVA. Tu reserva de ${usd(c.monto)} se descuenta completa del total al firmar.`
       : `${o.promo.nombre}: ${o.promo.frase.toLowerCase()} en tu proyecto. Tu reserva de ${usd(c.monto)} se descuenta completa del total al firmar.`)
     else lineas.push('', `La reserva congela el precio de tu cotización ${o.diasReserva || DIAS_RESERVA} días, separa tu cupo de fabricación y se descuenta del valor al firmar.`)
     if (o.reembolso) lineas.push(o.reembolso)

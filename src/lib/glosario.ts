@@ -2037,9 +2037,9 @@ export const GLOSARIO: Record<string, Termino> = {
   oferta_reserva: {
     titulo: 'Descuento de Black Friday',
     que_es: 'Un porcentaje menos sobre el precio de cada módulo de tu proyecto: 10 % en los de 60 m² o más y 5 % en los de 30 m².',
-    de_donde: 'Del precio vigente de la lista de 321 de cada módulo, con el transporte incluido, más su IVA. Los extras no llevan descuento.',
+    de_donde: 'Del precio vigente de la lista de 321 de cada módulo, con el transporte incluido, sin IVA (se escribe «+ IVA»). Los extras no llevan descuento.',
     efecto: 'Baja el precio total de tu proyecto. Tu reserva se descuenta completa al firmar, como siempre.',
-    ejemplo: 'Un módulo de 60 m² de lujo en Montañita: $49.679 + IVA = $57.131. Con el 10 % ahorras $5.713 y pagas $51.418; reservas con $600 y el saldo es $50.818.',
+    ejemplo: 'Un módulo de 60 m² de lujo en Montañita: $49.679 + IVA = $57.131. Con el 10 % ahorras $4.968 + IVA y pagas $51.418 con IVA; reservas con $600 y el saldo es $50.818.',
   },
   cupos_fabricacion: {
     titulo: 'Cupos limitados',

@@ -47,7 +47,7 @@ export default async function CondicionesBlackFriday() {
               <ol className="mt-10 space-y-7 text-[16px] sm:text-[18px] leading-relaxed">
                 {[
                   ['Vigencia', `Desde el ${fecha(o.empieza)} hasta el ${o.termina_texto}. El ${fecha(o.termina)} a las 00:00 la reserva vuelve a sus condiciones normales.`],
-                  ['El descuento', `${textoTramos(o)}. Se calcula sobre el precio de cada módulo de la lista vigente de 321, con el transporte incluido, más su IVA. Los extras no llevan descuento.`],
+                  ['El descuento', `${textoTramos(o)}. Se calcula sobre el precio de cada módulo de la lista vigente de 321, con el transporte incluido. El ahorro se dice sin IVA («ahorras $X + IVA»); el IVA de tu precio total también baja. Los extras no llevan descuento.`],
                   ['La reserva', `Pagas ${usd(o.monto_reserva)}. Se descuentan completos del valor total de tu proyecto al firmar.`],
                   ['Plazo, reembolso y cupo', o.texto_reserva],
                   ['Cupos', 'Un cupo es una reserva pagada, sin importar el tamaño del proyecto.'],

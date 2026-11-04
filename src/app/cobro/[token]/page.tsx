@@ -55,8 +55,8 @@ export default async function PaginaCobro({ params, searchParams }: { params: Pr
             <div className="mt-6 rounded-xl p-4 text-sm" style={{ background: '#0b0a0f', color: '#fff' }}>
               <p className="text-xs tracking-[0.2em] uppercase" style={{ color: CALENDULA }}>{oferta.nombre}</p>
               {/* El descuento de SU proyecto, con los módulos que guardó la reserva; sin ellos, solo el «hasta» (regla C) */}
-              {(() => { const a = ahorroDeConfig(oferta.descuentos, (c.detalle as { config?: unknown }).config); const k = a && precio > 0 ? cuentaOferta(precio, c.monto, a.ahorro) : null; return k ? <>
-                <p className="mt-2 text-lg font-semibold">Black Friday {etiquetaPct(a!.pcts)} · Ahorras {usd(k.ahorro)}</p>
+              {(() => { const a = ahorroDeConfig(oferta.descuentos, (c.detalle as { config?: unknown }).config); const k = a && precio > 0 ? cuentaOferta(precio, c.monto, a.conIva) : null; return k ? <>
+                <p className="mt-2 text-lg font-semibold">Black Friday {etiquetaPct(a!.pcts)} · Ahorras {usd(a!.ahorro)} + IVA</p>
                 <p className="mt-1 opacity-90">Precio total de tu proyecto: <s className="opacity-60">{usd(precio)}</s> <b>{usd(k.precioTotal)}</b>. Tu reserva de {usd(c.monto)} se descuenta completa al firmar: saldo {usd(k.saldo)}.</p>
               </> : <p className="mt-2 text-lg font-semibold">{fraseDescuento(oferta)} en tu proyecto. Tu reserva de {usd(c.monto)} se descuenta completa del total al firmar.</p> })()}
               <p className="mt-2 opacity-80">{oferta.texto_reserva}</p>
