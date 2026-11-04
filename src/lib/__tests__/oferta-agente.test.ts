@@ -190,6 +190,11 @@ describe('control fijo', () => {
   it('los precios son + IVA: nunca «incluye IVA»', () => {
     expect(ctl('El precio incluye IVA y aplica para Quito. ¿Te sirve?', 'hola', vigente(), null, true).texto).toBe('El precio es + IVA y aplica para Quito. ¿Te sirve?')
   })
+  it('ya conoce la oferta y pide reservar: enlace y aviso, sin repetir el resumen', () => {
+    const r = ctl('Te paso el enlace para reservar. Le aviso a Byron ahora mismo.', '¿Y cómo hago para reservar?', vigente(), null, true)
+    expect(r.texto).not.toContain('Reservas con $600')
+    expect(r.texto).toContain(ENLACE)
+  })
   it('«Byron (CEO)» se nombra completo', () => {
     expect(ctl('Incluye videollamada con Byron (CEO). ¿Te sirve?', 'hola', vigente(), null, true).texto).toContain('CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias')
   })

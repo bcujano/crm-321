@@ -3,6 +3,23 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-03 (23:30) — ENCENDIDO: agente con la oferta y redes → lead (LEER antes de tocar la oferta o los interruptores)
+
+**Byron (vía bf-web):** «ENCIENDE LOS AGENTES Y DEJA TODO FUNCIONANDO. HOY ARRANCA BF 321».
+- Interruptores creados con el mismo contenido de `sql/101` y `sql/102` y **encendidos** (tabla `automatizaciones`, empresa 321):
+  `oferta_agente` (Agente: oferta vigente) y `redes_lead` (Redes: comentario con palabra clave → lead). Antes no existían (estado previo:
+  sin filas = apagado). **Para apagar:** Panel de Control, o `activa=false` en esas dos filas. Las SQL 101 y 102 ya no hace falta pegarlas
+  (`on conflict do nothing`).
+- n8n no se tocó: el INMO V2 y «Redes · Respuestas multimarca» ya llaman a `/api/agente/contexto`, `/api/supervisor/mensaje`,
+  `/api/meta/palabra-clave` y `/api/meta/responder`.
+- Producción (6f16774 de bf-web + 540ae22 y lo siguiente de esta área): `GET /api/publico/reserva` trae `promo_activa: true` con `descuentos`.
+- Prueba con datos reales (rutas reales, base real, personas inventadas, todo borrado al final): contexto con «OFERTA VIGENTE»; supervisor en
+  vivo a «BLACK» → resumen nuevo con enlace; setter con la pieza publicada `af053751…` (PRECIO, R-V9RP): entrega del privado con códigos,
+  califica, agenda la videollamada de 20 min (cita simulada) y lleva a la reserva con aviso a Byron. Salida: `setter-redes-encendido-2026-11-03.md`.
+- Ajuste al encender: quien ya conoce la oferta y pide reservar recibe el enlace y el aviso, sin el resumen otra vez.
+- No verificado: una conversación real de un cliente (llega cuando escriba alguien) y la llave de producción de n8n (Vercel la guarda como
+  sensible; las rutas se probaron llamando a su código con la base real).
+
 ## 2026-11-03 (noche) — Oferta nueva: hasta 10 % de descuento, ahorro en dólares por módulo (LEER si tocas la oferta, el agente o el setter)
 
 **Byron (vía COMERCIAL 321):** el descuento es del 10 % en los módulos de 60 m² o más y del 5 % en los de 30 m², sobre el precio del

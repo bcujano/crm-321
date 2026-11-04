@@ -270,7 +270,8 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
   if (pregunto) {
     const tieneDescuento = new RegExp(String.raw`hasta\s+(un\s+)?` + String(o.hastaPct) + String.raw`\s?%`, 'i').test(t)
     // Ya conoce la oferta y el agente le da el ahorro en dólares de lo que quiere armar: no se le repite el resumen, solo el enlace.
-    const conAhorro = a.yaMencionada && /\bahorr\w*\b[^.!?\n]{0,60}\$/i.test(t)
+    // Igual si ya la conoce y pide reservar: el enlace y el aviso, sin el resumen otra vez.
+    const conAhorro = a.yaMencionada && (/\bahorr\w*\b[^.!?\n]{0,60}\$/i.test(t) || pideReservar(a.mensajeCliente))
     if (conAhorro) {
       if (!t.includes(o.enlace)) { t = antesDeLaPregunta(t, `Arma tu proyecto y mira el total exacto aquí: ${o.enlace}`); motivos.push('Ya conoce la oferta: solo se agregó el enlace') }
     } else if (!tieneDescuento) {
