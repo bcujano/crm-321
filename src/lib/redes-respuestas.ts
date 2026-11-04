@@ -74,8 +74,9 @@ const PROHIBIDAS = ['gracias por tu interés', 'gracias por tu interes', 'no dud
 // Spam típico de cuentas que venden promoción (en inglés casi siempre): no se responde aunque la IA conteste
 const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes)|pulsa (el )?bot[oó]n|te (env[ií]o|mando|comparto) (la|el|mi) (gu[ií]a|ebook|training|masterclass)|(gu[ií]a|ebook) (gratis|gratuita))/i
 // Flujo automático de otra cuenta (la marca comentó en su video y su bot manda la guía): no es un cliente y contestarle arma un ida y
-// vuelta entre bots (caso Byron Cujano, 2026-11-03)
-const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“'])/i
+// vuelta entre bots (caso Byron Cujano, 2026-11-03). También el setter de otra cuenta que le pregunta a la marca por SU nicho o lo
+// que vende para ofrecerle su servicio: un cliente habla de su caso, no del nicho de la marca
+const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“']|(sobre|cu[aá]l es) tu nicho|qu[eé] (tipo de )?contenido est[aá]s (creando|haciendo|subiendo)|qu[eé] est[aá]s vendiendo (con|por|en) (ig|instagram)\b)/i
 // Comentario sin pregunta ni intención: solo emojis, etiquetas o un saludo corto
 export const soloCortesia = (t: string) => !/[?¿]/.test(t) && t.replace(/@[\w.]+/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\s!.,]/gu, '').length <= 30 &&
   !/(info|precio|costo|cuánto|cuanto|pedido|quiero|necesito|ayuda|interesa)/i.test(t)

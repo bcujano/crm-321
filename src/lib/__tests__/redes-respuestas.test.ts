@@ -72,6 +72,14 @@ describe('control fijo antes de enviar', () => {
       'Como estas? Este es rama bot escribiéndote porque comentaste alguno de mis reels.\n\nDecime que recurso buscás, y aparece Rama (la versión real, no la automatización) y te lo manda!',
       '¡Hola! Byron Comenta: “SISTEMA” y aprende esta nueva estrategia',
     ]) expect(filtrar('Claro, cuéntame más.', choch, '', 500, bot).texto).toBe('')
+    // Caso real 2026-11-03, Byron Cujano IG DM: el setter de otra cuenta pregunta por el nicho de la marca para venderle
+    for (const setter of [
+      'Contame un poco más sobre tu nicho y qué tipo de contenido estás creando?',
+      '¿Cuál es tu nicho?',
+      '¿Qué estás vendiendo con IG?',
+    ]) expect(filtrar('Claro, cuéntame en qué área te enfocas.', choch, '', 500, setter).texto).toBe('')
+    // Quien pregunta por su propio nicho o por el contenido de la marca sí se responde
+    expect(filtrar('Sí, sirve para tu caso.', choch, '', 500, '¿Esto me sirve para mi nicho de odontología?').texto).toBe('Sí, sirve para tu caso.')
     // Quien cuenta lo que comentó sí se responde
     expect(filtrar('Te cuento por aquí.', choch, '', 500, 'Comenté SUITE en tu reel, ¿cuánto cuesta?').texto).toBe('Te cuento por aquí.')
   })
