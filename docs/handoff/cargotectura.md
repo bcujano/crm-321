@@ -4,6 +4,13 @@
 
 ## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
 
+**MÁS RECIENTE (2026-11-03, noche 3) — Black Friday dentro de la animación de portada:**
+- **A · contenedor rotulado:** la piel de acero que llega en el camión y sube la grúa va en negro con «BLACK FRIDAY» grande en crema y «Hasta el 27 de noviembre de 2026» en latón (`components/proyectos/Armado.tsx`, prop `rotulo`). Al abrirse a la luz sigue igual.
+- **B · cierre en grande:** sobre la foto real del final, «BLACK FRIDAY» gigante y la fecha (`data-c="bf-final"`, entra en t=164 de la línea de tiempo). Enlaza a `#black-friday`.
+- Por defecto van las dos (`PORTADA_BF = 'ab'` en `app/cargotectura/Pagina.tsx`); `?bf=a` o `?bf=b` muestra una sola para comparar. Nombre y fecha salen de la oferta (`marcaOferta`, `ultimoDia` en `lib/oferta-reserva.ts`) y se apagan solas al cierre (probado con reloj simulado: 27-nov 23:59:50 con rótulo, 28-nov 00:00 sin nada y sin recargar).
+- **Descuento en porcentaje, preparado y apagado:** `promo.descuento_pct` (null = el ahorro fijo de siempre). Con un número, `cuentaOferta(total, monto, valor, pct)` calcula ahorro = pct % del total; reserva + saldo = precio total. Byron todavía decide el número ($600 «parece burla»). **Falta al activarlo:** los titulares fijos («Tu reserva de $600 vale $1.200» en la cinta, la portada de la oferta, el aviso del sitio, cotiza.321 y el texto de WhatsApp) siguen hablando del monto fijo y hay que pasarlos a «X % de descuento».
+- Capturas: `docs/capturas/black-friday/portada-bf-ab-*.png` y `portada-bf-apagada-28nov.png`.
+
 **MÁS RECIENTE (2026-11-03, noche 2) — Byron y COMERCIAL; manda sobre todo lo de abajo:**
 - **Tandas internas:** al público solo «Cupos limitados», sin número ni barra (web, PDF, condiciones, WhatsApp, glosario, cotiza.321).
   `paraPublico()` (lib/oferta-reserva.ts) quita `tanda`, `reservas_pagadas` y `cupos_quedan` antes de salir del servidor (endpoint,

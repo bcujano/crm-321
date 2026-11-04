@@ -28,6 +28,9 @@ export type PromoReserva = {
   termina_texto: string
   /** Lo que vale la reserva al firmar durante la oferta (se descuenta del total). */
   valor_reserva: number
+  /** Descuento como porcentaje del precio del proyecto (COMERCIAL, 2026-11-03: preparado, Byron decide el número). Si está, el ahorro
+   *  es ese porcentaje del total en lugar de lo que la reserva vale de más (valor − monto). null: descuento fijo. */
+  descuento_pct: number | null
   dias_firma: number
   /** Texto aprobado de la reserva, tal cual (Byron y Fagal Abogados). */
   texto_reserva: string
@@ -68,7 +71,7 @@ export function leerPromo(e: unknown): PromoReserva | null {
   if (!p) return null
   const r: PromoReserva = {
     id: texto(p.id), nombre: texto(p.nombre), empieza: texto(p.empieza), termina: texto(p.termina), termina_texto: texto(p.termina_texto),
-    valor_reserva: num(p.valor_reserva), dias_firma: num(p.dias_firma), texto_reserva: texto(p.texto_reserva), tanda: Math.floor(num(p.tanda)), cerrada: p.cerrada === true,
+    valor_reserva: num(p.valor_reserva), descuento_pct: num(p.descuento_pct) && num(p.descuento_pct) < 100 ? num(p.descuento_pct) : null, dias_firma: num(p.dias_firma), texto_reserva: texto(p.texto_reserva), tanda: Math.floor(num(p.tanda)), cerrada: p.cerrada === true,
     bonos: Array.isArray(p.bonos) ? p.bonos.map((b) => b as Record<string, unknown>).map((b) => ({ codigo: texto(b?.codigo) || null, texto: texto(b?.texto), condicion: texto(b?.condicion) || undefined, nivel: texto(b?.nivel) || undefined, etiqueta: texto(b?.etiqueta) || undefined })).filter((b) => b.texto) : [],
     precio_siguiente: texto(p.precio_siguiente), plazos: texto(p.plazos),
     condiciones: Array.isArray(p.condiciones) ? p.condiciones.map(texto).filter(Boolean) : [],
@@ -108,9 +111,10 @@ export function bonoConPrecio(b: BonoConfig, fila: { modalidad: string; valor: n
 }
 
 /** Piso del valor de los bonos: lo que la reserva vale de más al firmar + el mínimo de cada bono con precio que recibe todo el que
- *  reserva. Los que dependen de una condición («si lo necesitas») no suman: el total nunca se infla. */
-export const bonosMinimo = (bonos: Bono[], valorReserva: number, montoReserva: number) =>
-  Math.max(0, valorReserva - montoReserva) + bonos.reduce((s, b) => s + (b.condicion ? 0 : b.minimo || 0), 0)
+ *  reserva. Los que dependen de una condición («si lo necesitas») no suman: el total nunca se infla. Con descuento en porcentaje el
+ *  ahorro depende del proyecto, así que no entra en el piso. */
+export const bonosMinimo = (bonos: Bono[], valorReserva: number, montoReserva: number, descuentoPct?: number | null) =>
+  (descuentoPct ? 0 : Math.max(0, valorReserva - montoReserva)) + bonos.reduce((s, b) => s + (b.condicion ? 0 : b.minimo || 0), 0)
 
 /** Tiempo que falta hasta `termina`, en partes (para la cuenta regresiva). */
 export function faltan(termina: string, ahora = Date.now()) {
@@ -119,14 +123,22 @@ export function faltan(termina: string, ahora = Date.now()) {
   return { ms, dias: Math.floor(s / 86400), horas: Math.floor((s % 86400) / 3600), minutos: Math.floor((s % 3600) / 60), segundos: s % 60 }
 }
 
+/** Último día de la oferta dicho al público («27 de noviembre de 2026»), en hora de Ecuador: `termina` es exclusivo, así que es el día
+ *  del instante anterior al cierre. */
+export const ultimoDia = (termina: string) =>
+  new Date(Date.parse(termina) - 1).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' })
+
+/** Nombre corto de la oferta para rótulos («Black Friday de cargotectura» → «Black Friday»). */
+export const marcaOferta = (nombre: string) => nombre.replace(/\s+de\s+.*$/i, '').trim() || nombre
+
 /** Frase de cupos para el público: siempre «Cupos limitados», sin número (las tandas y el conteo son internos). */
 export const fraseCupos = (_o?: unknown) => 'Cupos limitados'
 
 /** Lo que se guarda en el cobro de una reserva hecha durante la oferta: quien reservó dentro del plazo conserva estas condiciones
  *  (valor al firmar, días y bonos) aunque la oferta pública ya se haya borrado (Byron, 2026-11-03). */
-export type CondicionesReserva = Pick<PromoReserva, 'id' | 'nombre' | 'valor_reserva' | 'dias_firma' | 'texto_reserva' | 'termina'> & { bonos?: Bono[] }
+export type CondicionesReserva = Pick<PromoReserva, 'id' | 'nombre' | 'valor_reserva' | 'dias_firma' | 'texto_reserva' | 'termina'> & { descuento_pct?: number | null; bonos?: Bono[] }
 export const condicionesDe = (p: PromoReserva | OfertaPublica): CondicionesReserva =>
-  ({ id: p.id, nombre: p.nombre, valor_reserva: p.valor_reserva, dias_firma: p.dias_firma, texto_reserva: p.texto_reserva, termina: p.termina, bonos: p.bonos as Bono[] })
+  ({ id: p.id, nombre: p.nombre, valor_reserva: p.valor_reserva, descuento_pct: p.descuento_pct ?? null, dias_firma: p.dias_firma, texto_reserva: p.texto_reserva, termina: p.termina, bonos: p.bonos as Bono[] })
 
 /** Condiciones de oferta de un cobro: valen si el cobro las guardó y se pagó antes del cierre (o sigue pendiente dentro del plazo). */
 export function condicionesDeCobro(c: { detalle?: unknown; estado?: string; pagado_at?: string | null }, ahora = Date.now()): CondicionesReserva | null {
@@ -139,9 +151,11 @@ export function condicionesDeCobro(c: { detalle?: unknown; estado?: string; paga
 }
 
 /** La cuenta honesta de la oferta (COMERCIAL, 2026-11-03): el cliente paga la reserva hoy y al firmar se le descuenta lo que vale.
- *  · precioTotal: lo que paga en total = total − (valor − monto). Nunca se muestra un total menor a lo que paga de verdad.
- *  · ahorro: valor − monto (lo único que baja).  · saldo: lo que falta pagar DESPUÉS de la reserva = total − valor. */
-export function cuentaOferta(total: number, montoReserva: number, valorReserva: number) {
-  const ahorro = Math.max(0, valorReserva - montoReserva)
-  return { precioTotal: Math.max(0, total - ahorro), ahorro, reserva: montoReserva, descuentoAlFirmar: valorReserva, saldo: Math.max(0, total - valorReserva) }
+ *  · ahorro: lo único que baja. Fijo: valor − monto. Con `descuentoPct`: ese porcentaje del total, redondeado al dólar.
+ *  · precioTotal: lo que paga en total = total − ahorro. Nunca se muestra un total menor a lo que paga de verdad.
+ *  · descuentoAlFirmar: la reserva + el ahorro.  · saldo: lo que falta pagar DESPUÉS de la reserva = precioTotal − reserva. */
+export function cuentaOferta(total: number, montoReserva: number, valorReserva: number, descuentoPct?: number | null) {
+  const ahorro = descuentoPct && descuentoPct > 0 ? Math.round(Math.max(0, total) * descuentoPct / 100) : Math.max(0, valorReserva - montoReserva)
+  const precioTotal = Math.max(0, total - ahorro)
+  return { precioTotal, ahorro, reserva: montoReserva, descuentoAlFirmar: montoReserva + ahorro, saldo: Math.max(0, precioTotal - montoReserva) }
 }

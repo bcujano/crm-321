@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { paraPublico, cuentaOferta, bonoConPrecio, bonosMinimo, cuposQuedan, faltan, fraseCupos, leerPromo, ofertaAbierta, promoVigente, type OfertaPublica } from './oferta-reserva'
+import { paraPublico, cuentaOferta, bonoConPrecio, bonosMinimo, cuposQuedan, faltan, fraseCupos, leerPromo, marcaOferta, ultimoDia, ofertaAbierta, promoVigente, type OfertaPublica } from './oferta-reserva'
 
 const promo = {
   id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00',
-  termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador', valor_reserva: 1200, dias_firma: 10, texto_reserva: 'Tu reserva…',
+  termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador', valor_reserva: 1200, descuento_pct: null as number | null, dias_firma: 10, texto_reserva: 'Tu reserva…',
   tanda: 8, cerrada: false, bonos: [], precio_siguiente: '', plazos: '', condiciones: ['La fecha de cierre no se extiende.'],
 }
 const publica = (x: Partial<OfertaPublica>): OfertaPublica => ({ ...promo, monto_reserva: 600, reservas_pagadas: 0, cupos_quedan: 8, bonos: [], bonos_minimo: 600, ...x })
@@ -52,6 +52,20 @@ describe('oferta de la reserva', () => {
     const k = cuentaOferta(59419, 600, 1200)
     expect(k).toEqual({ precioTotal: 58819, ahorro: 600, reserva: 600, descuentoAlFirmar: 1200, saldo: 58219 })
     expect(k.reserva + k.saldo).toBe(k.precioTotal) // lo que paga = reserva + saldo
+  })
+  it('descuento en porcentaje del precio: el ahorro sale del total y la cuenta sigue cuadrando', () => {
+    const k = cuentaOferta(59419, 600, 1200, 5)
+    expect(k).toEqual({ precioTotal: 56448, ahorro: 2971, reserva: 600, descuentoAlFirmar: 3571, saldo: 55848 })
+    expect(k.reserva + k.saldo).toBe(k.precioTotal)
+    expect(cuentaOferta(59419, 600, 1200, null).ahorro).toBe(600) // sin porcentaje: el fijo de siempre
+    expect(leerPromo({ ...promo, descuento_pct: 5 })?.descuento_pct).toBe(5)
+    expect(leerPromo({ ...promo, descuento_pct: 150 })?.descuento_pct).toBeNull() // un porcentaje imposible no se acepta
+    expect(leerPromo(promo)?.descuento_pct).toBeNull()
+  })
+  it('rótulo de la portada: nombre corto y último día en hora de Ecuador', () => {
+    expect(ultimoDia('2026-11-28T00:00:00-05:00')).toBe('27 de noviembre de 2026')
+    expect(marcaOferta('Black Friday de cargotectura')).toBe('Black Friday')
+    expect(marcaOferta('Black Friday')).toBe('Black Friday')
   })
   it('cuenta regresiva', () => {
     expect(faltan(promo.termina, Date.parse('2026-11-26T22:58:30-05:00'))).toMatchObject({ dias: 1, horas: 1, minutos: 1, segundos: 30 })

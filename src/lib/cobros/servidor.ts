@@ -46,7 +46,7 @@ export async function leerReserva(db: Cliente = getServiceClient(), ahora = Date
     const [pagadas, lista] = await Promise.all([cuposOferta(db, p), listaDePrecios().catch(() => [])])
     // Cada bono con su precio real de la misma lista que publica /api/publico/precios (nunca escrito a mano).
     const bonos = p.bonos.map((b) => bonoConPrecio(b, b.codigo ? lista.find((f) => f.codigo === b.codigo) : null))
-    return { ...p, monto_reserva: monto, reservas_pagadas: pagadas, cupos_quedan: cuposQuedan(p.tanda, pagadas), bonos, bonos_minimo: bonosMinimo(bonos, p.valor_reserva, monto) }
+    return { ...p, monto_reserva: monto, reservas_pagadas: pagadas, cupos_quedan: cuposQuedan(p.tanda, pagadas), bonos, bonos_minimo: bonosMinimo(bonos, p.valor_reserva, monto, p.descuento_pct) }
   })() : null
   const abierta = !!promo
   return {

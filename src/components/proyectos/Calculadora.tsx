@@ -862,7 +862,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <p className="text-[11px] font-normal uppercase tracking-[0.05em] opacity-70">Precio final con IVA</p>
                 <Cifra valor={r.inversionConIva} className="block text-[34px] xl:text-[40px] leading-[1] tracking-[-0.04em]" />
                 {/* Con la oferta, en lugar del subtotal va el precio total con Black Friday (la tarjeta no da para más líneas) */}
-                {oferta ? <p className="mt-1 text-[12px] font-normal leading-snug"><b style={{ color: CALENDULA }}>Con Black Friday {usd(cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva).precioTotal)}</b> · ahorras {usd(cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva).ahorro)}</p>
+                {oferta ? <p className="mt-1 text-[12px] font-normal leading-snug"><b style={{ color: CALENDULA }}>Con Black Friday {usd(cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva, oferta.descuento_pct).precioTotal)}</b> · ahorras {usd(cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva, oferta.descuento_pct).ahorro)}</p>
                   : <p className="mt-1 text-[11px] font-normal opacity-70">Subtotal {usd(r.inversion)} + IVA {usd(r.iva)}</p>}
                 <p className="mt-2 text-[12px] font-normal opacity-85">{r.modulos} {r.modulos === 1 ? 'módulo' : 'módulos'} · {r.m2} m² · {suitesTexto(r.suites.length)} · {acabadoSel.nombre}</p>
               </div>
@@ -946,7 +946,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <li className="flex justify-between gap-2 border-t pt-0.5" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
                 {/* Oferta vigente (lib/oferta-reserva.ts): el total que de verdad paga (ahorro = lo que la reserva vale de más) y,
                     debajo, el desglose. Ningún total por debajo de lo que paga. Se apaga sola al vencer. */}
-                {oferta && (() => { const k = cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva); return <>
+                {oferta && (() => { const k = cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva, oferta.descuento_pct); return <>
                   <li className="mt-1 flex justify-between gap-2 rounded-md px-1.5 py-0.5 font-semibold" style={{ background: '#0b0a0f', color: '#fdf8ec' }}><span className="truncate"><b style={{ color: '#fcbd1c' }}>Black Friday</b> · precio total</span><span className="whitespace-nowrap">{usd(k.precioTotal)}</span></li>
                   <li className="flex justify-between gap-2 text-[11px]"><span className="truncate opacity-75">Reserva {usd(k.reserva)} · al firmar −{usd(k.descuentoAlFirmar)} · saldo</span><span className="whitespace-nowrap">{usd(k.saldo)}</span></li>
                 </> })()}

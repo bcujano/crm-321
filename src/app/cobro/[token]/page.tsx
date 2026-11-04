@@ -55,7 +55,7 @@ export default async function PaginaCobro({ params, searchParams }: { params: Pr
             <div className="mt-6 rounded-xl p-4 text-sm" style={{ background: '#0b0a0f', color: '#fff' }}>
               <p className="text-xs tracking-[0.2em] uppercase" style={{ color: CALENDULA }}>{oferta.nombre}</p>
               <p className="mt-2 text-lg font-semibold">Pagas {usd(c.monto)} hoy y al firmar se descuentan {usd(oferta.valor_reserva)} del total: ahorras {usd(cuentaOferta(0, c.monto, oferta.valor_reserva).ahorro)}.</p>
-              {precio > 0 && (() => { const k = cuentaOferta(precio, c.monto, oferta.valor_reserva); return (
+              {precio > 0 && (() => { const k = cuentaOferta(precio, c.monto, oferta.valor_reserva, oferta.descuento_pct); return (
                 <p className="mt-1 opacity-90">Precio total de tu proyecto: <s className="opacity-60">{usd(precio)}</s> <b>{usd(k.precioTotal)}</b> · saldo después de la reserva {usd(k.saldo)}.</p>
               ) })()}
               <p className="mt-2 opacity-80">{oferta.texto_reserva}</p>

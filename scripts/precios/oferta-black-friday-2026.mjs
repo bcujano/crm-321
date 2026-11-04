@@ -25,6 +25,8 @@ const PROMO = {
   termina: '2026-11-28T00:00:00-05:00',
   termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador',
   valor_reserva: 1200,
+  // Descuento como porcentaje del precio del proyecto (p. ej. 5). null = el ahorro fijo de siempre (valor − monto). Lo decide Byron.
+  descuento_pct: null,
   dias_firma: 10,
   texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio. Se descuenta completa del valor de tu proyecto. Tienes 10 días para firmar. Si en ese tiempo decides no seguir, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.',
   // Un cupo es un cliente (una reserva pagada), sin importar el tamaño del proyecto. INTERNO: tandas de 8 (el conteo solo en el CRM).

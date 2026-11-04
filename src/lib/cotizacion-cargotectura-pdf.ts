@@ -29,7 +29,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   // Oferta vigente al descargar (lib/oferta-reserva.ts): el descuento al firmar se ve en el resumen, en el total y en la reserva.
   const promo = ofertaAbierta(o.reserva?.promo) ? o.reserva!.promo! : null
   // La cuenta honesta: precio total que de verdad paga (ahorro = lo que la reserva vale de más) y el saldo después de la reserva.
-  const k = promo ? cuentaOferta(d.total, promo.monto_reserva, promo.valor_reserva) : null
+  const k = promo ? cuentaOferta(d.total, promo.monto_reserva, promo.valor_reserva, promo.descuento_pct) : null
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const f = await prepararFuente(doc)

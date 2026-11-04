@@ -57,7 +57,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   const promo = r?.promo && !vencida ? r.promo : null
   const dias = r?.dias || 30
   // La cuenta honesta: precio total que de verdad paga y, aparte, lo que falta después de la reserva.
-  const k = promo && d ? cuentaOferta(d.total, promo.monto_reserva, promo.valor_reserva) : null
+  const k = promo && d ? cuentaOferta(d.total, promo.monto_reserva, promo.valor_reserva, promo.descuento_pct) : null
   const detalle = d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''
   const waComprobante = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, hice la transferencia de mi reserva de cargotectura${d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''}. Te envío el comprobante.`)}`
   const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, quiero ver una obra o agendar una videollamada antes de reservar mi cargotectura${detalle}.`)}`

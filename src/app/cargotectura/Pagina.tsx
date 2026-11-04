@@ -22,7 +22,7 @@ import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 import Preguntas from '@/components/proyectos/Preguntas'
 import { CintaBlackFriday, FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF, useOferta } from '@/components/proyectos/BlackFriday'
-import type { OfertaPublica } from '@/lib/oferta-reserva'
+import { marcaOferta, ultimoDia, type OfertaPublica } from '@/lib/oferta-reserva'
 import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
@@ -143,6 +143,8 @@ const PASOS_ARMADO: [number, string, string][] = [
   [157, 'Listo para rentar', 'En semanas, no en meses, con energía propia y por menos de lo que cuesta construir tradicional.'],
 ]
 const FIN_ARMADO = 176
+/** Cómo entra Black Friday en la portada: 'a' contenedor rotulado, 'b' cierre en grande, 'ab' las dos. */
+const PORTADA_BF: 'a' | 'b' | 'ab' = 'ab'
 // «Lujo a menos de $X por m²»: $X es el tope por m² del cálculo redondeado ($699 → $700). Byron, 2026-11-02: el titular no lleva
 // IVA ni excepciones; el IVA y por qué las unidades pequeñas cuestan más se ven solo en la calculadora y en el PDF.
 const techoLujo = techoPromesa
@@ -222,6 +224,12 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
   const raiz = useRef<HTMLDivElement>(null)
   // La oferta tal como la ve el visitante: se apaga sola al vencer (el pie también la deja de nombrar).
   const { oferta: ofertaViva } = useOferta(oferta)
+  // Black Friday dentro de la animación de la portada (Byron, 2026-11-03), sin cambiar nada más de ella:
+  //  A · el contenedor llega rotulado con la oferta;  B · al final, sobre la foto real, la oferta en grande con su fecha.
+  // Se apagan solas con la oferta. `?bf=a` o `?bf=b` muestra una sola (para comparar).
+  const [variante, setVariante] = useState<'a' | 'b' | 'ab'>(PORTADA_BF)
+  useEffect(() => { const v = new URLSearchParams(location.search).get('bf'); if (v === 'a' || v === 'b' || v === 'ab') setVariante(v) }, [])
+  const rotuloBF = ofertaViva ? { marca: marcaOferta(ofertaViva.nombre), fecha: `Hasta el ${ultimoDia(ofertaViva.termina)}` } : null
   const [abierto, setAbierto] = useState<{ p: Proyecto; i: number } | null>(null)
   const [paso, setPaso] = useState(0)
   const [quieto, setQuieto] = useState(false)
@@ -399,6 +407,7 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
           .fromTo('[data-c="texto-final"]', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 4 }, 170)
           .to('[data-c="pasos-armado"]', { opacity: 0, duration: 3 }, 168)
           .to('[data-carga]', { opacity: 0, y: -50, duration: 6, ease: 'power2.in' }, 159)
+          .fromTo('[data-c="bf-final"]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 5, ease: 'power2.out' }, 164)
           .to({}, { duration: 1 }, FIN_ARMADO - 1)
 
         // 2 · Franjas de palabras: corren solas y se aceleran e inclinan con la velocidad del scroll.
@@ -515,7 +524,7 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <div data-a="noche" className="absolute inset-0" style={{ background: '#1c1a25', opacity: 0 }} />
           {/* El dibujo ocupa la parte de abajo y se ve entero en cualquier pantalla (no se recorta). */}
-          <div className="absolute inset-x-0 bottom-0 top-[30%] lg:top-[36%] [@media(orientation:landscape)_and_(max-height:820px)]:top-[50%] 2xl:top-[40%]"><Armado abierta={quieto} /></div>
+          <div className="absolute inset-x-0 bottom-0 top-[30%] lg:top-[36%] [@media(orientation:landscape)_and_(max-height:820px)]:top-[50%] 2xl:top-[40%]"><Armado abierta={quieto} rotulo={variante !== 'b' ? rotuloBF : null} /></div>
 
           <div data-c="sobre-armado" className="absolute inset-0 z-20 pointer-events-none" style={{ color: quieto ? C.papel : C.carbon }}>
             <header data-c="cabecera" className="pointer-events-auto flex items-start justify-between gap-6 px-4 sm:px-8 pt-5">
@@ -562,6 +571,16 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
               {/* La foto a su tamaño natural como máximo: nunca agrandada */}
               <img src={fotoFinalLista || quieto ? imagenDe(portadaDe(final)) : undefined} alt={fotoFinalLista || quieto ? final.nombre : ''} className="max-h-full max-w-full object-contain" style={{ maxWidth: `min(100%, ${portadaDe(final).ancho}px)`, maxHeight: `min(100%, ${portadaDe(final).alto}px)` }} />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/30" />
+              {/* B · Black Friday en grande sobre la foto real, debajo del logo; se apaga sola con la oferta */}
+              <div data-c="bf-final" className="absolute inset-x-0 top-[22%] sm:top-[24%] z-20 px-4 sm:px-8 text-center pointer-events-auto" style={quieto ? undefined : { opacity: 0 }}>
+                {variante !== 'a' && rotuloBF && (
+                  <a href="#black-friday" className="mx-auto inline-block max-w-full rounded-[4px] px-5 py-5 sm:px-10 sm:py-7" style={{ background: 'rgba(11,10,15,.82)', color: C.papel, boxShadow: 'inset 0 0 0 1px rgba(201,163,90,.55)' }}>
+                    <span className="block leading-[0.86] tracking-[-0.035em] text-[17vw] sm:text-[12vw] xl:text-[150px]" style={marcaFuente}>{rotuloBF.marca.toUpperCase()}</span>
+                    <span className="mx-auto mt-3 sm:mt-4 block h-px w-2/3" style={{ background: '#c9a35a' }} />
+                    <span className="mt-3 sm:mt-4 block text-[18px] sm:text-[28px] italic leading-tight" style={{ ...serif, color: '#e6cf9c' }}>{rotuloBF.fecha.replace(/^Hasta/, 'hasta')}</span>
+                  </a>
+                )}
+              </div>
               <div data-c="texto-final" className="absolute left-4 sm:left-8 right-4 bottom-8 sm:bottom-12 z-20 text-white pointer-events-auto" style={quieto ? undefined : { opacity: 0 }}>
                 <p className="text-[13px] font-normal uppercase opacity-80">Así termina un contenedor</p>
                 <p className="mt-2 text-[34px] sm:text-[56px] leading-[1]" style={serif}>{final.nombre}, {final.lugar.split(',')[0]}.</p>
