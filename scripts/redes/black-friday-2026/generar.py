@@ -140,7 +140,8 @@ class Datos:
                 return usd(self.precio_bf(k[1], k[2]))
             if k[0] == "cahorro":
                 pct = self.descuento(k[1])
-                return f"−{pct} % · ahorras {usd(self.precio_final(k[1], k[2]) - self.precio_bf(k[1], k[2]))}"
+                # El ahorro es sin IVA, dicho igual que la web y el agente: «ahorras $4.968 + IVA» (bf-web, 2026-11-03).
+                return f"−{pct} % · ahorras {usd(self.precio_final(k[1], k[2]) - self.precio_bf(k[1], k[2]))} + IVA"
             if k[0] == "cm2":
                 return usd(self.precio_bf(k[1], k[2]) / self.cargo[k[1]]["m2"])
             if k[0] == "catbasico":   # «$1.500 básico · $3.500 medio · …» → «$1.500 + IVA» (el bono es el básico)
@@ -224,7 +225,7 @@ def cuenta_regresiva(f: int) -> str:
 
 def titulo_con_ahorro(t: str) -> str:
     """«Casa …: $36.728 + IVA (−10 % · ahorras $4.081)» → etiqueta latón con el ahorro arriba y el título limpio debajo."""
-    m = re.search(r" \((−\d+ % · ahorras \$[\d.]+)\)", t)
+    m = re.search(r" \((−\d+ % · ahorras \$[\d.]+(?: \+ IVA)?)\)", t)
     if not m:
         return e(t)
     return (f'<span style="display:inline-block;font:600 34px/1 Inter;letter-spacing:.02em;background:var(--laton);color:var(--negro);'

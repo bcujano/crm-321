@@ -3,6 +3,14 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.40 · 2026-11-03 (23:00) — BF arrancó: agente de comentarios encendido, ahorro «+ IVA» (LEER antes de tocar la campaña)
+
+- bf-agente creó y encendió `oferta_agente` y `redes_lead` (mismo contenido de las SQL 101 y 102) y probó el camino completo con el reel
+  con voz (R-V9RP); ver `docs/handoff/setter-redes-encendido-2026-11-03.md`. Los comentarios previos al encendido recibieron textos por defecto.
+- El ahorro se dice sin IVA, igual que la web y el agente: «−10 % · ahorras $4.235 + IVA» (`{cahorro}`). Las 96 piezas pendientes, los
+  anuncios y los privados se regeneraron con `--corregir-programadas` (horas y aprobación intactas); verificado: 0 textos viejos.
+- Estado: 2 reels y 3 historias del 3-nov publicados; 24 carruseles y 72 historias pendientes hasta el 27-nov 20:30.
+
 ## §0.39 · 2026-11-03 (22:40) — Reel del 3-nov publicado, con voz (LEER si tocas el reel o la voz)
 
 Byron: «el reel debe salir ya, hoy mismo» → el reel corregido salió mudo (https://www.instagram.com/reel/DfTfux9D4HC/). Luego «ponle
