@@ -171,6 +171,7 @@ El tablero ya cuenta leads abiertos y «cerca del dinero» por servicio; lo que 
 El agente prepara la propuesta (pieza, público, presupuesto pequeño de prueba, métrica de éxito, criterio de corte) y la deja como «Pendiente de tu dale». Sin tu aprobación no se gasta un dólar. Hasta que haya una pieza con 10 leads, se hace **pauta de aprendizaje mínima solo si tú la autorizas**.
 
 ## 9. Reactivación (R9): lo que ya está preparado
+> **Dueño: la sesión comercial** (Byron, 2026-11-03: «el tema de contactar leads déjalo a la sesión que corresponda; aquí marketing y contenido»). Marketing solo lee estos datos para elegir temas y medir; no prepara ni envía contactos. El panel de reactivación que se armó el 3-nov (con teléfonos) quedó fuera del repo; si comercial lo quiere, se le entrega.
 Datos reales del CRM (2026-11-03):
 - **10 leads cerca del dinero:** Belen Yepez (cotizado, cargotectura) · Alexis Salazar (cotizado, remodelación) · Bolívar Sánchez (negociación, cargotectura) · Vanesa Triana (negociación, cargotectura) · Victor Jouve, DKB courier (negociación, agente IA, sin contacto registrado) · Andrea Pihuave (videollamada, cargotectura) · Johanna Carrera (videollamada, construcción) · Juan Carlos Cobos (videollamada, cargotectura) · Giovaska Rivadeneira (cotizado, otro) · Francisco Avilés (videollamada, construcción).
 - **33 leads calientes abiertos** (vía A, mensaje personal desde tu teléfono, tandas de 10 al día).
