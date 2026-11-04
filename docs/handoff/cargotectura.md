@@ -2,6 +2,9 @@
 
 Última sesión: 2026-11-03. Producción: https://crm.321archlab.com/cargotectura (antes /proyectos, redirección permanente) y `/cargotectura/costos`.
 
+## 2026-11-04 · Stellar Suite fuera del sitio
+- Byron pidió quitar Stellar Suite. Se sacó de `src/data/galeria-proyectos.json` (carrusel, pie, conteo de «proyectos que ya reciben huéspedes»: ahora 2) y «Ver uno parecido» de Airbnb apunta a Hawkay (`PARECIDO.airbnb`). Las fotos siguen en `public/proyectos/cabina-chimborazo/` porque las usa la campaña Black Friday (`scripts/redes/black-friday-2026`); pendiente de Byron decidir qué hacer con la campaña y los scripts/docs históricos que la nombran.
+
 ## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
 
 **2026-11-04 · resumen de 20 segundos (pop up, Byron: «el atajo al grueso»):** `components/proyectos/ResumenPagina.tsx`. Aparece a los 4 s, una vez por visitante (`localStorage cargotectura_resumen_visto`); botón «Resumen» abajo a la izquierda para reabrirlo. Para qué, para quién, 4 números (lujo < $700/m², % menos que tradicional, semanas, proyectos con huéspedes), el ejemplo más rentable de `calculadora-proyecto.json → resumen.ciudad` (hoy Cumbayá: Módulo 60 · 4 suites de 15, $47.862 + IVA, $1.441/mes con 321, 31,4 %, 3,3 años; `ejemploMasRentable()`, mismo cálculo y escenario que la calculadora), la oferta y 3 botones fijos al pie. Mide `resumen_abierto`, `resumen_cta`, `resumen_cerrado`.
