@@ -115,7 +115,7 @@ export function textoWhatsApp(c: Pick<Cobro, 'concepto' | 'monto' | 'tipo' | 'fo
   const lineas = [`${saludo} te comparto el enlace para pagar ${que}: ${usd(c.monto)}.`, '', o.enlace]
   if (c.tipo === 'reserva') {
     // En oferta (lib/oferta-reserva.ts) va el texto aprobado tal cual (llega en `reembolso`) y lo que vale la reserva al firmar.
-    if (o.promo) lineas.push('', `${o.promo.nombre}: tu reserva de ${usd(c.monto)} vale ${usd(o.promo.valor_reserva)} al firmar.`)
+    if (o.promo) lineas.push('', `${o.promo.nombre}: pagas ${usd(c.monto)} hoy y al firmar se descuentan ${usd(o.promo.valor_reserva)} del total. Ahorras ${usd(Math.max(0, o.promo.valor_reserva - c.monto))}.`)
     else lineas.push('', `La reserva congela el precio de tu cotización ${o.diasReserva || DIAS_RESERVA} días, separa tu cupo de fabricación y se descuenta del valor al firmar.`)
     if (o.reembolso) lineas.push(o.reembolso)
   }

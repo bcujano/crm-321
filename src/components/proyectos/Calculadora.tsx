@@ -15,6 +15,7 @@ import ElegirCiudad from './ElegirCiudad'
 import PlanoModulo from './PlanoModulo'
 import { guardarCotizacion } from '@/lib/cotizacion-cargotectura-pdf'
 import { useOferta } from '@/components/proyectos/BlackFriday'
+import { cuentaOferta } from '@/lib/oferta-reserva'
 
 const PINO = '#006434', PINO_CLARO = '#0b7a45', CARBON = '#23212c', MADERA = '#b98350', CALENDULA = '#fcbd1c'
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
@@ -941,11 +942,14 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 {r.porCotizar.length > 0 && <li className="flex justify-between gap-2"><span className="truncate opacity-80">{r.porCotizar.join(', ')}</span><span className="opacity-70">Se cotiza</span></li>}
                 <li className="flex justify-between gap-2"><span className="opacity-80">Transporte y maniobras{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)}, ya sumados en cada módulo)` : ''}</span><span>{r.flete ? 'Incluido' : 'Sin costo'}</span></li>
                 <li className="flex justify-between gap-2 border-t pt-0.5" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
-                {/* Oferta vigente (lib/oferta-reserva.ts): la reserva vale más al firmar; se apaga sola al vencer */}
-                {oferta && <>
-                  <li className="mt-1 flex justify-between gap-2 rounded-md px-1.5 py-0.5" style={{ background: '#0b0a0f', color: '#fdf8ec' }}><span className="truncate"><b style={{ color: '#fcbd1c' }}>Black Friday</b> · reserva de {usd(oferta.monto_reserva)} al firmar</span><span className="whitespace-nowrap">−{usd(oferta.valor_reserva)}</span></li>
-                  <li className="flex justify-between gap-2 font-semibold"><span>Firmas por</span><span className="whitespace-nowrap">{usd(Math.max(0, r.inversionConIva - oferta.valor_reserva))}</span></li>
-                </>}
+                {/* Oferta vigente (lib/oferta-reserva.ts): el total que de verdad paga (ahorro = lo que la reserva vale de más) y,
+                    debajo, el desglose. Ningún total por debajo de lo que paga. Se apaga sola al vencer. */}
+                {oferta && (() => { const k = cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva); return <>
+                  <li className="mt-1 flex justify-between gap-2 rounded-md px-1.5 py-0.5 font-semibold" style={{ background: '#0b0a0f', color: '#fdf8ec' }}><span className="truncate"><b style={{ color: '#fcbd1c' }}>Black Friday</b> · precio total · ahorras {usd(k.ahorro)}</span><span className="whitespace-nowrap">{usd(k.precioTotal)}</span></li>
+                  <li className="flex justify-between gap-2"><span className="opacity-80">Reserva hoy</span><span className="whitespace-nowrap">{usd(k.reserva)}</span></li>
+                  <li className="flex justify-between gap-2"><span className="opacity-80">Al firmar se descuentan del total</span><span className="whitespace-nowrap">−{usd(k.descuentoAlFirmar)}</span></li>
+                  <li className="flex justify-between gap-2"><span className="opacity-80">Saldo después de la reserva</span><span className="whitespace-nowrap">{usd(k.saldo)}</span></li>
+                </> })()}
               </ul>
               {r.lineas.some((l) => l.sinFlete / (PRODUCTOS.find((p) => p.id === l.id)?.m2 || 1) > LINEA.precio_max_m2 + 0.5) && (
                 <p className="mt-1.5 text-[11px] font-normal opacity-70">{POR_QUE_CHICOS}</p>

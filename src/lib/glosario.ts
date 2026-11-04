@@ -2038,8 +2038,8 @@ export const GLOSARIO: Record<string, Termino> = {
     titulo: 'Reserva en oferta',
     que_es: 'Durante la oferta, la reserva vale más de lo que pagas: lo que vale se descuenta completo del total de tu proyecto al firmar.',
     de_donde: 'De las condiciones de la oferta vigente de 321; la misma regla la leen la página, tu cotización en PDF y el WhatsApp de 321.',
-    efecto: 'Tu saldo al firmar baja en el valor de la reserva. Al terminar la oferta, la reserva vuelve a valer lo que se paga.',
-    ejemplo: 'Pagas $600, al firmar se descuentan $1.200 de un proyecto de $60.000: firmas por $58.800.',
+    efecto: 'Lo que ahorras es la diferencia entre lo que vale y lo que pagas. Al terminar la oferta, la reserva vuelve a valer lo que se paga.',
+    ejemplo: 'Proyecto de $60.000: pagas $600 hoy y al firmar se descuentan $1.200. Precio total $59.400 (ahorras $600); saldo después de la reserva $58.800.',
   },
   cupos_fabricacion: {
     titulo: 'Cupos de fabricación',

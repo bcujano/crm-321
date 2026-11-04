@@ -12,7 +12,7 @@ import { marcar } from '@/lib/pagina/rastreo'
 import { cotizacionArmada } from '@/lib/cotizacion-cargotectura-pdf'
 import { whatsappRedes } from '@/lib/empresa'
 import { DATOS } from '@/lib/calculadora-proyecto'
-import { promoVigente, type OfertaPublica } from '@/lib/oferta-reserva'
+import { cuentaOferta, promoVigente, type OfertaPublica } from '@/lib/oferta-reserva'
 import { CuentaRegresiva, Cupos, CONDICIONES_HREF } from '@/components/proyectos/BlackFriday'
 import Ayuda from '@/components/Ayuda'
 
@@ -57,7 +57,8 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   const promo = r?.promo && !vencida && !r.promo.cupos_llenos ? r.promo : null
   const agotada = !!r?.promo && !vencida && r.promo.cupos_llenos
   const dias = r?.dias || 30
-  const firmas = promo && d ? Math.max(0, d.total - promo.valor_reserva) : null
+  // La cuenta honesta: precio total que de verdad paga y, aparte, lo que falta después de la reserva.
+  const k = promo && d ? cuentaOferta(d.total, promo.monto_reserva, promo.valor_reserva) : null
   const detalle = d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''
   const waComprobante = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, hice la transferencia de mi reserva de cargotectura${d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''}. Te envío el comprobante.`)}`
   const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, quiero ver una obra o agendar una videollamada antes de reservar mi cargotectura${detalle}.`)}`
@@ -125,12 +126,18 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
               <>
                 <p className="text-sm opacity-70">Tu configuración</p>
                 <p className="mt-1 font-medium">{d.unidades} · {d.m2} m² · acabado {d.acabado} · {d.ciudad}</p>
-                <p className="mt-4 text-sm opacity-70">Precio cerrado con IVA</p>
-                <p className={`text-3xl font-bold ${firmas != null ? 'opacity-50 line-through decoration-1' : ''}`}>{usd(d.total)}</p>
-                {promo && firmas != null && (
+                <p className="mt-4 text-sm opacity-70">{k ? 'Precio normal con IVA' : 'Precio cerrado con IVA'}</p>
+                <p className={`text-3xl font-bold ${k ? 'opacity-50 line-through decoration-1' : ''}`}>{usd(d.total)}</p>
+                {promo && k && (
                   <>
-                    <p className="mt-3 flex items-center justify-center gap-1.5 text-sm opacity-70">Al firmar, con tu reserva Black Friday (−{usd(promo.valor_reserva)}) <Ayuda termino="oferta_reserva" /></p>
-                    <p className="text-4xl font-bold">{usd(firmas)}</p>
+                    <p className="mt-3 flex items-center justify-center gap-1.5 text-sm opacity-70">Precio total con Black Friday <Ayuda termino="oferta_reserva" /></p>
+                    <p className="text-4xl font-bold">{usd(k.precioTotal)}</p>
+                    <p className="mt-1 text-sm font-semibold" style={{ color: '#0b7a3e' }}>Ahorras {usd(k.ahorro)}</p>
+                    <ul className="mx-auto mt-3 w-full max-w-[300px] space-y-1 text-left text-sm">
+                      <li className="flex justify-between gap-3"><span className="opacity-70">Reserva hoy</span><span>{usd(k.reserva)}</span></li>
+                      <li className="flex justify-between gap-3"><span className="opacity-70">Al firmar se descuentan del total</span><span>−{usd(k.descuentoAlFirmar)}</span></li>
+                      <li className="flex justify-between gap-3 border-t border-black/10 pt-1"><span className="opacity-70">Saldo después de la reserva</span><span className="font-semibold">{usd(k.saldo)}</span></li>
+                    </ul>
                   </>
                 )}
                 {onPdf && <button onClick={onPdf} className="mt-2 text-sm underline underline-offset-4 opacity-80 hover:opacity-100">Descargar mi cotización en PDF</button>}

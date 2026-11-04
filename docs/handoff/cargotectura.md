@@ -56,6 +56,14 @@ de cada uno es la etiqueta de `listaDePrecios()` (la misma de /api/publico/preci
 porcentaje un «hasta» sería falso; se publica «Valen al menos $1.134» = $600 de más de la reserva + 65 + 59 + 60 + 350 (lo condicional no suma).
 Todo esto también se borra el 28 a las 00:00.
 
+**La cuenta honesta (COMERCIAL, 2026-11-03):** nunca se muestra un total menor a lo que el cliente paga. `cuentaOferta(total, 600, 1200)`
+(lib/oferta-reserva.ts; copia igual en cotizador-321 lib/oferta.ts): **precio total con Black Friday = total − $600** (lo que ahorra), con el
+normal tachado y «Ahorras $600»; debajo, «Reserva hoy $600 · Al firmar se descuentan $1.200 del total · Saldo después de la reserva». Ya no
+existe «Firmas por». Igual en la calculadora, la reserva, el PDF, la página de cobro, el WhatsApp del cobro y cotiza.321. Ejemplo:
+$59.419 → precio total $58.819, saldo después de la reserva $58.219.
+«Turno» salió del ítem de reserva del catálogo (`scripts/precios/reserva-sin-turno-2026-11-03.mjs`, aplicado con respaldo) y de la plantilla
+de `publicar-cargotectura.mjs`.
+
 **Cupos reales:** suma de contenedores (`detalle.config.contenedores` de la calculadora o `detalle.contenedores` del CRM) de los cobros
 `tipo=reserva`, `codigo_catalogo=RESERVA_CARGOTECTURA`, `estado=pagado`, `pagado_at ≥ empieza`. Un reembolso libera el cupo. Si un cobro
 pagado no dice sus contenedores, `cupos_quedan = null` y el contador no se muestra. Por eso: la reserva desde la página manda `contenedores`,
@@ -63,7 +71,7 @@ y en el CRM (Cobrar → Reserva) hay un campo «Contenedores que lleva», obliga
 Hoy: 0 usados, quedan 8 (el cobro pendiente de Montañita no cuenta: no está pagado).
 
 **Dónde se ve:** /cargotectura (franja negra fija arriba con tiempo y botón, portada Black Friday después de la animación, 3 recordatorios
-a lo largo de la página, reserva con texto aprobado + cuenta regresiva + cupos + «Firmas por», calculadora con «−$1.200 · Firmas por»,
+a lo largo de la página, reserva con texto aprobado + cuenta regresiva + cupos + «Firmas por», calculadora con el precio total con Black Friday y su desglose,
 pie con enlace) · `/cargotectura/black-friday` (condiciones completas; al vencer dice que terminó) · PDF de la cotización (bloque negro en
 el resumen, líneas en el total y la reserva con el texto aprobado) · página de cobro `/cobro/<token>` · texto de WhatsApp del cobro ·
 sitio de 321 (aviso fijo abajo, `lib/sitio/aviso-oferta.ts`, inyectado en `armarSitio`) · cotiza.321 (aviso arriba del cotizador y descuento

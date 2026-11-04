@@ -55,9 +55,9 @@ for (const a of ['lujo', 'alto']) linea.productos.forEach((p, i) => {
 const reserva = filas.find((f) => f.especificaciones?.codigo === 'RESERVA_CARGOTECTURA')
 if (!reserva) nuevos.push({
   nombre: 'Reserva de cargotectura', categoria: 'cargotectura', subcategoria: 'reserva', empresa_id: EMPRESA,
-  descripcion_corta: 'Separa tu proyecto de cargotectura: congela el precio de tu cotización 30 días, separa tu turno de fabricación y se descuenta al firmar.',
+  descripcion_corta: 'Separa tu proyecto de cargotectura: congela el precio de tu cotización 30 días, separa tu cupo de fabricación y se descuenta al firmar.',
   precio: 600, precio_desde: null, precio_hasta: null, metros_cuadrados: null, moneda: 'USD', activo: true, orden: 99,
-  especificaciones: { codigo: 'RESERVA_CARGOTECTURA', modalidad: 'fijo', mas_iva: false, incluye: 'Congela el precio de la cotización 30 días, separa el turno de fabricación y se descuenta al firmar. Las condiciones de reembolso quedan por escrito en el contrato.' },
+  especificaciones: { codigo: 'RESERVA_CARGOTECTURA', modalidad: 'fijo', mas_iva: false, incluye: 'Congela el precio de la cotización 30 días, separa el cupo de fabricación y se descuenta al firmar. Las condiciones de reembolso quedan por escrito en el contrato.' },
   precio_fuente: 'Decisión de Byron, 2026-11-02 (docs/47 §2b)', precio_actualizado_at: ahora,
 })
 

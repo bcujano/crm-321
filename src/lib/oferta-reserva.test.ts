@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bonoConPrecio, bonosMinimo, contenedoresDeCobro, cuposQuedan, faltan, fraseCupos, leerPromo, ofertaAbierta, promoVigente, type OfertaPublica } from './oferta-reserva'
+import { cuentaOferta, bonoConPrecio, bonosMinimo, contenedoresDeCobro, cuposQuedan, faltan, fraseCupos, leerPromo, ofertaAbierta, promoVigente, type OfertaPublica } from './oferta-reserva'
 
 const promo = {
   id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00',
@@ -50,6 +50,11 @@ describe('oferta de la reserva', () => {
     expect(bonosMinimo([informe, inspeccion, admin, suite], 1200, 600)).toBe(600 + 65 + 350)
     const credito = bonoConPrecio({ codigo: 'CREDITO_ACOMPANADO', texto: 'Crédito', condicion: 'si lo necesitas' }, { modalidad: 'pct_venta', valor: 1.5, minimo: 600, etiqueta: '1,5 %…' })
     expect(bonosMinimo([informe, credito], 1200, 600)).toBe(600 + 65) // lo condicional no suma
+  })
+  it('la cuenta nunca muestra un total menor a lo que paga de verdad', () => {
+    const k = cuentaOferta(59419, 600, 1200)
+    expect(k).toEqual({ precioTotal: 58819, ahorro: 600, reserva: 600, descuentoAlFirmar: 1200, saldo: 58219 })
+    expect(k.reserva + k.saldo).toBe(k.precioTotal) // lo que paga = reserva + saldo
   })
   it('cuenta regresiva', () => {
     expect(faltan(promo.termina, Date.parse('2026-11-26T22:58:30-05:00'))).toMatchObject({ dias: 1, horas: 1, minutos: 1, segundos: 30 })

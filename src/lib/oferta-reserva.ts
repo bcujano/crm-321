@@ -141,3 +141,11 @@ export function condicionesDeCobro(c: { detalle?: unknown; estado?: string; paga
   const cuando = c.estado === 'pagado' && c.pagado_at ? Date.parse(c.pagado_at) : ahora
   return cuando < cierre ? p : null
 }
+
+/** La cuenta honesta de la oferta (COMERCIAL, 2026-11-03): el cliente paga la reserva hoy y al firmar se le descuenta lo que vale.
+ *  · precioTotal: lo que paga en total = total − (valor − monto). Nunca se muestra un total menor a lo que paga de verdad.
+ *  · ahorro: valor − monto (lo único que baja).  · saldo: lo que falta pagar DESPUÉS de la reserva = total − valor. */
+export function cuentaOferta(total: number, montoReserva: number, valorReserva: number) {
+  const ahorro = Math.max(0, valorReserva - montoReserva)
+  return { precioTotal: Math.max(0, total - ahorro), ahorro, reserva: montoReserva, descuentoAlFirmar: valorReserva, saldo: Math.max(0, total - valorReserva) }
+}
