@@ -3,6 +3,20 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.38 · 2026-11-03 (22:30) — Black Friday: oferta nueva «hasta 10 %» en las 100 piezas (LEER antes de tocar la campaña)
+
+Byron cambió la oferta (vía COMERCIAL 321): 10 % de descuento en módulos de 60 m² o más y 5 % en los de 30 m², sobre el precio del
+catálogo con el flete incluido. Fuera «Ahorras $600» y «$600 vale $1.200»: la reserva de $600 solo asegura el precio y se descuenta
+completa del total. A las 22:15 se frenaron el reel y las historias de hoy (volvieron a por aprobar; nada salió con el texto viejo).
+- `generar.py`: `Datos.descuento()` / `precio_bf()` (regla en `campana.json → oferta.descuento_pct`); `{cprecio}` = precio final con
+  descuento y `{cahorro}` = «−10 % · ahorras $X», que en láminas e historias va como etiqueta latón sobre el título. Lámina y historia
+  de oferta: «Hasta 10 % de descuento en Black Friday». `--corregir-programadas` actualiza también las pendientes sin cambiar hora ni aprobación.
+- Reprogramado: reel → 4-nov 22:15 (no llegó a las 22:15 de hoy); historias del 3-nov → 22:40, 22:45 y 22:50; el resto en su hora.
+  Las 100 en `pendiente`, verificadas sin textos viejos. Los 6 anuncios corregidos en la Biblioteca (sin crear en Meta).
+- Los privados llevan el precio final y el ahorro de cada módulo, calculados del catálogo al generar (bf-agente sugiere no poner cifras
+  fijas; se mantuvieron porque la promesa de la pieza es «te envío el precio»). bf-web agrega `promo.descuentos` en `/api/publico/reserva`:
+  cuando esté, conviene leer los porcentajes de ahí en vez de `campana.json`.
+
 ## §0.37 · 2026-11-03 (noche, final) — Black Friday PROGRAMADO (LEER antes de tocar cualquier pieza de la campaña)
 
 Byron revisó la 4.ª versión y dijo «listo, esas deben programarse… a partir de aquí genero contenido con mi sistema». Las **100 piezas
