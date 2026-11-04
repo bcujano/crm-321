@@ -9,6 +9,8 @@
 // 30 m²), el ahorro se dice en dólares y lo calcula el sistema con el precio del catálogo; la reserva de $600 se descuenta completa del
 // total y hay 10 días para firmar. Ya no se dice que la reserva «vale» más de lo que se paga.
 
+import { IVA_RATE } from '@/lib/cotizacion'
+
 export type Oferta = {
   nombre: string
   hasta: Date
@@ -84,8 +86,9 @@ export function calcularAhorros(descuentos: Descuento[], modulos: ModuloCatalogo
     const flete = (num(e.flete_contenedor) ?? 0) * (num(e.contenedores) ?? 0)
     const zonas = ZONAS.flatMap(([zona, texto, columna]) => {
       const base = num(region[columna]); if (!base) return []
-      const precio = Math.round(base + (zona === 'sierra' ? 0 : flete)), ahorro = Math.round(precio * pct / 100)
-      return [{ zona, texto, precio, ahorro, final: precio - ahorro }]
+      // Sobre el precio sin redondear, como bf-web (ahorroOferta) y bf-redes: el redondeo va al final de cada cifra.
+      const exacto = base + (zona !== 'sierra' ? flete : 0), ahorro = Math.round(exacto * pct / 100)
+      return [{ zona, texto, precio: Math.round(exacto), ahorro, final: Math.round(exacto - ahorro) }]
     })
     const desde = num(m.precio) ?? num(m.precio_desde), hasta = num(m.precio) ? null : num(m.precio_hasta)
     if (!zonas.length && !desde) return []
@@ -324,6 +327,9 @@ export function revisarAhorros(texto: string, o: Oferta): { texto: string; quita
     for (const [ah, p] of pares) {
       if (ah === null || p === null) continue
       unidades.add(ah); sueltas.add(Math.round(p)); sueltas.add(Math.round(p - ah))
+      // La página (bf-web, lib/oferta-reserva.ts → ahorroOferta) muestra el ahorro y el precio con el IVA que se deja de pagar
+      // (round(ahorro × 1,15)); si el cliente repite esa cifra, también vale.
+      unidades.add(Math.round(ah * (1 + IVA_RATE))); sueltas.add(Math.round(p * (1 + IVA_RATE))); sueltas.add(Math.round((p - ah) * (1 + IVA_RATE)))
     }
   }
   // Varios módulos: sumas de hasta 4 ahorros (pares precalculados; 3 o 4 = un par más uno o dos).

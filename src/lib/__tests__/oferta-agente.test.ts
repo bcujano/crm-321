@@ -260,3 +260,17 @@ describe('reglas de voz y plazos (fuera de la oferta también)', () => {
     expect(quitarFechasPrometidas('Fabricado en diciembre si tu terreno está listo. ¿Te llamo?', ['diciembre'], false).quitado).toBe(false)
   })
 })
+
+describe('oferta de bf-web (eb862cd)', () => {
+  it('lee `descuentos` con `pct`, de menor a mayor, sin valor_reserva ni descuento_pct', () => {
+    const promo = { termina: '2026-11-28T00:00:00-05:00', monto_reserva: 600, dias_firma: 10, descuentos: [{ desde_m2: 30, pct: 5 }, { desde_m2: 60, pct: 10 }] }
+    const m = { nombre: 'Cargotectura de lujo · Módulo 60 · 4 suites de 15', metros_cuadrados: 60, precio_desde: 47279.46,
+      especificaciones: { precios_region: { sierra: 47861.6, costa: 47279.46, oriente: 51032.19 }, contenedores: 2, flete_contenedor: 1200 } }
+    const e = armarOferta({ monto: 600, promo }, ENLACE, hoy, [m]); if (e.estado !== 'vigente') throw new Error(e.estado)
+    expect(e.oferta.hastaPct).toBe(10)
+    // Montañita (Costa): $49.679 + IVA → la página dice «Ahorras $5.713» (con el IVA que se deja de pagar); el privado, $4.968 + IVA.
+    expect(e.oferta.ahorros[0].zonas.find((z) => z.zona === 'costa')).toMatchObject({ precio: 49679, ahorro: 4968 })
+    expect(ctl('En Montañita ahorras $5.713. ¿Te sirve?', 'hola', e, null, true).texto).toContain('$5.713')
+    expect(ctl('En Montañita ahorras $4.968. ¿Te sirve?', 'hola', e, null, true).texto).toContain('$4.968')
+  })
+})
