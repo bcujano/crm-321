@@ -90,6 +90,13 @@ class Datos:
         self.flete = precios["flete_contenedor"]
         self.palabras = {x["palabra"]: x for x in j("src/data/black-friday-palabras.json")["palabras"]}
 
+    def precio_final(self, codigo: str, region: str) -> float:
+        """Precio que se publica: el del catálogo con el flete ya dentro (Byron: «precio + IVA. Punto»). Quito y los valles no pagan
+        flete; Costa y Amazonía pagan uno por contenedor (contenedores del módulo en cargotectura-productos.json)."""
+        x = self.cargo[codigo]
+        cont = self.productos[x["producto"]]["contenedores"] if region != "sierra" else 0
+        return x["precios_region"][region] + self.flete * cont
+
     def precio(self, pid: str, region: str) -> float:
         return self.productos[pid]["precios"]["lujo"][region]["precio"]
 
@@ -120,9 +127,11 @@ class Datos:
             if k[0] == "calculadora":   # la llena el agente al mandar el privado (enlace con pieza y persona)
                 return m.group(0)
             if k[0] == "cprecio":
-                return usd(self.cargo[k[1]]["precios_region"][k[2]])
+                return usd(self.precio_final(k[1], k[2]))
             if k[0] == "cm2":
-                return usd(self.cargo[k[1]]["precios_region"][k[2]] / self.cargo[k[1]]["m2"])
+                return usd(self.precio_final(k[1], k[2]) / self.cargo[k[1]]["m2"])
+            if k[0] == "catbasico":   # «$1.500 básico · $3.500 medio · …» → «$1.500 + IVA» (el bono es el básico)
+                return re.search(r"\$[\d.]+(?= básico)", self.catalogo[k[1]]).group(0) + " + IVA"
             if k[0] == "flete":
                 return usd(self.flete)
             if k[0] == "cat":
@@ -141,12 +150,34 @@ class Datos:
 
 
 # ───────────────────────── dibujo ─────────────────────────
+# Todas las fotos que se pueden usar, con su encuadre (fotos.json): Byron decide cuáles van («usar») y ninguna corta cabezas («foco»).
+CATALOGO_FOTOS = {f["id"]: f for f in json.loads((AQUI / "fotos.json").read_text(encoding="utf-8"))["fotos"]}
+USOS: dict[str, int] = {}
+DONDE: dict[str, list[str]] = {}   # foto → piezas donde va (para el control de fotos de Byron)
+PIEZA_ACTUAL = [""]
+SOLO_FOTOS = [False]               # --fotos: no dibuja, solo calcula qué foto va dónde
+
+
 def foto(codigo: str) -> tuple[str, str]:
-    carpeta, nombre = FOTOS[codigo.split("/")[0]]
-    ruta = RAIZ / carpeta / f"{codigo.split('/')[1]}.webp"
+    """Estilo CSS del fondo (imagen + encuadre) y el nombre de la obra. Cuenta cada uso para repartir las fotos."""
+    f = CATALOGO_FOTOS[codigo]
+    if not f["usar"]:
+        raise ValueError(f"La foto {codigo} está marcada para no usarse ({f.get('motivo_no', 'fotos.json')})")
+    ruta = RAIZ / f["archivo"]
     if not ruta.exists():
         raise FileNotFoundError(ruta)
-    return ruta.as_uri(), nombre
+    USOS[codigo] = USOS.get(codigo, 0) + 1
+    DONDE.setdefault(codigo, []).append(PIEZA_ACTUAL[0])
+    return f"background-image:url('{ruta.as_uri()}');background-position:{f['foco']}", f["obra"]
+
+
+def elegir(segmento: str, excluir: set[str]) -> str:
+    """La foto menos usada del segmento (sin las de la pieza del día): así no se repiten las mismas en cierres e historias."""
+    seg = segmento if segmento != "general" else "general"
+    candidatas = [k for k, f in CATALOGO_FOTOS.items() if f["usar"] and seg in f["segmentos"] and k not in excluir]
+    if not candidatas:
+        candidatas = [k for k, f in CATALOGO_FOTOS.items() if f["usar"] and not f["personas"] and k not in excluir]
+    return min(candidatas, key=lambda k: (USOS.get(k, 0), k))
 
 
 CSS = """
@@ -179,7 +210,7 @@ def cuenta_regresiva(f: int) -> str:
 
 def lamina_portada(l: dict, f: int) -> str:
     url, _ = foto(l["foto"])
-    return pagina(f"""<div class="foto" style="background-image:url('{url}')"></div>
+    return pagina(f"""<div class="foto" style="{url}"></div>
 <div class="velo" style="background:linear-gradient(to top,rgba(12,11,10,.94) 0%,rgba(12,11,10,.72) 38%,rgba(12,11,10,0) 66%),linear-gradient(to bottom,rgba(12,11,10,.55),rgba(12,11,10,0) 22%)"></div>
 <div style="position:absolute;left:72px;right:72px;top:72px;display:flex;justify-content:space-between"><span class="marca">Black Friday · 321</span><span class="marca" style="color:var(--crema)">{cuenta_regresiva(f)}</span></div>
 <div style="position:absolute;left:72px;right:72px;bottom:96px">
@@ -189,7 +220,7 @@ def lamina_portada(l: dict, f: int) -> str:
 
 def lamina_foto(l: dict, n: int) -> str:
     url, _ = foto(l["foto"])
-    return pagina(f"""<div class="foto" style="background-image:url('{url}');bottom:auto;height:760px"></div>
+    return pagina(f"""<div class="foto" style="{url};bottom:auto;height:760px"></div>
 <div class="velo" style="top:560px;height:200px;background:linear-gradient(to bottom,rgba(12,11,10,0),var(--negro))"></div>
 <div style="position:absolute;left:72px;right:72px;top:790px">
 <h2 class="serif" style="font-size:84px;line-height:1.02">{e(l['t'])}</h2>
@@ -209,14 +240,14 @@ def lamina_oferta(d: Datos, fecha: dt.date) -> str:
     lis = "".join(f'<p class="linea" style="font:400 32px/1.25 Inter;padding:15px 0">{e(x)}</p>' for x in filas)
     return pagina(f"""<div style="position:absolute;left:72px;right:72px;top:96px">
 <p class="marca">Hasta el viernes 27 de noviembre, 23:59</p>
-<p class="serif" style="font-size:200px;line-height:.9;margin-top:56px">$600</p>
-<p class="serif" style="font-size:88px;line-height:1;color:var(--laton);margin-top:10px">valen $1.200 al firmar</p>
+<p class="serif" style="font-size:170px;line-height:.92;margin-top:48px">Ahorras $600</p>
+<p class="sub" style="font-size:36px;margin-top:22px;color:var(--crema)">Reservas con $600 y al firmar te descontamos $1.200 del precio de tu proyecto.</p>
 <div style="margin-top:44px">{lis}</div></div>""", 1080, 1350)
 
 
 def lamina_cierre(foto_cod: str, f: int, palabra: str, promesa: str) -> str:
     url, _ = foto(foto_cod)
-    return pagina(f"""<div class="foto" style="background-image:url('{url}')"></div>
+    return pagina(f"""<div class="foto" style="{url}"></div>
 <div class="velo" style="background:rgba(12,11,10,.8)"></div>
 <div style="position:absolute;left:72px;right:72px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center">
 <p class="marca">{cuenta_regresiva(f)}</p>
@@ -234,46 +265,45 @@ def historia(tipo: str, d: Datos, fecha: dt.date, dia: dict | None) -> tuple[str
            f'<p class="sub" style="font-size:38px;margin-top:26px;color:var(--crema)">y {e(promesa)}.</p></div>')
     accion = f"Responde {palabra} a la historia y {promesa}."
     if tipo == "cuenta":
-        cod = (dia or {}).get("laminas", [{"foto": "chim/10"}])[0]["foto"] if dia else "chim/10"
-        url, nombre = foto(cod)
+        url, nombre = foto(((dia or {}).get("_fotos") or {}).get("cuenta") or "chim/10")
         grande = "Hoy" if f == 0 else "Mañana" if f == 1 else str(f)
         bajo = "último día" if f == 0 else "termina" if f == 1 else "días"
-        cuerpo = f"""<div class="foto" style="background-image:url('{url}')"></div>
+        cuerpo = f"""<div class="foto" style="{url}"></div>
 <div class="velo" style="background:linear-gradient(to bottom,rgba(12,11,10,.5),rgba(12,11,10,.78) 45%,rgba(12,11,10,.92))"></div>
 <div style="position:absolute;left:80px;right:80px;top:270px;text-align:center"><p class="marca">Black Friday · Cargotectura 321</p>
 <p class="serif" style="font-size:{300 if len(grande) > 2 else 420}px;line-height:.9;margin-top:90px">{grande}</p>
 <p class="serif" style="font-size:110px;line-height:1;color:var(--laton)">{bajo}</p>
-<p class="sub" style="font-size:44px;margin-top:60px">para reservar con $600 que valen $1.200 al firmar</p></div>{cta}"""
-        alt = f"Fondo: {nombre}. Cuenta regresiva: {grande} {bajo} para reservar con $600 que valen $1.200 al firmar. {accion}"
+<p class="sub" style="font-size:44px;margin-top:60px">para ahorrar $600 en tu proyecto</p></div>{cta}"""
+        alt = f"Fondo: {nombre}. Cuenta regresiva: {grande} {bajo} para ahorrar $600 en tu proyecto. {accion}"
     elif tipo == "angulo":
         l = dia["laminas"][0]
-        url, nombre = foto(l["foto"])
+        url, nombre = foto(((dia or {}).get("_fotos") or {}).get("angulo") or l["foto"])
         t, s = d.llenar(l["t"], fecha, palabra), d.llenar(l["s"], fecha, palabra)
-        cuerpo = f"""<div class="foto" style="background-image:url('{url}')"></div>
+        cuerpo = f"""<div class="foto" style="{url}"></div>
 <div class="velo" style="background:linear-gradient(to top,rgba(12,11,10,.95) 0%,rgba(12,11,10,.8) 45%,rgba(12,11,10,.1) 75%),linear-gradient(to bottom,rgba(12,11,10,.6),rgba(12,11,10,0) 22%)"></div>
 <div style="position:absolute;left:80px;right:80px;top:260px;display:flex;justify-content:space-between"><span class="marca">Black Friday · 321</span><span class="marca" style="color:var(--crema)">{cuenta_regresiva(f)}</span></div>
 <div style="position:absolute;left:80px;right:80px;bottom:620px"><h1 class="serif" style="font-size:110px;line-height:.98">{e(t)}</h1>
 <p class="sub" style="font-size:42px;margin-top:36px">{e(s)}</p></div>{cta}"""
         alt = f"Fondo: {nombre}. {cuenta_regresiva(f)}. Texto: «{t}». {s} {accion}"
     else:  # oferta
-        url, nombre = foto("yambo/01")
+        url, nombre = foto(((dia or {}).get("_fotos") or {}).get("oferta") or "yambo/01")
         cupos = d.llenar("{cupos_frase}", fecha)
-        cuerpo = f"""<div class="foto" style="background-image:url('{url}');bottom:auto;height:900px"></div>
+        cuerpo = f"""<div class="foto" style="{url};bottom:auto;height:900px"></div>
 <div class="velo" style="top:600px;height:300px;background:linear-gradient(to bottom,rgba(12,11,10,0),var(--negro))"></div>
 <div style="position:absolute;left:80px;right:80px;top:260px"><span class="marca" style="background:rgba(12,11,10,.82);padding:14px 20px;border-radius:8px">{cuenta_regresiva(f)}</span></div>
 <div style="position:absolute;left:80px;right:80px;top:760px">
-<p class="serif" style="font-size:240px;line-height:.9">$600</p>
-<p class="serif" style="font-size:92px;line-height:1;color:var(--laton)">valen $1.200 al firmar</p>
+<p class="serif" style="font-size:190px;line-height:.92">Ahorras $600</p>
+<p class="sub" style="font-size:42px;margin-top:24px;color:var(--crema)">Reservas con $600 y al firmar te descontamos $1.200 del precio de tu proyecto.</p>
 <p class="sub" style="font-size:40px;margin-top:40px">10 días para firmar. Si desistes dentro del plazo, te devolvemos el 100 %.</p>
 <p class="sub" style="font-size:40px;margin-top:18px">{e(cupos)}. 20 minutos gratis con el CEO de 321.</p></div>{cta}"""
-        alt = f"Foto: {nombre}. Oferta: reserva de $600 que vale $1.200 al firmar; 10 días para firmar y 100 % de vuelta si desistes; {cupos}; 20 minutos gratis con el CEO de 321. {cuenta_regresiva(f)}. {accion}"
+        alt = f"Foto: {nombre}. Oferta: ahorras $600 (reservas con $600 y al firmar te descontamos $1.200 del precio); 10 días para firmar y 100 % de vuelta si desistes; {cupos}; 20 minutos gratis con el CEO de 321. {cuenta_regresiva(f)}. {accion}"
     return pagina(cuerpo, 1080, 1920), alt
 
 
 def anuncio_imagen(a: dict, d: Datos, fecha: dt.date) -> str:
     url, _ = foto(a["fuente"])
     t, s = d.llenar(a["imagen"]["t"], fecha, a["palabra"]), d.llenar(a["imagen"]["s"], fecha, a["palabra"])
-    return pagina(f"""<div class="foto" style="background-image:url('{url}')"></div>
+    return pagina(f"""<div class="foto" style="{url}"></div>
 <div class="velo" style="background:linear-gradient(to top,rgba(12,11,10,.95) 0%,rgba(12,11,10,.7) 40%,rgba(12,11,10,0) 68%),linear-gradient(to bottom,rgba(12,11,10,.7),rgba(12,11,10,0) 20%)"></div>
 <div style="position:absolute;left:72px;right:72px;top:72px"><span class="marca">Black Friday · Cargotectura 321</span></div>
 <div style="position:absolute;left:72px;right:72px;bottom:96px"><h1 class="serif" style="font-size:120px;line-height:.98">{e(t)}</h1>
@@ -282,6 +312,8 @@ def anuncio_imagen(a: dict, d: Datos, fecha: dt.date) -> str:
 
 
 def dibujar(navegador, html_txt: str, w: int, h: int, destino: Path, semilla: str, indice: int) -> Path:
+    if SOLO_FOTOS[0]:
+        return destino
     pag = navegador.new_page(viewport={"width": w, "height": h})
     # Desde un archivo (no set_content): así la página puede leer las fotos y las fuentes locales.
     fuente = destino.with_suffix(".html")
@@ -397,16 +429,29 @@ def hacer_dia(nav, d: Datos, crm: CRM | None, dia: dict) -> None:
     semilla = f"{CAMPANA}-{clave}"
     palabra = dia["palabra"]
     promesa = d.palabras[palabra]["promesa"]
+    PIEZA_ACTUAL[0] = f"{fecha.day} nov · {palabra}"
     laminas = [{**l, "t": d.llenar(l["t"], fecha, palabra), "s": d.llenar(l["s"], fecha, palabra)} for l in dia["laminas"]]
+    # Cierre e historias: las fotos menos usadas del segmento, distintas a las del carrusel del día (Byron: «hay muchas repetidas»).
+    propias = {l["foto"] for l in laminas}
+    elegidas = []
+    for _ in range(3):
+        elegidas.append(elegir(dia.get("segmento", "general"), propias))
+        propias.add(elegidas[-1])
+    f_cierre = elegidas[0]
+    # La historia del ángulo repite el título de la portada: va con otra foto de la MISMA obra, para que imagen y texto digan lo mismo.
+    obra = laminas[0]["foto"].split("/")[0]
+    misma = [k for k, x in CATALOGO_FOTOS.items() if x["usar"] and k.startswith(obra + "/") and k not in propias]
+    angulo = min(misma, key=lambda k: (USOS.get(k, 0), k)) if misma else laminas[0]["foto"]
+    dia = {**dia, "_fotos": {"cuenta": elegidas[1], "angulo": angulo, "oferta": elegidas[2]}}
     htmls = [lamina_portada(laminas[0], f), lamina_foto(laminas[1], 2), lamina_foto(laminas[2], 3), lamina_oferta(d, fecha),
-             lamina_cierre(laminas[0]["foto"], f, palabra, promesa)]
+             lamina_cierre(f_cierre, f, palabra, promesa)]
     jpgs = [dibujar(nav, h, 1080, 1350, carpeta / f"lamina-{i + 1:02d}.jpg", semilla, i) for i, h in enumerate(htmls)]
-    alts = [f"Foto de {foto(l['foto'])[1]}. Texto: «{l['t']}». {l['s']}" for l in laminas] + [
-        "Fondo negro. «$600 valen $1.200 al firmar», hasta el viernes 27 de noviembre a las 23:59; 10 días para firmar con 100 % de vuelta si desistes, "
+    alts = [f"Foto de {CATALOGO_FOTOS[l['foto']]['obra']}. Texto: «{l['t']}». {l['s']}" for l in laminas] + [
+        "Fondo negro. «Ahorras $600: reservas con $600 y al firmar te descontamos $1.200 del precio de tu proyecto», hasta el viernes 27 de noviembre a las 23:59; 10 días para firmar con 100 % de vuelta si desistes, "
         + d.llenar("{cupos_frase}", fecha).lower() + ", 20 minutos gratis con Byron Cujano, CEO de 321, estudio de mercado y "
         "factibilidad del proyecto, inspección preentrega con informe firmado, 3 meses de administración de Airbnb sin comisión, tu suite publicada en las cuentas "
         "de 321 y precio 2026 asegurado.",
-        f"Fondo oscuro sobre {foto(laminas[0]['foto'])[1]}. «Comenta {palabra} y {promesa}». Hasta el viernes 27 de noviembre, 23:59."]
+        f"Fondo oscuro sobre {CATALOGO_FOTOS[f_cierre]['obra']}. «Comenta {palabra} y {promesa}». Hasta el viernes 27 de noviembre, 23:59."]
     caption = d.llenar(dia["caption"] + "\n\n" + d.campana["caption_cola"], fecha, palabra)
     (carpeta / "texto.txt").write_text(caption + "\n\n--- alt ---\n" + "\n".join(alts), encoding="utf-8")
     historias = [historia(t, d, fecha, dia) for t in ("cuenta", "angulo", "oferta")]
@@ -447,7 +492,8 @@ def hacer_hoy(nav, d: Datos, crm: CRM | None, reel: Path | None) -> None:
     fecha = dt.date(2026, 11, 3)
     carpeta = SALIDA / "2026-11-03"
     carpeta.mkdir(parents=True, exist_ok=True)
-    dia = {"palabra": "PRECIO", "laminas": [{"foto": "chim/10", "t": "Lujo a menos de $700 por m²", "s": "Suites y casas de 60 m² o más, en Quito y los valles. + IVA."}]}
+    dia = {"palabra": "PRECIO", "laminas": [{"foto": "chim/10", "t": "Lujo a menos de $700 por m²", "s": "Suites y casas de 60 m² o más, en Quito y los valles. + IVA."}],
+           "_fotos": {"cuenta": "chim/10", "angulo": "yambo/01", "oferta": "ayangue/09"}}
     historias = [historia(t, d, fecha, dia) for t in ("cuenta", "angulo", "oferta")]
     hj = [dibujar(nav, h, 1080, 1920, carpeta / f"historia-{i + 1}.jpg", f"{CAMPANA}-hoy-h", i + 1) for i, (h, _) in enumerate(historias)]
     caption = d.llenar(d.campana["hoy"]["caption"] + "\n\n" + d.campana["caption_cola"], fecha)
@@ -506,6 +552,7 @@ def main() -> int:
     a.add_argument("--hoy", action="store_true", help="solo el 3 de noviembre (reel + historias)")
     a.add_argument("--reel", default="", help="MP4 del reel del 3 de noviembre")
     a.add_argument("--anuncios", action="store_true")
+    a.add_argument("--fotos", action="store_true", help="no dibuja: escribe en BF_SALIDA/fotos-usadas.json qué foto va en qué pieza")
     x = a.parse_args()
     from playwright.sync_api import sync_playwright
     d = Datos()
@@ -522,9 +569,16 @@ def main() -> int:
         elif x.hoy:
             hacer_hoy(nav, d, crm, Path(x.reel) if x.reel else None)
         else:
+            SOLO_FOTOS[0] = x.fotos
             for dia in d.campana["dias"]:
                 if not x.dia or dia["fecha"] == x.dia:
                     hacer_dia(nav, d, crm, dia)
+            if not x.dia:
+                for a_ in d.campana["anuncios"]:
+                    if a_["fuente"] != "reel":
+                        PIEZA_ACTUAL[0] = f"anuncio {a_['palabra']}"
+                        foto(a_["fuente"])
+                (SALIDA / "fotos-usadas.json").write_text(json.dumps(DONDE, ensure_ascii=False, indent=1), encoding="utf-8")
         nav.close()
     return 0
 

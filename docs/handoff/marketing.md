@@ -3,6 +3,22 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.37 · 2026-11-03 (noche, final) — Black Friday PROGRAMADO (LEER antes de tocar cualquier pieza de la campaña)
+
+Byron revisó la 4.ª versión y dijo «listo, esas deben programarse… a partir de aquí genero contenido con mi sistema». Las **100 piezas
+están en estado `pendiente`** (aprobadas a nombre de Byron, evento «aprobada» en `publicaciones_eventos`): el reel del 3-nov sale a las
+22:15, sus 3 historias a las 22:20/22:25/22:30, y del 4 al 27-nov un carrusel a las 19:00 y 3 historias a las 08:30, 13:00 y 20:30. La
+última sale el 27-nov 20:30. `generar.py --subir` ya **no las toca** (solo actualiza filas por aprobar). Los 6 anuncios siguen en la
+Biblioteca: no se creó nada en Meta.
+- **Cambios de la 4.ª vuelta (Byron):** «Ahorras $600: reservas con $600 y al firmar te descontamos $1.200 del precio de tu proyecto» (el
+  texto aprobado de la reserva dice que los $600 se descuentan completos del proyecto); precios finales + IVA con el flete dentro
+  (`Datos.precio_final`: Costa y Amazonía suman $1.200 por contenedor); siempre «27 de noviembre»; nada de «ves tu casa por videollamada».
+- **Control de fotos:** `scripts/redes/black-friday-2026/fotos.json` (74 fotos, 62 en uso; `usar` y `foco` para que no se corten
+  cabezas). El generador elige las fotos del cierre y de las historias entre las menos usadas del segmento; la del ángulo, de la misma obra
+  que la portada. `generar.py --fotos` escribe qué foto va en qué pieza. Ninguna sale más de 5 veces en 192 posiciones.
+- **Para que funcione «Comenta X»:** el agente de comentarios lee `parametros` de cada pieza; su interruptor «redes_lead» (SQL 102,
+  sesión bf-agente) estaba apagado y lo enciende Byron. Apagado del 28-nov 00:00: tarea programada (`apagar.py`).
+
 ## §0.36 · 2026-11-03 (noche, 3.ª vuelta) — Black Friday: el éxito es la reserva pagada (LEER si mides la campaña o configuras Meta)
 
 Byron (vía COMERCIAL 321): «solo la reserva o compra es evento exitoso, chat a wtpp no». Además: sin informe del predio en los bonos;
