@@ -14,7 +14,7 @@ Capturas: `docs/capturas/black-friday/` (escritorio y celular, de día y de noch
 
 **Se borra sola (Byron: «se borra, y nada de promos ni nada»):** `termina = 2026-11-28T00:00:00-05:00` (exclusivo). Desde ese minuto
 `leerReserva()` devuelve las condiciones normales (30 días, sin reembolso prometido) y `promo: null`; el endpoint no devuelve promo; la
-franja, la portada, los recordatorios, la cuenta regresiva, los cupos, la segunda tanda, la calculadora, el PDF, la reserva y el enlace del
+franja, la portada, los recordatorios, la cuenta regresiva, los cupos, los bonos, la calculadora, el PDF, la reserva y el enlace del
 pie desaparecen sin recargar (reloj del navegador); `/cargotectura/black-friday` redirige a /cargotectura; el aviso del sitio y el de
 cotiza.321 se quitan solos. Nadie tiene que apagar nada. Probado simulando la fecha: `src/lib/cobros/oferta-fecha.test.ts` (27-nov 23:59:59
 con oferta; 28-nov 00:00 de Ecuador = 05:00 UTC sin ella) y en el navegador con el reloj en 2026-11-28T05:00:01Z (captura `escritorio-9-despues-del-28.jpg`).
