@@ -17,7 +17,10 @@
   solo dice «Gracias por tu mensaje. Una persona del equipo te escribe por aquí.». Para reactivar a esa persona: quitar la etiqueta.
 - **Probado con datos reales:** el bucle de esta noche (19 mensajes) lo corta al 2.º (eco) o al 3.º mensaje aunque el otro bot fuera ajeno;
   80 conversaciones reales de WhatsApp (641 mensajes, solo lectura): **0** frenadas por error.
-- **Estado:** el flujo de redes de n8n sigue despublicado y `redes_lead` apagado hasta que Byron diga; WhatsApp encendido con el freno.
+- **Estado (00:35, Byron: «ENCIÉNDELO Y DÉJALO FUNCIONANDO»):** flujo de redes de n8n publicado otra vez con la misma versión de antes
+  (7ca14ad3, sin cambios desde el 30-oct) y `redes_lead` encendido; WhatsApp y `oferta_agente` encendidos. Prueba en la ruta real con el
+  último mensaje del bucle (cuenta personal de Byron → 321): frenado sin enviar nada a Meta. Eso dejó a la cuenta personal de Byron en pausa
+  de 12 h con 321 (traza `ignorado` con `freno_bot`); para probar antes, usar otra cuenta o borrar esa traza.
 
 ## 2026-11-04 (00:10) — PARADO: dos agentes nuestros hablando entre sí por privado (LEER antes de volver a encender redes)
 
