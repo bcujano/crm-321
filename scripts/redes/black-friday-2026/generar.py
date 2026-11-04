@@ -79,6 +79,9 @@ class Datos:
                 self.cupos_quedan = promo["cupos_quedan"]
         except Exception as e:  # noqa: BLE001
             print(f"aviso: no se leyeron los cupos ({str(e)[:80]}); se usa el total", flush=True)
+        # Precios de los bonos: la etiqueta tal cual del Catálogo 321 (un solo lugar). Sin catálogo no se dibuja nada.
+        filas = httpx.get("https://crm.321archlab.com/api/publico/precios", timeout=30).json()["filas"]
+        self.catalogo = {f["codigo"]: f["etiqueta"] for f in filas}
 
     def precio(self, pid: str, region: str) -> float:
         return self.productos[pid]["precios"]["lujo"][region]["precio"]
@@ -87,15 +90,16 @@ class Datos:
         return (dt.date(2026, 11, 27) - fecha).days
 
     def llenar(self, texto: str, fecha: dt.date) -> str:
-        total, mes = self.of["cupos_total"], self.of["cupos_mes"]
+        # Cupos por contenedor (Byron, 2026-11-03): 30 m² ocupa 1 y 60 m² ocupa 2. Llenos = oferta agotada; no hay segunda tanda.
+        total = self.of["cupos_total"]
         q = self.cupos_quedan
         if q is None or q == total:
-            titulo, frase = f"{total} cupos de fabricación en {mes}", f"{total} cupos de fabricación en {mes}"
+            titulo, frase = f"{total} cupos de fabricación", f"{total} cupos de fabricación"
         elif q == 0:
-            titulo, frase = f"Los cupos de {mes} ya se llenaron", f"Los {total} cupos de fabricación de {mes} ya se llenaron"
+            titulo, frase = "Cupos agotados", f"Los {total} cupos de fabricación se llenaron: la oferta está agotada"
         else:
-            titulo = f"Queda{'' if q == 1 else 'n'} {q} de {total} cupos de {mes}"
-            frase = f"Queda{'' if q == 1 else 'n'} {q} de los {total} cupos de fabricación de {mes}"
+            titulo = f"Queda{'' if q == 1 else 'n'} {q} de {total} cupos"
+            frase = f"Queda{'' if q == 1 else 'n'} {q} de los {total} cupos de fabricación"
         carnaval = dt.date.fromisoformat(self.of["carnaval"])
 
         def rep(m: re.Match) -> str:
@@ -109,6 +113,8 @@ class Datos:
             if k[0] == "airroi":
                 c = self.airroi[k[1]]
                 return str(c["ocupacion"][k[2][5:]]) if k[2].startswith("ocup_") else usd(c["ingreso_mes"][k[2]])
+            if k[0] == "cat":
+                return self.catalogo[k[1]]
             if k[0] == "cupos_titulo":
                 return titulo
             if k[0] == "cupos_frase":
@@ -119,7 +125,7 @@ class Datos:
                 return str((carnaval - fecha).days // 7)
             raise KeyError(m.group(0))
 
-        return re.sub(r"\{([a-z_0-9:\-]+)\}", rep, texto)
+        return re.sub(r"\{([a-z_0-9:\-]+:?[A-Z_0-9]*)\}", rep, texto)
 
 
 # ───────────────────────── dibujo ─────────────────────────
@@ -179,15 +185,21 @@ def lamina_foto(l: dict, n: int) -> str:
 <div class="pie" style="position:absolute;left:72px;bottom:72px">Black Friday de cargotectura · {n}</div>""", 1080, 1350)
 
 
+# Lo que lleva la reserva de Black Friday (COMERCIAL 321, 2026-11-03). Los precios de cada bono van en el texto, no aquí.
+BONOS_LAMINA = ["10 días para firmar · 100 % de vuelta si desistes", "Informe del predio y factibilidad del proyecto",
+                "Videollamada de 60 minutos con Byron", "Acompañamiento de crédito, si lo necesitas",
+                "Inspección preentrega con informe firmado", "3 meses de administración de Airbnb sin comisión",
+                "Tu suite publicada en las cuentas de 321 · precio 2026"]
+
+
 def lamina_oferta(d: Datos, fecha: dt.date) -> str:
-    filas = ["10 días para firmar · 100 % de vuelta si desistes", d.llenar("{cupos_frase}", fecha),
-             "3 meses de administración sin comisión", "Precio 2026 asegurado"]
-    lis = "".join(f'<p class="linea" style="font:400 36px/1.3 Inter;padding:24px 0">{e(x)}</p>' for x in filas)
+    filas = BONOS_LAMINA[:1] + [d.llenar("{cupos_frase}", fecha) + " · uno por contenedor"] + BONOS_LAMINA[1:]
+    lis = "".join(f'<p class="linea" style="font:400 32px/1.25 Inter;padding:15px 0">{e(x)}</p>' for x in filas)
     return pagina(f"""<div style="position:absolute;left:72px;right:72px;top:96px">
 <p class="marca">Hasta el viernes 27 de noviembre, 23:59</p>
 <p class="serif" style="font-size:200px;line-height:.9;margin-top:56px">$600</p>
 <p class="serif" style="font-size:88px;line-height:1;color:var(--laton);margin-top:10px">valen $1.200 al firmar</p>
-<div style="margin-top:64px">{lis}</div></div>""", 1080, 1350)
+<div style="margin-top:44px">{lis}</div></div>""", 1080, 1350)
 
 
 def lamina_cierre(foto_cod: str, f: int) -> str:
@@ -239,7 +251,7 @@ def historia(tipo: str, d: Datos, fecha: dt.date, dia: dict | None) -> tuple[str
 <p class="serif" style="font-size:240px;line-height:.9">$600</p>
 <p class="serif" style="font-size:92px;line-height:1;color:var(--laton)">valen $1.200 al firmar</p>
 <p class="sub" style="font-size:40px;margin-top:40px">10 días para firmar. Si desistes dentro del plazo, te devolvemos el 100 %.</p>
-<p class="sub" style="font-size:40px;margin-top:18px">{e(cupos)}.</p></div>{cta}"""
+<p class="sub" style="font-size:40px;margin-top:18px">{e(cupos)}, uno por contenedor.</p></div>{cta}"""
         alt = f"Foto: {nombre}. Oferta: reserva de $600 que vale $1.200 al firmar; 10 días para firmar y 100 % de vuelta si desistes; {cupos}. {cuenta_regresiva(f)}. Escribe BLACK al WhatsApp."
     return pagina(cuerpo, 1080, 1920), alt
 
@@ -370,7 +382,9 @@ def hacer_dia(nav, d: Datos, crm: CRM | None, dia: dict) -> None:
     jpgs = [dibujar(nav, h, 1080, 1350, carpeta / f"lamina-{i + 1:02d}.jpg", semilla, i) for i, h in enumerate(htmls)]
     alts = [f"Foto de {foto(l['foto'])[1]}. Texto: «{l['t']}». {l['s']}" for l in laminas] + [
         "Fondo negro. «$600 valen $1.200 al firmar», hasta el viernes 27 de noviembre a las 23:59; 10 días para firmar con 100 % de vuelta si desistes, "
-        + d.llenar("{cupos_frase}", fecha) + ", 3 meses de administración sin comisión y precio 2026 asegurado.",
+        + d.llenar("{cupos_frase}", fecha) + " (uno por contenedor), informe del predio y factibilidad, videollamada de 60 minutos con Byron, "
+        "acompañamiento de crédito si lo necesitas, inspección preentrega con informe firmado, 3 meses de administración de Airbnb sin comisión, "
+        "tu suite publicada en las cuentas de 321 y precio 2026.",
         f"Fondo oscuro sobre {foto(laminas[0]['foto'])[1]}. «Escribe BLACK al WhatsApp +593 96 397 0078», o coméntalo; hasta el viernes 27 de noviembre, 23:59."]
     caption = d.llenar(dia["caption"] + "\n\n" + d.campana["caption_cola"], fecha)
     (carpeta / "texto.txt").write_text(caption + "\n\n--- alt ---\n" + "\n".join(alts), encoding="utf-8")

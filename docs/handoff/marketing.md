@@ -6,8 +6,23 @@
 ## §0.34 · 2026-11-03 — Black Friday de cargotectura: redes y anuncios (LEER si tocas la campaña, sus piezas o los cupos)
 
 Oferta aprobada por Byron el 2026-11-03 (hasta el viernes 27-nov 23:59 de Ecuador; reserva $600 que vale $1.200 al firmar; 10 días;
-4 cupos de fabricación en diciembre; 3 meses de administración sin comisión; precio 2026). La página la hace la sesión `bf-web` y el
-WhatsApp `bf-agente`. Esta sesión: contenido orgánico de 321 y creativos de Meta. **Nada se publicó: todo quedó por aprobar.**
+precio 2026). **Cambios de Byron el mismo día (vía COMERCIAL 321), ya aplicados:** 8 cupos, uno por contenedor (30 m² = 1, 60 m² = 2),
+sin segunda tanda: llenos = oferta agotada; bonos con su precio del Catálogo 321 (`{cat:CODIGO}` desde `/api/publico/precios`, sin
+sumar un total): informe del predio, factibilidad, videollamada de 60 min con Byron, crédito acompañado si lo necesita, inspección
+preentrega con informe firmado, 3 meses de administración de Airbnb sin comisión y su suite publicada en las cuentas de 321; nada
+promete algo después del 27. Días de bonos: 8, 11, 12, 19 y 23. La página la hace la sesión `bf-web` y el WhatsApp `bf-agente`. Esta
+sesión: contenido orgánico de 321 y creativos de Meta. **Nada se publicó: todo quedó por aprobar.** Si Byron no las quiere, las
+rehace la sesión de redes: todo lo necesario está en `scripts/redes/black-friday-2026/LEEME.md`.
+
+- **Apagado (Byron: «se borra, y nada de promos ni nada»):** sábado 28-nov 00:00. Ninguna pieza está programada después del 27.
+  `apagar.py` (sin `--aplicar` solo lista) cancela lo no publicado, marca vencidos los creativos, pausa en Meta toda campaña activa
+  con «Black Friday» en el nombre y deja la lista manual en Storage `campanas/black-friday-2026/apagado.md`. Tarea programada de la
+  app de escritorio **«Apagar Black Friday de cargotectura»** (`apagar-black-friday-cargotectura`, una vez, 28-nov 00:00; corre si la
+  app está abierta, si no al abrirla; puede pedir permiso al correr: conviene darle «Ejecutar ahora» antes para aprobar). A mano
+  (Instagram no lo permite por API): archivar posts y reels, borrar las historias del 27 que siguen vivas 24 h, quitar destacada, desfijar.
+- **Meta, configuración lista (no creada):** `campana.json → anuncios_config`: cuenta Le Paysage, mensajes a WhatsApp, un conjunto
+  ABO a $5/día del 4 al 27 (máximo $120), Ecuador 25–65 con Advantage+, los 3 creativos juntos; la campaña se llama «Black Friday
+  cargotectura 2026» para que el apagado la encuentre.
 
 - **Todo sale de `scripts/redes/black-friday-2026/`:** `campana.json` (textos de cada día, ángulo y fotos) y `generar.py` (dibuja con
   Playwright + Chrome, marca de agua de `postpro-321/motor/marca_agua.py` por el borde sin tapar letras, sube a Storage y crea o
@@ -27,7 +42,7 @@ WhatsApp `bf-agente`. Esta sesión: contenido orgánico de 321 y creativos de Me
   tipo archivo, etiquetas `anuncio`, `black-friday-2026`, `le-paysage`): el reel en video 9:16, «Lujo a menos de $700 por m²» y
   «Tu reserva de $600 vale $1.200» (4:5). **No se creó nada en Meta**; el presupuesto lo decide Byron y la cuenta predeterminada no
   se tocó.
-- **Cupos:** mientras `bf-web` no publique `promo.cupos_quedan`, las piezas dicen el total («4 cupos de fabricación en diciembre»).
+- **Cupos:** mientras `bf-web` no publique `promo.cupos_quedan`, las piezas dicen el total («8 cupos de fabricación»).
   Cuando haya reservas pagadas, la víspera de cada pieza de cupos (9, 15, 21 y 25-nov) se vuelve a dibujar con
   `generar.py --subir --dia 2026-11-21` (solo cambia si sigue por aprobar).
 - **Precisión del titular:** «menos de $700 por m²» es cierto en suites y casas de 60 m² o más, en Quito y los valles, sin IVA
