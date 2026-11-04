@@ -286,6 +286,10 @@
     "cuenta": {"banco": "Produbanco", "tipo": "Cuenta corriente", "numero": "27059138411", "titular": "TRES DOS UNO SOLUCIONES INMOBILIARIAS SAS", "ruc": "1793232459001", "fuente": "321 (Byron, 2026-11-03)"},
     "fuente": "321 (Byron, 2026-11-02): efectivo o transferencia sin recargo; tarjeta de crédito o débito con 6 % de recargo; desembolsos 50-30-10-10"
   },
+  "resumen": {
+    "nota": "Resumen de 20 segundos de /cargotectura (Byron, 2026-11-04): ejemplo con el módulo de renta más rentable de esta ciudad.",
+    "ciudad": "cumbaya"
+  },
   "garantia": {
     "texto": "Garantía limitada contra defectos de construcción y de materiales, por el plazo y el alcance que quedan por escrito en el contrato de cada obra. No cubre el desgaste normal, el mal uso, la falta de mantenimiento, las modificaciones hechas por terceros ni los daños por eventos de la naturaleza o fuerza mayor.",
     "fuente": "321 (Byron, 2026-11-02)"

@@ -2034,6 +2034,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Si algo no cuadra, avisa en la campana con el lugar exacto para corregirlo antes de que lo vea un cliente.',
     ejemplo: 'Un carrusel por aprobar dice «desde $10.000»: el vigía lo marca porque ese precio ya no existe.',
   },
+  resumen_ejemplo: {
+    titulo: 'El ejemplo más rentable',
+    que_es: 'De los módulos para renta, el que más deja al año en esa ciudad: uno solo, en acabado de lujo y administrado por 321.',
+    de_donde: 'El mismo cálculo de la calculadora: precio vigente de la lista de 321 y ocupación y precio por noche medidos en esa ciudad, con el escenario de gestión profesional.',
+    efecto: 'Te dice en segundos cuánto puede dejar un proyecto. El tuyo cambia con lo que armes en la calculadora.',
+    ejemplo: 'En Cumbayá, un Módulo 60 con 4 suites de 15 m² deja cerca de $1.441 al mes administrado por 321.',
+  },
   oferta_reserva: {
     titulo: 'Descuento de Black Friday',
     que_es: 'Un porcentaje menos sobre el precio de cada módulo de tu proyecto: 10 % en los de 60 m² o más y 5 % en los de 30 m².',

@@ -4,6 +4,8 @@
 
 ## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
 
+**2026-11-04 · resumen de 20 segundos (pop up, Byron: «el atajo al grueso»):** `components/proyectos/ResumenPagina.tsx`. Aparece a los 4 s, una vez por visitante (`localStorage cargotectura_resumen_visto`); botón «Resumen» abajo a la izquierda para reabrirlo. Para qué, para quién, 4 números (lujo < $700/m², % menos que tradicional, semanas, proyectos con huéspedes), el ejemplo más rentable de `calculadora-proyecto.json → resumen.ciudad` (hoy Cumbayá: Módulo 60 · 4 suites de 15, $47.862 + IVA, $1.441/mes con 321, 31,4 %, 3,3 años; `ejemploMasRentable()`, mismo cálculo y escenario que la calculadora), la oferta y 3 botones fijos al pie. Mide `resumen_abierto`, `resumen_cta`, `resumen_cerrado`.
+
 **2026-11-04 · correcciones de Byron en producción (celular):**
 - Pantalla final de la animación: en celular el Black Friday va DENTRO del bloque de abajo (`BloqueBF chico`), no flotando: ya no se monta sobre «Así termina un contenedor»; botones más compactos y sin «Quiero cotizar» en celular (lo cubre el botón flotante).
 - Sección Black Friday: después de la cuenta regresiva todo va plegado («Ver lo que incluye»): 1.161 px plegada frente a 2.677 px abierta en un celular de 390 px.

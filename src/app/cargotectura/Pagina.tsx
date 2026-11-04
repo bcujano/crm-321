@@ -20,6 +20,7 @@ import AntesDespues, { type Par } from '@/components/proyectos/AntesDespues'
 import Calculadora from '@/components/proyectos/Calculadora'
 import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
+import ResumenPagina from '@/components/proyectos/ResumenPagina'
 import Preguntas from '@/components/proyectos/Preguntas'
 import { CintaBlackFriday, FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF, useOferta } from '@/components/proyectos/BlackFriday'
 import { descuentoMaximo, marcaOferta, pctModulo, ultimoDia, type OfertaPublica } from '@/lib/oferta-reserva'
@@ -534,6 +535,8 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
     <div ref={raiz} className="p321 arm-ini min-h-screen font-light tracking-[-0.01em]" style={{ background: C.papel, color: C.carbon }}>
       <style>{ESTILOS}</style>
       <Cursor />
+      {/* La página en 20 segundos: a los 4 s, una vez por visitante */}
+      <ResumenPagina operando={operando} oferta={ofertaViva} />
 
       {/* Black Friday (lib/oferta-reserva.ts): cinta que se desplaza arriba de todo y franja fija que aparece al terminar la animación;
           las dos se apagan solas al vencer */}

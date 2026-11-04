@@ -356,6 +356,21 @@ export function escenarioRetorno(e: { sel: Seleccion; uso: Uso; acabado: Acabado
   }
 }
 
+/** Ejemplo del resumen de /cargotectura (Byron, 2026-11-04: «el ejemplo más rentable en Cumbayá»): de los módulos de renta, uno solo,
+ *  en lujo, administrado por 321 y con el mismo escenario de arranque que muestra la calculadora, el de mayor rentabilidad. La ciudad
+ *  sale de `resumen.ciudad` (datos, no código). null si la ciudad no existe o ningún módulo da renta (regla C). */
+export function ejemploMasRentable(ciudadId = (datos as { resumen?: { ciudad?: string } }).resumen?.ciudad || '') {
+  const ciudad = CIUDADES.find((c) => c.id === ciudadId)
+  if (!ciudad) return null
+  let mejor: { producto: Producto; r: Resultado; ciudad: Ciudad; tradicionalM2: number } | null = null
+  for (const p of PRODUCTOS.filter((x) => categoriaDe(x) === 'renta')) {
+    const e = { sel: { [p.id]: 1 }, uso: 'airbnb' as Uso, acabado: 'lujo' as AcabadoId, ciudad, extras: [] as string[], administra321: true }
+    const r = calcular({ ...e, ajuste: escenarioRetorno(e, percentilesDe(ciudad.id)).ajuste })
+    if (r?.renta && r.renta.ganancia > 0 && (!mejor || r.renta.roi > mejor.r.renta!.roi)) mejor = { producto: p, r, ciudad, tradicionalM2: tradicional(ciudad, 'lujo').m2 }
+  }
+  return mejor
+}
+
 /** Percentiles publicados de la ciudad (tarifa y ocupación); null si la página no los trae. */
 export function percentilesDe(id: string): Percentiles | null {
   const c = (percentiles.ciudades as Record<string, Percentiles | undefined>)[id] || (id === 'otra' ? (percentiles.pais as Percentiles) : undefined)
