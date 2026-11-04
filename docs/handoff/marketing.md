@@ -16,7 +16,7 @@
   el usuario tiene la tarea `CREATE_CONTENT` en «321 Negocios Inmobiliario» y `/stories` responde. **No se publicó ninguna historia real**: la primera salida real aún no se ha probado
   (solo Byron la autoriza); si falla, el error exacto de Meta queda en `error_mensaje` de la pieza.
 - `api/marketing-ia/estrategia`: las piezas nuevas del plan, historias incluidas, salen por Instagram y Facebook (orden de Byron, 4-nov). Las ya programadas no se tocan.
-- **Prueba real pendiente:** Byron dijo «dale» a probar con una historia real, pero el sistema bloqueó publicar en la página sin confirmación explícita; falta que Byron confirme en el chat «publica la historia de prueba en Facebook» (se usaría la foto ya publicada en IG de la historia `2f6ed1fb…`).
+- **Prueba real hecha (4-nov, con el «dale» de Byron):** historia de foto publicada en la página «321 Negocios Inmobiliario» con la lámina del 4-nov «23 días» (de la pieza `1c846f46…`, que sigue pendiente solo para Instagram): `post_id 2193370728238390`, `photo_id 1501599725401225`. Funciona la foto; la historia de **video** aún no se ha probado con una salida real.
 
 ## §0.41 · 2026-11-04 — Black Friday redes: nueva sesión dueña única (LEER antes de tocar la campaña)
 
