@@ -3,6 +3,50 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-03 (noche) — Comentario con palabra clave → mensaje privado → lead, sin perder a nadie (LEER si tocas /api/meta/palabra-clave, /api/webhook o las piezas)
+
+**Estado: listo y APAGADO. Lo activa Byron** (pegar `sql/102_redes_comentario_lead.sql` → Panel de Control → «Redes: comentario con
+palabra clave → lead»). Apagado, `/api/meta/palabra-clave` hace exactamente lo de antes. **n8n no se tocó**: el flujo activo «Redes ·
+Respuestas multimarca» (`pDpaJSzBosjk2Are`) ya llama a la ruta por cada comentario.
+
+**Lo que hace encendido** («Comenta X para obtener Y», Byron 2026-11-03):
+1. Encuentra la pieza del comentario: en Instagram por `media_id` y ahora **también en Facebook**, por el id de la publicación (es el
+   comienzo del id del comentario, `POST_COMENTARIO`, y se compara con `resultado[].post_id`).
+2. Responde en público (`respuesta_comentario`) y manda el mensaje privado (`mensaje_dm` + `entregable`), como antes. Cada enlace de
+   WhatsApp conserva su texto («BLACK») y lleva **un solo** `(Ref: C-XXXX · IG-XXXXXX)`: código de la pieza y código personal de la
+   persona (`lib/redes-lead.ts → whatsappConCodigos`). Un entregable que no es WhatsApp (calculadora, página) lleva los utm de la pieza.
+3. **Lead creado o actualizado** con su origen (`lib/redes-lead-servidor.ts`): nombre `@usuario` (o el nombre de Facebook), sin teléfono,
+   `source` instagram/facebook, etiquetas `ig:<id>`/`fb:<id>`, `palabra:X`, `ref:IG-XXXXXX`, `pieza_codigo` + `pieza_via = palabra_clave`,
+   servicio de `parametros.servicio` (o cargotectura si la campaña es black-friday-2026), y en Actividad el comentario y si el mensaje
+   privado salió. La misma persona que comenta dos veces = el mismo lead (por su id de la red, leído de Meta con el id del comentario).
+4. **Cuando escribe por WhatsApp** desde ese enlace, `/api/webhook` lee el código personal y le pone el teléfono al lead de la red
+   **antes** de registrar el mensaje: sigue siendo el mismo lead, con su pieza y su palabra. Si ese teléfono ya era otro lead, no se toca
+   ninguno: los dos quedan anotados como la misma persona para que Byron los una a mano.
+5. **Si algo falla** (respuesta pública, mensaje privado o lead), Byron recibe el aviso en el momento (campana + WhatsApp), una vez por
+   comentario. Lo que ya existía sigue: si la pieza promete algo sin entregable, no se inventa y se avisa.
+- Academy (AiUDA) no crea leads aquí: su gente vive en Academy.
+
+**Dos errores que había en producción (los corrige el interruptor, para no cambiar lo que ven los clientes sin el «dale»):**
+- La búsqueda de la pieza (`.contains('resultado', [{…}])` sobre jsonb) fallaba siempre con «invalid input syntax for type json»: la
+  ruta **nunca encontraba la pieza** y salían los textos por defecto, no los de cada pieza (ni su entregable, ni su código). Se filtra con
+  el JSON como texto.
+- El `mensaje_dm` de las piezas Black Friday (`…wa.me/593963970078?text=BLACK`) salía con dos `?text=` (`…(Ref: C-YHJZ)?text=BLACK`).
+  Con el interruptor sale `?text=BLACK (Ref: C-YHJZ · IG-XXXXXX)`.
+
+**Lugar único de las palabras clave:** `publicaciones_programadas.parametros` de cada pieza (`palabra_clave`, `entregable`,
+`respuesta_comentario`, `mensaje_dm`, `codigo_pieza`, `servicio`, `campana`). Lo llena **bf-redes** (`scripts/redes/black-friday-2026`);
+acuerdo enviado a esa sesión: WhatsApp con `?text=PALABRA` y sin «(Ref:…)» escrito a mano; calculadora como entregable `landing` con
+la URL de /cargotectura.
+
+**Pruebas:** `src/lib/__tests__/redes-lead.test.ts` (7) y `scripts/prueba-redes-lead.mts <pieza>` (ruta real con `probar: true`: sin
+Meta, lead marcado como prueba y borrado al final). Resultado con comentarios inventados en Instagram y Facebook, sin duplicar y uniendo
+el teléfono: [`redes-lead-prueba-2026-11-03.md`](redes-lead-prueba-2026-11-03.md).
+
+**Correcciones de Byron a la oferta en el agente de WhatsApp (misma noche):** un cupo = un cliente; se dice solo «quedan X cupos en
+esta tanda» (sin total, sin mes, sin tandas futuras: el control fijo los quita); Byron se nombra «Byron Cujano, empresario, constructor
+y CEO de 321 Soluciones Inmobiliarias» (gancho: hablas directo con el CEO, gratis; el control cambia «constructor desde 2015» suelto);
+los bonos salen de `promo.bonos` del endpoint (sin crédito; videollamada de 20 min gratis; estudio de mercado). 32 pruebas.
+
 ## 2026-11-03 — Black Friday de cargotectura en el agente INMO (LEER si tocas el agente, el supervisor o la reserva)
 
 **Estado: listo y APAGADO. Lo activa Byron** (Panel de Control → «Agente: oferta vigente», después de pegar `sql/101_oferta_agente.sql`).

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { extraerCodigo } from '@/lib/marketing/atribucion'
+import { extraerRefPersonal } from '@/lib/redes-lead'
+import { unirTelefonoDeRedes } from '@/lib/redes-lead-servidor'
 import { alRecibirMensaje, calificarLead } from '@/lib/pipeline'
 import { limpiarActividad } from '@/lib/notas-lead'
 import { avisarError, resumirError } from '@/lib/errores'
@@ -65,6 +67,8 @@ export async function POST(request: NextRequest) {
           delete data.activity_description
           // Pieza de contenido: el mensaje del cliente trae «(Ref: R-4F7K)» cuando entró por un enlace nuestro de WhatsApp.
           if (!data.pieza_codigo) { const c = extraerCodigo(activityDesc) ?? extraerCodigo(data.notas); if (c) { data.pieza_codigo = c; data.pieza_via = 'codigo_whatsapp' } }
+          // Llegó desde el mensaje privado de un comentario («(Ref: … · IG-7KQ2MX)»): su lead de redes recibe el teléfono y sigue siendo el mismo.
+          if (extraerRefPersonal(`${activityDesc} ${data.notas}`)) await unirTelefonoDeRedes(String(data.telefono), `${activityDesc} ${data.notas}`).catch((e) => console.error('[redes→whatsapp]', e))
 
           // Strip fields that don't exist in the leads table
           delete data.agente_asignado

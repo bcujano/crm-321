@@ -87,7 +87,7 @@ export function cierreTexto(d: Date) {
 export function resumenOferta(o: Oferta, opts: { sinTerreno?: boolean } = {}) {
   const partes = [`${o.nombre} de cargotectura: tu reserva de ${usd(o.monto)} vale ${usd(o.valor)}; se descuentan ${usd(o.valor)} del valor de tu proyecto al firmar.`]
   if (opts.sinTerreno) partes.push('Te congela el precio, y la fecha de fabricación se define cuando tengas el terreno.')
-  else if (o.cuposQuedan) partes.push(`${o.cuposQuedan === 1 ? 'Queda 1' : `Quedan ${o.cuposQuedan}`}${o.cuposTotal ? ` de ${o.cuposTotal}` : ''} cupos de fabricación${o.mesFabricacion ? ` en ${o.mesFabricacion}` : ''}${o.cuposUnidad ? ` (cada ${o.cuposUnidad} es un cupo)` : ''}.`)
+  else if (o.cuposQuedan) partes.push(`${o.cuposQuedan === 1 ? 'Queda 1 cupo' : `Quedan ${o.cuposQuedan} cupos`} en esta tanda.`)
   partes.push(`La reserva cierra el ${cierreTexto(o.hasta)}.`)
   if (o.precio2027) partes.push(o.precio2027)
   partes.push(`Arma tu proyecto y reserva aquí: ${o.enlace}`)
@@ -110,6 +110,8 @@ const TERMINADA = new RegExp(MENCION.source + String.raw`|segunda\s+tanda|\bprom
 const oraciones = (t: string) => t.match(/(?:[^.!?\n]|[.!?](?=\S))+[.!?]*[ \t]*|\n+/g) || [t]
 const quitarOraciones = (t: string, re: RegExp) => oraciones(t).filter((o) => !re.test(o)).join('').replace(/\s{2,}/g, ' ').trim()
 
+/** Cómo se nombra a Byron (Byron, 2026-11-03). */
+export const BYRON = 'Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias'
 const PROMESA = /\b(gratis|de regalo|regal\w*|sin costo|sin cargo|bonos?|cortes[ií]a|obsequi\w*|sin comisi[oó]n|te incluimos)\b/i
 const FECHA_PROMETIDA = /\b(entreg\w*|list[oa]s?|fabric\w*|arranc\w*|empez\w*|instal\w*)\b[^.!?\n]{0,50}\b(diciembre|enero|febrero|marzo|navidad|\d+\s*(semanas|d[ií]as|meses))\b|\b(diciembre|enero)\b[^.!?\n]{0,40}\b(entreg\w*|list[oa]s?|fabric\w*)\b/i
 
@@ -150,13 +152,23 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
   const sinTerreno = a.lead?.tiene_terreno === false
   const pregunto = preguntaPorOferta(a.mensajeCliente)
 
-  // Cupos: solo el número real; si no hay dato, ningún número.
-  t = t.replace(/\b(quedan|hay|tenemos|solo|sólo|apenas|últimos|ultimos)\s+(\d+)\s+cupos?\b/gi, (m, verbo: string, n: string) => {
-    if (o.cuposQuedan !== null && Number(n) === o.cuposQuedan) return m
-    motivos.push(o.cuposQuedan === null ? 'Número de cupos sin dato: quitado' : `Cupos corregidos a ${o.cuposQuedan}`)
-    if (o.cuposQuedan === null) return 'hay cupos limitados'
-    return o.cuposQuedan === 1 ? 'queda 1 cupo' : `${verbo.toLowerCase() === 'quedan' ? 'quedan' : verbo} ${o.cuposQuedan} cupos`
-  })
+  // Cupos (Byron, 2026-11-03): un cupo es un cliente; se dice «quedan X cupos en esta tanda», sin el total, sin el mes y sin tandas
+  // futuras (Byron abre tandas nuevas sin anunciarlas). Solo el número real; si no hay dato, ningún número.
+  const antes = t
+  t = t.replace(/\b(quedan|hay|tenemos|solo|sólo|apenas|últimos|ultimos)\s+(\d+)(\s+de\s+\d+)?\s+cupos?((\s+de\s+fabricaci[oó]n)?(\s+(en|para)\s+(diciembre|enero|febrero|noviembre))?(\s+\(cada [^)]*\))?(\s+en\s+esta\s+tanda)?)/gi,
+    (m, verbo: string) => {
+      const mayus = /^[A-ZÁÉÍÓÚ]/.test(verbo)
+      const f = o.cuposQuedan === null ? 'hay cupos limitados' : o.cuposQuedan === 1 ? 'queda 1 cupo en esta tanda' : `quedan ${o.cuposQuedan} cupos en esta tanda`
+      return mayus ? f[0].toUpperCase() + f.slice(1) : f
+    })
+  if (t !== antes) motivos.push(o.cuposQuedan === null ? 'Número de cupos sin dato: quitado' : 'Cupos dichos como «quedan X en esta tanda»')
+  const TANDAS = /\b(segunda|pr[oó]xima|siguiente|nueva|otra|futura)s?\s+tandas?\b|\btandas?\s+(nuevas?|futuras?|siguientes?)\b/i
+  if (oraciones(t).some((s) => TANDAS.test(s))) { t = quitarOraciones(t, TANDAS); motivos.push('Tandas futuras: no se anuncian') }
+  // Byron se nombra completo (Byron, 2026-11-03): nunca solo «constructor desde 2015».
+  if (/constructor desde 2015/i.test(t) && !/\bCEO\b/.test(t)) {
+    t = t.replace(/(Byron( Cujano)?,?\s*)?(es\s+|un\s+)?constructor desde 2015/i, BYRON)
+    motivos.push('Byron nombrado como empresario, constructor y CEO')
+  }
   // Fechas: sin terreno, ninguna. Con terreno, solo las de la oferta (el mes de los cupos y lo que digan sus plazos).
   const fechasOferta = [o.mesFabricacion || '', ...((o.plazos || '').toLowerCase().match(/\p{L}+/gu) || [])].filter((f) => f.length > 4).map((f) => f.toLowerCase())
   const fechaAjena = (s: string) => FECHA_PROMETIDA.test(s) && (sinTerreno || !fechasOferta.some((f) => s.toLowerCase().includes(f)))
@@ -252,7 +264,8 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
       : yaMencionada ? '- Ya se le mencionó la oferta a este cliente: no la repitas salvo que pregunte por ella.'
         : '- Si el proyecto es en contenedor y aún no se la mencionaste: menciónala UNA vez, en una línea y sin presionar, cuando encaje.',
     sinTerreno ? '- Este cliente NO tiene terreno: no le prometas ninguna fecha de fabricación ni de entrega.' : '- Si el cliente no tiene terreno, no le prometas fecha de fabricación ni de entrega.',
-    o.cuposUnidad ? `- Cupos: cada ${o.cuposUnidad} es un cupo; un módulo de dos ${o.cuposUnidad}es ocupa dos.` : '',
+    '- Cupos: un cupo es un cliente. Di solo «quedan X cupos en esta tanda»: nunca el total, el mes ni otras tandas.',
+    `- Byron se presenta como «${BYRON}». El gancho: hablas directo con el CEO, gratis. Nunca lo describas solo como «constructor desde 2015».`,
     '- Di «cupos», nunca «turnos». Nunca digas «IA»: di «sistema propio». No inventes cupos, testimonios ni urgencia. Nunca prometas fechas ni bonos que no estén aquí.',
   ].filter(Boolean).join('\n')
 }

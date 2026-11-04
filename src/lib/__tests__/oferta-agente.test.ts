@@ -39,7 +39,8 @@ describe('resumen', () => {
     const e = vigente(); if (e.estado !== 'vigente') throw new Error()
     const r = resumenOferta(e.oferta)
     expect(r).toContain('tu reserva de $600 vale $1.200')
-    expect(r).toContain('Quedan 8 de 8 cupos de fabricación en diciembre (cada contenedor es un cupo)')
+    expect(r).toContain('Quedan 8 cupos en esta tanda.')
+    expect(r).not.toMatch(/de 8|diciembre/)
     expect(r).toContain('viernes 27 de noviembre a las 23:59')
     expect(r).toContain('precio 2026')
     expect(r).toContain(ENLACE)
@@ -98,7 +99,16 @@ describe('control fijo', () => {
     expect(r.texto).toBe('Lo calcula nuestro sistema propio y separamos tu cupo.')
   })
   it('cupos inventados se corrigen al número real', () => {
-    expect(ctl('Solo quedan 2 cupos para diciembre.', 'hola', vigente()).texto).toContain('quedan 8 cupos')
+    expect(ctl('Solo quedan 2 cupos para diciembre.', 'hola', vigente()).texto).toBe('Solo quedan 8 cupos en esta tanda.')
+    expect(ctl('Quedan 8 de 8 cupos de fabricación en diciembre (cada contenedor es un cupo). ¿Tienes terreno?', 'hola', vigente()).texto).toBe('Quedan 8 cupos en esta tanda. ¿Tienes terreno?')
+    expect(ctl('Quedan 8 cupos en esta tanda. ¿Tienes terreno?', 'hola', vigente()).motivos).toEqual([])
+  })
+  it('no se anuncian tandas futuras', () => {
+    expect(ctl('Si se llenan, habrá una nueva tanda en enero. ¿Tienes terreno?', 'hola', vigente(), null, true).texto).toBe('¿Tienes terreno?')
+  })
+  it('Byron nunca solo «constructor desde 2015»', () => {
+    const r = ctl('Hablas con Byron, constructor desde 2015. ¿Te agendo?', 'hola', vigente(), null, true)
+    expect(r.texto).toBe('Hablas con Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. ¿Te agendo?')
   })
   it('vencida: se quita la mención', () => {
     const vencida = armarOferta(reserva(PROMO), ENLACE, new Date('2026-11-29T00:00:00Z'))
