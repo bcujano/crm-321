@@ -3,6 +3,40 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.34 · 2026-11-03 — Black Friday de cargotectura: redes y anuncios (LEER si tocas la campaña, sus piezas o los cupos)
+
+Oferta aprobada por Byron el 2026-11-03 (hasta el viernes 27-nov 23:59 de Ecuador; reserva $600 que vale $1.200 al firmar; 10 días;
+4 cupos de fabricación en diciembre; 3 meses de administración sin comisión; precio 2026). La página la hace la sesión `bf-web` y el
+WhatsApp `bf-agente`. Esta sesión: contenido orgánico de 321 y creativos de Meta. **Nada se publicó: todo quedó por aprobar.**
+
+- **Todo sale de `scripts/redes/black-friday-2026/`:** `campana.json` (textos de cada día, ángulo y fotos) y `generar.py` (dibuja con
+  Playwright + Chrome, marca de agua de `postpro-321/motor/marca_agua.py` por el borde sin tapar letras, sube a Storage y crea o
+  actualiza las filas). Las cifras no están escritas: se llenan al generar desde `cargotectura-productos.json` (precio lujo sin IVA,
+  Quito y valles), `cargotectura-costos.json` (tradicional de lujo $1.100/$1.168), `mercado-percentiles.json` (AirROI) y
+  `GET /api/publico/reserva → promo.cupos_quedan`. Una fila aprobada o publicada nunca se toca. Correr con
+  `C:\dev\postpro-321\.venv\Scripts\python.exe` (trae Playwright y Pillow).
+- **En el sistema (filas `publicaciones_programadas`, `parametros.campana = black-friday-2026`, `bf_clave` = día y pieza):**
+  - 3-nov: reel principal (HyperFrames, videos reales de Stellar Suite, Hawkay y Cabina Ayangue; fuente en `reel/index.html`) a las
+    20:00 + 3 historias (19:30, 20:30, 21:30).
+  - 4 al 27-nov: un carrusel diario de 5 láminas a las 19:00 (Marketing → Carruseles) + 3 historias diarias a las 08:30, 13:00 y
+    20:30 (Marketing → Contenido → Por aprobar; tipo `story`, `origen = campana` para que no salgan en Reels). 26 y 27 = último aviso.
+  - Ángulos rotando: renta que no llega (AirROI por ciudad), Carnaval 2027 (6–9 feb, solo terreno listo), precios 2027, cupos,
+    obras reales, Byron en persona (constructor desde 2015, ACBR-B 280).
+  - Palabra clave BLACK en todas; DM con `wa.me/593963970078?text=BLACK (Ref: C-…)` (código de pieza para la atribución).
+- **Anuncios de Meta (cuenta Le Paysage, botón WhatsApp, mensaje «BLACK»):** 3 creativos en la Biblioteca (`estudio_biblioteca`,
+  tipo archivo, etiquetas `anuncio`, `black-friday-2026`, `le-paysage`): el reel en video 9:16, «Lujo a menos de $700 por m²» y
+  «Tu reserva de $600 vale $1.200» (4:5). **No se creó nada en Meta**; el presupuesto lo decide Byron y la cuenta predeterminada no
+  se tocó.
+- **Cupos:** mientras `bf-web` no publique `promo.cupos_quedan`, las piezas dicen el total («4 cupos de fabricación en diciembre»).
+  Cuando haya reservas pagadas, la víspera de cada pieza de cupos (9, 15, 21 y 25-nov) se vuelve a dibujar con
+  `generar.py --subir --dia 2026-11-21` (solo cambia si sigue por aprobar).
+- **Precisión del titular:** «menos de $700 por m²» es cierto en suites y casas de 60 m² o más, en Quito y los valles, sin IVA
+  (fuera se suma el flete de $1.200 por contenedor; las de 30 m² están en $732–760/m²). Las piezas lo dicen así.
+- **Pendiente de Byron:** (1) confirmar que las obras de la galería (Stellar Suite, Hawkay, Cabina Ayangue, La Aldea) se pueden
+  presentar como obra real de cargotectura: las piezas nunca dicen «nuestra»; (2) el reel no tiene sonido (la API no pone música de
+  Instagram): añadirle audio al publicar a mano o pedir voz; (3) las historias no llevan la cuenta regresiva interactiva de Instagram
+  (la API no la permite): el número va dibujado y es el real de cada día; (4) dar su «dale» pieza por pieza o por semana.
+
 ## §0.33 · 2026-11-02 — Atribución pieza → lead (Fase 1 HECHA; LEER si mides qué contenido genera dinero o tocas leads, palabra clave o fábricas)
 
 Byron: «dale todo». Plan: [`marketing-atribucion-plan.md`](marketing-atribucion-plan.md). Hecho en el código (sin cambiar al agente de WhatsApp ni n8n):

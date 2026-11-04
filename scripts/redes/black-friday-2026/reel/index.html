@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* Black Friday de cargotectura · reel del 3 de noviembre de 2026. Una sola toma: video de obra real que se funde en otro, la cámara
+         empuja despacio y el texto cambia sobre el mismo escenario con desenfoque. Negro y crema, acento latón; sin neón. */
+      @font-face { font-family: "Instrument Serif"; src: url("fuentes/instrument-serif-400-latin.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 400; src: url("fuentes/inter-400-latin.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url("fuentes/inter-600-latin.woff2") format("woff2"); }
+      :root { --negro:#0c0b0a; --crema:#f2ece1; --laton:#c8a875; --suave:#d6cfc2; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:var(--negro); }
+      #root { position:absolute; inset:0; overflow:hidden; background:var(--negro); font-family:"Inter",sans-serif; color:var(--crema); }
+      #cam { position:absolute; inset:0; transform-origin:540px 900px; }
+      .v { position:absolute; inset:0; width:1080px; height:1920px; object-fit:cover; }
+      #velo { position:absolute; inset:0; background:
+        linear-gradient(to bottom, rgba(12,11,10,.82) 0%, rgba(12,11,10,.6) 34%, rgba(12,11,10,0) 52%),
+        linear-gradient(to top, rgba(12,11,10,.85) 0%, rgba(12,11,10,.3) 24%, rgba(12,11,10,0) 38%); }
+      .titulo { position:absolute; left:84px; right:84px; top:250px; font-family:"Instrument Serif",serif; font-size:132px; line-height:.98; letter-spacing:-.01em; }
+      .titulo .w { display:inline-block; }
+      .nota { position:absolute; left:64px; right:auto; max-width:952px; top:760px; font-size:40px; line-height:1.3; color:var(--crema); background:rgba(12,11,10,.72); padding:18px 22px; border-radius:10px; }
+      .lugar { position:absolute; left:84px; bottom:300px; font-weight:600; font-size:32px; letter-spacing:.24em; text-transform:uppercase; color:var(--laton); }
+      #marca { position:absolute; left:84px; top:170px; font-weight:600; font-size:30px; letter-spacing:.3em; text-transform:uppercase; color:var(--laton); }
+      #cta { position:absolute; left:0; right:0; bottom:330px; text-align:center; }
+      #cta .p { display:inline-block; background:var(--crema); color:var(--negro); border-radius:999px; font-weight:600; font-size:50px; padding:34px 58px; }
+      #cta .f { display:inline-block; margin-top:28px; font-size:34px; color:var(--suave); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="26" data-width="1080" data-height="1920">
+      <div id="cam">
+        <video id="v1" class="v clip" src="medios/chim1.mp4" muted data-start="0" data-duration="5.6" data-media-start="0"></video>
+        <video id="v2" class="v clip" src="medios/yambo6.mp4" muted data-start="5" data-duration="5.6" data-media-start="0.5"></video>
+        <video id="v3" class="v clip" src="medios/chim2.mp4" muted data-start="10" data-duration="5.6" data-media-start="0"></video>
+        <video id="v4" class="v clip" src="medios/yambo7.mp4" muted data-start="15" data-duration="5.4" data-media-start="0"></video>
+        <video id="v5" class="v clip" src="medios/ayangue11.mp4" muted data-start="20" data-duration="6" data-media-start="0" data-playback-rate="0.6"></video>
+      </div>
+      <div id="velo"></div>
+      <div id="marca">Black Friday · 321</div>
+
+      <div id="t1" class="titulo clip" data-start="0" data-duration="5"><span class="w">Lujo</span> <span class="w">a</span> <span class="w">menos</span> <span class="w">de</span> <span class="w">$700</span> <span class="w">por</span> <span class="w">m²</span></div>
+      <div id="n1" class="nota clip" data-start="0.5" data-duration="4.5">+ IVA · 60 m² o más · Quito y los valles</div>
+      <div id="t2" class="titulo clip" data-start="5.2" data-duration="4.8"><span class="w">No</span> <span class="w">es</span> <span class="w">render.</span> <span class="w">Recibe</span> <span class="w">huéspedes.</span></div>
+      <div id="t3" class="titulo clip" data-start="10.2" data-duration="4.8"><span class="w">Reservas</span> <span class="w">con</span> <span class="w">$600.</span> <span class="w">Al</span> <span class="w">firmar,</span> <span class="w">valen</span> <span class="w">$1.200.</span></div>
+      <div id="n3" class="nota clip" data-start="10.6" data-duration="4.4">10 días para firmar. Si desistes, te devolvemos el 100 %.</div>
+      <div id="t4" class="titulo clip" data-start="15.2" data-duration="4.8"><span class="w">4</span> <span class="w">cupos</span> <span class="w">de</span> <span class="w">fabricación</span> <span class="w">en</span> <span class="w">diciembre.</span></div>
+      <div id="n4" class="nota clip" data-start="15.6" data-duration="4.4">3 a 4 semanas de fábrica. 1 de instalación.</div>
+      <div id="t5" class="titulo clip" data-start="20.2" data-duration="5.8"><span class="w">Precio</span> <span class="w">2026</span> <span class="w">hasta</span> <span class="w">el</span> <span class="w">viernes</span> <span class="w">27.</span></div>
+
+      <div id="g1" class="lugar clip" data-start="0.4" data-duration="4.6">Stellar Suite · Chimborazo</div>
+      <div id="g2" class="lugar clip" data-start="5.4" data-duration="4.6">Hawkay Glamping · Yambo</div>
+      <div id="g3" class="lugar clip" data-start="10.4" data-duration="4.6">Stellar Suite · Chimborazo</div>
+      <div id="g4" class="lugar clip" data-start="15.4" data-duration="4.6">Hawkay Glamping · Yambo</div>
+
+      <div id="cta" class="clip" data-start="21" data-duration="5"><span class="p">Escribe BLACK al WhatsApp</span><br><span class="f">+593 96 397 0078 · hasta el 27 de noviembre, 23:59</span></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // Cámara: empuje lento y continuo (una sola toma), con un respiro de giro al cambiar de obra.
+      tl.fromTo("#cam", { scale: 1.0, rotation: 0 }, { scale: 1.12, rotation: 0, duration: 26, ease: "none" }, 0);
+      // Cada video entra fundido sobre el anterior (0,6 s): el escenario nunca se corta.
+      ["#v2", "#v3", "#v4", "#v5"].forEach((v, i) => tl.fromTo(v, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.inOut" }, 5 + i * 5));
+      function entra(sel, t) {
+        tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(10px)", y: 18 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.16, ease: "power4.out", stagger: 0.08 }, t);
+      }
+      function sale(sel, t) { tl.to(sel + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t); }
+      function aparece(sel, t, fin) {
+        tl.fromTo(sel, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power4.out" }, t);
+        tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, fin);
+      }
+      // El gancho se ve desde el fotograma 0.
+      tl.fromTo("#t1 .w", { opacity: 1 }, { opacity: 1, duration: 0.01 }, 0);
+      sale("#t1", 4.75);
+      entra("#t2", 5.2); sale("#t2", 9.75);
+      entra("#t3", 10.2); sale("#t3", 14.75);
+      entra("#t4", 15.2); sale("#t4", 19.75);
+      entra("#t5", 20.2);
+      aparece("#n1", 0.5, 4.75); aparece("#n3", 10.6, 14.75); aparece("#n4", 15.6, 19.75);
+      ["#g1", "#g2", "#g3", "#g4"].forEach((g, i) => aparece(g, 0.4 + i * 5, 4.75 + i * 5));
+      tl.fromTo("#cta", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 21);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
