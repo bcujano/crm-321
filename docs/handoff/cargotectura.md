@@ -4,6 +4,21 @@
 
 ## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
 
+**MÁS RECIENTE (2026-11-03, noche 2) — Byron y COMERCIAL; manda sobre todo lo de abajo:**
+- **Tandas internas:** al público solo «Cupos limitados», sin número ni barra (web, PDF, condiciones, WhatsApp, glosario, cotiza.321).
+  `paraPublico()` (lib/oferta-reserva.ts) quita `tanda`, `reservas_pagadas` y `cupos_quedan` antes de salir del servidor (endpoint,
+  /cargotectura, condiciones). El conteo lo ve Byron en el CRM, al crear un cobro de tipo Reserva. Cerrar antes de tiempo:
+  `cerrada: true` en la configuración (script de la oferta) y se apaga igual que por fecha.
+- **Bonos:** salió el Informe del predio (solo hay catastro de Quito). «Valen al menos $2.509» = 600 + 1.500 + 59 + 350.
+- **Byron:** «CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias» (`EMPRESA.director` = 'CBR. Byron Cujano').
+- **Cinta Black Friday** que se desplaza arriba de todo (`CintaBlackFriday`, sobre la franja celeste de siempre; la portada no se toca).
+- **Botones de pago siempre a la vista** en la reserva: tarjeta (PayPhone; si no está disponible, p. ej. en local sin `PAYPHONE_TOKEN`,
+  el botón lleva a WhatsApp) y transferencia. El endpoint ahora devuelve `monto`, `dias` y `reembolso` aunque no haya PayPhone, más
+  `tarjeta` y `transferencia`; `disponible` = se puede pagar con tarjeta en línea.
+- **Tarjetas de la calculadora sin desborde** (ya se desbordaban en producción: «Tu proyecto» 77 px en 1440×900): las filas de tarjetas
+  toman su altura y el dibujo se ajusta al espacio que sobra; el «por qué las pequeñas cuestan más» va en un desplegable de la tarjeta.
+  Medido sin desborde en 1366×768, 1440×900, 1536×864, 1920×1080 y celular.
+
 **ÚLTIMO (2026-11-03, noche) — correcciones de Byron, mandan sobre lo de abajo:**
 - **Portada intacta:** la animación y el diseño de /cargotectura son los de producción. La franja negra va fuera del flujo (`fixed`) y solo
   aparece cuando la animación (#armado) salió de pantalla; antes era `sticky` arriba y tapaba el logo y el menú de la portada.

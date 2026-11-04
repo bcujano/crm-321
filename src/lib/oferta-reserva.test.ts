@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { cuentaOferta, bonoConPrecio, bonosMinimo, cuposQuedan, faltan, fraseCupos, leerPromo, ofertaAbierta, promoVigente, type OfertaPublica } from './oferta-reserva'
+import { paraPublico, cuentaOferta, bonoConPrecio, bonosMinimo, cuposQuedan, faltan, fraseCupos, leerPromo, ofertaAbierta, promoVigente, type OfertaPublica } from './oferta-reserva'
 
 const promo = {
   id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00',
   termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador', valor_reserva: 1200, dias_firma: 10, texto_reserva: 'Tu reserva…',
-  tanda: 8, bonos: [], precio_siguiente: '', plazos: '', condiciones: ['La fecha de cierre no se extiende.'],
+  tanda: 8, cerrada: false, bonos: [], precio_siguiente: '', plazos: '', condiciones: ['La fecha de cierre no se extiende.'],
 }
 const publica = (x: Partial<OfertaPublica>): OfertaPublica => ({ ...promo, monto_reserva: 600, reservas_pagadas: 0, cupos_quedan: 8, bonos: [], bonos_minimo: 600, ...x })
 
@@ -25,9 +25,12 @@ describe('oferta de la reserva', () => {
   it('un cupo es un cliente; tandas de 8 sin anunciar las siguientes', () => {
     expect([0, 3, 7, 8, 11, 16].map((n) => cuposQuedan(8, n))).toEqual([8, 5, 1, 8, 5, 8])
     expect(cuposQuedan(8, null)).toBeNull()
-    expect(fraseCupos(publica({ cupos_quedan: 5 }))).toBe('Quedan 5 cupos en esta tanda')
-    expect(fraseCupos(publica({ cupos_quedan: 1 }))).toBe('Queda 1 cupo en esta tanda')
-    expect(fraseCupos(publica({ cupos_quedan: null }))).toBeNull()
+    // Al público nunca sale el número ni la tanda: solo «Cupos limitados».
+    expect(fraseCupos(publica({ cupos_quedan: 5 }))).toBe('Cupos limitados')
+    expect(fraseCupos(publica({ cupos_quedan: null }))).toBe('Cupos limitados')
+    const pub = paraPublico(publica({ tanda: 8, cupos_quedan: 5, reservas_pagadas: 3 }))
+    expect(JSON.stringify(pub)).not.toMatch(/tanda|cupos_quedan|reservas_pagadas/)
+    expect(ofertaAbierta(publica({ cerrada: true }), Date.parse('2026-11-10T12:00:00-05:00'))).toBe(false)
     expect(ofertaAbierta(publica({ cupos_quedan: 8, reservas_pagadas: 8 }), Date.parse('2026-11-10T12:00:00-05:00'))).toBe(true)
   })
   it('bonos con el precio del catálogo; el total es un piso, nunca inflado', () => {

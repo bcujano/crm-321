@@ -3,11 +3,12 @@
 import Pagina from './Pagina'
 import { preciosCargotectura } from '@/lib/precios/servidor'
 import { leerReserva } from '@/lib/cobros/servidor'
+import { paraPublico } from '@/lib/oferta-reserva'
 
 export const revalidate = 300
 
 export default async function Cargotectura() {
   // La oferta vigente (Black Friday y las que vengan) sale del ítem de reserva del catálogo; la página la refresca y la apaga sola.
   const [precios, reserva] = await Promise.all([preciosCargotectura(), leerReserva().catch(() => null)])
-  return <Pagina precios={precios} oferta={reserva?.promo ?? null} />
+  return <Pagina precios={precios} oferta={reserva?.promo ? paraPublico(reserva.promo) : null} />
 }

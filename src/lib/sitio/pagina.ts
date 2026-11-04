@@ -146,7 +146,7 @@ export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promis
   }
   const datos = await datosCliente(c, o.empresaId)
   // Oferta vigente de la reserva de cargotectura (Black Friday y las que vengan): aviso fijo que lleva a /cargotectura.
-  const aviso = avisoOferta((await leerReserva().catch(() => null))?.promo ?? null, proyectosUrl())
+  const aviso = avisoOferta((await leerReserva().catch(() => null))?.promo ?? null, proyectosUrl())  // el aviso no usa tandas ni conteos
   const html = plantilla().replace(/\{\{(?:([a-z]+):([a-z0-9_]+)|([a-z0-9_.]+))\}\}/gi, (_, tipo: string | undefined, arg: string, ruta: string) => {
     if (tipo === 'crudo' && arg === 'explicacion') {
       // El método: lo que va después de «:» sale en color (p. ej. «…nuestro método propio: primero vendemos, después construimos.»).

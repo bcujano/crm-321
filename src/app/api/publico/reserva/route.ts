@@ -7,7 +7,7 @@
 //  POST → crea o actualiza el lead por teléfono y el cobro de reserva; devuelve el enlace /cobro/<token>.
 import { extraerCodigo } from '@/lib/marketing/atribucion'
 import { NextRequest, NextResponse } from 'next/server'
-import { condicionesDe } from '@/lib/oferta-reserva'
+import { condicionesDe, paraPublico } from '@/lib/oferta-reserva'
 import { getServiceClient } from '@/lib/supabase'
 import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
 import { limitar } from '@/lib/limite-peticiones'
@@ -25,10 +25,12 @@ export async function GET() {
   const r = await leerReserva().catch(() => null)
   const formas = await formasActivas()
   // La oferta se publica aunque el botón de pago no esté (el agente y el sitio la anuncian igual).
-  const promo = r?.promo ?? null
+  // Sin tandas ni conteos: son internos (lib/oferta-reserva.ts → paraPublico).
+  const promo = r?.promo ? paraPublico(r.promo) : null
   const ahora = new Date().toISOString()
-  if (!r || !formas.includes('payphone')) return NextResponse.json({ disponible: false, promo_activa: !!r?.abierta, promo, ahora }, { headers: CORS })
-  return NextResponse.json({ disponible: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso, promo_activa: r.abierta, promo, ahora }, { headers: CORS })
+  if (!r) return NextResponse.json({ disponible: false, promo_activa: false, promo: null, ahora }, { headers: CORS })
+  // `disponible`: se puede pagar con tarjeta en línea (PayPhone). La reserva existe igual: con transferencia o por WhatsApp.
+  return NextResponse.json({ disponible: formas.includes('payphone'), tarjeta: formas.includes('payphone'), transferencia: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso, promo_activa: r.abierta, promo, ahora }, { headers: CORS })
 }
 
 export async function POST(request: NextRequest) {

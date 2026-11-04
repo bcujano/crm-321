@@ -4,8 +4,9 @@
 //  · vigente si ahora está entre `empieza` y `termina` (termina es exclusivo: 2026-11-28T00:00 de Ecuador). Al vencer, todo lo de la
 //    oferta se borra solo y la reserva vuelve a sus condiciones normales (Byron: «se borra, y nada de promos ni nada»).
 //  · un cupo es un cliente: una reserva PAGADA de la oferta (lib/cobros/servidor.ts → cuposOferta), sin importar el tamaño del proyecto.
-//    Los cupos van por tandas de `tanda` (8). Al llenarse una, Byron abre la siguiente; no se anuncian tandas futuras ni «de 8»: en
-//    pantalla solo «Quedan X cupos en esta tanda», con X del conteo real. Si no se puede contar, el contador no se muestra (regla C).
+//    Las tandas (`tanda`, 8) son INTERNAS (Byron, 2026-11-03): el conteo solo lo ve Byron en el CRM. Al público solo «Cupos limitados»,
+//    sin número ni barra: `paraPublico()` quita esos campos antes de que salgan del servidor (endpoint, página, condiciones).
+//  · Byron cierra la oferta antes de tiempo con `cerrada: true` en la configuración (lo mismo que si hubiera llegado la fecha).
 //  · los bonos llevan el precio real del catálogo (la misma lista de /api/publico/precios); el que no está en el catálogo va con su
 //    `etiqueta` («Gratis») y sin valor.
 // Sin `promo` en el catálogo no hay oferta: la página se ve como siempre.
@@ -30,8 +31,10 @@ export type PromoReserva = {
   dias_firma: number
   /** Texto aprobado de la reserva, tal cual (Byron y Fagal Abogados). */
   texto_reserva: string
-  /** Cupos (reservas pagadas) por tanda. Al llenarse una se abre la siguiente, sin anunciarla. */
+  /** INTERNO: reservas pagadas por tanda. Al llenarse una se abre la siguiente. Nunca se publica. */
   tanda: number
+  /** Byron la cierra antes de la fecha. */
+  cerrada: boolean
   bonos: BonoConfig[]
   /** Texto del cambio de precios del año siguiente. */
   precio_siguiente: string
@@ -42,13 +45,15 @@ export type PromoReserva = {
 }
 
 /** Lo que devuelve GET /api/publico/reserva en `promo` (y lo que leen la página, el PDF, el sitio y el agente). */
-export type OfertaPublica = Omit<PromoReserva, 'bonos'> & {
+export type OfertaPublica = Omit<PromoReserva, 'bonos' | 'tanda'> & {
+  /** INTERNO (solo CRM). */
+  tanda?: number
   /** Lo que paga hoy quien reserva. */
   monto_reserva: number
-  /** Reservas pagadas en la oferta; null si no se puede calcular. */
-  reservas_pagadas: number | null
-  /** Cupos que quedan en la tanda actual; null si no se puede calcular (y entonces no se muestra). */
-  cupos_quedan: number | null
+  /** INTERNO (solo CRM): reservas pagadas en la oferta; null si no se puede calcular. */
+  reservas_pagadas?: number | null
+  /** INTERNO (solo CRM): cupos que quedan en la tanda actual. */
+  cupos_quedan?: number | null
   bonos: Bono[]
   /** Suma de lo que valen como mínimo los bonos con precio, más lo que la reserva vale de más. Es un piso, no un «hasta». */
   bonos_minimo: number
@@ -63,7 +68,7 @@ export function leerPromo(e: unknown): PromoReserva | null {
   if (!p) return null
   const r: PromoReserva = {
     id: texto(p.id), nombre: texto(p.nombre), empieza: texto(p.empieza), termina: texto(p.termina), termina_texto: texto(p.termina_texto),
-    valor_reserva: num(p.valor_reserva), dias_firma: num(p.dias_firma), texto_reserva: texto(p.texto_reserva), tanda: Math.floor(num(p.tanda)),
+    valor_reserva: num(p.valor_reserva), dias_firma: num(p.dias_firma), texto_reserva: texto(p.texto_reserva), tanda: Math.floor(num(p.tanda)), cerrada: p.cerrada === true,
     bonos: Array.isArray(p.bonos) ? p.bonos.map((b) => b as Record<string, unknown>).map((b) => ({ codigo: texto(b?.codigo) || null, texto: texto(b?.texto), condicion: texto(b?.condicion) || undefined, nivel: texto(b?.nivel) || undefined, etiqueta: texto(b?.etiqueta) || undefined })).filter((b) => b.texto) : [],
     precio_siguiente: texto(p.precio_siguiente), plazos: texto(p.plazos),
     condiciones: Array.isArray(p.condiciones) ? p.condiciones.map(texto).filter(Boolean) : [],
@@ -72,8 +77,14 @@ export function leerPromo(e: unknown): PromoReserva | null {
   return r.id && r.nombre && fechas && r.valor_reserva && r.dias_firma && r.texto_reserva ? r : null
 }
 
-export const promoVigente = (p: Pick<PromoReserva, 'empieza' | 'termina'> | null | undefined, ahora = Date.now()): boolean =>
-  !!p && ahora >= Date.parse(p.empieza) && ahora < Date.parse(p.termina)
+export const promoVigente = (p: Pick<PromoReserva, 'empieza' | 'termina'> & { cerrada?: boolean } | null | undefined, ahora = Date.now()): boolean =>
+  !!p && !p.cerrada && ahora >= Date.parse(p.empieza) && ahora < Date.parse(p.termina)
+
+/** Lo que sale al público (endpoint, página, condiciones, sitio, cotiza.321): sin tandas ni conteos, que son internos. */
+export function paraPublico(o: OfertaPublica): OfertaPublica {
+  const { tanda: _t, reservas_pagadas: _r, cupos_quedan: _c, ...resto } = o
+  return resto as OfertaPublica
+}
 
 /** La oferta se puede tomar: está en fecha (las tandas no la cierran: al llenarse una se abre la siguiente). */
 export const ofertaAbierta = (o: OfertaPublica | null | undefined, ahora = Date.now()): o is OfertaPublica => !!o && promoVigente(o, ahora)
@@ -108,11 +119,8 @@ export function faltan(termina: string, ahora = Date.now()) {
   return { ms, dias: Math.floor(s / 86400), horas: Math.floor((s % 86400) / 3600), minutos: Math.floor((s % 3600) / 60), segundos: s % 60 }
 }
 
-/** Frase de cupos para el público: «Quedan 5 cupos en esta tanda». Sin «de 8» ni tandas futuras. null si no se sabe. */
-export function fraseCupos(o: Pick<OfertaPublica, 'cupos_quedan'>) {
-  if (o.cupos_quedan == null) return null
-  return o.cupos_quedan === 1 ? 'Queda 1 cupo en esta tanda' : `Quedan ${o.cupos_quedan} cupos en esta tanda`
-}
+/** Frase de cupos para el público: siempre «Cupos limitados», sin número (las tandas y el conteo son internos). */
+export const fraseCupos = (_o?: unknown) => 'Cupos limitados'
 
 /** Lo que se guarda en el cobro de una reserva hecha durante la oferta: quien reservó dentro del plazo conserva estas condiciones
  *  (valor al firmar, días y bonos) aunque la oferta pública ya se haya borrado (Byron, 2026-11-03). */

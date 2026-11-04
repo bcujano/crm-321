@@ -21,7 +21,7 @@ import Calculadora from '@/components/proyectos/Calculadora'
 import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 import Preguntas from '@/components/proyectos/Preguntas'
-import { FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF, useOferta } from '@/components/proyectos/BlackFriday'
+import { CintaBlackFriday, FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF, useOferta } from '@/components/proyectos/BlackFriday'
 import type { OfertaPublica } from '@/lib/oferta-reserva'
 import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
 
@@ -497,7 +497,9 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
       <style>{ESTILOS}</style>
       <Cursor />
 
-      {/* Black Friday (lib/oferta-reserva.ts): fija arriba mientras dure; se apaga sola al vencer */}
+      {/* Black Friday (lib/oferta-reserva.ts): cinta que se desplaza arriba de todo y franja fija que aparece al terminar la animación;
+          las dos se apagan solas al vencer */}
+      <CintaBlackFriday inicial={oferta} />
       <FranjaBlackFriday inicial={oferta} />
 
       {/* Franja de aviso */}

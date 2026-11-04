@@ -19,7 +19,7 @@ import Ayuda from '@/components/Ayuda'
 const CARBON = '#23212c', CALENDULA = '#fcbd1c', PAPEL = '#f6f5f1'
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
-type Reserva = { disponible: boolean; monto?: number; dias?: number; reembolso?: string | null; promo?: OfertaPublica | null }
+type Reserva = { disponible: boolean; tarjeta?: boolean; monto?: number; dias?: number; reembolso?: string | null; promo?: OfertaPublica | null }
 // Los UTM de la visita los guarda el embudo de /cargotectura con esta clave (los primeros que trajo).
 const utmGuardado = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem('cargotectura_utm') || '{}') } catch { return {} } }
 
@@ -35,7 +35,8 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   const [r, setR] = useState<Reserva | null>(null)
   const [d, setD] = useState(() => cotizacionArmada())
   const [form, setForm] = useState(false)
-  const [menu, setMenu] = useState(false)
+  // Los botones de pago se ven desde el inicio (Byron, 2026-11-03: «me faltan botones de pago»).
+  const [menu, setMenu] = useState(true)
   const [transf, setTransf] = useState(false)
   const [f, setF] = useState({ nombre: '', telefono: '', consentimiento: false, sitio: '' })
   const [enviando, setEnviando] = useState(false)
@@ -152,7 +153,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
             </ul>
 
             <div className="mx-auto mt-8 flex w-full max-w-[340px] flex-col gap-3">
-              {r?.disponible && r.monto ? (
+              {r?.monto ? (
                 <>
                   <button onClick={() => { if (!menu) marcar('reserva_clic', d ? `${d.m2} m²` : 'sin configuración'); setMenu((v) => !v); if (menu) { setForm(false); setTransf(false) } }} aria-expanded={menu}
                     className="flex h-14 w-full items-center justify-center gap-2 rounded-xl px-5 font-semibold" style={{ background: CALENDULA, color: CARBON }}>
@@ -160,9 +161,14 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
                   </button>
                   {menu && (
                     <>
-                      <button onClick={() => { setForm(true); setTransf(false) }} aria-pressed={form} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border px-5 font-medium" style={form ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(0,0,0,.15)' }}>
+                      {/* Sin PayPhone disponible (p. ej. en local), el pago con tarjeta se pide por WhatsApp: el botón nunca desaparece. */}
+                      {!r.disponible ? (
+                        <a href={`https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola, quiero pagar con tarjeta mi reserva de cargotectura de ${usd(r.monto)}${detalle}.`)}`} onClick={() => marcar('reserva_tarjeta_wa', 'tarjeta')} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border px-5 font-medium" style={{ borderColor: 'rgba(0,0,0,.15)' }}>
+                          <CreditCard size={16} /> Pago con tarjeta
+                        </a>
+                      ) : <button onClick={() => { if (!form) marcar('reserva_clic', d ? `${d.m2} m²` : 'sin configuración'); setForm(true); setTransf(false) }} aria-pressed={form} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border px-5 font-medium" style={form ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(0,0,0,.15)' }}>
                         <CreditCard size={16} /> Pago con tarjeta
-                      </button>
+                      </button>}
                       <button onClick={() => { setTransf(true); setForm(false); marcar('reserva_transferencia', 'transferencia') }} aria-pressed={transf} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border px-5 font-medium" style={transf ? { borderColor: CARBON, background: '#fff' } : { borderColor: 'rgba(0,0,0,.15)' }}>
                         <Landmark size={16} /> Pago con transferencia
                       </button>
@@ -175,7 +181,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
               </a>
             </div>
 
-            {transf && r?.disponible && (
+            {transf && r?.monto && (
               <div className="mx-auto mt-6 w-full max-w-[340px] space-y-3 border-t border-black/10 pt-6 text-sm">
                 <p className="font-semibold">{DATOS.pago.cuenta.banco} · {DATOS.pago.cuenta.tipo}</p>
                 <p className="text-2xl font-bold tracking-wide">{DATOS.pago.cuenta.numero}</p>

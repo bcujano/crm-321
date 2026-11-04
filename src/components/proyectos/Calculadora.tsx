@@ -848,7 +848,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
       <div className="min-w-0 lg:col-span-7 lg:sticky lg:top-3 lg:h-[calc(100vh-1.5rem)]">
         {!r && <div className="rounded-[20px] bg-white p-6 text-[17px] font-normal">Suma al menos un módulo para ver el precio, los tiempos y cuánto te deja.</div>}
         {r && (
-          <div id="tu-proyecto" className="grid gap-2.5 lg:h-full lg:grid-flow-dense lg:grid-cols-6 lg:grid-rows-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,.6fr)] lg:[@media(max-height:820px)]:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,.72fr)]">
+          // Las tarjetas toman la altura que necesitan y el dibujo se ajusta al espacio que sobra: así ninguna tarjeta se desborda
+          // (Byron, 2026-11-03: «la tarjeta Tu proyecto está desbordada»; antes las filas eran proporciones fijas de la pantalla).
+          <div id="tu-proyecto" className="grid gap-2.5 lg:h-full lg:grid-flow-dense lg:grid-cols-6 lg:grid-rows-[minmax(0,1fr)_auto_auto_auto]">
             {/* Foto del proyecto */}
             <div className="hidden lg:flex lg:col-span-6 min-h-0 overflow-hidden rounded-[40px_4px_4px_4px] [&>svg]:h-full [&>svg]:w-full" style={{ background: 'linear-gradient(#fffdf6 0 84.2%, #23212c 84.2% calc(84.2% + 1px), #ece2cb calc(84.2% + 1px))' }}>
               <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r.modulos} uso={uso} suitesModulo={suitesModulo} numerar={(principal?.unidades || 1) > 1} extraContenedores={Math.max(0, (principal?.contenedores || 1) - 2)} panoramica />
@@ -859,7 +861,9 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
               <div>
                 <p className="text-[11px] font-normal uppercase tracking-[0.05em] opacity-70">Precio final con IVA</p>
                 <Cifra valor={r.inversionConIva} className="block text-[34px] xl:text-[40px] leading-[1] tracking-[-0.04em]" />
-                <p className="mt-1 text-[11px] font-normal opacity-70">Subtotal {usd(r.inversion)} + IVA {usd(r.iva)}</p>
+                {/* Con la oferta, en lugar del subtotal va el precio total con Black Friday (la tarjeta no da para más líneas) */}
+                {oferta ? <p className="mt-1 text-[12px] font-normal leading-snug"><b style={{ color: CALENDULA }}>Con Black Friday {usd(cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva).precioTotal)}</b> · ahorras {usd(cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva).ahorro)}</p>
+                  : <p className="mt-1 text-[11px] font-normal opacity-70">Subtotal {usd(r.inversion)} + IVA {usd(r.iva)}</p>}
                 <p className="mt-2 text-[12px] font-normal opacity-85">{r.modulos} {r.modulos === 1 ? 'módulo' : 'módulos'} · {r.m2} m² · {suitesTexto(r.suites.length)} · {acabadoSel.nombre}</p>
               </div>
               <a href={whatsapp(mensaje)} target="_blank" rel="noopener noreferrer" data-iman data-origen="Calculadora: quiero esta cotización" data-config={configTexto}
@@ -938,19 +942,18 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 {r.lineas.map((l) => <li key={l.id} className="flex justify-between gap-2"><span className="truncate opacity-80">{l.cant} × {l.nombre}</span><span className="whitespace-nowrap">{usd(l.precio)}</span></li>)}
                 {r.extras.length > 0 && <li className="flex justify-between gap-2"><span className="truncate opacity-80">Extras: {r.extras.map((x) => x.nombre.split(' ')[0].toLowerCase()).join(', ')}</span><span className="whitespace-nowrap">{usd(r.extras.reduce((s, x) => s + x.total, 0))}</span></li>}
                 {r.porCotizar.length > 0 && <li className="flex justify-between gap-2"><span className="truncate opacity-80">{r.porCotizar.join(', ')}</span><span className="opacity-70">Se cotiza</span></li>}
-                <li className="flex justify-between gap-2"><span className="opacity-80">Transporte y maniobras{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)}, ya sumados en cada módulo)` : ''}</span><span>{r.flete ? 'Incluido' : 'Sin costo'}</span></li>
+                <li className="flex justify-between gap-2"><span className="truncate opacity-80" title={r.flete ? `${r.contenedores} × ${usd(DATOS.flete.precio)}, ya sumados en cada módulo` : undefined}>Transporte y maniobras{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)})` : ''}</span><span>{r.flete ? 'Incluido' : 'Sin costo'}</span></li>
                 <li className="flex justify-between gap-2 border-t pt-0.5" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
                 {/* Oferta vigente (lib/oferta-reserva.ts): el total que de verdad paga (ahorro = lo que la reserva vale de más) y,
                     debajo, el desglose. Ningún total por debajo de lo que paga. Se apaga sola al vencer. */}
                 {oferta && (() => { const k = cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva); return <>
-                  <li className="mt-1 flex justify-between gap-2 rounded-md px-1.5 py-0.5 font-semibold" style={{ background: '#0b0a0f', color: '#fdf8ec' }}><span className="truncate"><b style={{ color: '#fcbd1c' }}>Black Friday</b> · precio total · ahorras {usd(k.ahorro)}</span><span className="whitespace-nowrap">{usd(k.precioTotal)}</span></li>
-                  <li className="flex justify-between gap-2"><span className="opacity-80">Reserva hoy</span><span className="whitespace-nowrap">{usd(k.reserva)}</span></li>
-                  <li className="flex justify-between gap-2"><span className="opacity-80">Al firmar se descuentan del total</span><span className="whitespace-nowrap">−{usd(k.descuentoAlFirmar)}</span></li>
-                  <li className="flex justify-between gap-2"><span className="opacity-80">Saldo después de la reserva</span><span className="whitespace-nowrap">{usd(k.saldo)}</span></li>
+                  <li className="mt-1 flex justify-between gap-2 rounded-md px-1.5 py-0.5 font-semibold" style={{ background: '#0b0a0f', color: '#fdf8ec' }}><span className="truncate"><b style={{ color: '#fcbd1c' }}>Black Friday</b> · precio total</span><span className="whitespace-nowrap">{usd(k.precioTotal)}</span></li>
+                  <li className="flex justify-between gap-2 text-[11px]"><span className="truncate opacity-75">Reserva {usd(k.reserva)} · al firmar −{usd(k.descuentoAlFirmar)} · saldo</span><span className="whitespace-nowrap">{usd(k.saldo)}</span></li>
                 </> })()}
               </ul>
               {r.lineas.some((l) => l.sinFlete / (PRODUCTOS.find((p) => p.id === l.id)?.m2 || 1) > LINEA.precio_max_m2 + 0.5) && (
-                <p className="mt-1.5 text-[11px] font-normal opacity-70">{POR_QUE_CHICOS}</p>
+                // Desplegable: el texto completo no cabía en la tarjeta (Byron, 2026-11-03: «la tarjeta Tu proyecto está desbordada»).
+                <details className="mt-1.5 text-[11px] font-normal"><summary className="cursor-pointer truncate underline underline-offset-2 opacity-80">¿Por qué las pequeñas cuestan más por m²?</summary><p className="mt-1 opacity-70">{POR_QUE_CHICOS}</p></details>
               )}
               <div className="mt-auto flex flex-wrap gap-x-3 gap-y-0.5 pt-1.5 text-[11px] font-normal">
                 {r.renta && <button type="button" onClick={() => setVentana('calculo')} className="underline underline-offset-2" style={{ color: PINO }}>Cómo se calcula tu ganancia</button>}

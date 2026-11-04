@@ -51,7 +51,7 @@ export function CuentaRegresiva({ termina, ahora, grande = false }: { termina: s
   )
 }
 
-/** Contador de cupos: «Quedan X cupos en esta tanda», solo si se pudo contar (regla C). Sin «de 8» ni tandas futuras. */
+/** Cupos: al público solo «Cupos limitados», sin número ni barra (las tandas y el conteo son internos). */
 export function Cupos({ o }: { o: OfertaPublica }) {
   const frase = fraseCupos(o)
   if (!frase) return null
@@ -177,5 +177,35 @@ export function RecordatorioBlackFriday({ inicial, texto, href = '#reservar', ct
         </div>
       </div>
     </aside>
+  )
+}
+
+/** Cinta de Black Friday arriba de todo (Byron, 2026-11-03: «súper llamativo… que se vea aunque no quiera… el texto desplazándose»).
+ *  Va en el lugar de la franja de aviso de siempre, encima de la portada (no la toca). Negro, caléndula y letra de la marca: llama la
+ *  atención sin bajar el nivel de 321. Toda la cinta lleva a la oferta. */
+export function CintaBlackFriday({ inicial }: { inicial: OfertaPublica | null }) {
+  const { oferta: o } = useOferta(inicial)
+  if (!o) return null
+  const frases = [
+    `Tu reserva de ${usd(o.monto_reserva)} vale ${usd(o.valor_reserva)}`,
+    `Hasta el ${o.termina_texto.split(' a las ')[0]}`,
+    fraseCupos(o),
+    o.bonos_minimo > 0 ? `Bonos que valen al menos ${usd(o.bonos_minimo)}` : null,
+    'Precio 2026 asegurado',
+  ].filter(Boolean) as string[]
+  const tramo = (k: number) => (
+    <span key={k} className="flex shrink-0 items-center" aria-hidden={k > 0}>
+      <span className="px-6 font-semibold uppercase tracking-[0.22em]" style={{ color: CALENDULA }}>Black Friday</span>
+      {frases.map((x) => (
+        <span key={x} className="flex items-center"><span className="h-2 w-2 rotate-45" style={{ background: CALENDULA }} /><span className="px-6">{x}</span></span>
+      ))}
+      <span className="h-2 w-2 rotate-45" style={{ background: CALENDULA }} />
+    </span>
+  )
+  return (
+    <a href="#black-friday" aria-label={`${o.nombre}: ${frases.join('. ')}`} className="relative z-30 block overflow-hidden border-b-2 py-3.5 text-[16px] sm:text-[21px]" style={{ background: NEGRO, color: BLANCO, borderColor: CALENDULA, ...marca, fontWeight: 600 }}>
+      <style>{`@keyframes cintaBF{from{transform:translateX(0)}to{transform:translateX(-50%)}}.cinta-bf{animation:cintaBF 38s linear infinite}.cinta-bf:hover{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.cinta-bf{animation-duration:120s}}`}</style>
+      <span className="cinta-bf flex w-max whitespace-nowrap">{[0, 1, 2, 3].map(tramo)}</span>
+    </a>
   )
 }

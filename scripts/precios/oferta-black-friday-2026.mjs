@@ -27,16 +27,16 @@ const PROMO = {
   valor_reserva: 1200,
   dias_firma: 10,
   texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio. Se descuenta completa del valor de tu proyecto. Tienes 10 días para firmar. Si en ese tiempo decides no seguir, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.',
-  // Un cupo es un cliente (una reserva pagada), sin importar el tamaño del proyecto. Van por tandas de 8: al llenarse una, Byron
-  // abre la siguiente sin anunciarla. En pantalla solo «Quedan X cupos en esta tanda» (Byron, 2026-11-03).
+  // Un cupo es un cliente (una reserva pagada), sin importar el tamaño del proyecto. INTERNO: tandas de 8 (el conteo solo en el CRM).
+  // Al público solo «Cupos limitados», sin número. Para cerrar antes de tiempo: cerrada: true (Byron, 2026-11-03).
   tanda: 8,
+  cerrada: false,
   // Cada bono lleva el precio real del catálogo (la lista única de /api/publico/precios); el que no está en el catálogo va con su
-  // `etiqueta` y sin valor. El crédito acompañado salió de la lista (Byron, 2026-11-03).
+  // `etiqueta` y sin valor. Salieron el crédito acompañado y el informe del predio (solo hay catastro de Quito) (Byron, 2026-11-03).
   bonos: [
-    { codigo: null, texto: 'Videollamada de 20 minutos con Byron Cujano, CEO de 321 Soluciones Inmobiliarias', etiqueta: 'Gratis' },
+    { codigo: null, texto: 'Videollamada de 20 minutos con CBR. Byron Cujano, CEO de 321 Soluciones Inmobiliarias', etiqueta: 'Gratis' },
     { codigo: 'ESTUDIO_MERCADO', texto: 'Estudio de mercado', nivel: 'básico' },
     { codigo: 'FACTIBILIDAD', texto: 'Factibilidad del proyecto' },
-    { codigo: 'INFORME_LOTE', texto: 'Informe del predio' },
     { codigo: 'INSPECCION_PREENTREGA', texto: 'Inspección técnica preentrega con informe firmado' },
     { codigo: 'ADMIN_AIRBNB', texto: 'Los 3 primeros meses de administración de Airbnb sin comisión', condicion: 'si 321 administra tu proyecto' },
     { codigo: null, texto: 'Tu suite publicada en las cuentas de 321', etiqueta: 'Incluido' },

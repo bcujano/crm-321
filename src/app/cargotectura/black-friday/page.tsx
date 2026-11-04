@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { leerReserva } from '@/lib/cobros/servidor'
+import { paraPublico } from '@/lib/oferta-reserva'
 import { EMPRESA, proyectosUrl } from '@/lib/empresa'
 import { PortadaBlackFriday } from '@/components/proyectos/BlackFriday'
 import datos from '@/data/calculadora-proyecto.json'
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function CondicionesBlackFriday() {
   const r = await leerReserva().catch(() => null)
-  const o = r?.promo ?? null
+  const o = r?.promo ? paraPublico(r.promo) : null
   // Fuera de fecha la oferta no existe: no hay condiciones que mostrar.
   if (!o) redirect('/cargotectura')
   const t = datos.tiempos
