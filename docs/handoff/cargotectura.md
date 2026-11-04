@@ -71,7 +71,7 @@ y en el CRM (Cobrar → Reserva) hay un campo «Contenedores que lleva», obliga
 Hoy: 0 usados, quedan 8 (el cobro pendiente de Montañita no cuenta: no está pagado).
 
 **Dónde se ve:** /cargotectura (franja negra fija arriba con tiempo y botón, portada Black Friday después de la animación, 3 recordatorios
-a lo largo de la página, reserva con texto aprobado + cuenta regresiva + cupos + «Firmas por», calculadora con el precio total con Black Friday y su desglose,
+a lo largo de la página, reserva con texto aprobado + cuenta regresiva + cupos + precio total con Black Friday, calculadora con el precio total con Black Friday y su desglose,
 pie con enlace) · `/cargotectura/black-friday` (condiciones completas; al vencer dice que terminó) · PDF de la cotización (bloque negro en
 el resumen, líneas en el total y la reserva con el texto aprobado) · página de cobro `/cobro/<token>` · texto de WhatsApp del cobro ·
 sitio de 321 (aviso fijo abajo, `lib/sitio/aviso-oferta.ts`, inyectado en `armarSitio`) · cotiza.321 (aviso arriba del cotizador y descuento
