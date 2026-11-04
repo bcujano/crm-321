@@ -2,6 +2,7 @@ import { after, NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { prepararReel } from '@/lib/reel'
+import { publicarHistoriaFacebook } from '@/lib/historia-facebook'
 import { registrarEvento } from '@/lib/marketing/eventos'
 import { fichaPorCuenta, fichasDeMarca, puedeSalirPor } from '@/lib/marketing/marcas'
 import { siguientesPartes } from '@/lib/marketing/series-votacion'
@@ -346,7 +347,13 @@ export async function GET(request: NextRequest) {
           }
         }
 
-        // Las historias de Facebook no se publican por esta API: la historia sale solo en Instagram.
+        // Historia de la página de Facebook (foto o video 9:16): /photo_stories y /video_stories (lib/historia-facebook.ts).
+        if (platform === 'facebook' && PAGE_ID && post.tipo === 'story') {
+          const FB_TOKEN = await tokenDePagina(PAGE_ID, META_TOKEN)
+          const esVideo = /\.(mp4|mov)(\?|$)/i.test(mediaUrls[0] || '')
+          result = await publicarHistoriaFacebook({ pageId: PAGE_ID, token: FB_TOKEN, url: mediaUrls[0], esVideo, generadaConIA: !!post.parametros?.generada_con_ia })
+        }
+
         if (platform === 'facebook' && PAGE_ID && post.tipo !== 'story') {
           const FB_TOKEN = await tokenDePagina(PAGE_ID, META_TOKEN) // la página exige su propio token, no el de usuario
           const isVideo = post.tipo === 'reel' || /\.(mp4|mov|avi)$/i.test(mediaUrls[0] || '')
@@ -395,7 +402,7 @@ export async function GET(request: NextRequest) {
 
         // Una plataforma que debía salir y no produjo resultado (formato no soportado, carrusel de 1 imagen…) es un error,
         // no un "publicado".
-        const debiaSalir = (platform === 'instagram' && IG_USER_ID) || (platform === 'facebook' && PAGE_ID && post.tipo !== 'story')
+        const debiaSalir = (platform === 'instagram' && IG_USER_ID) || (platform === 'facebook' && PAGE_ID)
         if (!result && debiaSalir) throw new Error(`Formato '${post.tipo}' con ${mediaUrls.length} archivo(s) no se puede publicar en ${platform}`)
         if (result) {
           publishResults.push(result)

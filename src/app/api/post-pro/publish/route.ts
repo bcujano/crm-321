@@ -1,3 +1,4 @@
+import { publicarHistoriaFacebook } from '@/lib/historia-facebook'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { tokenDePagina } from '@/lib/meta-pagina'
@@ -295,7 +296,9 @@ export async function POST(request: NextRequest) {
 
       const isVideo = media_urls[0] && /\.(mp4|mov|avi)$/i.test(media_urls[0])
 
-      if (isVideo) {
+      if (content_type === 'story') {
+        result = await publicarHistoriaFacebook({ pageId: PAGE_ID, token: FB_TOKEN, url: processedUrls[0] || media_urls[0], esVideo: !!isVideo })
+      } else if (isVideo) {
         const fbRes = await fetch(`https://graph.facebook.com/v22.0/${PAGE_ID}/videos`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

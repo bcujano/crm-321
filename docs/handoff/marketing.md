@@ -3,6 +3,20 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.42 · 2026-11-04 — Historias de Facebook (foto y video 9:16) desde el publicador (LEER si publicas historias)
+
+- Antes una pieza `story` con plataforma Facebook se omitía en silencio. Ahora sale como **historia de la página** (`lib/historia-facebook.ts`):
+  foto → `/photos` sin publicar + `/photo_stories`; video/animación MP4 → `/video_stories` (start → subida por `file_url`, con respaldo binario → espera `ready` → finish).
+  Lo usan el publicador programado (`api/post-pro/schedule`) y la publicación inmediata (`api/post-pro/publish`). El camino de Instagram no cambió.
+  El resultado queda como `{platform:'facebook', tipo:'story', post_id}`; los lectores de métricas ya ignoran `tipo:'story'`.
+- Uso: crear la pieza con `tipo: story`, `plataformas: ['instagram','facebook']` (o solo una) y la foto/MP4 en `media_urls`. Cada red se reintenta por separado.
+- Requisitos de Meta (doc page-stories-api): video 9:16 (1080×1920 ideal, mín. 540×960), 24–60 fps, H.264/AAC, **máx. 60 s**; foto ≤10 MB; la imagen/video no puede haberse usado en otra publicación.
+  Si el video es de IA se puede mandar `parametros.generada_con_ia = true`.
+- Validado el 4-nov SIN publicar (`node scripts/validar-historias-fb.mjs <ruta .env.local>`, solo lecturas): el token tiene `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`;
+  el usuario tiene la tarea `CREATE_CONTENT` en «321 Negocios Inmobiliario» y `/stories` responde. **No se publicó ninguna historia real**: la primera salida real aún no se ha probado
+  (solo Byron la autoriza); si falla, el error exacto de Meta queda en `error_mensaje` de la pieza.
+- Pendiente de otras sesiones: `api/marketing-ia/estrategia` (línea ~138) sigue proponiendo las historias solo para Instagram; cambiarlo es decisión de quien lleva la estrategia/campaña (BF: pedir en «Solicitudes»).
+
 ## §0.41 · 2026-11-04 — Black Friday redes: nueva sesión dueña única (LEER antes de tocar la campaña)
 
 - Desde hoy una sola sesión («Black Friday redes — dueña») modifica `scripts/redes/black-friday-2026/`, `src/data/black-friday-palabras.json` y las piezas
