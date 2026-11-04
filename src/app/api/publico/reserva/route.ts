@@ -46,8 +46,7 @@ export async function POST(request: NextRequest) {
   // El mismo canal que guarda el rastreo de la visita (instagram, facebook, google, directo…): clics y reservas se comparan igual.
   const fuente = redDe(t(utm.utm_source, 40), t(b.referer, 300))
   const config = (b.config && typeof b.config === 'object' ? b.config : {}) as Record<string, unknown>
-  const contenedores = Math.floor(Number(config.contenedores))
-  config.contenedores = Number.isFinite(contenedores) && contenedores > 0 && contenedores <= 80 ? contenedores : null
+
   const precio = Number(config.total) || Number(config.precio_con_iva) || null
   const proyecto = t(config.proyecto || config.unidades, 200) || 'Proyecto en contenedor'
   try {
@@ -62,7 +61,7 @@ export async function POST(request: NextRequest) {
     const cobro = await crearCobro(db, {
       leadId: lead.id, linea: '321', tipo: 'reserva', concepto: `Reserva de cargotectura · ${proyecto}`.slice(0, 200), monto: reserva.monto, montoBase: reserva.monto,
       forma: 'payphone', codigoCatalogo: CODIGO_RESERVA, fuente,
-      // `config.contenedores` cuenta los cupos de la oferta; la foto de la oferta queda con el cobro.
+      // La foto de la oferta queda con el cobro: quien reservó dentro del plazo conserva sus condiciones.
       detalle: { config, utm, precio_congelado: precio, dias: reserva.dias, sesion: t(b.sesion, 36) || null,
         promo: reserva.abierta && reserva.promo ? condicionesDe(reserva.promo) : null },
     }, { creadoPor: 'Sitio' })

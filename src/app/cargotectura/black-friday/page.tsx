@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CondicionesBlackFriday() {
   const r = await leerReserva().catch(() => null)
   const o = r?.promo ?? null
-  // Fuera de fecha o con los cupos agotados, la oferta no existe: no hay condiciones que mostrar.
-  if (!o || o.cupos_llenos) redirect('/cargotectura')
+  // Fuera de fecha la oferta no existe: no hay condiciones que mostrar.
+  if (!o) redirect('/cargotectura')
   const t = datos.tiempos
   const c = datos.pago.cuenta
   const fabrica = Object.entries(t.semanas_por_tamano).filter(([m2]) => ['30', '60'].includes(m2)).map(([m2, s]) => `${m2} m² en ${s} semanas`).join(', ')
@@ -48,8 +48,8 @@ export default async function CondicionesBlackFriday() {
                   ['Vigencia', `Desde el ${fecha(o.empieza)} hasta el ${o.termina_texto}. El ${fecha(o.termina)} a las 00:00 la reserva vuelve a sus condiciones normales.`],
                   ['La reserva', `Pagas ${usd(o.monto_reserva)}. Al firmar se descuentan ${usd(o.valor_reserva)} del valor total de tu proyecto.`],
                   ['Plazo, reembolso y cupo', o.texto_reserva],
-                  ['Cupos', `${o.cupos} cupos de fabricación en ${o.cupos_mes}. Un cupo es un ${o.cupos_unidad}. Si se acaban antes del cierre, la oferta termina ese día: «${o.agotado}».`],
-                  ['Bonos', [`Tu reserva de ${usd(o.monto_reserva)} vale ${usd(o.valor_reserva)} al firmar`, ...o.bonos.map((b) => `${b.texto}${b.condicion ? ` (${b.condicion})` : ''}${b.precio ? `: ${b.precio}` : ''}`)].join(' · ') + (o.bonos_minimo > 0 ? `. En total valen al menos ${usd(o.bonos_minimo)} con los precios de la lista vigente de 321.` : '.')],
+                  ['Cupos', 'Un cupo es una reserva pagada, sin importar el tamaño del proyecto.'],
+                  ['Bonos', [`Tu reserva de ${usd(o.monto_reserva)} vale ${usd(o.valor_reserva)} al firmar`, ...o.bonos.map((b) => `${b.texto}${b.condicion ? ` (${b.condicion})` : ''}${`: ${b.precio || b.etiqueta || 'Incluido'}`}`)].join(' · ') + (o.bonos_minimo > 0 ? `. En total valen al menos ${usd(o.bonos_minimo)} con los precios de la lista vigente de 321.` : '.')],
                   ['Precio 2027', o.precio_siguiente],
                   ['Plazos', `${o.plazos} Tiempos de fábrica: ${fabrica}, más ${t.semanas_instalacion} semana de instalación y ${t.semanas_lanzamiento} de lanzamiento.`],
                   ['Cómo pagas', `Con tarjeta de crédito o débito por PayPhone, o por transferencia a ${c.banco} (${c.tipo.toLowerCase()} ${c.numero}, ${c.titular}, RUC ${c.ruc}).`],

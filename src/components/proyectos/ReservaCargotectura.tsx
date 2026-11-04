@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
 import { ShieldCheck, CalendarClock, Hammer, Video, ArrowRight, Loader2, ChevronDown, CreditCard, Landmark } from 'lucide-react'
 import { marcar } from '@/lib/pagina/rastreo'
 import { cotizacionArmada } from '@/lib/cotizacion-cargotectura-pdf'
-import { whatsappRedes } from '@/lib/empresa'
+import { EMPRESA, whatsappRedes } from '@/lib/empresa'
 import { DATOS } from '@/lib/calculadora-proyecto'
 import { cuentaOferta, promoVigente, type OfertaPublica } from '@/lib/oferta-reserva'
 import { CuentaRegresiva, Cupos, CONDICIONES_HREF } from '@/components/proyectos/BlackFriday'
@@ -53,9 +53,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   useEffect(() => { setAhora(Date.now()); const id = window.setInterval(() => setAhora(Date.now()), 1000); return () => window.clearInterval(id) }, [])
   const vencida = !!r?.promo && ahora != null && !promoVigente(r.promo, ahora)
   useEffect(() => { if (vencida) fetch('/api/publico/reserva').then((x) => x.json()).then(setR).catch(() => undefined) }, [vencida])
-  // Con los cupos agotados la oferta está cerrada: la reserva vuelve a sus condiciones normales (el servidor ya lo dice así).
-  const promo = r?.promo && !vencida && !r.promo.cupos_llenos ? r.promo : null
-  const agotada = !!r?.promo && !vencida && r.promo.cupos_llenos
+  const promo = r?.promo && !vencida ? r.promo : null
   const dias = r?.dias || 30
   // La cuenta honesta: precio total que de verdad paga y, aparte, lo que falta después de la reserva.
   const k = promo && d ? cuentaOferta(d.total, promo.monto_reserva, promo.valor_reserva) : null
@@ -78,7 +76,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   }
 
   const confianza = [
-    { t: 'Quién construye', x: 'Byron Cujano: constructor civil y desarrollador inmobiliario desde 2015, corredor profesional de bienes raíces con licencia ACBR-B 280. Te atiende él, no un intermediario.' },
+    { t: 'Hablas directo con el CEO de la empresa, gratis', x: `${EMPRESA.director}, ${EMPRESA.directorCargo}. Te atiende él, no un intermediario. ${EMPRESA.directorApoyo}` },
     { t: 'Obras reales', x: 'Fotos y video de proyectos terminados.', href: obrasHref, cta: 'Ver obras' },
     planosHref ? { t: 'Planos', x: 'La distribución de tu configuración.', href: planosHref, cta: 'Ver planos' } : null,
     d?.pago.garantia ? { t: 'Garantía', x: d.pago.garantia } : null,
@@ -89,10 +87,10 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
     { p: '¿Qué pasa si al final no firmo?', r: r?.reembolso || 'Escríbenos antes de pagar y te explicamos la regla de reembolso por escrito.' },
     { p: '¿La reserva es un pago extra?', r: promo ? `No. En ${promo.nombre} pagas ${usd(promo.monto_reserva)} y al firmar se descuentan ${usd(promo.valor_reserva)} del valor de tu proyecto.` : `No. Se descuenta completa del valor de tu proyecto al firmar.` },
     { p: '¿Qué precio me respetan?', r: promo ? `${d ? `El de tu configuración de hoy: ${usd(d.total)}. ` : ''}${promo.precio_siguiente}` : d ? `El de tu configuración de hoy: ${usd(d.total)}, durante ${dias} días.` : `El de la cotización que armes en la calculadora, durante ${dias} días.` },
-    ...(promo?.bonos.length ? [{ p: '¿Qué bonos recibo?', r: promo.bonos.map((b) => `· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}${b.precio ? `: ${b.precio}` : ''}`).join('\n') }] : []),
+    ...(promo?.bonos.length ? [{ p: '¿Qué bonos recibo?', r: promo.bonos.map((b) => `· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}: ${b.precio || b.etiqueta || "Incluido"}`).join('\n') }] : []),
     ...(promo?.plazos ? [{ p: '¿Cuándo estaría listo?', r: promo.plazos }] : []),
     { p: '¿Cómo pago?', r: `Con tarjeta de débito o crédito por PayPhone, desde tu teléfono, o por transferencia.\n${DATOS.pago.cuenta.banco} · ${DATOS.pago.cuenta.tipo} ${DATOS.pago.cuenta.numero}\n${DATOS.pago.cuenta.titular} · RUC ${DATOS.pago.cuenta.ruc}\nEnvía el comprobante por WhatsApp para confirmar tu reserva.` },
-    { p: '¿Puedo verlo antes?', r: 'Sí: agenda una videollamada con Byron o visita una obra. Después te mandamos este mismo enlace de reserva por WhatsApp.' },
+    { p: '¿Puedo verlo antes?', r: `Sí: agenda una videollamada gratis con ${EMPRESA.director}, ${EMPRESA.directorCargo}, o visita una obra. Después te mandamos este mismo enlace de reserva por WhatsApp.` },
   ]
 
   return (
@@ -100,10 +98,6 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
       <div className="mx-auto max-w-5xl">
         <p className="text-xs tracking-[0.25em] uppercase opacity-60">Reserva</p>
         <h2 className="mt-2 text-3xl md:text-4xl font-semibold leading-tight">{promo ? `Tu reserva de ${usd(promo.monto_reserva)} vale ${usd(promo.valor_reserva)} al firmar` : 'Separa tu cargotectura con el precio de hoy'}</h2>
-
-        {agotada && r?.promo && (
-          <p className="mt-6 inline-block rounded-xl px-4 py-2 text-sm font-semibold" style={{ background: '#0b0a0f', color: CALENDULA }}>{r.promo.nombre}: {r.promo.agotado}</p>
-        )}
 
         {/* Oferta vigente: el texto aprobado tal cual, la cuenta regresiva y los cupos (lib/oferta-reserva.ts) */}
         {promo && (

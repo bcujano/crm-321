@@ -3,14 +3,16 @@
 // usan igual el servidor (endpoint, cobro, sitio) y el navegador (página, calculadora, PDF):
 //  · vigente si ahora está entre `empieza` y `termina` (termina es exclusivo: 2026-11-28T00:00 de Ecuador). Al vencer, todo lo de la
 //    oferta se borra solo y la reserva vuelve a sus condiciones normales (Byron: «se borra, y nada de promos ni nada»).
-//  · los cupos se cuentan en contenedores (`cupos_unidad`) de las reservas PAGADAS de la oferta (lib/cobros/servidor.ts → cuposOferta):
-//    un módulo de 30 m² ocupa 1 y uno de 60 m² ocupa 2. Si un cobro pagado no lo dice, el contador es `null` y no se muestra (regla C).
-//  · cuando se acaban los cupos, la oferta se cierra antes de tiempo: se muestra el texto `agotado` y nadie más recibe sus condiciones.
-//  · los bonos llevan el precio real del catálogo (la misma lista de /api/publico/precios); el que no tiene precio va sin valor.
+//  · un cupo es un cliente: una reserva PAGADA de la oferta (lib/cobros/servidor.ts → cuposOferta), sin importar el tamaño del proyecto.
+//    Los cupos van por tandas de `tanda` (8). Al llenarse una, Byron abre la siguiente; no se anuncian tandas futuras ni «de 8»: en
+//    pantalla solo «Quedan X cupos en esta tanda», con X del conteo real. Si no se puede contar, el contador no se muestra (regla C).
+//  · los bonos llevan el precio real del catálogo (la misma lista de /api/publico/precios); el que no está en el catálogo va con su
+//    `etiqueta` («Gratis») y sin valor.
 // Sin `promo` en el catálogo no hay oferta: la página se ve como siempre.
 
-/** Un bono tal como se configura: el código del catálogo da su precio; sin código, va sin valor. */
-export type BonoConfig = { codigo: string | null; texto: string; condicion?: string }
+/** Un bono tal como se configura: el código del catálogo da su precio; sin código, va sin valor y con su `etiqueta` («Gratis»).
+ *  `nivel`: para un servicio con varios niveles (rango), cuál se regala («básico» = el precio más bajo del rango). */
+export type BonoConfig = { codigo: string | null; texto: string; condicion?: string; nivel?: string; etiqueta?: string }
 /** Un bono con su precio leído del catálogo. `minimo`: lo que vale como mínimo en dólares (null si depende del caso). */
 export type Bono = BonoConfig & { precio: string | null; minimo: number | null }
 
@@ -28,13 +30,8 @@ export type PromoReserva = {
   dias_firma: number
   /** Texto aprobado de la reserva, tal cual (Byron y Fagal Abogados). */
   texto_reserva: string
-  cupos: number
-  /** En qué se cuentan los cupos («contenedor»). */
-  cupos_unidad: string
-  /** Mes de fabricación de los cupos («diciembre»). */
-  cupos_mes: string
-  /** Lo que se muestra cuando se acaban los cupos (la oferta se cierra). */
-  agotado: string
+  /** Cupos (reservas pagadas) por tanda. Al llenarse una se abre la siguiente, sin anunciarla. */
+  tanda: number
   bonos: BonoConfig[]
   /** Texto del cambio de precios del año siguiente. */
   precio_siguiente: string
@@ -48,11 +45,10 @@ export type PromoReserva = {
 export type OfertaPublica = Omit<PromoReserva, 'bonos'> & {
   /** Lo que paga hoy quien reserva. */
   monto_reserva: number
-  /** Contenedores ya reservados y pagados; null si no se puede calcular. */
-  cupos_usados: number | null
+  /** Reservas pagadas en la oferta; null si no se puede calcular. */
+  reservas_pagadas: number | null
+  /** Cupos que quedan en la tanda actual; null si no se puede calcular (y entonces no se muestra). */
   cupos_quedan: number | null
-  /** true cuando se acabaron los cupos: la oferta está cerrada aunque la fecha no haya llegado. */
-  cupos_llenos: boolean
   bonos: Bono[]
   /** Suma de lo que valen como mínimo los bonos con precio, más lo que la reserva vale de más. Es un piso, no un «hasta». */
   bonos_minimo: number
@@ -67,9 +63,8 @@ export function leerPromo(e: unknown): PromoReserva | null {
   if (!p) return null
   const r: PromoReserva = {
     id: texto(p.id), nombre: texto(p.nombre), empieza: texto(p.empieza), termina: texto(p.termina), termina_texto: texto(p.termina_texto),
-    valor_reserva: num(p.valor_reserva), dias_firma: num(p.dias_firma), texto_reserva: texto(p.texto_reserva), cupos: Math.floor(num(p.cupos)),
-    cupos_unidad: texto(p.cupos_unidad) || 'contenedor', cupos_mes: texto(p.cupos_mes), agotado: texto(p.agotado) || 'Cupos agotados',
-    bonos: Array.isArray(p.bonos) ? p.bonos.map((b) => b as Record<string, unknown>).map((b) => ({ codigo: texto(b?.codigo) || null, texto: texto(b?.texto), condicion: texto(b?.condicion) || undefined })).filter((b) => b.texto) : [],
+    valor_reserva: num(p.valor_reserva), dias_firma: num(p.dias_firma), texto_reserva: texto(p.texto_reserva), tanda: Math.floor(num(p.tanda)),
+    bonos: Array.isArray(p.bonos) ? p.bonos.map((b) => b as Record<string, unknown>).map((b) => ({ codigo: texto(b?.codigo) || null, texto: texto(b?.texto), condicion: texto(b?.condicion) || undefined, nivel: texto(b?.nivel) || undefined, etiqueta: texto(b?.etiqueta) || undefined })).filter((b) => b.texto) : [],
     precio_siguiente: texto(p.precio_siguiente), plazos: texto(p.plazos),
     condiciones: Array.isArray(p.condiciones) ? p.condiciones.map(texto).filter(Boolean) : [],
   }
@@ -80,29 +75,23 @@ export function leerPromo(e: unknown): PromoReserva | null {
 export const promoVigente = (p: Pick<PromoReserva, 'empieza' | 'termina'> | null | undefined, ahora = Date.now()): boolean =>
   !!p && ahora >= Date.parse(p.empieza) && ahora < Date.parse(p.termina)
 
-/** La oferta se puede tomar: está en fecha y quedan cupos. Con los cupos agotados, se muestra el aviso pero nadie más la recibe. */
-export const ofertaAbierta = (o: OfertaPublica | null | undefined, ahora = Date.now()): o is OfertaPublica => !!o && promoVigente(o, ahora) && !o.cupos_llenos
+/** La oferta se puede tomar: está en fecha (las tandas no la cierran: al llenarse una se abre la siguiente). */
+export const ofertaAbierta = (o: OfertaPublica | null | undefined, ahora = Date.now()): o is OfertaPublica => !!o && promoVigente(o, ahora)
 
-/** Cupos que quedan con las unidades ya usadas; null si no se sabe cuántas se usaron. */
-export function cuposQuedan(total: number, usados: number | null) {
-  if (usados == null || !(total > 0)) return { quedan: null, llenos: false }
-  const quedan = Math.max(0, total - usados)
-  return { quedan, llenos: quedan === 0 }
+/** Cupos que quedan en la tanda actual con las reservas pagadas; null si no se sabe cuántas hay o no hay tanda configurada.
+ *  Con 8 por tanda: 0 pagadas → 8; 3 → 5; 8 → 8 (se abrió la siguiente); 11 → 5. */
+export function cuposQuedan(tanda: number, pagadas: number | null): number | null {
+  if (pagadas == null || !(tanda > 0)) return null
+  return tanda - (pagadas % tanda)
 }
 
-/** Contenedores de un cobro de reserva: lo que armó en la calculadora (`config.contenedores`) o lo que anotó quien lo creó en el CRM
- *  (`contenedores`). null si no lo dice. */
-export function contenedoresDeCobro(detalle: unknown): number | null {
-  const d = (detalle && typeof detalle === 'object' ? detalle : {}) as Record<string, unknown>
-  const c = (d.config && typeof d.config === 'object' ? d.config : {}) as Record<string, unknown>
-  const n = Number(c.contenedores ?? d.contenedores)
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : null
-}
+const usd = (n: number) => '$' + n.toLocaleString('es-EC', { maximumFractionDigits: 0 })
 
-/** Precio de un bono desde la fila del catálogo (la forma única de lib/precios/lista.ts). Fijo: su valor; con mínimo: el mínimo;
- *  porcentaje sin mínimo: sin piso en dólares. Sin fila: sin precio (nunca se inventa). */
-export function bonoConPrecio(b: BonoConfig, fila: { modalidad: string; valor: number; minimo: number | null; etiqueta: string } | null | undefined): Bono {
+/** Precio de un bono desde la fila del catálogo (la forma única de lib/precios/lista.ts). Fijo: su valor; rango con `nivel`: el precio
+ *  más bajo del rango (el nivel básico); con mínimo: el mínimo; porcentaje sin mínimo: sin piso en dólares. Sin fila: sin precio. */
+export function bonoConPrecio(b: BonoConfig, fila: { modalidad: string; valor: number; minimo: number | null; etiqueta: string; mas_iva?: boolean } | null | undefined): Bono {
   if (!b.codigo || !fila) return { ...b, precio: null, minimo: null }
+  if (fila.modalidad === 'rango' && b.nivel) return { ...b, precio: `${usd(fila.valor)} (${b.nivel})${fila.mas_iva === false ? '' : ' + IVA'}`, minimo: fila.valor }
   const minimo = fila.modalidad === 'fijo' ? fila.valor : fila.minimo && fila.minimo > 0 ? fila.minimo : null
   return { ...b, precio: fila.etiqueta || null, minimo }
 }
@@ -119,11 +108,10 @@ export function faltan(termina: string, ahora = Date.now()) {
   return { ms, dias: Math.floor(s / 86400), horas: Math.floor((s % 86400) / 3600), minutos: Math.floor((s % 3600) / 60), segundos: s % 60 }
 }
 
-/** Frase de cupos para el público: «Quedan 6 de 8 cupos de fabricación en diciembre» o «Cupos agotados». null si no se sabe. */
-export function fraseCupos(o: Pick<OfertaPublica, 'cupos' | 'cupos_quedan' | 'cupos_llenos' | 'cupos_mes' | 'agotado'>) {
+/** Frase de cupos para el público: «Quedan 5 cupos en esta tanda». Sin «de 8» ni tandas futuras. null si no se sabe. */
+export function fraseCupos(o: Pick<OfertaPublica, 'cupos_quedan'>) {
   if (o.cupos_quedan == null) return null
-  if (o.cupos_llenos) return o.agotado
-  return `Quedan ${o.cupos_quedan} de ${o.cupos} cupos${o.cupos_mes ? ` de fabricación en ${o.cupos_mes}` : ''}`
+  return o.cupos_quedan === 1 ? 'Queda 1 cupo en esta tanda' : `Quedan ${o.cupos_quedan} cupos en esta tanda`
 }
 
 /** Lo que se guarda en el cobro de una reserva hecha durante la oferta: quien reservó dentro del plazo conserva estas condiciones

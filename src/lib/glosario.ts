@@ -2042,11 +2042,11 @@ export const GLOSARIO: Record<string, Termino> = {
     ejemplo: 'Proyecto de $60.000: pagas $600 hoy y al firmar se descuentan $1.200. Precio total $59.400 (ahorras $600); saldo después de la reserva $58.800.',
   },
   cupos_fabricacion: {
-    titulo: 'Cupos de fabricación',
-    que_es: 'Cuántos contenedores fabrica el taller en la oferta. Un cupo es un contenedor: un módulo de 30 m² ocupa 1 y uno de 60 m² ocupa 2.',
-    de_donde: 'De las reservas ya pagadas y confirmadas. Si alguna no dice cuántos contenedores lleva, el contador no se muestra.',
-    efecto: 'Cuando se acaban, la oferta se cierra antes de la fecha y se muestra «Cupos agotados».',
-    ejemplo: 'Hay 8 cupos; con una reserva pagada de un módulo de 60 m², quedan 6.',
+    titulo: 'Cupos de la oferta',
+    que_es: 'Cuántas reservas más entran en la tanda actual de la oferta. Un cupo es un cliente, sin importar el tamaño de su proyecto.',
+    de_donde: 'Del conteo de las reservas ya pagadas y confirmadas. Si no se puede contar, el número no se muestra.',
+    efecto: 'Reservar te asegura las condiciones de la oferta mientras haya cupo en la tanda.',
+    ejemplo: '«Quedan 5 cupos en esta tanda»: aún entran 5 reservas con las condiciones de la oferta.',
   },
   plazo_firma: {
     titulo: 'Plazo para firmar',

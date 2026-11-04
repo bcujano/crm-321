@@ -122,7 +122,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
       if (promo.precio_siguiente) parrafo(promo.precio_siguiente)
       if (promo.bonos.length) {
         fila(`Bonos si reservas hasta el ${promo.termina_texto}`, promo.bonos_minimo > 0 ? `al menos ${usd(promo.bonos_minimo)}` : '', true)
-        promo.bonos.forEach((b) => fila(`· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}`, b.precio || 'Incluido'))
+        promo.bonos.forEach((b) => fila(`· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}`, b.precio || b.etiqueta || 'Incluido'))
       }
       if (promo.plazos) parrafo(promo.plazos)
       parrafo(`Condiciones completas: ${o.web}/cargotectura/black-friday. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar, por el enlace que te enviamos por WhatsApp o por transferencia.`)

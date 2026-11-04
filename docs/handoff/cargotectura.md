@@ -4,6 +4,24 @@
 
 ## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
 
+**ÚLTIMO (2026-11-03, noche) — correcciones de Byron, mandan sobre lo de abajo:**
+- **Portada intacta:** la animación y el diseño de /cargotectura son los de producción. La franja negra va fuera del flujo (`fixed`) y solo
+  aparece cuando la animación (#armado) salió de pantalla; antes era `sticky` arriba y tapaba el logo y el menú de la portada.
+- **Un cupo es un cliente** (una reserva pagada), sin importar el tamaño. Tandas de `tanda` (8) en la configuración; al llenarse una se
+  abre la siguiente sin anunciarla. En pantalla solo «Quedan X cupos en esta tanda» (X = 8 − pagadas mod 8). Nada de «de 8», «diciembre»
+  en cupos, contenedores ni «Cupos agotados». Se quitó el campo «Contenedores que lleva» del CRM.
+- **Bonos:** videollamada de 20 min con Byron Cujano, CEO de 321 («Gratis», no está en el catálogo) · Estudio de mercado básico
+  (`ESTUDIO_MERCADO`, `nivel: 'básico'` = precio más bajo del rango) · Factibilidad · Informe del predio · Inspección preentrega · 3 meses de
+  administración de Airbnb sin comisión (si 321 administra) · suite publicada en las cuentas de 321 («Incluido»). Sin crédito acompañado.
+  «Valen al menos $2.574» = 600 + 1.500 + 59 + 65 + 350 (catálogo; lo condicional no suma).
+- **Byron se nombra** «Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias» (`EMPRESA.director` y
+  `directorCargo` en lib/empresa.ts, cambiables por variable). Mensaje fuerte en la reserva: «Hablas directo con el CEO de la empresa,
+  gratis»; experiencia y licencia ACBR-B 280 como apoyo (`directorApoyo`).
+- **Campos del endpoint que cambiaron:** sale `tanda` y `reservas_pagadas`; `cupos_quedan` es de la tanda actual; ya no existen `cupos`,
+  `cupos_unidad`, `cupos_mes`, `agotado`, `cupos_usados` ni `cupos_llenos` (la oferta ya no se cierra por cupos). Bonos con `etiqueta` y `nivel`.
+- **Riesgo a decidir (Byron):** la promesa aprobada «Fabricado en diciembre, rentando antes de Carnaval» sigue igual. Con tandas sin límite,
+  un cliente de la segunda o tercera tanda quizá no se fabrique en diciembre; si es así hay que ajustar ese texto.
+
 Rama `claude/black-friday-web-16c5cd` (CRM) y `claude/black-friday` (cotizador-321). **Sin subir a `main` hasta el «dale» de Byron.**
 Capturas: `docs/capturas/black-friday/` (escritorio y celular, de día y de noche, condiciones y sitio).
 

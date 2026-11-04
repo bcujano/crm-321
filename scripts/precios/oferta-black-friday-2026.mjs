@@ -27,29 +27,26 @@ const PROMO = {
   valor_reserva: 1200,
   dias_firma: 10,
   texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio. Se descuenta completa del valor de tu proyecto. Tienes 10 días para firmar. Si en ese tiempo decides no seguir, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.',
-  // Un cupo es un contenedor (campo `contenedores` de /api/publico/cotiza): un módulo de 30 m² ocupa 1 y uno de 60 m² ocupa 2.
-  // El taller fabrica 4 módulos de 30 m² por semana. Al llenarse, la oferta se cierra antes de tiempo (Byron, 2026-11-03).
-  cupos: 8,
-  cupos_unidad: 'contenedor',
-  cupos_mes: 'diciembre',
-  agotado: 'Cupos agotados',
-  // Cada bono lleva el precio real del catálogo (se lee de la lista única, la de /api/publico/precios); sin código, va sin valor.
+  // Un cupo es un cliente (una reserva pagada), sin importar el tamaño del proyecto. Van por tandas de 8: al llenarse una, Byron
+  // abre la siguiente sin anunciarla. En pantalla solo «Quedan X cupos en esta tanda» (Byron, 2026-11-03).
+  tanda: 8,
+  // Cada bono lleva el precio real del catálogo (la lista única de /api/publico/precios); el que no está en el catálogo va con su
+  // `etiqueta` y sin valor. El crédito acompañado salió de la lista (Byron, 2026-11-03).
   bonos: [
-    { codigo: 'INFORME_LOTE', texto: 'Informe del predio' },
+    { codigo: null, texto: 'Videollamada de 20 minutos con Byron Cujano, CEO de 321 Soluciones Inmobiliarias', etiqueta: 'Gratis' },
+    { codigo: 'ESTUDIO_MERCADO', texto: 'Estudio de mercado', nivel: 'básico' },
     { codigo: 'FACTIBILIDAD', texto: 'Factibilidad del proyecto' },
-    { codigo: 'REVISION_DIAGNOSTICO', texto: 'Videollamada de 60 minutos con Byron' },
-    { codigo: 'CREDITO_ACOMPANADO', texto: 'Acompañamiento de crédito', condicion: 'si lo necesitas' },
+    { codigo: 'INFORME_LOTE', texto: 'Informe del predio' },
     { codigo: 'INSPECCION_PREENTREGA', texto: 'Inspección técnica preentrega con informe firmado' },
     { codigo: 'ADMIN_AIRBNB', texto: 'Los 3 primeros meses de administración de Airbnb sin comisión', condicion: 'si 321 administra tu proyecto' },
-    { codigo: null, texto: 'Tu suite publicada en las cuentas de 321 durante el lanzamiento' },
+    { codigo: null, texto: 'Tu suite publicada en las cuentas de 321', etiqueta: 'Incluido' },
   ],
   precio_siguiente: 'En el primer trimestre de 2027 entran los precios nuevos del año. Reserva hasta el 27 de noviembre de 2026 y aseguras el precio 2026.',
   plazos: 'Fabricado en diciembre, rentando antes de Carnaval, si tu terreno está listo.',
   // Lo que completa las condiciones en /cargotectura/black-friday (además de los campos de arriba).
   condiciones: [
     'La fecha de cierre no se extiende. El sábado 28 de noviembre de 2026 a las 00:00, hora de Ecuador, la oferta desaparece y la reserva vuelve a sus condiciones normales.',
-    'Un cupo es un contenedor: un módulo de 30 m² ocupa 1 y uno de 60 m² ocupa 2. Solo cuentan las reservas pagadas y confirmadas.',
-    'Si los 8 cupos se acaban antes del 27 de noviembre, la oferta se cierra ese día.',
+    'Un cupo es un cliente: cuenta cada reserva pagada y confirmada, sin importar el tamaño del proyecto.',
     'Quien reservó dentro del plazo conserva sus condiciones y sus bonos aunque la oferta ya haya terminado.',
     'La promesa de plazos (fabricado en diciembre, rentando antes de Carnaval) solo vale si el terreno está listo para instalar.',
   ],
@@ -64,7 +61,7 @@ const { promo: _previa, ...resto } = r.especificaciones || {}
 const especificaciones = quitar ? resto : { ...resto, promo: PROMO }
 
 console.log(`${aplicar ? 'APLICANDO' : 'SIMULACRO'} · ${r.nombre} ($${r.precio}, ${r.activo ? 'activo' : 'INACTIVO'})`)
-console.log(quitar ? '  - quita la promo' : `  ~ promo ${PROMO.id}: ${PROMO.empieza} → ${PROMO.termina} · vale $${PROMO.valor_reserva} · ${PROMO.cupos} cupos (${PROMO.cupos_unidad}) · ${PROMO.bonos.length} bonos · ${PROMO.dias_firma} días`)
+console.log(quitar ? '  - quita la promo' : `  ~ promo ${PROMO.id}: ${PROMO.empieza} → ${PROMO.termina} · vale $${PROMO.valor_reserva} · tandas de ${PROMO.tanda} · ${PROMO.bonos.length} bonos · ${PROMO.dias_firma} días`)
 if (!aplicar) console.log('(simulacro: agrega --aplicar)')
 else {
 const dir = path.join(os.homedir(), 'Documents', 'respaldos-crm321', new Date().toISOString().slice(0, 10) + '-oferta-reserva')

@@ -81,10 +81,8 @@ export async function POST(request: NextRequest) {
         const r = await leerReserva(db)
         if (!r) return NextResponse.json({ error: 'La reserva todavía no tiene monto en el Catálogo 321.' }, { status: 409 })
         pedido.montoBase = r.monto; pedido.codigoCatalogo = 'RESERVA_CARGOTECTURA'
-        // Los contenedores cuentan los cupos de fabricación de la oferta (lib/oferta-reserva.ts): sin ellos no hay contador.
-        const contenedores = Math.floor(Number(b.contenedores))
-        if (r.promo && !(contenedores > 0)) return NextResponse.json({ error: 'Escribe cuántos contenedores lleva la reserva: cuentan los cupos de fabricación de la oferta.' }, { status: 400 })
-        pedido.detalle = { contenedores: contenedores > 0 ? contenedores : null, dias: r.dias, promo: r.abierta && r.promo ? condicionesDe(r.promo) : null }
+        // Quien reserva dentro de la oferta conserva sus condiciones (lib/oferta-reserva.ts): se guardan en el cobro.
+        pedido.detalle = { dias: r.dias, promo: r.abierta && r.promo ? condicionesDe(r.promo) : null }
       }
       const c = await crearCobro(db, pedido, { creadoPor: por })
       return NextResponse.json({ cobro: { ...c, enlace: enlaceCobro(c) }, texto: await textoParaEnviar(db, c) })

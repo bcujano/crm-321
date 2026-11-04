@@ -467,9 +467,7 @@ const INICIAL: Record<Uso, Seleccion> = {
 }
 
 export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props) {
-  const { oferta: o } = useOferta(null)
-  // Solo con la oferta abierta (en fecha y con cupos) se descuenta lo que vale la reserva.
-  const oferta = o && !o.cupos_llenos ? o : null
+  const { oferta } = useOferta(null)
   // `mirando`: qué lista de módulos se ve. Lo elegido se conserva al cambiar de tipo y se va sumando (oficina + hotel + casa).
   const [mirando, setMirando] = useState<Uso>('airbnb')
   const [sel, setSel] = useState<Seleccion>(INICIAL.airbnb)

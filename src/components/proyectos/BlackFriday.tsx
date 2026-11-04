@@ -51,36 +51,31 @@ export function CuentaRegresiva({ termina, ahora, grande = false }: { termina: s
   )
 }
 
-/** Contador de cupos: solo si se pudo calcular (regla C). Cuando se llena, el texto de la segunda tanda. */
-export function Cupos({ o, claro = false }: { o: OfertaPublica; claro?: boolean }) {
+/** Contador de cupos: «Quedan X cupos en esta tanda», solo si se pudo contar (regla C). Sin «de 8» ni tandas futuras. */
+export function Cupos({ o }: { o: OfertaPublica }) {
   const frase = fraseCupos(o)
   if (!frase) return null
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      {!o.cupos_llenos && o.cupos_quedan != null && (
-        <span className="flex gap-1.5" aria-hidden="true">
-          {Array.from({ length: o.cupos }, (_, i) => (
-            <span key={i} className="h-3 w-7 rounded-full" style={{ background: i < o.cupos - o.cupos_quedan! ? (claro ? 'rgba(35,33,44,.18)' : 'rgba(253,248,236,.2)') : CALENDULA }} />
-          ))}
-        </span>
-      )}
-      <span className="font-normal">{frase} <Ayuda termino="cupos_fabricacion" /></span>
-    </div>
-  )
+  return <span className="font-normal">{frase} <Ayuda termino="cupos_fabricacion" /></span>
 }
 
-/** Franja fija arriba de toda la página: la oferta en una línea, el tiempo que queda y el botón. */
+/** Franja fija arriba: la oferta en una línea, el tiempo que queda y el botón. No toca la portada (Byron: «la animación debe
+ *  volver»): está fuera del flujo y solo aparece cuando la animación de la portada (#armado) ya salió de la pantalla. */
 export function FranjaBlackFriday({ inicial }: { inicial: OfertaPublica | null }) {
   const { oferta: o, ahora } = useOferta(inicial)
+  const [ver, setVer] = useState(false)
+  useEffect(() => {
+    const portada = document.getElementById('armado')
+    if (!portada) { setVer(true); return }
+    const revisar = () => setVer(portada.getBoundingClientRect().bottom <= 0)
+    revisar()
+    window.addEventListener('scroll', revisar, { passive: true }); window.addEventListener('resize', revisar)
+    return () => { window.removeEventListener('scroll', revisar); window.removeEventListener('resize', revisar) }
+  }, [])
   if (!o) return null
+  const fija = `fixed inset-x-0 top-0 z-[45] transition-transform duration-500 ${ver ? 'translate-y-0' : '-translate-y-full'}`
   const f = ahora == null ? null : faltan(o.termina, ahora)
-  if (o.cupos_llenos) return (
-    <div className="sticky top-0 z-[45] flex items-center justify-center gap-3 px-4 py-2.5 text-[13px] sm:text-[15px]" style={{ background: NEGRO, color: BLANCO }}>
-      <span className="font-semibold tracking-[0.18em] uppercase" style={{ color: CALENDULA }}>Black Friday</span><span>{o.agotado}</span>
-    </div>
-  )
   return (
-    <div className="sticky top-0 z-[45] flex items-center justify-center gap-3 sm:gap-5 px-4 py-2.5 text-[13px] sm:text-[15px]" style={{ background: NEGRO, color: BLANCO }}>
+    <div aria-hidden={!ver} className={`${fija} flex items-center justify-center gap-3 sm:gap-5 px-4 py-2.5 text-[13px] sm:text-[15px]`} style={{ background: NEGRO, color: BLANCO }}>
       <span className="shrink-0 font-semibold tracking-[0.18em] uppercase" style={{ color: CALENDULA }}>Black Friday</span>
       <span className="min-w-0 truncate sm:hidden"><b>{usd(o.monto_reserva)}</b> vale <b style={{ color: CALENDULA }}>{usd(o.valor_reserva)}</b>{f ? ` · ${f.dias} d ${f.horas} h` : ''}</span>
       <span className="hidden min-w-0 truncate sm:inline">Reserva con {usd(o.monto_reserva)} y al firmar se descuentan {usd(o.valor_reserva)}<span className="hidden lg:inline"> · hasta el {o.termina_texto}</span></span>
@@ -94,15 +89,6 @@ export function FranjaBlackFriday({ inicial }: { inicial: OfertaPublica | null }
 export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPublica | null; /** '/cargotectura' fuera de la página principal. */ base?: string }) {
   const { oferta: o, ahora } = useOferta(inicial)
   if (!o) return null
-  // Cupos agotados: la oferta se cerró antes de tiempo; se dice así, sin cifras de la oferta ni botones de reservarla.
-  if (o.cupos_llenos) return (
-    <section id="black-friday" className="px-4 sm:px-8 py-16 sm:py-20 scroll-mt-12" style={{ background: NEGRO, color: BLANCO }}>
-      <div className="mx-auto max-w-[1400px]">
-        <p className="text-[13px] sm:text-[15px] font-semibold uppercase tracking-[0.32em]" style={{ color: CALENDULA }}>{o.nombre}</p>
-        <p className="mt-4 leading-[0.9] tracking-[-0.04em] text-[56px] sm:text-[110px]" style={marca}>{o.agotado}</p>
-      </div>
-    </section>
-  )
   return (
     <section id="black-friday" className="relative overflow-hidden px-4 sm:px-8 py-20 sm:py-28 scroll-mt-12" style={{ background: NEGRO, color: BLANCO }}>
       <div className="mx-auto max-w-[1400px]">
@@ -152,7 +138,7 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
               {o.bonos.map((b) => (
                 <li key={b.texto} className="flex flex-col gap-1 p-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:p-6" style={{ background: NEGRO }}>
                   <span>{b.texto}{b.condicion && <span className="opacity-60"> · {b.condicion}</span>}</span>
-                  <span className="text-[14px] opacity-80 sm:max-w-[45%] sm:shrink-0 sm:text-right">{b.precio || 'Incluido'}</span>
+                  <span className="text-[14px] opacity-80 sm:max-w-[45%] sm:shrink-0 sm:text-right">{b.precio || b.etiqueta || 'Incluido'}</span>
                 </li>
               ))}
             </ul>
@@ -174,7 +160,7 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
 /** Recordatorio corto entre secciones: la misma oferta, una línea, el tiempo y el botón. */
 export function RecordatorioBlackFriday({ inicial, texto, href = '#reservar', cta = 'Reservar' }: { inicial: OfertaPublica | null; texto?: string; href?: string; cta?: string }) {
   const { oferta: o, ahora } = useOferta(inicial)
-  if (!o || o.cupos_llenos) return null
+  if (!o) return null
   const f = ahora == null ? null : faltan(o.termina, ahora)
   const cupos = fraseCupos(o)
   return (

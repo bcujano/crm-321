@@ -11,7 +11,7 @@ import { notificar } from '@/lib/notificar'
 import { esTelefonoDemo } from '@/lib/demo'
 import { appUrl } from '@/lib/empresa'
 import { listaDePrecios } from '@/lib/precios/servidor'
-import { bonoConPrecio, bonosMinimo, condicionesDe, condicionesDeCobro, contenedoresDeCobro, cuposQuedan, leerPromo, promoVigente, type OfertaPublica, type PromoReserva } from '@/lib/oferta-reserva'
+import { bonoConPrecio, bonosMinimo, condicionesDe, condicionesDeCobro, cuposQuedan, leerPromo, promoVigente, type OfertaPublica, type PromoReserva } from '@/lib/oferta-reserva'
 import {
   CODIGO_RESERVA, DIAS_RESERVA, errorDelPedido, linkVigente, nuevaReferenciaCobro, nuevaVenta, nuevoToken, redondear, textoWhatsApp,
   usd, ventaCoincide, TIPOS_COBRO, FORMAS_COBRO, type Cobro, type FormaCobro, type PedidoCobro,
@@ -40,17 +40,15 @@ export async function leerReserva(db: Cliente = getServiceClient(), ahora = Date
     // La regla de reembolso la fija Byron en el catálogo; mientras no la fije, no se promete ninguna.
     reembolso: typeof e.reembolso === 'string' && e.reembolso.trim() ? e.reembolso.trim() : null,
   }
-  // Oferta temporal (lib/oferta-reserva.ts): en fecha y con cupos manda sobre los días y el reembolso. Con los cupos agotados se
-  // sigue publicando (para decir «Cupos agotados») pero `abierta` es false y nadie más la recibe. Al vencer, `promo` es null.
+  // Oferta temporal (lib/oferta-reserva.ts): en fecha manda sobre los días y el reembolso. Al vencer, `promo` es null y vuelve lo normal.
   const p = leerPromo(e.promo)
   const promo: OfertaPublica | null = p && promoVigente(p, ahora) ? await (async () => {
-    const [usados, lista] = await Promise.all([cuposOferta(db, p), listaDePrecios().catch(() => [])])
-    const c = cuposQuedan(p.cupos, usados)
+    const [pagadas, lista] = await Promise.all([cuposOferta(db, p), listaDePrecios().catch(() => [])])
     // Cada bono con su precio real de la misma lista que publica /api/publico/precios (nunca escrito a mano).
     const bonos = p.bonos.map((b) => bonoConPrecio(b, b.codigo ? lista.find((f) => f.codigo === b.codigo) : null))
-    return { ...p, monto_reserva: monto, cupos_usados: usados, cupos_quedan: c.quedan, cupos_llenos: c.llenos, bonos, bonos_minimo: bonosMinimo(bonos, p.valor_reserva, monto) }
+    return { ...p, monto_reserva: monto, reservas_pagadas: pagadas, cupos_quedan: cuposQuedan(p.tanda, pagadas), bonos, bonos_minimo: bonosMinimo(bonos, p.valor_reserva, monto) }
   })() : null
-  const abierta = !!promo && !promo.cupos_llenos
+  const abierta = !!promo
   return {
     id: r.id, nombre: r.nombre, monto,
     dias: abierta ? promo!.dias_firma : normal.dias,
@@ -59,18 +57,12 @@ export async function leerReserva(db: Cliente = getServiceClient(), ahora = Date
   }
 }
 
-/** Contenedores ya tomados en la oferta: reservas de cargotectura PAGADAS desde que empezó (una reembolsada o cancelada libera su
- *  cupo). Si alguna no dice cuántos contenedores lleva, no se puede contar y devuelve null (el contador no se muestra). */
+/** Cupos tomados en la oferta: un cupo es un cliente, es decir, una reserva de cargotectura PAGADA desde que empezó la oferta
+ *  (una reembolsada o cancelada libera su cupo). Si no se puede leer, null: el contador no se muestra. */
 export async function cuposOferta(db: Cliente, p: Pick<PromoReserva, 'empieza'>): Promise<number | null> {
-  const { data, error } = await db.from('cobros').select('detalle').eq('tipo', 'reserva').eq('codigo_catalogo', CODIGO_RESERVA).eq('estado', 'pagado').gte('pagado_at', new Date(Date.parse(p.empieza)).toISOString()).limit(500)
+  const { data, error } = await db.from('cobros').select('lead_id').eq('tipo', 'reserva').eq('codigo_catalogo', CODIGO_RESERVA).eq('estado', 'pagado').gte('pagado_at', new Date(Date.parse(p.empieza)).toISOString()).limit(500)
   if (error) return null
-  let total = 0
-  for (const c of (data || []) as { detalle: unknown }[]) {
-    const m = contenedoresDeCobro(c.detalle)
-    if (m == null) return null
-    total += m
-  }
-  return total
+  return (data || []).length
 }
 
 async function leerLead(db: Cliente, id: string) {

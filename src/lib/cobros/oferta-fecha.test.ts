@@ -18,14 +18,14 @@ const { condicionesDe, condicionesDeCobro, leerPromo } = await import('@/lib/ofe
 const PROMO = {
   id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00',
   termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador', valor_reserva: 1200, dias_firma: 10,
-  texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio.', cupos: 8, cupos_unidad: 'contenedor', cupos_mes: 'diciembre', agotado: 'Cupos agotados',
+  texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio.', tanda: 8,
   bonos: [{ codigo: 'INFORME_LOTE', texto: 'Informe del predio' }, { codigo: 'INSPECCION_PREENTREGA', texto: 'Inspección técnica preentrega' }, { codigo: null, texto: 'Tu suite publicada en las cuentas de 321' }], precio_siguiente: '', plazos: '', condiciones: [],
 }
 
-// Cliente de base falso: el ítem de reserva y los cobros pagados (2 contenedores).
-function db(cobros: { detalle: unknown }[] = [{ detalle: { config: { contenedores: 2 } } }]) {
-  const consulta = (filas: unknown[]) => { const q: Record<string, unknown> = {}; for (const m of ['select', 'eq', 'gte']) q[m] = () => q; q.limit = async () => ({ data: filas, error: null }); return q }
-  return { from: (t: string) => consulta(t === 'catalogo_321' ? [{ id: 'r', nombre: 'Reserva de cargotectura', precio: 600, especificaciones: { codigo: 'RESERVA_CARGOTECTURA', promo: PROMO } }] : cobros) } as never
+// Cliente de base falso: el ítem de reserva y los cobros pagados (2 reservas = 2 cupos).
+function db(cobros: unknown[] = [{ lead_id: 'a' }, { lead_id: 'b' }], error: unknown = null) {
+  const consulta = (filas: unknown[], e: unknown = null) => { const q: Record<string, unknown> = {}; for (const m of ['select', 'eq', 'gte']) q[m] = () => q; q.limit = async () => ({ data: e ? null : filas, error: e }); return q }
+  return { from: (t: string) => consulta(t === 'catalogo_321' ? [{ id: 'r', nombre: 'Reserva de cargotectura', precio: 600, especificaciones: { codigo: 'RESERVA_CARGOTECTURA', promo: PROMO } }] : cobros, t === 'catalogo_321' ? null : error) } as never
 }
 const t = (iso: string) => Date.parse(iso)
 
@@ -40,12 +40,11 @@ describe('la oferta se borra sola por fecha', () => {
     expect(r?.promo?.bonos.map((b) => b.precio)).toEqual(['$65 + IVA', '$3 por m², mínimo $350 + IVA', null])
     expect(r?.promo?.bonos_minimo).toBe(600 + 65 + 350)
   })
-  it('con los 8 cupos tomados se cierra antes de tiempo: «Cupos agotados» y condiciones normales', async () => {
-    const r = await leerReserva(db([{ detalle: { config: { contenedores: 6 } } }, { detalle: { contenedores: 2 } }]), t('2026-11-15T12:00:00-05:00'))
-    expect(r?.promo?.cupos_llenos).toBe(true)
-    expect(r?.abierta).toBe(false)
-    expect(r?.dias).toBe(30)
-    expect(r?.reembolso).toBeNull()
+  it('con 8 reservas pagadas se abre otra tanda: quedan 8, la oferta sigue abierta', async () => {
+    const r = await leerReserva(db(Array.from({ length: 8 }, (_, i) => ({ lead_id: String(i) }))), t('2026-11-15T12:00:00-05:00'))
+    expect(r?.promo?.cupos_quedan).toBe(8)
+    expect(r?.abierta).toBe(true)
+    expect(r?.dias).toBe(10)
   })
   it('el sábado 28 a las 00:00 de Ecuador (05:00 UTC): sin promo, condiciones normales', async () => {
     for (const iso of ['2026-11-28T00:00:00-05:00', '2026-11-28T05:00:00Z', '2026-12-15T12:00:00-05:00']) {
@@ -57,8 +56,8 @@ describe('la oferta se borra sola por fecha', () => {
       expect(r?.monto).toBe(600)
     }
   })
-  it('si un cobro pagado no dice sus contenedores, el contador no se muestra', async () => {
-    const r = await leerReserva(db([{ detalle: { config: { unidades: '4 suites' } } }]), t('2026-11-10T12:00:00-05:00'))  // sin contenedores
+  it('si no se pueden leer las reservas, el contador no se muestra', async () => {
+    const r = await leerReserva(db([], { message: 'caída' }), t('2026-11-10T12:00:00-05:00'))
     expect(r?.promo?.cupos_quedan).toBeNull()
   })
 })

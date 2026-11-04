@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { cuentaOferta, bonoConPrecio, bonosMinimo, contenedoresDeCobro, cuposQuedan, faltan, fraseCupos, leerPromo, ofertaAbierta, promoVigente, type OfertaPublica } from './oferta-reserva'
+import { cuentaOferta, bonoConPrecio, bonosMinimo, cuposQuedan, faltan, fraseCupos, leerPromo, ofertaAbierta, promoVigente, type OfertaPublica } from './oferta-reserva'
 
 const promo = {
   id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00',
   termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador', valor_reserva: 1200, dias_firma: 10, texto_reserva: 'Tu reserva…',
-  cupos: 8, cupos_unidad: 'contenedor', cupos_mes: 'diciembre', agotado: 'Cupos agotados', bonos: [], precio_siguiente: '', plazos: '', condiciones: ['La fecha de cierre no se extiende.'],
+  tanda: 8, bonos: [], precio_siguiente: '', plazos: '', condiciones: ['La fecha de cierre no se extiende.'],
 }
-const publica = (x: Partial<OfertaPublica>): OfertaPublica => ({ ...promo, monto_reserva: 600, cupos_usados: 0, cupos_quedan: 8, cupos_llenos: false, bonos: [], bonos_minimo: 600, ...x })
+const publica = (x: Partial<OfertaPublica>): OfertaPublica => ({ ...promo, monto_reserva: 600, reservas_pagadas: 0, cupos_quedan: 8, bonos: [], bonos_minimo: 600, ...x })
 
 describe('oferta de la reserva', () => {
   it('vale hasta el viernes 27 a las 23:59:59 de Ecuador y se apaga el 28 a las 00:00', () => {
@@ -22,21 +22,13 @@ describe('oferta de la reserva', () => {
     expect(leerPromo({ ...promo, termina: 'mañana' })).toBeNull()
     expect(leerPromo(undefined)).toBeNull()
   })
-  it('los cupos se cuentan por contenedor; sin el dato no hay contador', () => {
-    expect(contenedoresDeCobro({ config: { contenedores: 2 } })).toBe(2)
-    expect(contenedoresDeCobro({ contenedores: 1 })).toBe(1)
-    expect(contenedoresDeCobro({ config: { unidades: '4 suites' } })).toBeNull()
-    expect(cuposQuedan(8, 2)).toEqual({ quedan: 6, llenos: false })
-    expect(cuposQuedan(8, 9)).toEqual({ quedan: 0, llenos: true })
-    expect(cuposQuedan(8, null)).toEqual({ quedan: null, llenos: false })
-  })
-  it('con los cupos agotados la oferta se cierra antes de la fecha', () => {
-    const ahora = Date.parse('2026-11-10T12:00:00-05:00')
-    expect(ofertaAbierta(publica({}), ahora)).toBe(true)
-    expect(ofertaAbierta(publica({ cupos_quedan: 0, cupos_llenos: true }), ahora)).toBe(false)
-    expect(fraseCupos(publica({ cupos_quedan: 6 }))).toBe('Quedan 6 de 8 cupos de fabricación en diciembre')
-    expect(fraseCupos(publica({ cupos_quedan: 0, cupos_llenos: true }))).toBe('Cupos agotados')
+  it('un cupo es un cliente; tandas de 8 sin anunciar las siguientes', () => {
+    expect([0, 3, 7, 8, 11, 16].map((n) => cuposQuedan(8, n))).toEqual([8, 5, 1, 8, 5, 8])
+    expect(cuposQuedan(8, null)).toBeNull()
+    expect(fraseCupos(publica({ cupos_quedan: 5 }))).toBe('Quedan 5 cupos en esta tanda')
+    expect(fraseCupos(publica({ cupos_quedan: 1 }))).toBe('Queda 1 cupo en esta tanda')
     expect(fraseCupos(publica({ cupos_quedan: null }))).toBeNull()
+    expect(ofertaAbierta(publica({ cupos_quedan: 8, reservas_pagadas: 8 }), Date.parse('2026-11-10T12:00:00-05:00'))).toBe(true)
   })
   it('bonos con el precio del catálogo; el total es un piso, nunca inflado', () => {
     const informe = bonoConPrecio({ codigo: 'INFORME_LOTE', texto: 'Informe del predio' }, { modalidad: 'fijo', valor: 65, minimo: null, etiqueta: '$65 + IVA' })
@@ -46,6 +38,8 @@ describe('oferta de la reserva', () => {
     const perdido = bonoConPrecio({ codigo: 'NO_EXISTE', texto: 'X' }, undefined)
     expect([informe.minimo, inspeccion.minimo, admin.minimo, suite.minimo, perdido.minimo]).toEqual([65, 350, null, null, null])
     expect(admin.precio).toBe('30 % de los ingresos por reservas + IVA')
+    const estudio = bonoConPrecio({ codigo: 'ESTUDIO_MERCADO', texto: 'Estudio de mercado', nivel: 'básico' }, { modalidad: 'rango', valor: 1500, minimo: null, etiqueta: '$1.500 básico · $3.500 medio', mas_iva: true })
+    expect(estudio).toMatchObject({ precio: '$1.500 (básico) + IVA', minimo: 1500 })
     expect(suite.precio).toBeNull()
     expect(bonosMinimo([informe, inspeccion, admin, suite], 1200, 600)).toBe(600 + 65 + 350)
     const credito = bonoConPrecio({ codigo: 'CREDITO_ACOMPANADO', texto: 'Crédito', condicion: 'si lo necesitas' }, { modalidad: 'pct_venta', valor: 1.5, minimo: 600, etiqueta: '1,5 %…' })
