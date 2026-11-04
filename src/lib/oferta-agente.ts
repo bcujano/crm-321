@@ -48,6 +48,8 @@ export function fechaFin(v: unknown): Date | null {
 export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembolso?: unknown; promo?: unknown } | null, enlace: string, ahora = new Date()): Exclude<EstadoOferta, { estado: 'apagada' }> {
   const p = (reserva?.promo && typeof reserva.promo === 'object' ? reserva.promo : null) as Record<string, unknown> | null
   if (!reserva || !p) return { estado: 'sin_dato', falta: [!reserva ? 'reserva' : 'promo'] }
+  // Byron la cerró antes de tiempo (`cerrada`, bf-web): no se menciona y nunca se dice que «terminó el 27».
+  if (p.cerrada === true) return { estado: 'sin_dato', falta: ['cerrada por Byron'] }
   // `termina` (lib/oferta-reserva.ts) es EXCLUSIVO: 2026-11-28T00:00-05:00 → el último instante es el 27-nov 23:59:59.
   const termina = fechaFin(p.termina)
   const hasta = termina ? new Date(termina.getTime() - 1) : fechaFin(p.hasta ?? p.fin ?? p.fecha_fin)

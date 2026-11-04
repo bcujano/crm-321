@@ -21,6 +21,10 @@ describe('lectura de la oferta', () => {
   it('acepta también los nombres propuestos antes (hasta, valor)', () => {
     expect(armarOferta(reserva({ hasta: '2026-11-27', valor: 1200 }), ENLACE, hoy).estado).toBe('vigente')
   })
+  it('cerrada antes de tiempo: no hay oferta ni «terminó el 27»', () => {
+    expect(armarOferta(reserva({ ...PROMO, cerrada: true }), ENLACE, hoy).estado).toBe('sin_dato')
+    expect(armarOferta(reserva({ ...PROMO, cerrada: true }), ENLACE, new Date('2026-12-01T12:00:00Z')).estado).toBe('sin_dato')
+  })
   it('antes de empezar no hay oferta', () => {
     expect(armarOferta(reserva(PROMO), ENLACE, new Date('2026-11-02T12:00:00Z')).estado).toBe('sin_dato')
   })

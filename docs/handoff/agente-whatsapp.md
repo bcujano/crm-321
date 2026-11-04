@@ -35,7 +35,10 @@ Todo va detrás del mismo interruptor «Redes: comentario con palabra clave → 
   predio (lo quita bf-web de `promo.bonos`); un bono sin precio muestra su `etiqueta` («Gratis»); Byron con «CBR.» en todos lados.
 - **Prueba:** `scripts/prueba-setter-redes.mts` (personas inventadas, sin Meta ni calendario, borradas al final):
   [`setter-redes-prueba-2026-11-03.md`](setter-redes-prueba-2026-11-03.md). 34 + 7 + 4 pruebas unitarias.
-- **Pedido a bf-redes:** que el privado no mande a agendar por WhatsApp («Respóndeme aquí y te propongo dos horarios») y que use `{calculadora}`.
+- **Hecho por bf-redes (7632107):** los privados ya no mandan a agendar por WhatsApp («Respóndeme aquí y te propongo dos horarios») y usan
+  `{calculadora}` (CEO no lo trae: la calculadora va al final). **Hecho por bf-web (baac238, en su rama hasta el «dale»):** la reserva une
+  el teléfono al lead de redes y la página pasa todos los utm. `promo.cerrada` (Byron la cierra antes) = no se menciona, nunca «terminó el 27».
+  El público ya no recibe `cupos_quedan` ni `tanda`; el conteo interno se lee con `leerReserva()` en el servidor, nunca para el cliente.
 
 ## 2026-11-03 (noche) — Comentario con palabra clave → mensaje privado → lead, sin perder a nadie (LEER si tocas /api/meta/palabra-clave, /api/webhook o las piezas)
 
