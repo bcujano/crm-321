@@ -404,6 +404,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'El agente elige el tema de cada reel o carrusel dentro de estos pilares, sin repetir lo ya hecho. Lo que no está aquí no se publica en esa cuenta.',
     ejemplo: '321: cargotectura de lujo, desarrollo de punta a punta, Airbnb. Público: quien quiere invertir en vivienda en Quito.',
   },
+  embudo_palabra_clave: {
+    titulo: 'De la palabra clave a la reserva',
+    que_es: 'Cuántas personas comentaron cada palabra clave («Comenta CEO», «Comenta AIRBNB»…) y hasta dónde llegaron: dejaron su teléfono, tuvieron la videollamada con Byron, pagaron su reserva o compraron.',
+    de_donde: 'Cada comentario con palabra clave deja su lead con la pieza y la palabra; la reserva pagada sale de los cobros de reserva de ese lead.',
+    efecto: 'El único éxito es la reserva pagada o la compra: una palabra con muchos comentarios y cero reservas no está funcionando, aunque lleve gente a WhatsApp.',
+    ejemplo: 'CEO: 40 comentarios, 35 personas, 12 con teléfono, 5 videollamadas, 2 reservas pagadas ($1.200).',
+  },
   que_piezas_traen_clientes: {
     titulo: 'Qué piezas traen clientes',
     que_es: 'Los leads de los últimos 90 días que llegaron desde una pieza tuya (reel, carrusel o post), con cuántos avanzaron, cuántos compraron y cuántos dólares dejaron.',

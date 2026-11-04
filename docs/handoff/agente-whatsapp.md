@@ -3,6 +3,40 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-03 (madrugada) — Setter de redes en el privado y métrica «comentario → reserva pagada» (LEER si tocas redes, la reserva o la atribución)
+
+**Byron:** el agente de redes no es solo un mensajero; en el mismo privado captura los 5 datos, califica, filtra y agenda la
+videollamada de 20 minutos con el CEO o lleva a la reserva. **El único éxito es la reserva o la compra** (pasar a WhatsApp no cuenta).
+Todo va detrás del mismo interruptor «Redes: comentario con palabra clave → lead» (SQL 102, **apagado; lo enciende Byron**).
+
+- **Setter** (`lib/setter-redes.ts` y `lib/setter-redes-servidor.ts`, llamado desde `/api/meta/responder` antes de la voz de la marca):
+  atiende los privados de 321 de quien tiene un lead de redes **de cargotectura**, o de quien responde una historia con la palabra de
+  una pieza («Responde CEO»: llega como privado; primero recibe lo que prometía la pieza y nace su lead con ese origen). Los demás
+  privados siguen como antes. Modelo gpt-4.1 (`SETTER_REDES_MODELO`), memoria = Actividad del lead (`metadata.origen = 'redes_dm'`).
+  Lo que cuenta queda en la ficha (terreno, presupuesto, ubicación, proyecto, temperatura; etapa «calificado» o «videollamada»).
+  - **Agenda de verdad:** propone dos horarios libres del calendario de Byron (lunes a sábado, 10:00 y 16:00, desde mañana, con
+    `checkAvailability`); cuando la persona elige, el **sistema** crea el evento de 20 min, la cita del CRM y avisa a Byron. El modelo
+    nunca confirma una cita: si lo dice sin evento, esa frase no sale. Si el calendario falla: «Byron te lo confirma» + aviso.
+  - **Reserva:** si pide reservar, el enlace a la calculadora (donde arma su proyecto y paga con tarjeta o transferencia) va en el
+    mismo mensaje, y Byron recibe el aviso. Solo se permiten los enlaces de la calculadora y del WhatsApp de 321 con sus códigos.
+  - **Controles fijos** sobre cada respuesta: los de la oferta (si está encendida) y siempre `reglasDeVoz` (título «CBR. Byron
+    Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias», nunca «IA», solo «cupos limitados», nada de tandas) y
+    `quitarFechasPrometidas` (sin terreno ningún plazo; con terreno solo los de la oferta). Si el setter falla, aviso a Byron.
+- **Primer privado del comentario:** lo prometido por la pieza + la calculadora (solo piezas de cargotectura y solo si todavía no la
+  usó; donde la pieza ponga `{calculadora}`, o al final) + WhatsApp con `(Ref: pieza · persona)`. Las reglas de voz también se aplican a
+  la respuesta pública y al privado.
+- **No perderla al reservar:** la calculadora lleva `utm_content = C-XXXX.IG-XXXXXX`. `/api/publico/cargotectura` ya une ese teléfono al
+  lead de redes; `/api/publico/reserva` es de bf-web: le pedí la misma línea (`unirTelefonoDeRedes`). Hasta que esté, una reserva hecha
+  directo sin pasar por la calculadora puede quedar en otro lead.
+- **Métrica** (`lib/marketing/embudo-palabras.ts`, en `/api/marketing/atribucion` → `palabras`, pantalla Marketing → Resultados →
+  «Qué piezas traen clientes» → «De la palabra clave a la reserva», con su ayuda `embudo_palabra_clave` y su lectura): por palabra y por
+  pieza, comentarios → personas → con teléfono → videollamada → **reservas pagadas** (cobros `tipo=reserva`, `estado=pagado`) → ventas.
+- **Oferta en el agente de WhatsApp (correcciones de Byron):** nunca un número de cupos ni tandas, solo «cupos limitados»; sin informe del
+  predio (lo quita bf-web de `promo.bonos`); un bono sin precio muestra su `etiqueta` («Gratis»); Byron con «CBR.» en todos lados.
+- **Prueba:** `scripts/prueba-setter-redes.mts` (personas inventadas, sin Meta ni calendario, borradas al final):
+  [`setter-redes-prueba-2026-11-03.md`](setter-redes-prueba-2026-11-03.md). 34 + 7 + 4 pruebas unitarias.
+- **Pedido a bf-redes:** que el privado no mande a agendar por WhatsApp («Respóndeme aquí y te propongo dos horarios») y que use `{calculadora}`.
+
 ## 2026-11-03 (noche) — Comentario con palabra clave → mensaje privado → lead, sin perder a nadie (LEER si tocas /api/meta/palabra-clave, /api/webhook o las piezas)
 
 **Estado: listo y APAGADO. Lo activa Byron** (pegar `sql/102_redes_comentario_lead.sql` → Panel de Control → «Redes: comentario con

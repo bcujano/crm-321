@@ -39,7 +39,7 @@ describe('resumen', () => {
     const e = vigente(); if (e.estado !== 'vigente') throw new Error()
     const r = resumenOferta(e.oferta)
     expect(r).toContain('tu reserva de $600 vale $1.200')
-    expect(r).toContain('Quedan 8 cupos en esta tanda.')
+    expect(r).toContain('Los cupos son limitados.')
     expect(r).not.toMatch(/de 8|diciembre/)
     expect(r).toContain('viernes 27 de noviembre a las 23:59')
     expect(r).toContain('precio 2026')
@@ -52,9 +52,9 @@ describe('resumen', () => {
   it('con los cupos llenos la oferta queda agotada', () => {
     expect(vigente({ cupos_quedan: 0, cupos_llenos: true }).estado).toBe('agotada')
   })
-  it('sin el dato de cupos no se dice ningún número', () => {
+  it('nunca un número de cupos ni tandas', () => {
     const e = vigente({ cupos_quedan: null }); if (e.estado !== 'vigente') throw new Error()
-    expect(resumenOferta(e.oferta)).not.toMatch(/cupo/)
+    expect(resumenOferta(e.oferta)).not.toMatch(/\d+ cupos|tanda/)
   })
 })
 
@@ -99,16 +99,18 @@ describe('control fijo', () => {
     expect(r.texto).toBe('Lo calcula nuestro sistema propio y separamos tu cupo.')
   })
   it('cupos inventados se corrigen al número real', () => {
-    expect(ctl('Solo quedan 2 cupos para diciembre.', 'hola', vigente()).texto).toBe('Solo quedan 8 cupos en esta tanda.')
-    expect(ctl('Quedan 8 de 8 cupos de fabricación en diciembre (cada contenedor es un cupo). ¿Tienes terreno?', 'hola', vigente()).texto).toBe('Quedan 8 cupos en esta tanda. ¿Tienes terreno?')
-    expect(ctl('Quedan 8 cupos en esta tanda. ¿Tienes terreno?', 'hola', vigente()).motivos).toEqual([])
+    expect(ctl('Solo quedan 2 cupos para diciembre.', 'hola', vigente()).texto).toBe('Solo hay cupos limitados.')
+    expect(ctl('Quedan 8 de 8 cupos de fabricación en diciembre (cada contenedor es un cupo). ¿Tienes terreno?', 'hola', vigente()).texto).toBe('Hay cupos limitados. ¿Tienes terreno?')
+    expect(ctl('Quedan 8 cupos en esta tanda. ¿Tienes terreno?', 'hola', vigente()).texto).toBe('Hay cupos limitados. ¿Tienes terreno?')
+    expect(ctl('Los cupos son limitados. ¿Tienes terreno?', 'hola', vigente()).motivos).toEqual([])
   })
   it('no se anuncian tandas futuras', () => {
     expect(ctl('Si se llenan, habrá una nueva tanda en enero. ¿Tienes terreno?', 'hola', vigente(), null, true).texto).toBe('¿Tienes terreno?')
   })
   it('Byron nunca solo «constructor desde 2015»', () => {
     const r = ctl('Hablas con Byron, constructor desde 2015. ¿Te agendo?', 'hola', vigente(), null, true)
-    expect(r.texto).toBe('Hablas con Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. ¿Te agendo?')
+    expect(r.texto).toBe('Hablas con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. ¿Te agendo?')
+    expect(ctl('Te atiende Byron Cujano en persona. ¿Te agendo?', 'hola', vigente(), null, true).texto).toBe('Te atiende CBR. Byron Cujano en persona. ¿Te agendo?')
   })
   it('vencida: se quita la mención', () => {
     const vencida = armarOferta(reserva(PROMO), ENLACE, new Date('2026-11-29T00:00:00Z'))
@@ -172,5 +174,19 @@ describe('caliente y bloque', () => {
     const fin = bloqueOferta(armarOferta(reserva(PROMO), ENLACE, new Date('2026-11-28T05:00:00Z')), null, false)
     expect(fin).toContain('PROMOCIÓN TERMINADA')
     expect(fin).not.toMatch(/\$1\.200|cargotectura/)
+  })
+})
+
+describe('reglas de voz y plazos (fuera de la oferta también)', () => {
+  it('Byron siempre con su título', async () => {
+    const { reglasDeVoz } = await import('@/lib/oferta-agente')
+    expect(reglasDeVoz('Habla con Byron, nuestro CEO, gratis.').texto).toBe('Habla con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, gratis.')
+    expect(reglasDeVoz('Quedan 3 cupos en esta tanda.').texto).toBe('Hay cupos limitados.')
+    expect(reglasDeVoz('Es directamente con Byron, CEO de 321. ¿Cuál prefieres?').texto).toBe('Es directamente con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. ¿Cuál prefieres?')
+  })
+  it('sin terreno no hay plazos inventados', async () => {
+    const { quitarFechasPrometidas } = await import('@/lib/oferta-agente')
+    expect(quitarFechasPrometidas('Normalmente toma entre 90 y 120 días. ¿Para cuándo lo quieres?', [], true).texto).toBe('¿Para cuándo lo quieres?')
+    expect(quitarFechasPrometidas('Fabricado en diciembre si tu terreno está listo. ¿Te llamo?', ['diciembre'], false).quitado).toBe(false)
   })
 })

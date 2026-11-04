@@ -68,7 +68,7 @@ export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembols
     mesFabricacion: txt(p.cupos_mes ?? p.mes_fabricacion),
     plazos: txt(p.plazos),
     bonos: (Array.isArray(p.bonos) ? p.bonos : []).map((b) => (b && typeof b === 'object' ? b : {}) as Record<string, unknown>)
-      .map((b) => ({ texto: txt(b.texto) || '', precio: txt(b.precio), condicion: txt(b.condicion) })).filter((b) => b.texto),
+      .map((b) => ({ texto: txt(b.texto) || '', precio: txt(b.precio) || txt(b.etiqueta), condicion: txt(b.condicion) })).filter((b) => b.texto),
     precio2027: txt(p.precio_siguiente ?? p.precio_2027),
     enlace,
   }
@@ -87,7 +87,7 @@ export function cierreTexto(d: Date) {
 export function resumenOferta(o: Oferta, opts: { sinTerreno?: boolean } = {}) {
   const partes = [`${o.nombre} de cargotectura: tu reserva de ${usd(o.monto)} vale ${usd(o.valor)}; se descuentan ${usd(o.valor)} del valor de tu proyecto al firmar.`]
   if (opts.sinTerreno) partes.push('Te congela el precio, y la fecha de fabricación se define cuando tengas el terreno.')
-  else if (o.cuposQuedan) partes.push(`${o.cuposQuedan === 1 ? 'Queda 1 cupo' : `Quedan ${o.cuposQuedan} cupos`} en esta tanda.`)
+  else partes.push('Los cupos son limitados.')
   partes.push(`La reserva cierra el ${cierreTexto(o.hasta)}.`)
   if (o.precio2027) partes.push(o.precio2027)
   partes.push(`Arma tu proyecto y reserva aquí: ${o.enlace}`)
@@ -111,9 +111,17 @@ const oraciones = (t: string) => t.match(/(?:[^.!?\n]|[.!?](?=\S))+[.!?]*[ \t]*|
 const quitarOraciones = (t: string, re: RegExp) => oraciones(t).filter((o) => !re.test(o)).join('').replace(/\s{2,}/g, ' ').trim()
 
 /** Cómo se nombra a Byron (Byron, 2026-11-03). */
-export const BYRON = 'Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias'
+export const BYRON = 'CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias'
 const PROMESA = /\b(gratis|de regalo|regal\w*|sin costo|sin cargo|bonos?|cortes[ií]a|obsequi\w*|sin comisi[oó]n|te incluimos)\b/i
-const FECHA_PROMETIDA = /\b(entreg\w*|list[oa]s?|fabric\w*|arranc\w*|empez\w*|instal\w*)\b[^.!?\n]{0,50}\b(diciembre|enero|febrero|marzo|navidad|\d+\s*(semanas|d[ií]as|meses))\b|\b(diciembre|enero)\b[^.!?\n]{0,40}\b(entreg\w*|list[oa]s?|fabric\w*)\b/i
+const FECHA_PROMETIDA = /\b(entreg\w*|list[oa]s?|fabric\w*|arranc\w*|empez\w*|instal\w*)\b[^.!?\n]{0,50}\b(diciembre|enero|febrero|marzo|navidad|\d+\s*(semanas|d[ií]as|meses))\b|\b(diciembre|enero)\b[^.!?\n]{0,40}\b(entreg\w*|list[oa]s?|fabric\w*)\b|\b(toma|tarda|demora|dura|en un plazo de)\b[^.!?\n]{0,25}\b\d+(\s*(a|y|-)\s*\d+)?\s*(semanas|d[ií]as|meses)\b/i
+
+/** Plazos y fechas prometidas (Byron, 2026-11-03): sin terreno, ninguna; con terreno, solo las palabras de fecha que trae la oferta. */
+export function quitarFechasPrometidas(texto: string, permitidas: string[], sinTerreno: boolean): { texto: string; quitado: boolean } {
+  const ok = permitidas.map((f) => f.toLowerCase()).filter((f) => f.length > 4)
+  const ajena = (s: string) => FECHA_PROMETIDA.test(s) && (sinTerreno || !ok.some((f) => s.toLowerCase().includes(f)))
+  if (!oraciones(texto).some(ajena)) return { texto, quitado: false }
+  return { texto: oraciones(texto).filter((s) => !ajena(s)).join('').replace(/\s{2,}/g, ' ').trim(), quitado: true }
+}
 
 /**
  * Control fijo de la respuesta del agente (lo llama el supervisor en vivo, antes de enviar). Devuelve el texto final y por qué cambió.
@@ -141,34 +149,14 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
     return { texto: t, motivos, mencionada: false }
   }
 
-  // Palabras que no se usan nunca mientras corre la oferta (Byron).
-  const sinIA = t.replace(/\b(una|la|nuestra)\s+inteligencia\s+artificial\b/gi, 'nuestro sistema propio').replace(/\binteligencia\s+artificial\b/gi, 'sistema propio')
-    .replace(/\b(una|la|nuestra)\s+IA\b/g, 'nuestro sistema propio').replace(/\bIA\b/g, 'sistema propio')
-  if (sinIA !== t) { t = sinIA; motivos.push('«IA» cambiado por «sistema propio»') }
-  const sinTurnos = t.replace(/\bturnos\b/g, 'cupos').replace(/\bTurnos\b/g, 'Cupos').replace(/\bturno\b/g, 'cupo').replace(/\bTurno\b/g, 'Cupo')
-  if (sinTurnos !== t) { t = sinTurnos; motivos.push('«turno» cambiado por «cupo»') }
+  // Reglas de voz de Byron (IA, cupos, tandas, su título): las mismas aquí, en el setter y en las respuestas de redes.
+  const v = reglasDeVoz(t)
+  t = v.texto; motivos.push(...v.motivos)
 
   const o = a.estado.oferta
   const sinTerreno = a.lead?.tiene_terreno === false
   const pregunto = preguntaPorOferta(a.mensajeCliente)
 
-  // Cupos (Byron, 2026-11-03): un cupo es un cliente; se dice «quedan X cupos en esta tanda», sin el total, sin el mes y sin tandas
-  // futuras (Byron abre tandas nuevas sin anunciarlas). Solo el número real; si no hay dato, ningún número.
-  const antes = t
-  t = t.replace(/\b(quedan|hay|tenemos|solo|sólo|apenas|últimos|ultimos)\s+(\d+)(\s+de\s+\d+)?\s+cupos?((\s+de\s+fabricaci[oó]n)?(\s+(en|para)\s+(diciembre|enero|febrero|noviembre))?(\s+\(cada [^)]*\))?(\s+en\s+esta\s+tanda)?)/gi,
-    (m, verbo: string) => {
-      const mayus = /^[A-ZÁÉÍÓÚ]/.test(verbo)
-      const f = o.cuposQuedan === null ? 'hay cupos limitados' : o.cuposQuedan === 1 ? 'queda 1 cupo en esta tanda' : `quedan ${o.cuposQuedan} cupos en esta tanda`
-      return mayus ? f[0].toUpperCase() + f.slice(1) : f
-    })
-  if (t !== antes) motivos.push(o.cuposQuedan === null ? 'Número de cupos sin dato: quitado' : 'Cupos dichos como «quedan X en esta tanda»')
-  const TANDAS = /\b(segunda|pr[oó]xima|siguiente|nueva|otra|futura)s?\s+tandas?\b|\btandas?\s+(nuevas?|futuras?|siguientes?)\b/i
-  if (oraciones(t).some((s) => TANDAS.test(s))) { t = quitarOraciones(t, TANDAS); motivos.push('Tandas futuras: no se anuncian') }
-  // Byron se nombra completo (Byron, 2026-11-03): nunca solo «constructor desde 2015».
-  if (/constructor desde 2015/i.test(t) && !/\bCEO\b/.test(t)) {
-    t = t.replace(/(Byron( Cujano)?,?\s*)?(es\s+|un\s+)?constructor desde 2015/i, BYRON)
-    motivos.push('Byron nombrado como empresario, constructor y CEO')
-  }
   // Fechas: sin terreno, ninguna. Con terreno, solo las de la oferta (el mes de los cupos y lo que digan sus plazos).
   const fechasOferta = [o.mesFabricacion || '', ...((o.plazos || '').toLowerCase().match(/\p{L}+/gu) || [])].filter((f) => f.length > 4).map((f) => f.toLowerCase())
   const fechaAjena = (s: string) => FECHA_PROMETIDA.test(s) && (sinTerreno || !fechasOferta.some((f) => s.toLowerCase().includes(f)))
@@ -235,6 +223,43 @@ function antesDeLaPregunta(t: string, frase: string) {
 /** La mención de una línea para quien no preguntó (sin cupos ni fechas: nada de urgencia). */
 export const lineaOferta = (o: Oferta) => `Por cierto: hasta el ${cierreTexto(o.hasta)}, tu reserva de ${usd(o.monto)} vale ${usd(o.valor)} en tu proyecto (${o.enlace}).`
 
+/** Reglas de voz de Byron (2026-11-03), sin IA: nunca «IA» (se dice «sistema propio»), «cupo» y nunca «turno», solo «cupos limitados»
+ *  (nunca cuántos quedan), nada de tandas (información interna) y Byron con su título completo. */
+export function reglasDeVoz(texto: string): { texto: string; motivos: string[] } {
+  const motivos: string[] = []
+  let t = texto
+  // Palabras que no se usan nunca (Byron).
+  const sinIA = t.replace(/\b(una|la|nuestra)\s+inteligencia\s+artificial\b/gi, 'nuestro sistema propio').replace(/\binteligencia\s+artificial\b/gi, 'sistema propio')
+    .replace(/\b(una|la|nuestra)\s+IA\b/g, 'nuestro sistema propio').replace(/\bIA\b/g, 'sistema propio')
+  if (sinIA !== t) { t = sinIA; motivos.push('«IA» cambiado por «sistema propio»') }
+  const sinTurnos = t.replace(/\bturnos\b/g, 'cupos').replace(/\bTurnos\b/g, 'Cupos').replace(/\bturno\b/g, 'cupo').replace(/\bTurno\b/g, 'Cupo')
+  if (sinTurnos !== t) { t = sinTurnos; motivos.push('«turno» cambiado por «cupo»') }
+
+  // Cupos (Byron, 2026-11-03, última versión): el agente nunca dice cuántos quedan ni habla de tandas; solo «cupos limitados».
+  const antes = t
+  t = t.replace(/\b(quedan|hay|tenemos|solo|sólo|apenas|últimos|ultimos)\s+(\d+)(\s+de\s+\d+)?\s+cupos?((\s+de\s+fabricaci[oó]n)?(\s+(en|para)\s+(diciembre|enero|febrero|noviembre))?(\s+\(cada [^)]*\))?(\s+en\s+esta\s+tanda)?)/gi,
+    (m, verbo: string) => {
+      const mayus = /^[A-ZÁÉÍÓÚ]/.test(verbo)
+      const f = 'hay cupos limitados'
+      return mayus ? f[0].toUpperCase() + f.slice(1) : f
+    })
+  if (t !== antes) motivos.push('Cupos: solo «cupos limitados», sin número')
+  // Las tandas son información interna (Byron, 2026-11-03): ninguna frase que hable de tandas sale al cliente.
+  const TANDAS = /\btandas?\b/i
+  if (oraciones(t).some((s) => TANDAS.test(s))) { t = quitarOraciones(t, TANDAS); motivos.push('Tandas: información interna, quitada') }
+  // Byron se nombra completo (Byron, 2026-11-03): nunca solo «constructor desde 2015».
+  if (/constructor desde 2015/i.test(t) && !/\bCEO\b/.test(t)) {
+    t = t.replace(/(Byron( Cujano)?,?\s*)?(es\s+|un\s+)?constructor desde 2015/i, BYRON)
+    motivos.push('Byron nombrado como empresario, constructor y CEO')
+  }
+  // «CBR.» delante de su nombre completo, en todos lados (Byron, 2026-11-03).
+  // «Byron, nuestro CEO» o «el CEO Byron» también: se nombra completo.
+  t = t.replace(/\bByron(?! Cujano)(,)?\s+((nuestro|el)\s+)?CEO( de 321( Soluciones Inmobiliarias)?)?\b/g, BYRON).replace(/\b(nuestro|el)\s+CEO,?\s+Byron(?! Cujano)\b/g, BYRON)
+  const conTitulo = t.replace(/(?<!CBR\.\s?)\bByron Cujano\b/g, 'CBR. Byron Cujano')
+  if (conTitulo !== t) { t = conTitulo; motivos.push('Byron con su título «CBR.»') }
+  return { texto: t, motivos }
+}
+
 /** Lead caliente para el aviso a Byron: tiene terreno, presupuesto de $20.000 o más y quiere empezar pronto (el agente lo marca
  *  «caliente» solo con inicio en 6 meses o menos), o ya está en una etapa de cierre. */
 export function esCaliente(l: LeadOferta) {
@@ -264,7 +289,7 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
       : yaMencionada ? '- Ya se le mencionó la oferta a este cliente: no la repitas salvo que pregunte por ella.'
         : '- Si el proyecto es en contenedor y aún no se la mencionaste: menciónala UNA vez, en una línea y sin presionar, cuando encaje.',
     sinTerreno ? '- Este cliente NO tiene terreno: no le prometas ninguna fecha de fabricación ni de entrega.' : '- Si el cliente no tiene terreno, no le prometas fecha de fabricación ni de entrega.',
-    '- Cupos: un cupo es un cliente. Di solo «quedan X cupos en esta tanda»: nunca el total, el mes ni otras tandas.',
+    '- Cupos: di solo «cupos limitados». Nunca cuántos quedan, el total, el mes ni nada de tandas (es información interna).',
     `- Byron se presenta como «${BYRON}». El gancho: hablas directo con el CEO, gratis. Nunca lo describas solo como «constructor desde 2015».`,
     '- Di «cupos», nunca «turnos». Nunca digas «IA»: di «sistema propio». No inventes cupos, testimonios ni urgencia. Nunca prometas fechas ni bonos que no estén aquí.',
   ].filter(Boolean).join('\n')

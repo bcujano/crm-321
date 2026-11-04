@@ -48,3 +48,22 @@ export const nombreDeRed = (red: Red, usuario: string) => {
 
 /** Etiquetas que identifican a la persona en su red (para no crear dos leads si comenta dos veces). */
 export const etiquetaPersona = (red: Red, id: string | null, usuario: string) => (id ? `${PREFIJO[red].toLowerCase()}:${id}` : usuario ? `${PREFIJO[red].toLowerCase()}:@${usuario.replace(/^@/, '')}` : null)
+
+/** Enlace a la calculadora con la pieza y la persona en `utm_content` («C-YHJZ.IG-7KQ2MX»): si arma su proyecto o reserva desde ahí,
+ *  la página manda ese texto y el CRM une ese contacto con su lead de redes (ver unirTelefonoDeRedes). */
+export function calculadoraConCodigos(url: string, red: Red, codigoPieza: string | null | undefined, ref: string): string {
+  try {
+    const u = new URL(url)
+    u.searchParams.set('utm_source', red); u.searchParams.set('utm_medium', 'organico')
+    u.searchParams.set('utm_content', [codigoPieza, ref].filter(Boolean).join('.'))
+    return u.toString()
+  } catch { return url }
+}
+
+/** Primer privado: lo prometido y, si todavía no usó la calculadora, la invitación a armar su proyecto ahí, antes del WhatsApp. */
+export function conCalculadora(dm: string, calculadora: string): string {
+  if (dm.includes(calculadora.split('?')[0].replace(/^https?:\/\//, ''))) return dm
+  // Quien escribe la pieza decide dónde va: «{calculadora}» en su texto. Si no lo puso, va al final.
+  if (dm.includes('{calculadora}')) return dm.split('{calculadora}').join(calculadora)
+  return `${dm.trimEnd()}\n\n👉 Arma tu proyecto y mira tu precio aquí: ${calculadora}`
+}

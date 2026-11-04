@@ -14,20 +14,29 @@ async function leadDePersona(db: Db, etiqueta: string | null): Promise<LeadRed |
 
 /** El código personal de la persona: el que ya tiene (si comentó antes) o uno nuevo. Se decide antes de mandar el mensaje privado. */
 export async function refDePersona(db: Db, red: Red, deId: string | null, usuario: string): Promise<string> {
+  return (await estadoDePersona(db, red, deId, usuario)).ref
+}
+
+/** Código personal y si ya usó la calculadora (su lead tiene un precio armado en el simulador o una cotización). */
+export async function estadoDePersona(db: Db, red: Red, deId: string | null, usuario: string): Promise<{ ref: string; usoCalculadora: boolean }> {
   const previo = await leadDePersona(db, etiquetaPersona(red, deId, usuario)).catch(() => null)
-  return previo?.tags?.find((t) => t.startsWith('ref:'))?.slice(4) || refPersonal(red)
+  const ref = previo?.tags?.find((t) => t.startsWith('ref:'))?.slice(4) || refPersonal(red)
+  if (!previo) return { ref, usoCalculadora: false }
+  const { data } = await db.from('leads').select('presupuesto_origen,cotizacion_numero').eq('id', previo.id).maybeSingle()
+  return { ref, usoCalculadora: data?.presupuesto_origen === 'simulador' || !!data?.cotizacion_numero }
 }
 
 /** Crea o actualiza el lead de quien comentó, con su origen (pieza y palabra). Nunca duplica a la misma persona de la misma red. */
 export async function registrarLeadDeComentario(db: Db, a: {
   red: Red; deId: string | null; usuario: string; palabra: string; codigoPieza?: string | null; comentario: string; comentarioId: string
-  ref: string; servicio?: string | null; dm: string; prueba?: boolean
+  ref: string; servicio?: string | null; dm: string; dmTexto?: string; prueba?: boolean
 }): Promise<{ leadId: string; nuevo: boolean }> {
   const etiqueta = etiquetaPersona(a.red, a.deId, a.usuario)
-  const marcas = [etiqueta, `palabra:${a.palabra.toUpperCase()}`, `ref:${a.ref}`].filter(Boolean) as string[]
+  // Por su id y por su usuario: el privado puede llegar con otro id que el comentario, y así se la reconoce igual.
+  const marcas = [etiqueta, a.deId && a.usuario ? etiquetaPersona(a.red, null, a.usuario) : null, `palabra:${a.palabra.toUpperCase()}`, `ref:${a.ref}`, a.servicio ? `servicio:${a.servicio}` : null].filter(Boolean) as string[]
   const donde = a.red === 'instagram' ? 'Instagram' : 'Facebook'
   const actividad = `💬 Comentó «${a.comentario.replace(/\s+/g, ' ').slice(0, 200)}» en ${donde}${a.codigoPieza ? ` (pieza ${a.codigoPieza})` : ''}, palabra ${a.palabra.toUpperCase()}. Mensaje privado: ${a.dm}.`
-  const metadata = { origen: 'palabra_clave', red: a.red, palabra: a.palabra.toUpperCase(), pieza: a.codigoPieza || null, comentario_id: a.comentarioId, ref: a.ref, dm: a.dm }
+  const metadata = { origen: 'palabra_clave', red: a.red, palabra: a.palabra.toUpperCase(), pieza: a.codigoPieza || null, comentario_id: a.comentarioId, ref: a.ref, dm: a.dm, dm_texto: a.dmTexto || null }
   const previo = await leadDePersona(db, etiqueta)
   if (previo) {
     const tags = [...new Set([...(previo.tags || []), ...marcas.filter((m) => !m.startsWith('ref:') || !(previo.tags || []).some((t) => t.startsWith('ref:')))])]
@@ -36,8 +45,8 @@ export async function registrarLeadDeComentario(db: Db, a: {
     return { leadId: previo.id, nuevo: false }
   }
   const { lead } = await upsertLeadByPhone({
-    nombre: nombreDeRed(a.red, a.usuario), telefono: null, source: a.red, stage: 'nuevo', temperature: 'tibio',
-    ...(a.servicio ? { service_type: a.servicio } : {}), tags: marcas, es_prueba: !!a.prueba,
+    nombre: nombreDeRed(a.red, a.usuario), telefono: null, tiene_terreno: null, source: a.red, stage: 'nuevo', temperature: 'tibio',
+    ...(a.servicio ? { service_type: a.servicio, servicio_detalle: a.servicio === 'cargotectura' ? 'Proyecto en contenedor' : a.servicio } : {}), tags: marcas, es_prueba: !!a.prueba,
     pieza_codigo: a.codigoPieza || undefined, pieza_via: 'palabra_clave',
     notas: [['Origen', `Comentario «${a.palabra.toUpperCase()}» en ${donde}`], ['Pieza', a.codigoPieza || ''], ['Usuario', nombreDeRed(a.red, a.usuario)]]
       .filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n'),

@@ -9,6 +9,8 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDeOServicio } from '@/lib/cliente-empresa'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { notificar } from '@/lib/notificar'
+import { activa } from '@/lib/automatizaciones'
+import { atenderPrivado } from '@/lib/setter-redes-servidor'
 import { CANALES, cuentasPropias, destino, esDM, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, type Canal } from '@/lib/redes-respuestas'
 
 export const maxDuration = 60
@@ -91,6 +93,31 @@ export async function POST(request: NextRequest) {
   if (!marca.redes.activo && !probar) return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: 'la marca tiene las respuestas apagadas' })
 
   const token = await tokenDePagina(marca.redes.pagina_id, tokenUsuario())
+  // Setter de redes (Byron, 2026-11-03; interruptor «Redes: comentario con palabra clave → lead», SQL 102): el privado de 321 de quien
+  // vino por una palabra clave (o responde una historia con ella) lo atiende el setter: captura los 5 datos, califica y lleva a la
+  // reserva o a la videollamada de 20 minutos con el CEO. Los demás privados siguen con la voz de la marca. `setter: true` lo prueba.
+  if (esDM(canal) && /321/.test(marca.nombre) && (probar ? b.setter === true : await activa('redes_lead', false))) {
+    const s = await atenderPrivado({ red: canal === 'IG_DM' ? 'instagram' : 'facebook', deId: replyId, texto, usuario: String(b.nombre || ''), token, probar }).catch(async (e) => {
+      await traza(db, marca, 'fallo', { canal, texto, error: `Setter: ${(e as Error).message}` })
+      return null
+    })
+    if (s && probar) return NextResponse.json({ enviado: false, prueba: true, setter: true, marca: marca.nombre, canal, respuesta: s.respuesta, lead_id: s.leadId, accion: s.accion, cita: s.cita, quitado: s.motivos })
+    if (s) {
+      const { url, body } = destino(canal, marca, replyId, s.respuesta)
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, access_token: token }), signal: AbortSignal.timeout(20000) })
+        const j = await r.json().catch(() => ({}))
+        if (!r.ok) throw new Error(j?.error?.message || `Meta respondió ${r.status}`)
+        await traza(db, marca, 'respuesta', { canal, texto, respuesta: s.respuesta, setter: true, lead_id: s.leadId, accion: s.accion, event_id: b.event_id || null })
+        return NextResponse.json({ enviado: true, setter: true, marca: marca.nombre, canal, respuesta: s.respuesta, dm: true })
+      } catch (e) {
+        await traza(db, marca, 'fallo', { canal, texto, respuesta: s.respuesta, setter: true, error: (e as Error).message })
+        await notificar({ nivel: 'importante', departamento: 'marketing', clave: `setter-envio-${b.event_id || replyId}`, titulo: `No salió la respuesta del setter en ${marca.nombre}`,
+          detalle: `Escribió: «${texto.slice(0, 200)}».\nIba a responder: «${s.respuesta.slice(0, 300)}».\nError de Meta: ${(e as Error).message}. Respóndele tú.`, enlace: `/leads/${s.leadId}` }).catch(() => undefined)
+        return NextResponse.json({ enviado: false, setter: true, motivo: `Meta no aceptó la respuesta: ${(e as Error).message}` }, { status: 502 })
+      }
+    }
+  }
   // Texto de la publicación: lo que la respuesta puede usar como dato (si viene de la pantalla, se escribe a mano)
   let publicacion = String(b.publicacion || '')
   const ctx = String(b.ctx_id || '')

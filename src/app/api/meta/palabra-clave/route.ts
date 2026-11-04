@@ -16,8 +16,10 @@ import { dmConEnlace, esMarcaAcademy, prometeAlgo, type Entregable } from '@/lib
 import { notificar } from '@/lib/notificar'
 import { enlaceConCodigo } from '@/lib/marketing/atribucion'
 import { activa } from '@/lib/automatizaciones'
-import { whatsappConCodigos, type Red } from '@/lib/redes-lead'
-import { refDePersona, registrarLeadDeComentario } from '@/lib/redes-lead-servidor'
+import { reglasDeVoz } from '@/lib/oferta-agente'
+import { calculadoraConCodigos, conCalculadora, whatsappConCodigos, type Red } from '@/lib/redes-lead'
+import { proyectosUrl } from '@/lib/empresa'
+import { estadoDePersona, registrarLeadDeComentario } from '@/lib/redes-lead-servidor'
 
 export const maxDuration = 60
 
@@ -72,7 +74,7 @@ export async function POST(request: NextRequest) {
   // Coherencia (Byron, 2026-10-26): se entrega lo que el reel promete. Con entregable → su enlace. Si el reel promete algo («gratis»,
   // «regalo», «guía», «te envío»…) y no hay entregable, NO se inventa: se responde el comentario y se avisa a Byron para que él lo mande.
   const sinEntregableQuePromete = !entregable && prometeAlgo(caption || par.tema)
-  const respuesta = sinEntregableQuePromete ? '¡Hola! Ya te escribo por mensaje directo 🙌' : par.respuesta_comentario || def.respuesta
+  let respuesta = sinEntregableQuePromete ? '¡Hola! Ya te escribo por mensaje directo 🙌' : par.respuesta_comentario || def.respuesta
   // Atribución: el enlace del DM lleva el código de la pieza (WhatsApp «(Ref: …)», páginas con utm). Los archivos no: su enlace firmado no se modifica.
   const conCodigo = (e: Entregable): Entregable => {
     const c = par.codigo_pieza
@@ -89,7 +91,8 @@ export async function POST(request: NextRequest) {
       .then((r) => r.json()).then((j) => (j?.from?.id ? String(j.from.id) : null)).catch(() => null)
   }
   const usuario = String(b.usuario || '')
-  const ref = deLead ? await refDePersona(db, red, deId, usuario).catch(() => null) : null
+  const persona = deLead ? await estadoDePersona(db, red, deId, usuario).catch(() => null) : null
+  const ref = persona?.ref || null
   if (ref && mensajeDm) {
     // El enlace a WhatsApp conserva su texto («BLACK») y lleva un solo «(Ref: pieza · persona)»; otro entregable (página, calculadora)
     // lleva el código de la pieza en sus utm, como siempre.
@@ -97,6 +100,12 @@ export async function POST(request: NextRequest) {
     let dm = dmBase
     if (e && entregable && e.url !== entregable.url) dm = dm.split(entregable.url).join(e.url)
     mensajeDm = whatsappConCodigos(e ? dmConEnlace(dm, e) : dm, par.codigo_pieza, ref)
+    // Byron: si todavía no usó la calculadora, se le manda ahí (con pieza y persona); si ya quiere avanzar, WhatsApp. Y la conversación
+    // sigue en el mismo privado con el setter (lib/setter-redes*.ts).
+    // La calculadora es de cargotectura: solo en piezas de cargotectura.
+    const deCargotectura = ((par as { servicio?: string }).servicio || ((par as { campana?: string }).campana === 'black-friday-2026' ? 'cargotectura' : '')) === 'cargotectura'
+    if (deCargotectura && !persona?.usoCalculadora) mensajeDm = conCalculadora(mensajeDm, calculadoraConCodigos(proyectosUrl(), red, par.codigo_pieza, ref))
+    else mensajeDm = mensajeDm.replace(/[^\n]*\{calculadora\}[^\n]*\n?/g, '').trim()
   }
   if (sinEntregableQuePromete && !probar) {
     await notificar({ nivel: 'importante', departamento: 'marketing', clave: `palabra-${comentarioId}`,
@@ -104,6 +113,8 @@ export async function POST(request: NextRequest) {
       detalle: `@${String(b.usuario || 'alguien')} comentó: «${texto.slice(0, 200)}».\nEl reel dice: «${caption.slice(0, 200)}».\nRespóndele por mensaje directo con lo prometido (Meta permite hacerlo hasta 7 días después del comentario).` }).catch(() => undefined)
     hecho.aviso = 'Byron'
   }
+  // Reglas de voz de Byron (título «CBR.», nunca «IA», cupos limitados) también en la respuesta pública y en el privado.
+  if (deLead) { respuesta = reglasDeVoz(respuesta).texto; if (mensajeDm) mensajeDm = reglasDeVoz(mensajeDm).texto }
   if (probar) { hecho.comentario = 'respondido (prueba)'; if (mensajeDm) hecho.dm = 'enviado (prueba)'; hecho.textos = { respuesta, dm: mensajeDm } }
   else try {
     const r = await fetch(`https://graph.facebook.com/v22.0/${comentarioId}/replies`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -121,7 +132,7 @@ export async function POST(request: NextRequest) {
     try {
       const servicio = (par as { servicio?: string }).servicio || ((par as { campana?: string }).campana === 'black-friday-2026' ? 'cargotectura' : null)
       const r = await registrarLeadDeComentario(db, { red, deId, usuario, palabra, codigoPieza: par.codigo_pieza, comentario: texto, comentarioId, ref, servicio,
-        dm: !mensajeDm ? 'sin mensaje (lo manda Byron)' : String(hecho.dm || 'sin enviar'), prueba: probar })
+        dm: !mensajeDm ? 'sin mensaje (lo manda Byron)' : String(hecho.dm || 'sin enviar'), dmTexto: mensajeDm || undefined, prueba: probar })
       hecho.lead = r.nuevo ? 'creado' : 'actualizado'; hecho.lead_id = r.leadId
     } catch (e) { hecho.lead = `error: ${(e as Error).message}` }
   }
