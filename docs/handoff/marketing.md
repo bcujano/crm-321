@@ -3,6 +3,13 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.41 · 2026-11-04 — Black Friday redes: nueva sesión dueña única (LEER antes de tocar la campaña)
+
+- Desde hoy una sola sesión («Black Friday redes — dueña») modifica `scripts/redes/black-friday-2026/`, `src/data/black-friday-palabras.json` y las piezas
+  de la campaña; las demás piden en la tabla «Solicitudes» de `docs/handoff/black-friday-redes.md`.
+- Estado verificado con `medir.py` (4-nov 00:41): reel R-V9RP y R-ERMM publicados; 24 carruseles pendientes del 4 al 27-nov; 0 reservas pagadas, 0 leads por pieza salvo 1 en R-V9RP. Solicitudes: ninguna. Nada se regeneró.
+- Pendiente de Byron: borrar a mano el reel mudo (https://www.instagram.com/reel/DfTfux9D4HC/). Apagado automático: 28-nov 00:00.
+
 ## §0.40 · 2026-11-03 (23:00) — BF arrancó: agente de comentarios encendido, ahorro «+ IVA» (LEER antes de tocar la campaña)
 
 - bf-agente creó y encendió `oferta_agente` y `redes_lead` (mismo contenido de las SQL 101 y 102) y probó el camino completo con el reel

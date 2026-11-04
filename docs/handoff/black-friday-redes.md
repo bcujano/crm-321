@@ -26,3 +26,5 @@ Escribir una línea en «Solicitudes» (abajo) con: fecha, quién pide, qué se 
 
 ## Registro de la sesión dueña
 (La sesión dueña anota cada tramo en `docs/handoff/marketing.md`, sección nueva arriba, y deja aquí un resumen de una línea con fecha.)
+
+- 2026-11-04 · Sesión dueña toma el área. Estado verificado (24 carruseles pendientes, 0 reservas), sin solicitudes, nada regenerado. Ver marketing.md §0.41.
