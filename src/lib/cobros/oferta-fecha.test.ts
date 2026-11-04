@@ -7,6 +7,10 @@ vi.mock('@/lib/academy/payphone', () => ({ consultaVenta: vi.fn(), crearLinkPago
 vi.mock('@/lib/academy/plantillas', () => ({ getTransferencia: vi.fn(), textoTransferencia: vi.fn(), transferenciaLista: () => false }))
 vi.mock('@/lib/academy/capi', () => ({ enviarEventoMeta: vi.fn() }))
 vi.mock('@/lib/notificar', () => ({ notificar: vi.fn() }))
+vi.mock('@/lib/precios/servidor', () => ({ listaDePrecios: async () => [
+  { codigo: 'INFORME_LOTE', modalidad: 'fijo', valor: 65, minimo: null, etiqueta: '$65 + IVA' },
+  { codigo: 'INSPECCION_PREENTREGA', modalidad: 'm2', valor: 3, minimo: 350, etiqueta: '$3 por m², mínimo $350 + IVA' },
+] }))
 
 const { leerReserva } = await import('./servidor')
 const { condicionesDe, condicionesDeCobro, leerPromo } = await import('@/lib/oferta-reserva')
@@ -14,11 +18,12 @@ const { condicionesDe, condicionesDeCobro, leerPromo } = await import('@/lib/ofe
 const PROMO = {
   id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00',
   termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador', valor_reserva: 1200, dias_firma: 10,
-  texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio.', cupos: 4, cupos_mes: 'diciembre', lleno: 'Diciembre lleno', bono: '', precio_siguiente: '', plazos: '', condiciones: [],
+  texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio.', cupos: 8, cupos_unidad: 'contenedor', cupos_mes: 'diciembre', agotado: 'Cupos agotados',
+  bonos: [{ codigo: 'INFORME_LOTE', texto: 'Informe del predio' }, { codigo: 'INSPECCION_PREENTREGA', texto: 'Inspección técnica preentrega' }, { codigo: null, texto: 'Tu suite publicada en las cuentas de 321' }], precio_siguiente: '', plazos: '', condiciones: [],
 }
 
-// Cliente de base falso: el ítem de reserva y los cobros pagados (2 módulos).
-function db(cobros: { detalle: unknown }[] = [{ detalle: { config: { modulos: 2 } } }]) {
+// Cliente de base falso: el ítem de reserva y los cobros pagados (2 contenedores).
+function db(cobros: { detalle: unknown }[] = [{ detalle: { config: { contenedores: 2 } } }]) {
   const consulta = (filas: unknown[]) => { const q: Record<string, unknown> = {}; for (const m of ['select', 'eq', 'gte']) q[m] = () => q; q.limit = async () => ({ data: filas, error: null }); return q }
   return { from: (t: string) => consulta(t === 'catalogo_321' ? [{ id: 'r', nombre: 'Reserva de cargotectura', precio: 600, especificaciones: { codigo: 'RESERVA_CARGOTECTURA', promo: PROMO } }] : cobros) } as never
 }
@@ -30,19 +35,30 @@ describe('la oferta se borra sola por fecha', () => {
     expect(r?.promo?.valor_reserva).toBe(1200)
     expect(r?.dias).toBe(10)
     expect(r?.reembolso).toBe(PROMO.texto_reserva)
-    expect(r?.promo?.cupos_quedan).toBe(2)
+    expect(r?.promo?.cupos_quedan).toBe(6)
+    expect(r?.abierta).toBe(true)
+    expect(r?.promo?.bonos.map((b) => b.precio)).toEqual(['$65 + IVA', '$3 por m², mínimo $350 + IVA', null])
+    expect(r?.promo?.bonos_minimo).toBe(600 + 65 + 350)
+  })
+  it('con los 8 cupos tomados se cierra antes de tiempo: «Cupos agotados» y condiciones normales', async () => {
+    const r = await leerReserva(db([{ detalle: { config: { contenedores: 6 } } }, { detalle: { contenedores: 2 } }]), t('2026-11-15T12:00:00-05:00'))
+    expect(r?.promo?.cupos_llenos).toBe(true)
+    expect(r?.abierta).toBe(false)
+    expect(r?.dias).toBe(30)
+    expect(r?.reembolso).toBeNull()
   })
   it('el sábado 28 a las 00:00 de Ecuador (05:00 UTC): sin promo, condiciones normales', async () => {
     for (const iso of ['2026-11-28T00:00:00-05:00', '2026-11-28T05:00:00Z', '2026-12-15T12:00:00-05:00']) {
       const r = await leerReserva(db(), t(iso))
       expect(r?.promo).toBeNull()
+      expect(r?.abierta).toBe(false)
       expect(r?.dias).toBe(30)
       expect(r?.reembolso).toBeNull()
       expect(r?.monto).toBe(600)
     }
   })
-  it('si un cobro pagado no dice sus módulos, el contador no se muestra', async () => {
-    const r = await leerReserva(db([{ detalle: { config: { unidades: '4 suites' } } }]), t('2026-11-10T12:00:00-05:00'))
+  it('si un cobro pagado no dice sus contenedores, el contador no se muestra', async () => {
+    const r = await leerReserva(db([{ detalle: { config: { unidades: '4 suites' } } }]), t('2026-11-10T12:00:00-05:00'))  // sin contenedores
     expect(r?.promo?.cupos_quedan).toBeNull()
   })
 })

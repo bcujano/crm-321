@@ -7,7 +7,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': 
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { maximumFractionDigits: 0 })
 
 export function avisoOferta(o: OfertaPublica | null, destino: string): string {
-  if (!o) return ''
+  if (!o || o.cupos_llenos) return ''
   const cierre = Date.parse(o.termina)
   return `<style>
 #oferta321{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:16px;max-width:calc(100vw - 32px);padding:10px 10px 10px 20px;border-radius:999px;background:#0b0a0f;color:#fdf8ec;font:400 15px/1.2 'Bricolage Grotesque',system-ui,sans-serif;text-decoration:none;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}

@@ -26,7 +26,7 @@ export default async function PaginaCobro({ params, searchParams }: { params: Pr
   const marca = c.linea === 'aiuda' ? 'AiUDA · Byron Cujano' : '321 Soluciones Inmobiliarias'
   const reserva = c.tipo === 'reserva' ? await leerReserva(db) : null
   // Condiciones de oferta: las que guardó este cobro (quien reservó dentro del plazo las conserva) o, si no, la oferta vigente.
-  const oferta = c.tipo === 'reserva' ? condicionesDeCobro(c) ?? (reserva?.promo ? condicionesDe(reserva.promo) : null) : null
+  const oferta = c.tipo === 'reserva' ? condicionesDeCobro(c) ?? (reserva?.abierta && reserva.promo ? condicionesDe(reserva.promo) : null) : null
   const tr = c.forma === 'transferencia' ? await getTransferencia() : null
   const precio = Number((c.detalle as { precio_congelado?: number }).precio_congelado) || 0
   const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola, tengo una pregunta sobre mi pago «${c.concepto}» (${c.referencia}).`)}`

@@ -466,7 +466,9 @@ const INICIAL: Record<Uso, Seleccion> = {
 }
 
 export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props) {
-  const { oferta } = useOferta(null)
+  const { oferta: o } = useOferta(null)
+  // Solo con la oferta abierta (en fecha y con cupos) se descuenta lo que vale la reserva.
+  const oferta = o && !o.cupos_llenos ? o : null
   // `mirando`: qué lista de módulos se ve. Lo elegido se conserva al cambiar de tipo y se va sumando (oficina + hotel + casa).
   const [mirando, setMirando] = useState<Uso>('airbnb')
   const [sel, setSel] = useState<Seleccion>(INICIAL.airbnb)
@@ -544,7 +546,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     guardarCotizacion({
       ciudad: ciudad.label, uso: mixto ? categorias.map((c) => usoDe(c === 'renta' ? uso : c).nombre).join(' + ') : usoSel.nombre, acabado: acabadoSel.nombre, incluye: acabadoSel.incluye,
       lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
-      flete: r.flete, subtotal: r.inversion, iva: r.iva, total: r.inversionConIva, m2: r.m2, unidades: suitesTexto(r.suites.length), modulos: r.modulos,
+      flete: r.flete, subtotal: r.inversion, iva: r.iva, total: r.inversionConIva, m2: r.m2, unidades: suitesTexto(r.suites.length), contenedores: r.contenedores,
       obraM2: r.obraM2, tradicionalM2: trad.m2, difTradPct: difTrad, semanas: r.semanas,
       renta: r.renta ? {
         ganancia: r.renta.ganancia, roi: r.renta.roi, recupera: r.renta.mesRecupera ? anios(r.renta.mesRecupera) : 'más de 10 años', diezAnios: r.renta.diezAnios, mesInicio: r.renta.mesInicio,

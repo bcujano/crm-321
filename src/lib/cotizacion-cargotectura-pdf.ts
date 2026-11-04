@@ -3,14 +3,14 @@
 import { normalizar, prepararFuente } from '@/lib/pdf-321'
 import { POR_QUE_CHICOS } from '@/lib/cargotectura-promesa'
 import datos from '@/data/calculadora-proyecto.json'
-import type { OfertaPublica } from '@/lib/oferta-reserva'
+import { ofertaAbierta, type OfertaPublica } from '@/lib/oferta-reserva'
 
 export type DatosCotizacion = {
   ciudad: string; uso: string; acabado: string; incluye: string[]
   lineas: { texto: string; monto: number }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
   flete: number; subtotal: number; iva: number; total: number; m2: number; unidades: string
-  /** Unidades de módulo (cuentan los cupos de fabricación de la oferta). */
-  modulos?: number
+  /** Contenedores (cuentan los cupos de fabricación de la oferta). */
+  contenedores?: number
   obraM2: number; tradicionalM2: number; difTradPct: number; semanas: number | null
   renta: null | { ganancia: number; roi: number; recupera: string; diezAnios: number; mesInicio: number; administra: string; supuesto: string; tipos: { texto: string; ocupacion: number; tarifa: number }[] }
   fuentes: string[]
@@ -27,7 +27,7 @@ const CARBON: [number, number, number] = [35, 33, 44], PINO: [number, number, nu
 
 export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string; reserva?: { monto: number; dias: number; promo?: OfertaPublica | null } | null }): Promise<Blob> {
   // Oferta vigente al descargar (lib/oferta-reserva.ts): el descuento al firmar se ve en el resumen, en el total y en la reserva.
-  const promo = o.reserva?.promo || null
+  const promo = ofertaAbierta(o.reserva?.promo) ? o.reserva!.promo! : null
   const firmas = promo ? Math.max(0, d.total - promo.valor_reserva) : null
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
@@ -116,7 +116,10 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
       fila(`Reserva ${promo.nombre} (al firmar vale ${usd(promo.valor_reserva)})`, usd(o.reserva.monto), true)
       parrafo(promo.texto_reserva)
       if (promo.precio_siguiente) parrafo(promo.precio_siguiente)
-      if (promo.bono) parrafo(promo.bono)
+      if (promo.bonos.length) {
+        fila(`Bonos si reservas hasta el ${promo.termina_texto}`, promo.bonos_minimo > 0 ? `al menos ${usd(promo.bonos_minimo)}` : '', true)
+        promo.bonos.forEach((b) => fila(`· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}`, b.precio || 'Incluido'))
+      }
       if (promo.plazos) parrafo(promo.plazos)
       parrafo(`Condiciones completas: ${o.web}/cargotectura/black-friday. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar, por el enlace que te enviamos por WhatsApp o por transferencia.`)
     } else {

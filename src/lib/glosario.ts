@@ -2043,10 +2043,10 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   cupos_fabricacion: {
     titulo: 'Cupos de fabricación',
-    que_es: 'Cuántos módulos puede fabricar el taller en el mes. Se cuentan por módulo, no por cliente: un proyecto de 2 módulos ocupa 2 cupos.',
-    de_donde: 'De las reservas ya pagadas y confirmadas. Si alguna no dice cuántos módulos lleva, el contador no se muestra.',
-    efecto: 'Cuando se llenan, las reservas nuevas pasan a la siguiente tanda de fabricación con las mismas condiciones de la oferta.',
-    ejemplo: 'El taller arma 4 a la vez; con una reserva de 2 módulos pagada, quedan 2 cupos.',
+    que_es: 'Cuántos contenedores fabrica el taller en la oferta. Un cupo es un contenedor: un módulo de 30 m² ocupa 1 y uno de 60 m² ocupa 2.',
+    de_donde: 'De las reservas ya pagadas y confirmadas. Si alguna no dice cuántos contenedores lleva, el contador no se muestra.',
+    efecto: 'Cuando se acaban, la oferta se cierra antes de la fecha y se muestra «Cupos agotados».',
+    ejemplo: 'Hay 8 cupos; con una reserva pagada de un módulo de 60 m², quedan 6.',
   },
   plazo_firma: {
     titulo: 'Plazo para firmar',
@@ -2062,11 +2062,18 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Si reservas dentro de la oferta, tu proyecto queda con el precio de este año aunque firmes o construyas el siguiente.',
     ejemplo: 'Reservas en noviembre: tu cotización mantiene el precio de este año aunque la obra empiece en enero.',
   },
+  bonos_oferta: {
+    titulo: 'Bonos de la oferta',
+    que_es: 'Servicios de 321 que recibes sin costo si reservas dentro de la oferta.',
+    de_donde: 'El precio de cada bono es el de la lista vigente de 321. El total es lo mínimo que valen; algunos dependen de tu proyecto (por m² o por porcentaje).',
+    efecto: 'Quedan guardados en tu reserva: los conservas aunque la oferta ya haya terminado.',
+    ejemplo: 'El informe del predio y la factibilidad van incluidos aunque firmes en diciembre.',
+  },
   bono_administracion: {
     titulo: 'Bono de administración',
-    que_es: 'Los primeros meses de administración de tu propiedad por 321 sin la comisión sobre la ganancia.',
+    que_es: 'Los primeros meses de administración de tu propiedad por 321 sin la comisión de administración.',
     de_donde: 'De las condiciones de la oferta. Aplica solo si eliges que 321 administre tu proyecto en renta.',
-    efecto: 'Esos meses recibes la ganancia completa de la renta; después rige la comisión normal.',
-    ejemplo: 'Tus suites ganan $2.000 en el primer mes: recibes los $2.000, sin descontar la comisión.',
+    efecto: 'Esos meses no se descuenta la comisión; después rige la comisión normal de la lista de precios.',
+    ejemplo: 'Tus suites reciben $2.000 en reservas el primer mes: no se descuenta la comisión de 321.',
   },
 }

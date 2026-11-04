@@ -74,6 +74,11 @@ export function FranjaBlackFriday({ inicial }: { inicial: OfertaPublica | null }
   const { oferta: o, ahora } = useOferta(inicial)
   if (!o) return null
   const f = ahora == null ? null : faltan(o.termina, ahora)
+  if (o.cupos_llenos) return (
+    <div className="sticky top-0 z-[45] flex items-center justify-center gap-3 px-4 py-2.5 text-[13px] sm:text-[15px]" style={{ background: NEGRO, color: BLANCO }}>
+      <span className="font-semibold tracking-[0.18em] uppercase" style={{ color: CALENDULA }}>Black Friday</span><span>{o.agotado}</span>
+    </div>
+  )
   return (
     <div className="sticky top-0 z-[45] flex items-center justify-center gap-3 sm:gap-5 px-4 py-2.5 text-[13px] sm:text-[15px]" style={{ background: NEGRO, color: BLANCO }}>
       <span className="shrink-0 font-semibold tracking-[0.18em] uppercase" style={{ color: CALENDULA }}>Black Friday</span>
@@ -89,6 +94,15 @@ export function FranjaBlackFriday({ inicial }: { inicial: OfertaPublica | null }
 export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPublica | null; /** '/cargotectura' fuera de la página principal. */ base?: string }) {
   const { oferta: o, ahora } = useOferta(inicial)
   if (!o) return null
+  // Cupos agotados: la oferta se cerró antes de tiempo; se dice así, sin cifras de la oferta ni botones de reservarla.
+  if (o.cupos_llenos) return (
+    <section id="black-friday" className="px-4 sm:px-8 py-16 sm:py-20 scroll-mt-12" style={{ background: NEGRO, color: BLANCO }}>
+      <div className="mx-auto max-w-[1400px]">
+        <p className="text-[13px] sm:text-[15px] font-semibold uppercase tracking-[0.32em]" style={{ color: CALENDULA }}>{o.nombre}</p>
+        <p className="mt-4 leading-[0.9] tracking-[-0.04em] text-[56px] sm:text-[110px]" style={marca}>{o.agotado}</p>
+      </div>
+    </section>
+  )
   return (
     <section id="black-friday" className="relative overflow-hidden px-4 sm:px-8 py-20 sm:py-28 scroll-mt-12" style={{ background: NEGRO, color: BLANCO }}>
       <div className="mx-auto max-w-[1400px]">
@@ -113,11 +127,10 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
           </div>
         </div>
 
-        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl sm:grid-cols-3" style={{ background: 'rgba(253,248,236,.14)' }}>
+        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl sm:grid-cols-2" style={{ background: 'rgba(253,248,236,.14)' }}>
           {[
             { t: 'Precio 2026 asegurado', x: o.precio_siguiente, a: 'precio_anio' },
             { t: `${o.dias_firma} días para firmar`, x: o.texto_reserva, a: 'plazo_firma' },
-            { t: 'Bono de administración', x: o.bono, a: 'bono_administracion' },
           ].filter((c) => c.x).map((c) => (
             <div key={c.t} className="p-6 sm:p-8" style={{ background: NEGRO }}>
               <p className="flex items-center gap-2 text-[18px] sm:text-[22px] font-semibold">{c.t} <Ayuda termino={c.a} /></p>
@@ -125,6 +138,27 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
             </div>
           ))}
         </div>
+
+        {o.bonos.length > 0 && (
+          <div className="mt-14">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h3 className="flex items-center gap-2 text-[26px] sm:text-[40px] leading-none tracking-[-0.03em]" style={marca}>Bonos si reservas hasta el {o.termina_texto.split(' a las ')[0]} <Ayuda termino="bonos_oferta" /></h3>
+              {o.bonos_minimo > 0 && <p className="text-[15px] sm:text-[18px] opacity-80">Valen al menos <b style={{ color: CALENDULA }}>{usd(o.bonos_minimo)}</b></p>}
+            </div>
+            <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl sm:grid-cols-2" style={{ background: 'rgba(253,248,236,.14)' }}>
+              <li className="flex items-baseline justify-between gap-4 p-5 sm:p-6" style={{ background: NEGRO }}>
+                <span>Tu reserva de {usd(o.monto_reserva)} vale {usd(o.valor_reserva)} al firmar</span><span className="shrink-0 font-semibold" style={{ color: CALENDULA }}>+{usd(o.valor_reserva - o.monto_reserva)}</span>
+              </li>
+              {o.bonos.map((b) => (
+                <li key={b.texto} className="flex items-baseline justify-between gap-4 p-5 sm:p-6" style={{ background: NEGRO }}>
+                  <span>{b.texto}{b.condicion && <span className="opacity-60"> · {b.condicion}</span>}</span>
+                  <span className="shrink-0 text-right text-[14px] opacity-80">{b.precio || 'Incluido'}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[13px] opacity-60">Precios de la lista vigente de 321.</p>
+          </div>
+        )}
 
         {o.plazos && <p className="mt-8 text-[20px] sm:text-[28px] italic" style={{ fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }}>{o.plazos}</p>}
 
@@ -140,7 +174,7 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
 /** Recordatorio corto entre secciones: la misma oferta, una línea, el tiempo y el botón. */
 export function RecordatorioBlackFriday({ inicial, texto, href = '#reservar', cta = 'Reservar' }: { inicial: OfertaPublica | null; texto?: string; href?: string; cta?: string }) {
   const { oferta: o, ahora } = useOferta(inicial)
-  if (!o) return null
+  if (!o || o.cupos_llenos) return null
   const f = ahora == null ? null : faltan(o.termina, ahora)
   const cupos = fraseCupos(o)
   return (
