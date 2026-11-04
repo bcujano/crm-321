@@ -11,7 +11,7 @@ import { notificar } from '@/lib/notificar'
 import { esTelefonoDemo } from '@/lib/demo'
 import { appUrl } from '@/lib/empresa'
 import { listaDePrecios } from '@/lib/precios/servidor'
-import { bonoConPrecio, bonosMinimo, condicionesDe, condicionesDeCobro, cuposQuedan, leerPromo, promoVigente, type OfertaPublica, type PromoReserva } from '@/lib/oferta-reserva'
+import { ahorroDeConfig, bonoConPrecio, bonosMinimo, etiquetaPct, fraseDescuento, condicionesDe, condicionesDeCobro, cuposQuedan, leerPromo, promoVigente, type OfertaPublica, type PromoReserva } from '@/lib/oferta-reserva'
 import {
   CODIGO_RESERVA, DIAS_RESERVA, errorDelPedido, linkVigente, nuevaReferenciaCobro, nuevaVenta, nuevoToken, redondear, textoWhatsApp,
   usd, ventaCoincide, TIPOS_COBRO, FORMAS_COBRO, type Cobro, type FormaCobro, type PedidoCobro,
@@ -46,7 +46,7 @@ export async function leerReserva(db: Cliente = getServiceClient(), ahora = Date
     const [pagadas, lista] = await Promise.all([cuposOferta(db, p), listaDePrecios().catch(() => [])])
     // Cada bono con su precio real de la misma lista que publica /api/publico/precios (nunca escrito a mano).
     const bonos = p.bonos.map((b) => bonoConPrecio(b, b.codigo ? lista.find((f) => f.codigo === b.codigo) : null))
-    return { ...p, monto_reserva: monto, reservas_pagadas: pagadas, cupos_quedan: cuposQuedan(p.tanda, pagadas), bonos, bonos_minimo: bonosMinimo(bonos, p.valor_reserva, monto, p.descuento_pct) }
+    return { ...p, monto_reserva: monto, reservas_pagadas: pagadas, cupos_quedan: cuposQuedan(p.tanda, pagadas), bonos, bonos_minimo: bonosMinimo(bonos) }
   })() : null
   const abierta = !!promo
   return {
@@ -190,7 +190,8 @@ export async function textoParaEnviar(db: Cliente, c: Cobro) {
     nombre: lead?.nombre, enlace: enlaceCobro(c), transferencia: tr ? `${textoTransferencia(tr)} · Referencia: ${c.referencia}` : null,
     // Quien reservó dentro del plazo conserva sus condiciones (guardadas en el cobro), aunque la oferta pública ya no exista.
     ...(() => { const p = condicionesDeCobro(c) ?? (reserva?.abierta && reserva.promo ? condicionesDe(reserva.promo) : null)
-      return p ? { diasReserva: p.dias_firma, reembolso: p.texto_reserva, promo: p } : { diasReserva: reserva?.dias, reembolso: reserva?.reembolso, promo: null } })(),
+      const a = p ? ahorroDeConfig(p.descuentos, (c.detalle as { config?: unknown } | null)?.config) : null
+      return p ? { diasReserva: p.dias_firma, reembolso: p.texto_reserva, promo: { nombre: p.nombre, frase: fraseDescuento(p), ahorro: a?.ahorro ?? null, etiqueta: a ? etiquetaPct(a.pcts) : null } } : { diasReserva: reserva?.dias, reembolso: reserva?.reembolso, promo: null } })(),
   })
 }
 

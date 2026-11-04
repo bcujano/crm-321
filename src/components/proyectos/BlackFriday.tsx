@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
-import { faltan, fraseCupos, promoVigente, type OfertaPublica } from '@/lib/oferta-reserva'
+import { descuentoMaximo, faltan, fraseCupos, fraseDescuento, promoVigente, textoTramos, type OfertaPublica } from '@/lib/oferta-reserva'
 
 const NEGRO = '#0b0a0f', CALENDULA = '#fcbd1c', BLANCO = '#fdf8ec'
 const marca = { fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }
@@ -77,8 +77,8 @@ export function FranjaBlackFriday({ inicial }: { inicial: OfertaPublica | null }
   return (
     <div aria-hidden={!ver} className={`${fija} flex items-center justify-center gap-3 sm:gap-5 px-4 py-2.5 text-[13px] sm:text-[15px]`} style={{ background: NEGRO, color: BLANCO }}>
       <span className="shrink-0 font-semibold tracking-[0.18em] uppercase" style={{ color: CALENDULA }}>Black Friday</span>
-      <span className="min-w-0 truncate sm:hidden"><b>{usd(o.monto_reserva)}</b> vale <b style={{ color: CALENDULA }}>{usd(o.valor_reserva)}</b>{f ? ` · ${f.dias} d ${f.horas} h` : ''}</span>
-      <span className="hidden min-w-0 truncate sm:inline">Reserva con {usd(o.monto_reserva)} y al firmar se descuentan {usd(o.valor_reserva)}<span className="hidden lg:inline"> · hasta el {o.termina_texto}</span></span>
+      <span className="min-w-0 truncate sm:hidden">Hasta <b style={{ color: CALENDULA }}>{descuentoMaximo(o)} %</b> menos</span>
+      <span className="hidden min-w-0 truncate sm:inline">Hasta <b style={{ color: CALENDULA }}>{descuentoMaximo(o)} % de descuento</b> en tu cargotectura<span className="hidden lg:inline"> · hasta el {o.termina_texto}</span></span>
       {f && <span className="hidden sm:inline shrink-0 tabular-nums opacity-80">{f.dias} d {dos(f.horas)} h {dos(f.minutos)} min</span>}
       <a href="#reservar" className="shrink-0 inline-flex items-center gap-1 rounded-[10px] px-3 py-1 font-semibold" style={{ background: CALENDULA, color: NEGRO }}>Reservar <ArrowRight size={14} /></a>
     </div>
@@ -99,10 +99,10 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
 
         <div className="mt-10 sm:mt-14 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:items-end">
           <div>
-            <p className="mb-2 sm:mb-4 text-[15px] sm:text-[18px] opacity-70">Tu reserva de</p>
-            <p className="leading-[0.85] tracking-[-0.04em] text-[96px] sm:text-[170px] xl:text-[220px]" style={marca}>{usd(o.monto_reserva)}</p>
-            <p className="mt-3 mb-2 sm:mb-4 flex items-center gap-2 text-[15px] sm:text-[18px] opacity-70">vale al firmar <Ayuda termino="oferta_reserva" /></p>
-            <p className="leading-[0.85] tracking-[-0.04em] text-[96px] sm:text-[170px] xl:text-[220px]" style={{ ...marca, color: CALENDULA }}>{usd(o.valor_reserva)}</p>
+            <p className="mb-2 sm:mb-4 text-[15px] sm:text-[18px] opacity-70">Hasta</p>
+            <p className="leading-[0.85] tracking-[-0.04em] text-[120px] sm:text-[220px] xl:text-[280px]" style={{ ...marca, color: CALENDULA }}>{descuentoMaximo(o)} %</p>
+            <p className="mt-3 flex items-center gap-2 text-[22px] sm:text-[34px] leading-tight" style={marca}>de descuento en tu cargotectura <Ayuda termino="oferta_reserva" /></p>
+            <p className="mt-3 max-w-[560px] text-[15px] sm:text-[17px] leading-relaxed opacity-75">{textoTramos(o)}, sobre el precio de cada módulo con el transporte incluido. Reservas con {usd(o.monto_reserva)}, que se descuentan completos al firmar.</p>
           </div>
           <div className="space-y-6">
             <div>
@@ -132,9 +132,6 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
               {o.bonos_minimo > 0 && <p className="text-[15px] sm:text-[18px] opacity-80">Valen al menos <b style={{ color: CALENDULA }}>{usd(o.bonos_minimo)}</b></p>}
             </div>
             <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl sm:grid-cols-2" style={{ background: 'rgba(253,248,236,.14)' }}>
-              <li className="flex items-baseline justify-between gap-4 p-5 sm:p-6" style={{ background: NEGRO }}>
-                <span>Tu reserva de {usd(o.monto_reserva)} vale {usd(o.valor_reserva)} al firmar</span><span className="shrink-0 font-semibold" style={{ color: CALENDULA }}>+{usd(o.valor_reserva - o.monto_reserva)}</span>
-              </li>
               {o.bonos.map((b) => (
                 <li key={b.texto} className="flex flex-col gap-1 p-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:p-6" style={{ background: NEGRO }}>
                   <span>{b.texto}{b.condicion && <span className="opacity-60"> · {b.condicion}</span>}</span>
@@ -168,7 +165,7 @@ export function RecordatorioBlackFriday({ inicial, texto, href = '#reservar', ct
       <div className="mx-auto flex max-w-[1400px] flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-[0.3em]" style={{ color: CALENDULA }}>Black Friday · hasta el {o.termina_texto}</p>
-          <p className="mt-2 text-[24px] sm:text-[34px] leading-tight" style={marca}>{texto || `Reserva con ${usd(o.monto_reserva)}. Al firmar se descuentan ${usd(o.valor_reserva)}.`}</p>
+          <p className="mt-2 text-[24px] sm:text-[34px] leading-tight" style={marca}>{texto || `${fraseDescuento(o)} en tu cargotectura.`}</p>
           <p className="mt-2 text-[14px] opacity-70">{[f ? `Quedan ${f.dias} días y ${f.horas} horas` : null, cupos].filter(Boolean).join(' · ')}</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
@@ -187,7 +184,7 @@ export function CintaBlackFriday({ inicial }: { inicial: OfertaPublica | null })
   const { oferta: o } = useOferta(inicial)
   if (!o) return null
   const frases = [
-    `Tu reserva de ${usd(o.monto_reserva)} vale ${usd(o.valor_reserva)}`,
+    fraseDescuento(o),
     `Hasta el ${o.termina_texto.split(' a las ')[0]}`,
     fraseCupos(o),
     o.bonos_minimo > 0 ? `Bonos que valen al menos ${usd(o.bonos_minimo)}` : null,

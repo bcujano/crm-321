@@ -24,9 +24,9 @@ const PROMO = {
   // Exclusivo: el viernes 27 a las 23:59:59 todavía vale; el sábado 28 a las 00:00 de Ecuador ya no.
   termina: '2026-11-28T00:00:00-05:00',
   termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador',
-  valor_reserva: 1200,
-  // Descuento como porcentaje del precio del proyecto (p. ej. 5). null = el ahorro fijo de siempre (valor − monto). Lo decide Byron.
-  descuento_pct: null,
+  // Descuento por tamaño de módulo (Byron, 2026-11-03, noche; reemplaza «tu reserva de $600 vale $1.200»): a cada módulo le toca el
+  // porcentaje del tramo más alto que alcanza, sobre su precio vigente del catálogo con el flete dentro, más su IVA.
+  descuentos: [{ desde_m2: 30, pct: 5 }, { desde_m2: 60, pct: 10 }],
   dias_firma: 10,
   texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio. Se descuenta completa del valor de tu proyecto. Tienes 10 días para firmar. Si en ese tiempo decides no seguir, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.',
   // Un cupo es un cliente (una reserva pagada), sin importar el tamaño del proyecto. INTERNO: tandas de 8 (el conteo solo en el CRM).
@@ -63,7 +63,7 @@ const { promo: _previa, ...resto } = r.especificaciones || {}
 const especificaciones = quitar ? resto : { ...resto, promo: PROMO }
 
 console.log(`${aplicar ? 'APLICANDO' : 'SIMULACRO'} · ${r.nombre} ($${r.precio}, ${r.activo ? 'activo' : 'INACTIVO'})`)
-console.log(quitar ? '  - quita la promo' : `  ~ promo ${PROMO.id}: ${PROMO.empieza} → ${PROMO.termina} · vale $${PROMO.valor_reserva} · tandas de ${PROMO.tanda} · ${PROMO.bonos.length} bonos · ${PROMO.dias_firma} días`)
+console.log(quitar ? '  - quita la promo' : `  ~ promo ${PROMO.id}: ${PROMO.empieza} → ${PROMO.termina} · descuentos ${PROMO.descuentos.map((d) => `${d.pct} % desde ${d.desde_m2} m²`).join(', ')} · tandas de ${PROMO.tanda} · ${PROMO.bonos.length} bonos · ${PROMO.dias_firma} días`)
 if (!aplicar) console.log('(simulacro: agrega --aplicar)')
 else {
 const dir = path.join(os.homedir(), 'Documents', 'respaldos-crm321', new Date().toISOString().slice(0, 10) + '-oferta-reserva')

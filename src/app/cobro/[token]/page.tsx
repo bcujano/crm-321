@@ -6,7 +6,7 @@ import { CheckCircle2, CreditCard, Landmark, ShieldCheck, MessageCircle } from '
 import { getServiceClient } from '@/lib/supabase'
 import { getTransferencia, textoTransferencia, transferenciaLista } from '@/lib/academy/plantillas'
 import { leerReserva, verificarCobro } from '@/lib/cobros/servidor'
-import { condicionesDe, condicionesDeCobro, cuentaOferta } from '@/lib/oferta-reserva'
+import { ahorroDeConfig, condicionesDe, condicionesDeCobro, cuentaOferta, etiquetaPct, fraseDescuento } from '@/lib/oferta-reserva'
 import { TIPOS_COBRO, usd, type Cobro } from '@/lib/cobros/reglas'
 import { whatsappRedes } from '@/lib/empresa'
 
@@ -54,10 +54,11 @@ export default async function PaginaCobro({ params, searchParams }: { params: Pr
             // Oferta vigente (lib/oferta-reserva.ts): el texto aprobado va tal cual, con lo que vale la reserva al firmar.
             <div className="mt-6 rounded-xl p-4 text-sm" style={{ background: '#0b0a0f', color: '#fff' }}>
               <p className="text-xs tracking-[0.2em] uppercase" style={{ color: CALENDULA }}>{oferta.nombre}</p>
-              <p className="mt-2 text-lg font-semibold">Pagas {usd(c.monto)} hoy y al firmar se descuentan {usd(oferta.valor_reserva)} del total: ahorras {usd(cuentaOferta(0, c.monto, oferta.valor_reserva).ahorro)}.</p>
-              {precio > 0 && (() => { const k = cuentaOferta(precio, c.monto, oferta.valor_reserva, oferta.descuento_pct); return (
-                <p className="mt-1 opacity-90">Precio total de tu proyecto: <s className="opacity-60">{usd(precio)}</s> <b>{usd(k.precioTotal)}</b> · saldo después de la reserva {usd(k.saldo)}.</p>
-              ) })()}
+              {/* El descuento de SU proyecto, con los módulos que guardó la reserva; sin ellos, solo el «hasta» (regla C) */}
+              {(() => { const a = ahorroDeConfig(oferta.descuentos, (c.detalle as { config?: unknown }).config); const k = a && precio > 0 ? cuentaOferta(precio, c.monto, a.ahorro) : null; return k ? <>
+                <p className="mt-2 text-lg font-semibold">Black Friday {etiquetaPct(a!.pcts)} · Ahorras {usd(k.ahorro)}</p>
+                <p className="mt-1 opacity-90">Precio total de tu proyecto: <s className="opacity-60">{usd(precio)}</s> <b>{usd(k.precioTotal)}</b>. Tu reserva de {usd(c.monto)} se descuenta completa al firmar: saldo {usd(k.saldo)}.</p>
+              </> : <p className="mt-2 text-lg font-semibold">{fraseDescuento(oferta)} en tu proyecto. Tu reserva de {usd(c.monto)} se descuenta completa del total al firmar.</p> })()}
               <p className="mt-2 opacity-80">{oferta.texto_reserva}</p>
             </div>
           ) : (

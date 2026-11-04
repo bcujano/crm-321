@@ -108,14 +108,17 @@ export function linkVigente(c: Pick<Cobro, 'link' | 'link_creado_at'>, ahora = D
 }
 
 /** Texto de WhatsApp que Byron revisa y envía él mismo. Nada sale solo. */
-export function textoWhatsApp(c: Pick<Cobro, 'concepto' | 'monto' | 'tipo' | 'forma' | 'cuota_n' | 'cuotas_total'>, o: { nombre?: string | null; enlace: string; transferencia?: string | null; diasReserva?: number; reembolso?: string | null; promo?: { nombre: string; valor_reserva: number } | null }) {
+export function textoWhatsApp(c: Pick<Cobro, 'concepto' | 'monto' | 'tipo' | 'forma' | 'cuota_n' | 'cuotas_total'>, o: { nombre?: string | null; enlace: string; transferencia?: string | null; diasReserva?: number; reembolso?: string | null; promo?: { nombre: string; frase: string; ahorro?: number | null; etiqueta?: string | null } | null }) {
   const nombre = String(o.nombre || '').trim().split(/\s+/)[0]
   const saludo = nombre ? `Hola ${nombre},` : 'Hola,'
   const que = c.tipo === 'cuota' && c.cuota_n ? `la cuota ${c.cuota_n}${c.cuotas_total ? ` de ${c.cuotas_total}` : ''} de ${c.concepto}` : c.concepto
   const lineas = [`${saludo} te comparto el enlace para pagar ${que}: ${usd(c.monto)}.`, '', o.enlace]
   if (c.tipo === 'reserva') {
-    // En oferta (lib/oferta-reserva.ts) va el texto aprobado tal cual (llega en `reembolso`) y lo que vale la reserva al firmar.
-    if (o.promo) lineas.push('', `${o.promo.nombre}: pagas ${usd(c.monto)} hoy y al firmar se descuentan ${usd(o.promo.valor_reserva)} del total. Ahorras ${usd(Math.max(0, o.promo.valor_reserva - c.monto))}.`)
+    // En oferta (lib/oferta-reserva.ts) va el descuento de SU proyecto (si la reserva trajo sus módulos) y el texto aprobado tal cual
+    // (llega en `reembolso`). Sin los módulos no se dice ningún monto: solo el «hasta».
+    if (o.promo) lineas.push('', o.promo.ahorro && o.promo.etiqueta
+      ? `${o.promo.nombre} ${o.promo.etiqueta}: en tu proyecto ahorras ${usd(o.promo.ahorro)}. Tu reserva de ${usd(c.monto)} se descuenta completa del total al firmar.`
+      : `${o.promo.nombre}: ${o.promo.frase.toLowerCase()} en tu proyecto. Tu reserva de ${usd(c.monto)} se descuenta completa del total al firmar.`)
     else lineas.push('', `La reserva congela el precio de tu cotización ${o.diasReserva || DIAS_RESERVA} días, separa tu cupo de fabricación y se descuenta del valor al firmar.`)
     if (o.reembolso) lineas.push(o.reembolso)
   }

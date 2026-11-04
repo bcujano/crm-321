@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { leerReserva } from '@/lib/cobros/servidor'
-import { paraPublico } from '@/lib/oferta-reserva'
+import { fraseDescuento, paraPublico, textoTramos } from '@/lib/oferta-reserva'
 import { EMPRESA, proyectosUrl } from '@/lib/empresa'
 import { PortadaBlackFriday } from '@/components/proyectos/BlackFriday'
 import datos from '@/data/calculadora-proyecto.json'
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const r = await leerReserva().catch(() => null)
   const o = r?.promo
   const titulo = o ? `${o.nombre} · condiciones · ${EMPRESA.nombre}` : `Condiciones de la reserva · ${EMPRESA.nombre}`
-  const descripcion = o ? `Tu reserva de ${usd(o.monto_reserva)} vale ${usd(o.valor_reserva)} al firmar. Hasta el ${o.termina_texto}.` : 'Condiciones de la reserva de cargotectura.'
+  const descripcion = o ? `${fraseDescuento(o)} en tu cargotectura. Hasta el ${o.termina_texto}.` : 'Condiciones de la reserva de cargotectura.'
   return { title: titulo, description: descripcion, alternates: { canonical: `${proyectosUrl()}/black-friday` }, openGraph: { title: titulo, description: descripcion, url: `${proyectosUrl()}/black-friday`, type: 'website', locale: 'es_EC' } }
 }
 
@@ -47,10 +47,11 @@ export default async function CondicionesBlackFriday() {
               <ol className="mt-10 space-y-7 text-[16px] sm:text-[18px] leading-relaxed">
                 {[
                   ['Vigencia', `Desde el ${fecha(o.empieza)} hasta el ${o.termina_texto}. El ${fecha(o.termina)} a las 00:00 la reserva vuelve a sus condiciones normales.`],
-                  ['La reserva', `Pagas ${usd(o.monto_reserva)}. Al firmar se descuentan ${usd(o.valor_reserva)} del valor total de tu proyecto.`],
+                  ['El descuento', `${textoTramos(o)}. Se calcula sobre el precio de cada módulo de la lista vigente de 321, con el transporte incluido, más su IVA. Los extras no llevan descuento.`],
+                  ['La reserva', `Pagas ${usd(o.monto_reserva)}. Se descuentan completos del valor total de tu proyecto al firmar.`],
                   ['Plazo, reembolso y cupo', o.texto_reserva],
                   ['Cupos', 'Un cupo es una reserva pagada, sin importar el tamaño del proyecto.'],
-                  ['Bonos', [`Tu reserva de ${usd(o.monto_reserva)} vale ${usd(o.valor_reserva)} al firmar`, ...o.bonos.map((b) => `${b.texto}${b.condicion ? ` (${b.condicion})` : ''}${`: ${b.precio || b.etiqueta || 'Incluido'}`}`)].join(' · ') + (o.bonos_minimo > 0 ? `. En total valen al menos ${usd(o.bonos_minimo)} con los precios de la lista vigente de 321.` : '.')],
+                  ['Bonos', [...o.bonos.map((b) => `${b.texto}${b.condicion ? ` (${b.condicion})` : ''}${`: ${b.precio || b.etiqueta || 'Incluido'}`}`)].join(' · ') + (o.bonos_minimo > 0 ? `. En total valen al menos ${usd(o.bonos_minimo)} con los precios de la lista vigente de 321.` : '.')],
                   ['Precio 2027', o.precio_siguiente],
                   ['Plazos', `${o.plazos} Tiempos de fábrica: ${fabrica}, más ${t.semanas_instalacion} semana de instalación y ${t.semanas_lanzamiento} de lanzamiento.`],
                   ['Cómo pagas', `Con tarjeta de crédito o débito por PayPhone, o por transferencia a ${c.banco} (${c.tipo.toLowerCase()} ${c.numero}, ${c.titular}, RUC ${c.ruc}).`],

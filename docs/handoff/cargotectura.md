@@ -4,6 +4,17 @@
 
 ## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
 
+**MÁS RECIENTE (2026-11-03, noche 4) — Byron cambió la oferta; manda sobre todo lo de abajo:**
+- **Descuento por tamaño de módulo**, en la configuración (`promo.descuentos: [{desde_m2: 30, pct: 5}, {desde_m2: 60, pct: 10}]`, cargado con `oferta-black-friday-2026.mjs --aplicar`, respaldo en Documents/respaldos-crm321). A cada módulo le toca el tramo más alto que alcanza, sobre su precio vigente con flete (sin IVA), más el IVA que deja de pagar. **Los extras no llevan descuento** (se dice en condiciones y glosario). Reglas: `ahorroOferta`, `cuentaDeCotizacion`, `ahorroDeConfig`, `etiquetaPct`, `fraseDescuento`, `textoTramos` en `lib/oferta-reserva.ts`. Ejemplo real: 60 m² lujo Montañita $49.679 + IVA → «Black Friday −10 % · Ahorras $5.713».
+- **Fuera «$600 vale $1.200»** de todo: `valor_reserva` ya no existe. La reserva vuelve a ser $600 que se descuentan completos al firmar. Sin el bono «+$600»; «Valen al menos» = solo bonos ($1.909). Titular: «Hasta 10 % de descuento».
+- La reserva manda sus módulos (`config.modulos`, `subtotal`, `iva`) para que el cobro, la página de pago y el WhatsApp digan el ahorro de SU proyecto; sin módulos solo el «hasta» (regla C).
+- **Un solo botón de pago** otra vez («Reservar $600» despliega tarjeta y transferencia).
+- **Pantalla final de la animación** rehecha en clave editorial: sin caja, velo oscuro, «Hasta 10 % de descuento» en serif grande y «Hasta el 27 de noviembre de 2026» en latón. El contenedor rotulado (A) sigue.
+- **Para inversionistas:** los dos botones al pie, mismo alto (60 px) y ancho (250 px; ancho completo en celular).
+- cotiza.321 (rama `claude/black-friday`): misma cuenta por módulo (`lib/oferta.ts`), aviso «Hasta 10 % de descuento».
+- **Agente de WhatsApp (`lib/oferta-agente.ts`, de bf-agente):** todavía pide `valor_reserva`; con la oferta nueva queda en «sin dato» (no dice nada falso) hasta que esa sesión lea `descuentos`.
+- Capturas: `docs/capturas/black-friday/v2-*.png`.
+
 **MÁS RECIENTE (2026-11-03, noche 3) — Black Friday dentro de la animación de portada:**
 - **A · contenedor rotulado:** la piel de acero que llega en el camión y sube la grúa va en negro con «BLACK FRIDAY» grande en crema y «Hasta el 27 de noviembre de 2026» en latón (`components/proyectos/Armado.tsx`, prop `rotulo`). Al abrirse a la luz sigue igual.
 - **B · cierre en grande:** sobre la foto real del final, «BLACK FRIDAY» gigante y la fecha (`data-c="bf-final"`, entra en t=164 de la línea de tiempo). Enlaza a `#black-friday`.

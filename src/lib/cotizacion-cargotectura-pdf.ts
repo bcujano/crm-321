@@ -3,11 +3,12 @@
 import { normalizar, prepararFuente } from '@/lib/pdf-321'
 import { POR_QUE_CHICOS } from '@/lib/cargotectura-promesa'
 import datos from '@/data/calculadora-proyecto.json'
-import { cuentaOferta, ofertaAbierta, type OfertaPublica } from '@/lib/oferta-reserva'
+import { cuentaDeCotizacion, fraseDescuento, textoTramos, ofertaAbierta, type OfertaPublica } from '@/lib/oferta-reserva'
 
 export type DatosCotizacion = {
   ciudad: string; uso: string; acabado: string; incluye: string[]
-  lineas: { texto: string; monto: number }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
+  /** `m2`: m² de un módulo de la línea (define su descuento en la oferta). */
+  lineas: { texto: string; monto: number; m2?: number }[]; extras: { texto: string; monto: number }[]; porCotizar: string[]
   flete: number; subtotal: number; iva: number; total: number; m2: number; unidades: string
   /** Contenedores (cuentan los cupos de fabricación de la oferta). */
   contenedores?: number
@@ -26,10 +27,11 @@ const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const CARBON: [number, number, number] = [35, 33, 44], PINO: [number, number, number] = [0, 100, 52], CREMA: [number, number, number] = [246, 241, 230], CALENDULA: [number, number, number] = [252, 189, 28]
 
 export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string; reserva?: { monto: number; dias: number; promo?: OfertaPublica | null } | null }): Promise<Blob> {
-  // Oferta vigente al descargar (lib/oferta-reserva.ts): el descuento al firmar se ve en el resumen, en el total y en la reserva.
+  // Oferta vigente al descargar (lib/oferta-reserva.ts): el descuento por tamaño de módulo en el resumen, en el total y en la reserva.
   const promo = ofertaAbierta(o.reserva?.promo) ? o.reserva!.promo! : null
-  // La cuenta honesta: precio total que de verdad paga (ahorro = lo que la reserva vale de más) y el saldo después de la reserva.
-  const k = promo ? cuentaOferta(d.total, promo.monto_reserva, promo.valor_reserva, promo.descuento_pct) : null
+  // La cuenta honesta: precio total que de verdad paga con el descuento y el saldo después de la reserva.
+  const bf = promo ? cuentaDeCotizacion(promo, d) : null
+  const k = bf?.k ?? null
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const f = await prepararFuente(doc)
@@ -68,7 +70,7 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
     doc.setFillColor(11, 10, 15); doc.roundedRect(M, y - 4, W - 2 * M, 22, 3, 3, 'F')
     doc.setTextColor(...CALENDULA); doc.setFont(f, 'bold'); doc.setFontSize(9); doc.text(t(`${promo.nombre.toUpperCase()} · HASTA EL ${promo.termina_texto.toUpperCase()}`), M + 5, y + 3)
     doc.setTextColor(255, 255, 255); doc.setFont(f, 'normal'); doc.setFontSize(10)
-    doc.text(t(`Reserva hoy ${usd(k.reserva)}; al firmar se descuentan ${usd(k.descuentoAlFirmar)} del total. Ahorras ${usd(k.ahorro)}.`), M + 5, y + 10)
+    doc.text(t(`${bf!.etiqueta} sobre tus módulos: ahorras ${usd(k.ahorro)}. Tu reserva de ${usd(k.reserva)} se descuenta al firmar.`), M + 5, y + 10)
     doc.setFont(f, 'bold'); doc.setFontSize(13); doc.text(t(`Precio total ${usd(k.precioTotal)}`), W - M - 5, y + 11, { align: 'right' })
     doc.setTextColor(...CARBON); y += 26
   }
@@ -82,8 +84,9 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   doc.setDrawColor(200, 196, 186); doc.line(M, y - 2, W - M, y - 2); y += 2
   fila('Subtotal sin IVA', usd(d.subtotal)); fila('IVA (15 %)', usd(d.iva)); fila('Total con IVA', usd(d.total), true)
   if (promo && k) {
-    fila(`Precio total con ${promo.nombre} (ahorras ${usd(k.ahorro)})`, usd(k.precioTotal), true)
-    fila('· Reserva hoy', usd(k.reserva)); fila('· Al firmar se descuentan del total', `-${usd(k.descuentoAlFirmar)}`); fila('· Saldo después de la reserva', usd(k.saldo))
+    fila(`${promo.nombre} ${bf!.etiqueta} sobre el precio de tus módulos`, `-${usd(k.ahorro)}`)
+    fila(`Precio total con ${promo.nombre}`, usd(k.precioTotal), true)
+    fila('· Reserva hoy (se descuenta del total al firmar)', usd(k.reserva)); fila('· Saldo después de la reserva', usd(k.saldo))
   }
 
   titulo(`Acabado ${d.acabado}: incluye`)
@@ -117,7 +120,8 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   if (o.reserva) {
     titulo('Reserva tu precio')
     if (promo) {
-      fila(`Reserva ${promo.nombre} (al firmar vale ${usd(promo.valor_reserva)})`, usd(o.reserva.monto), true)
+      fila(`Reserva ${promo.nombre} (se descuenta del total al firmar)`, usd(o.reserva.monto), true)
+      parrafo(`${fraseDescuento(promo)}: ${textoTramos(promo)}, sobre el precio de cada módulo con el transporte incluido.`)
       parrafo(promo.texto_reserva)
       if (promo.precio_siguiente) parrafo(promo.precio_siguiente)
       if (promo.bonos.length) {

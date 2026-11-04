@@ -191,7 +191,7 @@ export function semanasObra(modulos: { m2: number; cant: number }[]): number | n
 export type Ajuste = { ocupacion: number | null; tarifas: Record<string, number>; con321: boolean }
 export type Suite = { m2: number; dorm: number; producto: string }
 /** `unitario`: precio del módulo con su flete; `sinFlete`: el mismo sin el flete (para el precio por m² del módulo). */
-export type LineaInversion = { id: string; nombre: string; cant: number; unitario: number; sinFlete: number; precio: number }
+export type LineaInversion = { id: string; nombre: string; cant: number; /** m² de un módulo de la línea. */ m2: number; unitario: number; sinFlete: number; precio: number }
 export type Renta = {
   noches: number; bruto: number; comision: number; limpieza: number; servicios: number; mantenimiento: number; internet: number
   operativo: number; gestion: number; ganancia: number; roi: number; mesInicio: number; mesRecupera: number | null; diezAnios: number
@@ -217,7 +217,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   if (!elegidos.length) return null
   const lineas: LineaInversion[] = elegidos.map(({ p, cant }) => {
     const unitario = precioModulo(p, e.acabado, e.ciudad)
-    return { id: p.id, nombre: p.nombre, cant, unitario, sinFlete: precioUnidad(p, e.acabado, zona), precio: unitario * cant }
+    return { id: p.id, nombre: p.nombre, cant, m2: p.m2, unitario, sinFlete: precioUnidad(p, e.acabado, zona), precio: unitario * cant }
   })
   const modulos = elegidos.reduce((s, x) => s + x.cant, 0)
   const contenedores = elegidos.reduce((s, x) => s + x.cant * x.p.contenedores, 0)

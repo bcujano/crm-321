@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { paraPublico, cuentaOferta, bonoConPrecio, bonosMinimo, cuposQuedan, faltan, fraseCupos, leerPromo, marcaOferta, ultimoDia, ofertaAbierta, promoVigente, type OfertaPublica } from './oferta-reserva'
+import { paraPublico, ahorroOferta, ahorroDeConfig, cuentaDeCotizacion, etiquetaPct, fraseDescuento, pctModulo, textoTramos, cuentaOferta, bonoConPrecio, bonosMinimo, cuposQuedan, faltan, fraseCupos, leerPromo, marcaOferta, ultimoDia, ofertaAbierta, promoVigente, type OfertaPublica } from './oferta-reserva'
 
 const promo = {
   id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00',
-  termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador', valor_reserva: 1200, descuento_pct: null as number | null, dias_firma: 10, texto_reserva: 'Tu reserva…',
+  termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador', descuentos: [{ desde_m2: 60, pct: 10 }, { desde_m2: 30, pct: 5 }], dias_firma: 10, texto_reserva: 'Tu reserva…',
   tanda: 8, cerrada: false, bonos: [], precio_siguiente: '', plazos: '', condiciones: ['La fecha de cierre no se extiende.'],
 }
-const publica = (x: Partial<OfertaPublica>): OfertaPublica => ({ ...promo, monto_reserva: 600, reservas_pagadas: 0, cupos_quedan: 8, bonos: [], bonos_minimo: 600, ...x })
+const publica = (x: Partial<OfertaPublica>): OfertaPublica => ({ ...promo, monto_reserva: 600, reservas_pagadas: 0, cupos_quedan: 8, bonos: [], bonos_minimo: 0, ...x })
 
 describe('oferta de la reserva', () => {
   it('vale hasta el viernes 27 a las 23:59:59 de Ecuador y se apaga el 28 a las 00:00', () => {
@@ -17,7 +17,9 @@ describe('oferta de la reserva', () => {
     expect(promoVigente(null)).toBe(false)
   })
   it('sin un dato esencial no hay oferta (nada a medias)', () => {
-    expect(leerPromo(promo)?.valor_reserva).toBe(1200)
+    expect(leerPromo(promo)?.descuentos).toEqual([{ desde_m2: 30, pct: 5 }, { desde_m2: 60, pct: 10 }]) // ordenados
+    expect(leerPromo({ ...promo, descuentos: [] })).toBeNull()
+    expect(leerPromo({ ...promo, descuentos: [{ desde_m2: 30, pct: 150 }] })).toBeNull() // un porcentaje imposible no se acepta
     expect(leerPromo({ ...promo, texto_reserva: '' })).toBeNull()
     expect(leerPromo({ ...promo, termina: 'mañana' })).toBeNull()
     expect(leerPromo(undefined)).toBeNull()
@@ -44,23 +46,36 @@ describe('oferta de la reserva', () => {
     const estudio = bonoConPrecio({ codigo: 'ESTUDIO_MERCADO', texto: 'Estudio de mercado', nivel: 'básico' }, { modalidad: 'rango', valor: 1500, minimo: null, etiqueta: '$1.500 básico · $3.500 medio', mas_iva: true })
     expect(estudio).toMatchObject({ precio: '$1.500 (básico) + IVA', minimo: 1500 })
     expect(suite.precio).toBeNull()
-    expect(bonosMinimo([informe, inspeccion, admin, suite], 1200, 600)).toBe(600 + 65 + 350)
+    expect(bonosMinimo([informe, inspeccion, admin, suite])).toBe(65 + 350)
     const credito = bonoConPrecio({ codigo: 'CREDITO_ACOMPANADO', texto: 'Crédito', condicion: 'si lo necesitas' }, { modalidad: 'pct_venta', valor: 1.5, minimo: 600, etiqueta: '1,5 %…' })
-    expect(bonosMinimo([informe, credito], 1200, 600)).toBe(600 + 65) // lo condicional no suma
+    expect(bonosMinimo([informe, credito])).toBe(65) // lo condicional no suma
   })
-  it('la cuenta nunca muestra un total menor a lo que paga de verdad', () => {
-    const k = cuentaOferta(59419, 600, 1200)
-    expect(k).toEqual({ precioTotal: 58819, ahorro: 600, reserva: 600, descuentoAlFirmar: 1200, saldo: 58219 })
-    expect(k.reserva + k.saldo).toBe(k.precioTotal) // lo que paga = reserva + saldo
+  it('descuento por tamaño de módulo: 5 % en 30 m², 10 % desde 60 m², sobre el precio con flete y más su IVA', () => {
+    const t = leerPromo(promo)!.descuentos
+    expect([20, 30, 59, 60, 90, 120].map((m) => pctModulo(t, m))).toEqual([0, 5, 5, 10, 10, 10])
+    // Un 60 m² de $36.470 sin IVA (flete dentro) y dos 30 m² de $20.000: 3.647 + 2 × 1.000 = 5.647, más 15 % de IVA = 6.494
+    const a = ahorroOferta(t, [{ m2: 60, monto: 36470 }, { m2: 30, monto: 40000 }], 0.15)
+    expect(a).toEqual({ ahorro: 6494, pcts: [5, 10] })
+    expect(etiquetaPct(a.pcts)).toBe('−5 % y −10 %')
+    expect(etiquetaPct([10])).toBe('−10 %')
+    expect(fraseDescuento(promo)).toBe('Hasta 10 % de descuento')
+    expect(textoTramos(leerPromo(promo)!)).toBe('10 % en módulos de 60 m² o más y 5 % en los de 30 a 59 m²')
   })
-  it('descuento en porcentaje del precio: el ahorro sale del total y la cuenta sigue cuadrando', () => {
-    const k = cuentaOferta(59419, 600, 1200, 5)
-    expect(k).toEqual({ precioTotal: 56448, ahorro: 2971, reserva: 600, descuentoAlFirmar: 3571, saldo: 55848 })
+  it('la cuenta nunca muestra un total menor a lo que paga de verdad; la reserva se descuenta completa', () => {
+    const k = cuentaOferta(41940, 600, 4194)
+    expect(k).toEqual({ precioTotal: 37746, ahorro: 4194, reserva: 600, saldo: 37146 })
     expect(k.reserva + k.saldo).toBe(k.precioTotal)
-    expect(cuentaOferta(59419, 600, 1200, null).ahorro).toBe(600) // sin porcentaje: el fijo de siempre
-    expect(leerPromo({ ...promo, descuento_pct: 5 })?.descuento_pct).toBe(5)
-    expect(leerPromo({ ...promo, descuento_pct: 150 })?.descuento_pct).toBeNull() // un porcentaje imposible no se acepta
-    expect(leerPromo(promo)?.descuento_pct).toBeNull()
+    expect(cuentaOferta(1000, 600, 5000).precioTotal).toBe(0) // nunca negativo
+    const d = cuentaDeCotizacion(publica({}), { lineas: [{ m2: 60, monto: 36470 }], subtotal: 36470, iva: 5470.5, total: 41940.5 })
+    expect(d?.etiqueta).toBe('−10 %')
+    expect(d?.k.ahorro).toBe(4194)
+    expect(cuentaDeCotizacion(publica({}), { lineas: [{ monto: 36470 }], subtotal: 36470, iva: 5470, total: 41940 })).toBeNull() // sin m², sin monto
+  })
+  it('el cobro guarda los módulos: sin ellos no se dice ningún monto', () => {
+    const t = leerPromo(promo)!.descuentos
+    expect(ahorroDeConfig(t, { modulos: [{ m2: 60, monto: 36470 }], subtotal: 36470, iva: 5470.5 })?.ahorro).toBe(4194)
+    expect(ahorroDeConfig(t, { total: 41940 })).toBeNull()
+    expect(ahorroDeConfig(t, null)).toBeNull()
   })
   it('rótulo de la portada: nombre corto y último día en hora de Ecuador', () => {
     expect(ultimoDia('2026-11-28T00:00:00-05:00')).toBe('27 de noviembre de 2026')

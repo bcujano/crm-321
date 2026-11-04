@@ -7,7 +7,7 @@
 //  POST → crea o actualiza el lead por teléfono y el cobro de reserva; devuelve el enlace /cobro/<token>.
 import { extraerCodigo } from '@/lib/marketing/atribucion'
 import { NextRequest, NextResponse } from 'next/server'
-import { condicionesDe, paraPublico } from '@/lib/oferta-reserva'
+import { ahorroDeConfig, condicionesDe, etiquetaPct, paraPublico } from '@/lib/oferta-reserva'
 import { getServiceClient } from '@/lib/supabase'
 import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
 import { limitar } from '@/lib/limite-peticiones'
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       detalle: { config, utm, precio_congelado: precio, dias: reserva.dias, sesion: t(b.sesion, 36) || null,
         promo: reserva.abierta && reserva.promo ? condicionesDe(reserva.promo) : null },
     }, { creadoPor: 'Sitio' })
-    await createActivity({ lead_id: lead.id, type: 'nota', description: `Pidió reservar su cargotectura desde la página (${usd(reserva.monto)}, fuente ${fuente}).${precio ? ` Precio de su configuración: ${usd(precio)}.` : ''}${reserva.abierta && reserva.promo ? ` ${reserva.promo.nombre}: al firmar se descuentan ${usd(reserva.promo.valor_reserva)}.` : ''}`, metadata: { cobro_id: cobro.id, utm } }).catch(() => undefined)
+    await createActivity({ lead_id: lead.id, type: 'nota', description: `Pidió reservar su cargotectura desde la página (${usd(reserva.monto)}, fuente ${fuente}).${precio ? ` Precio de su configuración: ${usd(precio)}.` : ''}${reserva.abierta && reserva.promo ? ((a) => a ? ` ${reserva.promo!.nombre} ${etiquetaPct(a.pcts)}: ahorra ${usd(a.ahorro)}.` : ` ${reserva.promo!.nombre}.`)(ahorroDeConfig(reserva.promo.descuentos, config)) : ''}`, metadata: { cobro_id: cobro.id, utm } }).catch(() => undefined)
     return NextResponse.json({ ok: true, url: enlaceCobro(cobro), pagar: `/api/publico/cobro/${cobro.token}` })
   } catch (e) {
     await avisarError(resumirError(e, '/api/publico/reserva', 'POST')).catch(() => undefined)

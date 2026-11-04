@@ -17,7 +17,7 @@ const { condicionesDe, condicionesDeCobro, leerPromo } = await import('@/lib/ofe
 
 const PROMO = {
   id: 'black-friday-2026', nombre: 'Black Friday de cargotectura', empieza: '2026-11-03T00:00:00-05:00', termina: '2026-11-28T00:00:00-05:00',
-  termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador', valor_reserva: 1200, dias_firma: 10,
+  termina_texto: 'viernes 27 de noviembre de 2026 a las 23:59, hora de Ecuador', descuentos: [{ desde_m2: 30, pct: 5 }, { desde_m2: 60, pct: 10 }], dias_firma: 10,
   texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio.', tanda: 8,
   bonos: [{ codigo: 'INFORME_LOTE', texto: 'Informe del predio' }, { codigo: 'INSPECCION_PREENTREGA', texto: 'Inspección técnica preentrega' }, { codigo: null, texto: 'Tu suite publicada en las cuentas de 321' }], precio_siguiente: '', plazos: '', condiciones: [],
 }
@@ -32,13 +32,13 @@ const t = (iso: string) => Date.parse(iso)
 describe('la oferta se borra sola por fecha', () => {
   it('el viernes 27 a las 23:59:59 de Ecuador: oferta, 10 días, texto aprobado y cupos reales', async () => {
     const r = await leerReserva(db(), t('2026-11-27T23:59:59-05:00'))
-    expect(r?.promo?.valor_reserva).toBe(1200)
+    expect(r?.promo?.descuentos).toEqual([{ desde_m2: 30, pct: 5 }, { desde_m2: 60, pct: 10 }])
     expect(r?.dias).toBe(10)
     expect(r?.reembolso).toBe(PROMO.texto_reserva)
     expect(r?.promo?.cupos_quedan).toBe(6)
     expect(r?.abierta).toBe(true)
     expect(r?.promo?.bonos.map((b) => b.precio)).toEqual(['$65 + IVA', '$3 por m², mínimo $350 + IVA', null])
-    expect(r?.promo?.bonos_minimo).toBe(600 + 65 + 350)
+    expect(r?.promo?.bonos_minimo).toBe(65 + 350) // sin el «+$600» de antes
   })
   it('con 8 reservas pagadas se abre otra tanda: quedan 8, la oferta sigue abierta', async () => {
     const r = await leerReserva(db(Array.from({ length: 8 }, (_, i) => ({ lead_id: String(i) }))), t('2026-11-15T12:00:00-05:00'))
@@ -64,14 +64,14 @@ describe('la oferta se borra sola por fecha', () => {
 
 describe('quien reservó dentro del plazo conserva sus condiciones', () => {
   const guardado = { promo: condicionesDe(leerPromo(PROMO)!) }
-  it('pagado antes del cierre: conserva los $1.200 y los 10 días aunque ya sea diciembre', () => {
+  it('pagado antes del cierre: conserva su descuento y los 10 días aunque ya sea diciembre', () => {
     const c = condicionesDeCobro({ detalle: guardado, estado: 'pagado', pagado_at: '2026-11-27T23:00:00-05:00' }, t('2026-12-20T10:00:00-05:00'))
-    expect(c).toMatchObject({ valor_reserva: 1200, dias_firma: 10 })
+    expect(c).toMatchObject({ descuentos: [{ desde_m2: 30, pct: 5 }, { desde_m2: 60, pct: 10 }], dias_firma: 10 })
   })
   it('pagado después del cierre o pendiente pasado el cierre: condiciones normales', () => {
     expect(condicionesDeCobro({ detalle: guardado, estado: 'pagado', pagado_at: '2026-11-28T00:00:01-05:00' })).toBeNull()
     expect(condicionesDeCobro({ detalle: guardado, estado: 'pendiente' }, t('2026-11-28T00:00:00-05:00'))).toBeNull()
-    expect(condicionesDeCobro({ detalle: guardado, estado: 'pendiente' }, t('2026-11-27T20:00:00-05:00'))?.valor_reserva).toBe(1200)
+    expect(condicionesDeCobro({ detalle: guardado, estado: 'pendiente' }, t('2026-11-27T20:00:00-05:00'))?.descuentos).toHaveLength(2)
     expect(condicionesDeCobro({ detalle: {}, estado: 'pagado', pagado_at: '2026-11-10T10:00:00-05:00' })).toBeNull()
   })
 })

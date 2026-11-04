@@ -15,7 +15,7 @@ import ElegirCiudad from './ElegirCiudad'
 import PlanoModulo from './PlanoModulo'
 import { guardarCotizacion } from '@/lib/cotizacion-cargotectura-pdf'
 import { useOferta } from '@/components/proyectos/BlackFriday'
-import { cuentaOferta } from '@/lib/oferta-reserva'
+import { ahorroOferta, cuentaOferta, etiquetaPct } from '@/lib/oferta-reserva'
 
 const PINO = '#006434', PINO_CLARO = '#0b7a45', CARBON = '#23212c', MADERA = '#b98350', CALENDULA = '#fcbd1c'
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
@@ -506,6 +506,12 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
 
   const entrada = (admin: boolean, aj = ajuste) => calcular({ sel, uso, acabado, ciudad, extras, administra321: admin, ajuste: aj })
   const r = entrada(administra321)
+  // Black Friday: el descuento de cada módulo según su tamaño (lib/oferta-reserva.ts → ahorroOferta) y la cuenta con la reserva.
+  const bf = (() => {
+    if (!oferta || !r) return null
+    const a = ahorroOferta(oferta.descuentos, r.lineas.map((l) => ({ m2: l.m2, monto: l.precio })), r.inversion > 0 ? r.iva / r.inversion : 0)
+    return a.ahorro > 0 ? { pcts: a.pcts, k: cuentaOferta(r.inversionConIva, oferta.monto_reserva, a.ahorro) } : null
+  })()
   const r321 = entrada(true)?.renta || null, rYo = entrada(false)?.renta || null
   // Lo medido en la ciudad, sin el precio por noche propio: es la referencia que se muestra debajo de cada precio.
   const rRef = entrada(administra321, null)
@@ -544,7 +550,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     if (!r) { guardarCotizacion(null); return }
     guardarCotizacion({
       ciudad: ciudad.label, uso: mixto ? categorias.map((c) => usoDe(c === 'renta' ? uso : c).nombre).join(' + ') : usoSel.nombre, acabado: acabadoSel.nombre, incluye: acabadoSel.incluye,
-      lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
+      lineas: r.lineas.map((l) => ({ texto: `${l.cant} × ${l.nombre}`, monto: l.precio, m2: l.m2 })), extras: r.extras.map((x) => ({ texto: x.nombre, monto: x.total })), porCotizar: r.porCotizar,
       flete: r.flete, subtotal: r.inversion, iva: r.iva, total: r.inversionConIva, m2: r.m2, unidades: suitesTexto(r.suites.length), contenedores: r.contenedores,
       obraM2: r.obraM2, tradicionalM2: trad.m2, difTradPct: difTrad, semanas: r.semanas,
       renta: r.renta ? {
@@ -862,7 +868,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 <p className="text-[11px] font-normal uppercase tracking-[0.05em] opacity-70">Precio final con IVA</p>
                 <Cifra valor={r.inversionConIva} className="block text-[34px] xl:text-[40px] leading-[1] tracking-[-0.04em]" />
                 {/* Con la oferta, en lugar del subtotal va el precio total con Black Friday (la tarjeta no da para más líneas) */}
-                {oferta ? <p className="mt-1 text-[12px] font-normal leading-snug"><b style={{ color: CALENDULA }}>Con Black Friday {usd(cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva, oferta.descuento_pct).precioTotal)}</b> · ahorras {usd(cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva, oferta.descuento_pct).ahorro)}</p>
+                {bf ? <p className="mt-1 text-[12px] font-normal leading-snug"><b style={{ color: CALENDULA }}>Black Friday {etiquetaPct(bf.pcts)} · Ahorras {usd(bf.k.ahorro)}</b> · con descuento {usd(bf.k.precioTotal)}</p>
                   : <p className="mt-1 text-[11px] font-normal opacity-70">Subtotal {usd(r.inversion)} + IVA {usd(r.iva)}</p>}
                 <p className="mt-2 text-[12px] font-normal opacity-85">{r.modulos} {r.modulos === 1 ? 'módulo' : 'módulos'} · {r.m2} m² · {suitesTexto(r.suites.length)} · {acabadoSel.nombre}</p>
               </div>
@@ -944,12 +950,13 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                 {r.porCotizar.length > 0 && <li className="flex justify-between gap-2"><span className="truncate opacity-80">{r.porCotizar.join(', ')}</span><span className="opacity-70">Se cotiza</span></li>}
                 <li className="flex justify-between gap-2"><span className="truncate opacity-80" title={r.flete ? `${r.contenedores} × ${usd(DATOS.flete.precio)}, ya sumados en cada módulo` : undefined}>Transporte y maniobras{r.flete ? ` (${r.contenedores} × ${usd(DATOS.flete.precio)})` : ''}</span><span>{r.flete ? 'Incluido' : 'Sin costo'}</span></li>
                 <li className="flex justify-between gap-2 border-t pt-0.5" style={{ borderColor: 'rgba(35,33,44,.12)' }}><span>Total con IVA</span><span className="whitespace-nowrap">{usd(r.inversionConIva)}</span></li>
-                {/* Oferta vigente (lib/oferta-reserva.ts): el total que de verdad paga (ahorro = lo que la reserva vale de más) y,
-                    debajo, el desglose. Ningún total por debajo de lo que paga. Se apaga sola al vencer. */}
-                {oferta && (() => { const k = cuentaOferta(r.inversionConIva, oferta.monto_reserva, oferta.valor_reserva, oferta.descuento_pct); return <>
-                  <li className="mt-1 flex justify-between gap-2 rounded-md px-1.5 py-0.5 font-semibold" style={{ background: '#0b0a0f', color: '#fdf8ec' }}><span className="truncate"><b style={{ color: '#fcbd1c' }}>Black Friday</b> · precio total</span><span className="whitespace-nowrap">{usd(k.precioTotal)}</span></li>
-                  <li className="flex justify-between gap-2 text-[11px]"><span className="truncate opacity-75">Reserva {usd(k.reserva)} · al firmar −{usd(k.descuentoAlFirmar)} · saldo</span><span className="whitespace-nowrap">{usd(k.saldo)}</span></li>
-                </> })()}
+                {/* Oferta vigente (lib/oferta-reserva.ts): el descuento por tamaño de módulo sobre su precio con flete, el total que de verdad
+                    paga y, debajo, la reserva y el saldo. Ningún total por debajo de lo que paga. Se apaga sola al vencer. */}
+                {bf && <>
+                  <li className="flex justify-between gap-2"><span className="truncate"><b>Black Friday {etiquetaPct(bf.pcts)}</b> · ahorras</span><span className="whitespace-nowrap">−{usd(bf.k.ahorro)}</span></li>
+                  <li className="mt-0.5 flex justify-between gap-2 rounded-md px-1.5 py-0.5 font-semibold" style={{ background: '#0b0a0f', color: '#fdf8ec' }}><span className="truncate"><b style={{ color: '#fcbd1c' }}>Precio con Black Friday</b></span><span className="whitespace-nowrap">{usd(bf.k.precioTotal)}</span></li>
+                  <li className="flex justify-between gap-2 text-[11px]"><span className="truncate opacity-75">Reserva {usd(bf.k.reserva)} (se descuenta al firmar) · saldo</span><span className="whitespace-nowrap">{usd(bf.k.saldo)}</span></li>
+                </>}
               </ul>
               {r.lineas.some((l) => l.sinFlete / (PRODUCTOS.find((p) => p.id === l.id)?.m2 || 1) > LINEA.precio_max_m2 + 0.5) && (
                 // Desplegable: el texto completo no cabía en la tarjeta (Byron, 2026-11-03: «la tarjeta Tu proyecto está desbordada»).

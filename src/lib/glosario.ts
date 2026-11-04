@@ -2035,11 +2035,11 @@ export const GLOSARIO: Record<string, Termino> = {
     ejemplo: 'Un carrusel por aprobar dice «desde $10.000»: el vigía lo marca porque ese precio ya no existe.',
   },
   oferta_reserva: {
-    titulo: 'Reserva en oferta',
-    que_es: 'Durante la oferta, la reserva vale más de lo que pagas: lo que vale se descuenta completo del total de tu proyecto al firmar.',
-    de_donde: 'De las condiciones de la oferta vigente de 321; la misma regla la leen la página, tu cotización en PDF y el WhatsApp de 321.',
-    efecto: 'Lo que ahorras es la diferencia entre lo que vale y lo que pagas. Al terminar la oferta, la reserva vuelve a valer lo que se paga.',
-    ejemplo: 'Proyecto de $60.000: pagas $600 hoy y al firmar se descuentan $1.200. Precio total $59.400 (ahorras $600); saldo después de la reserva $58.800.',
+    titulo: 'Descuento de Black Friday',
+    que_es: 'Un porcentaje menos sobre el precio de cada módulo de tu proyecto: 10 % en los de 60 m² o más y 5 % en los de 30 m².',
+    de_donde: 'Del precio vigente de la lista de 321 de cada módulo, con el transporte incluido, más su IVA. Los extras no llevan descuento.',
+    efecto: 'Baja el precio total de tu proyecto. Tu reserva se descuenta completa al firmar, como siempre.',
+    ejemplo: 'Un módulo de 60 m² de lujo en Montañita: $49.679 + IVA = $57.131. Con el 10 % ahorras $5.713 y pagas $51.418; reservas con $600 y el saldo es $50.818.',
   },
   cupos_fabricacion: {
     titulo: 'Cupos limitados',
@@ -2064,10 +2064,10 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   bonos_oferta: {
     titulo: 'Bonos de la oferta',
-    que_es: 'Servicios de 321 que recibes sin costo si reservas dentro de la oferta.',
+    que_es: 'Servicios de 321 que recibes sin costo si reservas dentro de la oferta, además del descuento.',
     de_donde: 'El precio de cada bono es el de la lista vigente de 321. El total es lo mínimo que valen; algunos dependen de tu proyecto (por m² o por porcentaje).',
     efecto: 'Quedan guardados en tu reserva: los conservas aunque la oferta ya haya terminado.',
-    ejemplo: 'El informe del predio y la factibilidad van incluidos aunque firmes en diciembre.',
+    ejemplo: 'El estudio de mercado y la factibilidad van incluidos aunque firmes en diciembre.',
   },
   bono_administracion: {
     titulo: 'Bono de administración',

@@ -22,7 +22,7 @@ import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 import Preguntas from '@/components/proyectos/Preguntas'
 import { CintaBlackFriday, FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF, useOferta } from '@/components/proyectos/BlackFriday'
-import { marcaOferta, ultimoDia, type OfertaPublica } from '@/lib/oferta-reserva'
+import { descuentoMaximo, marcaOferta, ultimoDia, type OfertaPublica } from '@/lib/oferta-reserva'
 import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
@@ -47,6 +47,8 @@ function IrACotizar({ texto = 'Quiero cotizar mi proyecto', claro = false, class
     </a>
   )
 }
+/** Botones de «Para inversionistas»: mismo alto, mismo ancho y texto centrado. */
+const BOTON_INVERTIR = '!h-[60px] w-full sm:w-[250px] justify-center !px-6 !py-0 !text-[18px]'
 const enlaceWa = (texto: string) => `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(texto)}`
 const imagenDe = (m: Medio) => (m.tipo === 'video' ? m.poster || '' : m.archivo)
 const portadaDe = (p: Proyecto) =>
@@ -229,7 +231,7 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
   // Se apagan solas con la oferta. `?bf=a` o `?bf=b` muestra una sola (para comparar).
   const [variante, setVariante] = useState<'a' | 'b' | 'ab'>(PORTADA_BF)
   useEffect(() => { const v = new URLSearchParams(location.search).get('bf'); if (v === 'a' || v === 'b' || v === 'ab') setVariante(v) }, [])
-  const rotuloBF = ofertaViva ? { marca: marcaOferta(ofertaViva.nombre), fecha: `Hasta el ${ultimoDia(ofertaViva.termina)}` } : null
+  const rotuloBF = ofertaViva ? { marca: marcaOferta(ofertaViva.nombre), fecha: `Hasta el ${ultimoDia(ofertaViva.termina)}`, pct: descuentoMaximo(ofertaViva) } : null
   const [abierto, setAbierto] = useState<{ p: Proyecto; i: number } | null>(null)
   const [paso, setPaso] = useState(0)
   const [quieto, setQuieto] = useState(false)
@@ -571,15 +573,23 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
               {/* La foto a su tamaño natural como máximo: nunca agrandada */}
               <img src={fotoFinalLista || quieto ? imagenDe(portadaDe(final)) : undefined} alt={fotoFinalLista || quieto ? final.nombre : ''} className="max-h-full max-w-full object-contain" style={{ maxWidth: `min(100%, ${portadaDe(final).ancho}px)`, maxHeight: `min(100%, ${portadaDe(final).alto}px)` }} />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/30" />
-              {/* B · Black Friday en grande sobre la foto real, debajo del logo; se apaga sola con la oferta */}
-              <div data-c="bf-final" className="absolute inset-x-0 top-[22%] sm:top-[24%] z-20 px-4 sm:px-8 text-center pointer-events-auto" style={quieto ? undefined : { opacity: 0 }}>
-                {variante !== 'a' && rotuloBF && (
-                  <a href="#black-friday" className="mx-auto inline-block max-w-full rounded-[4px] px-5 py-5 sm:px-10 sm:py-7" style={{ background: 'rgba(11,10,15,.82)', color: C.papel, boxShadow: 'inset 0 0 0 1px rgba(201,163,90,.55)' }}>
-                    <span className="block leading-[0.86] tracking-[-0.035em] text-[17vw] sm:text-[12vw] xl:text-[150px]" style={marcaFuente}>{rotuloBF.marca.toUpperCase()}</span>
-                    <span className="mx-auto mt-3 sm:mt-4 block h-px w-2/3" style={{ background: '#c9a35a' }} />
-                    <span className="mt-3 sm:mt-4 block text-[18px] sm:text-[28px] italic leading-tight" style={{ ...serif, color: '#e6cf9c' }}>{rotuloBF.fecha.replace(/^Hasta/, 'hasta')}</span>
+              {/* B · Black Friday sobre la foto real, en clave editorial (Byron, 2026-11-03: el letrero «se ve cheap»): sin caja, un velo
+                  oscuro desde arriba, letra de revista, filetes de latón y mucho aire. Se apaga sola con la oferta. */}
+              <div data-c="bf-final" className="pointer-events-none absolute inset-0 z-20" style={quieto ? undefined : { opacity: 0 }}>
+                {variante !== 'a' && rotuloBF && (<>
+                  <div className="absolute inset-x-0 top-0 h-[90%]" style={{ background: 'linear-gradient(to bottom, rgba(11,10,15,.94) 0%, rgba(11,10,15,.84) 45%, rgba(11,10,15,.55) 70%, rgba(11,10,15,0) 100%)' }} />
+                  <a href="#black-friday" className="pointer-events-auto absolute inset-x-0 top-[24%] sm:top-[21%] mx-auto block w-fit max-w-[92%] text-center" style={{ color: C.papel }}>
+                    <span className="flex items-center justify-center gap-4 text-[11px] sm:text-[13px] font-normal uppercase tracking-[0.5em]" style={{ color: '#c9a35a' }}>
+                      <span className="h-px w-10 sm:w-20" style={{ background: '#c9a35a' }} />{rotuloBF.marca}<span className="h-px w-10 sm:w-20" style={{ background: '#c9a35a' }} />
+                    </span>
+                    <span className="mt-4 sm:mt-6 flex items-baseline justify-center gap-3 sm:gap-6 leading-none" style={serif}>
+                      <span className="text-[26px] sm:text-[44px] italic opacity-85">Hasta</span>
+                      <span className="text-[30vw] sm:text-[170px] xl:text-[210px] tracking-[-0.05em]" style={{ fontWeight: 200 }}>{rotuloBF.pct}<span className="text-[0.42em] align-top ml-1" style={{ color: '#e6cf9c' }}>%</span></span>
+                    </span>
+                    <span className="-mt-1 sm:-mt-3 block text-[30px] sm:text-[48px] italic leading-none" style={serif}>de descuento</span>
+                    <span className="mt-6 sm:mt-8 block text-[12px] sm:text-[14px] font-medium uppercase tracking-[0.24em] sm:tracking-[0.4em]" style={{ color: '#e6cf9c', textShadow: '0 1px 14px rgba(11,10,15,.9)' }}>{rotuloBF.fecha}</span>
                   </a>
-                )}
+                </>)}
               </div>
               <div data-c="texto-final" className="absolute left-4 sm:left-8 right-4 bottom-8 sm:bottom-12 z-20 text-white pointer-events-auto" style={quieto ? undefined : { opacity: 0 }}>
                 <p className="text-[13px] font-normal uppercase opacity-80">Así termina un contenedor</p>
@@ -765,17 +775,18 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
           <div className="lg:col-span-7">
             <p className="text-[13px] font-normal uppercase" style={{ color: C.calendula }}>Para inversionistas</p>
             <h2 data-titulo className="mt-3 text-[36px] sm:text-[52px] leading-[1]" style={serif}><Letras texto="¿Tienes capital o un terreno parado? Hagamos que te genere renta." /></h2>
-            <div className="mt-9 grid gap-6 sm:grid-cols-2">
-              <div>
+            {/* Las dos columnas estiran al mismo alto y el botón va al pie: los dos quedan alineados y del mismo tamaño (Byron, 2026-11-03) */}
+            <div className="mt-9 grid gap-10 sm:gap-6 sm:grid-cols-2">
+              <div className="flex flex-col">
                 <p className="text-[20px]" style={serif}>Con capital</p>
                 <p className="mt-2 text-[16px] leading-[1.45] font-normal opacity-80">Arma el proyecto en la calculadora: precio de lujo, ocupación y tarifa medidas en tu ciudad, y en cuántos años se paga.</p>
-                <div className="mt-5"><IrACotizar texto="Calcular mi renta" /></div>
+                <div className="mt-auto pt-5"><IrACotizar texto="Calcular mi renta" className={BOTON_INVERTIR} /></div>
               </div>
-              <div>
+              <div className="flex flex-col">
                 <p className="text-[20px]" style={serif}>Con un terreno</p>
                 <p className="mt-2 text-[16px] leading-[1.45] font-normal opacity-80">Tu terreno entra al proyecto como aporte: 321 diseña, construye y opera. La forma de participar se define con los números de tu lote.</p>
-                <a href={enlaceWa('Hola 321, tengo un terreno y quiero saber cómo aportarlo a un proyecto de cargotectura. ¿Podemos conversar?')} target="_blank" rel="noopener noreferrer"
-                  className="boton mt-5 inline-flex items-center gap-2 rounded-full border px-6 py-4 text-[18px] font-normal" style={{ borderColor: 'rgba(253,248,236,.4)' }}>Tengo un terreno <ArrowRight size={18} /></a>
+                <div className="mt-auto pt-5"><a href={enlaceWa('Hola 321, tengo un terreno y quiero saber cómo aportarlo a un proyecto de cargotectura. ¿Podemos conversar?')} target="_blank" rel="noopener noreferrer"
+                  className={`boton inline-flex items-center gap-2.5 rounded-full border font-normal ${BOTON_INVERTIR}`} style={{ borderColor: 'rgba(253,248,236,.4)' }}>Tengo un terreno <ArrowRight size={19} /></a></div>
               </div>
             </div>
           </div>
