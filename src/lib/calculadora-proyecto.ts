@@ -195,6 +195,8 @@ export type LineaInversion = { id: string; nombre: string; cant: number; /** m²
 export type Renta = {
   noches: number; bruto: number; comision: number; limpieza: number; servicios: number; mantenimiento: number; internet: number
   operativo: number; gestion: number; ganancia: number; roi: number; mesInicio: number; mesRecupera: number | null; diezAnios: number
+  /** Lo que se recupera con la renta, con IVA: todo el proyecto o, con tipos mezclados, solo la parte de renta (la base de roi y mesRecupera). */
+  inversion: number
   porTipo: { clave: string; etiqueta: string; cant: number; mercado: Mercado; medido: Mercado; noches: number; bruto: number; ganancia: number }[]
 }
 export type Resultado = {
@@ -288,7 +290,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
       const mesRecupera = ganancia > 0 ? mesInicio - 1 + Math.ceil(total / ganancia) : null
       renta = {
         noches, bruto, comision, limpieza, servicios, mantenimiento, internet: mensualFijo, operativo, gestion, ganancia,
-        roi: total > 0 ? (ganancia * 12) / total * 100 : 0, mesInicio, mesRecupera, diezAnios: ganancia * Math.max(0, 120 - (mesInicio - 1)), porTipo,
+        roi: total > 0 ? (ganancia * 12) / total * 100 : 0, mesInicio, mesRecupera, diezAnios: ganancia * Math.max(0, 120 - (mesInicio - 1)), porTipo, inversion: total,
       }
     }
   }

@@ -591,7 +591,10 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
   }, [r, usoSel, acabadoSel, ciudad, administra321, ajuste])
 
   const boton = (activo: boolean): React.CSSProperties => (activo ? { background: CARBON, color: '#fff', borderColor: CARBON } : { borderColor: 'rgba(35,33,44,.3)' })
-  const total = r ? r.inversionConIva : 0
+  // El gráfico compara la renta con lo MISMO que usa «Recuperas en»: con tipos mezclados (p. ej. suites + casa para vivir), solo la parte
+  // de renta. Antes la raya era todo el proyecto y la línea no la cruzaba en el punto (Byron, 2026-11-04: «el gráfico está mal»).
+  const total = r ? r.renta?.inversion ?? r.inversionConIva : 0
+  const soloRenta = !!r?.renta && r.renta.inversion < r.inversionConIva - 1
   const puntos = r?.renta ? Array.from({ length: 121 }, (_, mes) => Math.max(0, mes - (r.renta!.mesInicio - 1)) * r.renta!.ganancia) : []
   const tope = r ? Math.max(total * 1.15, puntos[120] || 0) : 1
   const ventaja = r321 && rYo ? r321.ganancia - rYo.ganancia : null
@@ -696,7 +699,8 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
       {/* Elecciones */}
       <div className="min-w-0 lg:col-span-5 space-y-9">
-        <div className="lg:hidden sticky top-2 z-10 overflow-hidden rounded-[40px_4px_4px_4px] bg-white shadow-[0_8px_24px_rgba(35,33,44,.12)]">
+        {/* Pegado arriba, debajo de la franja de Black Friday cuando está a la vista (--bf-franja): nada del dibujo queda tapado */}
+        <div className="lg:hidden sticky z-10 overflow-hidden rounded-[40px_4px_4px_4px] bg-white shadow-[0_8px_24px_rgba(35,33,44,.12)] transition-[top] duration-500" style={{ top: 'calc(var(--bf-franja, 0px) + 8px)' }}>
           <Dibujo m2={mayor} acabado={acabado} extras={activos} unidades={r?.modulos || 1} uso={uso} suitesModulo={suitesModulo} numerar={(principal?.unidades || 1) > 1} extraContenedores={Math.max(0, (principal?.contenedores || 1) - 2)} />
         </div>
         <fieldset className="min-w-0">
@@ -851,7 +855,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
 
       {/* Bento: foto, precio, renta, gráfico, comparación, desglose y estrategias, todo a la vista a la vez. En pantalla grande queda
           fijo mientras se configura a la izquierda y mide lo alto de la pantalla (sin barras internas); en celular se apila. */}
-      <div className="min-w-0 lg:col-span-7 lg:sticky lg:top-3 lg:h-[calc(100vh-1.5rem)]">
+      <div className="min-w-0 lg:col-span-7 lg:sticky lg:top-[calc(var(--bf-franja,0px)+0.75rem)] lg:h-[calc(100vh-1.5rem-var(--bf-franja,0px))] lg:transition-[top]">
         {!r && <div className="rounded-[20px] bg-white p-6 text-[17px] font-normal">Suma al menos un módulo para ver el precio, los tiempos y cuánto te deja.</div>}
         {r && (
           // Las tarjetas toman la altura que necesitan y el dibujo se ajusta al espacio que sobra: así ninguna tarjeta se desborda
@@ -911,7 +915,7 @@ export default function Calculadora({ whatsapp, onVerParecido, nombreDe }: Props
                     {r.renta.mesRecupera && r.renta.mesRecupera <= 120 && <circle cx={r.renta.mesRecupera * 5} cy={150 - (total / tope) * 140} r="6" fill={CALENDULA} stroke={CARBON} strokeWidth="2" />}
                   </svg>
                   <div className="flex justify-between text-[10px] font-normal opacity-60"><span>Hoy</span><span>5 años</span><span>10 años</span></div>
-                  <p className="text-[10px] font-normal opacity-60">Raya: tu inversión con IVA ({usd(total)}) · punto: recuperas</p>
+                  <p className="text-[10px] font-normal opacity-60">Raya: {soloRenta ? 'lo que cuesta la parte de renta' : 'tu inversión'} con IVA ({usd(total)}) · punto: recuperas</p>
                 </div>
               </>
             ) : (

@@ -22,11 +22,13 @@ import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 import Preguntas from '@/components/proyectos/Preguntas'
 import { CintaBlackFriday, FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF, useOferta } from '@/components/proyectos/BlackFriday'
-import { descuentoMaximo, marcaOferta, ultimoDia, type OfertaPublica } from '@/lib/oferta-reserva'
-import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
+import { descuentoMaximo, marcaOferta, pctModulo, ultimoDia, type OfertaPublica } from '@/lib/oferta-reserva'
+import { aplicarPrecios, CIUDADES, PRODUCTOS, precioModulo, type PreciosVivos } from '@/lib/calculadora-proyecto'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
-type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; operando?: boolean; medios: Medio[]
+type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number
+  /** Modelo listo: el módulo de la calculadora que lo construye (su precio sale en vivo del catálogo, no de `precio`). */
+  producto?: string; portada?: string; operando?: boolean; medios: Medio[]
   /** Autor de las fotos y del diseño, y su enlace: se muestra solo dentro del visor de fotos. */
   credito?: string; credito_url?: string
   /** Enlace al anuncio real (Airbnb, reservas, Instagram): prueba de que el proyecto recibe huéspedes. */
@@ -47,8 +49,33 @@ function IrACotizar({ texto = 'Quiero cotizar mi proyecto', claro = false, class
     </a>
   )
 }
+/** Black Friday sobre la foto final: letra de revista, filetes de latón y mucho aire (Byron, 2026-11-03: el letrero «se ve cheap»).
+ *  `chico`: la versión de celular, que va dentro del bloque de abajo. */
+function BloqueBF({ r, chico = false }: { r: { marca: string; fecha: string; pct: number }; chico?: boolean }) {
+  return (
+    <a href="#black-friday" className={`block text-center ${chico ? '' : 'mx-auto w-fit max-w-[92%]'}`} style={{ color: C.papel }}>
+      <span className={`flex items-center justify-center gap-4 font-normal uppercase tracking-[0.5em] ${chico ? 'text-[10px]' : 'text-[13px]'}`} style={{ color: '#c9a35a' }}>
+        <span className={`h-px ${chico ? 'w-8' : 'w-20'}`} style={{ background: '#c9a35a' }} />{r.marca}<span className={`h-px ${chico ? 'w-8' : 'w-20'}`} style={{ background: '#c9a35a' }} />
+      </span>
+      <span className={`flex items-baseline justify-center leading-none ${chico ? 'mt-2 gap-3' : 'mt-6 gap-6'}`} style={serif}>
+        <span className={`italic opacity-85 ${chico ? 'text-[22px]' : 'text-[44px]'}`}>Hasta</span>
+        <span className={`tracking-[-0.05em] ${chico ? 'text-[min(22vw,15svh)]' : 'text-[170px] xl:text-[210px]'}`} style={{ fontWeight: 200 }}>{r.pct}<span className="text-[0.42em] align-top ml-1" style={{ color: '#e6cf9c' }}>%</span></span>
+      </span>
+      <span className={`block italic leading-none ${chico ? 'text-[24px]' : '-mt-3 text-[48px]'}`} style={serif}>de descuento</span>
+      <span className={`block font-medium uppercase ${chico ? 'mt-3 text-[11px] tracking-[0.22em]' : 'mt-8 text-[14px] tracking-[0.4em]'}`} style={{ color: '#e6cf9c', textShadow: '0 1px 14px rgba(11,10,15,.9)' }}>{r.fecha}</span>
+    </a>
+  )
+}
+
 /** Botones de «Para inversionistas»: mismo alto, mismo ancho y texto centrado. */
 const BOTON_INVERTIR = '!h-[60px] w-full sm:w-[250px] justify-center !px-6 !py-0 !text-[18px]'
+/** «Desde» de un modelo listo: su módulo en acabado de lujo en la ciudad más barata, sin IVA, con el precio vivo del catálogo. */
+function desdeModelo(p: Proyecto): { m2: number; precio: number } | null {
+  const prod = PRODUCTOS.find((x) => x.id === p.producto)
+  if (!prod) return null
+  const precio = Math.min(...CIUDADES.map((c) => precioModulo(prod, 'lujo', c)).filter((v) => v > 0))
+  return Number.isFinite(precio) ? { m2: prod.m2, precio } : null
+}
 const enlaceWa = (texto: string) => `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(texto)}`
 const imagenDe = (m: Medio) => (m.tipo === 'video' ? m.poster || '' : m.archivo)
 const portadaDe = (p: Proyecto) =>
@@ -578,26 +605,19 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
               <div data-c="bf-final" className="pointer-events-none absolute inset-0 z-20" style={quieto ? undefined : { opacity: 0 }}>
                 {variante !== 'a' && rotuloBF && (<>
                   <div className="absolute inset-x-0 top-0 h-[90%]" style={{ background: 'linear-gradient(to bottom, rgba(11,10,15,.94) 0%, rgba(11,10,15,.84) 45%, rgba(11,10,15,.55) 70%, rgba(11,10,15,0) 100%)' }} />
-                  <a href="#black-friday" className="pointer-events-auto absolute inset-x-0 top-[24%] sm:top-[21%] mx-auto block w-fit max-w-[92%] text-center" style={{ color: C.papel }}>
-                    <span className="flex items-center justify-center gap-4 text-[11px] sm:text-[13px] font-normal uppercase tracking-[0.5em]" style={{ color: '#c9a35a' }}>
-                      <span className="h-px w-10 sm:w-20" style={{ background: '#c9a35a' }} />{rotuloBF.marca}<span className="h-px w-10 sm:w-20" style={{ background: '#c9a35a' }} />
-                    </span>
-                    <span className="mt-4 sm:mt-6 flex items-baseline justify-center gap-3 sm:gap-6 leading-none" style={serif}>
-                      <span className="text-[26px] sm:text-[44px] italic opacity-85">Hasta</span>
-                      <span className="text-[30vw] sm:text-[170px] xl:text-[210px] tracking-[-0.05em]" style={{ fontWeight: 200 }}>{rotuloBF.pct}<span className="text-[0.42em] align-top ml-1" style={{ color: '#e6cf9c' }}>%</span></span>
-                    </span>
-                    <span className="-mt-1 sm:-mt-3 block text-[30px] sm:text-[48px] italic leading-none" style={serif}>de descuento</span>
-                    <span className="mt-6 sm:mt-8 block text-[12px] sm:text-[14px] font-medium uppercase tracking-[0.24em] sm:tracking-[0.4em]" style={{ color: '#e6cf9c', textShadow: '0 1px 14px rgba(11,10,15,.9)' }}>{rotuloBF.fecha}</span>
-                  </a>
+                  {/* En pantallas anchas flota en la parte de arriba; en celular va dentro del bloque de abajo (no se monta nunca) */}
+                  <div className="pointer-events-auto absolute inset-x-0 top-[21%] hidden sm:block"><BloqueBF r={rotuloBF} /></div>
                 </>)}
               </div>
-              <div data-c="texto-final" className="absolute left-4 sm:left-8 right-4 bottom-8 sm:bottom-12 z-20 text-white pointer-events-auto" style={quieto ? undefined : { opacity: 0 }}>
-                <p className="text-[13px] font-normal uppercase opacity-80">Así termina un contenedor</p>
-                <p className="mt-2 text-[34px] sm:text-[56px] leading-[1]" style={serif}>{final.nombre}, {final.lugar.split(',')[0]}.</p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <button onClick={() => abrir(final)} data-cursor="Ver" className="boton inline-flex items-center gap-2 rounded-[14px] bg-white px-5 py-3 text-[18px] font-normal" style={{ color: C.carbon }}>Ver sus fotos <ArrowRight size={17} /></button>
-                  <a href="#carrusel" className="boton inline-flex items-center gap-2 rounded-[14px] border border-white px-5 py-3 text-[18px] font-normal">Todos los proyectos <ArrowDown size={17} /></a>
-                  <IrACotizar texto="Quiero cotizar" className="!py-3 !text-[18px]" />
+              <div data-c="texto-final" className="absolute left-4 sm:left-8 right-4 bottom-6 sm:bottom-12 z-20 text-white pointer-events-auto" style={quieto ? undefined : { opacity: 0 }}>
+                {variante !== 'a' && rotuloBF && <div className="mb-6 sm:hidden"><BloqueBF r={rotuloBF} chico /></div>}
+                <p className="text-[12px] sm:text-[13px] font-normal uppercase opacity-80">Así termina un contenedor</p>
+                <p className="mt-1.5 sm:mt-2 text-[28px] sm:text-[56px] leading-[1]" style={serif}>{final.nombre}, {final.lugar.split(',')[0]}.</p>
+                <div className="mt-4 sm:mt-6 flex flex-wrap gap-2 sm:gap-3">
+                  <button onClick={() => abrir(final)} data-cursor="Ver" className="boton inline-flex items-center gap-2 rounded-[14px] bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-[15px] sm:text-[18px] font-normal" style={{ color: C.carbon }}>Ver sus fotos <ArrowRight size={16} /></button>
+                  <a href="#carrusel" className="boton inline-flex items-center gap-2 rounded-[14px] border border-white px-4 py-2.5 sm:px-5 sm:py-3 text-[15px] sm:text-[18px] font-normal">Todos los proyectos <ArrowDown size={16} /></a>
+                  {/* En celular el botón flotante «Cotizar mi proyecto» ya aparece aquí: no se repite */}
+                  <IrACotizar texto="Quiero cotizar" className="!hidden sm:!inline-flex sm:!py-3 sm:!text-[18px]" />
                 </div>
               </div>
             </div>
@@ -753,7 +773,16 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
                   <img src={imagenDe(portadaDe(p))} alt={p.nombre} loading="lazy" className="h-full w-full object-cover" />
                 </button>
                 <div data-entra className="absolute left-4 right-4 bottom-4 sm:right-auto sm:max-w-[360px] rounded-[16px] bg-white p-5">
-                  <p className="text-[13px] font-normal uppercase">{p.precio ? `Desde ${usd(p.precio)}` : 'Modelo listo'}</p>
+                  {(() => {
+                    // Precio vivo del catálogo (Byron, 2026-11-04) y, en la oferta, el mismo descuento por tamaño de la calculadora (ahorro sin IVA).
+                    const d = desdeModelo(p)
+                    const pc = d && ofertaViva ? pctModulo(ofertaViva.descuentos, d.m2) : 0
+                    if (!d) return <p className="text-[13px] font-normal uppercase">Modelo listo</p>
+                    return <>
+                      <p className={`text-[13px] font-normal uppercase ${pc ? 'line-through opacity-50' : ''}`}>Desde {usd(d.precio)} + IVA</p>
+                      {pc > 0 && <p className="mt-0.5 text-[14px] font-medium"><span className="rounded px-1.5 py-0.5 text-[11px] uppercase tracking-[0.12em]" style={{ background: '#0b0a0f', color: C.calendula }}>Black Friday −{pc} %</span> desde {usd(d.precio - Math.round(d.precio * pc / 100))} + IVA</p>}
+                    </>
+                  })()}
                   <h3 className="mt-2 text-[32px] sm:text-[38px] leading-[1.02]" style={serif}>{p.nombre}</h3>
                   <a href={enlaceWa(`Hola, me interesa el modelo «${p.nombre}».`)} target="_blank" rel="noopener noreferrer" data-iman
                     className="boton mt-4 inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 text-[15px] font-normal text-white" style={{ background: C.carbon }}>

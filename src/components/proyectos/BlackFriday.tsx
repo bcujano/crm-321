@@ -4,8 +4,8 @@
 // repetir»). Disruptivo pero de lujo: negro, alto contraste, cifras grandes, la fecha muy clara; un solo acento (caléndula) y
 // nada que rebote. Todo sale de la oferta del Catálogo 321 (lib/oferta-reserva.ts, vía el servidor y GET /api/publico/reserva):
 // aquí no hay ni un número ni una fecha escritos. Al llegar `termina` (hora de Ecuador) todo esto desaparece solo, sin recargar.
-import { useEffect, useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { descuentoMaximo, faltan, fraseCupos, fraseDescuento, promoVigente, textoTramos, type OfertaPublica } from '@/lib/oferta-reserva'
 
@@ -63,6 +63,14 @@ export function Cupos({ o }: { o: OfertaPublica }) {
 export function FranjaBlackFriday({ inicial }: { inicial: OfertaPublica | null }) {
   const { oferta: o, ahora } = useOferta(inicial)
   const [ver, setVer] = useState(false)
+  const caja = useRef<HTMLDivElement>(null)
+  // Lo que tapa la franja queda en --bf-franja: lo que va pegado arriba (el dibujo de la calculadora) se corre ese alto (Byron, 2026-11-04).
+  useEffect(() => {
+    const raiz = document.documentElement
+    const poner = () => raiz.style.setProperty('--bf-franja', ver && o && caja.current ? `${caja.current.offsetHeight}px` : '0px')
+    poner(); window.addEventListener('resize', poner)
+    return () => { window.removeEventListener('resize', poner); raiz.style.setProperty('--bf-franja', '0px') }
+  }, [ver, o])
   useEffect(() => {
     const portada = document.getElementById('armado')
     if (!portada) { setVer(true); return }
@@ -75,7 +83,7 @@ export function FranjaBlackFriday({ inicial }: { inicial: OfertaPublica | null }
   const fija = `fixed inset-x-0 top-0 z-[45] transition-transform duration-500 ${ver ? 'translate-y-0' : '-translate-y-full'}`
   const f = ahora == null ? null : faltan(o.termina, ahora)
   return (
-    <div aria-hidden={!ver} className={`${fija} flex items-center justify-center gap-3 sm:gap-5 px-4 py-2.5 text-[13px] sm:text-[15px]`} style={{ background: NEGRO, color: BLANCO }}>
+    <div ref={caja} aria-hidden={!ver} className={`${fija} flex items-center justify-center gap-3 sm:gap-5 px-4 py-2.5 text-[13px] sm:text-[15px]`} style={{ background: NEGRO, color: BLANCO }}>
       <span className="shrink-0 font-semibold tracking-[0.18em] uppercase" style={{ color: CALENDULA }}>Black Friday</span>
       <span className="min-w-0 truncate sm:hidden">Hasta <b style={{ color: CALENDULA }}>{descuentoMaximo(o)} %</b> menos</span>
       <span className="hidden min-w-0 truncate sm:inline">Hasta <b style={{ color: CALENDULA }}>{descuentoMaximo(o)} % de descuento</b> en tu cargotectura<span className="hidden lg:inline"> · hasta el {o.termina_texto}</span></span>
@@ -88,6 +96,8 @@ export function FranjaBlackFriday({ inicial }: { inicial: OfertaPublica | null }
 /** Portada de Black Friday: la oferta entera con cifras grandes, la cuenta regresiva, los cupos y el precio del año. */
 export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPublica | null; /** '/cargotectura' fuera de la página principal. */ base?: string }) {
   const { oferta: o, ahora } = useOferta(inicial)
+  // Después de la cuenta regresiva todo va plegado (Byron, 2026-11-04: «muy larga de recorrer… lo lee quien decide hacerlo»).
+  const [abierta, setAbierta] = useState(false)
   if (!o) return null
   return (
     <section id="black-friday" className="relative overflow-hidden px-4 sm:px-8 py-20 sm:py-28 scroll-mt-12" style={{ background: NEGRO, color: BLANCO }}>
@@ -113,7 +123,17 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
           </div>
         </div>
 
-        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl sm:grid-cols-2" style={{ background: 'rgba(253,248,236,.14)' }}>
+        <button type="button" onClick={() => setAbierta((v) => !v)} aria-expanded={abierta} aria-controls="bf-detalle"
+          className="mt-12 flex w-full items-center justify-between gap-4 border-y py-5 text-left" style={{ borderColor: 'rgba(253,248,236,.18)' }}>
+          <span>
+            <span className="block text-[18px] sm:text-[22px] font-semibold">{abierta ? 'Ocultar lo que incluye' : 'Ver lo que incluye'}</span>
+            <span className="mt-1 block text-[14px] sm:text-[15px] opacity-70">Precio 2026 asegurado · {o.dias_firma} días para firmar{o.bonos.length ? ` · ${o.bonos.length} bonos` : ''}{o.bonos_minimo > 0 ? ` que valen al menos ${usd(o.bonos_minimo)}` : ''}</span>
+          </span>
+          <ChevronDown size={26} className={`shrink-0 transition-transform duration-300 ${abierta ? 'rotate-180' : ''}`} style={{ color: CALENDULA }} />
+        </button>
+
+        <div id="bf-detalle" hidden={!abierta}>
+        <div className="mt-10 grid gap-px overflow-hidden rounded-2xl sm:grid-cols-2" style={{ background: 'rgba(253,248,236,.14)' }}>
           {[
             { t: 'Precio 2026 asegurado', x: o.precio_siguiente, a: 'precio_anio' },
             { t: `${o.dias_firma} días para firmar`, x: o.texto_reserva, a: 'plazo_firma' },
@@ -144,6 +164,7 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
         )}
 
         {o.plazos && <p className="mt-8 text-[20px] sm:text-[28px] italic" style={{ fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }}>{o.plazos}</p>}
+        </div>
 
         <div className="mt-10 flex flex-wrap gap-3">
           <a href={`${base}#arma`} className="inline-flex h-14 items-center gap-2 rounded-[14px] px-6 text-[17px] font-semibold" style={{ background: CALENDULA, color: NEGRO }}>Arma tu proyecto y reserva <ArrowRight size={17} /></a>

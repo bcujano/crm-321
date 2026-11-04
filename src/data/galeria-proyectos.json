@@ -514,6 +514,7 @@
     "lugar": "Modelo listo para construir",
     "categoria": "Modelos listos",
     "descripcion": "Cabaña tipo Airbnb con jacuzzi exterior, cocina, sala y dormitorio.",
+    "producto": "m30-suite",
     "precio": 23100,
     "portada": "02",
     "medios": [
@@ -610,6 +611,7 @@
     "lugar": "Modelo listo para construir",
     "categoria": "Modelos listos",
     "descripcion": "Casa de campo equipada con terraza cubierta, cocina abierta, estudio y dormitorios.",
+    "producto": "c120-3d",
     "precio": 72400,
     "portada": "01",
     "medios": [

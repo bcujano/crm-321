@@ -4,6 +4,15 @@
 
 ## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
 
+**2026-11-04 · correcciones de Byron en producción (celular):**
+- Pantalla final de la animación: en celular el Black Friday va DENTRO del bloque de abajo (`BloqueBF chico`), no flotando: ya no se monta sobre «Así termina un contenedor»; botones más compactos y sin «Quiero cotizar» en celular (lo cubre el botón flotante).
+- Sección Black Friday: después de la cuenta regresiva todo va plegado («Ver lo que incluye»): 1.161 px plegada frente a 2.677 px abierta en un celular de 390 px.
+- `<Ayuda>` (todo el CRM): la tarjeta va al body (portal, `@types/react-dom` agregado), se ubica dentro de la pantalla (lado, arriba/abajo, pegada al borde si no cabe) y no hereda mayúsculas; en celular el toque abre y otro toque afuera cierra.
+- La franja fija de Black Friday publica su alto en `--bf-franja`; el dibujo pegado de la calculadora (celular y PC) se corre ese alto.
+- Gráfico «Lo que acumulas»: la raya es `renta.inversion` (lo mismo que usa «Recuperas en»; con tipos mezclados, solo la parte de renta). Antes era todo el proyecto y no cruzaba en el punto.
+- FAQ «¿Puedo verlo antes?»: «con Byron Cujano» (`EMPRESA.directorNombre`), sin título ni cargo; solo ahí.
+- Modelos listos: precio vivo del catálogo (`producto` en galeria-proyectos.json; lujo, ciudad más barata, + IVA) y su Black Friday por tamaño (Cabaña 30 −5 %, Casa de campo 120 −10 %).
+
 **PUBLICADO (2026-11-03, con el «dale» de Byron):** CRM en main `6f16774` (etiquetas `bf-web-antes` / `bf-web-publicado`) y cotiza.321 en main `dfafac6` (`bf-antes` / `bf-publicado`). Comprobado en producción: /cargotectura (PC y celular, sin errores), /cargotectura/black-friday, el aviso del sitio de 321 y cotiza.321; PayPhone activo. Se apaga solo el 28-nov 00:00 de Ecuador. Los agentes (WhatsApp y redes) los encienden sus sesiones, bf-agente y bf-redes, por orden de Byron.
 
 **MÁS RECIENTE (2026-11-03, noche 5) — ahorro SIN IVA (COMERCIAL):** el ahorro de Black Friday se dice sin IVA en todas partes, igual que los privados de bf-redes y el agente: «ahorras $4.968 + IVA» (módulo 60 m² de 4 suites en Montañita, $49.679 × 10 %, redondeado una sola vez). Los totales con IVA siguen bajando también su IVA (`ahorroOferta(...).conIva`, solo para restar; nunca se muestra como ahorro): precio con Black Friday $53.706, igual que antes. Web, PDF, cobro, WhatsApp, nota del lead, glosario, condiciones y cotiza.321.

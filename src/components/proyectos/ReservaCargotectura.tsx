@@ -93,7 +93,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
     ...(promo?.bonos.length ? [{ p: '¿Qué bonos recibo?', r: promo.bonos.map((b) => `· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}: ${b.precio || b.etiqueta || "Incluido"}`).join('\n') }] : []),
     ...(promo?.plazos ? [{ p: '¿Cuándo estaría listo?', r: promo.plazos }] : []),
     { p: '¿Cómo pago?', r: `Con tarjeta de débito o crédito por PayPhone, desde tu teléfono, o por transferencia.\n${DATOS.pago.cuenta.banco} · ${DATOS.pago.cuenta.tipo} ${DATOS.pago.cuenta.numero}\n${DATOS.pago.cuenta.titular} · RUC ${DATOS.pago.cuenta.ruc}\nEnvía el comprobante por WhatsApp para confirmar tu reserva.` },
-    { p: '¿Puedo verlo antes?', r: `Sí: agenda una videollamada gratis con ${EMPRESA.director}, ${EMPRESA.directorCargo}, o visita una obra. Después te mandamos este mismo enlace de reserva por WhatsApp.` },
+    { p: '¿Puedo verlo antes?', r: `Sí: agenda una videollamada gratis con ${EMPRESA.directorNombre} o visita una obra. Después te mandamos este mismo enlace de reserva por WhatsApp.` },
   ]
 
   return (
