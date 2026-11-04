@@ -3,6 +3,20 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-04 (00:10) — PARADO: dos agentes nuestros hablando entre sí por privado (LEER antes de volver a encender redes)
+
+**Byron:** probó con su IG personal y «están hablando el agente de 321 con mi agente de mi IG personal. ¡PÁRALO YA!».
+- **Qué pasó:** comentó PRECIO en el reel de 321; el privado de 321 llegó a su cuenta personal (Byron Cujano, también conectada al mismo
+  flujo), el agente de esa cuenta respondió, el setter de 321 contestó, y así 19 veces entre 05:09 y 05:11 UTC. La lista de cuentas propias
+  de n8n no lo detecta porque en un privado Meta da a cada cuenta un id propio de la otra (418134111139002), no su ig_id.
+- **Parado:** `redes_lead` apagado (05:11) y el flujo de n8n «Redes · Respuestas multimarca» (`pDpaJSzBosjk2Are`) **despublicado**
+  (sin cambios en sus nodos). Última ejecución 05:11:11. Ojo: mientras siga despublicado no se responde ningún comentario ni privado de
+  ninguna marca. El agente de WhatsApp (`oferta_agente`) sigue encendido: es otro canal y no participó.
+- **Arreglo** (`/api/meta/responder`, antes de cualquier respuesta por privado): no se responde un privado que repite una respuesta que una
+  cuenta nuestra envió en las últimas 2 h (eco), ni a quien ya recibió 6 respuestas en 15 minutos (ráfaga); queda la traza y se avisa a
+  Byron una vez. Probado con los 19 mensajes reales del bucle: habría frenado 18 (solo se habría respondido «Precio»).
+- **Para volver a encender (lo decide Byron):** publicar de nuevo el flujo en n8n y poner `redes_lead` en encendido desde el Panel.
+
 ## 2026-11-03 (23:30) — ENCENDIDO: agente con la oferta y redes → lead (LEER antes de tocar la oferta o los interruptores)
 
 **Byron (vía bf-web):** «ENCIENDE LOS AGENTES Y DEJA TODO FUNCIONANDO. HOY ARRANCA BF 321».

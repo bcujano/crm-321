@@ -92,6 +92,20 @@ export async function POST(request: NextRequest) {
   if (!marca) return NextResponse.json({ enviado: false, motivo: 'ninguna marca tiene esa cuenta en su ficha' })
   if (!marca.redes.activo && !probar) return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: 'la marca tiene las respuestas apagadas' })
 
+  // Freno de bucle (Byron, 2026-11-04: «están hablando el agente de 321 con mi agente de mi IG personal. ¡PÁRALO YA!»): dos cuentas
+  // propias se respondían entre sí por privado, porque Meta da a cada una un id distinto de la otra y la lista de cuentas propias no lo
+  // reconoce. Un privado que repite lo que una cuenta nuestra acaba de enviar, o una persona que ya recibió muchas respuestas en pocos
+  // minutos, no se responde: queda la traza y se avisa a Byron una vez.
+  if (esDM(canal) && !probar) {
+    const freno = await frenoDeBucle(db, replyId, texto)
+    if (freno) {
+      await traza(db, marca, 'ignorado', { canal, texto, reply_id: replyId, motivo: freno })
+      await notificar({ nivel: 'importante', departamento: 'marketing', clave: `redes-bucle-${replyId}`, titulo: `${marca.nombre}: se frenó un privado automático`,
+        detalle: `${freno}. Último mensaje: «${texto.slice(0, 200)}». No se respondió; si es una persona, escríbele tú.` }).catch(() => undefined)
+      return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: freno })
+    }
+  }
+
   const token = await tokenDePagina(marca.redes.pagina_id, tokenUsuario())
   // Setter de redes (Byron, 2026-11-03; interruptor «Redes: comentario con palabra clave → lead», SQL 102): el privado de 321 de quien
   // vino por una palabra clave (o responde una historia con ella) lo atiende el setter: captura los 5 datos, califica y lleva a la
@@ -108,7 +122,7 @@ export async function POST(request: NextRequest) {
         const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, access_token: token }), signal: AbortSignal.timeout(20000) })
         const j = await r.json().catch(() => ({}))
         if (!r.ok) throw new Error(j?.error?.message || `Meta respondió ${r.status}`)
-        await traza(db, marca, 'respuesta', { canal, texto, respuesta: s.respuesta, setter: true, lead_id: s.leadId, accion: s.accion, event_id: b.event_id || null })
+        await traza(db, marca, 'respuesta', { canal, texto, reply_id: replyId, respuesta: s.respuesta, setter: true, lead_id: s.leadId, accion: s.accion, event_id: b.event_id || null })
         return NextResponse.json({ enviado: true, setter: true, marca: marca.nombre, canal, respuesta: s.respuesta, dm: true })
       } catch (e) {
         await traza(db, marca, 'fallo', { canal, texto, respuesta: s.respuesta, setter: true, error: (e as Error).message })
@@ -159,7 +173,7 @@ export async function POST(request: NextRequest) {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, access_token: token }), signal: AbortSignal.timeout(20000) })
     const j = await r.json().catch(() => ({}))
     if (!r.ok) throw new Error(j?.error?.message || `Meta respondió ${r.status}`)
-    await traza(db, marca, 'respuesta', { canal, texto, respuesta, crudo, quitado, publicacion: publicacion.slice(0, 300), event_id: b.event_id || null })
+    await traza(db, marca, 'respuesta', { canal, texto, reply_id: replyId, respuesta, crudo, quitado, publicacion: publicacion.slice(0, 300), event_id: b.event_id || null })
     return NextResponse.json({ enviado: true, ...base, dm: canal === 'FB_DM' || canal === 'IG_DM' })
   } catch (e) {
     await traza(db, marca, 'fallo', { canal, texto, respuesta, error: (e as Error).message })
@@ -167,6 +181,23 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function traza(db: Awaited<ReturnType<typeof clienteDeOServicio>>, marca: { id: string; empresa_id: string | null }, evento: string, detalle: Record<string, unknown>) {
+const normal = (t: unknown) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
+/** Motivo para NO responder un privado, o null. Eco: el texto es (o empieza como) una respuesta que alguna cuenta nuestra envió en las
+ *  últimas 2 horas. Ráfaga: 6 respuestas o más a esa misma persona en 15 minutos (ninguna persona escribe así; dos bots, sí). */
+async function frenoDeBucle(db: Awaited<ReturnType<typeof clienteDeOServicio>>, replyId: string, texto: string): Promise<string | null> {
+  const { data } = await db.from('trazas').select('created_at,detalle').eq('entidad', 'redes').eq('evento', 'respuesta')
+    .gte('created_at', new Date(Date.now() - 2 * 3600e3).toISOString()).order('created_at', { ascending: false }).limit(300)
+  const t = normal(texto)
+  if (t.length >= 25) {
+    const eco = (data || []).some((x) => { const r = normal((x.detalle as { respuesta?: string })?.respuesta); return !!r && (r === t || r.startsWith(t.slice(0, 80)) || t.startsWith(r.slice(0, 80))) })
+    if (eco) return 'El mensaje repite una respuesta que una cuenta nuestra acaba de enviar (dos agentes hablando entre sí)'
+  }
+  const desde = Date.now() - 15 * 60e3
+  const rafaga = (data || []).filter((x) => (x.detalle as { reply_id?: string })?.reply_id === replyId && new Date(x.created_at).getTime() > desde).length
+  return rafaga >= 6 ? 'Ya se le respondieron 6 privados en 15 minutos (parece otro bot)' : null
+}
+
+async function traza(db:Awaited<ReturnType<typeof clienteDeOServicio>>, marca: { id: string; empresa_id: string | null }, evento: string, detalle: Record<string, unknown>) {
   await db.from('trazas').insert({ entidad: 'redes', entidad_id: marca.id, evento, actor: 'sistema', detalle, ...(marca.empresa_id ? { empresa_id: marca.empresa_id } : {}) }).then(() => undefined, () => undefined)
 }
