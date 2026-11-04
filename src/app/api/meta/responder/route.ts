@@ -159,7 +159,7 @@ export async function POST(request: NextRequest) {
     await traza(db, marca, 'fallo', { canal, texto, error: `IA: ${(e as Error).message}` })
     return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: `La IA no respondió: ${(e as Error).message}` }, { status: 502 })
   }
-  const { texto: respuesta, quitado, avisar } = filtrar(crudo, marca, publicacion, max, texto)
+  const { texto: respuesta, quitado, avisar } = filtrar(crudo, marca, publicacion, max, texto, esDM(canal))
   const base = { marca: marca.nombre, canal, respuesta, crudo, quitado, avisar, publicacion: publicacion.slice(0, 300) }
   if (avisar && !probar) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `redes-${b.event_id || replyId}`,
     titulo: `${marca.nombre}: ${b.nombre ? `${b.nombre} pide` : 'Piden'} que le escriban`,

@@ -103,6 +103,20 @@ describe('control fijo antes de enviar', () => {
     expect(r.avisar).toBe(true)
     expect(r.texto).toBe('Te escribo por mensaje directo.')
   })
+  it('[AVISAR] en un DM: si la primera frase no dice quién responde, sale que responde una persona (caso Stelar Suites, 2026-11-04)', () => {
+    const r = filtrar('[AVISAR] Gracias por escribirnos. Revisaremos de inmediato la publicación. En breve te respondo por este medio.', choch, '', 500,
+      'Buen dia soy el dueño de Stelar Suites, por favor quitar nuestro nombre de la publicación que acaban de subir, nosotros no hicimos la casa con ustedes. Gracias')
+    expect(r.avisar).toBe(true)
+    expect(r.texto).toBe('Gracias por avisarnos. En un momento te responde una persona del equipo.')
+  })
+  it('pedir que se retire una publicación o fotos es un reclamo: no se promete nada y responde una persona', () => {
+    const r = filtrar('Entendido, procedemos a retirar las imágenes de su casa inmediatamente. Lamentamos cualquier inconveniente.', choch, '', 500,
+      'Adicional las imágenes de nuestra casa por favor las retira.')
+    expect(r.avisar).toBe(true)
+    expect(r.texto).toBe('Gracias por avisarnos. En un momento te responde una persona del equipo.')
+    expect(filtrar('Claro, te paso las fotos.', choch, '', 280, '¿Tienen más fotos de la casa?').avisar).toBe(false)
+    expect(filtrar('Te lo paso por el cierre.', choch, '', 280, '¿Baja el precio de la casa?').avisar).toBe(false)
+  })
   it('recorta al máximo en una frase completa', () => {
     const r = filtrar('Uno dos tres cuatro. Cinco seis siete ocho nueve diez once doce.', choch, '', 30)
     expect(r.texto).toBe('Uno dos tres cuatro.')
