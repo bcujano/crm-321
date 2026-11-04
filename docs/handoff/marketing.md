@@ -15,7 +15,8 @@
 - Validado el 4-nov SIN publicar (`node scripts/validar-historias-fb.mjs <ruta .env.local>`, solo lecturas): el token tiene `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`;
   el usuario tiene la tarea `CREATE_CONTENT` en «321 Negocios Inmobiliario» y `/stories` responde. **No se publicó ninguna historia real**: la primera salida real aún no se ha probado
   (solo Byron la autoriza); si falla, el error exacto de Meta queda en `error_mensaje` de la pieza.
-- Pendiente de otras sesiones: `api/marketing-ia/estrategia` (línea ~138) sigue proponiendo las historias solo para Instagram; cambiarlo es decisión de quien lleva la estrategia/campaña (BF: pedir en «Solicitudes»).
+- `api/marketing-ia/estrategia`: las piezas nuevas del plan, historias incluidas, salen por Instagram y Facebook (orden de Byron, 4-nov). Las ya programadas no se tocan.
+- **Prueba real pendiente:** Byron dijo «dale» a probar con una historia real, pero el sistema bloqueó publicar en la página sin confirmación explícita; falta que Byron confirme en el chat «publica la historia de prueba en Facebook» (se usaría la foto ya publicada en IG de la historia `2f6ed1fb…`).
 
 ## §0.41 · 2026-11-04 — Black Friday redes: nueva sesión dueña única (LEER antes de tocar la campaña)
 
