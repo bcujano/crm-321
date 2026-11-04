@@ -20,7 +20,7 @@ cotiza.321 se quitan solos. Nadie tiene que apagar nada. Probado simulando la fe
 con oferta; 28-nov 00:00 de Ecuador = 05:00 UTC sin ella) y en el navegador con el reloj en 2026-11-28T05:00:01Z (captura `escritorio-9-despues-del-28.jpg`).
 
 **Quien reservó dentro del plazo conserva sus condiciones** (los $1.200 y los 10 días): se guardan en su cobro, `detalle.promo`
-(`condicionesDe()`: id, nombre, valor_reserva, dias_firma, texto_reserva, termina), no en la promo pública. `condicionesDeCobro()` las
+(`condicionesDe()`: id, nombre, valor_reserva, dias_firma, texto_reserva, termina y los bonos con su precio), no en la promo pública. `condicionesDeCobro()` las
 devuelve si el cobro se pagó antes del cierre (o sigue pendiente antes del cierre); las usan la página `/cobro/<token>` y el texto de
 WhatsApp del cobro. **Al firmar el contrato, el descuento de $1.200 de un cliente sale de su cobro (`detalle.promo.valor_reserva`).**
 
@@ -35,18 +35,32 @@ WhatsApp del cobro. **Al firmar el contrato, el descuento de $1.200 de un client
     valor_reserva: 1200,          // lo que se descuenta al firmar
     dias_firma: 10,
     texto_reserva: '<texto aprobado, tal cual>',   // es también la regla de reembolso
-    cupos: 4, cupos_usados: n|null, cupos_quedan: n|null, cupos_llenos: bool, cupos_mes: 'diciembre',
-    lleno: 'Diciembre lleno · segunda tanda: fabricación desde enero',
-    bono, precio_siguiente (texto del precio 2027), plazos, condiciones: [..]
+    cupos: 8, cupos_unidad: 'contenedor', cupos_usados: n|null, cupos_quedan: n|null, cupos_llenos: bool, cupos_mes: 'diciembre',
+    agotado: 'Cupos agotados',
+    bonos: [{ codigo, texto, condicion?, precio: '<etiqueta del catálogo>'|null, minimo: n|null }],
+    bonos_minimo: n,              // piso: lo que la reserva vale de más + mínimo de cada bono SIN condición
+    precio_siguiente (texto del precio 2027), plazos, condiciones: [..]
   } }
+promo_activa = la oferta se puede tomar (en fecha y con cupos). Con cupos agotados: promo sale con cupos_llenos=true,
+promo_activa=false y dias/reembolso vuelven a los normales.
 ```
 Sin PayPhone configurado, `disponible:false` pero `promo` sale igual. CORS abierto (solo lectura) para cotiza.321. Sin caché.
 
-**Cupos reales:** suma de unidades de módulo (`detalle.config.modulos` de la calculadora o `detalle.modulos` del CRM) de los cobros
+**Cambios de Byron (vía COMERCIAL, 2026-11-03), reemplazan lo anterior:** 8 cupos y **un cupo es un contenedor** (módulo de 30 m² = 1,
+de 60 m² = 2; el taller fabrica 4 de 30 m² por semana). **Sin segunda tanda:** al llenarse los 8, la oferta se cierra antes de tiempo y se
+muestra «Cupos agotados» (franja y portada; sin descuento, recordatorios ni condiciones; el sitio y cotiza.321 dejan de anunciarla). Todo en
+la configuración (`cupos`, `cupos_unidad`, `agotado`), no en el código. **Bonos** (`bonos` en la configuración, por código del catálogo):
+Informe del predio, Factibilidad, Videollamada 60 min con Byron, Acompañamiento de crédito (si lo necesita), Inspección preentrega, 3 meses
+de administración de Airbnb sin comisión (si 321 administra) y la suite publicada en las cuentas de 321 (sin precio: «Incluido»). El precio
+de cada uno es la etiqueta de `listaDePrecios()` (la misma de /api/publico/precios). **No se publica un «hasta $X»**: con bonos por m² o por
+porcentaje un «hasta» sería falso; se publica «Valen al menos $1.134» = $600 de más de la reserva + 65 + 59 + 60 + 350 (lo condicional no suma).
+Todo esto también se borra el 28 a las 00:00.
+
+**Cupos reales:** suma de contenedores (`detalle.config.contenedores` de la calculadora o `detalle.contenedores` del CRM) de los cobros
 `tipo=reserva`, `codigo_catalogo=RESERVA_CARGOTECTURA`, `estado=pagado`, `pagado_at ≥ empieza`. Un reembolso libera el cupo. Si un cobro
-pagado no dice sus módulos, `cupos_quedan = null` y el contador no se muestra. Por eso: la reserva desde la página manda `modulos`, y en el
-CRM (Cobrar → Reserva) hay un campo «Módulos que lleva», obligatorio mientras haya oferta. El cobro guarda la foto de la oferta en `detalle.promo`.
-Hoy: 0 usados, quedan 4 (el cobro pendiente de Montañita no cuenta: no está pagado).
+pagado no dice sus contenedores, `cupos_quedan = null` y el contador no se muestra. Por eso: la reserva desde la página manda `contenedores`,
+y en el CRM (Cobrar → Reserva) hay un campo «Contenedores que lleva», obligatorio mientras haya oferta. El cobro guarda la foto de la oferta en `detalle.promo`.
+Hoy: 0 usados, quedan 8 (el cobro pendiente de Montañita no cuenta: no está pagado).
 
 **Dónde se ve:** /cargotectura (franja negra fija arriba con tiempo y botón, portada Black Friday después de la animación, 3 recordatorios
 a lo largo de la página, reserva con texto aprobado + cuenta regresiva + cupos + «Firmas por», calculadora con «−$1.200 · Firmas por»,
@@ -54,7 +68,7 @@ pie con enlace) · `/cargotectura/black-friday` (condiciones completas; al vence
 el resumen, líneas en el total y la reserva con el texto aprobado) · página de cobro `/cobro/<token>` · texto de WhatsApp del cobro ·
 sitio de 321 (aviso fijo abajo, `lib/sitio/aviso-oferta.ts`, inyectado en `armarSitio`) · cotiza.321 (aviso arriba del cotizador y descuento
 en el resultado y en su PDF, leídos del mismo endpoint; rama `claude/black-friday` del repo cotizador-321).
-Glosario nuevo: `oferta_reserva`, `cupos_fabricacion`, `plazo_firma`, `precio_anio`, `bono_administracion`. «Turno» pasó a «cupo» en la reserva.
+Glosario nuevo: `oferta_reserva`, `cupos_fabricacion`, `bonos_oferta`, `plazo_firma`, `precio_anio`, `bono_administracion`. «Turno» pasó a «cupo» en la reserva.
 
 **Pendiente:** «dale» de Byron → fusionar en `main` las dos ramas (CRM primero: cotiza lee el endpoint nuevo). La promesa de plazos va
 siempre con «si tu terreno está listo». La renta de la calculadora no usa el descuento (cuenta conservadora).

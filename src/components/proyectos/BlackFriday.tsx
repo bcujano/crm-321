@@ -150,9 +150,9 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
                 <span>Tu reserva de {usd(o.monto_reserva)} vale {usd(o.valor_reserva)} al firmar</span><span className="shrink-0 font-semibold" style={{ color: CALENDULA }}>+{usd(o.valor_reserva - o.monto_reserva)}</span>
               </li>
               {o.bonos.map((b) => (
-                <li key={b.texto} className="flex items-baseline justify-between gap-4 p-5 sm:p-6" style={{ background: NEGRO }}>
+                <li key={b.texto} className="flex flex-col gap-1 p-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:p-6" style={{ background: NEGRO }}>
                   <span>{b.texto}{b.condicion && <span className="opacity-60"> · {b.condicion}</span>}</span>
-                  <span className="shrink-0 text-right text-[14px] opacity-80">{b.precio || 'Incluido'}</span>
+                  <span className="text-[14px] opacity-80 sm:max-w-[45%] sm:shrink-0 sm:text-right">{b.precio || 'Incluido'}</span>
                 </li>
               ))}
             </ul>
