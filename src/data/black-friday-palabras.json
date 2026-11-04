@@ -24,7 +24,7 @@
       "promesa": "te envío por mensaje el precio Black Friday de una casa de lujo para tu terreno en la Sierra",
       "entrega": "Pregunta ciudad y cuántos dormitorios; manda el precio de lujo Sierra de la casa que corresponda (30, 60, 90 o 120 m²) + IVA, y propone en el mismo privado dos horarios para la videollamada gratis de 20 minutos con Byron Cujano.",
       "respuesta_comentario": "Listo, te escribimos por mensaje con el precio Black Friday de una casa para tu terreno.",
-      "dm": "Casas de lujo en contenedor para la Sierra, en Quito y los valles, + IVA:\n· 60 m², 2 dormitorios: {cprecio:CARGO_C60_2D:sierra} ({cahorro:CARGO_C60_2D:sierra})\n· 90 m², 3 dormitorios: {cprecio:CARGO_C90_3D:sierra} ({cahorro:CARGO_C90_3D:sierra})\n· 120 m², 3 dormitorios y estudio: {cprecio:CARGO_C120_3D:sierra} ({cahorro:CARGO_C120_3D:sierra})\nLos precios ya tienen el descuento de Black Friday (hasta el viernes 27 de noviembre a las 23:59). Aseguras el precio con una reserva de $600, que se descuenta completa del total, y tienes 20 minutos gratis con Byron Cujano, CEO de 321, para revisar tu terreno. Respóndeme aquí y te propongo dos horarios. Arma tu proyecto y mira tu precio aquí: {calculadora}"
+      "dm": "Casas de lujo en contenedor para la Sierra, en Quito y los valles, + IVA:\n· 60 m², 2 dormitorios: {cprecio:CARGO_C60_2D:sierra} ({cahorro:CARGO_C60_2D:sierra})\n· 90 m², 3 dormitorios: {cprecio:CARGO_C90_3D:sierra} ({cahorro:CARGO_C90_3D:sierra})\n· 120 m², 3 dormitorios y estudio: {cprecio:CARGO_C120_3D:sierra} ({cahorro:CARGO_C120_3D:sierra})\nLos precios ya tienen el descuento de Black Friday (hasta el viernes 27 de noviembre a las 23:59). Aseguras el precio con una reserva de $600, que se descuenta completa del total, y tienes 20 minutos gratis con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, para revisar tu terreno. Respóndeme aquí y te propongo dos horarios. Arma tu proyecto y mira tu precio aquí: {calculadora}"
     },
     {
       "palabra": "ECUADOR",
@@ -32,7 +32,7 @@
       "promesa": "te envío por mensaje el precio de tu casa en Ecuador y cómo reservarla desde donde vives",
       "entrega": "Pregunta ciudad o región y tamaño; manda el precio de lujo del catálogo + IVA, explica que la reserva de $600 se paga con el enlace de pago y que la videollamada gratis de 20 minutos con Byron Cujano se hace a la hora de su país.",
       "respuesta_comentario": "Listo, te escribimos por mensaje con el precio de tu casa y cómo reservarla desde donde vives.",
-      "dm": "Tu casa de lujo en contenedor en Ecuador, + IVA:\n· 60 m², 2 dormitorios: Quito y los valles {cprecio:CARGO_C60_2D:sierra} ({cahorro:CARGO_C60_2D:sierra}) · Costa {cprecio:CARGO_C60_2D:costa} ({cahorro:CARGO_C60_2D:costa})\n· 90 m², 3 dormitorios: Quito y los valles {cprecio:CARGO_C90_3D:sierra} ({cahorro:CARGO_C90_3D:sierra}) · Costa {cprecio:CARGO_C90_3D:costa} ({cahorro:CARGO_C90_3D:costa})\nLa reserva de $600 se paga con un enlace de pago desde donde vives y se descuenta completa del total. Hasta el viernes 27 de noviembre a las 23:59, los precios de arriba ya tienen el descuento de Black Friday. Tienes 20 minutos gratis por videollamada con Byron Cujano, CEO de 321, a la hora de tu país. Respóndeme aquí y te propongo dos horarios. Arma tu proyecto y mira tu precio aquí: {calculadora}"
+      "dm": "Tu casa de lujo en contenedor en Ecuador, + IVA:\n· 60 m², 2 dormitorios: Quito y los valles {cprecio:CARGO_C60_2D:sierra} ({cahorro:CARGO_C60_2D:sierra}) · Costa {cprecio:CARGO_C60_2D:costa} ({cahorro:CARGO_C60_2D:costa})\n· 90 m², 3 dormitorios: Quito y los valles {cprecio:CARGO_C90_3D:sierra} ({cahorro:CARGO_C90_3D:sierra}) · Costa {cprecio:CARGO_C90_3D:costa} ({cahorro:CARGO_C90_3D:costa})\nLa reserva de $600 se paga con un enlace de pago desde donde vives y se descuenta completa del total. Hasta el viernes 27 de noviembre a las 23:59, los precios de arriba ya tienen el descuento de Black Friday. Tienes 20 minutos gratis por videollamada con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, a la hora de tu país. Respóndeme aquí y te propongo dos horarios. Arma tu proyecto y mira tu precio aquí: {calculadora}"
     },
     {
       "palabra": "GLAMPING",
@@ -53,7 +53,7 @@
     {
       "palabra": "CEO",
       "segmento": "quien quiere hablar con quien decide",
-      "promesa": "te agendo 20 minutos gratis por videollamada con Byron Cujano, CEO de 321",
+      "promesa": "te agendo 20 minutos gratis por videollamada con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias",
       "entrega": "Agenda una videollamada de 20 minutos, gratis, con Byron Cujano (empresario, constructor y CEO de 321 Soluciones Inmobiliarias) en su agenda.",
       "respuesta_comentario": "Listo, te escribimos por mensaje para agendar tus 20 minutos con Byron Cujano.",
       "dm": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, te atiende 20 minutos por videollamada, gratis, durante el Black Friday (hasta el viernes 27 de noviembre a las 23:59). Respóndeme aquí y te propongo dos horarios."
