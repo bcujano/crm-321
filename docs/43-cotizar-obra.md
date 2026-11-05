@@ -61,3 +61,11 @@ Los .docx de Vanesa se hicieron sobre el membrete de la carta de Nanegalito; el 
 4. Datos del cliente completos (CI, teléfono) y firma («CBR.» era una duda abierta).
 5. Los datos del terreno salen de la **escritura**, no de un croquis comercial; pedir escritura e IRM antes de firmar.
 6. El borrador guardado en el CRM puede estar desactualizado frente al Excel: si se envía desde el CRM, hace falta un SQL nuevo (SQL en el chat, no en otro sitio; Byron lo pega).
+
+## 8. Opción intermedia «Media Plus» (5/11/2026, tras la reunión con Triana)
+- Triana quiso algo entre Medio y Alto, con **tope de $28.000 más IVA** (sin IVA: subtotal ≤ $28.000). Se armó una cuarta opción con el motor: `PAQUETES['plus']` en `loft_vanesa.py`
+  = Media + planta baja de 3,00 m + ventanal templado de piso a techo (4,50 m) + balcón de 1,20 m; fachada de fibrocemento textura madera igual que la Media (sin madera real).
+  Utilidad 20 % como la Media. Costo directo $18.239,65, costo total $20.554,41, subtotal **$24.665,29**, total **$28.365,08**, plazo 42 días (6 semanas), tarjeta $30.066,99.
+- **Su tope cubre la Premium:** con 21 % de utilidad la Premium completa queda en $27.992 sin IVA ($32.191 con IVA). Al 20 % son $27.761. Es la contraoferta si insiste en la Premium.
+- Holgura de Media Plus bajo el tope: $3.334,71 sin IVA. Pisos con 10 % de utilidad: Media Plus $22.610 (con IVA $26.001).
+- Entregables en el chat de la sesión (fuera del repo): carta actualizada, presupuesto en la plantilla de Byron (propuesta 004, CNST. 0891-4, vence 20-11-2026), render a 33 m², contrato con Media Plus en el Anexo 2.

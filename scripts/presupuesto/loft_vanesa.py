@@ -596,7 +596,9 @@ def cantidades_cabana(nivel, mejoras=None):
     # Definición final (Byron, 29/10): 1. galvalume + aislamiento + OSB, económico · 2. fibrocemento madera/liso, económico que
     # parezca caro, 1,5 baños · 3. alta gama como la referencia: madera real, PB 3 m, ventanal templado, 1,5 baños.
     PAQUETES = {'basica': ['ahorro', 'fachada_galv', 'sin_balcon', 'sin_terraza', 'sin_cocina', 'sin_calefon', 'piso_simple', 'ventanas_minimas'],
-                'base': ['ahorro', 'fibro_mixto', 'medio_bano'], 'premium': ['ahorro', 'altura', 'vidrio_pb', 'balcon', 'medio_bano', 'madera'],
+                'base': ['ahorro', 'fibro_mixto', 'medio_bano'],
+                'plus': ['ahorro', 'fibro_mixto', 'medio_bano', 'altura', 'vidrio_pb', 'balcon'],      # Media Plus (5/11): Media + PB 3,00 m + ventanal templado + balcón 1,20
+                'premium': ['ahorro', 'altura', 'vidrio_pb', 'balcon', 'medio_bano', 'madera'],
                 'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon', 'medio_bano']}
     M = set(mejoras if mejoras is not None else PAQUETES.get(nivel, []))
     alt, vid, mad, aca, bal = ('altura' in M), ('vidrio' in M), ('madera' in M), ('acabados' in M), ('balcon' in M)
@@ -942,7 +944,7 @@ def partidas(op):
     assert abs(sum(P.values()) - r['costo_directo']) < 0.05, (op, sum(P.values()), r['costo_directo'])
 
     q = {f['clave'] + '|' + f['capitulo']: f['cantidad'] for f in F}
-    hpb = 3.00 if 'premium' in op or 'total' in op else 2.40
+    hpb = 3.00 if 'premium' in op or 'total' in op or 'plus' in op else 2.40
     fach = q.get('120101|Envolvente', 0)
     ais = tiene('100119') or tiene('100115')
     osb = q.get('100103|Envolvente', 0)

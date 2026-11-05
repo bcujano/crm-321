@@ -15,7 +15,7 @@ import loft_vanesa as L
 IMPREVISTOS = 0.05          # reserva sobre el costo directo (política propuesta; Byron la puede cambiar)
 # Precio actual de cada opción (sin IVA) ÷ su costo directo: se mantiene ese margen en la versión llave en mano.
 PRECIO_ACTUAL = {'cabana-basica': 15580, 'cabana-base': 21360, 'cabana-premium': 26480}
-TERMINA_EN = {'cabana-basica': 7, 'cabana-base': 4, 'cabana-premium': 2}   # total con IVA termina en 7 / 4 / 2
+TERMINA_EN = {'cabana-basica': 7, 'cabana-base': 4, 'cabana-plus': 7, 'cabana-premium': 2}   # total con IVA termina en 7 / 4 / 2
 
 # Precios que no están en CAMICON: valor público con su enlace (se usa tal cual, sin factor IPCO).
 FIJOS = {
@@ -144,7 +144,7 @@ if __name__ == '__main__':
 # ── Versión final para Vanesa (Byron, 29/10): incluye biodigestor; NO acometidas (la dueña entrega medidores de agua y luz
 # listos para conectar) ni licencia (no se requiere). Costo directo + costos indirectos (imprevistos 5 % + cálculo
 # estructural) + utilidad (20 % Básico y Medio, 30 % Premium, sobre el costo total) = precio sin IVA.
-UTILIDAD = {'cabana-basica': 0.20, 'cabana-base': 0.20, 'cabana-premium': 0.30}
+UTILIDAD = {'cabana-basica': 0.20, 'cabana-base': 0.20, 'cabana-plus': 0.20, 'cabana-premium': 0.30}
 SIN_ACOMETIDAS = {'18.0101', '130602', '130307', '130603', 'licencia', 'estructural'}
 
 
