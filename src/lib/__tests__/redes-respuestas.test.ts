@@ -117,6 +117,23 @@ describe('control fijo antes de enviar', () => {
     expect(filtrar('Claro, te paso las fotos.', choch, '', 280, '¿Tienen más fotos de la casa?').avisar).toBe(false)
     expect(filtrar('Te lo paso por el cierre.', choch, '', 280, '¿Baja el precio de la casa?').avisar).toBe(false)
   })
+  it('decir que no autorizó que usen su casa es un reclamo (caso Stelar Suites, 2026-11-05)', () => {
+    const r = filtrar('Lamentamos mucho la situación. Vamos a revisar internamente para evitar que esto vuelva a suceder.', choch, '', 500,
+      'De nuevo por favor no usen nuestra casa para promocionar nosotros no los hemos autorizado:')
+    expect(r.avisar).toBe(true)
+    expect(r.texto).toBe('Gracias por avisarnos. En un momento te responde una persona del equipo.')
+    expect(filtrar('Ok.', choch, '', 500, 'No usen nuestra foto sin avisar').avisar).toBe(true)
+    expect(filtrar('Claro.', choch, '', 280, '¿Usan materiales buenos en la casa?').avisar).toBe(false)
+    expect(filtrar('Claro.', choch, '', 280, 'No sé si me autorizan el crédito').avisar).toBe(false)
+  })
+  // Caso real 2026-11-05 (321, IG DM «Hola en la playa»): un saludo con tema en un privado es alguien que busca algo; la cortesía lo
+  // dejó en «Bienvenido a 321 Soluciones Inmobiliarias.» sin preguntarle nada
+  it('en un DM, un saludo que trae un tema no es solo cortesía', () => {
+    const ia = 'Bienvenido. ¿Buscas propiedad cerca de la playa? Cuéntame qué tipo te interesa.'
+    expect(filtrar(ia, choch, '', 500, 'Hola en la playa').texto).toBe(ia)
+    expect(filtrar('Gracias a ti. Si quieres, escríbeme.', choch, '', 500, 'Hola, muchas gracias 🙌').texto).toBe('Gracias a ti.')
+    expect(filtrar('Gracias. Si quieres, escríbeme.', choch, '', 280, 'Hermosa casa 😍').texto).toBe('Gracias.')
+  })
   it('recorta al máximo en una frase completa', () => {
     const r = filtrar('Uno dos tres cuatro. Cinco seis siete ocho nueve diez once doce.', choch, '', 30)
     expect(r.texto).toBe('Uno dos tres cuatro.')
