@@ -76,7 +76,7 @@ const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|a
 // Flujo automático de otra cuenta (la marca comentó en su video y su bot manda la guía): no es un cliente y contestarle arma un ida y
 // vuelta entre bots (caso Byron Cujano, 2026-11-03). También el setter de otra cuenta que le pregunta a la marca por SU nicho o lo
 // que vende para ofrecerle su servicio: un cliente habla de su caso, no del nicho de la marca
-const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“']|(sobre|cu[aá]l es) tu nicho|qu[eé] (tipo de )?contenido est[aá]s (creando|haciendo|subiendo)|qu[eé] est[aá]s vendiendo (con|por|en) (ig|instagram)\b)/i
+const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“']|(sobre|cu[aá]l es) tu nicho|qu[eé] (tipo de )?contenido est[aá]s (creando|haciendo|subiendo)|qu[eé] est[aá]s vendiendo (con|por|en) (ig|instagram)\b|(de )?qu[eé] rubro es tu (negocio|empresa|marca))/i
 // Reclamo de quien sale en una publicación (pide quitar su nombre, fotos o el post, o dice que no dio permiso): solo una persona del
 // equipo puede hacerlo, así que el agente no promete nada (caso Stelar Suites en 321, 2026-11-04: «procedemos a retirar las imágenes»)
 const RECLAMO = /(\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b[^.?!]{0,60}\b(publicaci[oó]n|post|fotos?|im[aá]gen(es)?|videos?|nombre|logo|contenido)|\b(publicaci[oó]n|fotos?|im[aá]gen(es)?|nombre|logo)\b[^.?!]{0,40}\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b|sin (nuestro|mi|su) (permiso|autorizaci[oó]n|consentimiento)|derechos de autor)/i
@@ -86,14 +86,28 @@ export const soloCortesia = (t: string) => !/[?¿]/.test(t) && t.replace(/@[\w.]
 // Una frase termina en . ! ? seguido de espacio (así «wa.me/…» o «4.50» no se parten)
 const frases = (t: string) => t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean)
 
+/** Spam o mensaje automático de otra cuenta: no se responde por ningún camino (ni la voz de la marca ni el setter de 321). */
+export function noResponder(entrante: string): string | null {
+  if (SPAM.test(entrante)) return 'spam de promoción'
+  if (BOT_AJENO.test(entrante)) return 'mensaje automático de otra cuenta'
+  return null
+}
+
+/** WhatsApp que no es de la ficha de esta marca (caso 2026-11-05: el privado de 321 salió con el WhatsApp de Byron Cujano). */
+export function whatsappAjeno(texto: string, m: MarcaRedes): string | null {
+  const propios = m.redes.enlaces.map((x) => x.replace(/\D/g, '')).filter(Boolean)
+  for (const [, n] of texto.matchAll(/wa\.me\/(\d+)/gi)) if (!propios.some((p) => p.includes(n))) return `wa.me/${n}`
+  return null
+}
+
 /**
  * Control fijo, sin IA, antes de enviar (regla C y «el agente cumple siempre»). Devuelve el texto listo o '' si no se debe enviar, con
  * lo que quitó y por qué.
  */
 export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: number, entrante = '', dm = max > 280): { texto: string; quitado: string[]; avisar: boolean } {
   const quitado: string[] = []
-  if (SPAM.test(entrante)) return { texto: '', quitado: ['IGNORAR', 'spam de promoción'], avisar: false }
-  if (BOT_AJENO.test(entrante)) return { texto: '', quitado: ['IGNORAR', 'mensaje automático de otra cuenta'], avisar: false }
+  const no = noResponder(entrante)
+  if (no) return { texto: '', quitado: ['IGNORAR', no], avisar: false }
   const pase = (inicio: string) => dm ? `${inicio} En un momento te responde una persona del equipo.` : `${inicio.replace(/\.$/, ',')} te escribo por mensaje directo.`
   if (RECLAMO.test(entrante)) return { texto: pase('Gracias por avisarnos.'), quitado: ['reclamo: lo atiende una persona'], avisar: true }
   const cortesia = !!entrante && soloCortesia(entrante)

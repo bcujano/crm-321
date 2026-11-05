@@ -12,7 +12,7 @@ import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
 import { atenderPrivado } from '@/lib/setter-redes-servidor'
 import { evaluarFreno, PAUSA_BOT_MS } from '@/lib/freno-bots'
-import { CANALES, cuentasPropias, destino, esDM, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, type Canal } from '@/lib/redes-respuestas'
+import { CANALES, cuentasPropias, destino, esDM, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, noResponder, whatsappAjeno, type Canal } from '@/lib/redes-respuestas'
 
 export const maxDuration = 60
 const MODELO = () => process.env.REDES_MODELO || 'gpt-4.1-mini'
@@ -112,11 +112,20 @@ export async function POST(request: NextRequest) {
   // Setter de redes (Byron, 2026-11-03; interruptor «Redes: comentario con palabra clave → lead», SQL 102): el privado de 321 de quien
   // vino por una palabra clave (o responde una historia con ella) lo atiende el setter: captura los 5 datos, califica y lleva a la
   // reserva o a la videollamada de 20 minutos con el CEO. Los demás privados siguen con la voz de la marca. `setter: true` lo prueba.
-  if (esDM(canal) && /321/.test(marca.nombre) && (probar ? b.setter === true : await activa('redes_lead', false))) {
+  // Spam o bot de otra cuenta no llega al setter: el control fijo va antes (caso 2026-11-05, «¿De que rubro es tu negocio?»)
+  if (esDM(canal) && /321/.test(marca.nombre) && !noResponder(texto) && (probar ? b.setter === true : await activa('redes_lead', false))) {
     const s = await atenderPrivado({ red: canal === 'IG_DM' ? 'instagram' : 'facebook', deId: replyId, texto, usuario: String(b.nombre || ''), token, probar }).catch(async (e) => {
       await traza(db, marca, 'fallo', { canal, texto, error: `Setter: ${(e as Error).message}` })
       return null
     })
+    // Nunca el WhatsApp de otra marca: si el setter lo trae (pieza de otra marca), no sale y se avisa a Byron
+    const ajeno = s && whatsappAjeno(s.respuesta, marca)
+    if (s && ajeno) {
+      await traza(db, marca, 'ignorado', { canal, texto, reply_id: replyId, respuesta: s.respuesta, setter: true, lead_id: s.leadId, motivo: `WhatsApp de otra marca (${ajeno})` })
+      if (!probar) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `setter-ajeno-${b.event_id || replyId}`, titulo: `${marca.nombre}: el setter iba a mandar el WhatsApp de otra marca`,
+        detalle: `Escribió: «${texto.slice(0, 200)}».\nIba a responder: «${s.respuesta.slice(0, 300)}».\nNo salió. Si es una persona, respóndele tú.`, enlace: `/leads/${s.leadId}` }).catch(() => undefined)
+      return NextResponse.json({ enviado: false, setter: true, marca: marca.nombre, motivo: `WhatsApp de otra marca (${ajeno})` })
+    }
     if (s && probar) return NextResponse.json({ enviado: false, prueba: true, setter: true, marca: marca.nombre, canal, respuesta: s.respuesta, lead_id: s.leadId, accion: s.accion, cita: s.cita, quitado: s.motivos })
     if (s) {
       const { url, body } = destino(canal, marca, replyId, s.respuesta)

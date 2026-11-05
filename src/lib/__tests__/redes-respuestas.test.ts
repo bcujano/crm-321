@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cuentasPropias, destino, filtrar, marcaDeCuenta, mensajesIA, type MarcaRedes } from '@/lib/redes-respuestas'
+import { cuentasPropias, destino, filtrar, marcaDeCuenta, mensajesIA, noResponder, whatsappAjeno, type MarcaRedes } from '@/lib/redes-respuestas'
 
 const marca = (nombre: string, pagina: string, ig: string, extra: Partial<MarcaRedes['redes']> = {}): MarcaRedes => ({
   id: nombre, nombre, empresa_id: 'e1',
@@ -120,5 +120,22 @@ describe('control fijo antes de enviar', () => {
   it('recorta al máximo en una frase completa', () => {
     const r = filtrar('Uno dos tres cuatro. Cinco seis siete ocho nueve diez once doce.', choch, '', 30)
     expect(r.texto).toBe('Uno dos tres cuatro.')
+  })
+})
+
+describe('antes del setter (privados de 321)', () => {
+  // Caso real 2026-11-05: el bot de otra cuenta preguntó «¿De que rubro es tu negocio?» y 3 s después «Por favor, toca una de las
+  // siguientes opciones 👇». El setter vio «RUBRO» (palabra de un reel de Byron Cujano) y le entregó ese privado con el WhatsApp de Byron.
+  it('el setter de otra cuenta que pregunta por el rubro de la marca no se responde', () => {
+    expect(noResponder('¿De que rubro es tu negocio?')).toBe('mensaje automático de otra cuenta')
+    expect(filtrar('Somos desarrolladora.', choch, '', 500, '¿De que rubro es tu negocio?').texto).toBe('')
+    expect(noResponder('RUBRO')).toBe(null)
+    expect(noResponder('¿Cuánto cuesta el rubro de pintura?')).toBe(null)
+  })
+  it('un privado con el WhatsApp de otra marca no sale', () => {
+    const dm = 'Hola, soy CBR. Byron Cujano. Cuéntame por WhatsApp cómo presupuestas hoy:\n\n👉 https://wa.me/593985663057?text=Hola'
+    expect(whatsappAjeno(dm, choch)).toBe('wa.me/593985663057')
+    expect(whatsappAjeno('Escríbenos: https://wa.me/593111111111?text=SUITE', choch)).toBe(null)
+    expect(whatsappAjeno('Arma tu proyecto aquí: https://crm.321archlab.com/proyectos', choch)).toBe(null)
   })
 })
