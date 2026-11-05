@@ -597,13 +597,20 @@ def cantidades_cabana(nivel, mejoras=None):
     # parezca caro, 1,5 baños · 3. alta gama como la referencia: madera real, PB 3 m, ventanal templado, 1,5 baños.
     PAQUETES = {'basica': ['ahorro', 'fachada_galv', 'sin_balcon', 'sin_terraza', 'sin_cocina', 'sin_calefon', 'piso_simple', 'ventanas_minimas'],
                 'base': ['ahorro', 'fibro_mixto', 'medio_bano'],
-                'plus': ['ahorro', 'fibro_mixto', 'medio_bano', 'altura', 'vidrio_pb', 'balcon'],      # Media Plus (5/11): Media + PB 3,00 m + ventanal templado + balcón 1,20
+                'plus': ['ahorro', 'fibro_mixto', 'medio_bano', 'altura', 'vidrio_pb', 'balcon', 'flotante', 'negro_mate', 'sin_jaladeras', 'mampara', 'madera_principal'],      # Media Plus (5/11): Media + PB 3,00 m + ventanal templado + balcón 1,20
                 'premium': ['ahorro', 'altura', 'vidrio_pb', 'balcon', 'medio_bano', 'madera'],
                 'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon', 'medio_bano']}
     M = set(mejoras if mejoras is not None else PAQUETES.get(nivel, []))
     alt, vid, mad, aca, bal = ('altura' in M), ('vidrio' in M), ('madera' in M), ('acabados' in M), ('balcon' in M)
     vpb, mfr = ('vidrio_pb' in M) and not vid, ('madera_frente' in M) and not mad
     aho = 'ahorro' in M
+    flot, nmate, nojal, mamp = ('flotante' in M), ('negro_mate' in M), ('sin_jaladeras' in M), ('mampara' in M) and not ('acabados' in M)
+
+    def nm(clave):
+        # Media Plus (Byron, 5/11): grifería negro mate en ambos baños, ducha y cocina. Rubros de precio real propios para no tocar las otras opciones.
+        if nmate and clave in NM_MAPA:
+            return NM_MAPA[clave]
+        return clave, 'CAMICON'
     sbal, ster, sais, sosb, scoc, scal, psim, vmin = (x in M for x in ('sin_balcon', 'sin_terraza', 'sin_aislamiento', 'sin_osb', 'sin_cocina', 'sin_calefon', 'piso_simple', 'ventanas_minimas'))
     # Altura útil mínima en Quito: 2,40 m en espacios habitables (RTAU Tomo 2, 2024, §1.3.2; baños 2,20 m).
     hpb = 3.00 if alt else (2.40 if aho else 2.70)
@@ -670,6 +677,12 @@ def cantidades_cabana(nivel, mejoras=None):
     r('Envolvente', 'acero_321', pared / 0.90 * t5025 * 1.05, f'Correas de fachada 50×25×1,5 ({t5025} kg/m) @0,90: {pared:.2f} ÷ 0,90, +5 % = {pared/0.9*t5025*1.05:.1f} kg')
     if mad:
         r('Envolvente', 'madera_alistonada', neta, f'Fachada de madera alistonada (laca y sellador): {mem}')
+    elif 'madera_principal' in M:
+        frente = 6.00 * hpb + 5.00 * hpa - (4.50 * hpb if vpb else 5.04) - (3.15) - 1.89
+        r('Envolvente', 'madera_alistonada', frente, f'Madera alistonada (laca y sellador) solo en la fachada principal: 6,00×{hpb:.2f} + 5,00×{hpa:.2f} − ventanal − puerta-ventana − puerta = {frente:.2f} m²')
+        r('Envolvente', 'fibro', neta / 2 - frente, f'Fibrocemento textura madera en el lado de la terraza: {neta/2:.2f} − fachada principal {frente:.2f} = {neta/2-frente:.2f} m² ({mem})', 'FIBRO')
+        r('Envolvente', 'fibro_liso', neta / 2, f'Fibrocemento liso pintado en las otras dos fachadas: {neta/2:.2f} m²', 'FIBRO_LISO')
+        r('Envolvente', '80212', neta - frente, f'Tinte o pintura exterior sobre el fibrocemento: {neta-frente:.2f} m²')
     elif mfr:
         frente = 6.00 * hpb + 5.00 * hpa - (4.50 * hpb if vpb else 5.04) - (3.15) - 1.89
         r('Envolvente', 'madera_alistonada', frente, f'Madera alistonada en la fachada principal: 6,00×{hpb:.2f} + 5,00×{hpa:.2f} − ventanales − puerta = {frente:.2f} m²')
@@ -703,12 +716,16 @@ def cantidades_cabana(nivel, mejoras=None):
         r('Pisos', '70305', 12.00, 'Terraza con masillado de cuarzo: 12,00 m²')
     elif psim:
         r('Pisos', '70303', 18.00, 'Masillado alisado simple en PB: 18,00 m²')
+    elif flot:
+        r('Pisos', '70303', 30.00, 'Masillado alisado en PB y terraza (base del piso flotante): 30,00 m²')
     elif aho:
         r('Pisos', '70305', 18.00, 'Masillado con endurecedor de cuarzo (piso industrial) en PB: 18,00 m²')
         r('Pisos', '70303', 12.00, 'Terraza con masillado alisado: 12,00 m²')
     else:
         r('Pisos', '70305', 30.00, 'Masillado con endurecedor de cuarzo (piso industrial) en PB y terraza: 30,00 m²')
     r('Pisos', '100105', 15.00, 'Entrepiso OSB 18,3 mm: 5,00 × 3,00 = 15,00 m²')
+    if flot:
+        r('Pisos', 'piso_flot', (18.00 - 1.20) + (15.00 - 2.52), 'Piso flotante laminado 8 mm con espuma y rodapié: PB 18,00 − medio baño 1,20 = 16,80 m² + PA 15,00 − baño 2,52 = 12,48 m² = 29,28 m²', 'PISO_FLOT')
     if aca:
         r('Pisos', '80112', 15.00 - 2.52, 'Piso flotante 8 mm en dormitorio: 15,00 − baño 2,52 = 12,48 m²')
     r('Pisos', '8.0304', 2.52, 'Impermeabilización del piso del baño: 1,40 × 1,80 = 2,52 m²')
@@ -751,6 +768,10 @@ def cantidades_cabana(nivel, mejoras=None):
         r('Carpintería y vidrio', '90211', 2.00, 'Mueble bajo de cocina melamínico: 2,00 m')
         r('Carpintería y vidrio', '90209', 2.00, 'Mesón posformado: 2,00 m')
         r('Carpintería y vidrio', '90210', 1.20, 'Mueble alto de cocina melamínico: 1,20 m')
+    if nojal and not scoc:
+        r('Carpintería y vidrio', 'push', 6, 'Apertura por presión (push to open) en las 6 puertas, sin jaladeras: mueble bajo 4 puertas de 0,50 m + mueble alto 2 puertas de 0,60 m', 'PUSH')
+    if mamp:
+        r('Carpintería y vidrio', '9.0103', 0.90 * 1.90, 'Mampara fija de ducha en vidrio templado 8 mm: 0,90 × 1,90 = 1,71 m²')
 
     hidro = [('130303', 4, 'Agua fría: lavaplatos, lavamanos, inodoro, ducha'), ('130301', 3, 'Agua caliente: lavaplatos, lavamanos, ducha'),
                            ('130307', 12.00, 'Tubería agua fría 1/2": 12,00 m'), ('130305', 8.00, 'Tubería agua caliente 1/2": 8,00 m'),
@@ -761,7 +782,8 @@ def cantidades_cabana(nivel, mejoras=None):
     if scal:
         hidro = [h for h in hidro if h[0] not in ('130301', '130305', '130601', '160101')]
     for clave, cant, m in hidro:
-        r('Hidrosanitarias', clave, cant, m)
+        c2, f2 = nm(clave)
+        r('Hidrosanitarias', c2, cant, m + (' · negro mate' if f2 != 'CAMICON' else ''), f2)
     if scal:
         r('Hidrosanitarias', 'ducha_electrica', 1, 'Ducha eléctrica (sin calefón): 1 u', 'DUCHA_E')
     if aca:
@@ -787,7 +809,8 @@ def cantidades_cabana(nivel, mejoras=None):
                                  ('14.0303', 3.00, 'PVC 110 hasta el colector: 3,00 m'), ('14.0401', 3.00, 'Ventilación PVC 50: 3,00 m'),
                                  ('160103', 1, 'Inodoro'), ('160108', 1, 'Lavamanos empotrado'), ('160106', 1, 'Grifería de lavamanos'),
                                  ('160105', 1, 'Accesorios'), ('18.0202', 1, 'Punto de luz')]:
-            r('Medio baño', clave, cant, mem)
+            c2, f2 = nm(clave)
+            r('Medio baño', c2, cant, mem + (' · negro mate' if f2 != 'CAMICON' else ''), f2)
     r('Final', '190108', 21.00 if ster else 33.00, 'Limpieza final: ' + ('21,00' if ster else '33,00') + ' m²')
     r('Final', 'flete', 4, 'Flete al km 7 vía Nono: 4 viajes de un día de camión (cimentación, estructura, cubierta y fachadas, acabados)', fuente='CAMION')
     r('Final', '3.0603', exc, f'Desalojo de excavación: {exc:.2f} m³')
@@ -796,6 +819,10 @@ def cantidades_cabana(nivel, mejoras=None):
 
 _MAT_TEX = 31.18 / PLANCHA * 1.10 * 1.05          # Acimco ya es + IVA → sin IVA tal cual
 _MAT_LISO = _SI(24.23) / PLANCHA * 1.10 * 1.05
+_MAT_FLOT = _SI(33.64) / 2.42 * 1.08 + 2.00
+NM_MAPA = {'160106': ('grif_lav_n', 'GRIF_LAV_N'), '160101': ('ducha_n', 'DUCHA_N'), '160109': ('lavaplatos_n', 'LAVAPLATOS_N')}
+REAL_BASE = {'FIBRO': ('100103', 2), 'FIBRO_LISO': ('100103', 2), 'DUCHA_E': ('160101', 1), 'PISO_FLOT': ('80112', 1), 'GRIF_LAV_N': ('160106', 1),
+             'DUCHA_N': ('160101', 1), 'LAVAPLATOS_N': ('160109', 1), 'PUSH': (None, 1)}
 
 
 def _rubro_real(mat, base, k=1):
@@ -805,6 +832,16 @@ def _rubro_real(mat, base, k=1):
 
 def _real_fijos():
     return {
+        'PISO_FLOT': ('Piso flotante laminado 8 mm con espuma base y rodapié', 'm2', _rubro_real(_MAT_FLOT, '80112'), 1.0,
+                      'Laminado Kassel Himalayan Grey 8 mm $33,64 con IVA la caja de 2,42 m² (promart.ec) ÷ 1,15 +8 % desperdicio +$2/m² de espuma base y rodapié (SUPUESTO, sin precio verificado) · colocación: mano de obra CAMICON 80112 al jornal 321'),
+        'GRIF_LAV_N': ('Grifería monomando de lavamanos negra instalada', 'u', _rubro_real(_SI(115.00) + 3.00, '160106'), 1.0,
+                       'Monomando de lavabo Yetka Berlin negro $115 con IVA (promart.ec; la ficha dice «negro», no «mate») ÷ 1,15 + $3 de flexibles (supuesto) · instalación: mano de obra CAMICON 160106 al jornal 321'),
+        'DUCHA_N': ('Columna de ducha negro mate instalada', 'u', _rubro_real(_SI(165.00) + 5.00, '160101'), 1.0,
+                    'Columna de ducha negro mate Loncham $165 con IVA (promart.ec; DATO DEL BUSCADOR, sin verificar en la ficha) ÷ 1,15 + $5 de conexiones (supuesto) · instalación: mano de obra CAMICON 160101 al jornal 321'),
+        'LAVAPLATOS_N': ('Lavaplatos de un pozo con llave monomando negro mate', 'u', _rubro_real(_SI(16.85) + _SI(35.00) + 5.00, '160109'), 1.0,
+                         'Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave monomando negro mate Yetka $35 con IVA (promart.ec) + $5 de sifón · instalación: mano de obra CAMICON 160109 al jornal 321'),
+        'PUSH': ('Sistema push to open para puerta sin jaladera', 'u', round(_SI(1.30), 2), 1.0,
+                 'Push to Open Universal Bonuit $1,30 con IVA (promart.ec; la ficha marca «consulte stock»); la instalación va dentro del mueble melamínico'),
         'FIBRO': ('Fachada de fibrocemento con textura madera 14 mm, placa 1,22 × 2,44, atornillada a la estructura', 'm2', _rubro_real(_MAT_TEX, '100103', 2), 1.0,
                   'Placa Tabla Tek Campestre $31,18 + IVA (acimco.com) +10 % desperdicio +5 % fijación · colocación: mano de obra del rubro CAMICON 100103 al doble y al jornal 321'),
         'FIBRO_LISO': ('Fachada de fibrocemento liso 8 mm, placa 1,22 × 2,44, atornillada a la estructura', 'm2', _rubro_real(_MAT_LISO, '100103', 2), 1.0,
@@ -823,7 +860,7 @@ def precio(item):
         return desc, unidad, cd, F_DAULE, fuente + f' · IPCO SEP/25 {IPCO["SEP/25"]} → SEP/26 {IPCO["SEP/26"]}'
     if item['fuente'] == 'MSP':
         return (CANAL_MSP[0], 'm', CANAL_MSP[1], F_MSP_2018, CANAL_MSP[2] + f' · IPCO FEB/18 {IPCO_FEB18} → SEP/26 {IPCO["SEP/26"]}')
-    if item['fuente'] in ('FIBRO', 'FIBRO_LISO', 'DUCHA_E'):
+    if item['fuente'] in REAL_BASE:
         return REAL_FIJOS[item['fuente']]
     if item['fuente'] == 'FIBRO_OLD':
         d, u, cd = CAM['100103']
@@ -858,9 +895,10 @@ MO_OTRAS = {'acero_321': CAM_MO['5.0202'], 'madera_alistonada': 8.745 / 48.852, 
 def plazo(r):
     # mano de obra pagada al jornal 321: subtotal × parte de MO ya llevada al jornal ÷ (1 − parte + parte × f)
     def mo_fila(f):
-        if f['fuente'] in ('FIBRO', 'FIBRO_LISO', 'DUCHA_E') or (f['fuente'] == 'CAMICON' and f['clave'] in REAL):
-            base = {'FIBRO': '100103', 'FIBRO_LISO': '100103', 'DUCHA_E': '160101'}.get(f['fuente'], f['clave'])
-            k = 2 if f['fuente'] in ('FIBRO', 'FIBRO_LISO') else 1
+        if f['fuente'] in REAL_BASE or (f['fuente'] == 'CAMICON' and f['clave'] in REAL):
+            base, k = REAL_BASE.get(f['fuente'], (f['clave'], 1))
+            if base is None:
+                return 0.0
             return f['cantidad'] * CAM_COL[base][1] * k * _f_mo() * F_CAMICON
         sh, k = _parte_mo(f)
         if f['clave'] == 'acero_321':
@@ -916,7 +954,9 @@ def partidas(op):
         elif k == '70302' and terraza:
             a('terraza', round(c * 12 / f['cantidad'], 2)); a('pisos', round(c - c * 12 / f['cantidad'], 2))
         elif k == '70303' and terraza:
-            a('terraza', c)
+            a('terraza', c if f['cantidad'] <= 12 else round(c * 12 / f['cantidad'], 2))
+            if f['cantidad'] > 12:
+                a('pisos', round(c - c * 12 / f['cantidad'], 2))
         elif k == '50114':
             a('balcon', c)
         elif cap == 'Pisos':
@@ -929,11 +969,13 @@ def partidas(op):
             m = re.search(r'balcón ([\d.]+) \+ escalera ([\d.]+)', f['memoria'])
             bal = float(m.group(1)) if m else 0.0
             a('balcon', round(c * bal / f['cantidad'], 2)); a('estructura', round(c - c * bal / f['cantidad'], 2))
-        elif k in ('90211', '90209', '90210', '160109'):
+        elif k in ('90211', '90209', '90210', '160109', 'lavaplatos_n', 'push'):
             a('cocina', c)
+        elif k == '9.0103':
+            a('bano', c)
         elif cap == 'Carpintería y vidrio':
             a('carpinteria', c)
-        elif k in ('160103', '160108', '160106', '160113', '160101', '160105'):
+        elif k in ('160103', '160108', '160106', '160113', '160101', '160105', 'grif_lav_n', 'ducha_n', '9.0103'):
             a('bano', c)
         elif cap == 'Hidrosanitarias':
             a('sanitarias', c)
@@ -960,7 +1002,8 @@ def partidas(op):
                      + (f' y OSB de 11 mm visto por dentro ({_m2(osb)} m²).' if osb else '; por dentro queda la lámina vista.')),
         'madera': ('Fachada principal de madera', f'Madera alistonada con laca y sellador en la fachada principal ({_m2(q.get("madera_alistonada|Envolvente", 0))} m²).'),
         'bano': ('Baño completo', 'Paredes de steel frame con gypsum y cerámica en ducha y lavamanos, OSB en el resto; inodoro, lavamanos empotrado con grifería, '
-                 'ducha con mezcladora y juego de accesorios.'),
+                 + ('grifería de lavamanos y columna de ducha en negro mate, ' if tiene('grif_lav_n') else 'ducha con mezcladora, ')
+                 + ('mampara fija de vidrio templado de 8 mm ' if tiene('9.0103') else '') + 'y juego de accesorios.'),
         'pisos': ('Pisos', 'Planta baja: contrapiso de hormigón de 8 cm con malla y ' + ('masillado con endurecedor de cuarzo, tipo industrial' if tiene('70305') else 'masillado alisado')
                   + ' (18,00 m²). Planta alta: entrepiso de OSB de 18 mm (15,00 m²). Baño: impermeabilización y cerámica (2,52 m²).'),
         'terraza': ('Terraza de 12 m²', 'Contrapiso de hormigón de 8 cm con malla y masillado alisado, 6,00 × 2,00 m.'),
@@ -974,8 +1017,8 @@ def partidas(op):
                             'ventana proyectable en el baño', 'puerta principal lacada con marco', 'puerta del baño de 0,70 m'] if x).capitalize() + '.'),
         'medio_bano': ('Medio baño de visitas (planta baja)', 'Medio baño de 1,20 × 1,00 m bajo la escalera: paredes de steel frame con OSB y cerámica tras el lavamanos, '
                        'inodoro, lavamanos con grifería, piso de cerámica, puerta de 0,70 m, ventana, punto de luz, agua y desagües.'),
-        'cocina': ('Cocina', ('Mueble bajo de 2,00 m y mueble alto de 1,20 m en melamínico, mesón posformado, ' if tiene('90211') else 'Sin muebles: ')
-                   + 'lavaplatos de un pozo con grifería cuello de ganso y salpicadero de cerámica.'),
+        'cocina': ('Cocina', ('Mueble bajo de 2,00 m y mueble alto de 1,20 m en melamínico' + (' con puertas sin jaladeras (apertura por presión)' if tiene('push') else '') + ', mesón posformado, ' if tiene('90211') else 'Sin muebles: ')
+                   + ('lavaplatos de un pozo con llave monomando negro mate' if tiene('lavaplatos_n') else 'lavaplatos de un pozo con grifería cuello de ganso') + ' y salpicadero de cerámica.'),
         'sanitarias': ('Instalaciones sanitarias', 'Puntos y tuberías de agua fría' + (' y caliente con calefón a gas de 26 litros' if tiene('130601') else ' (sin agua caliente)')
                        + ', desagües de 50 y 110 mm, ventilación y colector hasta la caja de revisión.'),
         'electricas': ('Instalaciones eléctricas', '9 puntos de luz (4 en planta baja, 3 en planta alta y 2 exteriores), 9 tomacorrientes, toma especial de 220 V para la cocina, '
@@ -1019,11 +1062,13 @@ def _f_mo():
 def _parte_mo(it):
     if it['fuente'] in ('321', 'CAMION'):
         return 0.0, 1
-    if it['fuente'] in ('FIBRO', 'FIBRO_LISO', 'DUCHA_E'):
-        base = '160101' if it['fuente'] == 'DUCHA_E' else '100103'
+    if it['fuente'] in REAL_BASE:
+        base, k = REAL_BASE[it['fuente']]
+        if base is None:
+            return 0.0, 1
         m0, mo, eq = CAM_COL[base]
         pu = REAL_FIJOS[it['fuente']][2]
-        return mo * (1 if base == '160101' else 2) * _f_mo() * F_CAMICON / pu / _f_mo(), 1
+        return mo * k * _f_mo() * F_CAMICON / pu / _f_mo(), 1
     if it['clave'] in REAL and it['fuente'] == 'CAMICON':
         m0, mo, eq = CAM_COL[it['clave']]
         return mo * _f_mo() * F_CAMICON / _rubro_real(REAL[it['clave']][0], it['clave']) / _f_mo(), 1
@@ -1043,7 +1088,7 @@ def presupuesto(op):
         if it['fuente'] == 'CAMICON' and it['clave'] in REAL:
             pu = _rubro_real(REAL[it['clave']][0], it['clave'])
             fuente = 'MATERIAL REAL: ' + REAL[it['clave']][1] + ' · mano de obra y equipo CAMICON, MO al jornal 321'
-        elif it['fuente'] in ('FIBRO', 'FIBRO_LISO', 'DUCHA_E'):
+        elif it['fuente'] in REAL_BASE:
             pu = round(cd, 2)
         else:
             pu = round(cd * f * (1 - sh + sh * k * _f_mo()), 2)

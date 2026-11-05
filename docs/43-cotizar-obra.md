@@ -63,9 +63,12 @@ Los .docx de Vanesa se hicieron sobre el membrete de la carta de Nanegalito; el 
 6. El borrador guardado en el CRM puede estar desactualizado frente al Excel: si se envía desde el CRM, hace falta un SQL nuevo (SQL en el chat, no en otro sitio; Byron lo pega).
 
 ## 8. Opción intermedia «Media Plus» (5/11/2026, tras la reunión con Triana)
-- Triana quiso algo entre Medio y Alto, con **tope de $28.000 más IVA** (sin IVA: subtotal ≤ $28.000). Se armó una cuarta opción con el motor: `PAQUETES['plus']` en `loft_vanesa.py`
-  = Media + planta baja de 3,00 m + ventanal templado de piso a techo (4,50 m) + balcón de 1,20 m; fachada de fibrocemento textura madera igual que la Media (sin madera real).
-  Utilidad 20 % como la Media. Costo directo $18.239,65, costo total $20.554,41, subtotal **$24.665,29**, total **$28.365,08**, plazo 42 días (6 semanas), tarjeta $30.066,99.
-- **Su tope cubre la Premium:** con 21 % de utilidad la Premium completa queda en $27.992 sin IVA ($32.191 con IVA). Al 20 % son $27.761. Es la contraoferta si insiste en la Premium.
-- Holgura de Media Plus bajo el tope: $3.334,71 sin IVA. Pisos con 10 % de utilidad: Media Plus $22.610 (con IVA $26.001).
-- Entregables en el chat de la sesión (fuera del repo): carta actualizada, presupuesto en la plantilla de Byron (propuesta 004, CNST. 0891-4, vence 20-11-2026), render a 33 m², contrato con Media Plus en el Anexo 2.
+- Triana quiso algo entre Medio y Alto, con **tope de $28.000 más IVA** (sin IVA). Byron fijó el precio en **$27.867,00 sin IVA** ($4.180,05 de IVA, **$32.047,05** con IVA; tarjeta $33.969,87) y pidió gastar el margen en cosas que se vean caras y cuesten poco:
+  balcón, mampara/ventanal, accesorios y grifería negro mate en baños, muebles sin jaladeras, piso flotante. Sin marcas ni gamas en los documentos al cliente.
+- Motor: `PAQUETES['plus']` en `loft_vanesa.py` = Media + PB 3,00 m + ventanal templado 4,50 m + balcón 1,20 + fachada principal en madera alistonada (fibrocemento textura madera en el lado de la terraza)
+  + piso flotante PB y PA (29,28 m²) + grifería negro mate (lavamanos ×2, columna de ducha, llave de cocina) + mampara fija de ducha + push to open en 6 puertas. Rubros nuevos de precio real en `REAL_FIJOS` (`REAL_BASE` lista su mano de obra); las otras opciones no cambian.
+- Costo directo $19.485,98, costo total $21.950,30; la utilidad es el residual: **$5.916,70 = 26,95 %** (mayor que el 25 % de la Premium; si Byron la quiere más baja, hay que gastar más en acabados). Plazo 42 días.
+- **Precios reales usados (Ecuador, 5/11):** piso laminado 8 mm $33,64 con IVA la caja de 2,42 m² (Promart); monomando de lavabo negro $115 (Promart, «negro», no «mate»); llave de cocina negro mate $35 (Promart); push to open $1,30 (Promart, «consulte stock»).
+  **Sin verificar en la ficha:** columna de ducha negro mate $165 (dato del buscador). **Sin precio real:** accesorios de baño negro mate (se dejó el rubro CAMICON genérico), mampara de vidrio (rubro CAMICON), espuma base y rodapié (+$2/m² supuesto), perfil gola. Confirmar con cotización local antes de cerrar.
+- Premium (carta del 29/10) no incluye los acabados nuevos; si Triana pide igualarlos hay que recalcularla (≈ +$900 de costo directo).
+- Entregables fuera del repo: carta del 5/11, presupuesto en la plantilla de Byron (propuesta 004, CNST. 0891-4, vence 20-11-2026), render a 33 m² (previo a la madera solo al frente), contrato con Media Plus en el Anexo 2.
