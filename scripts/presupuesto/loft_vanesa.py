@@ -597,7 +597,7 @@ def cantidades_cabana(nivel, mejoras=None):
     # parezca caro, 1,5 baños · 3. alta gama como la referencia: madera real, PB 3 m, ventanal templado, 1,5 baños.
     PAQUETES = {'basica': ['ahorro', 'fachada_galv', 'sin_balcon', 'sin_terraza', 'sin_cocina', 'sin_calefon', 'piso_simple', 'ventanas_minimas'],
                 'base': ['ahorro', 'fibro_mixto', 'medio_bano'],
-                'plus': ['ahorro', 'fibro_mixto', 'medio_bano', 'altura', 'vidrio_pb', 'balcon', 'flotante', 'negro_mate', 'sin_jaladeras', 'mampara', 'linea_electrica'],      # Media Plus (5/11): Media + PB 3,00 m + ventanal templado + balcón 1,20
+                'plus': ['ahorro', 'fibro_mixto', 'medio_bano', 'altura', 'vidrio_pb', 'balcon', 'flotante', 'negro_mate', 'sin_jaladeras', 'mampara'],      # 'linea_electrica' (rubro opcional de 350 m) quedó fuera del precio: Byron, 5/11      # Media Plus (5/11): Media + PB 3,00 m + ventanal templado + balcón 1,20
                 'premium': ['ahorro', 'altura', 'vidrio_pb', 'balcon', 'medio_bano', 'madera'],
                 'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon', 'medio_bano']}
     M = set(mejoras if mejoras is not None else PAQUETES.get(nivel, []))
