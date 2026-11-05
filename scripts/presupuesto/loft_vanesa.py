@@ -597,7 +597,7 @@ def cantidades_cabana(nivel, mejoras=None):
     # parezca caro, 1,5 baños · 3. alta gama como la referencia: madera real, PB 3 m, ventanal templado, 1,5 baños.
     PAQUETES = {'basica': ['ahorro', 'fachada_galv', 'sin_balcon', 'sin_terraza', 'sin_cocina', 'sin_calefon', 'piso_simple', 'ventanas_minimas'],
                 'base': ['ahorro', 'fibro_mixto', 'medio_bano'],
-                'plus': ['ahorro', 'fibro_mixto', 'medio_bano', 'altura', 'vidrio_pb', 'balcon', 'flotante', 'negro_mate', 'sin_jaladeras', 'mampara', 'madera_principal'],      # Media Plus (5/11): Media + PB 3,00 m + ventanal templado + balcón 1,20
+                'plus': ['ahorro', 'fibro_mixto', 'medio_bano', 'altura', 'vidrio_pb', 'balcon', 'flotante', 'negro_mate', 'sin_jaladeras', 'mampara', 'linea_electrica'],      # Media Plus (5/11): Media + PB 3,00 m + ventanal templado + balcón 1,20
                 'premium': ['ahorro', 'altura', 'vidrio_pb', 'balcon', 'medio_bano', 'madera'],
                 'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon', 'medio_bano']}
     M = set(mejoras if mejoras is not None else PAQUETES.get(nivel, []))
@@ -770,6 +770,10 @@ def cantidades_cabana(nivel, mejoras=None):
         r('Carpintería y vidrio', '90210', 1.20, 'Mueble alto de cocina melamínico: 1,20 m')
     if nojal and not scoc:
         r('Carpintería y vidrio', 'push', 6, 'Apertura por presión (push to open) en las 6 puertas, sin jaladeras: mueble bajo 4 puertas de 0,50 m + mueble alto 2 puertas de 0,60 m', 'PUSH')
+    if 'linea_electrica' in M:
+        # Rubro nuevo (Byron, 5/11): línea eléctrica desde el poste/transformador hasta la acometida del terreno, 350 m punto a punto.
+        # Precio: rubro CAMICON 18.0101 (acometida eléctrica principal, por metro). No incluye postes, transformador ni trámites con la empresa eléctrica.
+        r('Eléctricas', '18.0101', 350.00, 'Línea eléctrica desde el poste/transformador hasta la acometida del terreno: 350 m punto a punto')
     if mamp:
         r('Carpintería y vidrio', '9.0103', 0.90 * 1.90, 'Mampara fija de ducha en vidrio templado 8 mm: 0,90 × 1,90 = 1,71 m²')
 
@@ -979,6 +983,8 @@ def partidas(op):
             a('bano', c)
         elif cap == 'Hidrosanitarias':
             a('sanitarias', c)
+        elif k == '18.0101' and cap == 'Eléctricas':
+            a('linea', c)
         elif cap == 'Eléctricas':
             a('electricas', c)
         else:
@@ -1023,10 +1029,12 @@ def partidas(op):
                        + ', desagües de 50 y 110 mm, ventilación y colector hasta la caja de revisión.'),
         'electricas': ('Instalaciones eléctricas', '9 puntos de luz (4 en planta baja, 3 en planta alta y 2 exteriores), 9 tomacorrientes, toma especial de 220 V para la cocina, '
                        'tablero de 4 puntos con breakers y puesta a tierra; instalación vista en manguera.'),
+        'linea': ('Línea eléctrica hasta el terreno', 'Línea eléctrica de 350 m punto a punto desde el poste o transformador hasta la acometida del terreno: conductor, tendido y conexión. '
+                  'No incluye postes ni transformador adicionales, medidor ni trámites ante la empresa eléctrica.'),
         'final': ('Transporte y limpieza final', 'Transporte de materiales al km 7 de la vía a Nono y limpieza final de la obra.'),
     }
     orden = ['preliminares', 'cimentacion', 'estructura', 'fachadas', 'madera', 'cubierta', 'pisos', 'terraza', 'balcon', 'ventanal', 'carpinteria',
-             'bano', 'medio_bano', 'cocina', 'sanitarias', 'electricas', 'final']
+             'bano', 'medio_bano', 'cocina', 'sanitarias', 'electricas', 'linea', 'final']
     return r, [(k, T[k][0], T[k][1], P[k]) for k in orden if P.get(k)]
 
 
