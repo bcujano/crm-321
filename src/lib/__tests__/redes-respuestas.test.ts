@@ -133,6 +133,15 @@ describe('control fijo antes de enviar', () => {
     expect(filtrar(ia, choch, '', 500, 'Hola en la playa').texto).toBe(ia)
     expect(filtrar('Gracias a ti. Si quieres, escríbeme.', choch, '', 500, 'Hola, muchas gracias 🙌').texto).toBe('Gracias a ti.')
     expect(filtrar('Gracias. Si quieres, escríbeme.', choch, '', 280, 'Hermosa casa 😍').texto).toBe('Gracias.')
+    // Caso real 2026-11-05 (321, DM): «Algo asi» tras «Hola en la playa» tampoco es cortesía
+    expect(filtrar(ia, choch, '', 500, 'Algo asi').texto).toBe(ia)
+  })
+  it('«el costo varía según…» es lo mismo que «depende»: no sale (caso 321, 2026-11-05)', () => {
+    const ia = 'El costo varía según el proyecto y el tipo de propiedad que te interese. Para darte una cifra exacta, escríbeme por WhatsApp wa.me/593111111111.'
+    const r = filtrar(ia, choch, '', 500, 'Cuál es el costo')
+    expect(r.texto).toBe('Para darte una cifra exacta, escríbeme por WhatsApp wa.me/593111111111.')
+    expect(filtrar('Los precios dependen del tamaño. Te paso el detalle por WhatsApp.', choch, '', 500).texto).toBe('Te paso el detalle por WhatsApp.')
+    expect(filtrar('El almuerzo varía cada día. Te paso el menú.', choch, '', 500).texto).toBe('El almuerzo varía cada día. Te paso el menú.')
   })
   it('recorta al máximo en una frase completa', () => {
     const r = filtrar('Uno dos tres cuatro. Cinco seis siete ocho nueve diez once doce.', choch, '', 30)

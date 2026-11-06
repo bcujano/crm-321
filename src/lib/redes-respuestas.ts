@@ -127,6 +127,9 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     const baja = s.toLowerCase()
     const mala = [...PROHIBIDAS, ...m.redes.prohibido.map((x) => x.toLowerCase())].find((p) => p && baja.includes(p))
     if (mala) { quitado.push(`frase prohibida «${mala}»`); return false }
+    // «El costo varía según el proyecto» dice lo mismo que «depende» sin dar nada (caso 321, 2026-11-05): se lleva al cierre
+    const depende = s.match(/\b(precios?|costos?|valor(es)?|tarifas?|inversi[oó]n)\b[^.?!]{0,20}\b(depende|dependen|var[ií]a|var[ií]an)\b/i)
+    if (depende) { quitado.push(`frase prohibida «${depende[0]}»`); return false }
     const enlaces = s.match(/(https?:\/\/\S+|wa\.me\/\S+|www\.\S+|\b[\w-]+\.(com|ec|net|org|io|ai)(\/\S*)?)/gi) || []
     const ajeno = enlaces.find((u) => !permitidos.some((p) => u.toLowerCase().replace(/[).,]+$/, '').includes(p.replace(/^https?:\/\//, ''))))
     if (ajeno) { quitado.push(`enlace fuera de la ficha «${ajeno}»`); return false }
