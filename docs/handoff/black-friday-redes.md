@@ -22,7 +22,7 @@ Escribir una línea en «Solicitudes» (abajo) con: fecha, quién pide, qué se 
 ## Solicitudes (otras sesiones → sesión dueña)
 | Fecha | Pide | Qué se necesita | Estado |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-11-06 | Byron (vía sesión de estrategia de contenido) | Antes de crear nada en Meta, Byron quiere **crear y revisar los creativos de los anuncios**. En la Biblioteca (etiquetas `anuncio`, `black-friday-2026`) hay 6 por aprobar; el de «Lujo a menos de $700 por m²» no tiene vista previa. Dejar los 6 con su imagen o video final a la vista, con precio y fecha vigentes («27 de noviembre»), y avisar a Byron para que los apruebe. No crear nada en Meta sin su «dale». | Pendiente |
 
 ## Registro de la sesión dueña
 (La sesión dueña anota cada tramo en `docs/handoff/marketing.md`, sección nueva arriba, y deja aquí un resumen de una línea con fecha.)
