@@ -3,6 +3,21 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-06 — Herramientas nuevas de AiUDA en el Catálogo de AiUDA (propuesta de precios por valor, sin publicar)
+
+Byron: «agrégalos a catálogo / lista de servicios y precios donde corresponda» (desde la sesión de Creator).
+- `sql/103_catalogo_aiuda_herramientas_nuevas.sql` agrega 10 filas de la marca AiUDA: FABRICA_REELS $2.200 + $390/mes, FABRICA_CARRUSELES
+  $1.200 + $190, CAPTACION_REDES $3.500 + $240, LANDINGS $1.400 + $60, EBOOKS (generador propio) $900 + $40, SITIO_WEB $1.800 + $60,
+  COMANDANTE (gerente por WhatsApp) $1.200 + $60, COBROS $900 + $40 (beta), ACADEMY $3.200 + $150 (beta), LICENCIA $3.500 + $250
+  (próximamente). **Ya aplicado en producción con la llave de servicio**; el archivo es el rastro y se puede pegar sin riesgo
+  (`on conflict (codigo) do nothing`).
+- Entran con `visible_pagina = false`: **no aparecen en la página personal** hasta que Byron lo decida, pero sí en la Lista de precios
+  y en `/api/publico/precios?marca=AiUDA`, de donde las lee Creator para proponerlas.
+- Los precios son una **propuesta** (setup de 2 a 3 meses del valor mensual conservador de una pyme de $30.000/mes; hipótesis por validar
+  con casos reales). Byron los edita en el catálogo; Creator los toma en vivo (5 min).
+- Son herramientas PROPIAS del cliente con sus cuentas de API, distintas de las compras sueltas EBOOK_N* y PACK_REELS_5 (esas son hechas
+  para el cliente). Lo inmobiliario (suelo, obra, rentas) no se agregó: es de Byron Cujano y ya tiene sus filas.
+
 ## 2026-11-03 (3) — Comparable de construcción tradicional de lujo: $1.100/m² en la Sierra
 
 Byron: «Subir a $1.100». `COMPARABLE_LUJO_SIERRA = 1100` en `scripts/presupuesto/cargotectura.py`; Costa y Amazonía con la misma
