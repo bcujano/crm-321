@@ -128,10 +128,21 @@ const REGLAS_REFERENTE = [
   'Máximo 2 frases. Sin enlaces, sin números, sin vender ni invitar a escribir. Máximo 1 emoji.',
 ]
 
-export function mensajesReferente(m: MarcaRedes, e: { texto: string; nombre?: string; publicacion?: string }) {
+// Quien habla como dueño de la obra también recibe respuesta (Byron, 2026-11-07: «con respeto, pero le respondes; no quiero encargarme de
+// esas pateticadas con mi tiempo»): firme y sin sarcasmo, sin prometer nada que el agente no puede cumplir
+const REGLAS_DUENO = [
+  'La publicación muestra un REFERENTE: obra de otra empresa. Quien escribe habla como dueño de esa obra.',
+  'Respondes con respeto y firmeza, sin sarcasmo, sin burla y sin emojis.',
+  'Dices que la publicación la muestra como referente y que la marca nunca dijo que fuera suya ni se la atribuyó.',
+  'No te rebajas ni pides disculpas de más. No prometes retirar, borrar ni contactar: solo aclaras. Sin enlaces ni números.',
+  'Máximo 2 frases.',
+]
+
+export function mensajesReferente(m: MarcaRedes, e: { texto: string; nombre?: string; publicacion?: string }, dueno = false) {
   const r = m.redes.referente
-  const sistema = `${m.redes.quien_habla}\n\nLA MARCA: ${m.redes.que_hace}\nCÓMO RESPONDES AQUÍ: ${r?.tono || ''}\n\nREGLAS:\n${REGLAS_REFERENTE.map((x, i) => `${i + 1}. ${x}`).join('\n')}` +
-    (r?.ejemplos.length ? `\n\nRESPUESTAS APROBADAS (inspírate, no las copies igual):\n${r.ejemplos.map((x) => `- ${x}`).join('\n')}` : '')
+  const sistema = `${m.redes.quien_habla}\n\nLA MARCA: ${m.redes.que_hace}\n` + (dueno ? `\nREGLAS:\n${REGLAS_DUENO.map((x, i) => `${i + 1}. ${x}`).join('\n')}`
+    : `CÓMO RESPONDES AQUÍ: ${r?.tono || ''}\n\nREGLAS:\n${REGLAS_REFERENTE.map((x, i) => `${i + 1}. ${x}`).join('\n')}` +
+      (r?.ejemplos.length ? `\n\nRESPUESTAS APROBADAS (inspírate, no las copies igual):\n${r.ejemplos.map((x) => `- ${x}`).join('\n')}` : ''))
   const usuario = `${e.nombre ? `Quien escribe: ${e.nombre}. ` : ''}${e.publicacion ? `TEXTO DE LA PUBLICACIÓN: «${e.publicacion.slice(0, 600)}». ` : ''}Comentario público: «${e.texto.slice(0, 600)}». Responde en máximo 280 caracteres, completa.`
   return { max: 280, mensajes: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }
 }
@@ -139,15 +150,21 @@ export function mensajesReferente(m: MarcaRedes, e: { texto: string; nombre?: st
 const INSULTOS = /\b(idiota|est[uú]pid|imb[eé]cil|burr[oa]|tont[oa]|ignorante|brut[oa]|pendej|huev[oó]n|maric|mierda|put[oa]|cabr[oó]n|retrasad)\w*/i
 const SE_ADJUDICA = /(\blo (construimos|dise[ñn]amos|hicimos) nosotros|(?<!\bno )\b(es|son) (una )?obras? (de 321|nuestras?)|(?<!\bno )\bnosotros (lo )?(construimos|hicimos|dise[ñn]amos) (ese|esa|eso|este|esta|esto))\b/i
 const REFERENTE_FIJO = 'Nadie dijo que fuera nuestro: es un referente, y la publicación lo dice clarito 😉 Primero se lee, después se acusa.'
+const DUENO_FIJO = 'La mostramos como referente: en ningún momento dijimos que la obra fuera nuestra ni nos la atribuimos. Nos pareció interesante mostrarla, con respeto por su trabajo.'
+const PROMESA = /\b(retir|elimin|borr|baj)(a|amos|aremos|ar[eé]|o)\b|\b(te|le|les) (escribimos|escribiremos|contactamos|contactaremos)\b/i
 
 /** Control fijo de la respuesta a una acusación en un referente: sin insultos, sin adjudicarse la obra, sin enlaces ni números, máximo 2
- *  frases y siempre diciendo que es un referente (si no, sale la respuesta aprobada). */
-export function filtrarReferente(crudo: string, m: MarcaRedes): { texto: string; quitado: string[] } {
+ *  frases y siempre diciendo que es un referente (si no, sale la respuesta aprobada). Al dueño de la obra: además sin emojis ni promesas. */
+export function filtrarReferente(crudo: string, m: MarcaRedes, dueno = false): { texto: string; quitado: string[] } {
   const quitado: string[] = []
-  const buenas = frases((crudo || '').trim().replace(/^["«]|["»]$/g, '').trim()).filter((s) => {
+  const limpio = (crudo || '').trim().replace(/^["«]|["»]$/g, '').trim()
+  // Al dueño, sin emojis: el emoji suele cerrar una frase, así que se cambia por un punto
+  const sinEmojis = (t: string) => t.replace(/\s*[\p{Extended_Pictographic}‍️]+\s*/gu, '. ').replace(/([.!?:;,])\.\s/g, '$1 ').replace(/\s{2,}/g, ' ').trim()
+  const buenas = frases(dueno ? sinEmojis(limpio) : limpio).filter((s) => {
     const insulto = s.match(INSULTOS)
     if (insulto) { quitado.push(`insulto «${insulto[0]}»`); return false }
     if (SE_ADJUDICA.test(s)) { quitado.push('se adjudica la obra'); return false }
+    if (dueno && PROMESA.test(s)) { quitado.push('promete algo que el agente no puede cumplir'); return false }
     if (/(https?:\/\/|wa\.me|www\.|\d{4,})/i.test(s)) { quitado.push('enlace o número'); return false }
     const mala = m.redes.prohibido.find((p) => p && s.toLowerCase().includes(p.toLowerCase()))
     if (mala) { quitado.push(`frase prohibida «${mala}»`); return false }
@@ -157,9 +174,9 @@ export function filtrarReferente(crudo: string, m: MarcaRedes): { texto: string;
   let t = buenas.slice(0, 2).join(' ').trim()
   if (!/\breferente\b/i.test(t)) {
     quitado.push('no dijo que es un referente: sale la respuesta aprobada')
-    t = m.redes.referente?.ejemplos.find((x) => /\breferente\b/i.test(x)) || REFERENTE_FIJO
+    t = dueno ? DUENO_FIJO : m.redes.referente?.ejemplos.find((x) => /\breferente\b/i.test(x)) || REFERENTE_FIJO
   }
-  if (t.length > 280) { t = frases(t)[0] || REFERENTE_FIJO; quitado.push('recortado al máximo de caracteres') }
+  if (t.length > 280) { t = frases(t)[0] || (dueno ? DUENO_FIJO : REFERENTE_FIJO); quitado.push('recortado al máximo de caracteres') }
   return { texto: t, quitado }
 }
 

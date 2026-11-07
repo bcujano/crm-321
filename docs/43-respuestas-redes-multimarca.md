@@ -144,8 +144,11 @@ lleva a AiUDA; si en AiUDA preguntan algo inmobiliario, a Byron/321.
     hicieron», «robado», «engaño», «estafa», «fake», «esas fotos son de @cuenta»…).
   - Responde con sarcasmo y humor negro (`mensajesReferente`, temperatura 0,9) y control fijo (`filtrarReferente`): sin insultos, sin
     adjudicarse la obra, sin enlaces ni números, máximo 2 frases y siempre «es un referente» (si no, sale la primera respuesta aprobada).
-  - **Quien habla como dueño** («exigimos», «no autorizamos», «nuestras cabañas», abogados, «que la eliminen») **nunca** recibe sarcasmo:
-    pase a una persona y aviso a Byron. Igual cualquier acusación en una publicación que no es referente.
+  - **Quien habla como dueño** («exigimos», «no autorizamos», «nuestras cabañas», abogados, «que la eliminen») **nunca** recibe sarcasmo,
+    pero **sí respuesta** (Byron, 2026-11-07 tarde: «con respeto, pero le respondes»): firme, sin emojis, «la mostramos como referente,
+    nunca dijimos que fuera nuestra», sin prometer retirar ni contactar (`REGLAS_DUENO`, `DUENO_FIJO`). Sin aviso a Byron.
+    Una acusación en una publicación que **no** es referente sigue yendo a una persona con aviso (decir «es un referente» sería falso).
+  - Respondidos a mano el 2026-11-07 en el carrusel de Hawkay: jessicavinuezacrespo y carlita_p1 (sarcasmo, por orden de Byron).
   - 321: encendido el 2026-11-07 con el tono y 4 respuestas aprobadas. Prueba con IA real (sin enviar) en los 6 comentarios reales del día:
     todas dicen «es un referente», ninguna insulta; el reclamo del dueño fue a persona.
 

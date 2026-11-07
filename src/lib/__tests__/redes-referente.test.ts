@@ -71,6 +71,14 @@ describe('respuesta a la acusación en un referente', () => {
     const r = filtrarReferente('Jajaja tranquilo, todo bien.', m321)
     expect(r.texto).toBe(m321.redes.referente!.ejemplos[0])
   })
+  it('al dueño de la obra: con respeto, sin emojis, sin sarcasmo de plantilla ni promesas', () => {
+    const { mensajes } = mensajesReferente(m321, { texto: 'Exigimos que la eliminen' }, true)
+    expect(mensajes[0].content).toContain('respeto')
+    expect(mensajes[0].content).not.toContain('Sarcasmo y humor negro.')
+    const r = filtrarReferente('La mostramos como referente, nunca dijimos que fuera nuestra 🙂 La retiramos hoy mismo.', m321, true)
+    expect(r.texto).toBe('La mostramos como referente, nunca dijimos que fuera nuestra.')
+    expect(filtrarReferente('Ok, entendido.', m321, true).texto).toMatch(/^La mostramos como referente/)
+  })
   it('máximo 2 frases', () => {
     const r = filtrarReferente('Es un referente. Nadie dijo que fuera nuestro. Primero se lee. Después se acusa.', m321)
     expect(r.texto.split(/(?<=[.!?])\s+/).length).toBe(2)

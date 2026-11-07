@@ -156,8 +156,10 @@ export async function POST(request: NextRequest) {
 
   // Acusan de que la obra no es de la marca en una publicación de referente (Byron, 2026-11-07): sarcasmo con su control fijo. Solo
   // comentarios públicos, solo si la ficha lo tiene encendido y la publicación es un referente; quien habla como dueño va a una persona
+  // Quien habla como dueño de la obra también recibe respuesta, con respeto y sin sarcasmo (Byron, 2026-11-07)
   let referente = false
-  if (!esDM(canal) && marca.redes.referente?.activo && acusacionDeObra(texto) === 'acusa') {
+  const acusa = acusacionDeObra(texto), dueno = acusa === 'persona'
+  if (!esDM(canal) && marca.redes.referente?.activo && acusa) {
     let refs: unknown = null
     if (ctx) {
       const { data: pz } = await db.from('publicaciones_programadas').select('referentes:parametros->referentes').contains('resultado', [{ media_id: ctx }]).limit(1)
@@ -168,12 +170,12 @@ export async function POST(request: NextRequest) {
 
   const key = process.env.OPENAI_API_KEY
   if (!key) return NextResponse.json({ enviado: false, motivo: 'falta la llave de OpenAI en el servidor' }, { status: 500 })
-  const { max, mensajes } = referente ? mensajesReferente(marca, { texto, nombre: String(b.nombre || ''), publicacion })
+  const { max, mensajes } = referente ? mensajesReferente(marca, { texto, nombre: String(b.nombre || ''), publicacion }, dueno)
     : mensajesIA(marca, { canal, texto, nombre: String(b.nombre || ''), publicacion }, marcas.filter((m) => m.id !== marca.id && m.empresa_id === marca.empresa_id))
   let crudo = ''
   try {
     const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODELO(), temperature: referente ? 0.9 : 0.7, max_tokens: 220, messages: mensajes }), signal: AbortSignal.timeout(30000) })
+      body: JSON.stringify({ model: MODELO(), temperature: referente && !dueno ? 0.9 : 0.7, max_tokens: 220, messages: mensajes }), signal: AbortSignal.timeout(30000) })
     const j = await r.json()
     if (j.error) throw new Error(j.error.message)
     crudo = j.choices?.[0]?.message?.content || ''
@@ -181,7 +183,7 @@ export async function POST(request: NextRequest) {
     await traza(db, marca, 'fallo', { canal, texto, error: `IA: ${(e as Error).message}` })
     return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: `La IA no respondió: ${(e as Error).message}` }, { status: 502 })
   }
-  const { texto: respuesta, quitado, avisar } = referente ? { ...filtrarReferente(crudo, marca), avisar: false } : filtrar(crudo, marca, publicacion, max, texto, esDM(canal))
+  const { texto: respuesta, quitado, avisar } = referente ? { ...filtrarReferente(crudo, marca, dueno), avisar: false } : filtrar(crudo, marca, publicacion, max, texto, esDM(canal))
   const base = { marca: marca.nombre, canal, respuesta, crudo, quitado, avisar, referente, publicacion: publicacion.slice(0, 300) }
   if (avisar && !probar) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `redes-${b.event_id || replyId}`,
     titulo: `${marca.nombre}: ${b.nombre ? `${b.nombre} pide` : 'Piden'} que le escriban`,
