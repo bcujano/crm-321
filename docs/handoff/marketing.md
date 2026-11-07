@@ -3,6 +3,15 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.45 · 2026-11-07 (17:24) — Estudio local reiniciado con los referentes; R-V9RP resuelto
+
+- `C:\dev\postpro-321` pasó de `f24170d` a `32056d2` (`merge --ff-only`) y el estudio se reinició entre trabajos (`estudio_local`
+  estaba en `listo`): proceso nuevo 17:24. Ya usa «referencia local» y la línea «Referente: …» en los carruseles de la fábrica.
+- Reel R-V9RP del 3-nov (clips de Hawkay) y el anuncio `bf-video`: Byron los dio por resueltos. La lámina de hoy («Tu glamping en la
+  Amazonía» sobre La Aldea) queda como está.
+- Historias con sticker de enlace: la API no lo pone. Se ven en Marketing IA → Contenido IA → Calendario (tipo «Historia»); para
+  subirla a mano con el sticker se guarda la imagen y se **cancela** la pieza automática, si no sale dos veces.
+
 ## §0.44 · 2026-11-07 — Referentes: fotos de obras ajenas etiquetadas o no salen (LEER si creas o programas piezas con fotos de proyectos)
 
 **2.ª vuelta (Byron, mismo día) — manda sobre lo de abajo:**
