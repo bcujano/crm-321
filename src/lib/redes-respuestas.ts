@@ -105,7 +105,8 @@ const frases = (t: string) => t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).
 
 // «Ese no es su proyecto», «ustedes no hicieron ese trabajo», «robado», «engaño», «fake», «esas fotos son de @cuenta» (caso Hawkay en
 // 321, 2026-11-07): acusan a la marca de mostrar como suya una obra ajena
-const ACUSA_AJENO = /(\bno (es|son) (su|sus|tu|tus|vuestr[oa]s?|suy[oa]s?|tuy[oa]s?|de ustedes|de 321)\b|\b(ustedes|uds\.?|321) no (hicieron|construyeron|dise[ñn]aron|lo hicieron)\b|\bno (hicieron|construyeron|dise[ñn]aron) (ese|esa|eso|esto|este|esta|esas|esos)\b|\b(robad[ao]s?|plagiad[ao]s?|copiad[ao]s?)\b|\b(enga[ñn]o|enga[ñn]os[ao]s?|estafa|estafadores|mentirosos|ladrones|fake|falso|falsa|mentira)\b|\b(es|son) de @[\w.]+|\beso es de\b)/i
+const ACUSA_AJENO = /(\bno (es|son) (su|sus|tu|tus|vuestr[oa]s?|suy[oa]s?|tuy[oa]s?|de ustedes|de 321)\b|\b(ustedes|uds\.?|321) no (hicieron|construyeron|dise[ñn]aron|lo hicieron)\b|\bno (hicieron|construyeron|dise[ñn]aron) (ese|esa|eso|esto|este|esta|esas|esos)\b|\b(robad[ao]s?|plagiad[ao]s?|copiad[ao]s?)\b|\b(enga[ñn]o|enga[ñn]os[ao]s?|estafa|estafadores|mentirosos|ladrones|fake|falso|falsa|mentira)\b|\b(es|son) de @[\w.]+|\beso es de\b|\b(pidieron|piden|pidi[oó]|tienen|tiene|tienes|tuvieron|hay|con) (la |el |su )?(autorizaci[oó]n|permiso)\b|\bfalta de [eé]tica\b|\baprovech\w* del trabajo\b)/i
+// «¿Pidieron autorización para ocupar esas fotos?» no entraba: el agente contestó que estaban autorizadas, falso (321/Hawkay, 2026-11-07)
 // Quien habla como dueño de la obra (pide retirarla, no autorizó, menciona abogados): eso siempre lo atiende una persona, nunca el sarcasmo
 const DUENO = /(\bexig\w+|derechos de autor|\b(no|ni) (nos |les )?(hemos |he )?(autorizad\w*|autorizamos|autoric\w*|dimos permiso)|\bnuestr[ao]s (foto\w*|im[aá]gen\w*|casas?|proyectos?|obras?|propiedad\w*|caba[ñn]as?|habitaci\w*)|\bnuestr[ao] (foto\w*|im[aá]gen|casa|proyecto|obra|propiedad|caba[ñn]a|habitaci[oó]n)\b|\bsin nuestro (permiso|consentimiento|autorizaci[oó]n)|\bsomos (los )?(due[ñn]os|propietarios)|abogad|demanda|denuncia|\b(la|las|lo|los) (quiten|retiren|borren|eliminen)\b)/i
 
@@ -151,6 +152,9 @@ const INSULTOS = /\b(idiota|est[uú]pid|imb[eé]cil|burr[oa]|tont[oa]|ignorante|
 const SE_ADJUDICA = /(\blo (construimos|dise[ñn]amos|hicimos) nosotros|(?<!\bno )\b(es|son) (una )?obras? (de 321|nuestras?)|(?<!\bno )\bnosotros (lo )?(construimos|hicimos|dise[ñn]amos) (ese|esa|eso|este|esta|esto))\b/i
 const REFERENTE_FIJO = 'Nadie dijo que fuera nuestro: es un referente, y la publicación lo dice clarito 😉 Primero se lee, después se acusa.'
 const DUENO_FIJO = 'La mostramos como referente: en ningún momento dijimos que la obra fuera nuestra ni nos la atribuimos. Nos pareció interesante mostrarla, con respeto por su trabajo.'
+// Nunca afirmar permisos, autorizaciones ni legalidad: el agente no lo sabe (caso 2026-11-07: «están autorizadas… cumplen con todos los
+// permisos legales», falso, y la dueña lo desmintió en el mismo hilo)
+export const AFIRMA_PERMISO = /\b(autorizad[ao]s?|autorizaci[oó]n|permisos?|legal(es|mente)?|licencia(s|das?)?|derechos)\b/i
 const PROMESA = /\b(retir|elimin|borr|baj)(a|amos|aremos|ar[eé]|o)\b|\b(te|le|les) (escribimos|escribiremos|contactamos|contactaremos)\b/i
 
 /** Control fijo de la respuesta a una acusación en un referente: sin insultos, sin adjudicarse la obra, sin enlaces ni números, máximo 2
@@ -164,6 +168,7 @@ export function filtrarReferente(crudo: string, m: MarcaRedes, dueno = false): {
     const insulto = s.match(INSULTOS)
     if (insulto) { quitado.push(`insulto «${insulto[0]}»`); return false }
     if (SE_ADJUDICA.test(s)) { quitado.push('se adjudica la obra'); return false }
+    if (AFIRMA_PERMISO.test(s)) { quitado.push('habla de permisos o legalidad'); return false }
     if (dueno && PROMESA.test(s)) { quitado.push('promete algo que el agente no puede cumplir'); return false }
     if (/(https?:\/\/|wa\.me|www\.|\d{4,})/i.test(s)) { quitado.push('enlace o número'); return false }
     const mala = m.redes.prohibido.find((p) => p && s.toLowerCase().includes(p.toLowerCase()))
@@ -219,6 +224,7 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     const baja = s.toLowerCase()
     const mala = [...PROHIBIDAS, ...m.redes.prohibido.map((x) => x.toLowerCase())].find((p) => p && baja.includes(p))
     if (mala) { quitado.push(`frase prohibida «${mala}»`); return false }
+    if (AFIRMA_PERMISO.test(s)) { quitado.push('habla de permisos o legalidad'); return false }
     // «El costo varía según el proyecto» dice lo mismo que «depende» sin dar nada (caso 321, 2026-11-05): se lleva al cierre
     const depende = s.match(/\b(precios?|costos?|valor(es)?|tarifas?|inversi[oó]n)\b[^.?!]{0,20}\b(depende|dependen|var[ií]a|var[ií]an)\b/i)
     if (depende) { quitado.push(`frase prohibida «${depende[0]}»`); return false }

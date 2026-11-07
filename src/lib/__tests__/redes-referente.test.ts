@@ -17,6 +17,8 @@ describe('acusación sobre la obra', () => {
     expect(acusacionDeObra('Publicidad falsa! Fotos robadas de @hawkay_yambo')).toBe('acusa')
     expect(acusacionDeObra('qué engaño, fake')).toBe('acusa')
     expect(acusacionDeObra('No pueden utilizar las fotos de Hawkay sin autorización.')).toBe('acusa')
+    expect(acusacionDeObra('pidieron autorización para ocupar esas fotos?')).toBe('acusa')
+    expect(acusacionDeObra('falta de ética profesional, se aprovechan del trabajo de otros')).toBe('acusa')
   })
   it('quien habla como dueño va a una persona', () => {
     expect(acusacionDeObra('La fotografía que están usando es de las habitaciones ecológicas de Hawkay Ecostays. No tenemos ninguna relación con ustedes ni autorizamos su uso. Exigimos que la eliminen de inmediato.')).toBe('persona')
@@ -82,5 +84,11 @@ describe('respuesta a la acusación en un referente', () => {
   it('máximo 2 frases', () => {
     const r = filtrarReferente('Es un referente. Nadie dijo que fuera nuestro. Primero se lee. Después se acusa.', m321)
     expect(r.texto.split(/(?<=[.!?])\s+/).length).toBe(2)
+  })
+  it('nunca afirma permisos ni legalidad (caso real: «están autorizadas», falso)', () => {
+    const r = filtrarReferente('Es un referente, nadie dijo que fuera nuestro. Las imágenes están autorizadas y cumplen con todos los permisos legales.', m321)
+    expect(r.texto).not.toMatch(/autorizad|permis|legal/i)
+    const f = filtrar('Las imágenes que usamos están autorizadas para la publicación. Escríbenos por WhatsApp wa.me/593963970078.', m321, '', 280, 'hola')
+    expect(f.texto).not.toMatch(/autorizad/i)
   })
 })
