@@ -1,16 +1,19 @@
 // Reglas del seguimiento de clientes de IA (AiUDA), sin base ni red: qué paso toca, cuándo y con qué texto.
+import { lineaDeLead } from '@/lib/clasificacion'
 // Los textos, plantillas y tiempos viven en el Panel de Control (automatizaciones · «seguimiento_aiuda» · config, SQL 104), no aquí.
 
 export interface PasoAiuda { dias: number; plantilla?: string; texto: string }
-export interface PlantillaAiuda { nombre: string; texto: string }
+export interface PlantillaAiuda { nombre: string; texto: string; categoria?: string }
 export interface HorarioAiuda { dias: number[]; desde: number; hasta: number }
 export interface ConfigAiuda {
   horario?: HorarioAiuda
   pausa_tras_respuesta_dias?: number
   nutricion_dias?: number
   maximo_por_corrida?: number
-  respuesta_cliente?: string
+  anfitrion?: string
   pasos?: PasoAiuda[]
+  /** Pasos para quien no tiene propuesta (lead nuevo o frío). Si faltan, se usan `pasos`. */
+  pasos_sin_propuesta?: PasoAiuda[]
   plantillas?: PlantillaAiuda[]
 }
 
@@ -27,7 +30,7 @@ const DIA = 86400e3
 const HORARIO_BASE: HorarioAiuda = { dias: [1, 2, 3, 4, 5, 6], desde: 9, hasta: 18 }
 
 /** Cliente de la línea IA (AiUDA): su seguimiento sale por el número de AiUDA, nunca por el de 321. */
-export const esLeadAiuda = (l: { familia?: string | null }) => l.familia === 'servicios_ia'
+export const esLeadAiuda = (l: { familia?: string | null }) => lineaDeLead(l) === 'aiuda'
 
 const capital = (p: string) => p ? p[0].toUpperCase() + p.slice(1).toLowerCase() : p
 /** «VICTOR JOUVE · DKB courier» → «Victor». */
@@ -68,7 +71,7 @@ export function decidir(l: LeadAiuda, h: HistoriaAiuda, cfg: ConfigAiuda, ahora:
   if (String(l.stage).startsWith('cerrado')) return { toca: false, motivo: `etapa ${l.stage}` }
   if (String(l.telefono || '').replace(/\D/g, '').length < 9) return { toca: false, motivo: 'sin teléfono' }
   if (l.pausa_hasta && new Date(l.pausa_hasta).getTime() > ahora) return { toca: false, motivo: 'en pausa', desde: new Date(l.pausa_hasta).getTime() }
-  const pasos = cfg.pasos || []
+  const pasos = (!l.cotizacion_numero && cfg.pasos_sin_propuesta?.length ? cfg.pasos_sin_propuesta : cfg.pasos) || []
   if (!pasos.length) return { toca: false, motivo: 'sin pasos configurados' }
   const pausa = (cfg.pausa_tras_respuesta_dias ?? 3) * DIA
   if (h.ultimoInbound && ahora - h.ultimoInbound < pausa) return { toca: false, motivo: 'respondió hace poco: lo atiende una persona', desde: h.ultimoInbound + pausa }

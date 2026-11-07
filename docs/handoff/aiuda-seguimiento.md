@@ -1,6 +1,58 @@
-# HANDOFF · Seguimiento, agente y citas de los clientes de IA (AiUDA)
+# HANDOFF · Seguimiento, agente y citas de AiUDA
 
-Dueño único de esta área: la sesión «aiuda-seguimiento». No toca el seguimiento de 321 salvo para excluir de él a los clientes de IA.
+Dueño único de esta área: la sesión «aiuda-seguimiento». Del lado de 321 solo toca los controles que impiden que las líneas se crucen.
+
+## 2026-11-07 (2) · Un solo agente para todo AiUDA, mismo CRM, líneas que nunca se cruzan
+
+Byron corrigió el alcance: «aiuda es todo lo que se refiere a ia, sistemas ia a medida, sistemas ia inmobiliario… y también academy, que
+es de aiuda. La marca se llama aiuda, no academy… este agente atiende todo aiuda, no solo cursos… los clientes de ia no deben salir del
+crm 321, solo el agente que los atiende es diferente… nunca los agentes se cruzan».
+
+**Cuenta de WhatsApp de AiUDA (verificado hoy, solo lectura):** `ACADEMY_WA_WABA_ID` = 1884555459580529 y hoy tiene **un solo número**:
+1298129666728017 (+593 98 566 3057). El número y las plantillas de Fagal ya no están en ella (en la primera revisión de hoy sí estaban).
+Aprobadas: `academy_recordatorio_pagos`, `academy_post_curso`, `academy_pago_confirmado` (marketing, es), `academy_recordatorio_curso`
+(utilidad, **en**) y `hello_world`. El token del sistema lee y envía en esa cuenta, pero **no puede crear plantillas** (`#200 Permissions
+error`) ni leer los datos de la cuenta (nombre, negocio): no está asignado a esa cuenta en el Business Manager.
+
+**Plantillas:** se intentaron crear las 5 con la autorización de Byron (`scripts/aiuda-plantillas/crear-plantillas.mts --crear`, que primero
+comprueba que la cuenta tiene exactamente el número de AiUDA). Meta respondió `#200 Permissions error` en las 5: **no se creó ninguna**.
+Textos en el script y en `sql/104`. Para crearlas: Byron las crea a mano en WhatsApp Manager (cuenta «Aiuda sistemas ia para empresas»)
+o asigna esa cuenta de WhatsApp, con control total, al usuario/app del token («N8N iA 321 Soluciones Inmo») y se vuelve a correr el script.
+
+**Nombre visible del número:** `name_status` DECLINED («Aiuda Academia de inteligencia artificial»), pero ya hay un nombre nuevo
+**«Aiuda» APROBADO** (`new_display_name`, `new_name_status: APPROVED`) que falta aplicar. No se puede aplicar con este token: en WhatsApp
+Manager → Números de teléfono → +593 98 566 3057 → aplicar el nombre aprobado; si no aparece la opción, volver a registrar el número con su PIN
+de 6 dígitos (lo hace Byron). Pedir «AiUDA» con otras mayúsculas sería una revisión nueva.
+
+**Qué se construyó:**
+- `lib/clasificacion.ts`: `lineaDeLead` (AiUDA = familia «servicios_ia»), `puedeAtender(canal, lead)` y `conservarLinea` (al reclasificar,
+  un lead existente nunca cambia de línea solo; lo usan `upsertLeadByPhone` y `/api/leads/reclasificar`). La regla de IA va primero: «agente
+  de IA para mi hotel», «inteligencia artificial», «IA inmobiliaria», «chatbot» son AiUDA.
+- **Agente del número de AiUDA** (`lib/aiuda/agente.ts` + `agente-reglas.ts`, lo llama `/api/academy/agente` → `turnoAiuda`; n8n
+  `7DJkmVdBouSXunAP` sin cambios, versión `7832c9eb-7dda-40dd-ad88-f1ee89ecf043`): setter simple para sistemas de IA, IA inmobiliaria y
+  servicios (5 datos, califica, ofrece dos horarios libres reales del calendario de Byron, agenda en el mismo calendario y en `citas` con
+  «AiUDA ·», mueve la etapa, nunca afirma una cita que no creó, ningún monto fuera del catálogo de AiUDA o de la propuesta, solo el enlace de
+  la propuesta). Si busca cursos, responde la parte de Academy (con «AiUDA» como marca; Academy ya no manda a 321). Lead nuevo que escribe al
+  número de AiUDA → nace en `leads` (mismo pipeline) con familia «servicios_ia» y etiquetas `aiuda`, `whatsapp_aiuda`. Se quitó el «pasa
+  directo a persona» de la versión anterior: los atiende el agente salvo etiqueta «humano».
+- **Nunca se cruzan (controles fijos, con pruebas en `lineas-aiuda-321.test.ts`):** el supervisor de 321 (`/api/supervisor/mensaje`, antes
+  de su interruptor) bloquea todo seguimiento y cambia toda respuesta en vivo del agente de 321 a un lead de AiUDA por «una persona te
+  escribe» y avisa a Byron; `due_follow_ups` cancela lo de 321 a leads de AiUDA; los recordatorios de cita (`vigilancia.ts`) salen por el
+  número de la línea del lead (`lib/aiuda/canal.ts`; fuera de 24 h solo `aiuda_recordatorio_cita`, nunca la general de 321); el agente de
+  AiUDA no atiende a un lead de 321 (solo cursos) y avisa a Byron. La cita de AiUDA no lleva «Tel:» en el calendario, así que el flujo n8n
+  «Recordatorio de Citas 24H - 321» (número de 321) no la toma.
+- **Seguimiento:** cubre todo AiUDA: `pasos` (con propuesta) y `pasos_sin_propuesta` (leads nuevos o fríos). `sql/104` reescrita (aún no
+  pegada): nombre «Seguimiento de AiUDA», `anfitrion`, 3 plantillas; si la fila ya existe actualiza textos sin tocar el encendido.
+- Pipeline: la tarjeta del lead muestra la etiqueta «AiUDA».
+- Prueba real sin enviar: `scripts/aiuda-pruebas/agente-aiuda.mts` (teléfono de demo 999, se borra todo; 0 citas creadas). Simulación del
+  seguimiento: Victor → espera la aprobación de `aiuda_retomar_propuesta`.
+
+**Alumnos de Academy (`academy_leads`):** 12 (11 contactado, 1 inscrito), ninguno está en `leads`. No se migró nada. Cómo quedaría: una fila
+en `leads` por alumno (familia «servicios_ia», etiquetas `aiuda` y `academy`, etapa contactado/cotizado/cerrado_ganado según pago) con la
+referencia al alumno; Academy sigue llevando inscripciones y pagos. 12 filas, una sola escritura en lote. Falta el «dale» de Byron.
+
+**Pendiente (Byron):** crear las plantillas (o dar el permiso), aplicar el nombre «Aiuda», pegar `sql/104`, encender el seguimiento cuando
+Meta apruebe, decidir Alexis Salazar y la migración de alumnos.
 
 ## 2026-11-07 · Seguimiento de clientes de IA por el número de AiUDA (construido, APAGADO)
 

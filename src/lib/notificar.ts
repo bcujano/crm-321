@@ -47,6 +47,11 @@ export async function enviarWhatsApp(telefono: string, texto: string, opts: { ph
   const url = `https://graph.facebook.com/v22.0/${opts.phoneId || WA_PHONE_ID}/messages?access_token=${token}`
   const enviar = (cuerpo: object) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, ...cuerpo }) }).then((r) => r.json())
   let r = await enviar({ type: 'text', text: { body: texto.slice(0, 4000) } })
+  if (r.error && [131047, 131026, 470].includes(r.error.code) && opts.plantilla === false && opts.plantillaPropia) {
+    // Sin plantilla general (p. ej. el número de AiUDA): solo la plantilla propia del caso, en ese mismo número.
+    const p = await enviar({ type: 'template', template: { name: opts.plantillaPropia.nombre, language: { code: 'es' }, components: [{ type: 'body', parameters: opts.plantillaPropia.params.map((t) => ({ type: 'text', text: t })) }] } })
+    return p.error ? { ok: false, sinVentana: true, error: p.error.message } : { ok: true }
+  }
   if (r.error && [131047, 131026, 470].includes(r.error.code) && opts.plantilla === false) return { ok: false, sinVentana: true, error: 'Sin ventana de 24 h: la persona no ha escrito y no se usa plantilla' }
   if (r.error && [131047, 131026, 470].includes(r.error.code) && opts.plantillaPropia) {
     // Fuera de la ventana: primero la plantilla propia del caso (p. ej. el recordatorio de cita, de utilidad); si no sale, la general.

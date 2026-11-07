@@ -3,7 +3,7 @@
 // Se usa una vez al cambiar las reglas; las entradas nuevas ya se clasifican solas.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { clasificarLead } from '@/lib/clasificacion'
+import { clasificarLead, conservarLinea, SERVICIO_DE_FAMILIA } from '@/lib/clasificacion'
 import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 120
@@ -38,6 +38,9 @@ export async function POST(request: NextRequest) {
   const grupos = new Map<string, { cambios: Record<string, unknown>; ids: string[] }>()
   for (const l of leads || []) {
     const c = clasificarLead({ ...l, notas: [l.notas, conversacion[l.id]].filter(Boolean).join('\n') })
+    // Nunca se cambia de línea (AiUDA ↔ 321) en lote: eso lo decide una persona.
+    const fam = conservarLinea(l.familia, c.familia)
+    if (fam !== c.familia) Object.assign(c, { familia: fam, service_type: SERVICIO_DE_FAMILIA[fam] })
     resumen[c.familia] = (resumen[c.familia] || 0) + 1
     if (l.familia === c.familia && l.service_type === c.service_type && (!c.es_prueba || l.es_prueba)) continue
     const cambios = {

@@ -18,6 +18,7 @@ import { verifyWebhookSecret } from '@/lib/webhook-secreto'
 import { leerOferta } from '@/lib/oferta-agente-servidor'
 import { guiaSeguimientoOferta, textoSeguimientoOferta } from '@/lib/oferta-agente'
 import { esCargotectura } from '@/lib/enlace-proyectos'
+import { puedeAtender } from '@/lib/clasificacion'
 
 /**
  * Get the default agent ID (first superadmin/admin) for auto-assignment.
@@ -421,7 +422,7 @@ export async function GET(request: NextRequest) {
         }
         const ahoraMs = Date.now()
         // Clientes de la línea IA: su seguimiento sale por el número de AiUDA (lib/aiuda/seguimiento.ts), nunca por el de 321. Lo que les quede aquí se cancela.
-        const deAiuda = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => (f.leads as { familia?: string } | null)?.familia === 'servicios_ia').map((f: Record<string, unknown>) => String(f.id))
+        const deAiuda = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => !puedeAtender('321', f.leads as { familia?: string } | null)).map((f: Record<string, unknown>) => String(f.id))
         if (deAiuda.length) await supabase.from('scheduled_follow_ups').update({ status: 'cancelled' }).in('id', deAiuda).eq('status', 'pending')
         const habilitados0 = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => { const e = estadoLead.get(String(f.lead_id)); return !deAiuda.includes(String(f.id)) && !(e?.no_contactar || (e?.pausa_hasta && new Date(e.pausa_hasta).getTime() > ahoraMs)) })
         // «Post videollamada» nunca antes de la videollamada (2026-10-26: Andrea iba a recibir el «resumen de la reunión» un día ANTES de su cita).

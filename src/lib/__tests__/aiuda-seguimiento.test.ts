@@ -54,6 +54,11 @@ describe('seguimiento AiUDA: qué toca', () => {
     expect(decidir(lead(), { ...nada, enviados: 2, ultimoEnvio: ahora - 29 * DIA }, cfg, ahora).toca).toBe(false)
     expect(decidir(lead(), { ...nada, enviados: 7, ultimoEnvio: ahora - 30 * DIA }, cfg, ahora)).toMatchObject({ toca: true, numero: 8, paso: { plantilla: 'aiuda_seguimiento_cliente' } })
   })
+  it('sin propuesta usa los pasos para retomar la conversación', () => {
+    const c = { ...cfg, pasos_sin_propuesta: [{ dias: 2, plantilla: 'aiuda_retomar_conversacion', texto: 'c' }] }
+    expect(decidir(lead({ cotizacion_numero: null }), nada, c, ahora)).toMatchObject({ toca: true, paso: { plantilla: 'aiuda_retomar_conversacion' } })
+    expect(decidir(lead(), nada, c, ahora)).toMatchObject({ toca: true, paso: { plantilla: 'aiuda_retomar_propuesta' } })
+  })
   it('un fallo espera un día antes de reintentar', () => {
     expect(decidir(lead(), { ...nada, ultimoFallo: ahora - 3600e3 }, cfg, ahora).toca).toBe(false)
   })

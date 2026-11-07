@@ -7,6 +7,7 @@ import { sincronizarEstados } from '@/lib/sync-estados'
 import { evaluarEtapa } from '@/lib/pipeline'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar, enviarWhatsApp, esTelefonoDireccion } from '@/lib/notificar'
+import { opcionesDeLinea } from '@/lib/aiuda/canal'
 import { telefonoWa } from '@/lib/whatsapp-nativo'
 import { traza } from '@/lib/trazabilidad'
 import { aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
@@ -61,13 +62,14 @@ export async function recordatoriosCitas() {
   for (const c of citas || []) {
     const { data: ya } = await db.from('trazas').select('id').eq('entidad', 'cita').eq('entidad_id', c.id).eq('evento', 'recordatorio_30').limit(1)
     if (ya?.length) continue
-    const { data: l } = await db.from('leads').select('nombre,telefono,es_prueba').eq('id', c.lead_id).maybeSingle()
+    const { data: l } = await db.from('leads').select('nombre,telefono,es_prueba,familia').eq('id', c.lead_id).maybeSingle()
     if (!l?.telefono || l.es_prueba) continue
     const enlace = String(c.ubicacion || '').match(URL_RE)?.[0] || String(c.notas || '').match(URL_RE)?.[0] || process.env.ENLACE_REUNION || ''   // nunca el enlace de Google Calendar: es la agenda de Byron, no la sala
     const hora = new Date(c.fecha_hora).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil', hour12: false })
     const primer = String(l.nombre || '').split(/\s+/)[0] || ''
     const texto = `Hola${primer ? ' ' + primer : ''}, te recuerdo nuestra reunión de hoy a las ${hora} (hora de Quito).${enlace ? ` Aquí está el enlace para conectarte: ${enlace}` : ' En un momento te envío el enlace.'} Si necesitas cambiarla, respóndeme por aquí.`
-    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto)
+    // Por el número de su línea: un cliente de AiUDA recibe el recordatorio por el de AiUDA, nunca por el de 321 (lib/aiuda/canal.ts).
+    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto, opcionesDeLinea(l, {}, { nombre: 'aiuda_recordatorio_cita', params: [primer || 'hola', `hoy a las ${hora} (hora de Ecuador)`] }))
     await traza('cita', c.id, r.ok ? 'recordatorio_30' : 'recordatorio_fallido', { lead_id: c.lead_id, enlace: !!enlace, error: r.error }, 'sistema')
     if (r.ok) {
       enviados++
@@ -105,14 +107,14 @@ export async function recordatoriosDelDia() {
     if (!c.lead_id) continue
     const { data: ya } = await db.from('trazas').select('id').eq('entidad', 'cita').eq('entidad_id', c.id).eq('evento', 'recordatorio_dia').limit(1)
     if (ya?.length) continue
-    const { data: l } = await db.from('leads').select('nombre,telefono,es_prueba,no_contactar').eq('id', c.lead_id).maybeSingle()
+    const { data: l } = await db.from('leads').select('nombre,telefono,es_prueba,no_contactar,familia').eq('id', c.lead_id).maybeSingle()
     if (!l?.telefono || l.es_prueba || l.no_contactar) continue
     const hora = new Date(c.fecha_hora).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil', hour12: false })
     const primer = String(l.nombre || '').split(/\s+/)[0] || ''
     const texto = c.estado === 'confirmada'
       ? `Buenos días${primer ? ' ' + primer : ''}. Te recuerdo nuestra videollamada de hoy a las ${hora} (hora de Quito). Media hora antes te envío el enlace para conectarte.`
       : `Buenos días${primer ? ' ' + primer : ''}. Te recuerdo nuestra videollamada de hoy a las ${hora} (hora de Quito). ¿Me confirmas que te conectas? Si necesitas otra hora, dime y la movemos.`
-    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto, { plantillaPropia: { nombre: 'crm321_cita_recordatorio', params: [primer || 'buen día', hora] } })
+    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto, opcionesDeLinea(l, { plantillaPropia: { nombre: 'crm321_cita_recordatorio', params: [primer || 'buen día', hora] } }, { nombre: 'aiuda_recordatorio_cita', params: [primer || 'hola', `hoy a las ${hora} (hora de Ecuador)`] }))
     await traza('cita', c.id, r.ok ? 'recordatorio_dia' : 'recordatorio_dia_fallido', { lead_id: c.lead_id, error: r.error }, 'sistema')
     if (r.ok) { enviados++; await createActivity({ lead_id: c.lead_id, type: 'cita', description: `Recordatorio del día enviado: «${texto}»`, metadata: { origen: 'recordatorio_dia' } }).catch(() => undefined) }
     await notaEnChatwoot(l.telefono, r.ok ? `📅 Recordatorio del día enviado por WhatsApp: «${texto}»` : `⚠️ No salió el recordatorio del día: ${r.error || 'error de WhatsApp'}`)

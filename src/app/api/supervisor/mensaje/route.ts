@@ -10,6 +10,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
 import { EMPRESA } from '@/lib/empresa'
+import { puedeAtender } from '@/lib/clasificacion'
 import { ajustarEnlacesProyectos, esCargotectura } from '@/lib/enlace-proyectos'
 import { controlarCitaVivo } from '@/lib/control-citas'
 import { controlarOferta } from '@/lib/oferta-agente'
@@ -24,6 +25,17 @@ function secretoValido(request: NextRequest) {
   return [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].some((v) =>
     !!v && v.length === s.length && timingSafeEqual(Buffer.from(v), Buffer.from(s)))
 }
+/** El lead (por id o teléfono) si es de la línea AiUDA; null si es de 321 o no existe. */
+async function clienteDeOtraLinea(leadId?: string, telefono?: string) {
+  const s = getServiceClient()
+  let l: { id: string; nombre: string; familia: string | null } | null = null
+  if (leadId) l = (await s.from('leads').select('id,nombre,familia').eq('id', leadId).maybeSingle()).data
+  if (!l && telefono) {
+    const t = String(telefono).replace(/\D/g, '').slice(-9)
+    if (t.length === 9) l = (await s.from('leads').select('id,nombre,familia').like('telefono', `%${t}`).order('updated_at', { ascending: false }).limit(1).maybeSingle()).data
+  }
+  return l && !puedeAtender('321', l) ? l : null
+}
 const plano = (t: string) => t.replace(/[\n\r\t]+/g, ' ').replace(/ {2,}/g, ' ').trim()
 
 export async function POST(request: NextRequest) {
@@ -31,6 +43,17 @@ export async function POST(request: NextRequest) {
   const b = await request.json().catch(() => ({}))
   const original = String(b.texto || '').trim()
   let texto = original
+  // Regla dura de líneas (Byron, 2026-11-07: «nunca los agentes se cruzan»): el agente y el número de 321 nunca le escriben a un cliente de
+  // AiUDA. Va antes del interruptor del supervisor: es un control fijo, no se apaga. Lo escrito a mano por una persona sí sale.
+  if (!b.manual) {
+    const cruce = await clienteDeOtraLinea(b.lead_id, b.telefono).catch(() => null)
+    if (cruce) {
+      await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cruce-321-aiuda-${cruce.id}-${new Date().toISOString().slice(0, 10)}`, titulo: `Cliente de AiUDA escribió al número de 321: ${cruce.nombre}`, detalle: `El agente de 321 no le responde (es cliente de AiUDA). Atiéndelo tú o pídele que escriba al WhatsApp de AiUDA.${b.mensaje_cliente ? ` Escribió: «${String(b.mensaje_cliente).slice(0, 200)}»` : ''}`, enlace: `/leads/${cruce.id}` }).catch(() => undefined)
+      if (b.modo !== 'vivo') return NextResponse.json({ decision: 'bloquear', motivo: 'Cliente de AiUDA: el número de 321 no le escribe', texto_final: '', texto_template: '' })
+      const aviso = 'Gracias por tu mensaje. Una persona del equipo te escribe por aquí.'
+      return NextResponse.json({ decision: 'reescribir', motivo: 'Cliente de AiUDA: el agente de 321 no le responde', texto_final: aviso, texto_template: aviso })
+    }
+  }
   // Si el supervisor está apagado en el Panel de Control, el mensaje sale tal cual.
   if (!(await activa('supervisor'))) return NextResponse.json({ decision: 'aprobar', motivo: 'Supervisor apagado', texto_final: texto, texto_template: plano(texto) })
   const vivo = b.modo === 'vivo'

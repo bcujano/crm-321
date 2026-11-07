@@ -1,6 +1,6 @@
 import { getServiceClient } from './supabase'
 import { Lead, LeadActivity, LeadStage, ScheduledFollowUp } from '@/types'
-import { clasificarLead } from './clasificacion'
+import { clasificarLead, conservarLinea, SERVICIO_DE_FAMILIA } from './clasificacion'
 import { componerNotas, separarNotas } from './notas-lead'
 import { normalizarPieza, type PiezaDeLead, type ViaPieza } from './marketing/atribucion'
 
@@ -283,6 +283,9 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
     // completa vive en Actividad y la clasificación guardada se hizo con ella.
     const nueva = clasificar({ ...existing, ...leadData, notas: [existing.notas, leadData.notas].filter(Boolean).join('\n') })
     const ex = existing as Lead & { familia?: string | null }
+    // La línea (AiUDA o 321) de un lead que ya existe no cambia sola: así los agentes nunca se cruzan (lib/clasificacion.ts → conservarLinea).
+    const familia = conservarLinea(ex.familia, nueva.familia)
+    if (familia !== nueva.familia) Object.assign(nueva, { familia, service_type: SERVICIO_DE_FAMILIA[familia] })
     if (nueva.familia !== 'sin_clasificar' || !ex.familia || ex.familia === 'sin_clasificar') Object.assign(updates, nueva)
     else if (nueva.es_prueba) updates.es_prueba = true
     updates.notas = componerNotas({ ...existing, ...updates }, base)

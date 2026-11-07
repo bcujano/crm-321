@@ -6,12 +6,11 @@ import { getServiceClient } from '@/lib/supabase'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
 import { createActivity } from '@/lib/leads-service'
 import { aplicarBaja, aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
-import { enviarWhatsApp } from '@/lib/notificar'
-import { telefonoDireccion } from '@/lib/empresa'
+import { lineaDeLead } from '@/lib/clasificacion'
 import { enviarAcademy } from '@/lib/academy/seguimientos'
 import { enviarPlantilla, estadosEnMeta } from '@/lib/academy/plantillas'
 import { getMarca } from '@/lib/academy/servidor'
-import { decidir, dentroDeHorario, primerNombre, rellenarTexto, variablesDeLead, type ConfigAiuda, type HistoriaAiuda, type LeadAiuda } from './seguimiento-reglas'
+import { decidir, dentroDeHorario, rellenarTexto, variablesDeLead, type ConfigAiuda, type HistoriaAiuda, type LeadAiuda } from './seguimiento-reglas'
 
 const db = () => getServiceClient()
 const CLAVE = 'seguimiento_aiuda' as const
@@ -46,7 +45,7 @@ export async function seguimientoAiuda({ simular = false, ahora = new Date(), pr
   if (!simular && !encendido) return { apagado: true }
   // `probarConfig` (solo al simular): ver qué saldría con otros textos o pasos antes de guardarlos.
   const cfg = simular && probarConfig ? probarConfig : await leerConfig()
-  if (!cfg.pasos?.length) return { encendido, sin_config: true, plan: [] as PlanAiuda[] }
+  if (!cfg.pasos?.length && !cfg.pasos_sin_propuesta?.length) return { encendido, sin_config: true, plan: [] as PlanAiuda[] }
   const enHorario = dentroDeHorario(ahora, cfg.horario)
   if (!simular && !enHorario) return { encendido, fuera_de_horario: true }
 
@@ -96,26 +95,18 @@ export async function seguimientoAiuda({ simular = false, ahora = new Date(), pr
 }
 
 /**
- * Mensaje entrante en el número de AiUDA. Si es de un cliente de IA (lead de la línea IA en el CRM), no le contesta el agente de cursos:
- * queda en su Actividad, a Byron le llega el aviso y la conversación pasa a una persona. Respeta la baja y la pausa (las mismas de 321).
- * Devuelve null si el número no es de un cliente de IA (sigue el agente de Academy de siempre).
+ * Mensaje entrante en el número de AiUDA de una conversación que ya lleva una persona (etiqueta «humano» en Chatwoot): nadie responde solo,
+ * pero si es de un lead de AiUDA queda en su Actividad (eso pausa su seguimiento automático) y se respetan la baja y la pausa.
  */
-export async function atenderClienteAiuda(p: { telefono: string; texto: string; responder?: boolean }) {
+export async function registrarMensajeConPersona(p: { telefono: string; texto: string }) {
   const ult9 = String(p.telefono || '').replace(/\D/g, '').slice(-9)
   if (ult9.length !== 9) return null
-  const { data: l } = await db().from('leads').select('id,nombre,telefono,stage,cotizacion_numero').eq('familia', 'servicios_ia').like('telefono', `%${ult9}`).order('updated_at', { ascending: false }).limit(1).maybeSingle()
-  if (!l) return null
+  const { data: l } = await db().from('leads').select('id,familia').like('telefono', `%${ult9}`).order('updated_at', { ascending: false }).limit(1).maybeSingle()
+  if (!l || lineaDeLead(l) !== 'aiuda') return null
   const texto = String(p.texto || '').trim()
-  await createActivity({ lead_id: l.id, type: 'mensaje', description: `WhatsApp AiUDA: ${texto.slice(0, 1500)}`, metadata: { canal: 'aiuda', direccion: 'in' } }).catch(() => undefined)
+  await createActivity({ lead_id: l.id, type: 'mensaje', description: `💬 WhatsApp AiUDA (lo atiende una persona): ${texto.slice(0, 1500)}`, metadata: { canal: 'aiuda', direccion: 'in', rol: 'cliente', texto: texto.slice(0, 2000) } }).catch(() => undefined)
   const tipo = clasificarRespuesta(texto)
   if (tipo === 'baja') await aplicarBaja(l.id, texto).catch(() => undefined)
   else if (tipo === 'pausa' || tipo === 'larga') await aplicarPausa(l.id, tipo === 'larga' ? 90 : 30, texto).catch(() => undefined)
-  if (p.responder === false) return { lead_id: l.id }
-  const cfg = await leerConfig().catch(() => ({} as ConfigAiuda))
-  const nombre = primerNombre(l.nombre)
-  const propuesta = l.cotizacion_numero ? ` · propuesta ${l.cotizacion_numero}` : ''
-  void enviarWhatsApp(telefonoDireccion(), `🙋 AiUDA · cliente de IA: ${l.nombre} (${l.telefono}${propuesta}, ${l.stage}) escribió al número de AiUDA: «${texto.slice(0, 300)}»${tipo === 'baja' ? ' (pidió no ser contactado)' : ''}. Contéstale desde Chatwoot, bandeja de AiUDA; el agente de cursos no le responde.`).catch(() => undefined)
-  const plantilla = tipo === 'baja' ? 'Entendido, {nombre}. Tomamos nota.' : cfg.respuesta_cliente || 'Gracias, {nombre}. Ya le pasé tu mensaje a una persona del equipo y te responde por aquí.'
-  const respuesta = rellenarTexto(nombre ? plantilla : plantilla.replace(/,? \{nombre\}/g, ''), { nombre })
-  return { respuesta, necesita_humano: true, motivo: `Cliente de IA${propuesta}: lo atiende una persona`, lead_id: l.id as string }
+  return { lead_id: l.id as string }
 }

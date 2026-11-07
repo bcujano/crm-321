@@ -1,12 +1,14 @@
-// Turno del agente de Academy y enrutador INMO/Academy. Los llama n8n con la cabecera x-webhook-secret.
+// Agente del número de AiUDA (todo AiUDA: sistemas de IA, IA inmobiliaria, servicios y cursos de Academy) y enrutador del número de 321.
+// Los llama n8n con la cabecera x-webhook-secret. El turno lo decide lib/aiuda/agente.ts (setter de AiUDA o la parte de cursos).
 //   POST {accion:'enrutar', telefono, texto}            → {negocio, motivo}
 //   POST {accion:'responder', telefono, nombre, texto}  → {respuesta, necesita_humano}
-//   POST {accion:'humano', telefono, texto}              → la conversación ya la lleva una persona: solo se registra (clientes de IA)
+//   POST {accion:'humano', telefono, texto}              → la conversación ya la lleva una persona: solo se registra (leads de AiUDA)
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
-import { enrutar, recibirAdjunto, turnoAcademy } from '@/lib/academy/agente'
-import { atenderClienteAiuda } from '@/lib/aiuda/seguimiento'
+import { enrutar, recibirAdjunto } from '@/lib/academy/agente'
+import { registrarMensajeConPersona } from '@/lib/aiuda/seguimiento'
+import { turnoAiuda } from '@/lib/aiuda/agente'
 
 export const maxDuration = 60
 
@@ -23,27 +25,31 @@ export async function POST(request: NextRequest) {
   try {
     if (b.accion === 'enrutar') return NextResponse.json(await enrutar({ telefono, texto: String(b.texto || '') }))
     if (b.accion === 'humano') {
-      // Conversación con la etiqueta «humano»: nadie responde solo, pero el mensaje de un cliente de IA queda en su Actividad (pausa su seguimiento).
-      await atenderClienteAiuda({ telefono, texto: String(b.texto || '').slice(0, 2000), responder: false })
+      // Conversación con la etiqueta «humano»: nadie responde solo, pero el mensaje de un lead de AiUDA queda en su Actividad (pausa su seguimiento).
+      await registrarMensajeConPersona({ telefono, texto: String(b.texto || '').slice(0, 2000) })
       return NextResponse.json({ ok: true })
     }
     if (b.accion === 'responder') {
       const texto = String(b.texto || '').trim().slice(0, 2000)
-      // Cliente de IA de AiUDA (propuesta de servicios, no de cursos): no le habla el agente de cursos; pasa a una persona con aviso a Byron.
-      const cliente = await atenderClienteAiuda({ telefono, texto: texto || '[adjunto]' })
-      if (cliente) return NextResponse.json(cliente)
       // Audios, imágenes y archivos llegan sin texto (n8n manda «[adjunto:tipo]»): audio → que lo escriba; imagen de quien
       // tiene la inscripción pendiente → comprobante de transferencia para una persona.
       // Transcripción de audio (Whisper, hecha por n8n): costo exacto = minutos que devolvió Whisper × tarifa publicada.
       const seg = Number(b.audio_segundos)
       if (seg > 0 && seg < 3600) await getServiceClient().from('ia_uso').insert({ modulo: 'academy_audio', modelo: 'whisper-1', tokens_entrada: 0, tokens_salida: 0, costo_usd: Number(((seg / 60) * 0.006).toFixed(5)) })
       const adj = texto.match(/^\[adjunto:(\w+)\]$/)
-      if (adj) return NextResponse.json(await recibirAdjunto({ telefono, tipo: adj[1], url: typeof b.adjunto_url === 'string' ? b.adjunto_url.slice(0, 500) : undefined }))
+      if (adj) {
+        // Lead de AiUDA (no alumno): el adjunto queda en su Actividad; el audio se pide escrito y lo demás lo ve una persona.
+        const deAiuda = await registrarMensajeConPersona({ telefono, texto: `[${adj[1]}]` })
+        if (deAiuda) return NextResponse.json(adj[1] === 'audio'
+          ? { respuesta: 'Gracias por tu mensaje 🙌 Por aquí todavía no puedo escuchar audios. ¿Me lo escribes? Así te respondo al instante.', necesita_humano: false }
+          : { respuesta: 'Gracias, recibí tu archivo 🙌 Una persona del equipo lo revisa y te responde por aquí.', necesita_humano: true, motivo: 'Envió un archivo' })
+        return NextResponse.json(await recibirAdjunto({ telefono, tipo: adj[1], url: typeof b.adjunto_url === 'string' ? b.adjunto_url.slice(0, 500) : undefined }))
+      }
       if (!texto) return NextResponse.json({ error: 'Falta el mensaje' }, { status: 400 })
       const ref = b.referral && typeof b.referral === 'object' ? b.referral as Record<string, unknown> : null
       // Datos del anuncio Click-to-WhatsApp (si Chatwoot los trae): solo textos cortos.
       const referral = ref ? Object.fromEntries(['source_id', 'source_url', 'headline', 'body', 'source_type', 'ctwa_clid'].filter((k) => typeof ref[k] === 'string' && ref[k]).map((k) => [k, String(ref[k]).slice(0, 500)])) : null
-      return NextResponse.json(await turnoAcademy({ telefono, nombre: b.nombre, texto, slug: b.slug, referral }))
+      return NextResponse.json(await turnoAiuda({ telefono, nombre: b.nombre, texto, slug: b.slug, referral }))
     }
     return NextResponse.json({ error: 'Acción inválida' }, { status: 400 })
   } catch (e) {
