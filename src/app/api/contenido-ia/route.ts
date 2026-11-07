@@ -73,7 +73,7 @@ function parametrosDe(body: any) {
         url: typeof a.url === 'string' && /^https:\/\//.test(a.url) ? a.url.slice(0, 800) : undefined,
         // las láminas de un carrusel de referencia (2026-10-28)
         ...(Array.isArray(a.urls) ? { urls: a.urls.map(String).filter((u: string) => /^https:\/\//.test(u)).slice(0, 20).map((u: string) => u.slice(0, 800)) } : {}),
-        // obra de otra empresa (2026-11-07): el motor exige «Referente · obra» en la lámina que la use, la línea del caption y parametros.referentes
+        // obra de otra empresa (2026-11-07): el motor exige «referencia local» en la lámina que la use, la línea del caption y parametros.referentes
         ...(a.referente && typeof a.referente.obra === 'string' && a.referente.obra.trim()
           ? { referente: { obra: a.referente.obra.trim().slice(0, 120), cuenta: String(a.referente.cuenta || '').trim().slice(0, 40) || null } } : {}) })) } : {}),
       // Controles de cada motor: solo listas de nombres cortos (el motor ignora lo que no conoce)

@@ -120,7 +120,7 @@ export async function GET(request: NextRequest) {
   for (const post of pending) {
     // Último control antes de Meta (2026-10-31): la pieza tiene que poder salir por su cuenta (marca de agua y lo que dice son de esa marca)
     const ficha = fichaPorCuenta(fichas, post.parametros?.cuenta_ig || process.env.META_INSTAGRAM_USER_ID)
-    // Referentes (2026-11-07): foto de una obra que no es de 321 sin «Referente · obra» en la imagen, en el texto y en parametros → no sale.
+    // Referentes (2026-11-07): foto de una obra que no es de 321 sin «referencia local» en la foto, la línea «Referente: …» al final del texto y parametros.referentes → no sale.
     const motivoRef = motivoReferentes(post)
     const motivoMarca = (ficha ? puedeSalirPor(post, ficha) : null) || motivoRef
     if (motivoMarca) {

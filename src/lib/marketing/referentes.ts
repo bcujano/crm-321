@@ -1,7 +1,8 @@
 // Referentes (Byron, 2026-11-07: «necesito que se ponga o etiquete a los proyectos referentes como tal, en primer lugar, para que cumpla»).
 // Una pieza de redes que muestra fotos o videos de una obra que NO es de 321 lleva tres cosas, y sin ellas no se programa ni se publica:
-//   1. en la imagen, visible: «Referente · <obra>» (y la cuenta si se conoce) → el generador lo dibuja, lo comprueba y deja `etiqueta_visible: true`;
-//   2. en el texto de la publicación, la línea «Referente: <obra> (@cuenta). No es una obra de 321.»;
+//   1. en la foto, abajo, pequeñísima y casi transparente (Byron, 2.ª vuelta): «referencia local» → el generador la dibuja, comprueba
+//      que está y deja `etiqueta_visible: true`;
+//   2. al FINAL del texto de la publicación (después de los hashtags), la línea «Referente: <obra> (@cuenta). No es una obra de 321.»;
 //   3. `parametros.referentes = [{ obra, cuenta, etiqueta_visible }]` (vacío si todo es propio): el dato fijo que lee el agente de respuestas.
 // De quién es cada obra: src/data/obras-fotos.json (un solo lugar; lo leen también los generadores en Python).
 import registro from '@/data/obras-fotos.json'
@@ -59,13 +60,15 @@ export function motivoReferentes(pieza: PiezaRevisable): string | null {
   const sinDeclarar = nombradas.filter((o) => !declarados.some((r) => normal(r.obra) === normal(o.obra) || o.alias.some((a) => normal(a) === normal(r.obra))))
   if (sinDeclarar.length) {
     return `Usa fotos de ${sinDeclarar.map((o) => o.obra).join(', ')}, que no ${sinDeclarar.length > 1 ? 'son obras' : 'es una obra'} de 321, y no está marcada como referente. `
-      + 'Rehazla para que lleve «Referente · <obra>» en la imagen y la línea «Referente: …» en el texto.'
+      + 'Rehazla para que lleve «referencia local» en la foto y la línea «Referente: …» al final del texto.'
   }
   if (!declarados.length) return null
   const sinEtiqueta = declarados.filter((r) => r.etiqueta_visible !== true)
-  if (sinEtiqueta.length) return `Le falta la etiqueta visible «Referente · ${sinEtiqueta[0].obra}» en la imagen. Rehazla.`
-  const linea = caption.split('\n').find((l) => l.trim().startsWith(`${PREFIJO}:`))
-  if (!linea) return `Al texto de la publicación le falta la línea «${lineaReferentes(declarados)}».`
+  if (sinEtiqueta.length) return `Le falta la etiqueta «referencia local» en la foto de ${sinEtiqueta[0].obra}. Rehazla.`
+  const lineas = caption.split('\n').map((l) => l.trim()).filter(Boolean)
+  const linea = lineas.find((l) => l.startsWith(`${PREFIJO}:`))
+  if (!linea) return `Al texto de la publicación le falta, al final, la línea «${lineaReferentes(declarados)}».`
+  if (lineas[lineas.length - 1] !== linea) return `La línea «${PREFIJO}: …» tiene que ir al final del texto, después de todo (también de los hashtags).`
   const faltan = declarados.filter((r) => !normal(linea).includes(normal(r.obra)))
   if (faltan.length) return `La línea «${PREFIJO}: …» del texto no nombra ${faltan.map((r) => r.obra).join(', ')}.`
   if (!/no (es una obra|son obras) de /i.test(linea)) {

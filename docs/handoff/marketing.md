@@ -5,6 +5,17 @@
 
 ## §0.44 · 2026-11-07 — Referentes: fotos de obras ajenas etiquetadas o no salen (LEER si creas o programas piezas con fotos de proyectos)
 
+**2.ª vuelta (Byron, mismo día) — manda sobre lo de abajo:**
+- En la foto ya no va «Referente · obra»: solo `referencia local`, pegado al borde inferior, 13 px, opacidad 0,38 (casi imperceptible;
+  se lee con zoom). Los tres controles (generar.py, `revision_carrusel.py`, `lib/marketing/referentes.ts`) miden ese texto.
+- La línea «Referente: obra (@cuenta). No es una obra de 321.» es la **última** del texto (después de los hashtags); el control lo exige.
+- Calculadora `https://crm.321archlab.com/cargotectura#arma` (responde 200, la sección `#arma` existe): carruseles con la línea en el texto
+  (no tocable: Instagram no hace enlaces en descripciones); el privado de la palabra clave la lleva tocable (`{calculadora}` del agente; CEO
+  con la dirección fija); historias con «Calculadora: crm.321archlab.com/cargotectura» legible en la imagen. La API de historias no pone el
+  sticker de enlace: **si Byron lo quiere tocable, lo agrega a mano en la app**.
+- Rehechas con `generar.py --subir --corregir-programadas` (hora y aprobación intactas) las piezas pendientes de Black Friday, incluidas
+  las 53 de la lista y C-U5KW de hoy 19:00; también los 6 anuncios de la Biblioteca (`--anuncios`, sin nada en Meta).
+
 - Orden de Byron tras el reclamo de Hawkay Glamping: «que se etiquete a los proyectos referentes como tal, para que cumpla». Regla
   completa y archivos en `docs/42-fabrica-de-carruseles.md` → «Referentes». Registro único: `src/data/obras-fotos.json`.
 - **Control nuevo en el publicador** (`api/post-pro/schedule`) y al aprobar/publicar (`api/contenido-ia`): pieza con foto de una obra

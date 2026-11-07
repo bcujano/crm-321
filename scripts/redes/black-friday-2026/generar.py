@@ -186,14 +186,19 @@ def referente_de(codigo: str) -> dict | None:
     return {"obra": f["obra"], "cuenta": f.get("cuenta") or (reg or {}).get("cuenta")}
 
 
-def etiqueta_referente(codigo: str, abajo: int = 30) -> str:
-    """La etiqueta visible: esquina inferior derecha, pequeña y sobria (estilo 321: calma, sin tapar el texto). Vacía si la foto es de 321."""
-    r = referente_de(codigo)
-    if not r:
+# Byron, 2026-11-07 (2.ª vuelta): «en la foto abajo, lo más abajo y pequeño, lo más pequeño, la etiqueta "referencia local"; que sea casi
+# imperceptible». La obra y su cuenta van en la última línea del texto de la publicación, no en la imagen.
+ETIQUETA_TEXTO = "referencia local"
+CALCULADORA = "https://crm.321archlab.com/cargotectura#arma"   # la calculadora de /cargotectura (sección «arma»)
+CALCULADORA_CORTA = "crm.321archlab.com/cargotectura"
+
+
+def etiqueta_referente(codigo: str, abajo: int = 6) -> str:
+    """«referencia local» pegada al borde inferior de la foto: la letra más pequeña que se lee con zoom y casi transparente. Vacía si la foto es de 321."""
+    if not referente_de(codigo):
         return ""
-    texto = f"Referente · {r['obra']}" + (f" · {r['cuenta']}" if r.get("cuenta") else "")
-    return (f'<p class="referente" style="position:absolute;right:32px;bottom:{abajo}px;max-width:760px;font:500 26px/1.2 Inter;letter-spacing:.04em;'
-            f'color:var(--crema);background:rgba(12,11,10,.62);border:1px solid rgba(200,168,117,.45);border-radius:6px;padding:8px 14px;text-align:right">{e(texto)}</p>')
+    return (f'<p class="referente" style="position:absolute;right:14px;bottom:6px;margin:0;font:400 13px/1 Inter;letter-spacing:.06em;'
+            f'color:#f2ece1;opacity:.38">{ETIQUETA_TEXTO}</p>')
 
 
 def referentes_de_pieza() -> list[dict]:
@@ -211,7 +216,13 @@ def linea_referentes(refs: list[dict]) -> str:
 
 
 def con_referentes(caption: str, refs: list[dict]) -> str:
-    return caption + ("\n\n" + linea_referentes(refs) if refs else "")
+    """Al final de todo (después de los hashtags), una sola línea: «Referente: obra (@cuenta). No es una obra de 321.»"""
+    return caption.rstrip() + ("\n\n" + linea_referentes(refs) if refs else "")
+
+
+def con_calculadora(caption: str) -> str:
+    """Línea con la calculadora (Byron: «incluir enlace a /cargotectura calculadora»). En carruseles y reels Instagram no la hace tocable."""
+    return caption.rstrip() + f"\n\nArma tu proyecto en la calculadora: {CALCULADORA}"
 
 
 USOS: dict[str, int] = {}
@@ -376,7 +387,12 @@ def historia(tipo: str, d: Datos, fecha: dt.date, dia: dict | None) -> tuple[str
 <p class="sub" style="font-size:40px;margin-top:18px">{e(cupos)}. 20 minutos gratis con el CEO de 321.</p></div>{cta}"""
         alt = f"Foto: {nombre}. Oferta: hasta 10 % de descuento (10 % en 60 m² o más, 5 % en 30 m²), el precio se asegura con una reserva de $600 que se descuenta completa del total; 10 días para firmar y 100 % de vuelta si desistes; {cupos}; 20 minutos gratis con el CEO de 321. {cuenta_regresiva(f)}. {accion}"
     # Etiqueta de referente sobre la barra de respuesta de Instagram y bajo la llamada (no tapa texto ni la pastilla)
-    return pagina(cuerpo + etiqueta_referente(ULTIMA_FOTO[0], 215), 1080, 1920), alt
+    # Dirección de la calculadora, legible (la API no pone el sticker de enlace: si se quiere tocable, Byron lo agrega a mano)
+    url_txt = (f'<div style="position:absolute;left:80px;right:80px;bottom:195px;text-align:center"><span class="url" style="display:inline-block;'
+               f'font:500 32px/1 Inter;letter-spacing:.02em;color:var(--crema);background:rgba(12,11,10,.72);border:1px solid rgba(200,168,117,.55);'
+               f'border-radius:999px;padding:14px 26px">Calculadora: {CALCULADORA_CORTA}</span></div>')
+    alt += f" Calculadora: {CALCULADORA_CORTA}."
+    return pagina(cuerpo + url_txt + etiqueta_referente(ULTIMA_FOTO[0]), 1080, 1920), alt
 
 
 def anuncio_imagen(a: dict, d: Datos, fecha: dt.date) -> str:
@@ -400,13 +416,14 @@ def dibujar(navegador, html_txt: str, w: int, h: int, destino: Path, semilla: st
     pag.goto(fuente.as_uri(), wait_until="networkidle")
     pag.evaluate("document.fonts.ready")
     if 'class="referente"' in html_txt:
-        # Control fijo (2026-11-07): la etiqueta «Referente · obra» tiene que verse entera, encima de todo y legible; si no, no hay pieza.
+        # Control fijo (2026-11-07): «referencia local» tiene que estar en la imagen, entera, encima de todo y con letra que se lea con zoom
+        # (≥ 11 px, opacidad ≥ 0,2); a simple vista casi no se ve, a propósito (Byron). Si no está, no hay pieza.
         etiquetas = pag.evaluate("""() => [...document.querySelectorAll('.referente')].map(n => {
           const r = n.getBoundingClientRect(), cs = getComputedStyle(n), arriba = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)
           return {texto: n.textContent.trim(), dentro: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0,
-                  visible: cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity >= 0.9, arriba: !!arriba && (arriba === n || n.contains(arriba)),
+                  visible: cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity >= 0.2, arriba: !!arriba && (arriba === n || n.contains(arriba)),
                   px: parseFloat(cs.fontSize)} })""")
-        malas = [x for x in etiquetas if not (x["texto"].startswith("Referente · ") and x["dentro"] and x["visible"] and x["arriba"] and x["px"] >= 24)]
+        malas = [x for x in etiquetas if not (x["texto"] == ETIQUETA_TEXTO and x["dentro"] and x["visible"] and x["arriba"] and x["px"] >= 11)]
         if not etiquetas or malas:
             pag.close()
             raise RuntimeError(f"La etiqueta de referente no se ve en {destino.name}: {malas or 'no está'}")
@@ -501,7 +518,9 @@ def parametros_base(crm: CRM, d: Datos, extra: dict, palabra: str = "PRECIO") ->
         "entregable": {"id": "whatsapp", "url": f"https://wa.me/{wa}", "tipo": "whatsapp", "nombre": "Conversación con 321 Negocios Inmobiliario por WhatsApp"},
         # El privado cumple la promesa (precios o datos, llenados desde el catálogo) y la cita se propone ahí mismo: el agente agenda.
         # WhatsApp queda como alternativa. {calculadora} lo cambia el agente por /cargotectura con pieza y persona.
-        "mensaje_dm": f"Hola, gracias por comentar {palabra}. " + d.llenar(pal["dm"], dt.date.today(), palabra) + f"\n\nTambién puedes escribirnos por WhatsApp: {enlace}",
+        "mensaje_dm": f"Hola, gracias por comentar {palabra}. " + d.llenar(pal["dm"], dt.date.today(), palabra)
+        + ("" if "{calculadora}" in pal["dm"] else f"\n\nArma tu proyecto en la calculadora: {CALCULADORA}")
+        + f"\n\nTambién puedes escribirnos por WhatsApp: {enlace}",
         "respuesta_comentario": pal["respuesta_comentario"],
     }
     base.update(extra)
@@ -548,7 +567,7 @@ def hacer_dia(nav, d: Datos, crm: CRM | None, dia: dict) -> None:
         "de 321 y precio 2026 asegurado.",
         f"Fondo oscuro sobre {CATALOGO_FOTOS[f_cierre]['obra']}. «Comenta {palabra} y {promesa}». Hasta el viernes 27 de noviembre, 23:59."]
     refs = referentes_de_pieza()   # dibujar() ya comprobó que cada lámina con foto ajena muestra su etiqueta
-    caption = con_referentes(d.llenar(dia["caption"] + "\n\n" + d.campana["caption_cola"], fecha, palabra), refs)
+    caption = con_referentes(con_calculadora(d.llenar(dia["caption"] + "\n\n" + d.campana["caption_cola"], fecha, palabra)), refs)
     (carpeta / "texto.txt").write_text(caption + "\n\n--- alt ---\n" + "\n".join(alts), encoding="utf-8")
     historias = historias_con_referentes(d, fecha, dia)
     hj = [dibujar(nav, h, 1080, 1920, carpeta / f"historia-{i + 1}.jpg", f"{CAMPANA}-{dia['fecha']}-h", i + 1) for i, (h, _, _) in enumerate(historias)]
@@ -604,7 +623,7 @@ def hacer_hoy(nav, d: Datos, crm: CRM | None, reel: Path | None) -> None:
            "_fotos": {"cuenta": "chim/10", "angulo": "chim/09", "oferta": "ayangue/09"}}
     historias = historias_con_referentes(d, fecha, dia)
     hj = [dibujar(nav, h, 1080, 1920, carpeta / f"historia-{i + 1}.jpg", f"{CAMPANA}-hoy-h", i + 1) for i, (h, _, _) in enumerate(historias)]
-    caption = d.llenar(d.campana["hoy"]["caption"] + "\n\n" + d.campana["caption_cola"], fecha)
+    caption = con_calculadora(d.llenar(d.campana["hoy"]["caption"] + "\n\n" + d.campana["caption_cola"], fecha))
     (carpeta / "texto.txt").write_text(caption, encoding="utf-8")
     print(f"hoy · dibujado en {carpeta}", flush=True)
     if not crm:

@@ -26,8 +26,9 @@ describe('referentes', () => {
   it('bloquea si falta la etiqueta visible, la línea del caption o una obra en esa línea', () => {
     const refs = [{ obra: 'La Aldea, Olón', cuenta: '@la.aldea.olon', etiqueta_visible: true }]
     const alt = ['Foto de La Aldea, Olón. Texto: «x».']
-    expect(motivoReferentes({ caption: 'Hola', parametros: { alt_textos: alt, referentes: [{ ...refs[0], etiqueta_visible: false }] } })).toMatch(/etiqueta visible/)
-    expect(motivoReferentes({ caption: 'Hola', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/le falta la línea/)
+    expect(motivoReferentes({ caption: 'Hola', parametros: { alt_textos: alt, referentes: [{ ...refs[0], etiqueta_visible: false }] } })).toMatch(/referencia local/)
+    expect(motivoReferentes({ caption: 'Hola', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/le falta, al final, la línea/)
+    expect(motivoReferentes({ caption: 'Hola\n\nReferente: La Aldea, Olón (@la.aldea.olon). No es una obra de 321.\n#cargotectura', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/al final del texto/)
     expect(motivoReferentes({ caption: 'Hola\n\nReferente: Gas Plaza, Riobamba. No es una obra de 321.', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/no nombra La Aldea/)
     expect(motivoReferentes({ caption: 'Hola\n\nReferente: La Aldea, Olón (@la.aldea.olon).', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/no es una obra de 321/)
   })
