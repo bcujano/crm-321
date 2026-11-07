@@ -3,6 +3,17 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-07 — Seguimientos empujan Black Friday (solo cargotectura)
+
+- Byron: «haz que todos los seguimientos empujen Black Friday solo para cargotectura» (reserva $600, precio 2026 congelado, hasta 10 %).
+- `api/webhook` (`due_follow_ups`): con la oferta vigente (`leerOferta`) y lead de cargotectura (`esCargotectura`), fuera de 24 h se usa la
+  plantilla abierta `seguimiento_personalizado_321` con `textoSeguimientoOferta` (3 textos que rotan por paso; la última semana dice cuántos
+  días quedan); dentro de 24 h se suma `guiaSeguimientoOferta` a la guía del paso. Otros servicios: igual que antes.
+- Supervisor: con `follow_up_id` y cargotectura, la oferta va en cada seguimiento aunque ya se haya mencionado; a otro servicio se le quita.
+- Al terminar la oferta (28-nov 00:00) todo vuelve solo a las plantillas de cada paso. Pruebas: `__tests__/oferta-seguimientos.test.ts`.
+- Mismo día: WhatsApp sin pago (131042) del 1 al 7-nov: flujo n8n V6.1 apagado y reencendido; 73 fallidos devueltos a la cola y la cola
+  reordenada (respaldo en el scratchpad de la sesión). Vercel quedó en 402 (DEPLOYMENT_DISABLED) desde el 7-nov 14:40 UTC: pago pendiente.
+
 ## 2026-11-04 (00:40) — Freno de bots en producción: ningún agente nuestro conversa con otro agente (LEER si tocas redes o el supervisor)
 
 **Byron:** «si alguien que escribe también tiene agente, no debe pasar esto. HAZLO».

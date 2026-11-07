@@ -15,6 +15,9 @@ import { frasePorProyecto, primerNombre, PLANTILLAS_INMO, plantillaDelPaso } fro
 import { registrarEnvio } from '@/lib/trazabilidad'
 import { appHost } from '@/lib/empresa'
 import { verifyWebhookSecret } from '@/lib/webhook-secreto'
+import { leerOferta } from '@/lib/oferta-agente-servidor'
+import { guiaSeguimientoOferta, textoSeguimientoOferta } from '@/lib/oferta-agente'
+import { esCargotectura } from '@/lib/enlace-proyectos'
 
 /**
  * Get the default agent ID (first superadmin/admin) for auto-assignment.
@@ -393,6 +396,11 @@ export async function GET(request: NextRequest) {
         const seqs = await secuencias()
         const meta = await plantillasInmo()
         const aprobadas = new Set(meta.plantillas.filter((p) => p.estado === 'APPROVED').map((p) => p.nombre))
+        // Oferta vigente (Black Friday, Byron 2026-11-07): todo seguimiento de cargotectura la empuja. Fuera de 24 h, plantilla abierta.
+        const ofertaEstado = await leerOferta(supabase).catch(() => null)
+        const oferta = ofertaEstado?.estado === 'vigente' ? ofertaEstado.oferta : null
+        const ABIERTA = 'seguimiento_personalizado_321'
+        const abierta = meta.plantillas.find((p) => p.nombre === ABIERTA && p.estado === 'APPROVED')
         // Bajas y pausas (SQL 052; si aún no existen las columnas, la consulta falla y se sigue sin ese filtro) y qué plantillas ya recibió cada lead.
         const idsLeads = [...new Set((dueFollowUps ?? []).map((f: Record<string, unknown>) => String(f.lead_id)))]
         const estadoLead = new Map<string, { no_contactar?: boolean; pausa_hasta?: string | null }>()
@@ -440,7 +448,14 @@ export async function GET(request: NextRequest) {
           const copia = PLANTILLAS_INMO.find((p) => p.nombre === elegida.nombre)
           const nombre1 = primerNombre(lead?.nombre as string | null)
           const proyecto = frasesLead.get(String(fu.lead_id)) || frasePorProyecto(lead?.servicio_detalle as string | null, lead?.service_type as string | null, lead?.familia as string | null)
-          return {
+          const conOferta = !!oferta && !!fu.sequence_id && esCargotectura(lead as { service_type?: string | null; servicio_detalle?: string | null } | null) === true
+          if (conOferta && !enVentana && abierta) {
+            const texto = textoSeguimientoOferta(oferta!, { nombre: nombre1, proyecto, paso: Number(fu.step_number) || 1 })
+            Object.assign(elegida, { nombre: ABIERTA, variante: 'black_friday' })
+            return { ...base(), plantilla_aprobada: true, plantilla_categoria: abierta.categoria || 'MARKETING', plantilla_params: { '1': texto }, plantilla_texto: abierta.texto.replace('{{1}}', texto), plantilla_botones: [] }
+          }
+          return base()
+          function base() { return {
             decision: enVentana ? 'texto_libre' : 'plantilla', en_ventana: enVentana,
             plantilla_nombre: elegida.nombre, plantilla_variante: elegida.variante, plantilla_aprobada: aprobadas.has(elegida.nombre), plantilla_categoria: copia?.categoria ?? 'MARKETING',
             plantilla_params: { '1': nombre1, '2': proyecto },
@@ -454,7 +469,9 @@ export async function GET(request: NextRequest) {
             lead_stage: lead?.stage ?? '',
             lead_temperature: lead?.temperature ?? '',
             sequence_id: fu.sequence_id,
-            message_template: fu.message_template,
+            message_template: conOferta && enVentana ? `${fu.message_template || ''}
+
+${guiaSeguimientoOferta(oferta!)}` : fu.message_template,
             scheduled_at: fu.scheduled_at,
             step_number: fu.step_number,
             // Datos extra para agentes IA
@@ -469,7 +486,7 @@ export async function GET(request: NextRequest) {
             lead_source: lead?.source ?? '',
             lead_ubicacion: lead?.ubicacion_proyecto ?? '',
             lead_metros: lead?.metros_cuadrados ?? null,
-          }
+          } }
         })
 
         return NextResponse.json({ success: true, follow_ups: followUps })

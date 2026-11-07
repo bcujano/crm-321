@@ -203,7 +203,7 @@ export function quitarFechasPrometidas(texto: string, permitidas: string[], sinT
  * Control fijo de la respuesta del agente (lo llama el supervisor en vivo, antes de enviar). Devuelve el texto final y por qué cambió.
  * Con el interruptor apagado no toca nada.
  */
-export function controlarOferta(a: { texto: string; mensajeCliente: string; estado: EstadoOferta; lead: LeadOferta; yaMencionada: boolean }): { texto: string; motivos: string[]; mencionada: boolean } {
+export function controlarOferta(a: { texto: string; mensajeCliente: string; estado: EstadoOferta; lead: LeadOferta; yaMencionada: boolean; seguimiento?: boolean }): { texto: string; motivos: string[]; mencionada: boolean } {
   const motivos: string[] = []
   let t = a.texto
   if (a.estado.estado === 'apagada') return { texto: t, motivos, mencionada: false }
@@ -295,6 +295,17 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
     return { texto: t.trim(), motivos, mencionada: true }
   }
 
+  // Otro servicio (no es cargotectura): la oferta no se le menciona (Byron, 2026-11-07).
+  if (a.lead?.cargotectura === false && mencionaOferta(t)) {
+    const limpio = quitarOraciones(t, MENCION)
+    if (limpio.length >= 8) { t = limpio; motivos.push('No es cargotectura: se quitó la oferta') }
+    return { texto: t.trim(), motivos, mencionada: false }
+  }
+  // Seguimiento automático de cargotectura: cada uno empuja la oferta, aunque ya se le haya contado (Byron, 2026-11-07).
+  if (a.seguimiento && a.lead?.cargotectura === true) {
+    if (!mencionaOferta(t)) { t = antesDeLaPregunta(t, `Por ${o.nombre}, reservas con ${usd(o.monto)} (se descuenta completa del total), congelas el precio 2026 y recibes hasta ${pct(o.hastaPct)} de descuento, hasta el ${cierreTexto(o.hasta).replace(/ a las .*/, '')}: ${o.enlace}`); motivos.push('Seguimiento de cargotectura sin la oferta: se agregó') }
+    return { texto: t.trim(), motivos, mencionada: true }
+  }
   // No preguntó y ya se la mencionamos: no se repite (una vez y sin presionar).
   if (a.yaMencionada && mencionaOferta(t)) {
     const limpio = quitarOraciones(t, MENCION)
@@ -427,4 +438,30 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
     `- Byron se presenta como «${BYRON}». El gancho: hablas directo con el CEO, gratis. Nunca lo describas solo como «constructor desde 2015».`,
     '- Di «cupos», nunca «turnos». Nunca digas «IA»: di «sistema propio». No inventes cupos, testimonios ni urgencia. Nunca prometas fechas ni bonos que no estén aquí.',
   ].filter(Boolean).join('\n')
+}
+
+// ── Seguimientos automáticos (Byron, 2026-11-07: «haz que todos los seguimientos empujen Black Friday solo para cargotectura») ──
+// Mientras la oferta está vigente, cada seguimiento de un lead de cargotectura la empuja: reserva, precio 2026 congelado y el descuento.
+// Fuera de las 24 h va en la plantilla abierta (`seguimiento_personalizado_321`, un solo parámetro, sin saltos de línea); dentro, como
+// guía para el mensaje del paso. A los demás servicios no se les menciona. Todos los datos salen de la oferta; nada escrito aquí.
+
+/** Texto del seguimiento (parámetro de la plantilla). Cambia según el paso para que no sea el mismo mensaje cada vez. */
+export function textoSeguimientoOferta(o: Oferta, a: { nombre: string; proyecto: string; paso: number; ahora?: Date }): string {
+  const ahora = a.ahora ?? new Date()
+  const dias = Math.ceil((o.hasta.getTime() - ahora.getTime()) / 86400e3)
+  const cierre = cierreTexto(o.hasta).replace(/ a las .*/, '')
+  const n = a.nombre ? `${a.nombre}, ` : ''
+  const Nn = (s: string) => (a.nombre ? s : s.charAt(0).toUpperCase() + s.slice(1))
+  const reserva = `con una reserva de ${usd(o.monto)}, que se descuenta completa del total`
+  const opciones = [
+    `${n}${Nn(`hasta el ${cierre} tenemos Black Friday en cargotectura: ${reserva}, congelas el precio 2026 y recibes hasta ${pct(o.hastaPct)} de descuento en ${a.proyecto}. Los cupos son limitados. Arma tu proyecto y mira tu precio con el descuento aquí: ${o.enlace}`)}`,
+    `${n}${Nn(`¿seguimos con ${a.proyecto}? Por Black Friday, ${reserva}, aseguras el precio 2026 y hasta ${pct(o.hastaPct)} de descuento. Vale hasta el ${cierre}: ${o.enlace}`)}`,
+    `${n}${Nn(`${dias <= 7 ? `quedan ${dias <= 1 ? 'horas' : `${dias} días`} del` : 'sigue abierto el'} Black Friday de cargotectura (hasta el ${cierre}). Reserva con ${usd(o.monto)}, congela el precio 2026 y recibe hasta ${pct(o.hastaPct)} de descuento. Mira los modelos y arma el tuyo: ${o.enlace}`)}`,
+  ]
+  return opciones[(Math.max(1, a.paso) - 1) % opciones.length].replace(/[\n\r\t]+/g, ' ').replace(/ {2,}/g, ' ').trim()
+}
+
+/** Guía que se suma al paso cuando el mensaje se redacta libre (dentro de las 24 h). */
+export function guiaSeguimientoOferta(o: Oferta): string {
+  return `OFERTA VIGENTE (obligatorio en este mensaje): ${o.nombre} de cargotectura hasta el ${cierreTexto(o.hasta)}. Reserva con ${usd(o.monto)} (se descuenta completa del total), congela el precio 2026 y recibe hasta ${pct(o.hastaPct)} de descuento. Cupos limitados. Termina con el enlace ${o.enlace} para que arme su proyecto y vea su precio con descuento. No prometas fechas, bonos ni otros descuentos.`
 }

@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     const oferta = await leerOferta(s).catch(() => ({ estado: 'apagada' as const }))
     if (oferta.estado !== 'apagada') {
       const mensajeCliente = String(b.mensaje_cliente || '') || await ultimoMensajeCliente(String(b.telefono || '')).catch(() => '')
-      const c = controlarOferta({ texto, mensajeCliente, estado: oferta, lead: lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, yaMencionada: await yaMencionada(s, lead?.id).catch(() => false) })
+      const c = controlarOferta({ texto, mensajeCliente, estado: oferta, lead: lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, yaMencionada: await yaMencionada(s, lead?.id).catch(() => false), seguimiento: !!b.follow_up_id })
       texto = c.texto
       if (c.motivos.length) motivoOferta = c.motivos.join('; ')
       if (oferta.estado === 'vigente') {
