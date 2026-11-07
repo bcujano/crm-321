@@ -143,6 +143,21 @@ describe('control fijo antes de enviar', () => {
     expect(filtrar('Claro.', choch, '', 280, '¿Me pasan la fotografía del plano?').avisar).toBe(false)
     expect(filtrar('Claro.', choch, '', 280, '¿La cocina la eliminan en la remodelación?').avisar).toBe(false)
   })
+  // Casos reales 2026-11-07 tarde (321, misma publicación): «No pueden utilizar las fotos de Hawkay sin autorización.» salió con
+  // «trabajamos con contenido propio o autorizado» (afirmación que el agente no puede sostener) y sin aviso; «Esas fotos son de
+  // @hawkay_yambo» no llegó al CRM (caída de Vercel) pero es el mismo reclamo
+  it('«no pueden utilizar las fotos sin autorización» y «esas fotos son de @cuenta» son reclamos (Hawkay, 2026-11-07)', () => {
+    const c = filtrar('Entendemos tu preocupación sobre el uso de imágenes. En 321 Soluciones Inmobiliarias trabajamos con contenido propio o autorizado.', choch, '', 280,
+      'No pueden utilizar las fotos de Hawkay sin autorización.')
+    expect(c.avisar).toBe(true)
+    expect(c.texto).toBe('Gracias por avisarnos, te escribo por mensaje directo.')
+    expect(filtrar('Ok.', choch, '', 280, 'Esas fotos son de @hawkay_yambo').avisar).toBe(true)
+    expect(filtrar('Ok.', choch, '', 280, 'Están usando imágenes de otro proyecto sin permiso').avisar).toBe(true)
+    expect(filtrar('Ok.', choch, '', 500, 'No deben publicar nuestro logo').avisar).toBe(true)
+    expect(filtrar('Claro.', choch, '', 280, '¿Se puede construir sin autorización municipal?').avisar).toBe(false)
+    expect(filtrar('Claro.', choch, '', 280, '¿Puedo usar las fotos para mi proyecto?').avisar).toBe(false)
+    expect(filtrar('Claro.', choch, '', 280, 'Esas fotos son de la casa de Cumbayá?').avisar).toBe(false)
+  })
   // Caso real 2026-11-05 (321, IG DM «Hola en la playa»): un saludo con tema en un privado es alguien que busca algo; la cortesía lo
   // dejó en «Bienvenido a 321 Soluciones Inmobiliarias.» sin preguntarle nada
   it('en un DM, un saludo que trae un tema no es solo cortesía', () => {
