@@ -42,6 +42,9 @@ export async function POST(request: NextRequest) {
   const redes: FichaRedes = { ...previo, activo: !!b.redes.activo }
   for (const k of TEXTOS) if (typeof b.redes[k] === 'string') (redes as unknown as Record<string, unknown>)[k] = String(b.redes[k]).trim().slice(0, 2000)
   for (const k of LISTAS) if (Array.isArray(b.redes[k])) (redes as unknown as Record<string, unknown>)[k] = b.redes[k].map((x: unknown) => String(x).trim()).filter(Boolean).slice(0, 20)
+  const r = b.redes.referente
+  if (r && typeof r === 'object') redes.referente = { activo: !!r.activo, tono: String(r.tono || '').trim().slice(0, 2000),
+    ejemplos: Array.isArray(r.ejemplos) ? r.ejemplos.map((x: unknown) => String(x).trim()).filter(Boolean).slice(0, 20) : [] }
   if (!redes.quien_habla || !redes.que_hace) return NextResponse.json({ error: 'Faltan «quién habla» y «qué hace la marca»' }, { status: 400 })
   const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(fila.contenido as object), redes }, updated_at: new Date().toISOString() }).eq('id', b.id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

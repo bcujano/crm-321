@@ -21,6 +21,15 @@ export interface FichaRedes {
   derivar?: string             // cuándo y a qué otra marca se manda a la persona
   prohibido: string[]          // frases o temas que esta marca nunca dice
   ejemplos?: string[]          // respuestas buenas de referencia
+  referente?: RespuestaReferente
+}
+
+/** Cuando acusan a la marca de que la obra de una publicación de REFERENTE no es suya (Byron, 2026-11-07: «sarcasmo y humor negro,
+ *  que primero aprendan a leer»). Solo en comentarios públicos y solo en publicaciones marcadas como referente. */
+export interface RespuestaReferente {
+  activo: boolean
+  tono: string                 // cómo responde (lo escribe Byron)
+  ejemplos: string[]           // respuestas aprobadas; la primera sale si la IA no dice que es un referente
 }
 
 export interface MarcaRedes { id: string; nombre: string; empresa_id: string | null; redes: FichaRedes }
@@ -94,6 +103,66 @@ export const soloCortesia = (t: string) => !/[?¿]/.test(t) && t.replace(/@[\w.]
 // Una frase termina en . ! ? seguido de espacio (así «wa.me/…» o «4.50» no se parten)
 const frases = (t: string) => t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean)
 
+// «Ese no es su proyecto», «ustedes no hicieron ese trabajo», «robado», «engaño», «fake», «esas fotos son de @cuenta» (caso Hawkay en
+// 321, 2026-11-07): acusan a la marca de mostrar como suya una obra ajena
+const ACUSA_AJENO = /(\bno (es|son) (su|sus|tu|tus|vuestr[oa]s?|suy[oa]s?|tuy[oa]s?|de ustedes|de 321)\b|\b(ustedes|uds\.?|321) no (hicieron|construyeron|dise[ñn]aron|lo hicieron)\b|\bno (hicieron|construyeron|dise[ñn]aron) (ese|esa|eso|esto|este|esta|esas|esos)\b|\b(robad[ao]s?|plagiad[ao]s?|copiad[ao]s?)\b|\b(enga[ñn]o|enga[ñn]os[ao]s?|estafa|estafadores|mentirosos|ladrones|fake|falso|falsa|mentira)\b|\b(es|son) de @[\w.]+|\beso es de\b)/i
+// Quien habla como dueño de la obra (pide retirarla, no autorizó, menciona abogados): eso siempre lo atiende una persona, nunca el sarcasmo
+const DUENO = /(\bexig\w+|derechos de autor|\b(no|ni) (nos |les )?(hemos |he )?(autorizad\w*|autorizamos|autoric\w*|dimos permiso)|\bnuestr[ao]s (foto\w*|im[aá]gen\w*|casas?|proyectos?|obras?|propiedad\w*|caba[ñn]as?|habitaci\w*)|\bnuestr[ao] (foto\w*|im[aá]gen|casa|proyecto|obra|propiedad|caba[ñn]a|habitaci[oó]n)\b|\bsin nuestro (permiso|consentimiento|autorizaci[oó]n)|\bsomos (los )?(due[ñn]os|propietarios)|abogad|demanda|denuncia|\b(la|las|lo|los) (quiten|retiren|borren|eliminen)\b)/i
+
+/** Acusación sobre la obra de la publicación: 'persona' si habla como dueño (siempre lo atiende alguien del equipo), 'acusa' si es un
+ *  tercero que dice que no es de la marca, null si no es nada de eso. */
+export function acusacionDeObra(entrante: string): 'persona' | 'acusa' | null {
+  if (!ACUSA_AJENO.test(entrante) && !RECLAMO.test(entrante)) return null
+  return DUENO.test(entrante) ? 'persona' : 'acusa'
+}
+
+/** La publicación es un referente si así lo dice su texto o si al crearla se guardaron sus referentes (parametros.referentes). */
+export const esReferente = (publicacion: string, referentes?: unknown) =>
+  (Array.isArray(referentes) && referentes.length > 0) || /\breferentes?\b/i.test(publicacion)
+
+const REGLAS_REFERENTE = [
+  'La publicación muestra un REFERENTE: obra de otra empresa, y la publicación lo dice. La marca nunca dijo que fuera suya.',
+  'Respondes con sarcasmo y humor negro, con seguridad y risa: desarmas la acusación, no a la persona.',
+  'Siempre dices que es un referente y que nadie dijo que fuera de la marca. Nunca dices ni das a entender que esa obra es de la marca.',
+  'Sin groserías ni insultos (nada de idiota, estúpido, ignorante, burro…) y sin burlas por apariencia, origen, género, edad ni nada personal. La gracia está en el argumento: primero se lee, después se acusa.',
+  'Máximo 2 frases. Sin enlaces, sin números, sin vender ni invitar a escribir. Máximo 1 emoji.',
+]
+
+export function mensajesReferente(m: MarcaRedes, e: { texto: string; nombre?: string; publicacion?: string }) {
+  const r = m.redes.referente
+  const sistema = `${m.redes.quien_habla}\n\nLA MARCA: ${m.redes.que_hace}\nCÓMO RESPONDES AQUÍ: ${r?.tono || ''}\n\nREGLAS:\n${REGLAS_REFERENTE.map((x, i) => `${i + 1}. ${x}`).join('\n')}` +
+    (r?.ejemplos.length ? `\n\nRESPUESTAS APROBADAS (inspírate, no las copies igual):\n${r.ejemplos.map((x) => `- ${x}`).join('\n')}` : '')
+  const usuario = `${e.nombre ? `Quien escribe: ${e.nombre}. ` : ''}${e.publicacion ? `TEXTO DE LA PUBLICACIÓN: «${e.publicacion.slice(0, 600)}». ` : ''}Comentario público: «${e.texto.slice(0, 600)}». Responde en máximo 280 caracteres, completa.`
+  return { max: 280, mensajes: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }
+}
+
+const INSULTOS = /\b(idiota|est[uú]pid|imb[eé]cil|burr[oa]|tont[oa]|ignorante|brut[oa]|pendej|huev[oó]n|maric|mierda|put[oa]|cabr[oó]n|retrasad)\w*/i
+const SE_ADJUDICA = /(\blo (construimos|dise[ñn]amos|hicimos) nosotros|(?<!\bno )\b(es|son) (una )?obras? (de 321|nuestras?)|(?<!\bno )\bnosotros (lo )?(construimos|hicimos|dise[ñn]amos) (ese|esa|eso|este|esta|esto))\b/i
+const REFERENTE_FIJO = 'Nadie dijo que fuera nuestro: es un referente, y la publicación lo dice clarito 😉 Primero se lee, después se acusa.'
+
+/** Control fijo de la respuesta a una acusación en un referente: sin insultos, sin adjudicarse la obra, sin enlaces ni números, máximo 2
+ *  frases y siempre diciendo que es un referente (si no, sale la respuesta aprobada). */
+export function filtrarReferente(crudo: string, m: MarcaRedes): { texto: string; quitado: string[] } {
+  const quitado: string[] = []
+  const buenas = frases((crudo || '').trim().replace(/^["«]|["»]$/g, '').trim()).filter((s) => {
+    const insulto = s.match(INSULTOS)
+    if (insulto) { quitado.push(`insulto «${insulto[0]}»`); return false }
+    if (SE_ADJUDICA.test(s)) { quitado.push('se adjudica la obra'); return false }
+    if (/(https?:\/\/|wa\.me|www\.|\d{4,})/i.test(s)) { quitado.push('enlace o número'); return false }
+    const mala = m.redes.prohibido.find((p) => p && s.toLowerCase().includes(p.toLowerCase()))
+    if (mala) { quitado.push(`frase prohibida «${mala}»`); return false }
+    return true
+  })
+  if (buenas.length > 2) quitado.push('más de 2 frases')
+  let t = buenas.slice(0, 2).join(' ').trim()
+  if (!/\breferente\b/i.test(t)) {
+    quitado.push('no dijo que es un referente: sale la respuesta aprobada')
+    t = m.redes.referente?.ejemplos.find((x) => /\breferente\b/i.test(x)) || REFERENTE_FIJO
+  }
+  if (t.length > 280) { t = frases(t)[0] || REFERENTE_FIJO; quitado.push('recortado al máximo de caracteres') }
+  return { texto: t, quitado }
+}
+
 /** Spam o mensaje automático de otra cuenta: no se responde por ningún camino (ni la voz de la marca ni el setter de 321). */
 export function noResponder(entrante: string): string | null {
   if (SPAM.test(entrante)) return 'spam de promoción'
@@ -117,7 +186,8 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
   const no = noResponder(entrante)
   if (no) return { texto: '', quitado: ['IGNORAR', no], avisar: false }
   const pase = (inicio: string) => dm ? `${inicio} En un momento te responde una persona del equipo.` : `${inicio.replace(/\.$/, ',')} te escribo por mensaje directo.`
-  if (RECLAMO.test(entrante)) return { texto: pase('Gracias por avisarnos.'), quitado: ['reclamo: lo atiende una persona'], avisar: true }
+  // Reclamo o acusación de que la obra no es de la marca (fuera del modo referente): lo atiende una persona, sin promesas
+  if (acusacionDeObra(entrante)) return { texto: pase('Gracias por avisarnos.'), quitado: ['reclamo: lo atiende una persona'], avisar: true }
   const cortesia = !!entrante && soloCortesia(entrante) && !(dm && traeTema(entrante))
   let t = (crudo || '').trim().replace(/^["«]|["»]$/g, '').trim()
   // [AVISAR]: la persona pidió que la contacten; la respuesta sale y además se avisa a una persona del equipo

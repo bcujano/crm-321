@@ -821,6 +821,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Byron Cujano y AiUDA van en paralelo: lo inmobiliario va a Byron o a 321 y la IA para empresas o los cursos van a AiUDA.',
     ejemplo: 'En @soybyroncujano preguntan por un curso → «eso lo vemos en AiUDA, @aiuda.ia».',
   },
+  redes_referente: {
+    titulo: 'Cuando dicen que un referente no es nuestro',
+    que_es: 'Respuesta con sarcasmo para quien acusa a la marca de mostrar como suya una obra que la publicación presenta como referente.',
+    de_donde: 'Solo se activa en comentarios públicos de publicaciones marcadas como referente (lo dice su texto o se marcó al crearla) y con frases como «no es su proyecto», «robado», «engaño» o «fake».',
+    efecto: 'Responde en máximo 2 frases, siempre diciendo que es un referente, sin insultos ni enlaces. Si quien escribe habla como dueño de la obra (pide retirarla, no la autorizó), no se responde así: te avisa a ti.',
+    ejemplo: '«Ese no es su proyecto» → «Nadie dijo que fuera nuestro: es un referente, y la publicación lo dice clarito 😉 Primero se lee, después se acusa.»',
+  },
   redes_control_fijo: {
     titulo: 'Control antes de enviar',
     que_es: 'Revisión sin IA que pasa cada respuesta antes de salir.',

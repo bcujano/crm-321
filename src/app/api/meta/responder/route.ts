@@ -12,7 +12,7 @@ import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
 import { atenderPrivado } from '@/lib/setter-redes-servidor'
 import { evaluarFreno, PAUSA_BOT_MS } from '@/lib/freno-bots'
-import { CANALES, cuentasPropias, destino, esDM, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, noResponder, whatsappAjeno, type Canal } from '@/lib/redes-respuestas'
+import { acusacionDeObra, CANALES, cuentasPropias, destino, esDM, esReferente, filtrar, filtrarReferente, marcaDeCuenta, marcasRedes, mensajesIA, mensajesReferente, noResponder, whatsappAjeno, type Canal } from '@/lib/redes-respuestas'
 
 export const maxDuration = 60
 const MODELO = () => process.env.REDES_MODELO || 'gpt-4.1-mini'
@@ -154,13 +154,26 @@ export async function POST(request: NextRequest) {
     } catch { /* sin texto de la publicación: la respuesta no usa datos de ella */ }
   }
 
+  // Acusan de que la obra no es de la marca en una publicación de referente (Byron, 2026-11-07): sarcasmo con su control fijo. Solo
+  // comentarios públicos, solo si la ficha lo tiene encendido y la publicación es un referente; quien habla como dueño va a una persona
+  let referente = false
+  if (!esDM(canal) && marca.redes.referente?.activo && acusacionDeObra(texto) === 'acusa') {
+    let refs: unknown = null
+    if (ctx) {
+      const { data: pz } = await db.from('publicaciones_programadas').select('referentes:parametros->referentes').contains('resultado', [{ media_id: ctx }]).limit(1)
+      refs = pz?.[0]?.referentes ?? null
+    }
+    referente = esReferente(publicacion, refs)
+  }
+
   const key = process.env.OPENAI_API_KEY
   if (!key) return NextResponse.json({ enviado: false, motivo: 'falta la llave de OpenAI en el servidor' }, { status: 500 })
-  const { max, mensajes } = mensajesIA(marca, { canal, texto, nombre: String(b.nombre || ''), publicacion }, marcas.filter((m) => m.id !== marca.id && m.empresa_id === marca.empresa_id))
+  const { max, mensajes } = referente ? mensajesReferente(marca, { texto, nombre: String(b.nombre || ''), publicacion })
+    : mensajesIA(marca, { canal, texto, nombre: String(b.nombre || ''), publicacion }, marcas.filter((m) => m.id !== marca.id && m.empresa_id === marca.empresa_id))
   let crudo = ''
   try {
     const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODELO(), temperature: 0.7, max_tokens: 220, messages: mensajes }), signal: AbortSignal.timeout(30000) })
+      body: JSON.stringify({ model: MODELO(), temperature: referente ? 0.9 : 0.7, max_tokens: 220, messages: mensajes }), signal: AbortSignal.timeout(30000) })
     const j = await r.json()
     if (j.error) throw new Error(j.error.message)
     crudo = j.choices?.[0]?.message?.content || ''
@@ -168,8 +181,8 @@ export async function POST(request: NextRequest) {
     await traza(db, marca, 'fallo', { canal, texto, error: `IA: ${(e as Error).message}` })
     return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: `La IA no respondió: ${(e as Error).message}` }, { status: 502 })
   }
-  const { texto: respuesta, quitado, avisar } = filtrar(crudo, marca, publicacion, max, texto, esDM(canal))
-  const base = { marca: marca.nombre, canal, respuesta, crudo, quitado, avisar, publicacion: publicacion.slice(0, 300) }
+  const { texto: respuesta, quitado, avisar } = referente ? { ...filtrarReferente(crudo, marca), avisar: false } : filtrar(crudo, marca, publicacion, max, texto, esDM(canal))
+  const base = { marca: marca.nombre, canal, respuesta, crudo, quitado, avisar, referente, publicacion: publicacion.slice(0, 300) }
   if (avisar && !probar) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `redes-${b.event_id || replyId}`,
     titulo: `${marca.nombre}: ${b.nombre ? `${b.nombre} pide` : 'Piden'} que le escriban`,
     detalle: `${esDM(canal) ? 'Mensaje directo' : 'Comentario'} en ${marca.nombre}: «${texto.slice(0, 300)}».\nEl agente respondió: «${respuesta}». Escríbele tú.` }).catch(() => undefined)
@@ -184,7 +197,7 @@ export async function POST(request: NextRequest) {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, access_token: token }), signal: AbortSignal.timeout(20000) })
     const j = await r.json().catch(() => ({}))
     if (!r.ok) throw new Error(j?.error?.message || `Meta respondió ${r.status}`)
-    await traza(db, marca, 'respuesta', { canal, texto, reply_id: replyId, respuesta, crudo, quitado, publicacion: publicacion.slice(0, 300), event_id: b.event_id || null })
+    await traza(db, marca, 'respuesta', { canal, texto, reply_id: replyId, respuesta, crudo, quitado, referente, publicacion: publicacion.slice(0, 300), event_id: b.event_id || null })
     return NextResponse.json({ enviado: true, ...base, dm: canal === 'FB_DM' || canal === 'IG_DM' })
   } catch (e) {
     await traza(db, marca, 'fallo', { canal, texto, respuesta, error: (e as Error).message })
