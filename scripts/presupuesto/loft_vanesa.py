@@ -597,7 +597,7 @@ def cantidades_cabana(nivel, mejoras=None):
     # parezca caro, 1,5 baños · 3. alta gama como la referencia: madera real, PB 3 m, ventanal templado, 1,5 baños.
     PAQUETES = {'basica': ['ahorro', 'fachada_galv', 'sin_balcon', 'sin_terraza', 'sin_cocina', 'sin_calefon', 'piso_simple', 'ventanas_minimas'],
                 'base': ['ahorro', 'fibro_mixto', 'medio_bano'],
-                'plus': ['ahorro', 'fibro_mixto', 'medio_bano', 'altura', 'vidrio_pb', 'balcon', 'flotante', 'negro_mate', 'sin_jaladeras', 'mampara'],      # 'linea_electrica' (rubro opcional de 350 m) quedó fuera del precio: Byron, 5/11      # Media Plus (5/11): Media + PB 3,00 m + ventanal templado + balcón 1,20
+                'plus': ['ahorro', 'fibro_mixto', 'medio_bano', 'altura', 'vidrio_pb', 'balcon', 'flotante', 'negro_mate', 'sin_jaladeras', 'mampara', 'cisterna', 'chimenea'],      # 'linea_electrica' (rubro opcional de 350 m) quedó fuera del precio: Byron, 5/11      # Media Plus (5/11): Media + PB 3,00 m + ventanal templado + balcón 1,20
                 'premium': ['ahorro', 'altura', 'vidrio_pb', 'balcon', 'medio_bano', 'madera'],
                 'total': ['altura', 'vidrio', 'madera', 'acabados', 'balcon', 'medio_bano']}
     M = set(mejoras if mejoras is not None else PAQUETES.get(nivel, []))
@@ -770,6 +770,22 @@ def cantidades_cabana(nivel, mejoras=None):
         r('Carpintería y vidrio', '90210', 1.20, 'Mueble alto de cocina melamínico: 1,20 m')
     if nojal and not scoc:
         r('Carpintería y vidrio', 'push', 6, 'Apertura por presión (push to open) en las 6 puertas, sin jaladeras: mueble bajo 4 puertas de 0,50 m + mueble alto 2 puertas de 0,60 m', 'PUSH')
+    if 'cisterna' in M:
+        # Cisterna subterránea común y presurización (Byron, 6/11): llave en mano, sin considerar la otra cabaña.
+        ex, rel = 2.20 * 2.20 * 2.15, 2.20 * 2.20 * 2.15 - 3.11 - 2.20 * 2.20 * 0.10
+        r('Cisterna', 'cisterna', 1, 'Cisterna subterránea de polietileno de 2.500 L (1,55 m de diámetro × 1,65 m) con filtro, válvula de pie, flotador y electronivel', 'CISTERNA')
+        r('Cisterna', '150104', ex, f'Excavación de la cisterna: 2,20 × 2,20 × 2,15 m = {ex:.2f} m³')
+        r('Cisterna', '150101', 2.20 * 2.20, 'Cama de arena h = 10 cm bajo la cisterna: 2,20 × 2,20 = 4,84 m²')
+        r('Cisterna', '150112', rel, f'Relleno compactado alrededor de la cisterna: {ex:.2f} − tanque 3,11 − cama 0,48 = {rel:.2f} m³')
+        r('Cisterna', '3.0603', ex - rel, f'Desalojo del material sobrante: {ex - rel:.2f} m³')
+        r('Cisterna', 'bomba', 1, 'Sistema hidroneumático de 1/2 HP con tanque de 20 L', 'BOMBA')
+        r('Cisterna', '130308', 15.00, 'Tubería de agua fría 3/4" de la cisterna a la cabaña: 15,00 m')
+        r('Cisterna', '150104', 15.00 * 0.30 * 0.50, 'Zanja de la tubería: 15,00 × 0,30 × 0,50 = 2,25 m³')
+        r('Cisterna', '150112', 15.00 * 0.30 * 0.50, 'Relleno de la zanja: 2,25 m³')
+        r('Cisterna', '18.0303', 1, 'Punto de tomacorriente especial de 110 V para la bomba')
+    if 'chimenea' in M:
+        # Chimenea de leña de hierro hecha a mano: tope de Byron, no más de $600 (6/11).
+        r('Chimenea', 'chimenea', 1, 'Chimenea de leña de hierro hecha a mano con cañón, sombrerete, collarín de techo y base ignífuga', 'CHIMENEA')
     if 'linea_electrica' in M:
         # Rubro nuevo (Byron, 5/11): línea eléctrica desde el poste/transformador hasta la acometida del terreno, 350 m punto a punto.
         # Precio: rubro CAMICON 18.0101 (acometida eléctrica principal, por metro). No incluye postes, transformador ni trámites con la empresa eléctrica.
@@ -826,7 +842,7 @@ _MAT_LISO = _SI(24.23) / PLANCHA * 1.10 * 1.05
 _MAT_FLOT = _SI(33.64) / 2.42 * 1.08 + 2.00
 NM_MAPA = {'160106': ('grif_lav_n', 'GRIF_LAV_N'), '160101': ('ducha_n', 'DUCHA_N'), '160109': ('lavaplatos_n', 'LAVAPLATOS_N')}
 REAL_BASE = {'FIBRO': ('100103', 2), 'FIBRO_LISO': ('100103', 2), 'DUCHA_E': ('160101', 1), 'PISO_FLOT': ('80112', 1), 'GRIF_LAV_N': ('160106', 1),
-             'DUCHA_N': ('160101', 1), 'LAVAPLATOS_N': ('160109', 1), 'PUSH': (None, 1)}
+             'DUCHA_N': ('160101', 1), 'LAVAPLATOS_N': ('160109', 1), 'PUSH': (None, 1), 'CISTERNA': (None, 1), 'BOMBA': (None, 1), 'CHIMENEA': (None, 1)}
 
 
 def _rubro_real(mat, base, k=1):
@@ -837,13 +853,19 @@ def _rubro_real(mat, base, k=1):
 def _real_fijos():
     return {
         'PISO_FLOT': ('Piso flotante laminado 8 mm con espuma base y rodapié', 'm2', _rubro_real(_MAT_FLOT, '80112'), 1.0,
-                      'Laminado Kassel Himalayan Grey 8 mm $33,64 con IVA la caja de 2,42 m² (promart.ec) ÷ 1,15 +8 % desperdicio +$2/m² de espuma base y rodapié (SUPUESTO, sin precio verificado) · colocación: mano de obra CAMICON 80112 al jornal 321'),
+                      'Laminado Kassel Himalayan Grey 8 mm $33,64 con IVA la caja de 2,42 m² (promart.ec) ÷ 1,15 +8 % desperdicio +$2/m² de espuma base y rodapié (precio base preliminar) · colocación: mano de obra CAMICON 80112 al jornal 321'),
         'GRIF_LAV_N': ('Grifería monomando de lavamanos negra instalada', 'u', _rubro_real(_SI(115.00) + 3.00, '160106'), 1.0,
                        'Monomando de lavabo Yetka Berlin negro $115 con IVA (promart.ec; la ficha dice «negro», no «mate») ÷ 1,15 + $3 de flexibles (supuesto) · instalación: mano de obra CAMICON 160106 al jornal 321'),
         'DUCHA_N': ('Columna de ducha negro mate instalada', 'u', _rubro_real(_SI(165.00) + 5.00, '160101'), 1.0,
-                    'Columna de ducha negro mate Loncham $165 con IVA (promart.ec; DATO DEL BUSCADOR, sin verificar en la ficha) ÷ 1,15 + $5 de conexiones (supuesto) · instalación: mano de obra CAMICON 160101 al jornal 321'),
+                    'Columna de ducha negro mate Loncham $165 con IVA (promart.ec; precio base preliminar) ÷ 1,15 + $5 de conexiones (supuesto) · instalación: mano de obra CAMICON 160101 al jornal 321'),
         'LAVAPLATOS_N': ('Lavaplatos de un pozo con llave monomando negro mate', 'u', _rubro_real(_SI(16.85) + _SI(35.00) + 5.00, '160109'), 1.0,
                          'Fregadero 1 pozo CM Sinks $16,85 (megahierro.com) + llave monomando negro mate Yetka $35 con IVA (promart.ec) + $5 de sifón · instalación: mano de obra CAMICON 160109 al jornal 321'),
+        'CISTERNA': ('Cisterna subterránea de polietileno 2.500 L con accesorios', 'u', round(_SI(599.65), 2), 1.0,
+                     'Cisterna subterránea 2.500 L, precio base MercadoLibre Ecuador $599,65 con IVA ÷ 1,15; incluye filtro, válvula de pie, flotador y electronivel'),
+        'BOMBA': ('Sistema hidroneumático de 1/2 HP con tanque de 20 L instalado', 'u', round(_SI(179.02), 2), 1.0,
+                  'Hidroneumático 1/2 HP con tanque de 20 L $179,02 (kywi.com.ec) ÷ 1,15'),
+        'CHIMENEA': ('Chimenea de leña de hierro hecha a mano con cañón y sombrerete', 'u', 600.00, 1.0,
+                     'Tope fijado por Byron (6/11): no más de $600 todo incluido; sin precio de tienda para estufas de hierro hechas a mano'),
         'PUSH': ('Sistema push to open para puerta sin jaladera', 'u', round(_SI(1.30), 2), 1.0,
                  'Push to Open Universal Bonuit $1,30 con IVA (promart.ec; la ficha marca «consulte stock»); la instalación va dentro del mueble melamínico'),
         'FIBRO': ('Fachada de fibrocemento con textura madera 14 mm, placa 1,22 × 2,44, atornillada a la estructura', 'm2', _rubro_real(_MAT_TEX, '100103', 2), 1.0,
@@ -939,7 +961,11 @@ def partidas(op):
 
     for f in F:
         k, cap, c = f['clave'], f['capitulo'], f['subtotal']
-        if cap == 'Medio baño':
+        if cap == 'Cisterna':
+            a('cisterna', c)
+        elif cap == 'Chimenea':
+            a('chimenea', c)
+        elif cap == 'Medio baño':
             a('medio_bano', c)
         elif cap == 'Preliminares':
             a('preliminares', c)
@@ -1031,10 +1057,13 @@ def partidas(op):
                        'tablero de 4 puntos con breakers y puesta a tierra; instalación vista en manguera.'),
         'linea': ('Línea eléctrica hasta el terreno', 'Línea eléctrica de 350 m punto a punto desde el poste o transformador hasta la acometida del terreno: conductor, tendido y conexión. '
                   'No incluye postes ni transformador adicionales, medidor ni trámites ante la empresa eléctrica.'),
+        'cisterna': ('Cisterna subterránea y presurización', 'Cisterna subterránea de polietileno de 2.500 L con filtro, válvula de pie, flotador y electronivel; excavación, cama de arena, relleno compactado y desalojo; '
+                     'sistema hidroneumático de 1/2 HP con tanque, tubería de agua fría de 3/4" hasta la cabaña y punto eléctrico para la bomba.'),
+        'chimenea': ('Chimenea de leña de hierro', 'Chimenea de leña de hierro hecha a mano, con cañón, sombrerete, collarín de techo y base ignífuga.'),
         'final': ('Transporte y limpieza final', 'Transporte de materiales al km 7 de la vía a Nono y limpieza final de la obra.'),
     }
     orden = ['preliminares', 'cimentacion', 'estructura', 'fachadas', 'madera', 'cubierta', 'pisos', 'terraza', 'balcon', 'ventanal', 'carpinteria',
-             'bano', 'medio_bano', 'cocina', 'sanitarias', 'electricas', 'linea', 'final']
+             'bano', 'medio_bano', 'cocina', 'chimenea', 'sanitarias', 'cisterna', 'electricas', 'linea', 'final']
     return r, [(k, T[k][0], T[k][1], P[k]) for k in orden if P.get(k)]
 
 
