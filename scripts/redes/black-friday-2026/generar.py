@@ -45,7 +45,6 @@ CAMPANA = "black-friday-2026"
 
 FOTOS = {
     "chim": ("public/proyectos/cabina-chimborazo", "Stellar Suite, cabina en contenedor frente al Chimborazo"),
-    "yambo": ("public/proyectos/glamping-yambo", "Hawkay Glamping, suites en contenedor en Yambo"),
     "ayangue": ("public/proyectos/cabina-ayangue", "Cabina Ayangue, casa en contenedor frente al mar en Santa Elena"),
     "aldea": ("public/proyectos/la-aldea-olon", "La Aldea, cabañas en contenedor en Olón"),
     "byron": ("public/pagina/byroncujano", "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias"),
@@ -311,7 +310,7 @@ def historia(tipo: str, d: Datos, fecha: dt.date, dia: dict | None) -> tuple[str
 <p class="sub" style="font-size:42px;margin-top:36px">{e(s)}</p></div>{cta}"""
         alt = f"Fondo: {nombre}. {cuenta_regresiva(f)}. Texto: «{t}». {s} {accion}"
     else:  # oferta
-        url, nombre = foto(((dia or {}).get("_fotos") or {}).get("oferta") or "yambo/01")
+        url, nombre = foto(((dia or {}).get("_fotos") or {}).get("oferta") or "ayangue/09")
         cupos = d.llenar("{cupos_frase}", fecha)
         cuerpo = f"""<div class="foto" style="{url};bottom:auto;height:900px"></div>
 <div class="velo" style="top:600px;height:300px;background:linear-gradient(to bottom,rgba(12,11,10,0),var(--negro))"></div>
@@ -522,7 +521,7 @@ def hacer_hoy(nav, d: Datos, crm: CRM | None, reel: Path | None) -> None:
     carpeta = SALIDA / "2026-11-03"
     carpeta.mkdir(parents=True, exist_ok=True)
     dia = {"palabra": "PRECIO", "laminas": [{"foto": "chim/10", "t": "Lujo a menos de $700 por m²", "s": "Suites y casas de 60 m² o más, en Quito y los valles. + IVA."}],
-           "_fotos": {"cuenta": "chim/10", "angulo": "yambo/01", "oferta": "ayangue/09"}}
+           "_fotos": {"cuenta": "chim/10", "angulo": "chim/09", "oferta": "ayangue/09"}}
     historias = [historia(t, d, fecha, dia) for t in ("cuenta", "angulo", "oferta")]
     hj = [dibujar(nav, h, 1080, 1920, carpeta / f"historia-{i + 1}.jpg", f"{CAMPANA}-hoy-h", i + 1) for i, (h, _) in enumerate(historias)]
     caption = d.llenar(d.campana["hoy"]["caption"] + "\n\n" + d.campana["caption_cola"], fecha)

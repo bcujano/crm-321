@@ -72,7 +72,7 @@
       "caption": "construir tu casa en Ecuador viviendo en el exterior\nReservas con el enlace de pago desde donde vives y hablas por videollamada, gratis, con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. Una casa de lujo de 90 m² con 3 dormitorios en Quito y los valles cuesta {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra}).",
       "laminas": [
         {
-          "foto": "yambo/04",
+          "foto": "chim/06",
           "t": "Tu casa en Ecuador, aunque vivas lejos",
           "s": "Reservas desde donde estés y hablas directo con el CEO."
         },
@@ -197,7 +197,7 @@
           "s": "Antes de fabricar, se revisa."
         },
         {
-          "foto": "yambo/05",
+          "foto": "chim/07",
           "t": "Estudio de mercado y factibilidad",
           "s": "Sin costo para quien reserva. En el catálogo, la factibilidad cuesta {cat:FACTIBILIDAD}."
         },
@@ -237,20 +237,20 @@
       "segmento": "amazonia",
       "palabra": "GLAMPING",
       "angulo": "glamping que ya recibe huéspedes",
-      "caption": "así se ve un glamping en contenedor\nHawkay Glamping, en Yambo (Tungurahua): suites en contenedor apiladas, deck de madera y luz cálida. Recibe huéspedes. Para la Amazonía, una suite de lujo de 30 m² cuesta {cprecio:CARGO_M30_SUITE:oriente} + IVA ({cahorro:CARGO_M30_SUITE:oriente}).",
+      "caption": "así se ve un glamping en contenedor\nLa Aldea, en Olón (Santa Elena): cabañas en contenedor junto a la playa. Recibe huéspedes. Para la Amazonía, una suite de lujo de 30 m² cuesta {cprecio:CARGO_M30_SUITE:oriente} + IVA ({cahorro:CARGO_M30_SUITE:oriente}).",
       "laminas": [
         {
-          "foto": "yambo/01",
+          "foto": "aldea/01",
           "t": "Un glamping que ya recibe huéspedes",
-          "s": "Hawkay Glamping, Yambo: suites en contenedor apiladas."
+          "s": "La Aldea, Olón: cabañas en contenedor junto a la playa."
         },
         {
-          "foto": "yambo/04",
+          "foto": "aldea/11",
           "t": "Por dentro no se siente contenedor",
           "s": "Madera, luz indirecta y un ventanal grande."
         },
         {
-          "foto": "yambo/02",
+          "foto": "aldea/10",
           "t": "Suite de 30 m², Amazonía: {cprecio:CARGO_M30_SUITE:oriente} + IVA ({cahorro:CARGO_M30_SUITE:oriente})",
           "s": "Lujo. 3 semanas de fábrica y 1 de instalación."
         }
@@ -341,7 +341,7 @@
           "s": "En casas de 60 m² o más, en Quito y los valles, + IVA."
         },
         {
-          "foto": "yambo/03",
+          "foto": "chim/03",
           "t": "Casa de 120 m²: {cprecio:CARGO_C120_3D:sierra} + IVA ({cahorro:CARGO_C120_3D:sierra})",
           "s": "3 dormitorios y estudio, lujo: {cm2:CARGO_C120_3D:sierra} por m². La tradicional de lujo: {trad:sierra} por m²."
         },
@@ -528,7 +528,7 @@
       "caption": "últimos días del Black Friday de cargotectura\nFaltan {faltan} días. {cupos_frase}. Quien reserve hasta el viernes 27 de noviembre a las 23:59 asegura el descuento de hasta 10 %, el precio 2026 y los bonos.",
       "laminas": [
         {
-          "foto": "yambo/01",
+          "foto": "ayangue/09",
           "t": "Faltan {faltan} días",
           "s": "Para asegurar hasta 10 % de descuento y el precio 2026."
         },
@@ -557,7 +557,7 @@
           "s": "Black Friday de cargotectura: viernes 27 de noviembre, 23:59."
         },
         {
-          "foto": "yambo/02",
+          "foto": "ayangue/05",
           "t": "Lo que se acaba",
           "s": "El descuento de hasta 10 %, el precio 2026 y los bonos."
         },
@@ -581,7 +581,7 @@
           "s": "Último día del Black Friday de cargotectura."
         },
         {
-          "foto": "yambo/03",
+          "foto": "ayangue/07",
           "t": "Hasta 10 % de descuento",
           "s": "10 días para firmar. Si desistes dentro del plazo, te devolvemos el 100 %."
         },
@@ -596,7 +596,7 @@
   "hoy": {
     "fecha": "2026-11-03",
     "palabra": "PRECIO",
-    "caption": "casas y suites de lujo en contenedor en Ecuador\nLujo a menos de $700 por m² + IVA en suites y casas de 60 m² o más, en Quito y los valles. Obras reales que hoy reciben huéspedes: Stellar Suite en el Chimborazo, Hawkay Glamping en Yambo y Cabina Ayangue frente al mar."
+    "caption": "casas y suites de lujo en contenedor en Ecuador\nLujo a menos de $700 por m² + IVA en suites y casas de 60 m² o más, en Quito y los valles. Obras reales que hoy reciben huéspedes: Stellar Suite en el Chimborazo y Cabina Ayangue frente al mar."
   },
   "anuncios": [
     {
@@ -632,7 +632,7 @@
       "segmento": "migrante",
       "palabra": "ECUADOR",
       "formato": "4:5 imagen",
-      "fuente": "yambo/04",
+      "fuente": "chim/06",
       "titulo": "Tu casa en Ecuador, aunque vivas lejos",
       "texto": "Reservas con el enlace de pago desde donde vives y hablas 20 minutos por videollamada, gratis, con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias.\nCasa de lujo de 90 m² con 3 dormitorios en Quito y los valles: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra}).\nBlack Friday hasta el viernes 27 de noviembre, 23:59: hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². Aseguras el precio con una reserva de $600, que se descuenta completa del total. {cupos_frase}.\nEscríbenos ECUADOR y te mandamos el precio de tu casa.",
       "descripcion": "Habla gratis con el CEO de 321",

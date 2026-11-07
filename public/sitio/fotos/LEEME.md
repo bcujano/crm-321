@@ -21,7 +21,7 @@ Videos opcionales en MP4 de hasta 20 MB (mismo nombre, extensión `.mp4`). Nada 
 | 04-negocios | `consultoria.jpg` | Equipo revisando planos o números |
 | 04-negocios | `construccion.jpg` | Obra por encargo |
 | 04-negocios | `cargotectura.jpg` | Proyecto con contenedores |
-| 05-proyectos | `<proyecto>.jpg` — `le-paysage`, `cabina-chimborazo`, `glamping-yambo`, `cabana-30m2`, `casa-de-campo-120m2`, `cabina-ayangue`, `la-aldea-olon`, `gas-plaza-riobamba`, `hamburgueseria-riobamba` | La mejor foto de cada proyecto, horizontal |
+| 05-proyectos | `<proyecto>.jpg` — `le-paysage`, `cabina-chimborazo`, `cabana-30m2`, `casa-de-campo-120m2`, `cabina-ayangue`, `la-aldea-olon`, `gas-plaza-riobamba`, `hamburgueseria-riobamba` | La mejor foto de cada proyecto, horizontal |
 | 06-obra | `obra-01.jpg` … `obra-18.jpg` | Fotos de obra, verticales |
 | 07-equipo | `arquitectura.jpg`, `ingenieria.jpg`, `presupuestos.jpg`, `direccion-obra.jpg` | Cuerpo técnico trabajando |
 | 07-equipo | `captacion.jpg`, `corretaje.jpg`, `inversionistas.jpg`, `administracion.jpg` | Cuerpo operativo trabajando |

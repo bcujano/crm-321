@@ -456,7 +456,7 @@ function Dibujo({ m2, acabado, extras, unidades, uso, suitesModulo = 1, numerar 
 }
 
 type Props = { whatsapp: (texto: string) => string; onVerParecido: (slug: string) => void; nombreDe: (slug: string) => string | undefined }
-const PARECIDO: Record<Uso, string> = { airbnb: 'glamping-yambo', glamping: 'glamping-yambo', hotel: 'la-aldea-olon', casa: 'cabina-ayangue', oficina: 'cabina-ayangue', local: 'hamburguseria-riobamba' }
+const PARECIDO: Record<Uso, string> = { airbnb: 'la-aldea-olon', glamping: 'la-aldea-olon', hotel: 'la-aldea-olon', casa: 'cabina-ayangue', oficina: 'cabina-ayangue', local: 'hamburguseria-riobamba' }
 const semanasTexto = (s: number) => (s <= 1 ? '1 semana' : `${s} semanas`)
 const MAX_POR_PRODUCTO = 10
 // Mosaico del bento: no crece con su contenido (el bento mide lo alto de la pantalla) y no lleva barra propia.

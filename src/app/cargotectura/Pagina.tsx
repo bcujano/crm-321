@@ -283,8 +283,8 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
   const construidos = useMemo(() => PROYECTOS.filter(p => p.categoria !== MODELOS), [])
   const modelos = PROYECTOS.filter(p => p.categoria === MODELOS)
   const operando = construidos.filter(p => p.operando).length
-  const final = porSlug('glamping-yambo') || construidos[0]
-  const videoMascara = videoDe(porSlug('glamping-yambo')) || videoDe(construidos.find(p => videoDe(p)))
+  const final = construidos[0]
+  const videoMascara = videoDe(construidos.find(p => videoDe(p)))
   // Antes y después: por ahora solo la casa de varios contenedores (ilustración) hasta tener fotos de obra a la altura.
   const pares: Par[] = useMemo(() => [
     { nombre: 'Casa de varios contenedores', antes: '/proyectos/ilustracion/antes.webp', despues: '/proyectos/ilustracion/despues.webp', textoAntes: 'Montaje', textoDespues: 'Terminada', nota: 'Ilustración' },

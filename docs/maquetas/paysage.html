@@ -349,7 +349,7 @@ body.menu #menu li a{opacity:1;transform:none}
 
   <section class="post" id="zoom">
     <div class="st">
-      <div class="dentro"><img class="bgx" src="../../public/proyectos/glamping-yambo/01.webp" alt=""><img class="fgx" src="../../public/proyectos/glamping-yambo/01.webp" alt="Glamping Yambo de noche"><div class="despues" id="zDes"><span class="mono">Glamping Yambo · foto real</span><h2 class="big">…y ya estás <span class="it">adentro.</span></h2></div></div>
+      <div class="dentro"><img class="bgx" src="../../public/proyectos/cabina-chimborazo/09.webp" alt=""><img class="fgx" src="../../public/proyectos/cabina-chimborazo/09.webp" alt="Stellar Suite de noche"><div class="despues" id="zDes"><span class="mono">Stellar Suite · foto real</span><h2 class="big">…y ya estás <span class="it">adentro.</span></h2></div></div>
       <canvas id="zc"></canvas>
       <div class="antes"><span class="mono k">05 · Proyectos</span><div class="mono">Tres, dos, uno…</div></div>
     </div>
@@ -404,7 +404,7 @@ body.menu #menu li a{opacity:1;transform:none}
     <div class="st" id="fSt">
       <div class="num" data-i="0">3</div><div class="num it" data-i="1">2</div><div class="num" data-i="2">1</div>
       <div class="fin" id="fFin">
-        <div class="bg"><img data-banco="11-final/cierre.jpg" data-prov="../../public/proyectos/glamping-yambo/01.webp" alt=""></div>
+        <div class="bg"><img data-banco="11-final/cierre.jpg" data-prov="../../public/proyectos/cabina-chimborazo/09.webp" alt=""></div>
         <div><span class="mono k">11 · Hablemos</span><h2 class="hab">Tu proyecto<br><span class="it">empieza aquí.</span></h2>
           <div class="ctas"><a class="wa mag" id="fWa" target="_blank" rel="noopener">Escríbenos por WhatsApp →</a><a class="sec mag" href="https://crm.321archlab.com/proyectos" target="_blank" rel="noopener">Ver proyectos</a></div></div>
         <div class="pie">
@@ -643,7 +643,7 @@ const NEG=[   /* nombre · foto del reverso (banco → provisional) · pie de fo
   ['Corretaje exclusivo','04-negocios/corretaje.jpg',PB+'propiedad-esquina.webp','Una propiedad captada en exclusiva','<span class="gr">5 %</span>Captamos tu propiedad en venta o renta, en exclusiva, y la publicamos en todos los portales del mercado. Plusvalía incluido.','Corretaje exclusivo de mi propiedad'],
   ['Consultorías','04-negocios/consultoria.jpg',PB+'obra-maestro-planos.webp','Revisión de planos en obra','Factibilidad, mercado, avalúo e inversión para tu proyecto, lo desarrollemos juntos o no.','Una consultoría para mi proyecto'],
   ['Construcción por encargo','04-negocios/construccion.jpg',PB+'obra-encofrado.webp','Obra 321 en curso','Diseñamos y construimos tu casa o tu proyecto, con el avance de obra en línea para que lo sigas desde donde estés.','Construir mi proyecto con 321'],
-  ['Cargotectura 321','04-negocios/cargotectura.jpg',P+'glamping-yambo/01.webp','Glamping Yambo, Cargotectura 321','Arquitectura de lujo con contenedores: cabinas, glampings y locales de renta, diseñados como cualquier obra 321.','https://crm.321archlab.com/proyectos']];
+  ['Cargotectura 321','04-negocios/cargotectura.jpg',P+'cabina-chimborazo/09.webp','Stellar Suite, Cargotectura 321','Arquitectura de lujo con contenedores: cabinas, glampings y locales de renta, diseñados como cualquier obra 321.','https://crm.321archlab.com/proyectos']];
 const acord=$('acord');
 NEG.forEach(([t,slot,prov,pie,txt,dest],i)=>{const a=document.createElement('article');a.className=i?'':'on';
   const pag=/^http|\.html$/.test(dest),url=pag?dest:WA(dest),lab=dest.startsWith('http')?'Ver proyectos →':'Ver cómo funciona →',ext=url.startsWith('http')?' target="_blank" rel="noopener"':'';
@@ -669,7 +669,7 @@ function zDraw(){if(!vis(zoom))return;const W=zc.width=zc.clientWidth*dpr,H=zc.h
 
 /* escenario de cine: rueda grande, foto de fondo a pantalla completa y el nombre gigante detrás */
 const PROY=[['Edificio Le Paysage','le-paysage',PB+'propiedad-edificio.webp','Quito'],['Cabina Chimborazo','cabina-chimborazo',P+'cabina-chimborazo/09.webp','Chimborazo'],
-  ['Glamping Yambo','glamping-yambo',P+'glamping-yambo/01.webp','Tungurahua'],['Cabaña 30 m²','cabana-30m2',P+'cabana-30m2/06.webp','Cargotectura'],
+  ['Cabaña 30 m²','cabana-30m2',P+'cabana-30m2/06.webp','Cargotectura'],
   ['Casa de campo 120 m²','casa-de-campo-120m2',P+'casa-de-campo-120m2/05.webp','Diseño'],['Cabina Ayangue','cabina-ayangue',P+'cabina-ayangue/09.webp','Santa Elena'],
   ['La Aldea · Olón','la-aldea-olon',P+'la-aldea-olon/10.webp','Santa Elena'],['Gas Plaza Riobamba','gas-plaza-riobamba',P+'gas-plaza-riobamba/02.webp','Riobamba'],
   ['Hamburguesería Riobamba','hamburgueseria-riobamba',P+'hamburguseria-riobamba/01.webp','Riobamba']];
@@ -695,15 +695,15 @@ function rDraw(t){if(!vis(rueda))return;const p=prog(rueda),N=caras.length,cw=ar
   const i=((Math.round(-giro/(360/N))%N)+N)%N;if(i!==act){act=i;bgs.forEach((b,j)=>b.classList.toggle('on',j===i));rNom.textContent=PROY[i][0];rTit.textContent=PROY[i][0];rCuenta.textContent=`${String(i+1).padStart(2,'0')} / ${String(N).padStart(2,'0')} · ${PROY[i][3]}`}}
 
 /* 06 · obra real: columnas en sentidos opuestos */
-const FOT=['cabina-chimborazo/05','cabina-chimborazo/07','glamping-yambo/04','glamping-yambo/03','cabana-30m2/07','cabana-30m2/09','casa-de-campo-120m2/04','casa-de-campo-120m2/09',
-  'casa-de-campo-120m2/12','la-aldea-olon/11','la-aldea-olon/12','cabina-ayangue/05','gas-plaza-riobamba/03','gas-plaza-riobamba/05','hamburguseria-riobamba/04','cabina-chimborazo/08','cabana-30m2/08','glamping-yambo/05'];
+const FOT=['cabina-chimborazo/05','cabina-chimborazo/07','cabina-chimborazo/06','cabina-chimborazo/07','cabana-30m2/07','cabana-30m2/09','casa-de-campo-120m2/04','casa-de-campo-120m2/09',
+  'casa-de-campo-120m2/12','la-aldea-olon/11','la-aldea-olon/12','cabina-ayangue/05','gas-plaza-riobamba/03','gas-plaza-riobamba/05','hamburguseria-riobamba/04','cabina-chimborazo/08','cabana-30m2/08','cabina-chimborazo/08'];
 const colsS=$('cols'),cols=[...colsS.querySelectorAll('.col')];
 cols.forEach((c,i)=>{let h='';for(let j=0;j<6;j++){const k=i*6+j;h+=foto(`06-obra/obra-${String(k+1).padStart(2,'0')}.jpg`,P+FOT[k%FOT.length]+'.webp','Obra 321')}c.innerHTML=h});
 function cDraw(){if(!vis(colsS))return;const p=prog(colsS);cols.forEach(c=>{const v=+c.dataset.v,h=c.scrollHeight-innerHeight;c.style.transform=`translateY(${v>0?-p*h*Math.min(1,v/1.4):-(1-p)*h*Math.min(1,-v)}px)`})}
 
 /* 07 · equipo: cada rol trae su foto pegada al cursor */
 const EQ=[['Cuerpo técnico',[['Arquitectura y diseño','arquitectura',PB+'obra-equipo-planos.webp'],['Ingeniería','ingenieria',PB+'obra-varillas.webp'],['Presupuestos','presupuestos',PB+'obra-maestro-planos.webp'],['Dirección de obra','direccion-obra',PB+'obra-contrapicado.webp']]],
-  ['Cuerpo operativo',[['Captación de terrenos y propiedades','captacion',PB+'obra-losa-montanas.webp'],['Corretaje y ventas','corretaje',PB+'propiedad-esquina.webp'],['Relación con inversionistas','inversionistas',PB+'propiedad-torres.webp'],['Administración de propiedades','administracion',P+'glamping-yambo/02.webp']]],
+  ['Cuerpo operativo',[['Captación de terrenos y propiedades','captacion',PB+'obra-losa-montanas.webp'],['Corretaje y ventas','corretaje',PB+'propiedad-esquina.webp'],['Relación con inversionistas','inversionistas',PB+'propiedad-torres.webp'],['Administración de propiedades','administracion',P+'cabina-chimborazo/10.webp']]],
   ['IA en todo el proceso',[['Avalúos y mercado con datos reales','ia-avaluos',PB+'obra-excavacion.webp'],['Atención por WhatsApp a cualquier hora','ia-whatsapp',P+'cabina-ayangue/05.webp'],['Seguimiento de cada cliente y cada obra','ia-seguimiento',PB+'obra-muros.webp'],['Gerentes de IA que avisan lo importante','ia-gerentes',PB+'obra-encofrado.webp']]]];
 const flota=$('flota'),fImg=flota.querySelector('img'),fTag=flota.querySelector('span');let fx=0,fy=0;
 $('ecols').innerHTML=EQ.map(([g,it],k)=>`<div class="ecol${k===2?' ia':''}"><span class="mono">${g}</span><ul>${it.map(([n,slot,prov])=>`<li data-slot="07-equipo/${slot}.jpg" data-prov="${prov}">${n}</li>`).join('')}</ul>${k===2?'<i class="scan"></i>':''}</div>`).join('');
@@ -724,7 +724,7 @@ document.querySelectorAll('.ent').forEach(e=>{e.addEventListener('pointerenter',
 /* 09 · ¿qué quieres hacer? */
 const OPC=[['Invertir en un proyecto','Inversionistas',PB+'propiedad-torres.webp'],['Tengo un terreno','Aportación o venta',P+'cabina-chimborazo/03.webp'],
   ['Vender o arrendar mi propiedad','Corretaje 5 %',PB+'propiedad-escalera.webp'],['Comprar o arrendar','Catálogo',PB+'propiedad-edificio.webp'],
-  ['Construir con 321','Diseño y obra',PB+'obra-encofrado.webp'],['Una cabina o un contenedor','Cargotectura',P+'glamping-yambo/01.webp']];
+  ['Construir con 321','Diseño y obra',PB+'obra-encofrado.webp'],['Una cabina o un contenedor','Cargotectura',P+'cabina-chimborazo/09.webp']];
 const opc=$('opc'),eDer=$('eDer');
 opc.innerHTML=OPC.map(([t,s])=>`<a href="${WA(t)}" target="_blank" rel="noopener"><span>${t}</span><small>${s} →</small></a>`).join('');
 eDer.innerHTML=OPC.map(([t,s,img],i)=>`<img src="${img}" alt="${t}"${i?'':' class="on"'}>`).join('')+'<div class="pie mono" id="ePie">'+OPC[0][1]+'</div>';
@@ -736,7 +736,7 @@ const lis=it=>`<ul>${it.map(([n,u,k])=>`<li><a href="${u}"${T(u)}><span>${n}${k?
 $('bento').innerHTML=`
  <div class="tile t-proy"><div class="ph">${foto('01-le-paysage/fachada-dia.jpg',PB+'propiedad-edificio.webp')}</div><span class="go">→</span><div class="kk">Proyectos 321</div><h3>Desarrollos y obras,<br><span class="it">con fotos reales.</span></h3>
    ${lis([['Edificio Le Paysage','#hero','En esta página'],['Todos los proyectos','https://crm.321archlab.com/proyectos','crm.321archlab.com/proyectos'],['Catálogo disponible','https://crm.321archlab.com/catalogo-publico','Venta y renta'],['Preventas en planos',WA('Preventas en planos'),'Desarrollo inteligente']])}</div>
- <div class="tile t-carg"><div class="ph">${foto('04-negocios/cargotectura.jpg',P+'glamping-yambo/02.webp')}</div><span class="go">→</span><div class="kk">321 Cargotectura</div><h3>Cargotectura<br><span class="it">de lujo.</span></h3>
+ <div class="tile t-carg"><div class="ph">${foto('04-negocios/cargotectura.jpg',P+'cabina-chimborazo/10.webp')}</div><span class="go">→</span><div class="kk">321 Cargotectura</div><h3>Cargotectura<br><span class="it">de lujo.</span></h3>
    ${lis([['Proyectos de Cargotectura de lujo','https://crm.321archlab.com/proyectos','crm.321archlab.com/proyectos'],['Sitio de Cargotectura','https://cargotectura.321archlab.com','cargotectura.321archlab.com'],['Cotiza tu cabina o contenedor',WA('Cotizar una cabina o contenedor'),'A tu medida']])}</div>
  <div class="tile t-neg"><div class="kk">Negocios</div><h3>Lo que <span class="it">nadie hace.</span></h3>${lis(NEG.slice(0,7).map(n=>[n[0],'#nadie','']))}</div>
  <div class="tile t-ent"><div class="kk">Entregables</div><h3>Listos <span class="it">para usar.</span></h3>${lis(ENT.slice(0,6).map(e=>[e[0],'#entregables','']))}</div>

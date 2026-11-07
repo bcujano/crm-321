@@ -3,6 +3,24 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.39 · 2026-11-07 — Sin Hawkay en todo lo público (LEER si vas a usar fotos de proyectos)
+
+- **Por qué:** Hawkay Ecostays / Hawkay Glamping (Yambo, Tungurahua; @hawkay_yambo) reclamó que 321 usa sus fotos sin autorización.
+  Byron: «quitamos Hawkay de todo». **Hawkay no es obra de 321 para mostrar: no se vuelve a usar ninguna foto, video, nombre ni enlace suyo.**
+- **Sitio (`sitio_empresa`, publicado y borrador, una escritura):** `scripts/sitio/ajuste-2026-11-07-sin-hawkay.mjs`. Se quitó la tarjeta
+  de proyecto «Hawkay Glamping» y se cambió cada foto: «Una cabina o un contenedor» → `hd/proyectos__cabina-ayangue__09.webp`;
+  cierre «Tu proyecto empieza aquí.» → `le-paysage/terraza-noche.webp`; rol «Administración de propiedades» →
+  `hd/pagina__byroncujano__propiedad-edificio.webp`; negocio «Cargotectura» → `hd/proyectos__cabina-chimborazo__09.webp`.
+  Respaldo de la fila completa antes del cambio: `scripts/sitio/respaldos/sitio_empresa-ab213050-…-antes-sin-hawkay-*.json`.
+- **Semilla:** `scripts/sitio/semilla.json` y `sql/093_sitio_empresa.sql` sin la tarjeta ni las fotos (una siembra nueva no la devuelve).
+- **/cargotectura:** `glamping-yambo` fuera de `src/data/galeria-proyectos.json`; la foto final de la portada es el primer construido
+  (Cabina Ayangue) y el video de la máscara el primer construido con video; la calculadora («ver uno parecido») manda Airbnb y glamping a La Aldea.
+- **Archivos borrados:** `public/proyectos/glamping-yambo/` (5 fotos, 2 videos, 2 pósters) y `public/sitio/fotos/hd/proyectos__glamping-yambo__01.webp`.
+- **Black Friday:** fotos `yambo/*` fuera de `fotos.json`; `campana.json` con fotos de Stellar Suite, Ayangue y La Aldea (el día del glamping
+  ahora es La Aldea, Olón); `generar.py` sin la carpeta `yambo`; el reel (`reel/index.html`) sin los clips de Yambo. El reel ya renderizado el 3-nov
+  los lleva: no se reutiliza. Las publicaciones programadas ya estaban canceladas (otra sesión).
+- Quedan menciones solo en bitácoras e historia (docs, ajustes viejos del sitio que no se vuelven a correr) y en `lib/redes-respuestas.ts` (el caso del reclamo).
+
 ## §0.38 · 2026-11-03 — Aviso de la oferta de cargotectura (Black Friday) en el sitio
 
 - `armarSitio` agrega antes de `</body>` un aviso negro fijo abajo (`lib/sitio/aviso-oferta.ts`) que lleva a /cargotectura#black-friday.
