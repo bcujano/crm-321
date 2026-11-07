@@ -43,6 +43,35 @@ Estudio de reels». Se mide en **guardados, envíos y llegada a la última lámi
    **La llegada a la última lámina Instagram no la entrega por su API**: no se muestra ni se estima. Lecturas en
    `lib/lecturas-carrusel.ts` (el que más se guardó, qué forma se guarda más, cuáles rinden por debajo).
 
+## Referentes: obras de otras empresas (2026-11-07, Byron: «que se etiquete a los proyectos referentes como tal, para que cumpla»)
+
+Origen: el 7-nov Hawkay Glamping reclamó que 321 usaba sus fotos («Tu casa en Ecuador, aunque vivas lejos» sobre su foto, sin decir
+que era un referente). Regla para **todo** lo que crea piezas de redes:
+
+1. **De quién es cada obra: un solo lugar**, `src/data/obras-fotos.json` (obra, alias, `propia`, `cuenta`, carpetas). Propias: solo lo
+   documentado (Edificio Le Paysage, fotos de Byron). Todo lo demás, y lo que no se sabe, es **referente**. En la Biblioteca, la sección
+   «Referencias» es referente salvo `contenido.propia = true` o etiqueta `obra-propia` / `foto-byron` (`referenteDeArchivo`). Los bancos
+   de fotos (p. ej. `scripts/redes/black-friday-2026/fotos.json`) llevan `propia` y `cuenta` por foto.
+2. **En la imagen**, la lámina, historia o escena que usa una foto referente lleva visible `Referente · <obra>[ · @cuenta]`: esquina
+   inferior, 24–30 px, fondo oscuro translúcido con filete latón, sin tapar el texto (`<p class="referente">`).
+3. **En el texto** de la publicación: `Referente: <obra> (@cuenta). No es una obra de 321.` (varias: `Referente: A; B. No son obras de 321.`).
+   La palabra «Referente» va tal cual: el agente de respuestas la usa para reconocer la pieza.
+4. **En la base**: `publicaciones_programadas.parametros.referentes = [{obra, cuenta, etiqueta_visible}]` (vacío si todo es propio).
+5. **Controles fijos** (una pieza que no cumple no sale):
+   - Fábrica (`postpro-321/motor/revision_carrusel.py → referentes`): si una lámina usa el archivo de un adjunto referente
+     (`.estudio_carrusel → referentes`, por el prefijo `biblioteca/NN-`), esa lámina tiene que mostrar la etiqueta (medida en el navegador:
+     visible, sin tapar, en zona segura), el caption su línea y `carrusel.json → referentes` la obra. `entregar` guarda `parametros.referentes`.
+     Prueba: `python -m motor.prueba_referentes [foto]`.
+   - CRM (`lib/marketing/referentes.ts → motivoReferentes`): al **aprobar**, al **publicar/programar** desde la tarjeta y en el
+     **publicador** (`api/post-pro/schedule`, junto al control de marca). Rechaza la pieza si sus textos alternativos o su nombre
+     nombran una obra ajena del registro no declarada, si falta `etiqueta_visible`, la línea del caption o una obra en esa línea.
+     En el publicador queda `estado = error` con el motivo. Pruebas: `src/lib/marketing/referentes.test.ts`.
+   - Black Friday (`scripts/redes/black-friday-2026/generar.py`): dibuja la etiqueta, la comprueba en el navegador antes de guardar el
+     JPG (si no se ve, no hay pieza), agrega la línea al caption (historias y anuncios incluidos) y `parametros.referentes`.
+6. **Sin cubrir todavía**: reels del estudio (el agente recibe la orden con cada adjunto referente, pero no hay medición fija en
+   `motor/revision.py`), el motor clásico (`motor.py`/`piezas.py`: usa fotos de fichas de propiedades, Airbnb y catálogo, no del
+   registro) y Post-Pro manual (`api/post-pro/publish`). Las fotos de propiedades que 321 vende o administra no son referentes.
+
 ## Carrusel del reel (2026-10-28, Byron: «con cada reel se genera también un carrusel del mismo tema… y poder elegir»)
 
 - En Animaciones y Reels, casilla **«Crear también su carrusel»** (el navegador la recuerda). Al crear el reel se crea su carrusel con

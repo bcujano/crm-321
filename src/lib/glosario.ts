@@ -786,6 +786,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Como no se queda quieta, no se puede tapar con un recuadro ni recortar: si alguien descarga el reel y lo sube como suyo, sigue saliendo tu marca. Se estampa al final de la producción, así que cambiarla después pide volver a generar el reel.',
     ejemplo: 'Marca «321 Negocios Inmobiliario», texto @tresdosuno.inmo, cada 5 s: arriba a la izquierda, luego al medio a la derecha, luego abajo a la izquierda…',
   },
+  referente: {
+    titulo: 'Referente',
+    que_es: 'Una obra de otra empresa que mostramos como ejemplo de lo que se puede construir. No es una obra de 321 y la pieza lo dice.',
+    de_donde: 'Del listado de obras (cuáles son de 321 y cuáles no) y de los archivos de la Biblioteca → Referencias. Todo lo que no está documentado como obra de 321 es referente.',
+    efecto: 'La pieza lleva «Referente · obra» en la imagen y la línea «Referente: obra. No es una obra de 321.» en el texto. Si le falta algo, no se programa ni se publica y queda en error con el motivo.',
+    ejemplo: 'Carrusel con fotos de La Aldea en Olón: en la esquina «Referente · La Aldea, Olón · @la.aldea.olon» y en el texto «Referente: La Aldea, Olón (@la.aldea.olon). No es una obra de 321.»',
+  },
   respuestas_redes: {
     titulo: 'Respuestas en redes',
     que_es: 'El agente que contesta solo los comentarios y mensajes directos de Facebook, Messenger e Instagram de cada marca, con la voz de esa marca.',

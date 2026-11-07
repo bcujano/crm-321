@@ -116,6 +116,7 @@ export function FichaPieza({ id, cerrar }: { id: string; cerrar: () => void }) {
                   {f.madre ? <button type="button" className="text-accent underline" onClick={() => setActual(f.madre!.id)}>Abrir el reel</button> : null}
                   {f.hijos.map((h) => <button key={h.id} type="button" className="mr-2 text-accent underline" onClick={() => setActual(h.id)}>Abrir el {h.tipo}</button>)}
                 </Fila>
+                <Fila k="Referentes">{Array.isArray(par.referentes) && par.referentes.length ? <>{par.referentes.map((r: Json) => `${r.obra}${r.cuenta ? ` (${r.cuenta})` : ''}`).join('; ')} <Ayuda termino="referente" /></> : null}</Fila>
                 <Fila k="Adjuntos">{(par.adjuntos || []).length ? <ul className="list-disc pl-4">{par.adjuntos.map((a: Json, i: number) => <li key={i}>{a.url ? <a href={a.url} target="_blank" rel="noreferrer" className="text-accent underline">{a.nombre || a.tipo}</a> : a.nombre || a.tipo}</li>)}</ul> : null}</Fila>
               </dl>
               <details className="mt-2 text-xs"><summary className="cursor-pointer text-text-muted">Ver el pedido completo</summary><p className="mt-1 whitespace-pre-line rounded-lg bg-surface p-2">{par.tema}{par.indicaciones_agente ? `\n\n${par.indicaciones_agente}` : ''}</p></details>

@@ -35,7 +35,7 @@ lo de la campaña. Historia completa: `docs/handoff/marketing.md` §0.34 a §0.4
 |---|---|
 | `campana.json` | Oferta, texto de cada día (segmento, palabra, fotos, láminas, caption), cola común, 6 anuncios, `anuncios_config`. Las cifras van como marcas: `{cprecio:CODIGO:region}`, `{cahorro:…}`, `{cm2:…}`, `{cat:CODIGO}`, `{catbasico:…}`, `{airroi:…}`, `{trad:…}`, `{cupos_frase}`, `{faltan}`, `{semanas_carnaval}` |
 | `../../src/data/black-friday-palabras.json` | Palabras clave (PRECIO, AIRBNB, TERRENO, ECUADOR, GLAMPING, OFICINA, CEO): segmento, promesa, entrega y privado (`dm`). Compartido con bf-agente |
-| `fotos.json` | Las 74 fotos: `usar` (Byron decide), `foco` (encuadre sin cortar cabezas), `segmentos` |
+| `fotos.json` | Las fotos: `usar` (Byron decide), `foco` (encuadre sin cortar cabezas), `segmentos`, `propia` y `cuenta` (2026-11-07: sin `propia: true` es **referente** → «Referente · obra» en la imagen, línea en el caption y `parametros.referentes`; registro en `src/data/obras-fotos.json`) |
 | `generar.py` | Dibuja láminas, historias y anuncios, pone la marca de agua, sube y crea o actualiza filas |
 | `medir.py` | Reservas pagadas por pieza, palabra y anuncio (el éxito de la campaña) |
 | `apagar.py` | Apagado del 28-nov |

@@ -9,6 +9,7 @@ import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { aplicarMarca, fichaPorCuenta, fichasDeMarca, puedeSalirPor, reglasDe } from '@/lib/marketing/marcas'
+import { motivoReferentes } from '@/lib/marketing/referentes'
 import { rellenarAgenda } from '@/lib/marketing/produccion-continua'
 import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
 import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
@@ -67,11 +68,14 @@ function parametrosDe(body: any) {
         publico: String(body.estrategia.publico || '').trim().slice(0, 200), dolor: String(body.estrategia.dolor || '').trim().slice(0, 200),
         llamada: ['comentar', 'whatsapp', 'enlace'].includes(body.estrategia.llamada) ? body.estrategia.llamada : 'comentar' } } : {}),
       // Lo adjuntado desde la Biblioteca del Estudio, ya resuelto (texto y enlaces), para que el agente no dependa de consultas extra
-      ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown; urls?: unknown }) => ({
+      ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown; urls?: unknown; referente?: { obra?: unknown; cuenta?: unknown } | null }) => ({
         tipo: String(a.tipo || 'elemento').slice(0, 20), nombre: String(a.nombre || '').slice(0, 140), texto: String(a.texto || '').slice(0, 4000),
         url: typeof a.url === 'string' && /^https:\/\//.test(a.url) ? a.url.slice(0, 800) : undefined,
         // las láminas de un carrusel de referencia (2026-10-28)
-        ...(Array.isArray(a.urls) ? { urls: a.urls.map(String).filter((u: string) => /^https:\/\//.test(u)).slice(0, 20).map((u: string) => u.slice(0, 800)) } : {}) })) } : {}),
+        ...(Array.isArray(a.urls) ? { urls: a.urls.map(String).filter((u: string) => /^https:\/\//.test(u)).slice(0, 20).map((u: string) => u.slice(0, 800)) } : {}),
+        // obra de otra empresa (2026-11-07): el motor exige «Referente · obra» en la lámina que la use, la línea del caption y parametros.referentes
+        ...(a.referente && typeof a.referente.obra === 'string' && a.referente.obra.trim()
+          ? { referente: { obra: a.referente.obra.trim().slice(0, 120), cuenta: String(a.referente.cuenta || '').trim().slice(0, 40) || null } } : {}) })) } : {}),
       // Controles de cada motor: solo listas de nombres cortos (el motor ignora lo que no conoce)
       ...(body.hf_config && typeof body.hf_config === 'object' ? { hf_config: {
         ejemplo: String(body.hf_config.ejemplo || '').slice(0, 60), subtitulos: String(body.hf_config.subtitulos || 'motor').slice(0, 60),
@@ -249,8 +253,11 @@ export async function POST(request: NextRequest) {
         if (!id || !/^\d{8,25}$/.test(String(cuenta_ig || ''))) return NextResponse.json({ error: 'Elige la cuenta de Instagram' }, { status: 400 })
         const programada = !cuando || cuando === 'ahora' ? ahora : new Date(cuando).toISOString()
         if (programada === 'Invalid Date' || Number.isNaN(Date.parse(programada))) return NextResponse.json({ error: 'Fecha inválida' }, { status: 400 })
-        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption,propiedad_nombre').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
         if (!pz) return NextResponse.json({ error: 'La pieza ya no está lista para publicar' }, { status: 409 })
+        // Referentes (2026-11-07): con fotos de una obra que no es de 321 y sin su etiqueta, su línea o parametros.referentes, no se programa
+        const motivoRef = motivoReferentes(pz)
+        if (motivoRef) return NextResponse.json({ error: motivoRef }, { status: 400 })
         // Si el reel pide comentar una palabra, tiene que entregar algo REAL (Byron, 2026-10-26): sin entregable no se publica
         const parPz = (pz.parametros || {}) as { palabra_clave?: string; mensaje_dm?: string; entregable?: { id: string } }
         const palabraPz = parPz.palabra_clave || palabraDelTexto(pz.caption)
@@ -289,6 +296,9 @@ export async function POST(request: NextRequest) {
       }
 
       case 'aprobar': {
+        const { data: rev } = await db.from('publicaciones_programadas').select('caption,propiedad_nombre,parametros').eq('id', body.id).maybeSingle()
+        const motivoRef = rev ? motivoReferentes(rev) : null
+        if (motivoRef) return NextResponse.json({ error: motivoRef }, { status: 400 })
         const { data, error } = await db.from('publicaciones_programadas')
           .update({ estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, intentos: 0, updated_at: ahora })
           .eq('id', body.id).eq('estado', 'por_aprobar').select()

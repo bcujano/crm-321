@@ -165,6 +165,55 @@ class Datos:
 # ───────────────────────── dibujo ─────────────────────────
 # Todas las fotos que se pueden usar, con su encuadre (fotos.json): Byron decide cuáles van («usar») y ninguna corta cabezas («foco»).
 CATALOGO_FOTOS = {f["id"]: f for f in json.loads((AQUI / "fotos.json").read_text(encoding="utf-8"))["fotos"]}
+# Referentes (Byron, 2026-11-07: «que se etiquete a los proyectos referentes como tal, para que cumpla»). De quién es cada obra: un solo
+# lugar, src/data/obras-fotos.json (lo lee también el control del publicador, lib/marketing/referentes.ts). Una foto es propia solo si el
+# registro lo dice; si no, es REFERENTE: la imagen lleva «Referente · <obra>», el texto su línea y parametros.referentes la obra.
+REGISTRO = json.loads((RAIZ / "src/data/obras-fotos.json").read_text(encoding="utf-8"))
+REFERENTES_PIEZA: list[dict] = []   # obras referentes de la pieza que se está dibujando (en orden, sin repetir)
+ULTIMA_FOTO = [""]
+
+
+def referente_de(codigo: str) -> dict | None:
+    """{obra, cuenta} si la foto es de otra empresa; None si es de 321. Sin dato en el registro o en fotos.json: referente."""
+    f = CATALOGO_FOTOS[codigo]
+    reg = next((o for o in REGISTRO["obras"] if o["obra"] == f["obra"] or f["obra"] in o.get("alias", [])), None)
+    if reg is None:
+        reg = next((o for o in REGISTRO["obras"] if any(f["archivo"].startswith(c) for c in o.get("carpetas", []))), None)
+    if f.get("propia") is not None and reg is not None and bool(f["propia"]) != bool(reg["propia"]):
+        raise ValueError(f"fotos.json dice que {codigo} es {'propia' if f['propia'] else 'referente'} y src/data/obras-fotos.json dice lo contrario")
+    if (reg or {}).get("propia") or f.get("propia") is True:
+        return None
+    return {"obra": f["obra"], "cuenta": f.get("cuenta") or (reg or {}).get("cuenta")}
+
+
+def etiqueta_referente(codigo: str, abajo: int = 30) -> str:
+    """La etiqueta visible: esquina inferior derecha, pequeña y sobria (estilo 321: calma, sin tapar el texto). Vacía si la foto es de 321."""
+    r = referente_de(codigo)
+    if not r:
+        return ""
+    texto = f"Referente · {r['obra']}" + (f" · {r['cuenta']}" if r.get("cuenta") else "")
+    return (f'<p class="referente" style="position:absolute;right:32px;bottom:{abajo}px;max-width:760px;font:500 26px/1.2 Inter;letter-spacing:.04em;'
+            f'color:var(--crema);background:rgba(12,11,10,.62);border:1px solid rgba(200,168,117,.45);border-radius:6px;padding:8px 14px;text-align:right">{e(texto)}</p>')
+
+
+def referentes_de_pieza() -> list[dict]:
+    """Lo que va en parametros.referentes: cada obra una vez, con etiqueta_visible (dibujar() ya comprobó que se ve)."""
+    return [{**r, "etiqueta_visible": True} for r in REFERENTES_PIEZA]
+
+
+def linea_referentes(refs: list[dict]) -> str:
+    """«Referente: La Aldea, Olón (@la.aldea.olon). No es una obra de 321.» (misma regla que lib/marketing/referentes.ts → lineaReferentes)."""
+    if not refs:
+        return ""
+    obras = "; ".join(r["obra"] + (f" ({r['cuenta']})" if r.get("cuenta") else "") for r in refs)
+    cierre = REGISTRO["caption"]["cierre"]
+    return f"{REGISTRO['caption']['prefijo']}: {obras}. " + (cierre.replace("No es una obra", "No son obras") if len(refs) > 1 else cierre)
+
+
+def con_referentes(caption: str, refs: list[dict]) -> str:
+    return caption + ("\n\n" + linea_referentes(refs) if refs else "")
+
+
 USOS: dict[str, int] = {}
 DONDE: dict[str, list[str]] = {}   # foto → piezas donde va (para el control de fotos de Byron)
 PIEZA_ACTUAL = [""]
@@ -182,6 +231,10 @@ def foto(codigo: str) -> tuple[str, str]:
         raise FileNotFoundError(ruta)
     USOS[codigo] = USOS.get(codigo, 0) + 1
     DONDE.setdefault(codigo, []).append(PIEZA_ACTUAL[0])
+    ULTIMA_FOTO[0] = codigo
+    r = referente_de(codigo)
+    if r and r["obra"] not in [x["obra"] for x in REFERENTES_PIEZA]:
+        REFERENTES_PIEZA.append(r)
     return f"background-image:url('{ruta.as_uri()}');background-position:{f['foco']}", f["obra"]
 
 
@@ -238,7 +291,7 @@ def lamina_portada(l: dict, f: int) -> str:
 <div style="position:absolute;left:72px;right:72px;top:72px;display:flex;justify-content:space-between"><span class="marca">Black Friday · 321</span><span class="marca" style="color:var(--crema)">{cuenta_regresiva(f)}</span></div>
 <div style="position:absolute;left:72px;right:72px;bottom:96px">
 <h1 class="serif" style="font-size:118px;line-height:.98">{titulo_con_ahorro(l['t'])}</h1>
-<p class="sub" style="margin-top:34px;max-width:900px">{e(l['s'])}</p></div>""", 1080, 1350)
+<p class="sub" style="margin-top:34px;max-width:900px">{e(l['s'])}</p></div>{etiqueta_referente(l["foto"], 22)}""", 1080, 1350)
 
 
 def lamina_foto(l: dict, n: int) -> str:
@@ -248,7 +301,8 @@ def lamina_foto(l: dict, n: int) -> str:
 <div style="position:absolute;left:72px;right:72px;top:790px">
 <h2 class="serif" style="font-size:84px;line-height:1.02">{titulo_con_ahorro(l['t'])}</h2>
 <p class="sub" style="margin-top:28px">{e(l['s'])}</p></div>
-<div class="pie" style="position:absolute;left:72px;bottom:72px">Black Friday de cargotectura · {n}</div>""", 1080, 1350)
+<div class="pie" style="position:absolute;left:72px;bottom:72px">Black Friday de cargotectura · {n}</div>
+<div style="position:absolute;left:0;right:0;top:0;height:760px">{etiqueta_referente(l["foto"], 24)}</div>""", 1080, 1350)
 
 
 # Lo que lleva la reserva de Black Friday (COMERCIAL 321, 2026-11-03). Los precios de cada bono van en el texto, no aquí.
@@ -278,7 +332,7 @@ def lamina_cierre(foto_cod: str, f: int, palabra: str, promesa: str) -> str:
 <p class="serif" style="font-size:110px;line-height:1;margin-top:40px">Comenta</p>
 <p class="serif" style="font-size:{170 if len(palabra) <= 7 else 140}px;line-height:.95;color:var(--laton)">{palabra}</p>
 <p class="serif" style="font-size:64px;line-height:1.08;margin-top:30px">y {e(promesa)}.</p>
-<p class="pie" style="margin-top:80px">Hasta el viernes 27 de noviembre, 23:59 (hora de Ecuador)</p></div>""", 1080, 1350)
+<p class="pie" style="margin-top:80px">Hasta el viernes 27 de noviembre, 23:59 (hora de Ecuador)</p></div>{etiqueta_referente(foto_cod)}""", 1080, 1350)
 
 
 def historia(tipo: str, d: Datos, fecha: dt.date, dia: dict | None) -> tuple[str, str]:
@@ -321,7 +375,8 @@ def historia(tipo: str, d: Datos, fecha: dt.date, dia: dict | None) -> tuple[str
 <p class="sub" style="font-size:40px;margin-top:24px;color:var(--crema)">10 % en 60 m² o más y 5 % en 30 m². Aseguras el precio con una reserva de $600 que se descuenta completa del total.</p>
 <p class="sub" style="font-size:40px;margin-top:18px">{e(cupos)}. 20 minutos gratis con el CEO de 321.</p></div>{cta}"""
         alt = f"Foto: {nombre}. Oferta: hasta 10 % de descuento (10 % en 60 m² o más, 5 % en 30 m²), el precio se asegura con una reserva de $600 que se descuenta completa del total; 10 días para firmar y 100 % de vuelta si desistes; {cupos}; 20 minutos gratis con el CEO de 321. {cuenta_regresiva(f)}. {accion}"
-    return pagina(cuerpo, 1080, 1920), alt
+    # Etiqueta de referente sobre la barra de respuesta de Instagram y bajo la llamada (no tapa texto ni la pastilla)
+    return pagina(cuerpo + etiqueta_referente(ULTIMA_FOTO[0], 215), 1080, 1920), alt
 
 
 def anuncio_imagen(a: dict, d: Datos, fecha: dt.date) -> str:
@@ -332,7 +387,7 @@ def anuncio_imagen(a: dict, d: Datos, fecha: dt.date) -> str:
 <div style="position:absolute;left:72px;right:72px;top:72px"><span class="marca">Black Friday · Cargotectura 321</span></div>
 <div style="position:absolute;left:72px;right:72px;bottom:96px"><h1 class="serif" style="font-size:120px;line-height:.98">{titulo_con_ahorro(t)}</h1>
 <p class="sub" style="margin-top:30px">{e(s)}</p>
-<p class="pie" style="margin-top:36px">Black Friday hasta el viernes 27 de noviembre, 23:59 · Escríbenos {a["palabra"]}</p></div>""", 1080, 1350)
+<p class="pie" style="margin-top:36px">Black Friday hasta el viernes 27 de noviembre, 23:59 · Escríbenos {a["palabra"]}</p></div>{etiqueta_referente(a["fuente"])}""", 1080, 1350)
 
 
 def dibujar(navegador, html_txt: str, w: int, h: int, destino: Path, semilla: str, indice: int) -> Path:
@@ -344,6 +399,17 @@ def dibujar(navegador, html_txt: str, w: int, h: int, destino: Path, semilla: st
     fuente.write_text(html_txt, encoding="utf-8")
     pag.goto(fuente.as_uri(), wait_until="networkidle")
     pag.evaluate("document.fonts.ready")
+    if 'class="referente"' in html_txt:
+        # Control fijo (2026-11-07): la etiqueta «Referente · obra» tiene que verse entera, encima de todo y legible; si no, no hay pieza.
+        etiquetas = pag.evaluate("""() => [...document.querySelectorAll('.referente')].map(n => {
+          const r = n.getBoundingClientRect(), cs = getComputedStyle(n), arriba = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)
+          return {texto: n.textContent.trim(), dentro: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.width > 0,
+                  visible: cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity >= 0.9, arriba: !!arriba && (arriba === n || n.contains(arriba)),
+                  px: parseFloat(cs.fontSize)} })""")
+        malas = [x for x in etiquetas if not (x["texto"].startswith("Referente · ") and x["dentro"] and x["visible"] and x["arriba"] and x["px"] >= 24)]
+        if not etiquetas or malas:
+            pag.close()
+            raise RuntimeError(f"La etiqueta de referente no se ve en {destino.name}: {malas or 'no está'}")
     # Cajas del texto dibujado: la marca de agua va por el borde, encima de la foto, pero sin tapar letras.
     textos = pag.evaluate("""() => [...document.querySelectorAll('h1,h2,p,span')].filter(n => n.textContent.trim()).map(n => {
       const r = n.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] })""")
@@ -471,6 +537,7 @@ def hacer_dia(nav, d: Datos, crm: CRM | None, dia: dict) -> None:
     misma = [k for k, x in CATALOGO_FOTOS.items() if x["usar"] and k.startswith(obra + "/") and k not in propias]
     angulo = min(misma, key=lambda k: (USOS.get(k, 0), k)) if misma else laminas[0]["foto"]
     dia = {**dia, "_fotos": {"cuenta": elegidas[1], "angulo": angulo, "oferta": elegidas[2]}}
+    REFERENTES_PIEZA.clear()
     htmls = [lamina_portada(laminas[0], f), lamina_foto(laminas[1], 2), lamina_foto(laminas[2], 3), lamina_oferta(d, fecha),
              lamina_cierre(f_cierre, f, palabra, promesa)]
     jpgs = [dibujar(nav, h, 1080, 1350, carpeta / f"lamina-{i + 1:02d}.jpg", semilla, i) for i, h in enumerate(htmls)]
@@ -480,10 +547,11 @@ def hacer_dia(nav, d: Datos, crm: CRM | None, dia: dict) -> None:
         "factibilidad del proyecto, inspección preentrega con informe firmado, 3 meses de administración de Airbnb sin comisión, tu suite publicada en las cuentas "
         "de 321 y precio 2026 asegurado.",
         f"Fondo oscuro sobre {CATALOGO_FOTOS[f_cierre]['obra']}. «Comenta {palabra} y {promesa}». Hasta el viernes 27 de noviembre, 23:59."]
-    caption = d.llenar(dia["caption"] + "\n\n" + d.campana["caption_cola"], fecha, palabra)
+    refs = referentes_de_pieza()   # dibujar() ya comprobó que cada lámina con foto ajena muestra su etiqueta
+    caption = con_referentes(d.llenar(dia["caption"] + "\n\n" + d.campana["caption_cola"], fecha, palabra), refs)
     (carpeta / "texto.txt").write_text(caption + "\n\n--- alt ---\n" + "\n".join(alts), encoding="utf-8")
-    historias = [historia(t, d, fecha, dia) for t in ("cuenta", "angulo", "oferta")]
-    hj = [dibujar(nav, h, 1080, 1920, carpeta / f"historia-{i + 1}.jpg", f"{CAMPANA}-{dia['fecha']}-h", i + 1) for i, (h, _) in enumerate(historias)]
+    historias = historias_con_referentes(d, fecha, dia)
+    hj = [dibujar(nav, h, 1080, 1920, carpeta / f"historia-{i + 1}.jpg", f"{CAMPANA}-{dia['fecha']}-h", i + 1) for i, (h, _, _) in enumerate(historias)]
     print(f"{dia['fecha']} · {dia['angulo']} · dibujado en {carpeta}", flush=True)
     if not crm:
         return
@@ -495,13 +563,24 @@ def hacer_dia(nav, d: Datos, crm: CRM | None, dia: dict) -> None:
         cod = (previa or {}).get("parametros", {}).get("codigo_pieza") or codigo("C")
         urls = [crm.subir(f"contenido-ia/{fid}/lamina-{i + 1:02d}.jpg", j, "image/jpeg") for i, j in enumerate(jpgs)]
         p = parametros_base(crm, d, {"bf_clave": clave, "angulo": dia["angulo"], "codigo_pieza": cod, "alt_textos": alts, "formato": "4:5",
-                                     "motor_imagen": "carrusel", "portada_url": urls[0], "solo_local": True}, palabra)
+                                     "motor_imagen": "carrusel", "portada_url": urls[0], "solo_local": True, "referentes": refs}, palabra)
         crm.guardar(fila("carrusel", f"Black Friday cargotectura · {dia['fecha'][8:]} nov · {palabra} · {dia['angulo']}", caption, urls, utc(fecha, HORA_PIEZA), p, fid), previa)
         print(f"  carrusel por aprobar: {fid} ({cod})", flush=True)
-    subir_historias(crm, d, fecha, hj, [a for _, a in historias], palabra=palabra)
+    subir_historias(crm, d, fecha, hj, [a for _, a, _ in historias], palabra=palabra, refs=[r for _, _, r in historias])
 
 
-def subir_historias(crm: CRM, d: Datos, fecha: dt.date, jpgs: list[Path], alts: list[str], horas: list[str] = HORAS_HISTORIAS, palabra: str = "PRECIO") -> None:
+def historias_con_referentes(d: Datos, fecha: dt.date, dia: dict) -> list[tuple[str, str, list[dict]]]:
+    """Las 3 historias del día, cada una con sus referentes (cada historia es su propia pieza)."""
+    salida = []
+    for t in ("cuenta", "angulo", "oferta"):
+        REFERENTES_PIEZA.clear()
+        h, alt = historia(t, d, fecha, dia)
+        salida.append((h, alt, referentes_de_pieza()))
+    return salida
+
+
+def subir_historias(crm: CRM, d: Datos, fecha: dt.date, jpgs: list[Path], alts: list[str], horas: list[str] = HORAS_HISTORIAS, palabra: str = "PRECIO",
+                    refs: list[list[dict]] | None = None) -> None:
     nombres = ["cuenta regresiva", "ángulo del día", "la oferta"]
     for i, (j, alt) in enumerate(zip(jpgs, alts)):
         clave = f"{fecha.isoformat()}-historia-{i + 1}"
@@ -510,8 +589,9 @@ def subir_historias(crm: CRM, d: Datos, fecha: dt.date, jpgs: list[Path], alts: 
             continue
         fid = previa["id"] if previa else str(uuid.uuid4())
         url = crm.subir(f"contenido-ia/{fid}/historia.jpg", j, "image/jpeg")
-        p = parametros_base(crm, d, {"bf_clave": clave, "origen": "campana", "alt_textos": [alt], "formato": "9:16"}, palabra)
-        crm.guardar(fila("story", f"Black Friday · historia {fecha.day} nov · {nombres[i]}", f"Historia: {alt}", [url], utc(fecha, horas[i]), p, fid), previa)
+        r = (refs or [[]] * len(jpgs))[i]
+        p = parametros_base(crm, d, {"bf_clave": clave, "origen": "campana", "alt_textos": [alt], "formato": "9:16", "referentes": r}, palabra)
+        crm.guardar(fila("story", f"Black Friday · historia {fecha.day} nov · {nombres[i]}", con_referentes(f"Historia: {alt}", r), [url], utc(fecha, horas[i]), p, fid), previa)
     print(f"  3 historias por aprobar del {fecha.isoformat()}", flush=True)
 
 
@@ -522,8 +602,8 @@ def hacer_hoy(nav, d: Datos, crm: CRM | None, reel: Path | None) -> None:
     carpeta.mkdir(parents=True, exist_ok=True)
     dia = {"palabra": "PRECIO", "laminas": [{"foto": "chim/10", "t": "Lujo a menos de $700 por m²", "s": "Suites y casas de 60 m² o más, en Quito y los valles. + IVA."}],
            "_fotos": {"cuenta": "chim/10", "angulo": "chim/09", "oferta": "ayangue/09"}}
-    historias = [historia(t, d, fecha, dia) for t in ("cuenta", "angulo", "oferta")]
-    hj = [dibujar(nav, h, 1080, 1920, carpeta / f"historia-{i + 1}.jpg", f"{CAMPANA}-hoy-h", i + 1) for i, (h, _) in enumerate(historias)]
+    historias = historias_con_referentes(d, fecha, dia)
+    hj = [dibujar(nav, h, 1080, 1920, carpeta / f"historia-{i + 1}.jpg", f"{CAMPANA}-hoy-h", i + 1) for i, (h, _, _) in enumerate(historias)]
     caption = d.llenar(d.campana["hoy"]["caption"] + "\n\n" + d.campana["caption_cola"], fecha)
     (carpeta / "texto.txt").write_text(caption, encoding="utf-8")
     print(f"hoy · dibujado en {carpeta}", flush=True)
@@ -541,7 +621,7 @@ def hacer_hoy(nav, d: Datos, crm: CRM | None, reel: Path | None) -> None:
             p = parametros_base(crm, d, {"bf_clave": clave, "angulo": "obra", "codigo_pieza": cod, "formato": "9:16", "portada_url": portada_url}, "PRECIO")
             crm.guardar(fila("reel", "Black Friday cargotectura · 3 nov · reel principal", caption, [url], utc(fecha, "20:00"), p, fid), previa)
             print(f"  reel por aprobar: {fid} ({cod})", flush=True)
-    subir_historias(crm, d, fecha, hj, [a for _, a in historias], ["19:30", "20:30", "21:30"])
+    subir_historias(crm, d, fecha, hj, [a for _, a, _ in historias], ["19:30", "20:30", "21:30"], refs=[r for _, _, r in historias])
 
 
 def hacer_anuncios(nav, d: Datos, crm: CRM | None, reel_url: str | None) -> None:
@@ -552,6 +632,7 @@ def hacer_anuncios(nav, d: Datos, crm: CRM | None, reel_url: str | None) -> None
     for a in d.campana["anuncios"]:
         textos = {k: d.llenar(a[k], fecha, a["palabra"]) for k in ("titulo", "texto", "descripcion")}
         url = reel_url
+        REFERENTES_PIEZA.clear()
         if "imagen" in a:
             j = dibujar(nav, anuncio_imagen(a, d, fecha), 1080, 1350, carpeta / f"{a['id']}.jpg", f"{CAMPANA}-{a['id']}", 2)
             url = crm.subir(f"campanas/{CAMPANA}/{a['id']}.jpg", j, "image/jpeg") if crm else str(j)
@@ -559,7 +640,10 @@ def hacer_anuncios(nav, d: Datos, crm: CRM | None, reel_url: str | None) -> None
         print(f"anuncio {a['id']}: {textos['titulo']}", flush=True)
         if not crm or not url:
             continue
-        cont = {"url": url, "urls": [url], "campana": CAMPANA, "formato": a["formato"], **textos, "boton": "WHATSAPP_MESSAGE", "mensaje_whatsapp": a["palabra"], "segmento": a["segmento"],
+        refs = referentes_de_pieza() if "imagen" in a else []
+        if refs:   # el texto del anuncio también lo dice (misma línea que las publicaciones)
+            textos["texto"] = con_referentes(textos["texto"], refs)
+        cont = {"url": url, "urls": [url], "campana": CAMPANA, "formato": a["formato"], **textos, "referentes": refs, "boton": "WHATSAPP_MESSAGE", "mensaje_whatsapp": a["palabra"], "segmento": a["segmento"],
                 "cuenta_publicidad": "Le Paysage Properties", "pagina": "321 Negocios Inmobiliario", "instagram": "@tresdosuno.inmo",
                 "estado": "por_aprobar", "nota": "Creativo listo para Meta. No se creó nada en Meta: el presupuesto y la publicación los decide Byron."}
         h = {**crm.h, "Content-Type": "application/json", "Prefer": "return=representation"}

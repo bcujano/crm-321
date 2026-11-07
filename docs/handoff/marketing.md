@@ -3,6 +3,22 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.44 · 2026-11-07 — Referentes: fotos de obras ajenas etiquetadas o no salen (LEER si creas o programas piezas con fotos de proyectos)
+
+- Orden de Byron tras el reclamo de Hawkay Glamping: «que se etiquete a los proyectos referentes como tal, para que cumpla». Regla
+  completa y archivos en `docs/42-fabrica-de-carruseles.md` → «Referentes». Registro único: `src/data/obras-fotos.json`.
+- **Control nuevo en el publicador** (`api/post-pro/schedule`) y al aprobar/publicar (`api/contenido-ia`): pieza con foto de una obra
+  ajena sin etiqueta visible, sin la línea «Referente: …» o sin `parametros.referentes` → `error` con el motivo. **Consecuencia:** las
+  piezas ya programadas de Black Friday con fotos de Stellar Suite, Cabina Ayangue, La Aldea, Gas Plaza, el restaurante y la oficina de
+  Riobamba (53 al 7-nov, lista en el informe de la sesión «referentes») **quedarán en error a su hora** si nadie las rehace. No se
+  cancelaron ni regeneraron. Para rehacerlas con la etiqueta: `generar.py --subir --corregir-programadas [--dia …]` (conserva hora y aprobación).
+- `generar.py` ya dibuja «Referente · obra» (esquina inferior), lo verifica en el navegador, agrega la línea al caption y guarda
+  `parametros.referentes` (`[{obra, cuenta, etiqueta_visible}]`, lo que lee `esReferente` del agente de respuestas). Muestra local: `generar.py --dia 2026-11-19` (La Aldea).
+- Fábrica de carruseles (postpro-321 `afc180d`): adjuntos referentes → etiqueta exigida por `revision_carrusel`. **El estudio local de la
+  PC necesita `git pull` y reinicio** (entre trabajos, por la sesión que lo lleva) para tomar el cambio.
+- Ya publicado sin etiqueta (no se tocó): el reel del 3-nov R-V9RP (videos de Stellar Suite, Hawkay y Cabina Ayangue) y las piezas de BF
+  publicadas del 3 al 7-nov. Decide Byron.
+
 ## §0.43 · 2026-11-07 — Hawkay, referentes y modo sarcástico (LEER si creas piezas con fotos de obras ajenas o tocas respuestas en redes)
 
 - Fotos de obras ajenas **solo etiquetadas como referente** (imagen + línea «Referente: …» en el texto + `parametros.referentes`). Sin

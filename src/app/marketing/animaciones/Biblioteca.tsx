@@ -10,11 +10,13 @@ import { supabase } from '@/lib/supabase'
 import { toast } from '@/lib/toast'
 import catalogo from '@/lib/motores/hyperframes-catalogo.json'
 import { PLANTILLAS_REMOTION, PROMPTS_SISTEMA, type ItemBiblioteca } from '@/lib/motores/biblioteca-semillas'
+import { referenteDeArchivo, type Referente } from '@/lib/marketing/referentes'
 import { Bento } from './Bento'
 import { EstilosBiblioteca, type FilaEstilo } from './EstilosBiblioteca'
 import { Muestra } from './Muestra'
 
-export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[] }   // urls: las láminas de un carrusel
+// urls: las láminas de un carrusel · referente: obra de otra empresa (los archivos de «Referencias» lo son salvo los marcados como propios, 2026-11-07)
+export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[]; referente?: Referente | null }
 type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'sonido'
 const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Referencias'], ['sonido', 'Música con licencia']]
 interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null; vid?: string | null }
@@ -24,7 +26,8 @@ const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-
 function aAdjunto(it: ItemBiblioteca): Adjunto {
   const c = it.contenido || {}
   const extra = [c.colores?.length ? `Colores: ${c.colores.join(', ')}` : '', c.fuentes?.length ? `Fuentes: ${c.fuentes.join(', ')}` : ''].filter(Boolean).join(' · ')
-  return { clave: it.id, tipo: it.tipo, nombre: it.nombre, texto: [c.texto, it.descripcion, extra].filter(Boolean).join('\n').slice(0, 4000), url: (c.url as string) || it.preview_url || undefined, ...(Array.isArray(c.urls) ? { urls: c.urls as string[] } : {}) }
+  return { clave: it.id, tipo: it.tipo, nombre: it.nombre, texto: [c.texto, it.descripcion, extra].filter(Boolean).join('\n').slice(0, 4000), url: (c.url as string) || it.preview_url || undefined, ...(Array.isArray(c.urls) ? { urls: c.urls as string[] } : {}),
+    referente: referenteDeArchivo(it) }
 }
 
 function Imagen({ src, alt }: { src?: string | null; alt: string }) {
