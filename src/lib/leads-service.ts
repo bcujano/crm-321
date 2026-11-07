@@ -391,7 +391,8 @@ export async function autoActivateSequence(leadId: string, newStage: string, opt
   const { data: dueno } = await db().from('leads').select('tags,no_contactar,familia').eq('id', leadId).maybeSingle()
   const sequence = await getSequenceForStage(newStage, dueno?.familia)
   if (!sequence) return false
-  if ((dueno?.tags || []).some((t: string) => /^(creator|aiuda)$/i.test(t)) || dueno?.no_contactar) return false
+  const { esClienteAiuda } = await import('./cadencia')
+  if ((dueno && esClienteAiuda(dueno)) || dueno?.no_contactar) return false
 
   const supabase = db()
   const now = new Date()

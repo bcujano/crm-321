@@ -13,8 +13,9 @@ export const HORIZONTE_DIAS = 365
 /** Minutos entre un lead y el siguiente dentro de una oleada (máximo 1, pedido de Byron). */
 export const ESPACIADO_OLEADA_MIN = 1
 
-/** Clientes de AiUDA que entraron desde Creator: llevan su propio proceso, el seguimiento automático de INMO no los toca. */
-export const esClienteAiuda = (l: { tags?: string[] | null }) => (l.tags || []).some((t) => /^(creator|aiuda)$/i.test(String(t)))
+/** Clientes de AiUDA (entraron desde Creator o son de la línea IA): el seguimiento automático de INMO no los toca. Los de la línea IA
+ *  reciben el suyo por el número de AiUDA (`lib/aiuda/seguimiento.ts`). */
+export const esClienteAiuda = (l: { tags?: string[] | null; familia?: string | null }) => l.familia === 'servicios_ia' || (l.tags || []).some((t) => /^(creator|aiuda)$/i.test(String(t)))
 const GAP_COLA = (n: number) => (n <= 3 ? 30 : 45)   // días entre pasos de la fase de nutrición (n = 1.º, 2.º, 3.º…)
 
 /** Minuto fijo de cada lead entre las 9:00 y las 10:29: reparte los envíos de la mañana en vez de mandarlos todos en la misma ráfaga. */

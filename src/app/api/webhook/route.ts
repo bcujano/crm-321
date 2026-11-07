@@ -420,7 +420,10 @@ export async function GET(request: NextRequest) {
           for (const e of env || []) { const a = yaRecibidas.get(e.lead_id as string) || []; a.push(e.plantilla as string); yaRecibidas.set(e.lead_id as string, a) }
         }
         const ahoraMs = Date.now()
-        const habilitados0 = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => { const e = estadoLead.get(String(f.lead_id)); return !(e?.no_contactar || (e?.pausa_hasta && new Date(e.pausa_hasta).getTime() > ahoraMs)) })
+        // Clientes de la línea IA: su seguimiento sale por el número de AiUDA (lib/aiuda/seguimiento.ts), nunca por el de 321. Lo que les quede aquí se cancela.
+        const deAiuda = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => (f.leads as { familia?: string } | null)?.familia === 'servicios_ia').map((f: Record<string, unknown>) => String(f.id))
+        if (deAiuda.length) await supabase.from('scheduled_follow_ups').update({ status: 'cancelled' }).in('id', deAiuda).eq('status', 'pending')
+        const habilitados0 = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => { const e = estadoLead.get(String(f.lead_id)); return !deAiuda.includes(String(f.id)) && !(e?.no_contactar || (e?.pausa_hasta && new Date(e.pausa_hasta).getTime() > ahoraMs)) })
         // «Post videollamada» nunca antes de la videollamada (2026-10-26: Andrea iba a recibir el «resumen de la reunión» un día ANTES de su cita).
         // Si el lead tiene una cita por venir, todo su post-videollamada pendiente se corre para empezar 24 h después de esa cita.
         const conPostVideo = [...new Set(habilitados0.filter((f: Record<string, unknown>) => f.sequence_id === 'post_videollamada').map((f: Record<string, unknown>) => String(f.lead_id)))]

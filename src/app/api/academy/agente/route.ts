@@ -1,10 +1,12 @@
 // Turno del agente de Academy y enrutador INMO/Academy. Los llama n8n con la cabecera x-webhook-secret.
 //   POST {accion:'enrutar', telefono, texto}            → {negocio, motivo}
 //   POST {accion:'responder', telefono, nombre, texto}  → {respuesta, necesita_humano}
+//   POST {accion:'humano', telefono, texto}              → la conversación ya la lleva una persona: solo se registra (clientes de IA)
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { enrutar, recibirAdjunto, turnoAcademy } from '@/lib/academy/agente'
+import { atenderClienteAiuda } from '@/lib/aiuda/seguimiento'
 
 export const maxDuration = 60
 
@@ -20,8 +22,16 @@ export async function POST(request: NextRequest) {
   if (!telefono) return NextResponse.json({ error: 'Falta el teléfono' }, { status: 400 })
   try {
     if (b.accion === 'enrutar') return NextResponse.json(await enrutar({ telefono, texto: String(b.texto || '') }))
+    if (b.accion === 'humano') {
+      // Conversación con la etiqueta «humano»: nadie responde solo, pero el mensaje de un cliente de IA queda en su Actividad (pausa su seguimiento).
+      await atenderClienteAiuda({ telefono, texto: String(b.texto || '').slice(0, 2000), responder: false })
+      return NextResponse.json({ ok: true })
+    }
     if (b.accion === 'responder') {
       const texto = String(b.texto || '').trim().slice(0, 2000)
+      // Cliente de IA de AiUDA (propuesta de servicios, no de cursos): no le habla el agente de cursos; pasa a una persona con aviso a Byron.
+      const cliente = await atenderClienteAiuda({ telefono, texto: texto || '[adjunto]' })
+      if (cliente) return NextResponse.json(cliente)
       // Audios, imágenes y archivos llegan sin texto (n8n manda «[adjunto:tipo]»): audio → que lo escriba; imagen de quien
       // tiene la inscripción pendiente → comprobante de transferencia para una persona.
       // Transcripción de audio (Whisper, hecha por n8n): costo exacto = minutos que devolvió Whisper × tarifa publicada.
