@@ -129,6 +129,26 @@ lleva a AiUDA; si en AiUDA preguntan algo inmobiliario, a Byron/321.
   trazas (respuestas, calificación, preguntas repetidas). Propone líneas exactas para la ficha (datos que faltan y respuestas buenas de
   referencia), que Byron aprueba. Se guarda en §8.
 
+## 6e · Referentes y acusaciones de obra ajena (2026-11-07, Byron)
+- **Origen:** carrusel de 321 «construir tu casa en Ecuador viviendo en el exterior» (`499146aa…`, IG `18149236174588401`) con foto de
+  Hawkay Glamping (Yambo) sin decir que era referente. Hawkay reclamó por comentario y DM; el bot respondió en público «trabajamos con
+  contenido propio o autorizado» (falso). Hecho ese día con el «dale» de Byron: 14 piezas pendientes con fotos de Hawkay **canceladas**
+  (`error_mensaje` lo dice), DM a @hawkay_yambo (referente, nunca nos adjudicamos la obra, la publicación se elimina y no vuelve a
+  aparecer). El carrusel lo borra Byron desde Instagram (la API no permite borrarlo con nuestro token). Hawkay sale del sitio, la galería
+  y la campaña Black Friday (`docs/handoff/sitio.md`).
+- **Regla de Byron:** toda obra ajena se muestra **etiquetada como referente** (imagen y texto) — la etiqueta la ponen los generadores
+  de piezas (`docs/42`, `docs/handoff/marketing.md`); el dato fijo es `publicaciones_programadas.parametros.referentes`.
+- **Modo referente** (ficha → «Cuando dicen que un referente no es nuestro», `contenido.redes.referente`: `activo`, `tono`, `ejemplos`):
+  - Se activa solo en **comentarios públicos**, con la ficha encendida, en una publicación **de referente** (`esReferente`: su texto dice
+    «referente» o la pieza tiene `parametros.referentes`) y si el comentario **acusa** (`acusacionDeObra`: «no es su proyecto», «ustedes no
+    hicieron», «robado», «engaño», «estafa», «fake», «esas fotos son de @cuenta»…).
+  - Responde con sarcasmo y humor negro (`mensajesReferente`, temperatura 0,9) y control fijo (`filtrarReferente`): sin insultos, sin
+    adjudicarse la obra, sin enlaces ni números, máximo 2 frases y siempre «es un referente» (si no, sale la primera respuesta aprobada).
+  - **Quien habla como dueño** («exigimos», «no autorizamos», «nuestras cabañas», abogados, «que la eliminen») **nunca** recibe sarcasmo:
+    pase a una persona y aviso a Byron. Igual cualquier acusación en una publicación que no es referente.
+  - 321: encendido el 2026-11-07 con el tono y 4 respuestas aprobadas. Prueba con IA real (sin enviar) en los 6 comentarios reales del día:
+    todas dicen «es un referente», ninguna insulta; el reclamo del dueño fue a persona.
+
 ## 7 · Token para responder (`META_REDES_TOKEN`, lo genera Byron)
 Usuario del sistema de Meta Business (no vence): Configuración del negocio «321 Soluciones Inmobiliarias» → Usuarios → Usuarios del
 sistema → uno con rol administrador → Asignar activos: las 4 páginas (control total) y sus 4 cuentas de Instagram → Generar token

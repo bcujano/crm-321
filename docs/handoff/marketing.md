@@ -3,6 +3,12 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.43 · 2026-11-07 — Hawkay, referentes y modo sarcástico (LEER si creas piezas con fotos de obras ajenas o tocas respuestas en redes)
+
+- Fotos de obras ajenas **solo etiquetadas como referente** (imagen + línea «Referente: …» en el texto + `parametros.referentes`). Sin
+  eso, el agente de respuestas no puede defender la publicación y la acusación va a Byron.
+- 14 piezas pendientes con fotos de Hawkay canceladas (2026-11-07); Hawkay fuera de todo. Detalle y modo sarcástico: doc 43 §6e.
+
 ## §0.42 · 2026-11-04 — Historias de Facebook (foto y video 9:16) desde el publicador (LEER si publicas historias)
 
 - Antes una pieza `story` con plataforma Facebook se omitía en silencio. Ahora sale como **historia de la página** (`lib/historia-facebook.ts`):
