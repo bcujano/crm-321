@@ -126,6 +126,23 @@ describe('control fijo antes de enviar', () => {
     expect(filtrar('Claro.', choch, '', 280, '¿Usan materiales buenos en la casa?').avisar).toBe(false)
     expect(filtrar('Claro.', choch, '', 280, 'No sé si me autorizan el crédito').avisar).toBe(false)
   })
+  // Caso real 2026-11-07 (321, comentario y DM de Hawkay Ecostays): «la eliminen» (pronombre), «fotografía» y «ni autorizamos su uso»
+  // no entraban en RECLAMO; salieron «Revisaremos el caso… para tomar acciones» y «Revisaremos de inmediato… tomaremos las acciones».
+  it('«no autorizamos su uso, exigimos que la eliminen» es un reclamo (caso Hawkay Ecostays, 2026-11-07)', () => {
+    const t = 'La fotografía que están usando es de las habitaciones ecológicas de Hawkay Ecostays. No tenemos ninguna relación con ustedes ni autorizamos su uso. Exigimos que la eliminen de inmediato.'
+    const c = filtrar('Entendemos su preocupación. Revisaremos el caso con nuestro equipo para tomar acciones.', choch, '', 280, t)
+    expect(c.avisar).toBe(true)
+    expect(c.texto).toBe('Gracias por avisarnos, te escribo por mensaje directo.')
+    expect(filtrar('Ok.', choch, '', 500, t.replace('La fotografía', 'Las fotografías')).avisar).toBe(true)
+    expect(filtrar('Ok.', choch, '', 500, 'Esa foto es nuestra, no autorizamos su uso').avisar).toBe(true)
+    expect(filtrar('Ok.', choch, '', 500, 'Por favor las retiren hoy mismo').avisar).toBe(true)
+    // Mismo día, comentario de otra persona en la publicación (llegó a n8n): «Publicidad falsa! Fotos robadas de @hawkay_yambo»
+    expect(filtrar('Ok.', choch, '', 280, 'Publicidad falsa! Fotos robadas de @hawkay_yambo').avisar).toBe(true)
+    expect(filtrar('Ok.', choch, '', 280, 'Estas imágenes son plagiadas').avisar).toBe(true)
+    expect(filtrar('Claro.', choch, '', 280, 'Me robaron el corazón esas fotos 😍').avisar).toBe(false)
+    expect(filtrar('Claro.', choch, '', 280, '¿Me pasan la fotografía del plano?').avisar).toBe(false)
+    expect(filtrar('Claro.', choch, '', 280, '¿La cocina la eliminan en la remodelación?').avisar).toBe(false)
+  })
   // Caso real 2026-11-05 (321, IG DM «Hola en la playa»): un saludo con tema en un privado es alguien que busca algo; la cortesía lo
   // dejó en «Bienvenido a 321 Soluciones Inmobiliarias.» sin preguntarle nada
   it('en un DM, un saludo que trae un tema no es solo cortesía', () => {
@@ -157,6 +174,16 @@ describe('antes del setter (privados de 321)', () => {
     expect(filtrar('Somos desarrolladora.', choch, '', 500, '¿De que rubro es tu negocio?').texto).toBe('')
     expect(noResponder('RUBRO')).toBe(null)
     expect(noResponder('¿Cuánto cuesta el rubro de pintura?')).toBe(null)
+  })
+  // Casos reales 2026-11-07: la respuesta automática de otro negocio (Hawkay Ecostays mandó su lista de precios a 321; otra cuenta
+  // mandó su mensaje de ausencia a Byron Cujano) se contestó como si fuera un cliente: «Cada estadía incluye desayuno…» desde 321.
+  it('la respuesta automática de otro negocio (precios o ausencia) no se responde', () => {
+    expect(noResponder('gracias por tu interés ✨  Disponemos de 3 opciones de hospedaje, nuestros precios varían dependiendo el tipo de cabañas, la temporada y el numero de personas. Sin embargo aquí te envío nuestros precios base:')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Hola, soybyroncujano. Gracias por tu mensaje. En este momento no podemos responderte, pero pronto nos pondremos en contacto contigo.')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Gracias por escribirnos, te responderemos a la brevedad posible.')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Gracias por tu mensaje, ¿cuánto cuesta la suite?')).toBe(null)
+    expect(noResponder('¿Me envían sus precios?')).toBe(null)
+    expect(noResponder('Gracias por la info, me interesa')).toBe(null)
   })
   it('un privado con el WhatsApp de otra marca no sale', () => {
     const dm = 'Hola, soy CBR. Byron Cujano. Cuéntame por WhatsApp cómo presupuestas hoy:\n\n👉 https://wa.me/593985663057?text=Hola'

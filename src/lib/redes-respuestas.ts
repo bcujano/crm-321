@@ -79,7 +79,11 @@ const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|a
 const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“']|(sobre|cu[aá]l es) tu nicho|qu[eé] (tipo de )?contenido est[aá]s (creando|haciendo|subiendo)|qu[eé] est[aá]s vendiendo (con|por|en) (ig|instagram)\b|(de )?qu[eé] rubro es tu (negocio|empresa|marca))/i
 // Reclamo de quien sale en una publicación (pide quitar su nombre, fotos o el post, o dice que no dio permiso): solo una persona del
 // equipo puede hacerlo, así que el agente no promete nada (caso Stelar Suites en 321, 2026-11-04: «procedemos a retirar las imágenes»)
-const RECLAMO = /(\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b[^.?!]{0,60}\b(publicaci[oó]n|post|fotos?|im[aá]gen(es)?|videos?|nombre|logo|contenido)|\b(publicaci[oó]n|fotos?|im[aá]gen(es)?|nombre|logo)\b[^.?!]{0,40}\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b|sin (nuestro|mi|su) (permiso|autorizaci[oó]n|consentimiento)|derechos de autor|\bno (nos |los |les |lo |la )?(hemos|he|han|hab[ií]amos) (autorizado|dado (el )?permiso)|\bno (usen|use|utilicen|publiquen|suban) (nuestr[ao]s?|mis?) (casa|propiedad|fotos?|im[aá]gen(es)?|videos?|nombre|logo|marca))/i
+// También «fotografía», «no/ni autorizamos su uso» y «que la(s) eliminen/retiren» con pronombre (caso Hawkay Ecostays en 321, 2026-11-07)
+const RECLAMO = /(\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b[^.?!]{0,60}\b(publicaci[oó]n|post|foto(graf[ií]a)?s?|im[aá]gen(es)?|videos?|nombre|logo|contenido)|\b(publicaci[oó]n|foto(graf[ií]a)?s?|im[aá]gen(es)?|nombre|logo)\b[^.?!]{0,40}\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b|sin (nuestro|mi|su) (permiso|autorizaci[oó]n|consentimiento)|derechos de autor|\bno (nos |los |les |lo |la )?(hemos|he|han|hab[ií]amos) (autorizado|dado (el )?permiso)|\bno (usen|use|utilicen|publiquen|suban) (nuestr[ao]s?|mis?) (casa|propiedad|foto(graf[ií]a)?s?|im[aá]gen(es)?|videos?|nombre|logo|marca)|\b(no|ni) (autorizamos|autoric[eé]|autorizo) (su|el) uso|\b(las?|los?) (quiten|retiren|borren|eliminen)\b|\b(foto(graf[ií]a)?s?|im[aá]gen(es)?|videos?|publicidad|contenido)\b[^.?!]{0,20}\b(robad[ao]s?|plagiad[ao]s?|falsa|falso)\b)/i
+// Respuesta automática de otro negocio (su lista de precios o su mensaje de ausencia): un cliente no le dice a la marca «gracias por tu
+// interés» ni «te envío nuestros precios». Contestarle es hablar con otro bot y en su voz (casos 321/Hawkay Ecostays y Byron Cujano, 2026-11-07)
+const AUTO_NEGOCIO = /(gracias por (tu|su) inter[eé]s|(en este momento|ahora mismo|por el momento|por ahora) no (podemos|puedo) (responder|atender|contestar)|(nos pondremos|me pondr[eé]) en contacto contigo|te (responderemos|contestaremos|atenderemos) (a la brevedad|pronto|en breve)|te (env[ií]o|paso|dejo|compartimos|enviamos) nuestr[ao]s (precios|tarifas|cat[aá]logo|men[uú]))/i
 // En un privado, un saludo que trae algo más («Hola en la playa») es alguien que busca algo, no cortesía (caso 321, 2026-11-05)
 const SALUDO = /(?<!\p{L})(hola|holi|buen[oa]s?|d[ií]as|tardes|noches|saludos|muchas|mil|gracias|ok|okey|listo|perfecto|genial|bendiciones|igualmente|a ti|a usted|amig[oa]s?|equipo)(?!\p{L})/giu
 const traeTema = (t: string) => /\p{L}{2,}/u.test(t.replace(/@[\w.]+/g, '').replace(SALUDO, ''))
@@ -92,7 +96,7 @@ const frases = (t: string) => t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).
 /** Spam o mensaje automático de otra cuenta: no se responde por ningún camino (ni la voz de la marca ni el setter de 321). */
 export function noResponder(entrante: string): string | null {
   if (SPAM.test(entrante)) return 'spam de promoción'
-  if (BOT_AJENO.test(entrante)) return 'mensaje automático de otra cuenta'
+  if (BOT_AJENO.test(entrante) || AUTO_NEGOCIO.test(entrante)) return 'mensaje automático de otra cuenta'
   return null
 }
 
