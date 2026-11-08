@@ -3,6 +3,7 @@ import { Lead, LeadActivity, LeadStage, ScheduledFollowUp } from '@/types'
 import { clasificarLead, conservarLinea, SERVICIO_DE_FAMILIA } from './clasificacion'
 import { componerNotas, separarNotas } from './notas-lead'
 import { normalizarPieza, type PiezaDeLead, type ViaPieza } from './marketing/atribucion'
+import { guardarCtwa, normalizarCtwa } from './meta-eventos-whatsapp'
 
 const db = () => getServiceClient()
 
@@ -245,6 +246,12 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
   delete leadData.pieza_codigo
   delete leadData.pieza_via
 
+  // Id del clic en un anuncio a WhatsApp (ctwa_clid): con él Meta liga la compra al anuncio. Se guarda el más reciente.
+  const ctwa = normalizarCtwa(leadData.ctwa_clid, leadData.ctwa_at, leadData.ctwa_canal)
+  delete leadData.ctwa_clid
+  delete leadData.ctwa_at
+  delete leadData.ctwa_canal
+
   const empresaId = typeof leadData.empresa_id === 'string' ? leadData.empresa_id : undefined
   const existing = telefono ? await findLeadByPhone(telefono, empresaId) : null
 
@@ -327,6 +334,7 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
       }).catch(() => undefined)
     }
     if (pieza) await guardarPieza(existing.id, pieza)
+    if (ctwa && (existing as Lead & { ctwa_clid?: string | null }).ctwa_clid !== ctwa.ctwa_clid) await guardarCtwa(existing.id, ctwa)
     return { lead, isNew: false }
   } else {
     // Create new lead
@@ -336,6 +344,7 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
     // Lead nuevo: queda con su seguimiento listo desde el primer minuto (primer paso a las 24 h si no avanza la conversación).
     if (lead?.telefono && !(lead as Lead & { es_prueba?: boolean }).es_prueba) autoActivateSequence(lead.id, 'nuevo').catch((e) => console.error('[lead nuevo] secuencia', e))
     if (pieza && lead?.id) await guardarPieza(lead.id, pieza)
+    if (ctwa && lead?.id) await guardarCtwa(lead.id, ctwa)
     return { lead, isNew: true }
   }
 }

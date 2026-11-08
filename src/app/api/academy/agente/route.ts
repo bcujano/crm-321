@@ -3,8 +3,10 @@
 //   POST {accion:'enrutar', telefono, texto}            → {negocio, motivo}
 //   POST {accion:'responder', telefono, nombre, texto}  → {respuesta, necesita_humano}
 //   POST {accion:'humano', telefono, texto}              → la conversación ya la lleva una persona: solo se registra (leads de AiUDA)
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { timingSafeEqual } from 'crypto'
+import { findLeadByPhone } from '@/lib/leads-service'
+import { guardarCtwa, normalizarCtwa, sincronizarEventosWhatsapp } from '@/lib/meta-eventos-whatsapp'
 import { getServiceClient } from '@/lib/supabase'
 import { enrutar, recibirAdjunto } from '@/lib/academy/agente'
 import { registrarMensajeConPersona } from '@/lib/aiuda/seguimiento'
@@ -49,7 +51,16 @@ export async function POST(request: NextRequest) {
       const ref = b.referral && typeof b.referral === 'object' ? b.referral as Record<string, unknown> : null
       // Datos del anuncio Click-to-WhatsApp (si Chatwoot los trae): solo textos cortos.
       const referral = ref ? Object.fromEntries(['source_id', 'source_url', 'headline', 'body', 'source_type', 'ctwa_clid'].filter((k) => typeof ref[k] === 'string' && ref[k]).map((k) => [k, String(ref[k]).slice(0, 500)])) : null
-      return NextResponse.json(await turnoAiuda({ telefono, nombre: b.nombre, texto, slug: b.slug, referral }))
+      const turno = await turnoAiuda({ telefono, nombre: b.nombre, texto, slug: b.slug, referral })
+      // Llegó desde un anuncio a WhatsApp: se guarda el clic en su lead y Meta recibe la etapa (lib/meta-eventos-whatsapp.ts).
+      after(async () => {
+        const lead = await findLeadByPhone(telefono).catch(() => null)
+        if (!lead) return
+        const ctwa = normalizarCtwa(referral?.ctwa_clid, null, 'aiuda')
+        if (ctwa && (lead as { ctwa_clid?: string | null }).ctwa_clid !== ctwa.ctwa_clid) await guardarCtwa(lead.id, ctwa)
+        if (ctwa || (lead as { ctwa_clid?: string | null }).ctwa_clid) await sincronizarEventosWhatsapp({ leadId: lead.id })
+      })
+      return NextResponse.json(turno)
     }
     return NextResponse.json({ error: 'Acción inválida' }, { status: 400 })
   } catch (e) {

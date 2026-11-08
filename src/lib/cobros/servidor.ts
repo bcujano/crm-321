@@ -7,6 +7,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { consultaVenta, crearLinkPago, payphoneConfigurado } from '@/lib/academy/payphone'
 import { getTransferencia, textoTransferencia, transferenciaLista } from '@/lib/academy/plantillas'
 import { enviarEventoMeta } from '@/lib/academy/capi'
+import { sincronizarEventosWhatsapp } from '@/lib/meta-eventos-whatsapp'
 import { notificar } from '@/lib/notificar'
 import { esTelefonoDemo } from '@/lib/demo'
 import { appUrl } from '@/lib/empresa'
@@ -145,6 +146,8 @@ export async function confirmarCobro(db: Cliente, id: string, p: { pasarelaId?: 
     titulo: `${demo ? '[Demo] ' : ''}Pago recibido: ${usd(c.monto)} · ${c.concepto}`,
     detalle: `${lead?.nombre || 'Sin lead'} · ${TIPOS_COBRO[c.tipo]} · ${FORMAS_COBRO[c.forma]} · fuente ${c.fuente}`, enlace: lead ? `/leads/${lead.id}` : undefined,
   }).catch(() => undefined)
+  // Si el lead llegó desde un anuncio a WhatsApp, Meta recibe también la compra ligada a ese clic (lib/meta-eventos-whatsapp.ts).
+  if (lead && !demo && !lead.es_prueba) void sincronizarEventosWhatsapp({ leadId: lead.id }).catch(() => undefined)
   // Meta cuenta la compra desde el servidor; nunca la de una demo ni la de un contacto de prueba (ensuciaría la medición).
   if (lead && !demo && !lead.es_prueba) void enviarEventoMeta({
     evento: 'Purchase', eventId: `cobro-${c.id}`, url: enlaceCobro(c), nombre: lead.nombre, telefono: lead.telefono, email: lead.email,

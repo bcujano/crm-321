@@ -6,6 +6,7 @@ import { alRecibirMensaje, calificarLead } from '@/lib/pipeline'
 import { limpiarActividad } from '@/lib/notas-lead'
 import { avisarError, resumirError } from '@/lib/errores'
 import { empresaDeSolicitud } from '@/lib/empresa-solicitud'
+import { sincronizarEventosWhatsapp } from '@/lib/meta-eventos-whatsapp'
 import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { getServiceClient } from '@/lib/supabase'
 import { secuencias } from '@/lib/sequences'
@@ -107,7 +108,9 @@ export async function POST(request: NextRequest) {
             })
           }
           // CRM vivo: mover etapa por señales y calificar con IA, sin demorar la respuesta a n8n.
-          after(() => alRecibirMensaje(lead.id, isNew).then(() => undefined).catch((e) => console.error('[pipeline]', e)))
+          // Después: si vino de un anuncio a WhatsApp, Meta recibe la etapa nueva (lib/meta-eventos-whatsapp.ts).
+          after(() => alRecibirMensaje(lead.id, isNew).then(() => undefined).catch((e) => console.error('[pipeline]', e))
+            .then(() => sincronizarEventosWhatsapp({ leadId: lead.id })).catch((e) => console.error('[meta-eventos]', e)))
 
           return NextResponse.json({
             success: true,
