@@ -1,0 +1,66 @@
+# HANDOFF · Anuncios AiUDA (subsesión de la sesión de anuncios)
+
+> Área: pauta de Meta de **AiUDA** (@aiuda.ia). No toca 321 ni la marca personal de Byron (otras subsesiones), ni la medición
+> (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
+> Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
+
+## 2026-11-08 · Plan, 9 creativos y lo que bloquea crear en Meta — LEER si vas a lanzar AiUDA
+
+### Lo que se encontró (verificado hoy en Meta y en el CRM)
+- **La cuenta publicitaria «AiUDA» (`act_146375004761568`) no tiene la página de AiUDA.** Solo promueve «IA de Fagal Abogados» y
+  «Tu Mapa Viajero», y hoy la usa el **cliente Fagal** para sus anuncios (diagnóstico legal a concesionarias, registro de marca).
+  La página de AiUDA existe en el negocio 321: «Aiuda Academia de Inteligencia Artificial» `835033990167463`, con @aiuda.ia
+  (1.630 seguidores, 26 publicaciones). Sin asignarla, no se puede crear ningún anuncio de AiUDA en esa cuenta.
+- **WhatsApp 593 98 566 3057** (WABA de Academy, número `1298129666728017`): calidad VERDE, pero el **nombre visible
+  «Aiuda Academia de inteligencia artificial» está RECHAZADO por Meta**. Se comparte con Byron por diseño (docs/43).
+- **Píxel/dataset de AiUDA:** se usa «AiUDA Academy» `2860985190944909` (ya lo disparan las landings de los cursos). No se crea uno
+  nuevo: uno vacío no tiene historia. Hay que compartirlo con la cuenta AiUDA.
+- **Dominio:** AiUDA no tiene dominio propio; sus destinos viven en `crm.321archlab.com` y `academy.321archlab.com` (el enlace
+  visible dice «321»). Por eso el destino principal es WhatsApp (no muestra URL) y las URL van como regalo dentro del chat.
+- **Catálogo:** el producto de entrada que pidió Byron (iAgente + Chatwoot + módulo de ventas del CRM) **no existe como fila**:
+  `IAGENTE_WA` = $2.500 + $190/mes, 3 semanas, sin módulo de ventas. Los anuncios solo dicen lo que está en el catálogo.
+- **Casos** (TIEME, SIP, VIP Laundry, DKB, Fagal): `docs/handoff/comercial.md` dice que falta su autorización. Ningún anuncio los nombra.
+
+### Plan (todo en `scripts/anuncios/aiuda-2026-11/campana.json`)
+- Dos campañas, mensajes a WhatsApp (`OUTCOME_ENGAGEMENT` → `CONVERSATIONS`), Ecuador 25–65 con Advantage+, sin intereses:
+  el creativo segmenta. Cuando la sesión madre mande «lead calificado» a Meta, se optimiza por ese evento.
+  1. **AiUDA · iAgente · empresas** — $10/día — 6 anuncios.
+  2. **AiUDA · sistema inmobiliario para colegas (Byron como cara)** — $5/día — 3 anuncios.
+- **Cada anuncio = un diseñador distinto** (concepto, tipografía, paleta y mensaje propios; solo se repite el logo de AiUDA) y **un regalo real**:
+
+| id | Palabra | Estilo | Regalo (URL comprobada 200) |
+|---|---|---|---|
+| aiu-a1-numero | DIAGNOSTICO | Suizo editorial, «02:14» gigante | Diagnóstico de tu negocio con IA (`/byroncujano/diagnostico-online`) |
+| aiu-a2-chat | 2AM | Interfaz nocturna, degradado del emblema | Curso gratis «Responde en minutos, también a las 2 a. m.» |
+| aiu-a3-cuaderno | MENSAJES | Cuaderno rayado y nota adhesiva | 12 mensajes de seguimiento (`/byroncujano/regalo-whatsapp`) |
+| aiu-a4-bandeja | ASISTENTE | Ilustración plana antes/después | Curso gratis «Tu primer asistente de WhatsApp con IA» |
+| aiu-a5-ticket | IAGENTE | Ticket térmico con precio del catálogo | Ficha del iAgente (`/byroncujano/iagente-wa`) |
+| aiu-a6-test | TEST | Revista, serifa itálica, dona | Diagnóstico del área comercial (`/byroncujano/regalo-diagnostico`) |
+| aiu-b1-escenario | KIT | Cinematográfico, Byron en escenario | Kit de IA inmobiliaria (`/byroncujano/regalo-kit`) |
+| aiu-b2-plano | PLANO | Plano técnico azul | Diagnóstico del área comercial |
+| aiu-b3-clasificado | SINEXCEL | Periódico antiguo, clasificados | Curso gratis «Ordena tus clientes sin Excel» |
+
+- Imágenes 1080×1350 en `scripts/anuncios/aiuda-2026-11/png/` (fuente HTML al lado; hoja de contactos `png/hoja-de-contactos.png`).
+- **Regla de corte:** $15 sin conversación → se apaga; a los 7 días quedan los que están en o bajo la mediana de costo por conversación
+  y los demás se reemplazan por conceptos nuevos; con el evento de lead calificado se juzga por él; 30 días o $450 sin un diagnóstico
+  agendado → se revisa la oferta.
+- **Reparto con la subsesión de Byron:** AiUDA usa diagnóstico online, diagnóstico del área comercial, 12 mensajes, Kit de IA inmobiliaria y
+  los cursos gratis; a Byron le quedan mentoría, desarrollo inmobiliario y los regalos del método. Mensaje enviado a esa subsesión.
+
+### Lo que necesita Byron (en este orden)
+1. **Business Manager → Configuración del negocio → Cuentas → Páginas → «Aiuda Academia de Inteligencia Artificial» → Asignar
+   activos/Socios: agregar la cuenta publicitaria «AiUDA»** (y en Cuentas de Instagram, @aiuda.ia a la misma cuenta). Conectar el WhatsApp
+   593 98 566 3057 a esa página (Página → Configuración → Cuentas vinculadas → WhatsApp).
+2. **Fagal:** que sus anuncios pasen a su propia cuenta («LIMPIA», negocio Fagal Abogados, hoy sin método de pago) para que la cuenta AiUDA
+   mida solo AiUDA. Decide Byron.
+3. **Nombre visible de WhatsApp:** volver a enviar («AiUDA» o «AiUDA · IA para empresas») en el Administrador de WhatsApp.
+4. **Dataset:** compartir «AiUDA Academy» `2860985190944909` con la cuenta AiUDA (Orígenes de datos → Conjuntos de datos → Asignar).
+5. **Ver y aprobar los 9 creativos** y el presupuesto ($15/día en total ≈ $450/mes).
+6. **Producto de entrada:** ¿se crea en el catálogo «iAgente + Chatwoot + módulo de ventas» con su precio? Hasta entonces los anuncios
+   solo venden `IAGENTE_WA`.
+7. **Casos:** ¿hay autorización escrita de algún cliente para nombrarlo? Sin ella, no se usan.
+
+### Siguiente paso de esta subsesión
+Con 1 y 4 hechos: subir las 9 imágenes, crear las 2 campañas, los 2 conjuntos y los 9 anuncios **en pausa** y mostrarle a Byron las
+vistas previas de Meta. El agente de AiUDA debe reconocer las 9 palabras y mandar el regalo de cada una: se pidió a la sesión
+«AiUDA: seguimiento, agente y citas» (no se tocó el agente).
