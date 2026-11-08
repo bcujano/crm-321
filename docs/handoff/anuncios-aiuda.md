@@ -45,7 +45,9 @@
   y los demás se reemplazan por conceptos nuevos; con el evento de lead calificado se juzga por él; 30 días o $450 sin un diagnóstico
   agendado → se revisa la oferta.
 - **Reparto con la subsesión de Byron:** AiUDA usa diagnóstico online, diagnóstico del área comercial, 12 mensajes, Kit de IA inmobiliaria y
-  los cursos gratis; a Byron le quedan mentoría, desarrollo inmobiliario y los regalos del método. Mensaje enviado a esa subsesión.
+  los cursos gratis; a Byron le quedan mentoría, desarrollo inmobiliario y los regalos del método. **Confirmado por la subsesión de Byron
+  (2026-11-08):** cambia sus creativos con /regalo-whatsapp y /regalo-kit por regalos del método. Sus anuncios van a su página con su píxel
+  propio «Byron Cujano» `690860821360424` (no se usa en AiUDA) y su página `310473578814746` queda en la cuenta «Publicidad Byron Cujano».
 
 ### Lo que necesita Byron (en este orden)
 1. **Business Manager → Configuración del negocio → Cuentas → Páginas → «Aiuda Academia de Inteligencia Artificial» → Asignar
