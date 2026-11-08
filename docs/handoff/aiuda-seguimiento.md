@@ -2,6 +2,18 @@
 
 Dueño único de esta área: la sesión «aiuda-seguimiento». Del lado de 321 solo toca los controles que impiden que las líneas se crucen.
 
+## 2026-11-07 (4) · Alumnos de Academy en el pipeline (Byron: «dale, pásalos»)
+
+- **11 filas nuevas en `leads`**, una sola escritura en lote: familia «servicios_ia», etiquetas `aiuda` + `academy`, `secuencia_activa=false`,
+  `clasificacion.academy_lead_id` apunta al alumno y las notas dicen el curso y el estado en Academy. Etapas: David (inscrito, pago pendiente)
+  → cotizado; los otros 10 → contactado. Se conservaron la fecha de creación, el último contacto y el último mensaje.
+- **No se pasó** `07ac99de…` («321 Soluciones Inmobiliarias», +593963987124): es el número de 321/Byron, no un alumno. Sigue en `academy_leads`.
+- Academy sigue llevando inscripciones, pagos y su propio seguimiento (`academy_seguimientos`); nada se borró de `academy_leads`.
+- Código (41fc0fe), desplegado antes de insertar: el seguimiento de AiUDA no escribe a quien tiene la etiqueta `academy` (motivo «alumno de
+  Academy: lo sigue Academy», con prueba), y el agente del número de AiUDA manda a la parte de Academy a un lead con esa etiqueta (si busca un
+  sistema de IA pasa al setter).
+- Simulación del lunes 9:05 después de insertar: 12 clientes de IA, **solo Victor** recibe mensaje; los 11 alumnos, «lo sigue Academy».
+
 ## 2026-11-07 (3) · Seguimiento ENCENDIDO por Byron; primer envío el lunes 9 de noviembre a las 9:00
 
 - Plantillas de AiUDA aprobadas en Meta (las creó Byron a mano) y `sql/104` pegada.
