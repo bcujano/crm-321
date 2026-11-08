@@ -21,6 +21,7 @@ export interface LeadAiuda {
   id: string; nombre: string | null; telefono: string | null; stage: string; familia?: string | null
   no_contactar?: boolean | null; pausa_hasta?: string | null; es_prueba?: boolean | null
   cotizacion_numero?: string | null; cotizacion_fecha?: string | null; created_at: string; notas?: string | null
+  tags?: string[] | null
 }
 
 /** Historia del lead en el número de AiUDA (sale de Actividad, metadata.canal = 'aiuda'). Fechas en milisegundos. */
@@ -68,6 +69,8 @@ export type Decision =
 export function decidir(l: LeadAiuda, h: HistoriaAiuda, cfg: ConfigAiuda, ahora: number): Decision {
   if (l.es_prueba) return { toca: false, motivo: 'lead de prueba' }
   if (l.no_contactar) return { toca: false, motivo: 'pidió no ser contactado' }
+  // Alumno de Academy (etiqueta «academy»): su seguimiento lo lleva Academy (inscripción y pagos); este no le escribe para no duplicar.
+  if ((l.tags || []).includes('academy')) return { toca: false, motivo: 'alumno de Academy: lo sigue Academy' }
   if (String(l.stage).startsWith('cerrado')) return { toca: false, motivo: `etapa ${l.stage}` }
   if (String(l.telefono || '').replace(/\D/g, '').length < 9) return { toca: false, motivo: 'sin teléfono' }
   if (l.pausa_hasta && new Date(l.pausa_hasta).getTime() > ahora) return { toca: false, motivo: 'en pausa', desde: new Date(l.pausa_hasta).getTime() }

@@ -35,6 +35,9 @@ describe('seguimiento AiUDA: datos del lead', () => {
 })
 
 describe('seguimiento AiUDA: qué toca', () => {
+  it('a un alumno de Academy no le escribe: lo sigue Academy', () => {
+    expect(decidir(lead({ tags: ['aiuda', 'academy'], cotizacion_numero: null }), nada, cfg, ahora)).toMatchObject({ toca: false, motivo: 'alumno de Academy: lo sigue Academy' })
+  })
   it('primer toque: plantilla de retomar la propuesta (fuera de las 24 h)', () => {
     const d = decidir(lead(), nada, cfg, ahora)
     expect(d).toMatchObject({ toca: true, numero: 1, enVentana: false, paso: { plantilla: 'aiuda_retomar_propuesta' } })

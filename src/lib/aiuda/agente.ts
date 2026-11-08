@@ -52,6 +52,11 @@ export async function turnoAiuda(p: Entrada): Promise<RespuestaAgente> {
       if (!r.servicios) return r
     }
   } else if (p.slug || /ACA-[a-z0-9]/i.test(p.texto)) return await turnoAcademy(p)
+  else if ((lead.tags || []).includes('academy')) {
+    // Alumno de Academy con ficha en el CRM (etiqueta «academy»): lo atiende Academy; si busca un sistema de IA, pasa al setter.
+    const r = await turnoAcademy(p)
+    if (!r.servicios) return r
+  }
   return await setter(p, lead, tel)
 }
 

@@ -14,7 +14,7 @@ import { decidir, dentroDeHorario, rellenarTexto, variablesDeLead, type ConfigAi
 
 const db = () => getServiceClient()
 const CLAVE = 'seguimiento_aiuda' as const
-const CAMPOS = 'id,nombre,telefono,stage,familia,no_contactar,pausa_hasta,es_prueba,cotizacion_numero,cotizacion_fecha,created_at,notas,seguimientos_enviados'
+const CAMPOS = 'id,nombre,telefono,stage,familia,no_contactar,pausa_hasta,es_prueba,cotizacion_numero,cotizacion_fecha,created_at,notas,seguimientos_enviados,tags'
 
 export const leerConfig = async () => (await config(CLAVE)) as ConfigAiuda
 
