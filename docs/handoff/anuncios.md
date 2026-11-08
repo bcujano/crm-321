@@ -5,6 +5,12 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-08 (noche) · Presupuesto de arranque y fin de Black Friday
+- **Techo de arranque y prueba: $6/día entre las tres marcas** (Byron: «cuando ya sepamos que funcione le metemos más dinero»). Reparto: 321 Black Friday $3 · Byron Cujano $1,50 · AiUDA $1,50. Un solo conjunto por marca con todos sus creativos dentro (con poco dinero no se reparte en varios conjuntos), optimizado a conversaciones de WhatsApp.
+- **Black Friday termina el 27-nov 23:59 (Ecuador).** Desde el 28 todo vuelve a la normalidad sin romperse: fecha de fin en Meta, el agente responde a palabras de BF que la promo terminó y sigue con la oferta normal, las landings de BF dejan de mostrar la promo vencida y el contenido orgánico vuelve a lo normal.
+- Las tres campañas se arman **en pausa**: antes de encender, Byron ve y aprueba los creativos (memoria «nada a clientes ni Meta sin su dale»).
+- AiUDA: Byron dio el permiso del WhatsApp; el token ya ve la WABA `1884555459580529` y se creó su dataset **`1146299174462628`**. Los eventos de AiUDA ya salen. La página «Aiuda Academia de Inteligencia Artificial» (`835033990167463`) está conectada a @aiuda.ia pero todavía no aparece entre las páginas que la cuenta AiUDA puede promocionar; si Meta rechaza el anuncio, conectarla en Cuentas publicitarias → AiUDA → Conectar activos.
+
 ## 2026-11-08 (tarde) · Medición de 321 EN VIVO
 - Migración 105 pegada por Byron y comprobada (`leads.ctwa_*` y `meta_eventos` responden).
 - n8n `kdtUTHuszghCNPQ1` publicado: versión activa `dff4dd5a-aeb2-4df3-9cc0-c9e2ba706b45` (salió también `tiene_terreno` del 1-nov). Volver atrás: publicar `a6c7f527-7cf3-4a12-a87f-cd46f9276fe0`.
