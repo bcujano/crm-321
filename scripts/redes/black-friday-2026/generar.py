@@ -207,16 +207,16 @@ def referentes_de_pieza() -> list[dict]:
 
 
 def linea_referentes(refs: list[dict]) -> str:
-    """«Referente: La Aldea, Olón (@la.aldea.olon). No es una obra de 321.» (misma regla que lib/marketing/referentes.ts → lineaReferentes)."""
+    """«Referente: La Aldea, Olón (la.aldea.olon). No es una obra de 321.», cuenta sin «@» (misma regla que lib/marketing/referentes.ts → lineaReferentes)."""
     if not refs:
         return ""
-    obras = "; ".join(r["obra"] + (f" ({r['cuenta']})" if r.get("cuenta") else "") for r in refs)
+    obras = "; ".join(r["obra"] + (f" ({r['cuenta'].lstrip('@')})" if r.get("cuenta") else "") for r in refs)
     cierre = REGISTRO["caption"]["cierre"]
     return f"{REGISTRO['caption']['prefijo']}: {obras}. " + (cierre.replace("No es una obra", "No son obras") if len(refs) > 1 else cierre)
 
 
 def con_referentes(caption: str, refs: list[dict]) -> str:
-    """Al final de todo (después de los hashtags), una sola línea: «Referente: obra (@cuenta). No es una obra de 321.»"""
+    """Al final de todo (después de los hashtags), una sola línea: «Referente: obra (cuenta). No es una obra de 321.»"""
     return caption.rstrip() + ("\n\n" + linea_referentes(refs) if refs else "")
 
 
