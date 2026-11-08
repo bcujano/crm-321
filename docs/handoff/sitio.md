@@ -34,6 +34,14 @@
 - «Cotiza tu obra» (cotiza.321archlab.com) en el grupo «Construir con 321». Datos: `scripts/sitio/ajuste-2026-11-02c.mjs` (solo `todo`,
   borrador y publicado). Inventario completo de URL y lo que queda para Byron: `docs/handoff/comercial.md` (2026-11-02, cotiza.321).
 
+## §0.37 · 2026-11-07 — Móvil: sin desborde horizontal y sin textos tapados
+
+- **Causa del desborde:** el precio de «Estudio de mercado» (`white-space:nowrap`) ensanchaba la fila de Entregables a 669 px en un celular de 375 (la página se podía arrastrar de lado). Ahora el precio salta de línea y la columna es `minmax(0,1fr)`. Medido a 320/360/390/430 px: ancho del documento = ancho de la pantalla.
+- **No poner `overflow-x` en `html`:** rompe el `position:sticky` de los textos de las escenas (el scroll pasa al `body`).
+- **Cinta de Black Friday (`aviso-oferta.ts`):** en celular se salía de la pantalla («Ver oferta» cortado) y tapaba los textos de portada, escenas y pie. Ahora cabe (texto con puntos suspensivos), los textos de portada y escenas suben por encima y el `body` deja 72 px abajo.
+- **Rótulos del despiece de Le Paysage:** en pantalla angosta se voltean y se mantienen dentro de la pantalla.
+- La palabra gigante de la portada se desvanece 3× más rápido al salir en celular (ya no se encima con el índice).
+
 ## §0.36 · 2026-11-02 — Portada corta (3 escenas), precios por aranceles del CAE, testimonios, vista previa con logo, medición
 
 - **Portada:** 3 escenas ≈ 15 s (antes 4 ≈ 26 s): «DESARROLLO INMOBILIARIO» (torre de lujo: losas que giran y se afinan, barandas de cristal, luz interior, terraza con piscina; 18 pisos, liviana) → «CARGOTECTURA» (modelo nuevo y detallado: dos contenedores de 40', uno volado, vidrio, piscina, terraza, escalera, techo verde y paneles) → «CONSTRUCCIÓN LLAVE EN MANO» que se transforma en «LE PAYSAGE». Se quitó Glamping (`hacerHotel`). Campo nuevo `portada.secuencia[].antes` (palabra gigante previa que se transforma al terminar el dibujo); `gigante` pasa de 20 a 40 letras. Pin 240vh, HOLD 1,4 s.

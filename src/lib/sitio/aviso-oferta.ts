@@ -17,7 +17,7 @@ export function avisoOferta(o: OfertaPublica | null, destino: string): string {
 #oferta321 .co{display:none;white-space:nowrap}
 #oferta321 .fin{opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}
 #oferta321 .ir{flex:none;padding:9px 16px;border-radius:999px;background:#fcbd1c;color:#0b0a0f;font-weight:700;white-space:nowrap}
-@media (max-width:720px){#oferta321{left:12px;right:12px;transform:none;max-width:none;bottom:12px;gap:10px;font-size:13px;padding-left:14px}#oferta321 .fin,#oferta321 .tx{display:none}#oferta321 .co{display:inline}}
+@media (max-width:720px){#oferta321{left:12px;right:12px;transform:none;max-width:none;bottom:12px;gap:10px;font-size:13px;padding-left:14px}#oferta321 .fin,#oferta321 .tx{display:none}#oferta321 .co{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}#oferta321 .bf{letter-spacing:.08em;font-size:11px}#oferta321 .ir{padding:9px 12px}body{padding-bottom:72px}}
 </style>
 <a id="oferta321" href="${esc(destino)}#black-friday" data-cierre="${cierre}" aria-label="${esc(`${o.nombre}: hasta ${pct} % de descuento, hasta el ${o.termina_texto}`)}">
 <span class="bf">Black Friday</span><span class="tx">Cargotectura: hasta <b>${pct} % de descuento</b> hasta el ${esc(ultimoDia(o.termina))}</span><span class="co">Hasta <b style="color:#fcbd1c">${pct} %</b> de descuento</span><span class="fin" data-fin></span><span class="ir">Ver oferta</span></a>
