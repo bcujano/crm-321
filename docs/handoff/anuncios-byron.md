@@ -4,6 +4,42 @@
 > El sistema inmobiliario para colegas lo vende Byron **a través de AiUDA**: lo pauta la subsesión de AiUDA, no esta.
 > Nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-08 (noche) · Campaña a WhatsApp de $1,50/día creada EN BORRADOR (LEER antes de activar)
+Decisión de Byron (vía sesión madre ADS): techo de $6/día entre las tres marcas → 321 $3 (Black Friday), **Byron $1,50**, AiUDA $1,50.
+Byron: un solo conjunto, los 7 regalones, **optimiza a conversaciones de WhatsApp**, nada de Black Friday, en pausa hasta su «dale».
+Esto reemplaza la propuesta anterior de $10/día al registro (sigue abajo como historia).
+
+| Objeto | ID | Estado |
+|---|---|---|
+| Campaña «BYRON · Regalos → WhatsApp» (Interacción) | `120254829512010528` | borrador (no publicada, no gasta) |
+| Conjunto «Ecuador amplio · 7 regalos · WhatsApp» · $1,50/día · conversaciones · Advantage+ · 25–65 · excluye «ya registrados» | `120254829512290528` | borrador |
+
+| Anuncio | Palabra (mensaje ya escrito al abrir WhatsApp) | Creativo WA | Anuncio |
+|---|---|---|---|
+| A · cartel suizo · guion para inversionistas | `Hola Byron, quiero el regalo: INVERSIONISTA` | `1105259755682854` | `120254829512730528` |
+| B · terminal · 20 prompts de mercado | `… MERCADO` | `1448163524068739` | `120254829513130528` |
+| C · expediente · crédito puente | `… PUENTE` | `1118426851081909` | `120254829513240528` |
+| F · retrato · guion de preventa | `… PREVENTA` | `1100548169275158` | `120254829513370528` |
+| G · calendario · lanzamiento 30 días | `… LANZAMIENTO` | `1916054376432196` | `120254829513440528` |
+| H · calco · control del anteproyecto | `… ANTEPROYECTO` | `4470095279875505` | `120254829513530528` |
+| I · revista · entrega y cierre | `… ENTREGA` | `1808880936680273` | `120254829513580528` |
+
+Texto de cada anuncio = el del creativo original + «Escríbeme PALABRA por WhatsApp y te lo mando.» Imagen = la misma PNG de `creativos/png/`.
+Creativos armados por la API con `page_welcome_message` (autofill), igual que `api/ads-manager` (script en el scratchpad de esta sesión, `ctwa.mjs`).
+Los creativos con enlace al regalo (tabla de abajo) siguen en la biblioteca, sin anuncio.
+
+**Bloquea activar (no es de esta sesión resolverlo):**
+1. **La página de Byron no tiene un WhatsApp conectado** (Graph no devuelve número). Sin eso, Meta rechaza publicar. Byron conecta el número en
+   la página «Byron Cujano Consultor y Mentor en IA» → Configuración → WhatsApp. ¿Cuál? Hoy el único es 593 98 566 3057 (compartido con AiUDA,
+   nombre visible rechazado por Meta).
+2. **Si es el 3057, contesta el agente de AiUDA**: no conoce estas 7 palabras (lista `academy_config · aiuda_palabras_anuncio`, la edita
+   Anuncios AiUDA) y su regla es «nada inmobiliario». Hay que cargar las 7 palabras con su regalo (`/byroncujano/regalo-…`) y un «modo Byron»
+   en la respuesta — lo hace la sesión del agente de AiUDA, no esta. Sin eso, el lead de Byron cae en el setter de IA para empresas.
+3. Medición: las conversaciones de WhatsApp no pasan por el píxel; el `ctwa_clid` y las etapas por CAPI son de la sesión madre.
+
+**Corte con $1,50/día** ($10,50/semana entre 7 anuncios): Meta concentra el gasto en 1–3 anuncios; no se pausa por anuncio la primera
+semana. A los 7 días se mira costo por conversación y cuántas pidieron diagnóstico/visita; con datos, se dejan los 3 mejores.
+
 ## 2026-11-08 · Arranque: activos, píxel propio, 7 creativos regalones y plan (LEER si vas a tocar pauta de Byron)
 
 ### Activos verificados en Meta
