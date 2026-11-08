@@ -4,6 +4,16 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
+## 2026-11-08 (tarde) · Estado de la cuenta AiUDA — LEER antes de crear anuncios
+Verificado hoy en Meta sobre `act_146375004761568`:
+- **@aiuda.ia ya está en la cuenta** (Instagram `17841412271290888`).
+- **La página de Facebook de AiUDA `835033990167463` todavía NO** (solo Fagal y Tu Mapa Viajero). Un anuncio a WhatsApp necesita la
+  página en el creativo y el número 3057 conectado a esa página: **sigue bloqueado el paso 1** (asignar la página a la cuenta y conectar
+  el WhatsApp).
+- **El dataset «AiUDA Academy» `2860985190944909` tampoco está compartido** con la cuenta (paso 4).
+- Sesión madre: el token del sistema aún no tiene permiso sobre la WABA de AiUDA `1884555459580529`; Byron lo da en Integraciones
+  empresariales de Facebook. Hasta entonces los eventos de AiUDA quedan en espera (detalle en `anuncios.md`).
+
 ## 2026-11-08 · Plan, 9 creativos y lo que bloquea crear en Meta — LEER si vas a lanzar AiUDA
 
 ### Lo que se encontró (verificado hoy en Meta y en el CRM)
