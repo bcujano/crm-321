@@ -18,6 +18,7 @@ import { turnoAcademy, type ReferenciaAnuncio, type RespuestaAgente } from '@/li
 import { buscaCursos, instruccionesAiuda, leerSalidaAiuda, montosDe } from './agente-reglas'
 import { empresaDe, enlacePropuesta, primerNombre } from './seguimiento-reglas'
 import { leerConfig } from './seguimiento'
+import { detectarPalabra, etiquetasDePalabra, palabrasDelLead, respuestaPalabra, type PalabraAnuncio } from './palabras-anuncio'
 
 const db = () => getServiceClient()
 const MODELO = process.env.ACADEMY_AGENTE_MODELO || 'gpt-4.1-mini'
@@ -29,6 +30,14 @@ type Entrada = { telefono: string; nombre?: string; texto: string; slug?: string
 async function leadPorTelefono(ult9: string) {
   const { data } = await db().from('leads').select(CAMPOS).like('telefono', `%${ult9}`).order('updated_at', { ascending: false }).limit(1).maybeSingle()
   return (data || null) as Lead | null
+}
+
+/** Palabras de los anuncios de AiUDA (academy_config · «aiuda_palabras_anuncio»). Sin la fila: ninguna. */
+async function leerPalabras(): Promise<PalabraAnuncio[]> {
+  const { data } = await db().from('academy_config').select('valor').eq('clave', 'aiuda_palabras_anuncio').maybeSingle()
+  const v = data?.valor as { palabras?: PalabraAnuncio[] } | PalabraAnuncio[] | null | undefined
+  const lista = Array.isArray(v) ? v : v?.palabras
+  return (lista || []).filter((x) => x?.palabra && x?.tipo && (x.tipo === 'curso' ? x.curso_slug : x.url))
 }
 
 /** Turno del agente de AiUDA: decide si responde la parte de cursos (Academy) o el setter de AiUDA, sin cruzar nunca con 321. */
@@ -44,6 +53,10 @@ export async function turnoAiuda(p: Entrada): Promise<RespuestaAgente> {
     await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cruce-aiuda-321-${lead.id}-${new Date().toISOString().slice(0, 10)}`, titulo: `Lead de 321 escribió al número de AiUDA: ${lead.nombre}`, detalle: `Escribió: «${p.texto.slice(0, 200)}». El agente de AiUDA no lo atiende (es de 321). Respóndele tú desde Chatwoot.`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
     return { respuesta: 'Gracias por tu mensaje. Una persona del equipo te responde por aquí.', necesita_humano: true, motivo: 'Lead de 321: el agente de AiUDA no le responde', lead_id: lead.id }
   }
+  // Palabra de un anuncio de AiUDA (DIAGNOSTICO, 2AM, KIT…): regalo de ese anuncio + etiqueta «palabra:XXX» + sigue calificando.
+  // Va antes que todo lo demás: el anuncio llega con `referral` y no debe caer en la rama de cursos por eso.
+  const palabra = p.slug ? null : detectarPalabra(p.texto, await leerPalabras().catch(() => []))
+  if (palabra) return await turnoPalabra(p, palabra, lead, tel)
   if (!lead) {
     // Sin ficha en el CRM: quien llega por un curso (botón de una landing, anuncio de un curso o ya inscrito en Academy) sigue con Academy.
     const { data: alumno } = ult9.length === 9 ? await db().from('academy_leads').select('id').like('telefono', `%${ult9}`).limit(1) : { data: null }
@@ -84,6 +97,36 @@ async function crearLead(tel: string, nombre?: string): Promise<Lead> {
   return data as Lead
 }
 
+/**
+ * Primer mensaje con la palabra de un anuncio: deja la etiqueta «palabra:XXX» (y «academy» si es un curso) y responde sin IA con el regalo.
+ * Curso gratis → lo inscribe la parte de Academy con el slug del curso. Producto → ficha + precio del catálogo + diagnóstico gratis.
+ * Desde el mensaje siguiente sigue el setter (o Academy, si es alumno), que ya ve el regalo en el historial.
+ */
+async function turnoPalabra(p: Entrada, pal: PalabraAnuncio, existente: Lead | null, tel: string): Promise<RespuestaAgente> {
+  const lead = existente || await crearLead(tel, p.nombre)
+  const tags = etiquetasDePalabra(pal, lead.tags)
+  const cambios: Record<string, unknown> = {}
+  if (tags.length !== (lead.tags || []).length) cambios.tags = tags
+  if (lead.stage === 'nuevo') cambios.stage = 'contactado'
+  if (Object.keys(cambios).length) await db().from('leads').update(cambios).eq('id', lead.id)
+  await createActivity({ lead_id: lead.id, type: 'nota', description: `Llegó por un anuncio de AiUDA con la palabra «${pal.palabra}» (${pal.titulo}).`, metadata: { canal: 'aiuda', palabra: pal.palabra, anuncio: p.referral?.source_id || null } }).catch(() => undefined)
+
+  if (pal.tipo === 'curso') return await turnoAcademy({ ...p, slug: pal.curso_slug })
+
+  const texto = p.texto.trim()
+  await createActivity({ lead_id: lead.id, type: 'mensaje', description: `💬 WhatsApp AiUDA: ${texto.slice(0, 1500)}`, metadata: { canal: 'aiuda', direccion: 'in', rol: 'cliente', texto: texto.slice(0, 2000) } }).catch(() => undefined)
+  let precio: { nombre: string; setup: number; mensual: number } | null = null
+  if (pal.tipo === 'producto' && pal.catalogo_codigo) {
+    const item = (await leerCatalogo(true).catch(() => [])).find((c) => c.codigo === pal.catalogo_codigo)
+    if (item) precio = { nombre: item.nombre_es, setup: item.precio_setup, mensual: item.precio_mensual }
+  }
+  const nombre = /^Contacto de/.test(lead.nombre) ? '' : primerNombre(lead.nombre)
+  const respuesta = respuestaPalabra(pal, { nombre, precio })
+  await createActivity({ lead_id: lead.id, type: 'mensaje', description: `🤖 Agente AiUDA: ${respuesta.slice(0, 1500)}`, metadata: { canal: 'aiuda', direccion: 'respuesta', rol: 'agente', texto: respuesta, accion: 'regalo_anuncio', palabra: pal.palabra } }).catch(() => undefined)
+  await db().from('leads').update({ ultimo_contacto: new Date().toISOString() }).eq('id', lead.id)
+  return { respuesta, necesita_humano: false, lead_id: lead.id }
+}
+
 async function setter(p: Entrada, existente: Lead | null, tel: string): Promise<RespuestaAgente> {
   const lead = existente || await crearLead(tel, p.nombre)
   const nombre = primerNombre(lead.nombre)
@@ -102,11 +145,12 @@ async function setter(p: Entrada, existente: Lead | null, tel: string): Promise<
   if (tipo === 'pausa' || tipo === 'larga') { await aplicarPausa(lead.id, tipo === 'larga' ? 90 : 30, texto).catch(() => undefined); return responder(`Perfecto${nombre ? `, ${nombre}` : ''}. Lo retomamos más adelante.`, { accion: 'pausa' }) }
   if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) return responder('Gracias por tu mensaje. Una persona del equipo te responde por aquí.', { necesita_humano: true, motivo: 'Tope mensual de IA alcanzado' })
 
-  const [marca, cfg, catalogo, horarios, info, hist, cursos] = await Promise.all([
+  const [marca, cfg, catalogo, horarios, info, hist, cursos, palabras] = await Promise.all([
     getMarca(), leerConfig().catch(() => ({})), leerCatalogo(true).catch(() => []), horariosLibres().catch(() => []),
     db().from('academy_config').select('valor').eq('clave', 'info_publica').maybeSingle().then((r) => (typeof r.data?.valor === 'string' ? r.data.valor : '') as string),
     db().from('lead_activities').select('metadata,created_at').eq('lead_id', lead.id).contains('metadata', { canal: 'aiuda' }).order('created_at', { ascending: false }).limit(18),
     db().from('academy_cursos').select('titulo').eq('estado', 'publicado').limit(8),
+    leerPalabras().catch(() => [] as PalabraAnuncio[]),
   ])
   const anfitrion = (cfg as { anfitrion?: string }).anfitrion || 'el director de la empresa'
   const historial = (hist.data || []).reverse().flatMap((x) => {
@@ -115,6 +159,9 @@ async function setter(p: Entrada, existente: Lead | null, tel: string): Promise<
   })
   historial.pop() // el mensaje de ahora va al final, una sola vez
   const enlace = enlacePropuesta(lead.notas)
+  // Regalos de anuncios que ya recibió: puede volver a darle esos enlaces (y ningún otro).
+  const regalos = palabrasDelLead(lead.tags, palabras).flatMap((x) => [x.url && { titulo: x.titulo, url: x.url }, x.diagnostico_url && { titulo: x.diagnostico_titulo || 'Diagnóstico gratis', url: x.diagnostico_url }]).filter((x): x is { titulo: string; url: string } => !!x)
+  const enlaces = [enlace, ...regalos.map((r) => r.url)].filter((x): x is string => !!x)
   const mensualidad = String(lead.notas || '').match(/Mensualidad propuesta:\s*(\$[\d.,]+[^\n]*)/g)?.pop()?.replace('Mensualidad propuesta:', '').trim()
   const ficha = [`Nombre: ${lead.nombre}`, empresaDe(lead.nombre) && `Empresa: ${empresaDe(lead.nombre)}`, lead.servicio_detalle && `Interés: ${lead.servicio_detalle}`,
     lead.presupuesto_estimado && `Presupuesto: $${lead.presupuesto_estimado}`, lead.cotizacion_numero && `PROPUESTA ${lead.cotizacion_numero}: implementación $${lead.cotizacion_monto ?? '—'}${mensualidad ? ` + mensualidad ${mensualidad}` : ''}${enlace ? ` · ${enlace}` : ''}`,
@@ -122,7 +169,7 @@ async function setter(p: Entrada, existente: Lead | null, tel: string): Promise<
   const lineasCatalogo = catalogo.slice(0, 40).map((c) => `- ${c.nombre_es}: ${c.precio_setup ? `implementación $${c.precio_setup}` : ''}${c.precio_mensual ? ` + $${c.precio_mensual}/mes` : ''}${c.precio_unitario != null ? ` $${c.precio_unitario}` : ''}${c.descripcion_es ? ` — ${c.descripcion_es.slice(0, 140)}` : ''}`).join('\n')
   const datos = [`${marca.nombre}: ${info}`, `CATÁLOGO DE ${marca.nombre.toUpperCase()} (precios publicados):\n${lineasCatalogo || '(sin precios publicados: el precio lo da la propuesta)'}`,
     cursos.data?.length ? `CURSOS DE ACADEMY: ${cursos.data.map((c) => c.titulo).join(' · ')}` : '', `FICHA: ${ficha}`,
-    enlace ? `ENLACES (los únicos que puedes usar): propuesta → ${enlace}` : 'ENLACES: ninguno. No escribas enlaces.',
+    enlaces.length ? `ENLACES (los únicos que puedes usar): ${[enlace && `propuesta → ${enlace}`, ...regalos.map((r) => `${r.titulo} (regalo que ya recibió) → ${r.url}`)].filter(Boolean).join(' · ')}` : 'ENLACES: ninguno. No escribas enlaces.',
     horarios.length ? `HORARIOS LIBRES para la videollamada de 20 minutos (hora de Ecuador): A) ${horarios[0].texto}${horarios[1] ? ` · B) ${horarios[1].texto}` : ''}` : 'HORARIOS LIBRES: el calendario no respondió. Pregúntale qué día y hora prefiere; una persona se lo confirma.'].filter(Boolean).join('\n\n')
 
   let crudo = ''
@@ -149,7 +196,7 @@ async function setter(p: Entrada, existente: Lead | null, tel: string): Promise<
   // Controles fijos (sin IA): ningún monto fuera de los datos; enlaces solo los permitidos; nunca una cita que el sistema no creó.
   const permitidos = new Set([...catalogo.flatMap((c) => [c.precio_setup, c.precio_mensual, c.precio_unitario, c.precio_promo]), lead.cotizacion_monto, lead.presupuesto_estimado, ...montosDe(String(lead.notas || '')), ...montosDe(texto)].filter((x): x is number => typeof x === 'number' && x > 0))
   if (montosDe(s.respuesta).some((m) => !permitidos.has(m))) return responder('Gracias por tu mensaje. Una persona del equipo te confirma ese dato por aquí.', { necesita_humano: true, motivo: 'La IA quiso citar un monto que no está en los datos' })
-  let respuesta = soloEnlaces(s.respuesta, enlace ? [enlace] : [])
+  let respuesta = soloEnlaces(s.respuesta, enlaces)
   let cita: string | null = null
   const elegido = s.accion === 'agendar' && s.horario ? horarios.find((h) => h.clave === s.horario) : null
   if (elegido) {

@@ -1,0 +1,14 @@
+{
+  "nota": "Palabras de los anuncios de AiUDA (campaña 2026-11). Se cargan en academy_config · clave «aiuda_palabras_anuncio» (valor = este objeto). Fuente: scripts/anuncios/aiuda-2026-11/campana.json (sesión de anuncios). El precio del producto sale del catálogo, nunca de aquí.",
+  "palabras": [
+    { "palabra": "DIAGNOSTICO", "tipo": "regalo", "titulo": "el diagnóstico de tu negocio con IA", "url": "https://crm.321archlab.com/byroncujano/diagnostico-online" },
+    { "palabra": "2AM", "tipo": "curso", "titulo": "curso gratis «Responde en minutos, también a las 2 a. m.»", "curso_slug": "responde-en-minutos-tambien-a-las-2-a-m" },
+    { "palabra": "MENSAJES", "tipo": "regalo", "titulo": "los 12 mensajes de seguimiento para WhatsApp", "url": "https://crm.321archlab.com/byroncujano/regalo-whatsapp" },
+    { "palabra": "ASISTENTE", "tipo": "curso", "titulo": "curso gratis «Tu primer asistente de WhatsApp con IA»", "curso_slug": "tu-primer-asistente-de-whatsapp-con-ia" },
+    { "palabra": "IAGENTE", "tipo": "producto", "titulo": "el iAgente de WhatsApp", "url": "https://crm.321archlab.com/byroncujano/iagente-wa", "catalogo_codigo": "IAGENTE_WA", "diagnostico_url": "https://crm.321archlab.com/byroncujano/diagnostico-online", "diagnostico_titulo": "el diagnóstico de tu negocio con IA" },
+    { "palabra": "TEST", "tipo": "regalo", "titulo": "el diagnóstico de tu área comercial", "url": "https://crm.321archlab.com/byroncujano/regalo-diagnostico" },
+    { "palabra": "PLANO", "tipo": "regalo", "titulo": "el diagnóstico de tu área comercial", "url": "https://crm.321archlab.com/byroncujano/regalo-diagnostico", "etiqueta": "colegas_inmobiliarios" },
+    { "palabra": "KIT", "tipo": "regalo", "titulo": "el kit de IA inmobiliaria", "url": "https://crm.321archlab.com/byroncujano/regalo-kit", "etiqueta": "colegas_inmobiliarios" },
+    { "palabra": "SINEXCEL", "tipo": "curso", "titulo": "curso gratis «Ordena tus clientes sin Excel»", "curso_slug": "ordena-tus-clientes-sin-excel", "etiqueta": "colegas_inmobiliarios" }
+  ]
+}

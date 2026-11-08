@@ -2,6 +2,22 @@
 
 Dueño único de esta área: la sesión «aiuda-seguimiento». Del lado de 321 solo toca los controles que impiden que las líneas se crucen.
 
+## 2026-11-08 · El agente reconoce las palabras de los anuncios de AiUDA (pedido de la sesión de anuncios)
+
+Los anuncios de AiUDA (en pausa, sin el «dale» de Byron) abren el WhatsApp de AiUDA con una palabra. El agente ya la reconoce:
+- Lista en la base: `academy_config` · `aiuda_palabras_anuncio` (copia y fuente en `scripts/aiuda-anuncios/palabras-anuncio.json`). Para
+  cambiar una palabra o un regalo se edita esa fila; el código no tiene ninguna palabra.
+- `lib/aiuda/palabras-anuncio.ts` (con pruebas): la reconoce con o sin tildes, espacios o mayúsculas («2 am», «Diagnóstico», «Hola, quiero el
+  KIT»). Un mensaje de más de 60 letras nunca cuenta como palabra de anuncio.
+- `lib/aiuda/agente.ts` → `turnoPalabra`, que se revisa antes que todo lo demás (el anuncio llega con `referral`). Deja las etiquetas
+  `palabra:XXX` + `aiuda` (+ `academy` si es un curso; + `colegas_inmobiliarios` en KIT, PLANO y SINEXCEL). Regalo → responde sin IA con el
+  enlace y la primera pregunta del setter. IAGENTE → ficha + precio leído en vivo de `catalogo_aiuda` IAGENTE_WA + diagnóstico gratis.
+  Curso (2AM, ASISTENTE, SINEXCEL) → lo inscribe la parte de Academy con el slug del curso. Desde ahí sigue el setter, que puede volver a dar
+  el enlace del regalo que ya recibió (ningún otro).
+- Un lead de 321 que escribe la palabra al número de AiUDA sigue sin ser atendido por este agente (no se cruzan).
+- Prueba real sin envíos: `scripts/aiuda-pruebas/palabras-anuncio.mts` (teléfonos 999, se borra todo). DIAGNOSTICO, IAGENTE ($2.500 + $190
+  al mes del catálogo) y 2AM responden bien, y las etiquetas quedan en la ficha.
+
 ## 2026-11-07 (4) · Alumnos de Academy en el pipeline (Byron: «dale, pásalos»)
 
 - **11 filas nuevas en `leads`**, una sola escritura en lote: familia «servicios_ia», etiquetas `aiuda` + `academy`, `secuencia_activa=false`,
