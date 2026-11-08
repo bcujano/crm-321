@@ -5,7 +5,13 @@
   "instagram": "17841445688986577",
   "pixel": "698958766431367",
   "dataset_mensajes": { "id": "1708446220938385", "eventos": ["LeadSubmitted", "QualifiedLead", "Purchase"], "estado": "en vivo desde 2026-11-08 (madre); 0 eventos hasta activar anuncios" },
-  "campana": { "id": "120253315270090220", "nombre": "321 · Black Friday cargotectura 2026 · WhatsApp · pauta", "objetivo": "OUTCOME_ENGAGEMENT", "fin": "2026-11-27T23:59:00-05:00", "estado": "borrador, sin conjuntos (falta presupuesto)" },
+  "campana": { "id": "120253315270090220", "nombre": "321 · Black Friday cargotectura 2026 · WhatsApp · pauta", "objetivo": "OUTCOME_ENGAGEMENT", "fin": "2026-11-27T23:59:00-05:00", "estado": "borrador; espera el «dale» de Byron" },
+  "conjunto": { "id": "120253317532430220", "presupuesto_diario_usd": 3, "fin": "2026-11-27T23:59:00-05:00", "optimiza": "CONVERSATIONS (WhatsApp)", "publico": "Ecuador 25–65, Advantage+ con los 4 públicos tibios como sugerencia" },
+  "anuncios": {
+    "bf-ticket": "120253317533690220", "bf-plano": "120253317534350220", "bf-ceo": "120253317534760220",
+    "bf-fecha": "120253317535360220", "bf-perfil": "120253317535890220", "bf-costos": "120253317536240220",
+    "bf-calculadora": "120253317536610220", "bf-glamping": "120253317536770220", "bf-cronograma": "120253317537140220"
+  },
   "publicos": {
     "ig_interacciones_365": "120253315068320220",
     "pagina_interacciones_365": "120253315070790220",

@@ -5,6 +5,19 @@
 > Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
 > Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
 
+## §3 · 2026-11-08 — Black Friday armado con $3/día, en borrador, esperando el visto bueno de Byron (LEER antes de activar)
+- **Decisión de Byron (vía la madre):** $3/día para 321; techo de arranque $6/día entre las tres marcas; se sube cuando funcione.
+  Esto **reemplaza** la estructura de dos conjuntos de §1.2 (tibio $10 + amplio $15): con $3 no se reparte.
+- **Creado en Meta (borrador):** un conjunto `120253317532430220` bajo la campaña `120253315270090220`: $3/día, Ecuador 25–65,
+  Advantage+ con los 4 públicos tibios como sugerencia, conversaciones de WhatsApp, fin 27-nov 23:59 (Ecuador). Los 9 anuncios dentro,
+  nombrados `bf-xxx · PALABRA` (ids en `meta.json`). Sin errores de validación. Gasto máximo hasta el cierre ≈ $58.
+- **Para aprobar:** `scripts/anuncios/321/black-friday/APROBAR.md` (imagen, título, texto y palabra de cada anuncio + puntos a mirar).
+  Se envió a la madre para que se lo presente a Byron. **Activar** = `ads_activate_entity` sobre la campaña, solo con su «dale».
+- **Fecha de cierre revisada:** el agente (`oferta-agente.ts`, estado `vencida`), `/api/publico/reserva`, `/cargotectura/black-friday`
+  y los seguimientos ya se apagan solos el 28-nov 00:00 (verificado en código y en vivo). No hubo que cambiar código.
+- Pendiente después del «dale»: registrar los 9 anuncios en `/marketing/anuncios`; a las 24 h revisar que lleguen LeadSubmitted al
+  dataset `1708446220938385`; a las 72 h aplicar la regla de corte.
+
 ## §2 · 2026-11-08 — Medición en vivo (aviso de la sesión madre)
 - La madre confirma: migración 105 pegada, n8n publicado (versión dff4dd5a), el `ctwa_clid` llega al CRM y el CRM manda a Meta
   **LeadSubmitted, QualifiedLead y Purchase** al dataset de mensajes `1708446220938385` («321 Soluciones Inmobiliarias Event Data»).
