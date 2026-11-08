@@ -17,7 +17,7 @@ const plantillas: { nombre: string; texto: string; categoria: string; idioma?: s
   ...config.plantillas.map((p) => ({ ...p, categoria: p.categoria || 'MARKETING' })),
   { nombre: 'aiuda_recordatorio_cita', categoria: 'UTILITY', texto: 'Hola {nombre}, te recordamos tu videollamada con AiUDA {cuando}. Si necesitas cambiarla, responde a este mensaje.' },
   // La aprobada está en inglés («en») por error y el sistema la envía en español: se agrega la versión «es» con el mismo texto.
-  { nombre: 'academy_recordatorio_curso', categoria: 'UTILITY', texto: 'Hola {nombre}, tu curso {curso} es el {fecha} a las {hora} en {lugar}. Responde «CONFIRMO» para asistir.😉' },
+  { nombre: 'aiuda_recordatorio_curso', categoria: 'UTILITY', texto: 'Hola {nombre}, tu curso {curso} es el {fecha} a las {hora} en {lugar}. Responde «CONFIRMO» para asistir.😉' },
 ]
 const EJEMPLO: Record<string, string> = { nombre: 'Victor', propuesta: 'AIU-2026-0127', empresa: 'DKB courier', cuando: 'hoy a las 10:00 (hora de Ecuador)', curso: 'Taller de Prompting', fecha: 'sábado 15 de noviembre', hora: '09:00', lugar: 'Quito' }
 

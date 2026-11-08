@@ -18,7 +18,7 @@ export const TRANSFERENCIA_VACIA: Transferencia = { banco: '', tipo_cuenta: '', 
 export const PLANTILLAS_BASE: Plantilla[] = [
   { nombre: 'academy_recordatorio_pagos', titulo: 'Recordatorio de pago', texto: 'Hola {nombre}, tu lugar en {curso} sigue apartado. Escríbenos «LISTO» y te enviamos tu link de pago.' },
   { nombre: 'academy_pago_confirmado', titulo: 'Pago confirmado', texto: 'Hola {nombre}, recibimos tu pago de {precio}. ¡Tu lugar en {curso} está confirmado! Fecha: {fecha}.' },
-  { nombre: 'academy_recordatorio_curso', titulo: 'Recordatorio del curso', texto: 'Hola {nombre}, tu taller {curso} es el {fecha} a las {hora} en {lugar}. Responde «CONFIRMO» para asistir.' },
+  { nombre: 'aiuda_recordatorio_curso', titulo: 'Recordatorio del curso', texto: 'Hola {nombre}, tu taller {curso} es el {fecha} a las {hora} en {lugar}. Responde «CONFIRMO» para asistir.' },
   { nombre: 'academy_post_curso', titulo: 'Después del curso', texto: 'Hola {nombre}, gracias por asistir a {curso}. ¿Te cuento cómo aplicarlo en tu negocio? Responde «SÍ».' },
 ]
 
@@ -90,5 +90,5 @@ export async function valoresPlantilla(db: ReturnType<typeof getServiceClient>, 
 /** Plantilla de Academy que corresponde a cada tipo de seguimiento automático (para quien no escribió en 24 h). */
 export const PLANTILLA_DE_SEGUIMIENTO: Record<string, string> = {
   bienvenida: 'academy_recordatorio_pagos', recordatorio_pago: 'academy_recordatorio_pagos', empuje_cierre: 'academy_recordatorio_pagos',
-  pago_confirmado: 'academy_pago_confirmado', recordatorio_curso: 'academy_recordatorio_curso', post_curso: 'academy_post_curso',
+  pago_confirmado: 'academy_pago_confirmado', recordatorio_curso: 'aiuda_recordatorio_curso', post_curso: 'academy_post_curso',
 }
