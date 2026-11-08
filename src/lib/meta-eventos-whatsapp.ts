@@ -122,7 +122,8 @@ export async function sincronizarEventosWhatsapp(opc: { leadId?: string } = {}) 
     const r = await enviar(p)
     filas.push({
       lead_id: p.lead_id, evento: p.evento, clave: p.clave, canal: p.canal, dataset_id: r.dataset, ctwa_clid: p.ctwa_clid, valor: p.valor,
-      enviado: r.ok, intentos: (ya.get(p.clave)?.intentos || 0) + 1, respuesta: r.respuesta, actualizado_at: new Date().toISOString(),
+      // Sin dataset (falta permiso sobre ese WhatsApp Business) no gasta intentos: sale solo cuando se dé el permiso.
+      enviado: r.ok, intentos: (ya.get(p.clave)?.intentos || 0) + (r.dataset ? 1 : 0), respuesta: r.respuesta, actualizado_at: new Date().toISOString(),
     })
   }
   if (filas.length) {

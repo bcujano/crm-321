@@ -5,6 +5,14 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-08 (tarde) · Medición de 321 EN VIVO
+- Migración 105 pegada por Byron y comprobada (`leads.ctwa_*` y `meta_eventos` responden).
+- n8n `kdtUTHuszghCNPQ1` publicado: versión activa `dff4dd5a-aeb2-4df3-9cc0-c9e2ba706b45` (salió también `tiene_terreno` del 1-nov). Volver atrás: publicar `a6c7f527-7cf3-4a12-a87f-cd46f9276fe0`.
+- Píxel 321: coincidencia automática avanzada **encendida** por API (em, ph, fn, ln, ge, db, ct, st, zp, country, external_id).
+- @aiuda.ia ya está en la cuenta publicitaria AiUDA.
+- **Sigue pendiente (AiUDA):** el token del sistema es un token de usuario de Byron para la app «N8N iA 321 Soluciones Inmo» y solo tiene permiso sobre las WABA `1425791645110899`, `869465456066904` (INMO), `499018113304409` y `227464783772042`. La de AiUDA (`ACADEMY_WA_WABA_ID` = `1884555459580529`) no está. Arreglo: Facebook → Configuración y privacidad → Configuración → Integraciones empresariales → «N8N iA 321 Soluciones Inmo» → Ver y editar → marcar la cuenta de WhatsApp de AiUDA → Guardar. Hasta entonces los eventos de AiUDA quedan como fallidos en `meta_eventos` y el cron los reintenta (3 intentos).
+- Siguiente: el primer lead que entre por un anuncio de 321 debe tener `ctwa_clid` y su `LeadSubmitted` enviado en `meta_eventos`.
+
 ## 2026-11-08 · Arranque y medición de anuncios a WhatsApp (LEER si vas a pautar o tocar la medición)
 
 ### Decisiones de Byron (no reabrir)
