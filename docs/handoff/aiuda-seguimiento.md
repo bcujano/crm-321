@@ -2,6 +2,18 @@
 
 Dueño único de esta área: la sesión «aiuda-seguimiento». Del lado de 321 solo toca los controles que impiden que las líneas se crucen.
 
+## 2026-11-07 (3) · Seguimiento ENCENDIDO por Byron; primer envío el lunes 9 de noviembre a las 9:00
+
+- Plantillas de AiUDA aprobadas en Meta (las creó Byron a mano) y `sql/104` pegada.
+- Byron encendió «Seguimiento de AiUDA» desde el Panel de Control el sábado 2026-11-07 a las 20:37 (hora de Ecuador), fuera de horario. El
+  domingo no se envía nada, así que lo primero sale el **lunes 2026-11-09 a las 9:00**, que es lo que Byron pidió («lunes temprano»).
+- Simulación sin envíos para el lunes 9:05: solo sale **Victor Jouve · DKB courier**, paso 1, `aiuda_retomar_propuesta` (propuesta AIU-2026-0127).
+  Ningún otro cliente de IA tiene un paso pendiente.
+- Alexis Salazar: Byron lo eliminó del CRM (verificado: no hay ningún lead «Salazar»). Caso cerrado.
+- Revisión de entrega programada (tarea local `aiuda-verificar-victor-lunes`, lunes 9:30, solo lectura): actividad del lead, estado en Meta y
+  que no se cruce con el seguimiento de 321.
+- Sigue pendiente el «dale» para pasar a los 12 alumnos de Academy al pipeline.
+
 ## 2026-11-07 (2) · Un solo agente para todo AiUDA, mismo CRM, líneas que nunca se cruzan
 
 Byron corrigió el alcance: «aiuda es todo lo que se refiere a ia, sistemas ia a medida, sistemas ia inmobiliario… y también academy, que
