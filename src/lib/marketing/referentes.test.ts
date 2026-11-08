@@ -8,8 +8,8 @@ const pieza499 = {   // como la del reclamo de Hawkay (2026-11-07): foto ajena, 
 
 describe('referentes', () => {
   it('la línea del caption nombra cada obra con su cuenta y dice que no es de 321', () => {
-    expect(lineaReferentes([{ obra: 'La Aldea, Olón', cuenta: '@la.aldea.olon' }])).toBe('Referente: La Aldea, Olón (la.aldea.olon). No es una obra de 321.')
-    expect(lineaReferentes([{ obra: 'Gas Plaza, Riobamba' }, { obra: 'Cabina Ayangue, Santa Elena' }])).toBe('Referente: Gas Plaza, Riobamba; Cabina Ayangue, Santa Elena. No son obras de 321.')
+    expect(lineaReferentes([{ obra: 'La Aldea, Olón', cuenta: '@la.aldea.olon' }])).toBe('Referente: La Aldea, Olón (la.aldea.olon).')
+    expect(lineaReferentes([{ obra: 'Gas Plaza, Riobamba' }, { obra: 'Cabina Ayangue, Santa Elena' }])).toBe('Referente: Gas Plaza, Riobamba; Cabina Ayangue, Santa Elena.')
     expect(lineaReferentes([])).toBe('')
   })
 
@@ -28,10 +28,10 @@ describe('referentes', () => {
     const alt = ['Foto de La Aldea, Olón. Texto: «x».']
     expect(motivoReferentes({ caption: 'Hola', parametros: { alt_textos: alt, referentes: [{ ...refs[0], etiqueta_visible: false }] } })).toMatch(/referencia local/)
     expect(motivoReferentes({ caption: 'Hola', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/le falta, al final, la línea/)
-    expect(motivoReferentes({ caption: 'Hola\n\nReferente: La Aldea, Olón (la.aldea.olon). No es una obra de 321.\n#cargotectura', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/al final del texto/)
-    expect(motivoReferentes({ caption: 'Hola\n\nReferente: Gas Plaza, Riobamba. No es una obra de 321.', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/no nombra La Aldea/)
-    expect(motivoReferentes({ caption: 'Hola\n\nReferente: La Aldea, Olón (la.aldea.olon).', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/no es una obra de 321/)
-    expect(motivoReferentes({ caption: 'Hola\n\nReferente: La Aldea, Olón (@la.aldea.olon). No es una obra de 321.', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/sin «@»/)
+    expect(motivoReferentes({ caption: 'Hola\n\nReferente: La Aldea, Olón (la.aldea.olon).\n#cargotectura', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/al final del texto/)
+    expect(motivoReferentes({ caption: 'Hola\n\nReferente: Gas Plaza, Riobamba.', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/no nombra La Aldea/)
+    expect(motivoReferentes({ caption: 'Hola\n\nReferente: La Aldea, Olón (la.aldea.olon). No es una obra de 321.', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/no lleva «No es una obra de 321»/)
+    expect(motivoReferentes({ caption: 'Hola\n\nReferente: La Aldea, Olón (@la.aldea.olon).', parametros: { alt_textos: alt, referentes: refs } })).toMatch(/sin «@»/)
   })
 
   it('deja salir la pieza completa y la que es toda propia', () => {

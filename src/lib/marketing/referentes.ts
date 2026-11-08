@@ -2,7 +2,8 @@
 // Una pieza de redes que muestra fotos o videos de una obra que NO es de 321 lleva tres cosas, y sin ellas no se programa ni se publica:
 //   1. en la foto, abajo, pequeñísima y casi transparente (Byron, 2.ª vuelta): «referencia local» → el generador la dibuja, comprueba
 //      que está y deja `etiqueta_visible: true`;
-//   2. al FINAL del texto de la publicación (después de los hashtags), la línea «Referente: <obra> (cuenta). No es una obra de 321.», con la cuenta SIN «@»
+//   2. al FINAL del texto de la publicación (después de los hashtags), la línea «Referente: <obra> (cuenta).», con la cuenta SIN «@» y sin «No es una obra de 321»
+//      (Byron, 2026-11-07: «tampoco pongas "no es una obra de 321"»)
 //      (Byron, 2026-11-07: «no quiero que pongas "@" cuando mencionas al referente»: la @ etiqueta y le avisa a la otra cuenta);
 //   3. `parametros.referentes = [{ obra, cuenta, etiqueta_visible }]` (vacío si todo es propio): el dato fijo que lee el agente de respuestas.
 // De quién es cada obra: src/data/obras-fotos.json (un solo lugar; lo leen también los generadores en Python).
@@ -20,11 +21,11 @@ const normal = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLower
 /** Cuenta del referente sin «@» (se nombra, no se etiqueta). */
 export const sinArroba = (cuenta?: string | null) => (cuenta || '').trim().replace(/^@+/, '')
 
-/** La línea que va en el caption: «Referente: La Aldea, Olón (la.aldea.olon); Gas Plaza, Riobamba. No es una obra de 321.» */
+/** La línea que va en el caption: «Referente: La Aldea, Olón (la.aldea.olon); Gas Plaza, Riobamba.» */
 export function lineaReferentes(refs: Referente[]): string {
   if (!refs.length) return ''
   const obras = refs.map((r) => `${r.obra}${sinArroba(r.cuenta) ? ` (${sinArroba(r.cuenta)})` : ''}`).join('; ')
-  return `${PREFIJO}: ${obras}. ${refs.length > 1 ? CIERRE.replace('No es una obra', 'No son obras') : CIERRE}`
+  return `${PREFIJO}: ${obras}.${CIERRE ? ` ${CIERRE}` : ''}`
 }
 
 /** El dato del registro para una obra (por nombre o alias). */
@@ -76,8 +77,8 @@ export function motivoReferentes(pieza: PiezaRevisable): string | null {
   if (/@[\w.]/.test(linea)) return `La línea «${PREFIJO}: …» nombra la cuenta con «@»: va sin «@» (${lineaReferentes(declarados)}).`
   const faltan = declarados.filter((r) => !normal(linea).includes(normal(r.obra)))
   if (faltan.length) return `La línea «${PREFIJO}: …» del texto no nombra ${faltan.map((r) => r.obra).join(', ')}.`
-  if (!/no (es una obra|son obras) de /i.test(linea)) {
-    return `La línea «${PREFIJO}: …» del texto tiene que terminar diciendo que no es una obra de 321.`
+  if (/no (es una obra|son obras) de /i.test(linea)) {
+    return `La línea «${PREFIJO}: …» no lleva «No es una obra de 321»: solo «${lineaReferentes(declarados)}».`
   }
   return null
 }

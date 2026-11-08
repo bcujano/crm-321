@@ -788,10 +788,10 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   referente: {
     titulo: 'Referente',
-    que_es: 'Una obra de otra empresa que mostramos como ejemplo de lo que se puede construir. No es una obra de 321 y la pieza lo dice.',
+    que_es: 'Una obra de otra empresa que mostramos como ejemplo de lo que se puede construir. La pieza lo nombra como referente.',
     de_donde: 'Del listado de obras (cuáles son de 321 y cuáles no) y de los archivos de la Biblioteca → Referencias. Todo lo que no está documentado como obra de 321 es referente.',
-    efecto: 'La foto lleva abajo, muy pequeño y casi transparente, «referencia local», y el texto termina con la línea «Referente: obra. No es una obra de 321.». Si le falta algo, no se programa ni se publica y queda en error con el motivo.',
-    ejemplo: 'Carrusel con fotos de La Aldea en Olón: en el borde de la foto «referencia local» y al final del texto «Referente: La Aldea, Olón (la.aldea.olon). No es una obra de 321.» (la cuenta va sin @: se nombra, no se etiqueta)',
+    efecto: 'La foto lleva abajo, muy pequeño y casi transparente, «referencia local», y el texto termina con la línea «Referente: obra (cuenta).». Si le falta algo, no se programa ni se publica y queda en error con el motivo.',
+    ejemplo: 'Carrusel con fotos de La Aldea en Olón: en el borde de la foto «referencia local» y al final del texto «Referente: La Aldea, Olón (la.aldea.olon).» (la cuenta va sin @: se nombra, no se etiqueta)',
   },
   respuestas_redes: {
     titulo: 'Respuestas en redes',
