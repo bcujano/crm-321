@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { lineaReferentes, motivoReferentes, referenteDeArchivo, referentesEnTexto } from './referentes'
 
-const pieza499 = {   // como la del reclamo de Hawkay (2026-11-07): foto ajena, sin decirlo
+const pieza499 = {   // foto ajena, sin decirlo
   caption: 'Tu casa en Ecuador, aunque vivas lejos.\n\nComenta ECUADOR.',
-  parametros: { motor: 'manual', alt_textos: ['Foto de Hawkay Glamping, Yambo. Texto: «Tu casa en Ecuador, aunque vivas lejos».'] },
+  parametros: { motor: 'manual', alt_textos: ['Foto de Gas Plaza, Riobamba. Texto: «Tu casa en Ecuador, aunque vivas lejos».'] },
 }
 
 describe('referentes', () => {
@@ -16,11 +16,11 @@ describe('referentes', () => {
   it('reconoce obras ajenas en los textos alternativos, y no las propias', () => {
     expect(referentesEnTexto('Foto de Gas Plaza, Riobamba. Texto…').map((o) => o.obra)).toEqual(['Gas Plaza, Riobamba'])
     expect(referentesEnTexto('Foto de CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias')).toEqual([])
-    expect(referentesEnTexto('Fondo: Stellar Suite, cabina en contenedor frente al Chimborazo').map((o) => o.obra)).toEqual(['Stellar Suite, Chimborazo'])
+    expect(referentesEnTexto('Fondo: Cabina Ayangue, casa en contenedor frente al mar en Santa Elena').map((o) => o.obra)).toEqual(['Cabina Ayangue, Santa Elena'])
   })
 
-  it('bloquea una pieza con foto ajena sin marcar (el caso Hawkay)', () => {
-    expect(motivoReferentes(pieza499)).toMatch(/Hawkay Glamping, Yambo.*no está marcada como referente/)
+  it('bloquea una pieza con foto ajena sin marcar', () => {
+    expect(motivoReferentes(pieza499)).toMatch(/Gas Plaza, Riobamba.*no está marcada como referente/)
   })
 
   it('bloquea si falta la etiqueta visible, la línea del caption o una obra en esa línea', () => {

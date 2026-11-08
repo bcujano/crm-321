@@ -45,20 +45,20 @@
       "segmento": "sierra",
       "palabra": "TERRENO",
       "angulo": "terreno en la Sierra",
-      "caption": "qué construir en un terreno en la Sierra\nSi tienes un terreno en la Sierra, una casa de lujo de 60 m² con 2 dormitorios cuesta {cprecio:CARGO_C60_2D:sierra} + IVA ({cahorro:CARGO_C60_2D:sierra}) en Quito y los valles ({cm2:CARGO_C60_2D:sierra} por m²). La construcción tradicional de lujo está en {trad:sierra} por m². Esta es Stellar Suite, en el Chimborazo: hoy recibe huéspedes.",
+      "caption": "qué construir en un terreno en la Sierra\nSi tienes un terreno en la Sierra, una casa de lujo de 60 m² con 2 dormitorios cuesta {cprecio:CARGO_C60_2D:sierra} + IVA ({cahorro:CARGO_C60_2D:sierra}) en Quito y los valles ({cm2:CARGO_C60_2D:sierra} por m²). La construcción tradicional de lujo está en {trad:sierra} por m². Esta es Cabina Ayangue, frente al mar: hoy recibe huéspedes.",
       "laminas": [
         {
-          "foto": "chim/10",
+          "foto": "ayangue/09",
           "t": "¿Tienes un terreno en la Sierra?",
-          "s": "Así se ve una casa de lujo en contenedor frente al Chimborazo."
+          "s": "Así se ve una casa de lujo en contenedor."
         },
         {
-          "foto": "chim/03",
+          "foto": "ayangue/02",
           "t": "Casa de 60 m², 2 dormitorios: {cprecio:CARGO_C60_2D:sierra} + IVA ({cahorro:CARGO_C60_2D:sierra})",
           "s": "Lujo, Quito y los valles: {cm2:CARGO_C60_2D:sierra} por m². La tradicional de lujo: {trad:sierra} por m²."
         },
         {
-          "foto": "chim/09",
+          "foto": "ayangue/08",
           "t": "4 semanas de fábrica y 1 de instalación",
           "s": "Con tu terreno listo. El precio 2026 se asegura reservando hasta el viernes 27 de noviembre."
         }
@@ -72,7 +72,7 @@
       "caption": "construir tu casa en Ecuador viviendo en el exterior\nReservas con el enlace de pago desde donde vives y hablas por videollamada, gratis, con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. Una casa de lujo de 90 m² con 3 dormitorios en Quito y los valles cuesta {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra}).",
       "laminas": [
         {
-          "foto": "chim/06",
+          "foto": "ayangue/05",
           "t": "Tu casa en Ecuador, aunque vivas lejos",
           "s": "Reservas desde donde estés y hablas directo con el CEO."
         },
@@ -82,7 +82,7 @@
           "s": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. A la hora de tu país."
         },
         {
-          "foto": "chim/10",
+          "foto": "ayangue/09",
           "t": "Casa de 90 m², 3 dormitorios: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra})",
           "s": "Lujo, Quito y los valles. Con el descuento de Black Friday ya aplicado."
         }
@@ -197,12 +197,12 @@
           "s": "Antes de fabricar, se revisa."
         },
         {
-          "foto": "chim/07",
+          "foto": "ayangue/06",
           "t": "Estudio de mercado y factibilidad",
           "s": "Sin costo para quien reserva. En el catálogo, la factibilidad cuesta {cat:FACTIBILIDAD}."
         },
         {
-          "foto": "chim/04",
+          "foto": "ayangue/03",
           "t": "Si no da, te lo decimos antes",
           "s": "Antes de que firmes."
         }
@@ -336,17 +336,17 @@
       "caption": "casa de lujo a menos de 700 dólares el metro\nCasa de 120 m² con 3 dormitorios y estudio, de lujo, en Quito y los valles: {cprecio:CARGO_C120_3D:sierra} + IVA ({cahorro:CARGO_C120_3D:sierra}) ({cm2:CARGO_C120_3D:sierra} por m²). La construcción tradicional de lujo en la Sierra está en {trad:sierra} por m². En el primer trimestre de 2027 entran los precios nuevos.",
       "laminas": [
         {
-          "foto": "chim/09",
+          "foto": "ayangue/08",
           "t": "Lujo a menos de $700 por m²",
           "s": "En casas de 60 m² o más, en Quito y los valles, + IVA."
         },
         {
-          "foto": "chim/03",
+          "foto": "ayangue/02",
           "t": "Casa de 120 m²: {cprecio:CARGO_C120_3D:sierra} + IVA ({cahorro:CARGO_C120_3D:sierra})",
           "s": "3 dormitorios y estudio, lujo: {cm2:CARGO_C120_3D:sierra} por m². La tradicional de lujo: {trad:sierra} por m²."
         },
         {
-          "foto": "chim/05",
+          "foto": "ayangue/04",
           "t": "Precio 2026 hasta el viernes 27 de noviembre",
           "s": "En el primer trimestre de 2027 entran los precios nuevos."
         }
@@ -480,17 +480,17 @@
       "caption": "casa de campo en contenedor en la Sierra\nCasa de lujo de 90 m² con 3 dormitorios en Quito y los valles: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra}) ({cm2:CARGO_C90_3D:sierra} por m²). Quien reserve hasta el viernes 27 de noviembre asegura el precio 2026 y recibe el estudio de mercado y la factibilidad sin costo.",
       "laminas": [
         {
-          "foto": "chim/07",
+          "foto": "ayangue/06",
           "t": "Tu casa de campo, frente a la montaña",
           "s": "Lujo en contenedor para la Sierra."
         },
         {
-          "foto": "chim/03",
+          "foto": "ayangue/02",
           "t": "Casa de 90 m²: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra})",
           "s": "3 dormitorios, lujo, Quito y los valles: {cm2:CARGO_C90_3D:sierra} por m²."
         },
         {
-          "foto": "chim/06",
+          "foto": "ayangue/05",
           "t": "Con estudio de mercado y factibilidad",
           "s": "Sin costo para quien reserva en Black Friday."
         }
@@ -538,7 +538,7 @@
           "s": "Cuando se acaban, la oferta queda agotada."
         },
         {
-          "foto": "chim/08",
+          "foto": "ayangue/07",
           "t": "Termina el viernes 27 de noviembre, 23:59",
           "s": "No se extiende."
         }
@@ -552,7 +552,7 @@
       "caption": "mañana termina el Black Friday de cargotectura\nViernes 27 de noviembre a las 23:59 se acaban el descuento de hasta 10 %, el precio 2026 y los bonos. Quien reserve hasta entonces tiene 10 días para firmar y el 100 % de vuelta si desiste dentro del plazo.",
       "laminas": [
         {
-          "foto": "chim/04",
+          "foto": "ayangue/03",
           "t": "Mañana termina",
           "s": "Black Friday de cargotectura: viernes 27 de noviembre, 23:59."
         },
@@ -576,7 +576,7 @@
       "caption": "último día del Black Friday de cargotectura\nHoy, hasta las 23:59. Hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². No se extiende.",
       "laminas": [
         {
-          "foto": "chim/05",
+          "foto": "ayangue/04",
           "t": "Hoy, hasta las 23:59",
           "s": "Último día del Black Friday de cargotectura."
         },
@@ -596,7 +596,7 @@
   "hoy": {
     "fecha": "2026-11-03",
     "palabra": "PRECIO",
-    "caption": "casas y suites de lujo en contenedor en Ecuador\nLujo a menos de $700 por m² + IVA en suites y casas de 60 m² o más, en Quito y los valles. Obras reales que hoy reciben huéspedes: Stellar Suite en el Chimborazo y Cabina Ayangue frente al mar."
+    "caption": "casas y suites de lujo en contenedor en Ecuador\nLujo a menos de $700 por m² + IVA en suites y casas de 60 m² o más, en Quito y los valles. Obra real que hoy recibe huéspedes: Cabina Ayangue frente al mar."
   },
   "anuncios": [
     {
@@ -618,7 +618,7 @@
       "segmento": "sierra",
       "palabra": "TERRENO",
       "formato": "4:5 imagen",
-      "fuente": "chim/10",
+      "fuente": "ayangue/09",
       "titulo": "¿Tienes un terreno en la Sierra?",
       "texto": "Casa de lujo de 60 m² con 2 dormitorios en contenedor: {cprecio:CARGO_C60_2D:sierra} + IVA ({cahorro:CARGO_C60_2D:sierra}) en Quito y los valles ({cm2:CARGO_C60_2D:sierra} por m²; la tradicional de lujo está en {trad:sierra} por m²).\n4 semanas de fábrica y 1 de instalación, con el terreno listo.\nBlack Friday hasta el viernes 27 de noviembre, 23:59: hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². Aseguras el precio con una reserva de $600, que se descuenta completa del total. {cupos_frase}.\nEscríbenos TERRENO y te mandamos el precio para tu terreno.",
       "descripcion": "Lujo a menos de $700 por m² en 60 m² o más",
@@ -632,7 +632,7 @@
       "segmento": "migrante",
       "palabra": "ECUADOR",
       "formato": "4:5 imagen",
-      "fuente": "chim/06",
+      "fuente": "ayangue/05",
       "titulo": "Tu casa en Ecuador, aunque vivas lejos",
       "texto": "Reservas con el enlace de pago desde donde vives y hablas 20 minutos por videollamada, gratis, con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias.\nCasa de lujo de 90 m² con 3 dormitorios en Quito y los valles: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra}).\nBlack Friday hasta el viernes 27 de noviembre, 23:59: hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². Aseguras el precio con una reserva de $600, que se descuenta completa del total. {cupos_frase}.\nEscríbenos ECUADOR y te mandamos el precio de tu casa.",
       "descripcion": "Habla gratis con el CEO de 321",

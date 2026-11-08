@@ -6,20 +6,6 @@
   },
   "obras": [
     {
-      "obra": "Hawkay Glamping, Yambo",
-      "alias": ["Hawkay Glamping", "Hawkay"],
-      "propia": false,
-      "cuenta": null,
-      "carpetas": ["public/proyectos/glamping-yambo"]
-    },
-    {
-      "obra": "Stellar Suite, Chimborazo",
-      "alias": ["Stellar Suite", "cabina en contenedor frente al Chimborazo", "Cabina Chimborazo"],
-      "propia": false,
-      "cuenta": null,
-      "carpetas": ["public/proyectos/cabina-chimborazo"]
-    },
-    {
       "obra": "Cabina Ayangue, Santa Elena",
       "alias": ["Cabina Ayangue", "casa en contenedor frente al mar en Santa Elena"],
       "propia": false,

@@ -44,7 +44,6 @@ EMPRESA = "00000000-0000-0000-0000-000000000321"
 CAMPANA = "black-friday-2026"
 
 FOTOS = {
-    "chim": ("public/proyectos/cabina-chimborazo", "Stellar Suite, cabina en contenedor frente al Chimborazo"),
     "ayangue": ("public/proyectos/cabina-ayangue", "Cabina Ayangue, casa en contenedor frente al mar en Santa Elena"),
     "aldea": ("public/proyectos/la-aldea-olon", "La Aldea, cabañas en contenedor en Olón"),
     "byron": ("public/pagina/byroncujano", "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias"),
@@ -354,7 +353,7 @@ def historia(tipo: str, d: Datos, fecha: dt.date, dia: dict | None) -> tuple[str
            f'<p class="sub" style="font-size:38px;margin-top:26px;color:var(--crema)">y {e(promesa)}.</p></div>')
     accion = f"Responde {palabra} a la historia y {promesa}."
     if tipo == "cuenta":
-        url, nombre = foto(((dia or {}).get("_fotos") or {}).get("cuenta") or "chim/10")
+        url, nombre = foto(((dia or {}).get("_fotos") or {}).get("cuenta") or "ayangue/09")
         grande = "Hoy" if f == 0 else "Mañana" if f == 1 else str(f)
         bajo = "último día" if f == 0 else "termina" if f == 1 else "días"
         cuerpo = f"""<div class="foto" style="{url}"></div>
@@ -619,8 +618,8 @@ def hacer_hoy(nav, d: Datos, crm: CRM | None, reel: Path | None) -> None:
     fecha = dt.date(2026, 11, 3)
     carpeta = SALIDA / "2026-11-03"
     carpeta.mkdir(parents=True, exist_ok=True)
-    dia = {"palabra": "PRECIO", "laminas": [{"foto": "chim/10", "t": "Lujo a menos de $700 por m²", "s": "Suites y casas de 60 m² o más, en Quito y los valles. + IVA."}],
-           "_fotos": {"cuenta": "chim/10", "angulo": "chim/09", "oferta": "ayangue/09"}}
+    dia = {"palabra": "PRECIO", "laminas": [{"foto": "ayangue/09", "t": "Lujo a menos de $700 por m²", "s": "Suites y casas de 60 m² o más, en Quito y los valles. + IVA."}],
+           "_fotos": {"cuenta": "ayangue/09", "angulo": "ayangue/08", "oferta": "ayangue/09"}}
     historias = historias_con_referentes(d, fecha, dia)
     hj = [dibujar(nav, h, 1080, 1920, carpeta / f"historia-{i + 1}.jpg", f"{CAMPANA}-hoy-h", i + 1) for i, (h, _, _) in enumerate(historias)]
     caption = con_calculadora(d.llenar(d.campana["hoy"]["caption"] + "\n\n" + d.campana["caption_cola"], fecha))

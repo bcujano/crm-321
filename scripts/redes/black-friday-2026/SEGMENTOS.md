@@ -33,7 +33,7 @@ Pedido de Byron (vía COMERCIAL 321, 2026-11-03): «segmentar desde el creativo�
    | Segmento | Palabra | Imagen | Precio que filtra |
    |---|---|---|---|
    | Inversionista de Airbnb en la Costa | AIRBNB | playa, Ayangue y Olón | Suite o casa de 60 m², Costa, + flete; renta de AirROI por playa |
-   | Dueño de un terreno en la Sierra | TERRENO | páramo, Stellar Suite | Casa de 60, 90 o 120 m², Quito y valles; comparable de lujo $1.100/m² |
+   | Dueño de un terreno en la Sierra | TERRENO | páramo, Cabina Ayangue | Casa de 60, 90 o 120 m², Quito y valles; comparable de lujo $1.100/m² |
    | Migrante que quiere su casa en Ecuador | ECUADOR | interior cálido, Byron por videollamada | Casa de 90 m², Sierra o Costa; reserva con enlace de pago |
    | Glamping en la Amazonía | GLAMPING | cabañas entre árboles, glamping apilado | 4 suites de 15 m² o suite de 30 m², Amazonía, + flete |
    | Oficina o local | OFICINA | oficina de la gasolinera, Gas Plaza, restaurante (Riobamba) | Oficina 30/60, 2 locales de 30, Quito y valles |

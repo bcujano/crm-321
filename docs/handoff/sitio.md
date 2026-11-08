@@ -3,6 +3,18 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.40 · 2026-11-08 — Sin Stellar Suite (y Hawkay) en todo (LEER si vas a usar fotos de proyectos)
+
+- **Orden de Byron:** «QUITA STELLAR Y HAWKAY DE TODO». **Stellar Suite / Cabina Chimborazo tampoco se usa**: ni foto, ni video, ni nombre.
+- **Sitio (publicado y borrador):** `scripts/sitio/ajuste-2026-11-08-sin-stellar.mjs` (respaldo en `scripts/sitio/respaldos/`). Fuera la tarjeta
+  «Stellar Suite» de Proyectos; «Tengo un terreno» → `le-paysage/jardin-muro`, frase «Y recién construimos.» → `le-paysage/fachada-dia`,
+  tarjeta Cargotectura → `hd/proyectos__cabana-30m2__06`.
+- **Repo:** borradas `public/proyectos/cabina-chimborazo` y las 3 fotos HD; fuera de `src/data/obras-fotos.json` (Hawkay y Stellar), de la semilla
+  (`semilla.json`, `sql/093`) y de la campaña Black Friday (`fotos.json` −8, `campana.json` y `generar.py`: `chim/NN` → `ayangue/NN`, textos sin Stellar; reel con videos de Ayangue).
+- **Publicaciones (`publicaciones_programadas`):** 10 pendientes con Stellar quedaron `cancelado` («Retirada: …»). **Rehacerlas** con `generar.py`
+  (los textos de la Sierra ahora llevan fotos de Ayangue, que es de costa: Byron puede querer una foto de Sierra propia). Quedan **8 ya publicadas** con Stellar/Hawkay (ids en la respuesta a Byron): retirarlas a mano en Instagram.
+- Se dejaron los nombres en las pruebas y comentarios de `redes-respuestas` (detectan el reclamo de Hawkay; no se publican), en docs históricos y en `docs/maquetas`.
+
 ## §0.39 · 2026-11-07 — Sin Hawkay en todo lo público (LEER si vas a usar fotos de proyectos)
 
 - **Por qué:** Hawkay Ecostays / Hawkay Glamping (Yambo, Tungurahua; @hawkay_yambo) reclamó que 321 usa sus fotos sin autorización.
