@@ -64,5 +64,7 @@
 
 ### Siguiente paso de esta subsesión
 Con 1 y 4 hechos: subir las 9 imágenes, crear las 2 campañas, los 2 conjuntos y los 9 anuncios **en pausa** y mostrarle a Byron las
-vistas previas de Meta. El agente de AiUDA debe reconocer las 9 palabras y mandar el regalo de cada una: se pidió a la sesión
-«AiUDA: seguimiento, agente y citas» (no se tocó el agente).
+vistas previas de Meta. **El agente de AiUDA ya reconoce las 9 palabras** (sesión «AiUDA: seguimiento, agente y citas», commit 2aa9b81): la lista vive en
+`academy_config` · `aiuda_palabras_anuncio` (se cambia una palabra o URL editando esa fila, sin código). Etiqueta `palabra:XXX` + `aiuda`;
+`academy` en los cursos y `colegas_inmobiliarios` en KIT, PLANO y SINEXCEL. Regalos sin IA con el enlace y la primera pregunta del setter;
+IAGENTE lee el precio en vivo de `IAGENTE_WA`; los cursos los inscribe Academy. Probado con teléfonos 999, sin enviar nada.
