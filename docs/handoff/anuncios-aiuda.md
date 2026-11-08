@@ -4,6 +4,21 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
+## 2026-11-08 (noche) · Campaña de arranque creada EN PAUSA — LEER antes de tocar la pauta de AiUDA
+Encargo de la sesión madre: techo de arranque $6/día entre las tres marcas (321 $3, Byron $1,50, **AiUDA $1,50**); una campaña,
+un conjunto, todos los creativos, a conversaciones de WhatsApp; nada de Black Friday (solo 321).
+- **Campaña** `120249118803950186` «AiUDA · WhatsApp · arranque · nov-2026» · OUTCOME_ENGAGEMENT · CBO **$1,50/día** · PAUSED.
+- **Conjunto** `120249118804350186` «AiUDA · Ecuador 25-65 · Advantage+ · WhatsApp» · CONVERSATIONS · destino WhatsApp · página
+  `835033990167463` · PAUSED. **Meta aceptó la página** aunque aún no sale en la lista de páginas de la cuenta.
+- **9 anuncios** (PAUSED), cada uno con IG @aiuda.ia, botón WhatsApp y **mensaje precargado con su palabra** (`page_welcome_message`
+  autofill): a1 DIAGNOSTICO `120249118805610186` · a2 2AM `120249118806760186` · a3 MENSAJES `120249118807250186` ·
+  a4 ASISTENTE `120249118807660186` · a5 IAGENTE `120249118807830186` · a6 TEST `120249118809180186` · b1 KIT `120249118810200186` ·
+  b2 PLANO `120249118812400186` · b3 SINEXCEL `120249118813550186`. Texto = `campana.json` + «Escríbenos PALABRA por WhatsApp.».
+- Imágenes subidas a la biblioteca de la cuenta por `/adimages` (hashes en los anuncios). El plan de 2 campañas/$15 de `campana.json`
+  queda como plan de escala; hoy rige el arranque de $1,50.
+- Medición: dataset de AiUDA para WhatsApp `1146299174462628` (sesión madre); lead, calificado y compra salen solos desde el CRM.
+- **Nada se activa sin el «dale» de Byron.** Al activar, revisar que el WhatsApp 3057 siga conectado a la página (si no, Meta lo rechaza).
+
 ## 2026-11-08 (tarde) · Estado de la cuenta AiUDA — LEER antes de crear anuncios
 Verificado hoy en Meta sobre `act_146375004761568`:
 - **@aiuda.ia ya está en la cuenta** (Instagram `17841412271290888`).
