@@ -134,6 +134,12 @@ export function validarEntrada(b: any): { ok: true; datos: DatosValidados } | { 
     const e = aNumero(c?.edad), est = aNumero(c?.estado)
     if (c?.edad !== '' && c?.edad != null && (e === null || e < 0 || e > 200)) return falla(`${fila}: la edad debe estar entre 0 y 200 años (o déjala vacía si el aviso no la trae).`)
     if (c?.estado !== '' && c?.estado != null && (est === null || !ESTADOS_VALIDOS.includes(est))) return falla(`${fila}: el estado de conservación no es válido.`)
+    let negociacion: number | undefined
+    if (c?.factor_negociacion !== '' && c?.factor_negociacion != null) {
+      const n = aNumero(c.factor_negociacion)
+      if (n === null || n < 0.5 || n > 1) return falla(`${fila}: el factor de negociación debe estar entre 0,5 y 1 (p. ej. 0,90).`)
+      negociacion = n
+    }
     const factor = (v: unknown, nombre: string) => {
       if (v === '' || v == null) return 1
       const n = aNumero(v)
@@ -149,7 +155,7 @@ export function validarEntrada(b: any): { ok: true; datos: DatosValidados } | { 
     const tipoSup = c?.superficie_tipo === '' || c?.superficie_tipo == null ? undefined : String(c.superficie_tipo)
     if (tipoSup !== undefined && tipoSup !== 'construccion' && tipoSup !== 'terreno') return falla(`${fila}: indica si la superficie es de construcción o de terreno.`)
     comparables.push({
-      ...c, fecha_observacion: fechaObs, superficie_tipo: tipoSup as Comparable['superficie_tipo'], metros, precio, edad: e ?? undefined, estado: (est ?? undefined) as Comparable['estado'], es_oferta: c?.es_oferta !== false,
+      ...c, factor_negociacion: negociacion, fecha_observacion: fechaObs, superficie_tipo: tipoSup as Comparable['superficie_tipo'], metros, precio, edad: e ?? undefined, estado: (est ?? undefined) as Comparable['estado'], es_oferta: c?.es_oferta !== false,
       factor_ubicacion: factor(c?.factor_ubicacion, 'el factor de ubicación'), factor_otros: factor(c?.factor_otros, 'el factor de otros'),
     })
   })

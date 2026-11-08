@@ -13,12 +13,12 @@ import { lecturaAvaluo } from '@/lib/lecturas-mercado'
 import Ayuda from '@/components/Ayuda'
 import AsistenteAvaluo from '@/components/mercado/AsistenteAvaluo'
 import { EMPRESA } from '@/lib/empresa'
-import { FUENTE_CASTIGO_INICIAL, calcularCastigo } from '@/lib/avaluo'
+import { ESCALA_CASTIGO_PRACTICA, FUENTE_CASTIGO_INICIAL, calcularCastigo } from '@/lib/avaluo'
 import { ENTIDADES_PERITO, PROPOSITOS, requierePerito } from '@/lib/avaluo-legal'
 
 const ESTADOS: Record<string, string> = { '1': 'Nuevo o como nuevo', '1.5': 'Muy bueno', '2': 'Bueno', '2.5': 'Intermedio', '3': 'Regular (reparaciones simples)', '3.5': 'Deficiente', '4': 'Malo (reparaciones importantes)', '4.5': 'Muy malo', '5': 'Sin valor (demolición)' }
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
-const compVacio = { fuente: 'Portal', url: '', fecha_observacion: '', ubicacion: '', metros: '', precio: '', edad: '', estado: '', superficie_tipo: '', es_oferta: true, factor_ubicacion: 1, factor_otros: 1 }   // estado vacío = sin dato (antes se fijaba en «bueno» sin decirlo)
+const compVacio = { fuente: 'Portal', url: '', fecha_observacion: '', factor_negociacion: '', ubicacion: '', metros: '', precio: '', edad: '', estado: '', superficie_tipo: '', es_oferta: true, factor_ubicacion: 1, factor_otros: 1 }   // estado vacío = sin dato (antes se fijaba en «bueno» sin decirlo)
 
 export default function AvaluoPanel() {
   const { isAdmin, agent } = useAuth()
@@ -28,7 +28,7 @@ export default function AvaluoPanel() {
   // Van en la primera página y no los escribe la IA.
   const [informe, setInforme] = useState<any>({ solicitante: '', propietario: '', documento: '', proposito: 'Referencia comercial para venta', fecha_inspeccion: '', codigo_catastral: '', gravamenes: '', modo_firma: 'corredor', fotos_reales: false, firmante_nombre: '', firmante_entidad: 'SB', firmante_registro: '', firmante_vigencia: '' })
   const [cfg, setCfg] = useState<any>({
-    comparativo: { peso: 55, alpha_area: 0.1, factor_negociacion: 0.95, usar_mediana: true, tope_factor: 0.25 },
+    comparativo: { peso: 55, alpha_area: 0.1, factor_negociacion: 0.95, usar_mediana: false, tope_factor: 0.25 },
     costo: { peso: 30, metodo_depreciacion: 'ross_heidecke', vida_util: 60, valor_residual_pct: 20 },
     renta: { peso: 15, vacancia_pct: 8, gastos_pct: 12 },
     residual: { peso: 0, utilidad_promotor_pct: 18, gastos_indirectos_pct: 12 },
@@ -393,7 +393,13 @@ export default function AvaluoPanel() {
               <label className="block mt-2"><span className="text-xs text-text-muted">Fuente del porcentaje (obligatoria)</span>
                 <textarea value={cfg.realizacion.fuente || ''} onChange={(e) => setCfg({ ...cfg, realizacion: { ...cfg.realizacion, fuente: e.target.value } })} rows={3}
                   className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-xs focus:border-accent focus:outline-none" /></label>
-              <p className="text-[11px] text-text-muted mt-2">Pon 0 para no incluirlo. Si cambias el porcentaje, cambia también la fuente: la inicial respalda solo el 5 %.</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {ESCALA_CASTIGO_PRACTICA.map((e) => (
+                  <button key={e.clave} type="button" title={e.fuente} onClick={() => { setUsarCalc(false); setCfg({ ...cfg, realizacion: { castigo_pct: e.pct, fuente: e.fuente } }) }}
+                    className="rounded-lg border border-border px-2.5 py-1 text-[11px] hover:border-accent">Usar {e.pct} % · {e.etiqueta.split(':')[0]}</button>
+                ))}
+              </div>
+              <p className="text-[11px] text-text-muted mt-2">Pon 0 para no incluirlo. 5 % y 15 % son las dos prácticas verificadas en avalúos públicos de Ecuador (pasa el cursor para ver la fuente). Si escribes otro porcentaje, escribe también su fuente.</p>
               <div className="mt-3 rounded-lg border border-border p-3">
                 <label className="inline-flex items-center gap-2 text-xs font-medium"><input type="checkbox" checked={usarCalc} onChange={(e) => setUsarCalc(e.target.checked)} /> Calcular el castigo en vez de usar un porcentaje fijo</label>
                 {usarCalc && (() => {
@@ -451,8 +457,8 @@ export default function AvaluoPanel() {
                   <label className="flex items-center gap-1 text-[11px] text-text-muted"><input type="checkbox" checked={c.es_oferta} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, es_oferta: e.target.checked } : x)))} /> oferta</label>
                   <button onClick={() => setComparables(comparables.filter((_, j) => j !== i))} className="text-text-muted hover:text-red-600"><Trash2 size={13} /></button>
                 </div>
-                <div className="col-span-9 grid grid-cols-3 gap-1.5">
-                  {([['url', 'Enlace del aviso', 'https://…'], ['fuente', 'Fuente (si no hay enlace)', 'Quién lo publicó y cómo contactarlo'], ['fecha_observacion', 'Fecha en que lo viste', '']] as const).map(([k, l, ph]) => (
+                <div className="col-span-9 grid grid-cols-4 gap-1.5">
+                  {([['url', 'Enlace del aviso', 'https://…'], ['fuente', 'Fuente (si no hay enlace)', 'Quién lo publicó y cómo contactarlo'], ['fecha_observacion', 'Fecha en que lo viste', ''], ['factor_negociacion', 'Negociación (0,5 a 1)', 'Vacío = el general']] as const).map(([k, l, ph]) => (
                     <label key={k} className="block"><span className="text-[11px] text-text-muted">{l}</span>
                       <input type={k === 'fecha_observacion' ? 'date' : 'text'} placeholder={ph} value={c[k] ?? ''} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm" /></label>
                   ))}

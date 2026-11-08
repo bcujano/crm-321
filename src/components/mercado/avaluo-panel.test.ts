@@ -11,7 +11,7 @@ vi.mock('@/components/Lecturas', () => ({ Lecturas: () => null }))
 import AvaluoPanel from '@/components/mercado/AvaluoPanel'
 
 describe('AvaluoPanel', () => {
-  const html = renderToString(createElement(AvaluoPanel))
+  const html = renderToString(createElement(AvaluoPanel)).replace(/<!-- -->/g, '')   // React separa los textos con comentarios
   it('se dibuja', () => expect(html.length).toBeGreaterThan(1000))
   it('pregunta quién firma y ofrece corredor y perito', () => {
     expect(html).toMatch(/¿Quién firma este informe\?/)
@@ -28,6 +28,11 @@ describe('AvaluoPanel', () => {
   it('el castigo de realización pide su fuente y ofrece calcularlo', () => {
     expect(html).toMatch(/Fuente del porcentaje \(obligatoria\)/)
     expect(html).toMatch(/Calcular el castigo en vez de usar un porcentaje fijo/)
+  })
+  it('ofrece el 5 % y el 15 % de la práctica verificada, y negociación por comparable', () => {
+    expect(html).toMatch(/Usar 5 % · Realización buena/)
+    expect(html).toMatch(/Usar 15 % · Realización regular/)
+    expect(html).toMatch(/Negociación \(0,5 a 1\)/)
   })
   it('cada comparable pide enlace, fuente y fecha, y qué mide', () => {
     expect(html).toMatch(/Enlace del aviso/)

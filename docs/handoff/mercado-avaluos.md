@@ -4,6 +4,15 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 > Encargo: dejar el motor «preciso y sin errores» para que Byron lo firme y pueda venderlo a otros corredores. Marco legal: `../09-marco-legal-avaluos.md`.
 
+## 2026-11-08 — Avalúos PÚBLICOS de Ecuador usados como casos de contraste (LEER antes de tocar el promedio, la negociación o el castigo)
+
+Byron: «busca avalúos públicos en Ecuador y úsalos». Detalle, enlaces y cifras en [`../49-avaluos-publicos-de-contraste.md`](../49-avaluos-publicos-de-contraste.md). Se usaron 3 informes de entidades públicas (CFN/Tinsa terreno en Portoviejo 2018; CONAFIPS/Avaluac terreno y casas en Cuenca 2022; CFN/Tinsa galpones en Guayaquil 2018) además del del perito de Quito.
+- **El motor ya reproducía** al centavo la aritmética de costo (terrenos, casa de adobe con residual 28 %, valores de realización 5 % y 15 %); la casa mixta queda 2,5 % por debajo porque el perito usa la tabla de Fitto y Corvini y el motor Ross-Heidecke.
+- **Tres cambios por lo que mostró la práctica real** (motor `2026-11-08.1`): (1) valor central por defecto = **promedio aritmético** (lo usan los tres informes), antes mediana sin fuente; (2) **factor de negociación por comparable** (Tinsa: 90 % y 85 %), con el general como respaldo; (3) **escala de práctica del castigo** con dos atajos en pantalla, 5 % «realización buena» y 15 % «realización regular», cada uno con su fuente; el 5 % inicial ahora cita a Tinsa/CFN y al perito.
+- Con esos cambios el motor reproduce los 3 comparables de Portoviejo (273,83 · 180,08 · 306,00) y su promedio 253,30.
+- **Pendiente:** método de Fitto y Corvini (falta una tabla verificable); tabla de prototipos de valor de reposición con fuente; un caso público de **vivienda/departamento** con comparables de construcción; leer el avalúo del ISSPOL (503) y más informes de la carpeta de la CFN.
+- Pruebas: 415 en verde, `tsc` sin errores.
+
 ## 2026-11-03 (cierre) — Tramos 4, 5 y 6 hechos + estimación pública + pruebas finales (LEER antes de tocar la memoria, la tabla de depreciación o el informe)
 
 **Estado: el motor está corregido y probado con la aritmética de UN caso real; NO está declarado terminado** porque falta contrastar el método comparativo con avalúos reales firmados (Byron no tiene propios; ver «Pendiente»).

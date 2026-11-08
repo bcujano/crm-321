@@ -29,7 +29,7 @@ export const FUENTE_HEIDECKE = 'Tabla de Ross-Heidecke de 9 estados: IGAC de Col
  * Versión del motor de cálculo. Se imprime en cada informe y se guarda con él junto a las tablas usadas, para que un perito pueda reproducir el cálculo.
  * Cámbiala CADA VEZ que cambie una fórmula, una tabla o un valor por defecto.
  */
-export const MOTOR_VERSION = '2026-11-03.1'
+export const MOTOR_VERSION = '2026-11-08.1'
 /** Lo que generó el cálculo de un informe: la versión y las tablas con sus valores de ese día. */
 export const huellaMotor = () => ({
   version: MOTOR_VERSION,
@@ -63,10 +63,17 @@ export type ConfigResidual = { peso: number; utilidad_promotor_pct: number; gast
  * (IVS), que exigen declarar la premisa: venta ordenada con plazo normal o venta forzada con plazo corto, y descontar los costos de la venta.
  * El 5 % es el criterio de un perito calificado en un caso real; es provisional hasta calcularlo con el plazo de venta, el costo del dinero y los costos de venta.
  */
-export const FUENTE_CASTIGO_INICIAL = 'Criterio profesional de un perito calificado en un avalúo particular de Quito (enero de 2019): 5 % «por efectos de conservación y mantenimiento». Valor inicial provisional: debe sustituirse por el cálculo del plazo de venta, el costo del dinero y los costos de venta (ver el glosario).'
+export const FUENTE_CASTIGO_INICIAL = 'Práctica de valuación en Ecuador con realización buena: 5 % en las tasaciones de Tinsa para la CFN (2018, «grado de realización buena») y en el avalúo de un perito calificado de Quito (2019). Es un criterio profesional, no una fórmula: sustitúyelo por el cálculo del plazo de venta, el costo del dinero y los costos de venta, o por el 15 % si la realización es regular (ver el glosario).'
+
+/** Escala de práctica verificada en avalúos públicos de Ecuador. Solo hay dos anclas confirmadas; el 15 % es el máximo que declaran, no un punto fijo. */
+export const ESCALA_CASTIGO_PRACTICA = [
+  { clave: 'bueno', etiqueta: 'Realización buena: buena ubicación y comercialización alta', pct: 5, fuente: 'Tinsa para la CFN, terreno en Portoviejo (2018): grado de realización buena, calidad de la garantía buena, nivel de comercialización alto → 5 % (valor de realización $66.025 sobre $69.500); y avalúo de un perito calificado de Quito (2019): 5 %.' },
+  { clave: 'regular', etiqueta: 'Realización regular: ubicación periférica, demanda moderada, venta a largo plazo', pct: 15, fuente: 'Avaluac para CONAFIPS, Cuenca (2022): «descuento de hasta el 15 % del valor comercial» para una venta a corto plazo de un inmueble de ubicación regular; Tinsa para la CFN, galpones industriales en Guayaquil (2018): $1.062.934 sobre $1.250.510 (15 %).' },
+] as const
 
 export const CONFIG_POR_DEFECTO = {
-  comparativo: { peso: 55, alpha_area: 0.1, factor_negociacion: 0.95, usar_mediana: true, tope_factor: 0.25 } as ConfigComparativo,
+  // Valor central = promedio aritmético: es lo que usan los tres avalúos revisados (Tinsa para la CFN 2018, Avaluac para CONAFIPS 2022 y el perito de Quito 2019).
+  comparativo: { peso: 55, alpha_area: 0.1, factor_negociacion: 0.95, usar_mediana: false, tope_factor: 0.25 } as ConfigComparativo,
   costo: { peso: 30, metodo_depreciacion: 'ross_heidecke', vida_util: 60, valor_residual_pct: 20 } as ConfigCosto,
   renta: { peso: 15, vacancia_pct: 8, gastos_pct: 12 } as ConfigRenta,
   residual: { peso: 0, utilidad_promotor_pct: 18, gastos_indirectos_pct: 12 } as ConfigResidual,
@@ -125,6 +132,8 @@ export type Comparable = {
   // 1 = igual · 1,10 = el comparable es 10 % mejor (su precio se ajusta hacia abajo, ÷ 1,10) · 0,90 = es peor (su precio sube).
   factor_ubicacion?: number
   factor_otros?: number          // frente, vista, piso, esquina…
+  /** Factor de negociación propio de este aviso (los tasadores usan 0,90 y 0,85 según el aviso). Si falta, se usa el de la configuración. */
+  factor_negociacion?: number
   /** Qué mide el aviso: m² de construcción o de lote. El $/m² de una casa y el de un terreno no son comparables. */
   superficie_tipo?: 'construccion' | 'terreno'
 }
@@ -140,7 +149,9 @@ export function homologar(c: Comparable, s: Sujeto, cfg: ConfigComparativo, dep?
   exigirNumero(cfg.tope_factor, 'El tope de factor'); exigirNumero(cfg.alpha_area, 'La elasticidad por área'); exigirNumero(cfg.factor_negociacion, 'El factor de negociación')
   const metrosSujeto = s.metros_construccion > 0 ? s.metros_construccion : s.metros_terreno
   const precio_m2 = c.precio / Math.max(1, c.metros)
-  const f_negociacion = c.es_oferta === false ? 1 : cfg.factor_negociacion
+  const fn = c.factor_negociacion ?? cfg.factor_negociacion
+  if (!(typeof fn === 'number' && Number.isFinite(fn) && fn >= 0.5 && fn <= 1)) throw new ErrorAvaluo('El factor de negociación de un comparable debe estar entre 0,5 y 1 (p. ej. 0,90).')
+  const f_negociacion = c.es_oferta === false ? 1 : fn
   const f_area = acotar(Math.pow(Math.max(1, c.metros) / Math.max(1, metrosSujeto), cfg.alpha_area), cfg.tope_factor)
   // Edad y estado: se comparan las depreciaciones de ambos (misma escala Ross-Heidecke).
   // Con la vida útil y el residual que el usuario configuró para el costo (antes se ignoraban y se usaban los de fábrica).
@@ -303,6 +314,7 @@ export function pesosEfectivos(resultados: Record<string, any>, s: Sujeto, pesos
 type Cfg = typeof CONFIG_POR_DEFECTO
 export type FilaSupuesto = { parametro: string; valor: string; origen: 'Con fuente' | 'Supuesto de la herramienta' | 'Fijado por quien emite'; fuente: string | null }
 const SUPUESTOS: { metodo: string; clave: string; etiqueta: string; leer: (c: Cfg) => unknown; mostrar: (v: unknown) => string; fuente: string | null }[] = [
+  { metodo: 'comparativo', clave: 'usar_mediana', etiqueta: 'Valor central de los comparables', leer: (c) => c.comparativo.usar_mediana, mostrar: (v) => (v ? 'mediana' : 'promedio aritmético'), fuente: 'Promedio aritmético: lo usan los avalúos públicos y periciales revisados (Tinsa para la CFN, 2018; Avaluac para CONAFIPS, 2022; perito de Quito, 2019).' },
   { metodo: 'comparativo', clave: 'alpha_area', etiqueta: 'Elasticidad del precio por superficie', leer: (c) => c.comparativo.alpha_area, mostrar: (v) => String(v).replace('.', ','), fuente: null },
   { metodo: 'comparativo', clave: 'factor_negociacion', etiqueta: 'Factor de negociación (oferta → cierre)', leer: (c) => c.comparativo.factor_negociacion, mostrar: (v) => String(v).replace('.', ','), fuente: null },
   { metodo: 'comparativo', clave: 'tope_factor', etiqueta: 'Tope de ajuste por factor', leer: (c) => c.comparativo.tope_factor, mostrar: (v) => `±${Number(v) * 100} %`, fuente: null },
