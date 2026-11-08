@@ -13,7 +13,7 @@ b.portada.secuencia = [
 // Precios: aranceles mínimos del Reglamento Nacional de Aranceles del Colegio de Arquitectos del Ecuador (cae.org.ec):
 // fiscalización 4 % (grupo 5), administración de construcción 5 % (grupo 4) y avalúos 2 por mil (grupo 6). Sobre eso, el valor agregado de 321.
 // El estudio de mercado no tiene tarifa fijada por el CAE («de común acuerdo»): referencia propia, a confirmar por Byron.
-const PRECIO = { 'Avalúo': '0,3 % del valor avaluado', 'Estudio de mercado': '0,5 % del valor del proyecto', 'Control de obra': '5 % del costo de obra' }
+const PRECIO = { 'Avalúo': '0,3 % del valor avaluado', 'Estudio de mercado': 'Desde $1.500 · completo $3.500 · fondos $7.500', 'Control de obra': '5 % del costo de obra' }
 let n = 0
 for (const e of b.entregables.items) {
   const k = Object.keys(PRECIO).find((x) => e.titulo.toLowerCase().startsWith(x.toLowerCase()))
