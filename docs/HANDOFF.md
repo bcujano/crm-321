@@ -15,6 +15,7 @@
 | Obra y presupuestos | [`handoff/obra-y-presupuestos.md`](handoff/obra-y-presupuestos.md) | APU, presupuestos por cantidades, cotizaciones y propuestas |
 | Agente de WhatsApp | [`handoff/agente-whatsapp.md`](handoff/agente-whatsapp.md) | Agente, supervisor, seguimiento perpetuo y citas |
 | Seguimiento AiUDA | [`handoff/aiuda-seguimiento.md`](handoff/aiuda-seguimiento.md) | Seguimiento, agente de WhatsApp y citas de los clientes de IA de AiUDA por el número de AiUDA |
+| Anuncios Byron | [`handoff/anuncios-byron.md`](handoff/anuncios-byron.md) | Pauta de la marca personal @soybyroncujano: cuenta, píxel propio, públicos, creativos regalones, presupuesto y corte |
 | Página personal | [`handoff/pagina-personal.md`](handoff/pagina-personal.md) | crm.321archlab.com/byroncujano, su link tree, fotos, copy, SEO y precios de promoción de la página |
 | Comercial | [`handoff/comercial.md`](handoff/comercial.md) | Plan comercial, ofertas, precio único, botones de pago, clientes y actas, metas (docs/47) |
 | Anuncios | [`handoff/anuncios.md`](handoff/anuncios.md) | Pauta en Meta de 321, Byron Cujano y AiUDA (una subsesión por marca: `anuncios-321.md`, `anuncios-byron.md`, `anuncios-aiuda.md`), medición de anuncios a WhatsApp (ctwa_clid, CAPI), cuentas y píxeles |
