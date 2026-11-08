@@ -20,6 +20,7 @@
 | Comercial | [`handoff/comercial.md`](handoff/comercial.md) | Plan comercial, ofertas, precio único, botones de pago, clientes y actas, metas (docs/47) |
 | Anuncios | [`handoff/anuncios.md`](handoff/anuncios.md) | Pauta en Meta de 321, Byron Cujano y AiUDA (una subsesión por marca: `anuncios-321.md`, `anuncios-byron.md`, `anuncios-aiuda.md`), medición de anuncios a WhatsApp (ctwa_clid, CAPI), cuentas y píxeles |
 | Anuncios AiUDA | [`handoff/anuncios-aiuda.md`](handoff/anuncios-aiuda.md) | Pauta de Meta de AiUDA: cuenta, página, creativos, regalos, presupuesto y corte |
+| Anuncios 321 | [`handoff/anuncios-321.md`](handoff/anuncios-321.md) | Pauta pagada de 321 en Meta: públicos, creativos, campañas por línea, Black Friday en equipo con el orgánico |
 | Histórico | [`handoff/historico.md`](handoff/historico.md) | Todo lo anterior al 2026-10-21 (§0.12 y antes: seguimiento real, Academy, pendientes numerados de entonces). Se consulta, no se edita |
 
 Un área nueva (Academy, Página personal, Cargotectura…) = archivo nuevo en `docs/handoff/` y una fila aquí.

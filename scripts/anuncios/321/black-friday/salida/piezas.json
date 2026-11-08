@@ -1,0 +1,65 @@
+{
+ "bf-ticket": {
+  "palabra": "AIRBNB",
+  "segmento": "costa",
+  "titulo": "Suite frente al mar: $38.113 + IVA",
+  "texto": "La cuenta completa, sin letra chica: suite de lujo de 60 m² en la Costa, con el flete incluido, $42.348 + IVA. Con Black Friday baja 10 %: $38.113 + IVA.\nReservas con $600, que se descuentan completos del total, y tienes 10 días para firmar.\nHasta el viernes 27 de noviembre, 23:59.\nEscríbenos AIRBNB y te mandamos cuánto factura un alojamiento en tu playa.",
+  "descripcion": "Precio 2026 congelado hasta el 27-nov"
+ },
+ "bf-plano": {
+  "palabra": "TERRENO",
+  "segmento": "sierra",
+  "titulo": "Tu terreno ya tiene plano",
+  "texto": "Casa de lujo de 60 m², 2 dormitorios y 2 baños, para tu terreno en Quito o los valles: $36.728 + IVA con Black Friday.\n4 semanas en fábrica y 1 de instalación, con el terreno listo.\nHasta el viernes 27 de noviembre, 23:59. Reservas con $600, que se descuentan del total.\nEscríbenos TERRENO y te mandamos el precio para tu terreno.",
+  "descripcion": "Quito y los valles · Black Friday"
+ },
+ "bf-ceo": {
+  "palabra": "CEO",
+  "segmento": "ceo",
+  "titulo": "20 minutos con quien decide",
+  "texto": "Antes de reservar nada, hablas 20 minutos por videollamada con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. Gratis y sin compromiso.\nLe cuentas tu terreno o tu idea, y sales con el camino claro: qué se puede, cuánto cuesta y en qué plazo.\nSolo hasta el viernes 27 de noviembre.\nEscríbenos CEO y te agendamos.",
+  "descripcion": "Videollamada gratis hasta el 27-nov"
+ },
+ "bf-fecha": {
+  "palabra": "PRECIO",
+  "segmento": "general",
+  "titulo": "El precio 2027 sube. El tuyo no.",
+  "texto": "En el primer trimestre de 2027 entran los precios nuevos del año. Si reservas hasta el viernes 27 de noviembre, 23:59, te quedas con el precio 2026 y con Black Friday: hasta 10 % menos. La suite de lujo de 30 m² parte en $21.328 + IVA.\nReserva de $600, que se descuenta completa del total.\nEscríbenos PRECIO y te mandamos el de tu suite.",
+  "descripcion": "Reserva hasta el 27 de noviembre"
+ },
+ "bf-perfil": {
+  "palabra": "ECUADOR",
+  "segmento": "migrante",
+  "titulo": "Tu casa en Ecuador, desde donde vivas",
+  "texto": "Para el ecuatoriano que vive fuera y quiere volver a algo suyo. Casa de lujo de 90 m² y 3 dormitorios, con Black Friday: Costa $55.103, Sierra $50.278, Amazonía $59.859, más IVA.\nHablas por videollamada, reservas con un enlace de pago desde tu país y ves la obra por video.\nHasta el viernes 27 de noviembre, 23:59.\nEscríbenos ECUADOR y te mandamos el precio y cómo reservar.",
+  "descripcion": "Reserva desde el exterior"
+ },
+ "bf-costos": {
+  "palabra": "TERRENO",
+  "segmento": "sierra-datos",
+  "titulo": "Lujo a $612 por m²",
+  "texto": "El m² de construcción tradicional de lujo en Quito y los valles llega a $1.100. Una casa de lujo de 60 m² en contenedor, con Black Friday, sale a $612 por m², + IVA y sin terreno.\nTe regalamos el informe abierto de costos, con sus fuentes, para que compares por tu cuenta.\nBlack Friday hasta el viernes 27 de noviembre, 23:59.\nEscríbenos TERRENO y te lo mandamos con el precio para tu terreno.",
+  "descripcion": "Informe de costos gratis"
+ },
+ "bf-calculadora": {
+  "palabra": "PRECIO",
+  "segmento": "calculadora",
+  "titulo": "Tu precio y tu renta en 1 minuto",
+  "texto": "Nuestra calculadora te dice en un minuto cuánto cuesta tu suite o tu casa de lujo en contenedor, con el precio Black Friday, y cuánto renta un alojamiento en tu zona. Gratis.\nBlack Friday hasta el viernes 27 de noviembre, 23:59: hasta 10 % menos y reserva de $600, que se descuenta del total.\nEscríbenos PRECIO y te mandamos el enlace.",
+  "descripcion": "Calculadora gratis"
+ },
+ "bf-glamping": {
+  "palabra": "GLAMPING",
+  "segmento": "amazonia",
+  "titulo": "Tu glamping en la Amazonía",
+  "texto": "Cuatro suites de lujo de 15 m², listas para rentar entre los árboles: $48.089 + IVA, con el flete a la Amazonía incluido y 10 % menos por Black Friday.\nFabricadas en diciembre y rentando antes de Carnaval, si tu terreno está listo.\nHasta el viernes 27 de noviembre, 23:59. Reserva de $600, que se descuenta del total.\nEscríbenos GLAMPING y te mandamos el precio y la renta de la zona.",
+  "descripcion": "Black Friday · 4 suites"
+ },
+ "bf-cronograma": {
+  "palabra": "OFICINA",
+  "segmento": "comercial",
+  "titulo": "Tu oficina abre en 5 semanas",
+  "texto": "Oficina de lujo de 30 m² en contenedor, con baño y mesón, en Quito y los valles: $20.857 + IVA con Black Friday.\n4 semanas en fábrica y 1 de instalación, con el terreno listo. Mientras tanto, tu negocio sigue.\nHasta el viernes 27 de noviembre, 23:59. Reserva de $600, que se descuenta del total.\nEscríbenos OFICINA y te mandamos el precio de tu oficina o local.",
+  "descripcion": "Oficina o local · Black Friday"
+ }
+}

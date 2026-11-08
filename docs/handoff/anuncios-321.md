@@ -1,0 +1,80 @@
+# HANDOFF · Anuncios 321 (pauta de la marca 321)
+
+> Área: **pauta pagada de 321** (cuenta Le Paysage Properties). Dueña: sesión «Anuncios 321» (subsesión del especialista de anuncios).
+> No toca Byron Cujano ni AiUDA (tienen su propia subsesión), ni la medición CAPI/ctwa_clid (la lleva la sesión madre), ni el orgánico de
+> Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
+> Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
+
+## §1 · 2026-11-08 — Arranque: públicos, 9 creativos de Black Friday y campaña en borrador (LEER antes de tocar la pauta de 321)
+
+### 1.1 Lo hecho (verificado)
+- **Públicos tibios en Meta** (sin datos personales, se llenan solos): IG @tresdosuno.inmo interacciones 365 d `120253315068320220`,
+  página 321 interacciones 365 d `120253315070790220`, web todos 180 d `120253315074970220`, web cargotectura 180 d `120253315077610220`.
+  La **lista de clientes del CRM** (213 teléfonos) NO se subió: espera el sí de Byron (sale dato de clientes hacia Meta).
+- **9 creativos de Black Friday**, cada uno con concepto, composición y mensaje propios (pedido de Byron: «ninguno se parece, ni siquiera
+  dice lo mismo»). Lo común es la marca: emblema y nombre de 321, @tresdosuno.inmo, paleta del sitio (tinta `#141210`, crema `#f4efe7`,
+  madera `#b4582b`) y sus fuentes (Instrument Serif, Bricolage Grotesque, DM Mono).
+
+  | id | Concepto | Segmento · palabra | Regalo |
+  |---|---|---|---|
+  | bf-ticket | Comprobante impreso con la cuenta del ahorro | Costa Airbnb · AIRBNB | cuánto factura su playa |
+  | bf-plano | Lámina de arquitectura, planta 60 m² y rótulo | Terreno Sierra · TERRENO | precio para su terreno |
+  | bf-ceo | Portada de revista con Byron, sin precio | Quien decide · CEO | 20 min con el CEO |
+  | bf-fecha | Cartel suizo «27 11»: el precio 2027 sube | General · PRECIO | precio de su suite |
+  | bf-perfil | Perfil Costa–Andes–Amazonía con 3 precios | Migrante · ECUADOR | precio y cómo reservar desde fuera |
+  | bf-costos | Gráfico de barras $/m² vs. tradicional de lujo | Terreno, datos · TERRENO | informe abierto de costos |
+  | bf-calculadora | Celular con nuestra calculadora en vivo | Calculadora · PRECIO | precio y renta en 1 minuto |
+  | bf-glamping | Póster de viaje en dos tintas | Amazonía · GLAMPING | precio y renta de la zona |
+  | bf-cronograma | Cronograma: 5 semanas contra meses de obra | Comercial · OFICINA | precio de oficina o local |
+
+  Script: `scripts/anuncios/321/black-friday/creativos.py` (precios en vivo con `Datos` del generador orgánico: catálogo + flete − descuento,
+  + IVA; nada escrito a mano). Subida: `scripts/anuncios/321/subir.mjs` → Storage `ai-generated-ads/campanas/anuncios-321/black-friday/`.
+  En Meta (biblioteca de la cuenta, botón WhatsApp confirmado): ids en `scripts/anuncios/321/black-friday/meta.json`.
+- **Fotos:** solo propias (Byron) o captura de nuestra propia calculadora. **Ninguna obra ajena (referente) va en un anuncio pagado**: en
+  orgánico se etiqueta, en pauta es riesgo de reclamo de derechos y de «engaño» con dinero de por medio.
+- **Campaña** `120253315270090220` «321 · Black Friday cargotectura 2026 · WhatsApp · pauta» en **borrador**, objetivo interacción,
+  termina el 27-nov 23:59 (el nombre lleva «Black Friday»: `apagar.py` la pausa sola). Sin conjuntos: falta el presupuesto.
+- El borrador viejo de octubre lo borró la sesión madre.
+
+### 1.2 Estructura propuesta de Black Friday (a crear con el presupuesto)
+- **Conjunto A · Tibio** (lo que pidió Byron: «público que ya nos conoce»): los 4 públicos + lista del CRM; Advantage+ audiencia apagada
+  con motivo «solo público propio». Los 9 creativos.
+- **Conjunto B · Amplio**: Ecuador, 25–65, Advantage+ audiencia, excluye el tibio. Los 9 creativos (Andrómeda elige a quién mostrar cada uno).
+- **Optimización:** conversaciones de WhatsApp hoy. La cuenta ya ofrece `MESSAGING_PURCHASE_CONVERSION` (compras en conversaciones):
+  apenas la madre tenga en vivo la compra por CAPI con `ctwa_clid`, se crea un conjunto nuevo optimizado a compras (no se edita el que
+  aprende). Éxito = reserva pagada (`medir.py`), no chats.
+- **Regla de corte (propuesta):** a las 72 h, un creativo con gasto ≥ 3 × el costo por conversación del conjunto y 0 conversaciones
+  calificadas se pausa; frecuencia > 3 en el tibio → entra creativo nuevo; el ganador recibe +20 % cada 3 días como máximo.
+- **El mensaje de bienvenida** (la palabra que se escribe sola) no se puede fijar por anuncio desde esta vía: el texto pide escribir la
+  palabra, y el agente igual sabe de qué anuncio llega (`anuncio_id` → `/marketing/anuncios`). Pendiente: registrar los 9 anuncios en
+  `/marketing/anuncios` con su producto y precio cuando existan.
+
+### 1.3 Equipo con el orgánico (sesión «Black Friday redes cargotectura», `local_5d977745…`)
+Propuesta enviada por mensaje el 2026-11-08: (1) una sola medida, reservas pagadas con `medir.py`; (2) la pieza orgánica que gane a la
+mediana a las 72 h pasa a pauta tal cual (desde la publicación de IG); (3) lunes y jueves la pauta devuelve qué segmento y palabra trajeron
+chats calificados y reservas; (4) la pauta no toca archivos ni piezas del orgánico, pide en «Solicitudes» de `black-friday-redes.md`.
+Sus 6 creativos viejos de la Biblioteca usan **fotos de referentes** y la misma plantilla en todos: no se usan en pauta.
+
+### 1.4 Plan por línea (después de Black Friday o en paralelo, según presupuesto)
+Destino de todas: WhatsApp 593963970078 (el agente califica). Hoy **no hay landings publicadas** de 321 para estas líneas (tabla `landings`:
+solo borradores); las que existen y sirven de regalo: `/cargotectura`, `/cargotectura/costos`, `/calculadora-roi` (sin píxel),
+`cotiza.321archlab.com` (construcción, diseño, remodelación, administración, corretaje). Precios solo de `catalogo_321`.
+
+| Línea | Público (amplio + creativo que segmenta) | Regalo | Precio que se nombra |
+|---|---|---|---|
+| Desarrollo · dueños de terreno | Ecuador, 30–65 | «Qué se puede hacer en tu terreno»: factibilidad express | Desarrollo integral 5 % |
+| Desarrollo · socios (contenido, NO se levanta capital) | Ecuador + diáspora; video y carrusel educativo, retarget a quien vio 50 % | Casos y método «primero vendo, luego construyo» | ninguno |
+| Captación · dueños que no logran vender | Quito y valles | Informe de precio real de su propiedad | Corretaje 5 % con exclusiva |
+| Captación · alto valor (+$500k) | Quito, Cumbayá, Tumbaco, costa | Plan de venta privado | Corretaje 5 % |
+| Llave en mano de lujo | Quito y valles | Presupuesto con APU en 72 h (garantía) | Construcción de lujo desde $1.100/m² |
+| Airbnb en contenedor | Ecuador + diáspora | Renta por zona (calculadora) | catálogo cargotectura |
+| Administración (Airbnb, arriendo, condominio) | Quito, valles, costa | «Cuánto te deja tu propiedad en Airbnb vs. arriendo» | 30 % / 12 % / 10 % (mín. $350) |
+| Split y flipping | Quito, 30–65 | Análisis de una propiedad para split | Split 34,4 % · Flipping 50 % |
+| Inspección preentrega y avalúos | sin pauta propia; solo retarget | — | $3/m² (mín. $350) · 1 % (mín. $150) |
+
+### 1.5 Pendiente / necesito de Byron
+1. **Presupuesto diario** de Black Friday (y mensual por línea). Propuesta: tibio $10/día + amplio $15/día hasta el 27-nov (~$475).
+2. Sí para **subir la lista de clientes del CRM** a Meta (cifrada; 213 teléfonos).
+3. ¿Las fotos de «modelos listos» (`public/proyectos/cabana-30m2`, `casa-de-campo-120m2`) son diseños de 321? Si sí, se marcan propias
+   y sirven para pauta.
+4. Error visto en la página en vivo `/cargotectura` (ventana de bienvenida): «1 proyectos ya reciben huéspedes». Es de la sesión de cargotectura.
