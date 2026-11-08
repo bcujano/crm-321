@@ -19,7 +19,7 @@
 - Ahora: `ajustes.pixel_id` por página (dato, no código: sirve para cualquier empresa). `pixelDePagina()` en `lib/pagina/base.ts` es el único lugar; lo usan `servidor.ts` (navegador), `api/publico/pagina/registro` (Lead/LeadCalificado) y `lib/pagina/compras.ts` (Purchase). Vacío = el de las landings, como antes.
 - Panel: Mi página → «Píxel de Meta de tu página» con su ayuda (`glosario.ts` → `pixel_pagina`).
 - Dato puesto: `pagina_personal.ajustes.pixel_id = 690860821360424` para `byroncujano`.
-- **Pendiente de verificar en producción** cuando Vercel termine de desplegar: que la página cargue `690860821360424` y que un registro de prueba llegue como Lead al píxel de Byron (Administrador de eventos → Probar eventos).
+- **En producción (verificado 2026-11-08):** `/byroncujano` ya carga `690860821360424` y no el de 321. Falta comprobar con un registro de prueba que el Lead llegue al píxel de Byron (Administrador de eventos → Probar eventos) y borrar ese registro después.
 
 ### WhatsApp: diagnóstico (sin tocar nada; el agente es de otra sesión)
 - Byron y AiUDA comparten **593 98 566 3057** a propósito (doc 43: «AiUDA es la marca con la que Byron presta sus servicios»).
@@ -56,6 +56,11 @@ Fuente en `scripts/anuncios/byron/creativos/*.html` (HTML → PNG 1080×1350), P
 | E | Lámina técnica azul (plano con cotas, lote ilustrativo) | `/regalo-kit` (Kit de IA inmobiliaria) | `1136021292457630` |
 | F | Retrato de cine (foto real de Byron, letra a mano) | `/regalo-llamada` (guion de preventa) | `1113241795103238` |
 | G | Calendario pop (lima, bloques de color) | `/regalo-lanzamiento` (plan 30 días) | `4476037655984418` |
+
+| H | Croquis en papel de calco (lápiz, notas a mano) | `/regalo-anteproyecto` (lista de control) | `2632724923819349` |
+| I | Portada de revista (foto real de Byron en obra, serif clásica) | `/regalo-entrega` (entrega y cierre) | `2055084822418135` |
+
+**Reparto acordado con Anuncios AiUDA (2026-11-08):** AiUDA usa `/regalo-whatsapp`, `/regalo-kit`, `/regalo-diagnostico`, `/diagnostico-online` y los cursos gratis de Academy. Por eso **D y E no se usan en la cuenta de Byron** (sus creativos siguen en la biblioteca, sin anuncio). Byron usa A, B, C, F, G, H e I: mentoría, desarrollo inmobiliario y los regalos del método. AiUDA también informó que el nombre visible del WhatsApp 593 98 566 3057 («Aiuda Academia de inteligencia artificial») está **rechazado por Meta**: pendiente común.
 
 Las 11 páginas de regalo responden 200 (comprobado hoy).
 
