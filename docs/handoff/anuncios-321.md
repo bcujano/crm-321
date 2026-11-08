@@ -5,6 +5,16 @@
 > Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
 > Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
 
+## §2 · 2026-11-08 — Medición en vivo (aviso de la sesión madre)
+- La madre confirma: migración 105 pegada, n8n publicado (versión dff4dd5a), el `ctwa_clid` llega al CRM y el CRM manda a Meta
+  **LeadSubmitted, QualifiedLead y Purchase** al dataset de mensajes `1708446220938385` («321 Soluciones Inmobiliarias Event Data»).
+  Coincidencia avanzada del píxel 321 encendida. Detalle en `anuncios.md`.
+- Verificado en Meta hoy: dataset activo, creado 2026-11-08, **0 eventos todavía** (normal: aún no corre ningún anuncio a WhatsApp).
+  Revisar a las 24 h de activar que aparezcan LeadSubmitted del servidor; si no, avisar a la madre antes de subir presupuesto.
+- Decisión: Black Friday arranca optimizando a **conversaciones**; cuando haya volumen de compras (~10–15 Purchase en 7 días), se crea un
+  conjunto nuevo con `MESSAGING_PURCHASE_CONVERSION` sobre este dataset (no se edita el que aprende).
+- Sigue faltando solo: presupuesto diario y «dale» de Byron (más el sí a la lista del CRM).
+
 ## §1 · 2026-11-08 — Arranque: públicos, 9 creativos de Black Friday y campaña en borrador (LEER antes de tocar la pauta de 321)
 
 ### 1.1 Lo hecho (verificado)

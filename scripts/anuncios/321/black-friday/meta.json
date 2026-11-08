@@ -4,6 +4,7 @@
   "pagina": "108060001396487",
   "instagram": "17841445688986577",
   "pixel": "698958766431367",
+  "dataset_mensajes": { "id": "1708446220938385", "eventos": ["LeadSubmitted", "QualifiedLead", "Purchase"], "estado": "en vivo desde 2026-11-08 (madre); 0 eventos hasta activar anuncios" },
   "campana": { "id": "120253315270090220", "nombre": "321 · Black Friday cargotectura 2026 · WhatsApp · pauta", "objetivo": "OUTCOME_ENGAGEMENT", "fin": "2026-11-27T23:59:00-05:00", "estado": "borrador, sin conjuntos (falta presupuesto)" },
   "publicos": {
     "ig_interacciones_365": "120253315068320220",
