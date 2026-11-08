@@ -409,6 +409,10 @@ export default function MiPagina() {
             </div>
           </div>
           <div className={tarjeta}>
+            <p className="text-sm font-medium">Píxel de Meta de tu página <Ayuda termino="pixel_pagina" /></p>
+            <label className="mt-3 block text-xs text-text-muted">Número del píxel (vacío = el de las landings)<input className={`${campo} mt-1`} inputMode="numeric" value={ajustes.pixel_id || ''} placeholder="Ej. 690860821360424" onChange={(e) => cambiarA({ ...ajustes, pixel_id: e.target.value.replace(/\D/g, '') })} /></label>
+          </div>
+          <div className={tarjeta}>
             <p className="text-sm font-medium">Secciones: cuáles se ven y en qué orden</p>
             <div className="mt-3 space-y-1.5">
               {[...ajustes.secciones, ...SECCIONES.map((s) => s.id).filter((s) => !ajustes.secciones.includes(s))].map((s) => {

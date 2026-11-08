@@ -149,6 +149,8 @@ export interface Ajustes {
   descuentos: Descuentos
   whatsapp: string                     // número del iAgente AiUDA (solo dígitos); vacío = el de Academy
   mensaje_whatsapp: string
+  /** Píxel (conjunto de datos) de Meta de esta página: separa la medición de cada marca. Vacío = el de las landings. */
+  pixel_id: string
   /** Compras sueltas: IVA incluido en el precio publicado y recargo por pagar con tarjeta (PayPhone/PayPal). */
   iva_pct: number
   recargo_tarjeta_pct: number

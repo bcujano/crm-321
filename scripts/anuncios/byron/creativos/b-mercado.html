@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+/* Estilo B · interfaz de terminal: noche, ventana de código, monoespaciada, cursor lima. */
+.lienzo { background: radial-gradient(1200px 800px at 80% 0%, #17202b 0%, var(--noche) 60%); color: #e8f3ff; font-family: Mono; }
+.ventana { position: absolute; left: 60px; right: 60px; top: 300px; height: 780px; background: #0d1117; border: 1px solid rgba(232,243,255,.14); border-radius: 22px; box-shadow: 0 40px 120px rgba(0,0,0,.6); overflow: hidden; }
+.barra { height: 58px; display: flex; align-items: center; gap: 12px; padding: 0 24px; border-bottom: 1px solid rgba(232,243,255,.1); font-size: 20px; color: rgba(232,243,255,.5); }
+.barra i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+.cod { padding: 34px 40px; font-size: 27px; line-height: 1.75; }
+.cod .n { color: rgba(232,243,255,.28); display: inline-block; width: 52px; }
+.cod .k { color: var(--lima); } .cod .s { color: #9fd8ff; } .cod .c { color: rgba(232,243,255,.45); }
+.cursor { display: inline-block; width: 16px; height: 32px; background: var(--lima); vertical-align: -6px; }
+.arriba { position: absolute; left: 60px; top: 70px; right: 60px; }
+.arriba h1 { font-family: Inter; font-weight: 800; font-size: 74px; line-height: 1; letter-spacing: -.035em; margin-top: 18px; }
+.arriba h1 span { color: var(--lima); }
+.firma { left: 60px; bottom: 60px; }
+.pie { position: absolute; right: 60px; bottom: 62px; font-size: 22px; color: rgba(232,243,255,.6); text-align: right; }
+</style></head><body><div class="lienzo">
+<div class="arriba"><span class="regalo">REGALO · 20 PROMPTS</span><h1>Tu estudio de mercado inmobiliario, <span>sin pagar uno.</span></h1></div>
+<div class="ventana"><div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="margin-left:14px">estudio-de-mercado.txt</span></div>
+<div class="cod">
+<div><span class="n">01</span><span class="c"># Antes de dibujar, pregúntale al mercado</span></div>
+<div><span class="n">02</span><span class="k">prompt</span> = <span class="s">"Lista 15 proyectos en venta a 2 km</span></div>
+<div><span class="n">03</span><span class="s">  de mi lote: precio por m², tamaño,</span></div>
+<div><span class="n">04</span><span class="s">  meses en venta y amenidades."</span></div>
+<div><span class="n">05</span></div>
+<div><span class="n">06</span><span class="k">prompt</span> = <span class="s">"¿Qué tipología se vende más rápido</span></div>
+<div><span class="n">07</span><span class="s">  y qué le falta a la oferta actual?"</span></div>
+<div><span class="n">08</span></div>
+<div><span class="n">09</span><span class="k">prompt</span> = <span class="s">"¿A qué precio por m² se agotó</span></div>
+<div><span class="n">10</span><span class="s">  el último proyecto de la zona?"</span></div>
+<div><span class="n">11</span></div>
+<div><span class="n">12</span><span class="c"># …y 17 más, en orden de uso</span> <span class="cursor"></span></div>
+</div></div>
+<div class="firma"><span class="b">BYRON</span><span class="c">CUJANO</span></div>
+<div class="pie">Desarrollo inmobiliario<br>con inteligencia artificial</div>
+</div></body></html>

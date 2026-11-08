@@ -177,6 +177,7 @@ export const AJUSTES_BASE: Ajustes = {
   descuentos: { autoservicio: 15, anual: 10, bienal: 20, trienal: 30, tope: 50 },
   whatsapp: '',
   mensaje_whatsapp: 'Hola Byron, vengo de tu página y quiero mi diagnóstico.',
+  pixel_id: '',
   iva_pct: 15,
   recargo_tarjeta_pct: 0,
   demos_abiertas: false,
@@ -208,6 +209,11 @@ export function ajustesDe(guardado: Partial<Ajustes> | undefined): Ajustes {
     aviso_banco: avisoDe(g.aviso_banco),
     diagnostico: diagnosticoDe(g.diagnostico),
   }
+}
+
+/** Píxel de Meta de la página: el suyo (ajustes) o, si no tiene, el de las landings. Un solo lugar para el navegador y la CAPI. */
+export function pixelDePagina(ajustes: Pick<Ajustes, 'pixel_id'> | undefined | null): string | undefined {
+  return ajustes?.pixel_id || process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID || undefined
 }
 
 export function contenidoDe(guardado: Partial<Contenido> | undefined): Contenido {

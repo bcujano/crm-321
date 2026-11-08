@@ -6,6 +6,7 @@ import { NextRequest, NextResponse, after } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
 import { enviarEventoMeta } from '@/lib/academy/capi'
+import { pixelDePagina } from '@/lib/pagina/base'
 import { normalizarTelefono } from '@/lib/academy/servidor'
 import { consultarSRI } from '@/lib/municipio'
 import { notificar } from '@/lib/notificar'
@@ -95,7 +96,7 @@ export async function POST(request: NextRequest) {
 
     const ip = ipDe(request), ua = request.headers.get('user-agent'), eventId = t(b.event_id, 80) || `pag-${v.id}`
     after(async () => {
-      const comun = { url: `${landingsUrl()}/${slug}`, email, telefono, nombre, fbp: t(b.fbp, 120) || null, fbc: t(b.fbc, 200) || null, ip, ua, contenido: 'Página personal', contenidoId: slug, pixelId: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID, categoria: 'pagina_personal' }
+      const comun = { url: `${landingsUrl()}/${slug}`, email, telefono, nombre, fbp: t(b.fbp, 120) || null, fbc: t(b.fbc, 200) || null, ip, ua, contenido: 'Página personal', contenidoId: slug, pixelId: pixelDePagina(pagina.ajustes), categoria: 'pagina_personal' }
       await enviarEventoMeta({ evento: 'Lead', eventId, ...comun }).catch(() => undefined)
       if (califica) await enviarEventoMeta({ evento: 'LeadCalificado', eventId: `${eventId}-c`, ...comun }).catch(() => undefined)
       // Aviso interno a dirección: campana siempre; WhatsApp a Byron solo si califica.

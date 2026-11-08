@@ -10,6 +10,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Lo que crees, veas o pauses en Publicidad pasa en la cuenta elegida. Si la cuenta tiene saldo pendiente, Meta no entrega los anuncios.',
     ejemplo: 'Eliges «Le Paysage Properties», la página «321 Negocios Inmobiliario» y @tresdosuno.inmo: la campaña nueva se cobra en Le Paysage y sale con la cara de 321.',
   },
+  pixel_pagina: {
+    titulo: 'Píxel de la página',
+    que_es: 'El conjunto de datos de Meta que recibe las visitas, registros y compras de esta página.',
+    de_donde: 'Meta → Administrador de eventos. Se copia el número del píxel de la marca. Vacío: la página usa el píxel de las landings.',
+    efecto: 'Cada marca aprende de su propia gente: los anuncios de Byron se optimizan con quienes se registran en su página, sin mezclarse con los de 321.',
+    ejemplo: 'Con el píxel «Byron Cujano», un registro en tu página cuenta como cliente potencial de la cuenta «Publicidad Byron Cujano».',
+  },
   sitio_borrador: {
     titulo: 'Borrador del sitio',
     que_es: 'La versión del sitio web que estás editando. Nadie la ve hasta que la publicas.',
