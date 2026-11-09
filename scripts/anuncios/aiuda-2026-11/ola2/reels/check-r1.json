@@ -1,7 +1,3 @@
-[INFO] [Compiler] Fetched 11 font face(s) for "Inter" from Google Fonts (cached to C:\Users\Byron David\.cache\hyperframes\fonts\inter)
-[INFO] [Compiler] Fetched 2 font face(s) for "Fraunces" from Google Fonts (cached to C:\Users\Byron David\.cache\hyperframes\fonts\fraunces)
-[INFO] [Compiler] Injected deterministic @font-face rules for 2 requested font families
-[hyperframes] browserGpuMode probe → hardware (WebGL renderer vendor="Google Inc. (Intel)" renderer="ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)")
 {
   "ok": true,
   "strict": false,
@@ -111,8 +107,8 @@
       10.111,
       13.222
     ],
-    "checked": 80,
-    "passed": 79
+    "checked": 79,
+    "passed": 78
   },
   "craft": {
     "ok": true,
@@ -215,10 +211,10 @@
     "findingFiles": []
   },
   "saved": {
-    "id": "07929a8b-4981-40a3-a2f3-0b2f794c58be",
-    "revision": "4cb65850-0077-494c-baeb-cf1914341f8a",
-    "report": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola2\\reels\\r1-visto\\.hyperframes\\artifacts\\checks\\07929a8b-4981-40a3-a2f3-0b2f794c58be.json",
-    "attribution": "recorded-revision"
+    "id": "63d57646-94d9-481d-91ba-3f599351a4fc",
+    "revision": null,
+    "report": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola2\\reels\\r1-visto\\.hyperframes\\artifacts\\checks\\63d57646-94d9-481d-91ba-3f599351a4fc.json",
+    "attribution": "unversioned"
   },
   "_meta": {
     "version": "0.8.188",

@@ -38,12 +38,11 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--fondo)}
  <div id="l4" class="line clip" data-start="8.7" data-duration="2.9"><span class="w">Tú</span> <span class="w">lo</span> <span class="w">abres,</span> <span class="w">lo</span> <span class="w">revisas</span> <span class="w">y</span> <span class="w"><em>lo corriges.</em></span></div>
  <div id="l5" class="line clip" data-start="11.4" data-duration="3.6" style="font-size:62px"><span class="w">Te</span> <span class="w">regalo</span> <span class="w">el</span> <span class="w">archivo</span> <span class="w">y</span> <span class="w">cómo</span> <span class="w"><em>pedírselo a la IA.</em></span></div>
  <div id="pal" class="clip" data-start="11.8" data-duration="3.2">Escríbenos DIBUJOS</div>
- <div id="nota" class="clip" data-start="12.1" data-duration="2.9">Proyecto de prueba: un departamento de ejemplo.</div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });
 gsap.set(".w", { opacity: 0 }); gsap.set("#l1 .w", { opacity: 1 });
-gsap.set(["#pal", "#nota"], { opacity: 0 });
+gsap.set(["#pal"], { opacity: 0 });
 function entra(sel, t) { tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t); }
 function sale(sel, t) { tl.to(sel + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t); }
 // fotograma 0: el lienzo ya tiene los muros del contorno (gancho visible); el resto aparece entidad por entidad
@@ -61,7 +60,6 @@ tl.to("#cam", { scale: 1.18, x: -140, y: 40, duration: 1.4, ease: "power2.inOut"
 sale("#l4", 11.3); entra("#l5", 11.5);
 tl.to("#cam", { scale: 0.92, x: 0, y: -30, duration: 0.8, ease: "power2.inOut" }, 11.3);
 tl.fromTo("#pal", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 11.9);
-tl.fromTo("#nota", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 12.2);
 window.__timelines = window.__timelines || {};
 window.__timelines["main"] = tl;
 tl.seek(0);

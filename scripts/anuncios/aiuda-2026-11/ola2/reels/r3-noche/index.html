@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<!-- Reel r3 · IAGENTE · 1080×1920 · 15 s · una noche de ejemplo en una regla de horas que corre; precio leído de catalogo_aiuda IAGENTE_WA (2026-11-09). -->
+<!-- Reel r3 · IAGENTE · 1080×1920 · 15 s · una noche cualquiera (sin rótulo, regla de Byron) en una regla de horas que corre; precio leído de catalogo_aiuda IAGENTE_WA (2026-11-09). -->
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
@@ -50,7 +50,6 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--fondo)}
  </div>
  <div id="l1" class="line arriba clip" data-start="0" data-duration="2.8"><span class="w">Mientras</span> <span class="w">duermes,</span> <span class="w"><em>esto pasa</em></span> <span class="w">en</span> <span class="w">tu</span> <span class="w">WhatsApp.</span></div>
  <div id="l2" class="line arriba clip" data-start="2.6" data-duration="6.2" style="font-size:76px"><span class="w">Alguien</span> <span class="w">lo</span> <span class="w">atiende.</span> <span class="w">Toda</span> <span class="w"><em>la noche.</em></span></div>
- <div id="nota" class="clip" data-start="0.5" data-duration="8.3">noche de ejemplo</div>
  <div id="l3" class="line arriba clip" data-start="8.8" data-duration="6.2"><span class="w">Se</span> <span class="w">llama</span> <span class="w"><em>iAgente.</em></span></div>
  <div id="precio" class="clip" data-start="9.6" data-duration="5.4">$2.500 + $190 al mes, más IVA.<small>Listo en 3 semanas. Tu equipo ve todo en una bandeja compartida.</small></div>
  <div id="pal" class="clip" data-start="10.6" data-duration="4.4">Escríbenos IAGENTE</div>
@@ -69,7 +68,6 @@ sale("#l1", 2.5);
 entra("#l2", 2.7);
 tl.to("#cam", { scale: 1.1, duration: 6, ease: "power1.inOut" }, 1.0);
 sale("#l2", 8.5);
-tl.to("#nota", { opacity: 0, duration: 0.2, ease: "power3.in" }, 8.4);
 tl.to("#regla", { opacity: 0, y: 260, duration: 0.6, ease: "power3.in" }, 8.5);
 tl.to("#aguja", { opacity: 0, duration: 0.3, ease: "power3.in" }, 8.5);
 tl.to("#cam", { scale: 1.0, duration: 0.6, ease: "power2.inOut" }, 8.6);

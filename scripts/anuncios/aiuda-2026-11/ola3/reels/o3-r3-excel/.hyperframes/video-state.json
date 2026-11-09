@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "historyId": "71bcc51e-84ed-43f0-a70c-18fd0d0d8298",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "index.html": {
+      "hash": "30b7c676fe0d73a21956c033dab715b4f4dfaabaf2f3528debd3536be451a1ed",
+      "content": "C:\\Users\\Byron David\\.cache\\hyperframes\\history\\71bcc51e-84ed-43f0-a70c-18fd0d0d8298\\blobs\\30\\30b7c676fe0d73a21956c033dab715b4f4dfaabaf2f3528debd3536be451a1ed"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "11664de7-55b7-4657-b592-79bc7c429f26"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "11664de7-55b7-4657-b592-79bc7c429f26",
+        "scope": "project",
+        "report": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola3\\reels\\o3-r3-excel\\.hyperframes\\artifacts\\checks\\11664de7-55b7-4657-b592-79bc7c429f26.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 3000,
+            "contrast": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto"
+          }
+        },
+        "createdAt": 1794255023591,
+        "contentHash": "5d76776528d6dc91eab16eaa81cbbfd648b9987f22c48951b8c6041802c7062b",
+        "revision": null,
+        "inputFingerprint": "971498ad0d39f25ac8852e340925a3d6ad54fcd9a9e4041ed11a8f8483a3de61",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "4e6359b8-de51-470e-b816-82237466317c",
+      "completedAt": 1794255068092,
+      "output": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\audio\\o3-r3-excel\\sin-audio.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

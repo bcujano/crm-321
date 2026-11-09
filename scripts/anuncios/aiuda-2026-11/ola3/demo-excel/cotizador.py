@@ -1,6 +1,7 @@
 # Demostración REAL para la ola 3 de AiUDA: la IA arma en Excel un cotizador para un negocio que vende por WhatsApp.
 # Tres hojas con fórmulas vivas: Cotización (subtotal, IVA, total), Clientes (etapa con lista desplegable) y Seguimiento
-# (próximo contacto calculado). Las filas de ejemplo dicen EJEMPLO: se reemplazan con los datos del negocio.
+# (próximo contacto calculado). Una fila genérica (Producto, Cliente) muestra las fórmulas: se reemplaza con los datos del negocio.
+# Regla de Byron: nunca «ejemplo», «ilustrativo», «hipotético», «supuesto» ni «de prueba» en pantalla.
 # Uso: python cotizador.py  → cotizador.xlsx
 import os
 from openpyxl import Workbook
@@ -19,7 +20,7 @@ wb = Workbook()
 c = wb.active
 c.title = "Cotización"
 c["A1"] = "COTIZACIÓN"; c["A1"].font = Font(bold=True, size=18, color=tinta)
-c["A2"] = "Cliente:"; c["B2"] = "EJEMPLO · nombre del cliente"
+c["A2"] = "Cliente:"; c["B2"] = ""
 c["A3"] = "Fecha:"; c["B3"] = "=TODAY()"; c["B3"].number_format = "dd/mm/yyyy"
 c["D3"] = "Válida hasta:"; c["E3"] = "=B3+15"; c["E3"].number_format = "dd/mm/yyyy"
 for i, t in enumerate(["Producto o servicio", "Cantidad", "Precio unitario", "Descuento %", "Subtotal"], start=1):
@@ -29,7 +30,7 @@ for r in range(6, 16):
     for col in "ABCDE":
         c[f"{col}{r}"].border = borde
     c[f"C{r}"].number_format = c[f"E{r}"].number_format = '"$"#,##0.00'
-c["A6"] = "EJEMPLO · producto"; c["B6"] = 1; c["C6"] = 100; c["D6"] = 0
+c["A6"] = "Producto"; c["B6"] = 1; c["C6"] = 100; c["D6"] = 0
 c["D17"] = "Subtotal"; c["E17"] = "=SUM(E6:E15)"
 c["D18"] = f"IVA {int(IVA*100)} %"; c["E18"] = f"=ROUND(E17*{IVA},2)"
 c["D19"] = "TOTAL"; c["E19"] = "=E17+E18"
@@ -37,7 +38,7 @@ for r in (17, 18, 19):
     c[f"E{r}"].number_format = '"$"#,##0.00'; c[f"D{r}"].font = Font(bold=r == 19)
 c["E19"].font = Font(bold=True, size=14, color=acento)
 c["A21"] = "Mensaje para WhatsApp:"; c["A21"].font = Font(bold=True)
-c["A22"] = '="Hola "&B2&", te envío tu cotización por $"&TEXT(E19,"#,##0.00")&" (IVA incluido), válida hasta el "&TEXT(E3,"dd/mm/yyyy")&". ¿Te la confirmo?"'
+c["A22"] = '="Hola"&IF(B2="","",", "&B2)&", te envío tu cotización por $"&TEXT(E19,"#,##0.00")&" (IVA incluido), válida hasta el "&TEXT(E3,"dd/mm/yyyy")&". ¿Te la confirmo?"'
 c.merge_cells("A22:E24"); c["A22"].alignment = Alignment(wrap_text=True, vertical="top")
 for col, w in zip("ABCDE", (34, 11, 16, 13, 16)):
     c.column_dimensions[col].width = w
@@ -47,7 +48,7 @@ for i, t in enumerate(["Cliente", "WhatsApp", "Qué pidió", "Etapa", "Monto cot
     x = k.cell(row=1, column=i, value=t); x.fill = cab; x.font = Font(bold=True, color="FFFFFF")
 etapas = DataValidation(type="list", formula1='"Nuevo,Cotizado,En negociación,Ganado,Perdido"', allow_blank=True)
 k.add_data_validation(etapas); etapas.add("D2:D500")
-k["A2"] = "EJEMPLO · cliente"; k["D2"] = "Cotizado"; k["E2"] = "='Cotización'!E19"; k["F2"] = "=TODAY()"
+k["A2"] = "Cliente"; k["D2"] = "Cotizado"; k["E2"] = "='Cotización'!E19"; k["F2"] = "=TODAY()"
 k["E2"].number_format = '"$"#,##0.00'; k["F2"].number_format = "dd/mm/yyyy"
 k.conditional_formatting.add("D2:D500", CellIsRule(operator="equal", formula=['"Ganado"'], fill=PatternFill("solid", fgColor="D9FDD3")))
 k.conditional_formatting.add("D2:D500", CellIsRule(operator="equal", formula=['"Perdido"'], fill=PatternFill("solid", fgColor="FDE2E2")))

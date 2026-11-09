@@ -7,7 +7,7 @@ const H = 2.5;          // altura de muros (m)
 const E = 0.15;         // espesor de muro (m)
 // Muros: [x1,y1,x2,y2] en metros (eje). Puertas: [x,y,ancho,'h'|'v'] abren hueco en el muro.
 const PLANO = {
-  nombre: 'Departamento de ejemplo · 2 dormitorios',
+  nombre: 'Departamento · 2 dormitorios',
   muros: [
     [0, 0, 10, 0], [10, 0, 10, 7], [10, 7, 0, 7], [0, 7, 0, 0],   // perímetro 10 × 7
     [0, 4, 6, 4], [6, 0, 6, 7], [3, 4, 3, 7],                       // sala | dormitorios

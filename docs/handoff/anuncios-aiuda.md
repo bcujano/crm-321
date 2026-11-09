@@ -4,6 +4,14 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
+## 2026-11-09 (noche, v3) · Fuera «ejemplo», «de prueba» y similares de pantalla y voz (regla de Byron)
+Regla: nunca «ejemplo», «ilustrativo», «hipotético», «supuesto» ni «de prueba» en pantalla ni en la voz; datos genéricos sin rótulo,
+sin personas reales ni cifras que parezcan dato. Limpiado: f1, c1 (lámina 3), r1-visto, r3-noche, o3-r1 (queda «Tiempo medido…»),
+o3-r2, o3-r3 («Producto», «Cliente», mensaje «Hola, te envío…»), `cotizador.xlsx` del regalo, `COMO-PEDIRLO.md` y el texto del anuncio
+aiu3-r1. Reels re-renderizados (`audio/rerender.mjs`, check en verde) y re-mezclados con la voz ya guardada (sin gastar cuota).
+**Ola 1 · a2-chat-nocturno:** versión corregida en `a2-chat-nocturno-corregido.html` / `png/a2-chat-nocturno-corregido.png`. NO se
+cambió en Meta: se cambia con el «dale» de Byron.
+
 ## 2026-11-09 (noche, v2) · Voz rehecha con Gemini «Leda», sonidos reales, sin música; c3 sin «ejemplo ilustrativo»
 Byron: «la voz está horrible, robótica». La voz OpenAI «coral» quedó descartada.
 - **Voz:** Gemini `gemini-2.5-flash-preview-tts`, voz **Leda**, una sola toma por reel, sin acelerar, con `sanear()`. Se eligió entre

@@ -51,12 +51,11 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--fondo)}
  <div id="l4" class="sub clip" data-start="8.4" data-duration="5.6" style="top:260px"><span class="w">Hay</span> <span class="w">un</span> <span class="w">mensaje</span> <span class="w">para</span> <span class="w">cada</span> <span class="w">momento:</span> <span class="w">primer</span> <span class="w">contacto,</span> <span class="w">después</span> <span class="w">de</span> <span class="w">cotizar,</span> <span class="w">cuando</span> <span class="w">te</span> <span class="w">dejan</span> <span class="w">en</span> <span class="w">visto</span> <span class="w">y</span> <span class="w">para</span> <span class="w">reactivar.</span></div>
  <div id="l5" class="line clip" data-start="10.4" data-duration="3.6" style="top:1000px;font-size:110px"><span class="w">12</span> <span class="w">mensajes,</span> <span class="w"><em>gratis.</em></span></div>
  <div id="pal" class="clip" data-start="11.2" data-duration="2.8">Escríbenos MENSAJES</div>
- <div id="nota" class="clip" data-start="5" data-duration="5.4">mensaje de ejemplo</div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });
 gsap.set(".w", { opacity: 0 }); gsap.set("#l1 .w", { opacity: 1 });
-gsap.set("#pal", { opacity: 0 }); gsap.set("#nota", { opacity: 0 });
+gsap.set("#pal", { opacity: 0 });
 function entra(sel, t) { tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t); }
 function sale(sel, t) { tl.to(sel + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t); }
 
@@ -71,10 +70,8 @@ tl.to("#cursor", { opacity: 1, duration: 0.3, ease: "power1.inOut" }, 3.7);
 sale("#l2", 5.1);
 entra("#l3", 5.3);
 tl.fromTo("#m2", { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power4.out" }, 5.6);
-tl.fromTo("#nota", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 5.8);
 tl.to("#cam", { scale: 1.2, y: 60, duration: 1.4, ease: "power2.inOut" }, 5.6);
 sale("#l3", 8.2);
-tl.to("#nota", { opacity: 0, duration: 0.2, ease: "power3.in" }, 8.2);
 entra("#l4", 8.5);
 tl.to("#cam", { scale: 0.62, y: 520, duration: 1.0, ease: "power2.inOut" }, 8.4);
 tl.to("#tel", { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 9.6);

@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "historyId": "378b3681-8c66-4e95-aa05-29d721b5b219",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/axonometria.svg": {
+      "hash": "671f54a93d7284784ceffe130f76ce4986bf5fde031310fcca45c313dbc340bc",
+      "content": "C:\\Users\\Byron David\\.cache\\hyperframes\\history\\378b3681-8c66-4e95-aa05-29d721b5b219\\blobs\\67\\671f54a93d7284784ceffe130f76ce4986bf5fde031310fcca45c313dbc340bc"
+    },
+    "assets/corte.svg": {
+      "hash": "f05f73451797e25bc9540edff7254e79520767c0f596dff6359645a425e613c2",
+      "content": "C:\\Users\\Byron David\\.cache\\hyperframes\\history\\378b3681-8c66-4e95-aa05-29d721b5b219\\blobs\\f0\\f05f73451797e25bc9540edff7254e79520767c0f596dff6359645a425e613c2"
+    },
+    "assets/planta.svg": {
+      "hash": "2dc17dc3ac1e7631494816d331c4e05216c8160d1b9a07b9f21771d824ea5d16",
+      "content": "C:\\Users\\Byron David\\.cache\\hyperframes\\history\\378b3681-8c66-4e95-aa05-29d721b5b219\\blobs\\2d\\2dc17dc3ac1e7631494816d331c4e05216c8160d1b9a07b9f21771d824ea5d16"
+    },
+    "assets/sombras.svg": {
+      "hash": "7f294ebb75aa4954dc459aba0b9b3be25ea5e6fc4ab0cc8486713190c7fede23",
+      "content": "C:\\Users\\Byron David\\.cache\\hyperframes\\history\\378b3681-8c66-4e95-aa05-29d721b5b219\\blobs\\7f\\7f294ebb75aa4954dc459aba0b9b3be25ea5e6fc4ab0cc8486713190c7fede23"
+    },
+    "index.html": {
+      "hash": "4a180a388b2824830988c6ce18fe0e91458b5b42dda95bb96569f2fbd548d2e3",
+      "content": "C:\\Users\\Byron David\\.cache\\hyperframes\\history\\378b3681-8c66-4e95-aa05-29d721b5b219\\blobs\\4a\\4a180a388b2824830988c6ce18fe0e91458b5b42dda95bb96569f2fbd548d2e3"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "46d933d6-b48e-48fb-b6c8-203d84b279cf"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "46d933d6-b48e-48fb-b6c8-203d84b279cf",
+        "scope": "project",
+        "report": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola3\\reels\\o3-r1-cronometro\\.hyperframes\\artifacts\\checks\\46d933d6-b48e-48fb-b6c8-203d84b279cf.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 3000,
+            "contrast": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto"
+          }
+        },
+        "createdAt": 1794254915280,
+        "contentHash": "5fe1118a4d0b4be0b733cec0774f0550aed0b74b8ae9c4c3c6e52706ceb7b308",
+        "revision": null,
+        "inputFingerprint": "2315744f5e5319f37178e7c1eee3fdfbdb4a7a61aba1973762994ae3871500c6",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "a59e088f-62e8-4ee8-a35a-17112bbf2a2c",
+      "completedAt": 1794254950347,
+      "output": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\audio\\o3-r1-cronometro\\sin-audio.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

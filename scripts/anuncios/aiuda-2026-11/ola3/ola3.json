@@ -15,13 +15,13 @@
       "archivo": ["reels/mp4/o3-r1-cronometro.mp4"], "fuente": ["reels/o3-r1-cronometro/index.html", "demo/plano.mjs"],
       "angulo": "Cronómetro gigante «1:43» + el resultado en pantalla: «Eso tardó una IA en dibujar este departamento», y van pasando planta, corte, sombras y axonometría.",
       "referente": [
-        {"cuenta": "lalo.construye", "enlace": "https://www.instagram.com/reel/DfU2WAwAqLg/", "cifra": "80K vistas, 96 × sus seguidores", "que_se_conserva": "el cronómetro grande arriba (su «3:24»), el edificio en el centro y el «proyecto de prueba» dicho con honestidad"},
-        {"cuenta": "the.invest.room", "enlace": "https://www.instagram.com/reel/DfPC3WulFZG/", "cifra": "523K vistas, 65 × sus seguidores, 6,7K comentarios", "que_se_conserva": "la IA lee un plano y dibuja axonometría, corte y sombras; la palabra para recibir las instrucciones y el plano de ejemplo («comenta DESSINS» → aquí «escríbenos DIBUJOS»)"}
+        {"cuenta": "lalo.construye", "enlace": "https://www.instagram.com/reel/DfU2WAwAqLg/", "cifra": "80K vistas, 96 × sus seguidores", "que_se_conserva": "el cronómetro grande arriba (su «3:24»), el edificio en el centro (el rótulo «proyecto de prueba» del original no se usa: regla de Byron)"},
+        {"cuenta": "the.invest.room", "enlace": "https://www.instagram.com/reel/DfPC3WulFZG/", "cifra": "523K vistas, 65 × sus seguidores, 6,7K comentarios", "que_se_conserva": "la IA lee un plano y dibuja axonometría, corte y sombras; la palabra para recibir las instrucciones y el plano para practicar («comenta DESSINS» → aquí «escríbenos DIBUJOS»)"}
       ],
       "por_que": "Es el patrón más fuerte de los guardados (programa conocido manejado por IA, cuentas chicas con 65–96 × sus seguidores) y apunta justo al cliente de AiUDA: arquitectos e inmobiliarios de nivel básico.",
       "en_negocio": "Regalo DIBUJOS (plano DXF + dibujos + instrucciones) → conversación por WhatsApp → curso o diagnóstico de AiUDA.",
       "por_que_engancha": "Un número grande en el fotograma 0 que obliga a preguntarse «¿1:43 para qué?», y cada 2,5 s un dibujo nuevo.",
-      "texto": "1 minuto 43 segundos: eso tardó una IA en dibujar este departamento. Le pedí dos dormitorios, sala, cocina y baño, y me entregó la planta, el corte, las sombras, la axonometría y el plano en DXF para abrirlo en AutoCAD. Es un proyecto de prueba. Escríbenos DIBUJOS por WhatsApp y te mandamos el plano y las instrucciones para pedírselo a la IA.",
+      "texto": "1 minuto 43 segundos: eso tardó una IA en dibujar este departamento. Le pedí dos dormitorios, sala, cocina y baño, y me entregó la planta, el corte, las sombras, la axonometría y el plano en DXF para abrirlo en AutoCAD. Escríbenos DIBUJOS por WhatsApp y te mandamos el plano y las instrucciones para pedírselo a la IA.",
       "palabra": "DIBUJOS",
       "revisa": "Tiempo medido (103 s). El reel dice «una IA» y es cierto: lo hizo Claude en esta sesión. Cifras del cuadro calculadas por demo/plano.mjs. Palabra y regalo nuevos: sin publicar."
     },
@@ -52,7 +52,7 @@
       "por_que_engancha": "El número arriba y la hoja que cambia sola de pestaña: se entiende en silencio; el regalo es exactamente lo que se ve.",
       "texto": "39 segundos: eso tardó una IA en armarme un cotizador en Excel. Pones cantidad y precio y saca el IVA y el total; anotas a cada cliente con su etapa y te dice a quién escribirle hoy; y hasta te arma el mensaje de WhatsApp. Es gratis: escríbenos COTIZADOR por WhatsApp y te lo mandamos.",
       "palabra": "COTIZADOR",
-      "revisa": "Tiempo medido (39 s). Valores de ejemplo marcados «EJEMPLO» (lo dice el reel). IVA 15 % = tarifa vigente del SRI. Las fechas del ejemplo (07/11 → 09/11, válida hasta el 24/11) salen de las fórmulas con la fecha de hoy. Palabra y regalo nuevos: sin publicar."
+      "revisa": "Tiempo medido (39 s). Fila genérica sin rótulo («Producto», «Cliente», 1 × $100 para mostrar las fórmulas); el mensaje sale «Hola, te envío…» con el nombre en blanco. IVA 15 % = tarifa vigente del SRI. Las fechas (07/11 → 09/11, válida hasta el 24/11) salen de las fórmulas con la fecha de hoy. Palabra y regalo nuevos: sin publicar."
     }
   ],
   "no_recreados": [

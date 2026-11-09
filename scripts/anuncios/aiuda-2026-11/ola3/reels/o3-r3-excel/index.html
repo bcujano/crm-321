@@ -2,7 +2,7 @@
 <html lang="es">
 <!-- Ola 3 · o3-r3 · COTIZADOR · recreación de lalo.construye (cronómetro + resultado en el programa que ya usas) y viajatech
      (herramienta concreta + «gratis»). La hoja que se ve es la de ../../demo-excel/cotizador.xlsx (generada por la IA);
-     0:39 es el tiempo medido (demo-excel/inicio.txt → fin.txt). Los valores de la fila EJEMPLO salen de sus fórmulas: 1 × $100 + IVA 15 %. -->
+     0:39 es el tiempo medido (demo-excel/inicio.txt → fin.txt). Los valores de la fila genérica salen de sus fórmulas: 1 × $100 + IVA 15 %. -->
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
@@ -42,7 +42,7 @@ th{background:var(--tinta);color:#fff;font-weight:700;font-size:28px}
   <div id="h1" class="hoja">
    <table>
     <tr><th>Producto o servicio</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr>
-    <tr><td>EJEMPLO · producto</td><td class="n">1</td><td class="n">$100,00</td><td class="n">$100,00</td></tr>
+    <tr><td>Producto</td><td class="n">1</td><td class="n">$100,00</td><td class="n">$100,00</td></tr>
     <tr><td></td><td></td><td></td><td></td></tr>
     <tr><td></td><td></td><td>Subtotal</td><td class="n">$100,00</td></tr>
     <tr><td></td><td></td><td>IVA 15 %</td><td class="n">$15,00</td></tr>
@@ -53,7 +53,7 @@ th{background:var(--tinta);color:#fff;font-weight:700;font-size:28px}
   <div id="h2" class="hoja">
    <table>
     <tr><th>Cliente</th><th>Etapa</th><th>Cotizado</th></tr>
-    <tr><td>EJEMPLO · cliente</td><td><span class="drop">Cotizado ▾</span></td><td class="n">$115,00</td></tr>
+    <tr><td>Cliente</td><td><span class="drop">Cotizado ▾</span></td><td class="n">$115,00</td></tr>
     <tr><td colspan="3" style="color:#55605a;white-space:normal">Etapas de la lista: Nuevo · Cotizado · En negociación · Ganado · Perdido</td></tr>
     <tr><td></td><td></td><td></td></tr>
    </table>
@@ -70,7 +70,7 @@ th{background:var(--tinta);color:#fff;font-weight:700;font-size:28px}
   <div id="h4" class="hoja">
    <table>
     <tr><th>Mensaje para WhatsApp (fórmula)</th></tr>
-    <tr><td class="msg">Hola EJEMPLO · nombre del cliente, te envío tu cotización por $115,00 (IVA incluido), válida hasta el 24/11/2026. ¿Te la confirmo?</td></tr>
+    <tr><td class="msg">Hola, te envío tu cotización por $115,00 (IVA incluido), válida hasta el 24/11/2026. ¿Te la confirmo?</td></tr>
    </table>
    <div class="tabs"><span class="on">Cotización</span><span>Clientes</span><span>Seguimiento</span></div>
   </div>
@@ -82,7 +82,7 @@ th{background:var(--tinta);color:#fff;font-weight:700;font-size:28px}
  <div id="l4" class="line clip" data-start="7.7" data-duration="2.6"><span class="w">…y</span> <span class="w">te</span> <span class="w">dice</span> <span class="w">a</span> <span class="w">quién</span> <span class="w"><em>escribirle hoy.</em></span></div>
  <div id="l5" class="line clip" data-start="10.1" data-duration="4.9"><span class="w">Hasta</span> <span class="w">te</span> <span class="w">arma</span> <span class="w">el</span> <span class="w"><em>mensaje de WhatsApp.</em></span></div>
  <div id="pal" class="clip" data-start="11.4" data-duration="3.6">Gratis: escríbenos COTIZADOR</div>
- <div id="nota" class="clip" data-start="11.7" data-duration="3.3">Los valores son de ejemplo. Tiempo medido con el reloj del equipo.</div>
+ <div id="nota" class="clip" data-start="11.7" data-duration="3.3">Tiempo medido con el reloj del equipo.</div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });

@@ -1,7 +1,7 @@
 # Del pedido al plano: cómo pedírselo a la IA (regalo DIBUJOS · AiUDA)
 
 Este paquete trae lo que se ve en el reel: `plano.dxf` (se abre en AutoCAD o en cualquier programa que lea DXF) y cuatro dibujos
-sacados de ese mismo plano: planta, axonometría, corte y sombras. Es un **departamento de ejemplo** de 70 m²: sirve para practicar,
+sacados de ese mismo plano: planta, axonometría, corte y sombras. Es un departamento de 70 m² que diseñó la IA: sirve para practicar,
 no para construir.
 
 ## Las instrucciones (cópialas en Claude o ChatGPT)
