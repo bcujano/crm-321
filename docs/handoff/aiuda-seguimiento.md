@@ -2,6 +2,18 @@
 
 Dueño único de esta área: la sesión «aiuda-seguimiento». Del lado de 321 solo toca los controles que impiden que las líneas se crucen.
 
+## 2026-11-09 (2) · El agente atiende a los clientes ganados como clientes; la bienvenida se ve en Chatwoot
+
+Byron: «en chatwoot no lo encuentro, asegúrate que el agente lo atienda teniendo el contexto claro».
+- Chatwoot: la plantilla sale directo por Meta y Chatwoot no la registra. Ahora cada bienvenida enviada deja una NOTA PRIVADA en la bandeja
+  de AiUDA (bandeja 4; `academy_config` · `aiuda_bienvenida.chatwoot_bandeja`), creando contacto y conversación si no existen
+  (`lib/aiuda/chatwoot.ts`; nunca envía nada al cliente). Juan Montes: conversación 244 creada con su nota.
+- El texto de la bienvenida queda en el historial del agente (`rol: 'agente'`), también el de Juan.
+- Agente (`lib/aiuda/agente.ts` + `instruccionesClienteAiuda`): un lead de AiUDA en `cerrado_ganado` se atiende como CLIENTE: ve sus
+  componentes, la propuesta aceptada y el plan de pagos; no se le vende ni califica; nunca pasa a Academy ni a palabras de anuncio
+  («academia digital» es parte de su sistema); fechas, avances, accesos y cambios → una persona; ofrece reunión de 20 min con horarios
+  reales. Cada mensaje de un cliente avisa a Byron. Prueba: `scripts/aiuda-pruebas/cliente.mts` (teléfono 999).
+
 ## 2026-11-09 · Bienvenida de clientes nuevos de AiUDA
 
 Byron (2026-11-08): agradecer a cada cliente nuevo de AiUDA su sistema por el número de AiUDA, «debe ajustarse a cada caso automáticamente».
