@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* V1 · TRUCO — recreación de el.lado.sucio.del.dinero (De_ygNEhQ-d, «Formas poco éticas de generar dinero, parte 2»):
+         lo que lo hace viral se mantiene: serie numerada, fondo oscuro con foco cálido, un objeto plano al centro que se multiplica,
+         subtítulo grande en mayúsculas bajo una raya, palabra clave en dorado, la cuenta visual de «uno se vuelve muchos».
+         Versión inmobiliaria y honesta: un terreno → departamentos → preventa → crédito puente. Sin precios: las unidades son ilustrativas. */
+      @font-face { font-family: Mont; src: url(assets/montserrat-latin-wght-normal.woff2); font-weight: 100 900; }
+      @font-face { font-family: Mono; src: url(assets/jetbrains-mono-latin-wght-normal.woff2); font-weight: 100 900; }
+      @font-face { font-family: Anton; src: url(assets/anton-latin-400-normal.woff2); }
+      :root { --oro:#ffb31a; --lava:#ff4a00; --lima:#d4ff3a; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:#141414; }
+      #root { position:absolute; inset:0; overflow:hidden; background:radial-gradient(ellipse 70% 45% at 50% 38%, #4a3a22 0%, #1d1a16 55%, #121212 100%); font-family:Mont; color:#fff; }
+      #cam { position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:540px 820px; }
+      #serie { position:absolute; left:80px; right:80px; top:180px; text-align:center; font-weight:800; font-size:52px; line-height:1.12; letter-spacing:-.01em; }
+      #serie span { color:var(--oro); }
+      svg#escena { position:absolute; left:140px; top:420px; width:800px; height:640px; overflow:visible; }
+      #raya { position:absolute; left:160px; right:160px; top:1110px; height:4px; background:rgba(255,255,255,.35); }
+      .cap { position:absolute; left:80px; right:80px; top:1150px; text-align:center; font-weight:900; font-size:76px; line-height:1.04; text-transform:uppercase; letter-spacing:.01em; }
+      .cap em { font-style:normal; color:var(--oro); }
+      .w { display:inline-block; }
+      #ilus { position:absolute; left:0; right:0; top:1062px; text-align:center; font-family:Mono; font-size:28px; letter-spacing:.2em; color:rgba(255,255,255,.7); }
+      #firma { position:absolute; left:0; right:0; top:1420px; text-align:center; font-family:Anton; font-size:72px; }
+      #firma .b { color:var(--lava); } #firma .c { color:rgba(212,255,58,.12); -webkit-text-stroke:3px var(--lima); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1080" data-height="1920">
+      <div id="cam" class="clip" data-start="0" data-duration="16">
+        <svg id="escena" viewBox="0 0 800 640">
+          <!-- terreno -->
+          <g id="lote"><path d="M80 560 L720 560 L660 620 L140 620 Z" fill="#8a5a2b" /><path d="M80 560 L720 560" stroke="#c98b4a" stroke-width="8" /><rect x="300" y="586" width="200" height="26" rx="6" fill="#141414" opacity=".55" /><text x="400" y="606" text-anchor="middle" font-family="Mono" font-size="20" font-weight="700" fill="#f3d9b5" letter-spacing="3">TERRENO</text></g>
+          <!-- casa -->
+          <g id="casa"><rect x="320" y="440" width="160" height="120" fill="#f1e2c8" /><path d="M300 445 L400 360 L500 445 Z" fill="#ff4a00" /><rect x="380" y="495" width="40" height="65" fill="#5a3b1e" /></g>
+          <!-- edificio: 4 pisos × 3 departamentos -->
+          <g id="edif"><rect x="250" y="120" width="300" height="440" fill="#e9dcc3" /><rect x="236" y="104" width="328" height="24" fill="#cbb894" />
+            <g id="vent">
+              <rect class="v" x="275" y="150" width="70" height="80" /><rect class="v" x="365" y="150" width="70" height="80" /><rect class="v" x="455" y="150" width="70" height="80" />
+              <rect class="v" x="275" y="250" width="70" height="80" /><rect class="v" x="365" y="250" width="70" height="80" /><rect class="v" x="455" y="250" width="70" height="80" />
+              <rect class="v" x="275" y="350" width="70" height="80" /><rect class="v" x="365" y="350" width="70" height="80" /><rect class="v" x="455" y="350" width="70" height="80" />
+              <rect class="v" x="275" y="450" width="70" height="80" /><rect class="v" x="365" y="450" width="70" height="80" /><rect class="v" x="455" y="450" width="70" height="80" />
+            </g>
+            <g id="vend">
+              <g class="t"><rect x="275" y="150" width="70" height="80" fill="#ff4a00" /><polyline points="293,192 306,206 329,178" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></g>
+              <g class="t"><rect x="455" y="250" width="70" height="80" fill="#ff4a00" /><polyline points="473,292 486,306 509,278" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></g>
+              <g class="t"><rect x="365" y="350" width="70" height="80" fill="#ff4a00" /><polyline points="383,392 396,406 419,378" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></g>
+              <g class="t"><rect x="275" y="450" width="70" height="80" fill="#ff4a00" /><polyline points="293,492 306,506 329,478" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></g>
+            </g>
+          </g>
+          <!-- banco -->
+          <g id="banco"><path d="M20 150 L140 90 L260 150 Z" fill="#ffb31a" /><rect x="40" y="160" width="200" height="14" fill="#ffb31a" /><rect x="55" y="180" width="22" height="110" fill="#ffd27a" /><rect x="105" y="180" width="22" height="110" fill="#ffd27a" /><rect x="155" y="180" width="22" height="110" fill="#ffd27a" /><rect x="205" y="180" width="22" height="110" fill="#ffd27a" /><rect x="30" y="292" width="220" height="18" fill="#ffb31a" /><text x="140" y="140" text-anchor="middle" font-family="Mono" font-size="20" font-weight="800" fill="#141414">BANCO</text></g>
+          <g id="mon" fill="#ffb31a" stroke="#c98200" stroke-width="4"><circle class="m" cx="200" cy="230" r="20" /><circle class="m" cx="200" cy="230" r="20" /><circle class="m" cx="200" cy="230" r="20" /><circle class="m" cx="200" cy="230" r="20" /><circle class="m" cx="200" cy="230" r="20" /></g>
+        </svg>
+      </div>
+      <div id="serie" class="clip" data-start="0" data-duration="16">Formas poco obvias de ganar con un terreno · <span>Parte 1</span></div>
+      <div id="raya" class="clip" data-start="0" data-duration="16"></div>
+      <div id="ilus" class="clip" data-start="6.4" data-duration="9.6"><span>EJEMPLO ILUSTRATIVO</span></div>
+      <div id="c1" class="cap clip" data-start="0" data-duration="2.3"><span class="w">Tienes</span> <span class="w">un</span> <span class="w"><em>terreno.</em></span></div>
+      <div id="c2" class="cap clip" data-start="2.2" data-duration="2.3"><span class="w">Casi</span> <span class="w">todos</span> <span class="w">hacen</span> <span class="w">una</span> <span class="w"><em>casa.</em></span></div>
+      <div id="c3" class="cap clip" data-start="4.4" data-duration="2.1"><span class="w">El</span> <span class="w">desarrollador</span> <span class="w"><em>no.</em></span></div>
+      <div id="c4" class="cap clip" data-start="6.4" data-duration="2.1"><span class="w">Hace</span> <span class="w"><em>doce</em></span> <span class="w">departamentos.</span></div>
+      <div id="c5" class="cap clip" data-start="8.4" data-duration="2.2"><span class="w">Y</span> <span class="w">los</span> <span class="w">vende</span> <span class="w"><em>antes</em></span> <span class="w">de</span> <span class="w">construir.</span></div>
+      <div id="c6" class="cap clip" data-start="10.5" data-duration="2.3"><span class="w">Con</span> <span class="w">esas</span> <span class="w">preventas,</span> <span class="w">el</span> <span class="w"><em>banco</em></span> <span class="w">le</span> <span class="w">presta.</span></div>
+      <div id="c7" class="cap clip" style="font-size:60px" data-start="12.7" data-duration="3.3"><span class="w">Te</span> <span class="w">regalo</span> <span class="w">lo</span> <span class="w">que</span> <span class="w">pide</span> <span class="w">el</span> <span class="w">banco.</span> <span class="w">Escríbeme</span> <span class="w"><em>TRUCO.</em></span></div>
+      <div id="firma" class="clip" data-start="12.7" data-duration="3.3"><span class="b">BYRON</span> <span class="c">CUJANO</span></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      gsap.set(".w", { opacity: 0 }); gsap.set("#c1 .w", { opacity: 1 });
+      gsap.set(["#casa", "#edif", "#banco", "#mon", "#firma", "#ilus"], { opacity: 0 });
+      gsap.set("#casa", { transformOrigin: "400px 560px", scale: 0.4 });
+      gsap.set("#edif", { transformOrigin: "400px 560px", scaleY: 0 });
+      gsap.set(".v", { fill: "#6b604d" }); gsap.set(".t", { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" });
+      gsap.set("#banco", { x: -150 }); gsap.set("#mon", { x: -110 });
+
+      const entra = (s, t) => tl.fromTo(s + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t);
+      const sale = (s, t) => tl.to(s + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t);
+
+      tl.fromTo("#cam", { scale: 1.12 }, { scale: 1.0, duration: 2, ease: "power2.inOut" }, 0);
+      sale("#c1", 2.05); entra("#c2", 2.3);
+      tl.fromTo("#casa", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.7)" }, 2.4);
+      sale("#c2", 4.25); entra("#c3", 4.5);
+      tl.to("#casa", { opacity: 0, scale: 0.6, duration: 0.35, ease: "power3.in" }, 4.6);
+      tl.to("#cam", { scale: 1.06, duration: 1.2, ease: "power2.inOut" }, 4.6);
+      tl.set("#edif", { opacity: 1 }, 5.0);
+      tl.to("#edif", { scaleY: 1, duration: 0.9, ease: "power4.out" }, 5.0);
+      sale("#c3", 6.25); entra("#c4", 6.5);
+      tl.fromTo("#ilus", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 6.5);
+      tl.to(".v", { fill: "#ffd27a", duration: 0.12, stagger: 0.07, ease: "none" }, 6.6);
+      sale("#c4", 8.3); entra("#c5", 8.5);
+      tl.to(".t", { opacity: 1, scale: 1, duration: 0.3, stagger: 0.25, ease: "back.out(2)" }, 8.7);
+      sale("#c5", 10.35); entra("#c6", 10.6);
+      tl.to("#cam", { scale: 1.0, x: 60, duration: 0.8, ease: "power2.inOut" }, 10.4);
+      tl.to("#banco", { opacity: 1, x: -110, duration: 0.45, ease: "power4.out" }, 10.6);
+      tl.set("#mon", { opacity: 1 }, 11.0);
+      tl.fromTo(".m", { x: 0, y: 0, opacity: 1 }, { x: 200, y: 140, opacity: 0, duration: 0.6, stagger: 0.15, ease: "power2.in" }, 11.0);
+      sale("#c6", 12.55); entra("#c7", 12.8);
+      tl.to("#cam", { x: 0, scale: 0.94, duration: 1, ease: "power3.out" }, 12.6);
+      tl.fromTo("#firma", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 13.2);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

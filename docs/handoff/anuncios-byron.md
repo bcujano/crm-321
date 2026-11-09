@@ -4,6 +4,16 @@
 > El sistema inmobiliario para colegas lo vende Byron **a través de AiUDA**: lo pauta la subsesión de AiUDA, no esta.
 > Nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-09 (tarde) · Ola 2: 3 recreaciones de virales de los guardados de Byron, por revisar
+
+ADS pasó los guardados virales (vistas ≥ 10 × seguidores; tabla en `docs/handoff/anuncios.md` §2026-11-09). Se recrearon 3, con la estructura viral intacta y el tema inmobiliario. Todo está en `ola2.json` (V1–V3):
+
+- **V1 · TRUCO** (reel de 16 s): recrea el.lado.sucio.del.dinero, `De_ygNEhQ-d` (4,1 M, 60×). «Formas poco obvias de ganar con un terreno, parte 1»: terreno → 12 departamentos (ilustrativo) → preventa → banco. Regalo: crédito puente.
+- **V2 · MINUTOS** (reel de 17 s): recrea eventos_aprender, `DfCGFIQqI38` (255 K, 16×). «¿Por qué tantos piden información y nunca contestan?»: cuadrícula que se apaga y la regla de los 5 minutos. Regalo: guion de llamada.
+- **V3 · EQUIPO** (carrusel de 7 láminas): recrea jaimejjat, `DfQlMxno3N1` (216 K, 13,5×). «Promotor, constructor, fiscalizador… ¿quién hace qué?». Regalo: presentación para inversionistas.
+
+El navegador integrado no tiene sesión de Instagram: los originales se vieron por fotogramas y texto, sin audio. Las tres piezas salen sin voz.
+
 ## 2026-11-09 · Ola 2: 10 creativos nuevos, POR REVISAR (nada subido a Meta)
 
 Orden de Byron vía ADS: «dame más sin borrar las que ya existen… fotos, reels, carruseles… busca en la Ads Library qué funciona».

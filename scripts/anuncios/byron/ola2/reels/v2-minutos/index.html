@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* V2 · MINUTOS — recreación de eventos_aprender (DfCGFIQqI38, «¿Por qué en un evento gratis falta la mitad?»):
+         se mantiene lo que lo hace viral: una pregunta curiosa en el fotograma 0, una cuadrícula de íconos verdes sobre fondo oscuro que
+         se va apagando, la explicación de conducta («cuesta un clic…») y un solo cambio que lo arregla. Versión de Byron: los que piden
+         información de un proyecto y no vuelven a contestar. Sin cifras: la cuadrícula es ilustrativa y la regla de 5 minutos sale de su guía. */
+      @font-face { font-family: Inter; src: url(assets/inter-latin-wght-normal.woff2); font-weight: 100 900; }
+      @font-face { font-family: Mono; src: url(assets/jetbrains-mono-latin-wght-normal.woff2); font-weight: 100 900; }
+      @font-face { font-family: Anton; src: url(assets/anton-latin-400-normal.woff2); }
+      :root { --verde:#2fd27a; --apagado:#3a3f3c; --lava:#ff4a00; --lima:#d4ff3a; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:#0e1110; }
+      #root { position:absolute; inset:0; overflow:hidden; background:#0e1110; font-family:Inter; color:#fff; }
+      #cam { position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:540px 1000px; }
+      #grid { position:absolute; left:120px; top:640px; width:840px; height:720px; display:grid; grid-template-columns:repeat(7, 1fr); gap:22px 22px; }
+      .ic { width:96px; height:84px; }
+      .ic path { fill:var(--verde); }
+      #reloj { position:absolute; left:0; right:0; top:1390px; text-align:center; font-family:Mono; font-weight:700; font-size:44px; color:#9aa59f; letter-spacing:.06em; }
+      .line { position:absolute; left:80px; right:80px; top:200px; font-weight:800; font-size:86px; line-height:1.02; letter-spacing:-.03em; }
+      .line em { font-style:normal; color:var(--verde); }
+      .line.chica { font-size:70px; }
+      .w { display:inline-block; }
+      #ilus { position:absolute; left:0; right:0; top:1490px; text-align:center; font-family:Mono; font-size:28px; letter-spacing:.2em; color:rgba(255,255,255,.55); }
+      #pal { position:absolute; left:80px; top:620px; font-family:Mono; font-weight:800; font-size:132px; background:var(--verde); color:#0e1110; padding:14px 36px; }
+      #firma { position:absolute; left:80px; top:850px; font-family:Anton; font-size:80px; }
+      #firma .b { color:var(--lava); } #firma .c { color:rgba(212,255,58,.12); -webkit-text-stroke:3px var(--lima); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="17" data-width="1080" data-height="1920">
+      <div id="cam" class="clip" data-start="0" data-duration="17">
+        <div id="grid"></div>
+        <div id="reloj">0 min</div>
+      </div>
+      <div id="ilus" class="clip" data-start="0" data-duration="13">EJEMPLO ILUSTRATIVO</div>
+      <div id="l1" class="line clip" data-start="0" data-duration="3.2"><span class="w">¿Por</span> <span class="w">qué</span> <span class="w">tantos</span> <span class="w">piden</span> <span class="w">información</span> <span class="w">de</span> <span class="w">un</span> <span class="w">departamento</span> <span class="w">y</span> <span class="w"><em>nunca</em></span> <span class="w"><em>contestan?</em></span></div>
+      <div id="l2" class="line clip" data-start="3.1" data-duration="2.6"><span class="w">Escribir</span> <span class="w">cuesta</span> <span class="w">un</span> <span class="w">clic.</span> <span class="w">Olvidarse,</span> <span class="w"><em>nada.</em></span></div>
+      <div id="l3" class="line clip" data-start="5.6" data-duration="2.8"><span class="w">Cada</span> <span class="w">hora</span> <span class="w">sin</span> <span class="w">respuesta,</span> <span class="w">el</span> <span class="w">interés</span> <span class="w"><em>se</em></span> <span class="w"><em>enfría.</em></span></div>
+      <div id="l4" class="line clip" data-start="8.3" data-duration="2.8"><span class="w">Un</span> <span class="w">solo</span> <span class="w">cambio:</span> <span class="w">contestar</span> <span class="w">en</span> <span class="w"><em>menos</em></span> <span class="w"><em>de</em></span> <span class="w"><em>5</em></span> <span class="w"><em>minutos.</em></span></div>
+      <div id="l5" class="line clip" data-start="11.0" data-duration="2.2"><span class="w">Y</span> <span class="w">agendar</span> <span class="w">ahí</span> <span class="w">mismo.</span></div>
+      <div id="l6" class="line chica clip" data-start="13.1" data-duration="3.9"><span class="w">Te</span> <span class="w">regalo</span> <span class="w">el</span> <span class="w">guion</span> <span class="w">de</span> <span class="w">esa</span> <span class="w">primera</span> <span class="w">llamada.</span> <span class="w">Escríbeme:</span></div>
+      <div id="pal" class="clip" data-start="13.1" data-duration="3.9">MINUTOS</div>
+      <div id="firma" class="clip" data-start="13.1" data-duration="3.9"><span class="b">BYRON</span> <span class="c">CUJANO</span></div>
+    </div>
+    <script>
+      // 42 íconos de chat (ilustrativos), construidos aquí para no repetir el marcado.
+      const g = document.getElementById("grid");
+      for (let i = 0; i < 42; i++) g.insertAdjacentHTML("beforeend", '<svg class="ic" viewBox="0 0 96 84"><path d="M12 4 H84 a10 10 0 0 1 10 10 V52 a10 10 0 0 1 -10 10 H40 L20 80 V62 H12 a10 10 0 0 1 -10 -10 V14 a10 10 0 0 1 10 -10 Z"/></svg>');
+      const icons = gsap.utils.toArray(".ic path");
+      // Orden fijo (no aleatorio: el render debe salir igual siempre) en que se apagan.
+      const orden = [5,17,29,2,38,11,23,33,8,41,14,26,0,36,20,31,9,3,27,15,39,6,22,34,12,1,30,18,40,25];
+
+      const tl = gsap.timeline({ paused: true });
+      gsap.set(".w", { opacity: 0 }); gsap.set("#l1 .w", { opacity: 1 });
+      gsap.set(["#pal", "#firma"], { opacity: 0 });
+
+      const entra = (s, t) => tl.fromTo(s + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.06 }, t);
+      const sale = (s, t) => tl.to(s + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t);
+
+      // Los íconos aparecen de golpe al inicio (todos escribieron).
+      tl.fromTo(".ic", { scale: 0.85 }, { scale: 1, duration: 0.35, stagger: 0.012, ease: "back.out(2)" }, 0.05);
+      sale("#l1", 2.95); entra("#l2", 3.2);
+      // El reloj corre y los íconos se apagan uno a uno.
+      const r = { m: 0 };
+      tl.to(r, { m: 180, duration: 5.2, ease: "power1.in", onUpdate: () => { const m = Math.round(r.m); document.getElementById("reloj").textContent = m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min" } }, 3.2);
+      orden.forEach((k, i) => tl.to(icons[k], { fill: "#3a3f3c", duration: 0.12, ease: "none" }, 3.4 + i * 0.165));
+      tl.to("#cam", { scale: 1.06, duration: 5, ease: "power2.inOut" }, 3.2);
+      sale("#l2", 5.45); entra("#l3", 5.7);
+      sale("#l3", 8.15); entra("#l4", 8.4);
+      // Un solo cambio: el reloj vuelve a 5 minutos y se encienden de nuevo.
+      tl.to(r, { m: 5, duration: 0.6, ease: "power3.out", onUpdate: () => { const m = Math.round(r.m); document.getElementById("reloj").textContent = m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min" } }, 8.8);
+      tl.to(icons, { fill: "#2fd27a", duration: 0.2, stagger: 0.03, ease: "none" }, 9.2);
+      tl.to("#cam", { scale: 1.0, duration: 1, ease: "power2.inOut" }, 8.6);
+      sale("#l4", 10.85); entra("#l5", 11.1);
+      sale("#l5", 12.95);
+      tl.to("#cam", { opacity: 0.18, duration: 0.6, ease: "power2.in" }, 12.9);
+      tl.to("#ilus", { opacity: 0, duration: 0.3 }, 12.7);
+      entra("#l6", 13.2);
+      tl.fromTo("#pal", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 13.6);
+      tl.fromTo("#firma", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 13.8);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

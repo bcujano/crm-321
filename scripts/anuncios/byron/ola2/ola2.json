@@ -2,134 +2,332 @@
   "marca": "Byron Cujano (@soybyroncujano)",
   "ola": 2,
   "fecha": "2026-11-09",
-  "estado": "Por revisar con Byron. Nada subido al Administrador de anuncios. Los 7 anuncios de la ola 1 siguen intactos.",
+  "estado": "Por revisar con Byron. Nada subido al Administrador de anuncios. 13 piezas: 10 de la ola 2 y 3 recreaciones de virales de sus guardados (V1–V3). Los 7 anuncios de la ola 1 siguen intactos.",
   "cierre_de_cada_texto": "Escríbeme {PALABRA} por WhatsApp y te lo mando.",
   "mensaje_prellenado": "Hola Byron, quiero el regalo: {PALABRA}",
   "regalos": "Todas las palabras llevan a un regalo que ya existe en https://crm.321archlab.com/byroncujano/regalo-<id>. Ninguna promete algo nuevo.",
   "referentes": [
-    { "id": "urdaneta", "nombre": "Enrique V Urdaneta Real Estate", "anuncio": "«El error costó $280,000»", "enlace": "https://www.facebook.com/ads/library/?id=1767093144672518", "dato": "Activo desde el 2026-06-10: ~5 meses en circulación (Ads Library, consulta del 2026-11-09).", "que_funciona": "Marca personal en primera persona contando un error caro: la pérdida engancha más que la promesa." },
-    { "id": "baker", "nombre": "Baker House", "anuncio": "«A Different Way to Think About Real Estate»", "enlace": "https://www.facebook.com/ads/library/?id=1472569668019455", "dato": "12 versiones activas del mismo mensaje, publicadas el 2026-10-20 (Ads Library, consulta del 2026-11-09).", "que_funciona": "Reencuadre («otra forma de pensar») probado en muchas versiones a la vez: el anunciante sigue invirtiendo en el ángulo." },
-    { "id": "lyda", "nombre": "Lyda F Gallego", "anuncio": "«Descarga la Guía México–Miami 360°»", "enlace": "https://www.facebook.com/ads/library/?id=1108019328283778", "dato": "Activo desde el 2026-09-30 (40 días), 2 versiones (Ads Library, consulta del 2026-11-09).", "que_funciona": "Asesora inmobiliaria con su nombre regalando una guía descargable: el regalo es el anuncio." },
-    { "id": "pampanga", "nombre": "Pampanga Property Guide", "anuncio": "«Pampanga Property Guide»", "enlace": "https://www.facebook.com/ads/library/?id=1624190132384460", "dato": "Activo desde el 2026-07-23: ~3,5 meses (Ads Library, consulta del 2026-11-09).", "que_funciona": "Guía práctica de propiedad que sigue corriendo meses: contenido de utilidad, no oferta." }
+    {
+      "id": "urdaneta",
+      "nombre": "Enrique V Urdaneta Real Estate",
+      "anuncio": "«El error costó $280,000»",
+      "enlace": "https://www.facebook.com/ads/library/?id=1767093144672518",
+      "dato": "Activo desde el 2026-06-10: ~5 meses en circulación (Ads Library, consulta del 2026-11-09).",
+      "que_funciona": "Marca personal en primera persona contando un error caro: la pérdida engancha más que la promesa."
+    },
+    {
+      "id": "baker",
+      "nombre": "Baker House",
+      "anuncio": "«A Different Way to Think About Real Estate»",
+      "enlace": "https://www.facebook.com/ads/library/?id=1472569668019455",
+      "dato": "12 versiones activas del mismo mensaje, publicadas el 2026-10-20 (Ads Library, consulta del 2026-11-09).",
+      "que_funciona": "Reencuadre («otra forma de pensar») probado en muchas versiones a la vez: el anunciante sigue invirtiendo en el ángulo."
+    },
+    {
+      "id": "lyda",
+      "nombre": "Lyda F Gallego",
+      "anuncio": "«Descarga la Guía México–Miami 360°»",
+      "enlace": "https://www.facebook.com/ads/library/?id=1108019328283778",
+      "dato": "Activo desde el 2026-09-30 (40 días), 2 versiones (Ads Library, consulta del 2026-11-09).",
+      "que_funciona": "Asesora inmobiliaria con su nombre regalando una guía descargable: el regalo es el anuncio."
+    },
+    {
+      "id": "pampanga",
+      "nombre": "Pampanga Property Guide",
+      "anuncio": "«Pampanga Property Guide»",
+      "enlace": "https://www.facebook.com/ads/library/?id=1624190132384460",
+      "dato": "Activo desde el 2026-07-23: ~3,5 meses (Ads Library, consulta del 2026-11-09).",
+      "que_funciona": "Guía práctica de propiedad que sigue corriendo meses: contenido de utilidad, no oferta."
+    },
+    {
+      "id": "ladosucio",
+      "nombre": "el.lado.sucio.del.dinero",
+      "anuncio": "«Formas poco éticas de generar dinero, parte 2» (guardado de Byron)",
+      "enlace": "https://www.instagram.com/reel/De_ygNEhQ-d/",
+      "dato": "4,1 M de vistas, 60 veces sus seguidores; sus 12 últimos reels pasan de 43 K (tabla de la sesión ADS, docs/handoff/anuncios.md §2026-11-09).",
+      "que_funciona": "Serie numerada con un «secreto» de negocio; fondo oscuro con foco cálido, un objeto plano que se multiplica y la cuenta a la vista; subtítulo en mayúsculas con la palabra clave en dorado."
+    },
+    {
+      "id": "eventos",
+      "nombre": "eventos_aprender",
+      "anuncio": "«¿Por qué en un evento gratis falta casi la mitad?» (guardado de Byron)",
+      "enlace": "https://www.instagram.com/reel/DfCGFIQqI38/",
+      "dato": "255 K de vistas, 16 veces sus seguidores; 12 de 12 reels pasan de 6 K (tabla de la sesión ADS).",
+      "que_funciona": "Pregunta curiosa en el primer fotograma, cuadrícula de íconos verdes que se vacía, explicación de conducta («apuntarse cuesta un clic») y un solo cambio que lo arregla."
+    },
+    {
+      "id": "jaime",
+      "nombre": "jaimejjat",
+      "anuncio": "«CEO, CTO, COO, CFO… ¿quién hace qué en una startup?» (guardado de Byron)",
+      "enlace": "https://www.instagram.com/reel/DfQlMxno3N1/",
+      "dato": "216 K de vistas, 13,5 veces sus seguidores (tabla de la sesión ADS).",
+      "que_funciona": "Cargos que todos nombran y pocos distinguen, uno por golpe con su tarea en una línea, y el cierre de «una persona lleva varios sombreros»."
+    }
   ],
   "busqueda": "ads_library_search (API de Meta), activos, en US, MX, CO y EC: «real estate developer free guide», «desarrollador inmobiliario guía gratis», «inversión inmobiliaria preventa CEO», «desarrolladora inmobiliaria error» y «construction company owner lessons» (esta última solo trajo anuncios de otros rubros). La vista de cada anuncio en la Ads Library devolvió 403 en el navegador integrado: se usó lo que entrega la API (título, página, fecha de inicio, versiones), no el texto completo. Los fundadores de constructoras de USA casi no pautan con su nombre en la biblioteca pública; lo que más dura son las guías y los errores contados en primera persona.",
   "piezas": [
     {
-      "id": "P1", "formato": "Foto 4:5 (1080×1350)", "archivos": ["png/p1-guion.png"], "fuente": "p1-guion.html",
+      "id": "P1",
+      "formato": "Foto 4:5 (1080×1350)",
+      "archivos": [
+        "png/p1-guion.png"
+      ],
+      "fuente": "p1-guion.html",
       "angulo": "La venta empieza antes de construir: el teléfono.",
       "referente": "urdaneta",
       "por_que": "Foto real de Byron al teléfono, en duotono de periódico de negocios. Habla él, en primera persona, como Urdaneta.",
       "en_negocio": "Desarrolladores y constructores pequeños que quieren vender en planos y no saben qué decir en la primera llamada.",
       "por_que_engancha": "Contradice la idea de que la venta está en la obra; la cara real de Byron da confianza.",
       "texto": "La venta de un proyecto empieza al teléfono, no en la obra. Te regalo el guion que sigo en cada llamada de preventa: de la primera pregunta a la cita, con las respuestas a las objeciones más comunes.\n\nEscríbeme GUION por WhatsApp y te lo mando.",
-      "palabra": "GUION", "regalo": "/byroncujano/regalo-llamada",
+      "palabra": "GUION",
+      "regalo": "/byroncujano/regalo-llamada",
       "revisa": "Foto «speaker-auditorio» (no es la de oficina). Mismo regalo que PREVENTA de la ola 1, con otro ángulo y otra palabra."
     },
     {
-      "id": "P2", "formato": "Foto 4:5 (1080×1350)", "archivos": ["png/p2-arranque.png"], "fuente": "p2-arranque.html",
+      "id": "P2",
+      "formato": "Foto 4:5 (1080×1350)",
+      "archivos": [
+        "png/p2-arranque.png"
+      ],
+      "fuente": "p2-arranque.html",
       "angulo": "Antes de la primera palada, 12 cosas en regla.",
       "referente": "pampanga",
       "por_que": "Libreta de obra con la foto real de Byron y el maestro, pegada con cinta. Es una guía de utilidad, como la de Pampanga.",
       "en_negocio": "Quien está por arrancar su primera obra o una más grande que las anteriores.",
       "por_que_engancha": "Un número concreto y verificable (la lista tiene 12 puntos) y una escena real de obra.",
       "texto": "Antes de la primera palada, 12 cosas tienen que estar en regla: licencia, estudio de suelos, contratos, seguros y la cuenta del proyecto. Te regalo la lista de control con la que arranco una obra.\n\nEscríbeme ARRANQUE por WhatsApp y te lo mando.",
-      "palabra": "ARRANQUE", "regalo": "/byroncujano/regalo-arranque-obra",
+      "palabra": "ARRANQUE",
+      "regalo": "/byroncujano/regalo-arranque-obra",
       "revisa": "Es el único regalo de Byron que no tenía anuncio. «12» sale de la guía (12 puntos en regalos-guias.ts → arranque-obra)."
     },
     {
-      "id": "P3", "formato": "Foto 4:5 (1080×1350)", "archivos": ["png/p3-socio.png"], "fuente": "p3-socio.html",
+      "id": "P3",
+      "formato": "Foto 4:5 (1080×1350)",
+      "archivos": [
+        "png/p3-socio.png"
+      ],
+      "fuente": "p3-socio.html",
       "angulo": "Los socios no llegan por un post, llegan a una reunión preparada (nunca se levanta capital por redes).",
       "referente": "baker",
       "por_que": "Lujo silencioso: retrato real de Byron en arco, marfil, serif fina, con «CBR. Byron Cujano, empresario, constructor y CEO de 321». Reencuadre al estilo Baker House.",
       "en_negocio": "Desarrolladores que buscan socios o inversionistas para un proyecto.",
       "por_que_engancha": "Dice lo contrario de lo que todos prometen en redes y entrega la herramienta para la reunión.",
       "texto": "Un socio no llega por un post. Llega a una reunión preparada. Te regalo las 10 láminas con las que presento un proyecto a un inversionista, y las preguntas que te van a hacer.\n\nEscríbeme SOCIO por WhatsApp y te lo mando.",
-      "palabra": "SOCIO", "regalo": "/byroncujano/regalo-inversionistas",
+      "palabra": "SOCIO",
+      "regalo": "/byroncujano/regalo-inversionistas",
       "revisa": "No ofrece inversión ni capta capital: regala la guía. Confirmar que «CBR.» va en el anuncio."
     },
     {
-      "id": "P4", "formato": "Foto 4:5 (1080×1350)", "archivos": ["png/p4-prompts.png"], "fuente": "p4-prompts.html",
+      "id": "P4",
+      "formato": "Foto 4:5 (1080×1350)",
+      "archivos": [
+        "png/p4-prompts.png"
+      ],
+      "fuente": "p4-prompts.html",
       "angulo": "Antes del primer plano, le pregunto al mercado (con IA).",
       "referente": "lyda",
       "por_que": "Pantalla partida pop: foto real de Byron en la pizarra y el primer prompt de la guía, tal cual.",
       "en_negocio": "Quien tiene un terreno o una idea y no sabe qué producto construir.",
       "por_que_engancha": "Muestra el regalo de verdad (un prompt que se puede copiar ya) en vez de describirlo.",
       "texto": "Antes de dibujar un solo plano, le pregunto al mercado. Este es el primero de los 20 prompts con los que armo un estudio de mercado inmobiliario con IA. Te regalo los 20.\n\nEscríbeme PROMPTS por WhatsApp y te los mando.",
-      "palabra": "PROMPTS", "regalo": "/byroncujano/regalo-mercado",
+      "palabra": "PROMPTS",
+      "regalo": "/byroncujano/regalo-mercado",
       "revisa": "El prompt de la imagen es el número 1 de la guía (resumido). Mismo regalo que MERCADO de la ola 1."
     },
     {
-      "id": "R1", "formato": "Reel 9:16 (1080×1920, 14 s, sin audio)", "archivos": ["reels/r1-croquis.mp4"], "fuente": "reels/r1-croquis/index.html",
+      "id": "R1",
+      "formato": "Reel 9:16 (1080×1920, 14 s, sin audio)",
+      "archivos": [
+        "reels/r1-croquis.mp4"
+      ],
+      "fuente": "reels/r1-croquis/index.html",
       "angulo": "El error que más cuesta no aparece en la obra: se dibuja antes.",
       "referente": "urdaneta",
       "por_que": "Una sola toma: la cámara retrocede por las fotos reales de obra de Byron (losa, muros, cimientos, excavación) hasta el plano, donde se marca el error en lava.",
       "en_negocio": "Quien va a mostrar un anteproyecto a compradores, banco o socios.",
       "por_que_engancha": "El error caro es el gancho de Urdaneta, pero sin inventar una cifra: el costo lo pone quien mira.",
       "texto": "El error que más cuesta no aparece en la obra. Se dibuja mucho antes, en el anteproyecto. Te regalo la lista de control de 15 puntos que reviso antes de mostrarlo.\n\nEscríbeme CROQUIS por WhatsApp y te la mando.",
-      "palabra": "CROQUIS", "regalo": "/byroncujano/regalo-anteproyecto",
+      "palabra": "CROQUIS",
+      "regalo": "/byroncujano/regalo-anteproyecto",
       "revisa": "Sin voz ni música (la cuota de Gemini para voz e imagen está agotada). Si Byron quiere audio, se le agrega antes de subir. «15» sale de la guía."
     },
     {
-      "id": "R2", "formato": "Reel 9:16 (1080×1920, 16,5 s, sin audio)", "archivos": ["reels/r2-objecion.mp4"], "fuente": "reels/r2-objecion/index.html",
+      "id": "R2",
+      "formato": "Reel 9:16 (1080×1920, 16,5 s, sin audio)",
+      "archivos": [
+        "reels/r2-objecion.mp4"
+      ],
+      "fuente": "reels/r2-objecion/index.html",
       "angulo": "«Está caro». ¿Qué le respondes?",
       "referente": "baker",
       "por_que": "Chat de preventa sobre el retrato real de Byron: el comprador pone la objeción, la respuesta sale de la guía. Reencuadra la objeción, como Baker House.",
       "en_negocio": "Vendedores y desarrolladores que pierden ventas en la objeción.",
       "por_que_engancha": "Todo vendedor escuchó «está caro» esta semana; el formato de chat se lee solo.",
       "texto": "«Está caro». «Me da miedo comprar en planos». «Lo voy a pensar». Te regalo las respuestas que uso en preventa y el guion completo de la llamada.\n\nEscríbeme OBJECIÓN por WhatsApp y te lo mando.",
-      "palabra": "OBJECION", "regalo": "/byroncujano/regalo-llamada",
+      "palabra": "OBJECION",
+      "regalo": "/byroncujano/regalo-llamada",
       "revisa": "Sin audio. La palabra se reconoce con o sin tilde (OBJECIÓN = OBJECION). La respuesta del fideicomiso dice «te muestro lo que ya construimos»: es de la guía."
     },
     {
-      "id": "R3", "formato": "Reel 9:16 (1080×1920, 16 s, sin audio)", "archivos": ["reels/r3-ideas.mp4"], "fuente": "reels/r3-ideas/index.html",
+      "id": "R3",
+      "formato": "Reel 9:16 (1080×1920, 16 s, sin audio)",
+      "archivos": [
+        "reels/r3-ideas.mp4"
+      ],
+      "fuente": "reels/r3-ideas/index.html",
       "angulo": "¿No sabes qué publicar de tu preventa?",
       "referente": "lyda",
       "por_que": "Ruleta de ideas reales de la guía girando en una ventana negra sobre lima; al final se abre la foto real de Byron en escenario.",
       "en_negocio": "Quien está lanzando una preventa y se queda sin contenido.",
       "por_que_engancha": "Se ven ideas útiles en los primeros segundos: el regalo se prueba antes de pedirlo.",
       "texto": "¿No sabes qué publicar de tu preventa? Te regalo 30 ideas de contenido y el plan de lanzamiento día por día que uso para probar un proyecto antes de construirlo.\n\nEscríbeme IDEAS por WhatsApp y te las mando.",
-      "palabra": "IDEAS", "regalo": "/byroncujano/regalo-lanzamiento",
+      "palabra": "IDEAS",
+      "regalo": "/byroncujano/regalo-lanzamiento",
       "revisa": "Sin audio. «30» sale de la guía. Mismo regalo que LANZAMIENTO de la ola 1."
     },
     {
-      "id": "C1", "formato": "Carrusel 4:5, 6 láminas", "archivos": ["png/c1-preguntas-01.png", "png/c1-preguntas-02.png", "png/c1-preguntas-03.png", "png/c1-preguntas-04.png", "png/c1-preguntas-05.png", "png/c1-preguntas-06.png"], "fuente": "c1-preguntas.html",
+      "id": "C1",
+      "formato": "Carrusel 4:5, 6 láminas",
+      "archivos": [
+        "png/c1-preguntas-01.png",
+        "png/c1-preguntas-02.png",
+        "png/c1-preguntas-03.png",
+        "png/c1-preguntas-04.png",
+        "png/c1-preguntas-05.png",
+        "png/c1-preguntas-06.png"
+      ],
+      "fuente": "c1-preguntas.html",
       "angulo": "Lo que te va a preguntar un inversionista.",
       "referente": "baker",
       "por_que": "Sala de juntas: verde botella, una pregunta real por lámina como cita grande, con lo que hay que llevar.",
       "en_negocio": "Desarrolladores antes de su primera reunión con un socio.",
       "por_que_engancha": "Cada lámina es una pregunta que da miedo no saber responder: invita a pasar a la siguiente.",
       "texto": "Lo que te va a preguntar un inversionista, antes de poner un dólar. Si no tienes la respuesta lista, la reunión se acaba ahí. Te regalo las 10 preguntas y las 10 láminas para responderlas.\n\nEscríbeme PREGUNTAS por WhatsApp y te lo mando.",
-      "palabra": "PREGUNTAS", "regalo": "/byroncujano/regalo-inversionistas",
+      "palabra": "PREGUNTAS",
+      "regalo": "/byroncujano/regalo-inversionistas",
       "revisa": "Hecho con el método de la fábrica de carruseles (HTML → lámina), revisado a mano con sus reglas: márgenes, letra ≥ 30 px, ≤ 45 palabras y sin molde de lista numerada. No pasó por la cola del estudio local."
     },
     {
-      "id": "C2", "formato": "Carrusel 4:5, 6 láminas", "archivos": ["png/c2-avance-01.png", "png/c2-avance-02.png", "png/c2-avance-03.png", "png/c2-avance-04.png", "png/c2-avance-05.png", "png/c2-avance-06.png"], "fuente": "c2-avance.html",
+      "id": "C2",
+      "formato": "Carrusel 4:5, 6 láminas",
+      "archivos": [
+        "png/c2-avance-01.png",
+        "png/c2-avance-02.png",
+        "png/c2-avance-03.png",
+        "png/c2-avance-04.png",
+        "png/c2-avance-05.png",
+        "png/c2-avance-06.png"
+      ],
+      "fuente": "c2-avance.html",
       "angulo": "El próximo proyecto se vende mientras construyes este.",
       "referente": "pampanga",
       "por_que": "Conversación: burbujas con los mensajes reales de la guía y fotos reales de obra (muros, encofrado).",
       "en_negocio": "Quien ya vendió en planos y está construyendo.",
       "por_que_engancha": "Los mensajes se pueden copiar y usar hoy; la portada promete la siguiente venta.",
       "texto": "Quien te compró en planos no ve la obra: ve tus mensajes. Te regalo los 6 mensajes que mando durante la obra y mi lista de entrega y cierre, para que tus compradores te recomienden.\n\nEscríbeme AVANCE por WhatsApp y te lo mando.",
-      "palabra": "AVANCE", "regalo": "/byroncujano/regalo-entrega",
+      "palabra": "AVANCE",
+      "regalo": "/byroncujano/regalo-entrega",
       "revisa": "Mismo regalo que ENTREGA de la ola 1. «6» sale de la guía."
     },
     {
-      "id": "C3", "formato": "Carrusel 4:5, 6 láminas", "archivos": ["png/c3-tasa-01.png", "png/c3-tasa-02.png", "png/c3-tasa-03.png", "png/c3-tasa-04.png", "png/c3-tasa-05.png", "png/c3-tasa-06.png"], "fuente": "c3-tasa.html",
+      "id": "C3",
+      "formato": "Carrusel 4:5, 6 láminas",
+      "archivos": [
+        "png/c3-tasa-01.png",
+        "png/c3-tasa-02.png",
+        "png/c3-tasa-03.png",
+        "png/c3-tasa-04.png",
+        "png/c3-tasa-05.png",
+        "png/c3-tasa-06.png"
+      ],
+      "fuente": "c3-tasa.html",
       "angulo": "Antes de firmar con un banco, pregúntale esto.",
       "referente": "urdaneta",
       "por_que": "Libro contable: papel cuadriculado, letra mecanografiada, tachones en lava. Las preguntas son las de la guía para comparar bancos.",
       "en_negocio": "Quien está por pedir el crédito puente de su proyecto.",
       "por_que_engancha": "Evitar un error de dinero antes de firmar; las preguntas sirven para la próxima reunión con el banco.",
       "texto": "Antes de firmar con un banco, pregúntale esto. El crédito más barato en papel puede ser el más caro en obra. Te regalo las preguntas para comparar bancos y la lista de papeles que suele pedir para el crédito puente.\n\nEscríbeme TASA por WhatsApp y te lo mando.",
-      "palabra": "TASA", "regalo": "/byroncujano/regalo-credito-puente",
+      "palabra": "TASA",
+      "regalo": "/byroncujano/regalo-credito-puente",
       "revisa": "Mismo regalo que PUENTE de la ola 1. No da tasas ni cifras de bancos."
+    },
+    {
+      "id": "V1",
+      "formato": "Reel 9:16 (1080×1920, 16 s, sin audio) · recreación de un viral",
+      "archivos": [
+        "reels/v1-truco.mp4"
+      ],
+      "fuente": "reels/v1-truco/index.html",
+      "angulo": "Formas poco obvias de ganar con un terreno · Parte 1: el desarrollador no hace una casa, hace departamentos, los vende antes de construir y con esas preventas el banco le presta.",
+      "referente": "ladosucio",
+      "por_que": "Se mantiene el formato viral entero: serie «Parte 1», foco cálido sobre fondo oscuro, objeto plano que se multiplica (terreno → casa → edificio de 12 → ventanas vendidas → banco con monedas) y subtítulo en mayúsculas con dorado.",
+      "en_negocio": "Dueños de terrenos y constructores que todavía piensan en una casa.",
+      "por_que_engancha": "Promete el «secreto» del negocio y lo muestra con una cuenta visual; deja la puerta a la parte 2.",
+      "texto": "Formas poco obvias de ganar con un terreno, parte 1. Casi todos hacen una casa. El desarrollador hace departamentos, los vende antes de construir y, con esas preventas, el banco le presta. Te regalo la lista de lo que pide el banco para el crédito puente.\n\nEscríbeme TRUCO por WhatsApp y te lo mando.",
+      "palabra": "TRUCO",
+      "regalo": "/byroncujano/regalo-credito-puente",
+      "revisa": "Sin precios ni montos. Los 12 departamentos y los 4 vendidos son ilustrativos y en pantalla dice «EJEMPLO ILUSTRATIVO». El original dice «poco éticas»; aquí es «poco obvias», porque es el mecanismo real de la preventa. Sin audio (el original usa voz)."
+    },
+    {
+      "id": "V2",
+      "formato": "Reel 9:16 (1080×1920, 17 s, sin audio) · recreación de un viral",
+      "archivos": [
+        "reels/v2-minutos.mp4"
+      ],
+      "fuente": "reels/v2-minutos/index.html",
+      "angulo": "¿Por qué tantos piden información de un departamento y nunca contestan?",
+      "referente": "eventos",
+      "por_que": "Igual que el original: pregunta curiosa en el fotograma 0, cuadrícula de 42 íconos verdes que se apagan mientras corre un reloj, la explicación de conducta y un solo cambio que la vuelve a encender.",
+      "en_negocio": "Desarrolladores y vendedores que pagan anuncios y pierden a los interesados.",
+      "por_que_engancha": "Todos lo han vivido; la cuadrícula que se apaga se entiende sin sonido.",
+      "texto": "¿Por qué tantos piden información de un departamento y nunca contestan? Escribir cuesta un clic y olvidarse no cuesta nada. Cada hora sin respuesta, el interés se enfría. Un solo cambio: contestar en menos de 5 minutos y agendar ahí mismo. Te regalo el guion de esa primera llamada.\n\nEscríbeme MINUTOS por WhatsApp y te lo mando.\n\n¿Tú en cuánto contestas? Te leo.",
+      "palabra": "MINUTOS",
+      "regalo": "/byroncujano/regalo-llamada",
+      "revisa": "Sin cifras de estudios: la cuadrícula y el reloj son ilustrativos («EJEMPLO ILUSTRATIVO» en pantalla). La regla de menos de 5 minutos sale de la guía de lanzamiento de Byron. Sin audio."
+    },
+    {
+      "id": "V3",
+      "formato": "Carrusel 4:5, 7 láminas · recreación de un viral",
+      "archivos": [
+        "png/v3-equipo-01.png",
+        "png/v3-equipo-02.png",
+        "png/v3-equipo-03.png",
+        "png/v3-equipo-04.png",
+        "png/v3-equipo-05.png",
+        "png/v3-equipo-06.png",
+        "png/v3-equipo-07.png"
+      ],
+      "fuente": "v3-equipo.html",
+      "angulo": "Promotor, constructor, fiscalizador… ¿quién hace qué en un proyecto inmobiliario?",
+      "referente": "jaime",
+      "por_que": "Mismo esqueleto: los cargos que todos mezclan, uno por golpe con su tarea en una línea, y el cierre de los sombreros. Cada cargo lleva su sombrero o casco dibujado.",
+      "en_negocio": "Quien está armando su primer proyecto y no sabe a quién necesita.",
+      "por_que_engancha": "Corrige una creencia común («el que construye es el dueño») y se guarda como referencia.",
+      "texto": "Promotor, constructor, fiscalizador, fiduciaria, banco… ¿quién hace qué en un proyecto inmobiliario? Casi todos creen que el que construye es el dueño. Al principio, una sola persona lleva varios sombreros; crecer es ir soltándolos. Te regalo las 10 láminas con las que presento un proyecto, incluida la del equipo.\n\nEscríbeme EQUIPO por WhatsApp y te lo mando.",
+      "palabra": "EQUIPO",
+      "regalo": "/byroncujano/regalo-inversionistas",
+      "revisa": "Sin cifras. Byron debe confirmar que la descripción de cada cargo coincide con cómo trabaja en Ecuador (fiduciaria y fideicomiso)."
     }
   ],
-  "palabras_nuevas": ["GUION", "ARRANQUE", "SOCIO", "PROMPTS", "CROQUIS", "OBJECION", "IDEAS", "PREGUNTAS", "AVANCE", "TASA"],
+  "palabras_nuevas": [
+    "GUION",
+    "ARRANQUE",
+    "SOCIO",
+    "PROMPTS",
+    "CROQUIS",
+    "OBJECION",
+    "IDEAS",
+    "PREGUNTAS",
+    "AVANCE",
+    "TASA",
+    "TRUCO",
+    "MINUTOS",
+    "EQUIPO"
+  ],
   "palabras_revisadas": "No chocan con las de AiUDA (palabras-anuncio.json), ni con las de Black Friday de 321, ni con las 7 de la ola 1. Se evitó PLANOS porque PLANO ya existe.",
   "no_se_pudo": [
     "Fotos con IA: Higgsfield pide un plan pagado («Requires basic plan or higher») y la llave de Google AI tiene la cuota de imágenes agotada (429). No se gastó nada. Las 4 fotos usan fotos reales de Byron y de sus obras.",
     "Audio de los reels: sin voz (cuota de Gemini agotada) ni música. Se puede agregar antes de subir.",
-    "Guardados de Instagram: no llegaron a esta sesión; ninguna pieza es una recreación de un viral propio."
+    "Guardados: el navegador integrado no tiene sesión de Instagram, así que los reels se vieron por fotogramas y por su texto, sin el audio original. Las recreaciones copian la estructura visual y el ritmo de los subtítulos, no la voz."
   ]
 }
