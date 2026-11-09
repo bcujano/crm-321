@@ -1,77 +1,65 @@
-# AiUDA: alcance orgánico y ganchos (propuesta para aprobar)
+# AiUDA: alcance orgánico y ganchos
 
 > Pedido de Byron (2026-11-08): «resuelve el tema de AiUDA y alcance con contenido orgánico, solo bajo mi aprobación… que sea viral…
 > no tomes como referencia mis propios títulos y ganchos: aprende profesionalmente y créalos».
-> **Estado: propuesta. Nada se publicó, nada se cambió en la ficha de la marca ni en la producción.** Cada cambio abajo espera su «dale».
-> Sin pauta: solo orgánico. Marca: AiUDA (`@aiuda.ia`), línea de IA. Nada de 321 ni inmobiliario.
+> Decisiones de Byron (2026-11-08): **A no · B sí · C sí** («¿por qué solo produce explicadores? debería tener libertad en creatividad») **· D sí ·
+> E** responder al instante por webhook de n8n. Los 12 ganchos escritos a mano de la primera versión se descartaron («más malos que mi abuela
+> jugando en la NBA»): en su lugar, la dirección creativa sale de los virales reales del nicho (§3). Sin pauta. Toda pieza sigue por aprobar.
 
-## 1. Diagnóstico (Instagram, 2026-11-08, datos propios, confianza media: solo 12 días de actividad)
-| Dato | Valor |
+## 1. Diagnóstico (Instagram, 2026-11-08)
+- 1 630 seguidores; 26 publicaciones (10 de 2021, 16 desde el 27-oct). Reels: alcance 24–165 (1,5 %–10 % de los seguidores). Carruseles: alcance 2–4.
+- **0 comentarios en las 16 piezas recientes.** Sin comentarios no hay conversación que el agente pueda atender ni señal para Instagram.
+
+## 2. Por qué solo producía explicadores (causa en el sistema, no en el agente)
+1. `src/lib/marketing/produccion-continua.ts` (`parametrosBase`) mandaba a **toda** pieza `objetivo: 'educar'`; el motor lo escribe en el
+   encargo como «Estrategia elegida por Byron… EDUCAR: enseña algo útil y concreto» (`postpro-321/motor/agente.py`, `_OBJETIVO`/`_texto_estrategia`).
+2. El encargo de tema libre decía «el tema que **más le sirva** a su público hoy» (sesgo a utilidad).
+3. El motor pide «Caption: la primera línea con lo que la gente **buscaría**» (`agente.py`, `REGLAS_VIRAL`) y en carruseles «primera línea = la
+   frase que la gente buscaría (p. ej. «cómo distribuir un baño pequeño»)» (`carrusel.py`): de ahí los «Cómo…» y «cómo…» en minúscula.
+4. La guía de ganchos del motor (`motor/skills/hooks.md`) tiene 15 fórmulas **todas inmobiliarias** (precio-zona, contenedor, terreno): a AiUDA no le sirve.
+5. Los pilares de AiUDA empiezan por «IA desde lo básico: chat, textos, imágenes y prompts que funcionan».
+
+## 3. Lo que hace viral al nicho de IA en español (radar de AiUDA y Byron, nov-2026)
+`scripts/copiloto-virales.mjs` (solo lectura): «me gusta» de cada publicación ÷ mediana de su cuenta. Confianza **baja-media**: cuentas de
+terceros y «me gusta» (no alcance), pero son virales comprobados del mismo nicho y público.
+| Forma | Ejemplos reales (× su mediana) |
 |---|---|
-| Seguidores | 1 630 (sigue a 66) |
-| Publicaciones | 26: 10 son de abril de 2021 (cuenta dormida) y 16 desde el 27-oct |
-| Reels recientes (8) | alcance 24 a 165 → **1,5 % a 10 % de los seguidores** |
-| Carruseles recientes (8) | alcance **2 a 4** → casi ninguna distribución, ni a los seguidores |
-| Títulos | casi todos «Cómo + hacer algo con IA…» (explicador: el patrón de menor alcance que ya medimos en otras cuentas) |
+| La frustración del usuario, en pregunta y con sus palabras (muchas de **usted**: público mayor) | «¿ChatGPT le responde cualquier cosa?» 322× · «¿Su ChatGPT no le entiende lo que le pide?» 76× · «¿ChatGPT le cambia el rostro cuando edita sus fotos?» 28× |
+| La revelación | «Ninguno de esos videos lo hace una persona» 347× · «¿A que no sabes que este vídeo lo hizo Claude?» 162× |
+| Lo que pasa por dentro de algo cotidiano | «Qué pasa en tus piernas cuando chutas un balón» 603× · «cómo funciona de verdad el teclado de tu celular» 179× · «decide a quién le sale tu anuncio, y casi nadie sabe cómo piensa» 527× |
+| Novedad con metáfora humana | «OpenAI presentó un "empleado" que nunca duerme» 232× |
+| Lo que está en juego para su generación | «los de 14 años van a ganar más que muchos adultos porque entienden la IA» 218× |
+| Historia con emoción | «¿Esa era su abuelita?» 91× |
+| Regalo por comentar | «Comentá "SILLÓN" y te envío el prompt» 27× · «Comentá VIDEO» 36× |
 
-Causas probables (no comprobadas, se prueban):
-1. **Los carruseles no están llegando a nadie.** Ocho en 12 días con alcance de un dígito: seguir produciéndolos gasta estudio sin audiencia.
-2. **Ganchos de explicador.** «Cómo escribir la descripción de tu producto con IA» anuncia un tema; nadie lo siente como suyo ni hay algo en juego.
-3. **Cuenta que se reactivó hace 12 días** sin historial reciente: Instagram todavía no sabe a quién mostrársela. Pasa con cuentas dormidas; mejora con constancia y con piezas que la gente comparte.
-4. **Todo sale de una sola cuenta chica.** Hoy no hay ningún empujón de otra cuenta con audiencia (ver propuesta B).
+Lo que **no** aparece entre los virales: títulos de explicador «Cómo hacer X con IA». Es justo lo que producía AiUDA.
 
-## 2. Método profesional de ganchos (lo que se aplica; fuente externa, confianza baja como cifras, útil como método)
-Lo comparten las guías de [Postiz](https://postiz.com/blog/why-your-reels-arent-going-viral-hook-framework), [UGC Copilot](https://ugccopilot.ai/blog/viral-hooks-that-convert/), [Hooklayer](https://hooklayer.dev/guides/viral-hooks) y [Hooked](https://www.hooked.so/blog/viral-video-making). Sus cifras no tienen metodología y no se usan como meta; el método sí:
-1. **Gancho en el primer segundo y promesa de pago a los 3 s:** quien ve debe saber *qué gana* antes del tercer segundo.
-2. **Bucle abierto específico:** se retiene una pieza concreta del resultado («lo que le falta a tu anuncio»), no un «mira esto» vago.
-3. **Interrupción de patrón en el primer cuadro:** movimiento, una frase inesperada en pantalla, un antes/después, o empezar por el resultado («apertura en frío») y luego explicar cómo.
-4. **Voz + imagen se refuerzan:** lo que se dice y lo que se ve en el primer cuadro apuntan a lo mismo.
-5. **Una variante de gancho por tema, y se mide:** 3 versiones del mismo contenido, se compara retención y compartidos.
-6. **Se escribe para alguien concreto:** una persona de 35 a 60 que nunca usó la IA, en un momento de su negocio, no «el público».
+## 4. Qué se hizo (2026-11-08)
+- **C — libertad creativa + método** (código, de datos de la ficha; otra marca lo usa cambiando su ficha):
+  - `ProduccionMarca.objetivo`: «libre» = sin objetivo impuesto (el agente elige forma y ángulo). Sin el campo sigue «educar» (321 y Byron no cambian).
+  - `ProduccionMarca.direccion_creativa`: va en el encargo de cada pieza (también en las noticias) y **manda sobre** la regla de «primera línea =
+    lo que la gente buscaría». La de AiUDA: las 7 formas de §3, prohibido el formato explicador («Cómo…») en título, portada y primera línea,
+    gancho en el primer segundo y promesa a los 3 s, palabras de una persona de 35–60 que no sabe de IA, nada inventado.
+  - Ficha de AiUDA: `objetivo: libre`, `direccion_creativa`, `ganchos_prueba` (7 formas).
+- **D — prueba medida:** 3 de cada 10 turnos seguidos de la cuenta llevan una forma de gancho fija (`parametros.gancho_prueba` y
+  `viral.json → tipo_gancho`), rotando las 7 formas; los otros 7 de 10 son libres. Comprobado: 36 de 120 turnos, 5–6 por forma.
+- **B — co-publicación con @soybyroncujano:** `redes.colaboradores` en la ficha → cada pieza nueva lleva el colaborador; agregado también a las
+  12 piezas de AiUDA que aún no salen. **Byron acepta cada invitación en su app de Instagram** (si no la acepta, la pieza sale solo en AiUDA).
+- **E — respuesta inmediata:** ya funciona. Meta → n8n «Redes · Respuestas multimarca» (webhook, activo) → `/api/meta/palabra-clave` y
+  `/api/meta/responder`; cada evento se atiende en ~1 s (ejecuciones del 8–9 nov). AiUDA está activa en la ficha de respuestas. No respondió
+  nada porque **no ha recibido ni un comentario**. Chequeo diario a las 9:00 en n8n avisa si la página se desconecta. Nada que cambiar en n8n.
+- **A — no:** los carruseles siguen.
 
-Adaptación al público de AiUDA (adultos de 35 a 60 y dueños de pequeños negocios que nunca usaron la IA): sin jerga, sin miedo ni humillación, con una escena de su día (WhatsApp, clientes, fotos, anuncios), y la IA mostrada **haciendo algo real y verificable en pantalla**. Cero promesas de resultados (regla de la marca: nada de «garantizado», «resultados asegurados», «hazte rico»).
+## 5. Límites y pendientes
+- Las **12 piezas ya encargadas** se hicieron con la regla vieja (explicadores). La dirección nueva rige desde el próximo llenado de agenda.
+  Byron puede «Rehacer» las que quiera desde Por aprobar.
+- La guía de ganchos del motor (`postpro-321/motor/skills/hooks.md`) sigue siendo solo inmobiliaria y el motor sigue pidiendo «primera línea =
+  lo que buscaría». La dirección creativa de la ficha manda sobre eso en AiUDA; cambiarlo en el motor es de la sesión de reels (solicitud abajo).
+- Medición a los 7 y 14 días: alcance ÷ seguidores (hoy mediana ~5 %), compartidos ÷ alcance, comentarios (hoy 0), por `gancho_prueba`.
+  Una forma necesita ≥10 piezas para concluir.
 
-## 3. Banco de 12 ganchos nuevos para AiUDA (escritos desde el método, no copiados de otras piezas)
-Cada uno: **voz del primer segundo · texto de portada (≤8 palabras) · primer cuadro · promesa a los 3 s · palabra clave**. Las palabras clave son propuestas: se revisan contra las ya usadas antes de producir.
-
-| # | Forma | Voz del primer segundo | Portada | Primer cuadro (interrupción) | Palabra |
-|---|---|---|---|---|---|
-| 1 | Apertura en frío | «Esta respuesta a un cliente enojado la escribió la IA en diez segundos.» | **Cliente enojado. Diez segundos.** | La respuesta ya terminada llena la pantalla, el reclamo del cliente aparece debajo | CALMA |
-| 2 | Identidad | «Si tienes más de cuarenta y crees que la IA no es para ti, mira esto.» | **¿Más de 40? Esto es para ti.** | Una mano de adulto toca el celular; la IA contesta una pregunta de negocio | PRIMERA |
-| 3 | Contrario | «No necesitas aprender IA. Necesitas aprender a pedirle.» | **No es la IA. Es cómo pides.** | Dos pedidos lado a lado: el vago y el claro; el resultado de cada uno | PEDIR |
-| 4 | Escena del día | «Son las dos de la mañana y tu cliente te acaba de escribir.» | **2 a. m. Te escribió un cliente.** | Notificación de WhatsApp en una pantalla oscura; sale la respuesta automática | NOCHE |
-| 5 | Antes/después | «Esta foto de producto se veía fatal. Mira cómo quedó sin inventarle nada.» | **Foto fea → foto de venta** | Mitad de pantalla con la foto original, la otra mitad se corrige | FOTO |
-| 6 | Desafío | «Le pedí a la IA que cobre una deuda sin pelear. Esto respondió.» | **Cobrar sin pelear, con IA** | El mensaje de cobro escrito en pantalla, palabra por palabra | COBRO |
-| 7 | Bucle abierto | «Tu anuncio suena igual que el de todos. Le falta una sola cosa.» | **Tu anuncio suena igual al de todos** | Tres anuncios idénticos y uno distinto que se ilumina | ANUNCIO |
-| 8 | Nadie te lo dijo | «Hay un botón en tu celular que te ahorra media hora de teclear.» | **El botón que nadie te mostró** | Primer plano del icono de micrófono pulsándose | VOZ |
-| 9 | Reto con tiempo | «Cinco minutos. Cero experiencia. Un mensaje de ventas para tu negocio.» | **5 minutos. Cero experiencia.** | Cronómetro en 5:00 que empieza a correr | RELOJ |
-| 10 | Humor reconocible | «Mi sobrino me dijo: tío, pregúntale a la IA. Le pregunté. Y pasó esto.» | **«Tío, pregúntale a la IA»** | Una persona mayor frente al chat, la IA responde algo inesperado y útil | TÍO |
-| 11 | Pregunta de dinero | «¿Cuántos clientes se van porque contestas tarde en WhatsApp?» | **¿Cuántos clientes se van?** | Chats sin contestar, una hora que corre en la esquina (sin inventar cifras) | CHAT |
-| 12 | Error que se evita | «No le pidas a la IA que "mejore" tu texto. Le sale peor. Pídele esto.» | **No le digas "mejora mi texto"** | La palabra «mejora» tachada, aparece el pedido correcto | TEXTO |
-
-Reglas de producción: cada reel muestra la IA haciendo lo que dice (nada simulado), nombra la herramienta usada solo si es real, cierra con la palabra clave y el diagnóstico por WhatsApp. Ninguno promete ingresos ni resultados.
-
-### Carruseles (si se mantienen): 4 portadas con tensión y la lámina 2 que ya entrega
-1. «Tu cliente te escribió y no contestaste» → lámina 2: el mensaje listo para copiar.
-2. «3 pedidos que arruinan tu anuncio» → lámina 2: el primero, con su versión corregida.
-3. «Lo que la IA no debe saber de tu negocio» → lámina 2: la primera cosa y por qué (privacidad, útil y honesto).
-4. «Tu primer día con IA: solo esto» → lámina 2: el primer pedido, palabra por palabra.
-
-## 4. Cambios propuestos (cada uno necesita el «dale» de Byron; no se hizo ninguno)
-| | Cambio | Por qué | Costo / riesgo |
-|---|---|---|---|
-| A | **Pausar el turno de carrusel de las 10:00** de AiUDA durante 14 días y poner un segundo reel | 8 carruseles con alcance de 2 a 4 | Menos variedad; se retoma si el reel sube |
-| B | **Co-publicar los reels de AiUDA con @soybyroncujano** (colaborador de Instagram; la invitación la acepta Byron en su app) | La cuenta de Byron alcanza varios cientos a miles por pieza; AiUDA, decenas. Es el mayor empujón posible sin pauta | Que cada reel sea de IA y coherente con la voz de Byron; él acepta cada invitación |
-| C | **Cargar la guía de ganchos en los pilares de AiUDA** (ficha de la marca) para que el agente use el método y estos 12 ganchos en vez de «Cómo…» | Hoy el agente produce explicadores | Es un cambio de configuración de la marca: lo hace la sesión de producción continua con tu visto bueno |
-| D | **Probar 3 de cada 10 piezas con otra forma de gancho** y medir a los 7 días: alcance ÷ seguidores, compartidos ÷ alcance, comentarios con palabra clave | Saber qué forma funciona en esta cuenta | Ninguno |
-| E | **Responder los primeros comentarios y mensajes de cada reel en la primera hora** (el agente de Instagram ya lo hace con la palabra clave) | Las señales tempranas empujan la distribución | Ninguno |
-
-## 5. Cómo se mide (ninguna forma se declara «viral» ni ganadora sin datos)
-- Por reel a los 7 días: alcance ÷ seguidores (hoy 1,5 % a 10 %), compartidos ÷ alcance, guardados ÷ alcance, comentarios con la palabra clave, leads con `pieza_codigo`.
-- Meta honesta de las próximas 2 semanas: **subir la mediana de alcance de los reels de AiUDA por encima del 10 % de los seguidores** (hoy ronda el 3 % a 6 %). No es una promesa: es lo que se mira.
-- Una forma de gancho necesita ≥10 reels para ser regla; antes es lectura de confianza baja.
-- Se revisa con `node --env-file=C:/dev/crm-321/.env.local scripts/copiloto-ganchos.mjs` (la mediana de AiUDA se lee con cuidado: la cuenta es nueva).
-
-## 6. Qué pasa si Byron aprueba
-- **Aprueba el banco (§3):** se cargan como ideas «por aprobar» en el CRM, de a una por reel; ninguna se produce ni publica sin su aprobación una por una.
-- **Aprueba A, B, C, D, E (los que quiera):** se piden a la sesión de producción continua (`docs/handoff/marketing.md`, solicitud) y a Byron para aceptar las invitaciones de colaboración. Yo no toco la ficha de la marca ni la agenda.
+## 6. Solicitudes a otras áreas
+| Para | Qué |
+|---|---|
+| Sesión de reels / motor (`postpro-321`) | `skills/hooks.md` tiene solo fórmulas inmobiliarias: que cada marca use las suyas (o la dirección creativa de su ficha). Revisar «primera línea = lo que la gente buscaría» en `agente.py` y `carrusel.py`: produce títulos de explicador. |
+| Sesión de producción continua / panel de marca | Mostrar y editar en la ficha de la marca `objetivo`, `direccion_creativa`, `ganchos_prueba` y `colaboradores` (hoy solo en datos), con su `<Ayuda>`. |

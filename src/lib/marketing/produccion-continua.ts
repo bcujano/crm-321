@@ -13,9 +13,18 @@ export interface ProduccionMarca {
   pilares: string; publico: string
   personajes?: Record<string, string[]>   // por estilo: quién sale (ids del elenco); el primero presenta
   noticias?: NoticiasMarca                // reels y carruseles diarios con las noticias del sector (lib/marketing/noticias-contenido.ts)
+  // Libertad creativa (Byron, 2026-11-08: «¿por qué solo produce explicadores? debería tener libertad en creatividad»). Antes toda pieza iba
+  // con objetivo «educar» fijo y el agente lo leía como orden de Byron. `objetivo`: uno de agente._OBJETIVO del motor, o «libre» (sin objetivo
+  // impuesto: el agente elige forma y ángulo). Sin el campo se mantiene «educar» (lo que ya tenían las cuentas que no lo cambien).
+  objetivo?: string
+  direccion_creativa?: string             // cómo se crea en esta cuenta (oficio, lo que pega en su nicho); va en el encargo de cada pieza
+  ganchos_prueba?: GanchoPrueba[]         // formas de gancho que se prueban en ~3 de cada 10 piezas, para medir cuál funciona
 }
+export interface GanchoPrueba { id: string; texto: string }
+// Cuántas de cada 10 piezas llevan una forma de gancho a prueba (Byron aprobó «3 de cada 10», 2026-11-08)
+const PRUEBA_DE_10 = 3
 export interface NoticiasMarca { activa: boolean; reels: number; carruseles: number; horas_reel?: string[]; horas_carrusel?: string[] }
-export interface Marca { id: string; nombre: string; empresa_id?: string; contenido: { cuenta?: string; produccion?: ProduccionMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[] } } }
+export interface Marca { id: string; nombre: string; empresa_id?: string; contenido: { cuenta?: string; produccion?: ProduccionMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[]; colaboradores?: string[] } } }
 export type Db = { from: (t: string) => any }   // cliente de Supabase (de servicio en el cron, con sesión en el botón)
 
 const QUITO_MS = -5 * 3600e3
@@ -30,7 +39,9 @@ export const diaQuito = (iso: string | number) => new Date(new Date(iso).getTime
 export function contextoMarca(m: Marca, linea: Linea | undefined, temasHechos: string[]) {
   const pr = m.contenido.produccion!, red = m.contenido.redes || {}
   return [linea ? `LÍNEA DE ESTA PIEZA: ${linea === 'ia' ? 'IA (consultoría y sistemas de IA, con AiUDA). Nada de cursos: los vende AiUDA' : 'DESARROLLO INMOBILIARIO (lo que hace con 321 Soluciones Inmobiliarias SAS)'}.` : '',
-    `PILARES: ${pr.pilares}`, `PÚBLICO: ${pr.publico}`, red.que_hace ? `QUÉ HACE LA MARCA (solo esto es verdad; nada inventado): ${red.que_hace}` : '',
+    `PILARES: ${pr.pilares}`, `PÚBLICO: ${pr.publico}`,
+    pr.direccion_creativa ? `DIRECCIÓN CREATIVA DE ESTA CUENTA (la pide Byron; manda sobre los «puntos a tener en cuenta» del caption y la portada):\n${pr.direccion_creativa}` : '',
+    red.que_hace ? `QUÉ HACE LA MARCA (solo esto es verdad; nada inventado): ${red.que_hace}` : '',
     // El tono, el humor y el cierre NO vienen de la marca: los pone el estilo (su VOZ.md, sacada de la referencia). La marca solo dice de qué
     // se habla y qué no se puede decir (Byron, 2026-11-01: «cada estilo es como un influencer: le digo qué comunicar y para quién»).
     'TONO, HUMOR Y CIERRE: los del estilo elegido (su sección «Voz del estilo»); no uses el tono de la marca.',
@@ -43,7 +54,9 @@ export function parametrosBase(m: Marca, tipo: 'reel' | 'carrusel', estilo: stri
   return {
     origen: 'tema', motor: 'estudio', herramienta, motor_imagen: tipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo,
     imagenes: 'codigo', nivel: 'estandar',   // sin duracion_s: la duración la da el estilo (su referencia); el motor usa 30 s solo si el estilo no la tiene etiquetas: ['organico'], cuenta_ig: red.ig_id, ...(red.pagina_id ? { pagina_id: red.pagina_id } : {}),
-    estrategia: { objetivo: 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: 'comentar' },
+    estrategia: { objetivo: pr.objetivo === 'libre' ? '' : pr.objetivo || 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: 'comentar' },
+    // Co-publicación (Byron, 2026-11-08): cuentas de Instagram invitadas a cada pieza de esta marca (hasta 3; cada una acepta en su app)
+    ...(red.colaboradores?.length ? { colaboradores: red.colaboradores.map((x) => x.replace(/^@/, '').trim().toLowerCase()).filter((x) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
     ...(tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8', cuenta_nombre: m.nombre } : {}),
     ...(pr.personajes?.[estilo]?.length ? { personajes: pr.personajes[estilo].slice(0, 3) } : {}),
   }
@@ -99,9 +112,16 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         // Línea de esta pieza: la única de la marca, o la que toca hoy en una marca con dos (Byron: desarrollo inmobiliario e IA)
         const lineasT = t.lineas?.length ? t.lineas : undefined
         const linea = lineasT ? lineasT[giro % lineasT.length] : undefined
-        const tema = [`TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú un tema nuevo y concreto dentro de sus pilares, el que más le sirva a su público hoy.`,
-          contextoMarca(m, linea, temasHechos)].join('\n')
-        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema }
+        // Forma de gancho a prueba en ~3 de cada 10 piezas (rotación fija por hora, para que se pueda medir cuál pega)
+        // Contador de turnos de la cuenta (día × turnos + turno): 3 de cada 10 seguidos, y cada prueba usa la forma siguiente
+        const formas = pr.ganchos_prueba || [], k = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
+        const prueba = formas.length && k % 10 < PRUEBA_DE_10 ? formas[(Math.floor(k / 10) * PRUEBA_DE_10 + (k % 10)) % formas.length] : undefined
+        const tema = [pr.direccion_creativa
+          ? `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú el tema, la forma y el ángulo con libertad creativa (lee la DIRECCIÓN CREATIVA de abajo): lo que más gente de este público querría ver hasta el final, guardar o mandarle a alguien.`
+          : `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú un tema nuevo y concreto dentro de sus pilares, el que más le sirva a su público hoy.`,
+          prueba ? `FORMA DE GANCHO A PROBAR EN ESTA PIEZA (prueba medida; úsala, con la voz del estilo): ${prueba.texto}. Escribe en salida/viral.json "tipo_gancho": "${prueba.id}".` : '',
+          contextoMarca(m, linea, temasHechos)].filter(Boolean).join('\n')
+        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}) }
         const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea })
         if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
         filas.push(filaPieza(m, t.tipo, cuando, p))
