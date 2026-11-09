@@ -3,7 +3,7 @@
   "como_se_hizo": {
     "demo_planos": "demo/plano.mjs: un solo objeto PLANO (muros, puertas, ambientes) → plano.dxf (R12, capas MUROS/PUERTAS/TEXTO), planta.svg, axonometria.svg, corte.svg, sombras.svg y cuadro.json (áreas calculadas: 70 m², 7 ambientes, 53,4 m de muro, 41 líneas DXF). Tiempo medido: 103 s (08:40:11 → 08:41:54), con una corrección del corte y de las sombras incluida.",
     "demo_excel": "demo-excel/cotizador.py (openpyxl) → cotizador.xlsx: hojas Cotización (subtotal, descuento, IVA 15 % del SRI, total, mensaje de WhatsApp por fórmula), Clientes (etapa con lista desplegable y colores) y Seguimiento (próximo contacto calculado por etapa y «¿toca hoy?»). Tiempo medido: 39 s (08:42:17 → 08:42:56), con un intento fallido incluido. Las fórmulas no se recalcularon en Excel aquí (no hay Excel ni LibreOffice en el equipo): se recalculan al abrirlo; los valores del reel salen de esas fórmulas a mano (1 × $100 + 15 % = $115).",
-    "reels": "HyperFrames 0.8.188, 1080×1920, 15 s, `check --json` en verde, fotogramas revisados. Mudos: la voz y la música las pone el Estudio de reels si Byron los aprueba."
+    "reels": "HyperFrames 0.8.188, 1080×1920, 15 s, `check --json` en verde, fotogramas revisados. Con audio (2026-11-09): voz OpenAI «coral», tic del reloj y golpe final en los de cronómetro, música que baja cuando habla (audio/poner_audio.py); la imagen no se tocó."
   },
   "regalos_nuevos": {
     "DIBUJOS": {"archivos": "regalos/dibujos/ (plano.dxf, planta, axonometría, corte, sombras y COMO-PEDIRLO.md con las instrucciones)", "estado": "NO publicado. Falta: decidir dónde se aloja (p. ej. Storage del CRM o una página de regalo), y agregar la palabra en academy_config · aiuda_palabras_anuncio (sesión de seguimiento de AiUDA)."},
@@ -11,7 +11,7 @@
   },
   "creativos": [
     {
-      "id": "aiu3-r1-cronometro", "formato": "reel 9:16 · 15 s · mudo",
+      "id": "aiu3-r1-cronometro", "formato": "reel 9:16 · 15 s · con voz, música y sonidos (audio/poner_audio.py)",
       "archivo": ["reels/mp4/o3-r1-cronometro.mp4"], "fuente": ["reels/o3-r1-cronometro/index.html", "demo/plano.mjs"],
       "angulo": "Cronómetro gigante «1:43» + el resultado en pantalla: «Eso tardó una IA en dibujar este departamento», y van pasando planta, corte, sombras y axonometría.",
       "referente": [
@@ -26,7 +26,7 @@
       "revisa": "Tiempo medido (103 s). El reel dice «una IA» y es cierto: lo hizo Claude en esta sesión. Cifras del cuadro calculadas por demo/plano.mjs. Palabra y regalo nuevos: sin publicar."
     },
     {
-      "id": "aiu3-r2-dxf", "formato": "reel 9:16 · 15 s · mudo",
+      "id": "aiu3-r2-dxf", "formato": "reel 9:16 · 15 s · con voz, música y sonidos (audio/poner_audio.py)",
       "archivo": ["reels/mp4/o3-r2-dxf.mp4"], "fuente": ["reels/o3-r2-dxf/index.html", "reels/o3-r2-plantilla.html", "reels/dxf-a-svg.mjs"],
       "angulo": "«Le pedí a una IA un plano para AutoCAD. No dibujé ni una línea.» El lienzo negro de CAD se llena entidad por entidad.",
       "referente": [
@@ -40,7 +40,7 @@
       "revisa": "Versión honesta del referente: la IA NO maneja AutoCAD; entrega el DXF que AutoCAD abre (así lo dice el reel). Lo que se ve son las 55 entidades reales del plano.dxf (41 líneas, 7 arcos, 7 textos). La barra imita un programa de CAD sin logo ni marca de Autodesk."
     },
     {
-      "id": "aiu3-r3-excel", "formato": "reel 9:16 · 15 s · mudo",
+      "id": "aiu3-r3-excel", "formato": "reel 9:16 · 15 s · con voz, música y sonidos (audio/poner_audio.py)",
       "archivo": ["reels/mp4/o3-r3-excel.mp4"], "fuente": ["reels/o3-r3-excel/index.html", "demo-excel/cotizador.py"],
       "angulo": "Cronómetro «0:39» + Excel, el programa que cualquier negocio ya usa: cotización con IVA, clientes con etapa, a quién escribirle hoy y el mensaje de WhatsApp armado. «Gratis: escríbenos COTIZADOR».",
       "referente": [

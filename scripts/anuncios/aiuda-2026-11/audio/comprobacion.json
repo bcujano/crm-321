@@ -1,0 +1,14 @@
+[
+ {
+  "id": "r3-noche",
+  "oido": "Mientras duermes, alguien atiende tu WhatsApp, responde, escucha audios, lee fotos, califica al cliente y agenda la cita. Se llama IAgente. Escríbenos. IAgente.",
+  "volumen_medio": "-14.8 dB",
+  "pico": "-1.2 dB"
+ },
+ {
+  "id": "o3-r2-dxf",
+  "oido": "Le pedí a una IA un plano para AutoCAD y no dibujé ni una línea. Tú lo abres, lo revisas y lo corriges. Te regalamos el archivo. Escríbenos la palabra DIBUJOS.",
+  "volumen_medio": "-14.5 dB",
+  "pico": "-1.5 dB"
+ }
+]

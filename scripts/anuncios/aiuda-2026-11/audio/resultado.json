@@ -1,0 +1,50 @@
+[
+ {
+  "id": "r1-visto",
+  "video_s": 14.0,
+  "voz_s": 13.76,
+  "final_s": 14.87,
+  "alargado_s": 0.86,
+  "texto_hablado": "¿Te dejaron en visto? No insistas, y tampoco lo sueltes: mándale un mensaje que le ayude a decidir. Te regalamos doce, uno para cada momento. Escríbenos mensajes."
+ },
+ {
+  "id": "r2-kit",
+  "video_s": 14.0,
+  "voz_s": 12.28,
+  "final_s": 14.0,
+  "alargado_s": 0,
+  "texto_hablado": "Byron no encontró un sistema a la altura de su operación inmobiliaria, así que lo construyó. Hoy te regala siete herramientas de IA. Escríbenos la palabra kit."
+ },
+ {
+  "id": "r3-noche",
+  "video_s": 15.0,
+  "voz_s": 13.81,
+  "final_s": 15.0,
+  "alargado_s": 0,
+  "texto_hablado": "Mientras duermes, alguien atiende tu WhatsApp: responde, escucha audios, lee fotos, califica al cliente y agenda la cita. Se llama i agente. Escríbenos: i agente."
+ },
+ {
+  "id": "o3-r1-cronometro",
+  "video_s": 15.0,
+  "voz_s": 13.0,
+  "final_s": 15.0,
+  "alargado_s": 0,
+  "texto_hablado": "Un minuto, cuarenta y tres segundos. Eso tardó una IA en dibujar este departamento: planta, corte, sombras y el plano para AutoCAD. Escríbenos dibujos y te lo mandamos."
+ },
+ {
+  "id": "o3-r2-dxf",
+  "video_s": 15.0,
+  "voz_s": 13.6,
+  "final_s": 15.0,
+  "alargado_s": 0,
+  "texto_hablado": "Le pedí a una IA un plano para AutoCAD y no dibujé ni una línea. Tú lo abres, lo revisas y lo corriges. Te regalamos el archivo. Escríbenos la palabra dibujos."
+ },
+ {
+  "id": "o3-r3-excel",
+  "video_s": 15.0,
+  "voz_s": 12.78,
+  "final_s": 15.0,
+  "alargado_s": 0,
+  "texto_hablado": "Treinta y nueve segundos. Eso tardó una IA en armarme un cotizador en Excel: saca el IVA, te dice a quién escribirle hoy y te arma el mensaje. Gratis: escríbenos cotizador."
+ }
+]

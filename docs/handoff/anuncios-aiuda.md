@@ -4,6 +4,13 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
+## 2026-11-09 (noche) · Los 6 reels de AiUDA ya tienen audio
+Byron: «está sin audio». `scripts/anuncios/aiuda-2026-11/audio/poner_audio.py` les pone voz, música y sonidos sin tocar la imagen
+(los MP4 se reemplazaron con el mismo nombre). Voz OpenAI **«coral»** (AiUDA no es la voz de Byron; Gemini sin cuota y la voz local
+es de la sesión de Byron), `pronunciar()` + `sanear()`, música del motor que baja cuando habla, tic del reloj y golpe final en los de
+cronómetro. Guiones cortos para que la voz quepa sin acelerarla (solo r1 +0,9 s congelando el último cuadro). Cada voz se transcribió
+para comprobarla (`audio/comprobacion.json`): «iAgente» se escribe «i agente» para que no lo diga en inglés.
+
 ## 2026-11-09 (tarde) · Ola 3: 3 reels que recrean los virales de los guardados — SIN subir a Meta
 Todo en `scripts/anuncios/aiuda-2026-11/ola3/` (`ola3.json` = ficha con referente, enlace, cifra y qué revisar).
 - **Sin demostraciones inventadas.** Los virales muestran una IA manejando Revit o AutoCAD; aquí se hizo una demostración REAL:
