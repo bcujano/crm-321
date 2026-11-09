@@ -251,7 +251,7 @@
   },
   {
     "id": "o2-llave",
-    "formato": "reel 9:16 · 18 s · sin voz (fotos reales)",
+    "formato": "reel 9:16 · 18 s · con voz (fotos reales)",
     "archivos": [
       "salida/o2-llave.mp4",
       "reels/o2-llave.html"
@@ -273,7 +273,7 @@
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-llave.mp4"
     ],
-    "audio": "Pendiente: voz Gemini «Charon» cuando se renueve la cuota del día (la voz OpenAI se descartó por robótica). Va sin audio."
+    "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), ambiente real «obra» (Sonniss GDC), efectos Kenney (CC0). Dice: Este es Byron Cujano, el CEO de 321, en la obra. Con el maestro y los planos, revisando cada avance. Así se construyó Le Paysage. Tu casa, llave en mano, con el mismo equipo. Escríbenos la palabra llave por WhatsApp."
   },
   {
     "id": "o2-horno",
@@ -329,7 +329,7 @@
   },
   {
     "id": "o2-sol",
-    "formato": "reel 9:16 · 16 s · sin voz (fotos reales de obra)",
+    "formato": "reel 9:16 · 17 s · con voz (fotos reales de obra)",
     "archivos": [
       "salida/o2-sol.mp4",
       "reels/o2-sol.html"
@@ -351,6 +351,6 @@
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-sol.mp4"
     ],
-    "audio": "Pendiente: voz Gemini «Charon» cuando se renueve la cuota del día (la voz OpenAI se descartó por robótica). Va sin audio."
+    "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), ambiente real «obra» (Sonniss GDC), efectos Kenney (CC0). Dice: Constructor, CEO… y en el sol. Escríbenos la palabra sol."
   }
 ]

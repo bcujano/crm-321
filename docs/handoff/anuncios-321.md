@@ -47,9 +47,11 @@
     - **Imagen sin cámara lenta:** la voz cabe en la duración original porque los guiones son más cortos y las cifras que ya están en
       pantalla no se repiten. Si la voz se pasa, se sostiene el cartel final hasta 1,5 s; si se pasa más, el script para.
     - **Hechos y comprobados con Whisper:** HORNO 27,8 s, VALOR 27 s, SEMANAS 16 s y VALLE 18 s.
-    - **Pendientes (cuota):** LLAVE y SOL. Las dos llaves dieron 429 al pedir la voz de LLAVE, así que el script se detuvo. Mientras
-      tanto llevan el original sin audio. Al renovarse la cuota (~08:10 UTC) se corre
-      `audio.py --solo o2-llave` y `--solo o2-sol`, y después `subir.py`.
+    - **LLAVE y SOL:** el modelo 2.5 agotó las dos llaves (10 voces al día cada una). Estos dos reels se hicieron con
+      `--modelo gemini-3.8-flash-tts`, que tiene cuota aparte (200 al día con las dos llaves) y recibe solo el texto, sin dirección
+      de tono.
+      - LLAVE: 18 s.
+      - SOL: la voz hace pausas largas y dura 6 s. Arranca en 10,9 s y el cartel final se sostiene 1,5 s, así que el reel dura 17,5 s.
     - **Música:** no hay ninguna pista con licencia. La Biblioteca no tiene filas de tipo `sonido` / `musica-licencia`,
       `~/estudio-sonidos` solo tiene efectos, y HeyGen no tiene sesión iniciada. Por eso los reels van con voz, ambiente Sonniss y
       efectos Kenney (CC0). Cuando haya una pista, `audio.py --musica pista.mp3` la mezcla sin pedir otra voz, porque las voces quedan

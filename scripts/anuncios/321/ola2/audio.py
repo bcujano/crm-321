@@ -74,7 +74,7 @@ REELS = {
                  "Se compara con lo vendido, no con lo publicado. Se mira cuánto costaría hacerla hoy, menos el desgaste. Y se ajusta al mercado. "
                  "Con el precio emocional, pasa meses publicada y se baja igual. Escríbenos la palabra valor por WhatsApp.",
                  None, 0.0, [(t, "click", 0.45) for t in (4.4, 8.6, 12.8, 17.0)]),
-    "o2-sol": (16, 12.3, "Constructor, CEO… y en el sol. Escríbenos la palabra sol.", "obra", 0.45, []),
+    "o2-sol": (16, 10.9,"Constructor, CEO… y en el sol. Escríbenos la palabra sol.", "obra", 0.45, []),
 }
 MAX_SOSTENER = 1.5
 
@@ -184,7 +184,10 @@ if __name__ == "__main__":
     a.add_argument("--solo")
     a.add_argument("--musica", type=Path)
     a.add_argument("--anotar", action="store_true", help="solo actualizar ola2.json")
+    a.add_argument("--modelo", help="modelo de voz Gemini (p. ej. gemini-3.8-flash-tts, cuota aparte; los 3.x reciben solo el texto)")
     x = a.parse_args()
+    if x.modelo:
+        ea.MODELOS_VOZ_GEMINI = [x.modelo]
     if not x.anotar:
         for pid in ([x.solo] if x.solo else list(REELS)):
             hacer(pid, x.musica)
