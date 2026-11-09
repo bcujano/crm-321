@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import time
 from pathlib import Path
 
 import httpx
@@ -19,7 +20,7 @@ DESTINO = "ai-generated-ads/campanas/anuncios-321/ola2"
 def comprimir(mp4: Path) -> None:
     tmp = mp4.with_suffix(".tmp.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-c:v", "libx264", "-crf", "20", "-preset", "slow",
-                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(tmp)], check=True)
+                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-c:a", "copy", str(tmp)], check=True)
     if tmp.stat().st_size < mp4.stat().st_size:
         tmp.replace(mp4)
     else:
@@ -40,8 +41,16 @@ def main() -> None:
                 comprimir(f)
             tipo = "video/mp4" if f.suffix == ".mp4" else "image/jpeg"
             ruta = f"{DESTINO}/{f.name}"
-            r = httpx.post(f"{url}/storage/v1/object/{ruta}", content=f.read_bytes(), timeout=300,
-                           headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": tipo, "x-upsert": "true", "Cache-Control": "no-cache"})
+            for intento in range(4):   # la conexión a Supabase se corta a veces (WinError 10054): se reintenta
+                try:
+                    r = httpx.post(f"{url}/storage/v1/object/{ruta}", content=f.read_bytes(), timeout=300,
+                                   headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": tipo, "x-upsert": "true", "Cache-Control": "no-cache"})
+                    break
+                except httpx.TransportError as e:
+                    if intento == 3:
+                        raise
+                    print(f"reintento {f.name}: {type(e).__name__}", flush=True)
+                    time.sleep(5 * (intento + 1))
             if r.status_code >= 300:
                 raise SystemExit(f"{f.name}: {r.status_code} {r.text[:200]}")
             p["urls"].append(f"{url}/storage/v1/object/public/{ruta}")

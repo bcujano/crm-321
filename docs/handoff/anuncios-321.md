@@ -34,6 +34,13 @@
     en obra; remate «Constructor, CEO… y en el sol».
   - No se recrearon: antorr.co (tablero de avance: 321 no tiene esa herramienta y sería prometer algo que no existe), fiallosinmobiliaria
     (golpe aislado, arriendo puntual) y re.arq (queda para un carrusel de diseño interior).
+  - **Audio (3.er tramo, Byron: «está sin audio»):** `scripts/anuncios/321/ola2/audio.py` les pone voz, música, efectos y ambiente real a
+    los 6 reels sin tocar la imagen. Voz OpenAI «ash» (Gemini sin cuota; la voz local es solo de la sesión de Byron), una toma por reel,
+    `sanear` y `pronunciar` (321 = «tres dos uno», verificado). Música del estudio con caída bajo la voz; ambiente del banco Sonniss
+    (bosque, obra con maquinaria, olas). Si la voz no cabe, el reel se **alarga entero** con `setpts` (SOL: se sostiene el cartel final).
+    Duraciones finales: SEMANAS 22 s, VALLE 22 s, LLAVE 29 s, HORNO 46 s, VALOR 43 s, SOL 19 s. Hallazgos: «más IVA» sonaba
+    «masiva» → «más el IVA»; el modelo de voz se comía la última frase corta «Escríbenos LLAVE.» (en mayúsculas) → «Escríbenos la
+    palabra llave por WhatsApp…». Verificado con Whisper el final de cada voz y que el MP4 público trae pista de audio.
   - El Instagram del navegador integrado **no tiene sesión**: los reels se leyeron sin entrar (texto completo y un cuadro); no se pudo ver
     el video entero.
 - **Para pautar (con el «dale»):** las de Black Friday van al conjunto `120253317532430220` (fin 27-nov); las normales, a un conjunto nuevo

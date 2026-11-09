@@ -199,7 +199,7 @@
   },
   {
     "id": "o2-semanas",
-    "formato": "reel 9:16 · 16 s · sin voz",
+    "formato": "reel 9:16 · 22 s · con voz",
     "archivos": [
       "salida/o2-semanas.mp4",
       "reels/o2-semanas.html"
@@ -217,14 +217,15 @@
     "titulo": "Tu suite en 5 semanas: $34.499 + IVA",
     "texto": "Tu suite de lujo de 60 m² en Quito o los valles, en 5 semanas: 4 en fábrica y 1 de instalación, con el terreno listo.\nCon Black Friday: $34.499 + IVA (antes $38.332). Reserva de $600, que se descuenta del total. Hasta el viernes 27 de noviembre, 23:59.\nEscríbenos SEMANAS y te mandamos el cronograma de tu suite.",
     "palabra": "SEMANAS",
-    "revisa": "Reel sin voz ni música (pensado para verse en silencio; Meta puede sumar música en el Administrador). Fondo de IA con «render del modelo».",
+    "revisa": "Fondo de IA con «render del modelo». Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-semanas.mp4"
-    ]
+    ],
+    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «chill» del estudio, ambiente real «bosque» (Sonniss GDC, sin atribución). Dice: ¿Una suite de lujo en cinco semanas? Sí. Cuatro en fábrica y una de instalación, con tu terreno listo. En Quito y los valles, con Black Friday, queda en treinta y cuatro mil cuatrocientos noventa y nueve dólares, más el IVA. Escríbenos SEMANAS y te mandamos tu cronograma."
   },
   {
     "id": "o2-valle",
-    "formato": "reel 9:16 · 18 s · sin voz",
+    "formato": "reel 9:16 · 22 s · con voz",
     "archivos": [
       "salida/o2-valle.mp4",
       "reels/o2-valle.html"
@@ -242,14 +243,15 @@
     "titulo": "Despertar con esta vista: $40.809 + IVA",
     "texto": "Despertar con esta vista, todos los días. Casa de lujo de 60 m² con 2 dormitorios y 2 baños, para tu terreno en Quito o los valles: $40.809 + IVA.\nEscríbenos VALLE y te mandamos el precio para tu terreno.",
     "palabra": "VALLE",
-    "revisa": "Imágenes de IA con «render del modelo». Sin voz ni música.",
+    "revisa": "Imágenes de IA con «render del modelo». Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-valle.mp4"
-    ]
+    ],
+    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «chill» del estudio, ambiente real «bosque» (Sonniss GDC, sin atribución). Dice: Imagínate despertar con esta vista. Todos los días. Una casa de lujo de sesenta metros, con dos dormitorios y dos baños, para tu terreno en Quito o los valles: cuarenta mil ochocientos nueve dólares, más el IVA. Escríbenos VALLE y te mandamos el precio para tu terreno."
   },
   {
     "id": "o2-llave",
-    "formato": "reel 9:16 · 18 s · sin voz (fotos reales)",
+    "formato": "reel 9:16 · 29 s · con voz (fotos reales)",
     "archivos": [
       "salida/o2-llave.mp4",
       "reels/o2-llave.html"
@@ -267,14 +269,15 @@
     "titulo": "Tu casa, llave en mano, con quien la construye",
     "texto": "El CEO de 321, Byron Cujano, en la obra: con el maestro, con los planos, revisando cada avance. Así se construyó Le Paysage.\nTu casa llave en mano, con el mismo equipo: construcción de lujo desde $1.100 por m² + IVA.\nEscríbenos LLAVE y te mandamos el cotizador de tu casa.",
     "palabra": "LLAVE",
-    "revisa": "Fotos reales de Byron y de Le Paysage (registro de obras propias). Confirmar que las fotos de obra son de Le Paysage; si son de otra obra de 321, cambiar «Así se construyó Le Paysage» por «Así construimos».",
+    "revisa": "Fotos reales de Byron y de Le Paysage (registro de obras propias). Confirmar que las fotos de obra son de Le Paysage; si son de otra obra de 321, cambiar «Así se construyó Le Paysage» por «Así construimos». Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-llave.mp4"
-    ]
+    ],
+    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «epico» del estudio, ambiente real «obra» (Sonniss GDC, sin atribución). Dice: Este es Byron Cujano, el CEO de 321, en la obra. Con el maestro, con los planos, revisando cada avance. Así se construyó Le Paysage. Tu casa, llave en mano, con el mismo equipo: construcción de lujo desde mil cien dólares el metro cuadrado, más el IVA. Escríbenos la palabra llave por WhatsApp y te mandamos el cotizador."
   },
   {
     "id": "o2-horno",
-    "formato": "reel 9:16 · 27 s · sin voz (esquema animado)",
+    "formato": "reel 9:16 · 46 s · con voz (esquema animado)",
     "archivos": [
       "salida/o2-horno.mp4",
       "reels/o2-horno.html"
@@ -292,14 +295,15 @@
     "titulo": "Ese techo encima del techo NO está de adorno",
     "texto": "Ese techo encima del techo de una casa contenedor en la Costa NO está de adorno.\nAsí la armamos, problema por problema: techo frío que devuelve el sol, segunda cubierta que le da sombra, espuma pegada a la chapa para que no condense, base elevada 60 cm contra la humedad y ventanas altas para que el aire caliente se vaya.\n¿Has entrado a una que parecía horno? Escríbenos HORNO y te mandamos cómo la hacemos en la Costa.",
     "palabra": "HORNO",
-    "revisa": "Contenido técnico de la tropicalización de la Costa (scripts/presupuesto/cargotectura.py, docs/44). En la Sierra no lleva segunda cubierta: el reel dice «Costa». Sin voz: el original usa audio propio; Meta puede sumar música.",
+    "revisa": "Contenido técnico de la tropicalización de la Costa (scripts/presupuesto/cargotectura.py, docs/44). En la Sierra no lleva segunda cubierta: el reel dice «Costa». Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-horno.mp4"
-    ]
+    ],
+    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «suspenso» del estudio, ambiente real «olas» (Sonniss GDC, sin atribución). Dice: Ese techo encima del techo no está de adorno. Mira: un contenedor solo, al sol de la Costa, es un horno. Primero, pintura de techo frío, que devuelve el sol. Después, una segunda cubierta que le da sombra, y el aire corre por debajo. Adentro, espuma pegada a la chapa, para que no se condense nada. La casa va elevada sesenta centímetros, lejos de la humedad. Y con ventanas altas, el aire caliente se va solo. Si tu casa contenedor es un horno, le falta esto. ¿Has entrado a una así? Escríbenos la palabra horno por WhatsApp y te contamos cómo la hacemos."
   },
   {
     "id": "o2-valor",
-    "formato": "reel 9:16 · 27 s · sin voz (texto y dibujo)",
+    "formato": "reel 9:16 · 43 s · con voz (texto y dibujo)",
     "archivos": [
       "salida/o2-valor.mp4",
       "reels/o2-valor.html"
@@ -317,14 +321,15 @@
     "titulo": "Precio emocional o valor de mercado: solo uno vende",
     "texto": "Tu casa tiene un precio emocional y un valor de mercado. Solo uno la vende.\nAsí se calcula el valor: no todos los metros valen igual (la sala no pesa lo mismo que el balcón), se compara con casas parecidas que se vendieron (no con las publicadas), se mira cuánto costaría hacerla hoy menos el desgaste y se ajusta por demanda, crédito y tiempo de venta.\nEscríbenos VALOR: estimación de valor $20 + IVA; avalúo completo 1 % del valor avaluado, mínimo $150 + IVA.",
     "palabra": "VALOR",
-    "revisa": "Sin cifras de ejemplo (el original las usa «ilustrativas»; aquí está prohibido). Precios de estimación y avalúo del Catálogo 321.",
+    "revisa": "Sin cifras de ejemplo (el original las usa «ilustrativas»; aquí está prohibido). Precios de estimación y avalúo del Catálogo 321. Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-valor.mp4"
-    ]
+    ],
+    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «chill» del estudio. Dice: Tu casa tiene un precio emocional y un valor de mercado. Y solo uno la vende. ¿Cómo se calcula el valor? Primero, no todos los metros valen igual: la sala no pesa lo mismo que el balcón. Después, se compara con casas parecidas que se vendieron, no con las que siguen publicadas. Se mira cuánto costaría hacerla hoy, menos el desgaste. Y se ajusta por demanda, crédito y tiempo de venta. Con el precio emocional, la casa pasa meses publicada… y se termina bajando igual. Escríbenos la palabra valor por WhatsApp y te ayudamos con el tuyo."
   },
   {
     "id": "o2-sol",
-    "formato": "reel 9:16 · 16 s · sin voz (fotos reales de obra)",
+    "formato": "reel 9:16 · 19 s · con voz (fotos reales de obra)",
     "archivos": [
       "salida/o2-sol.mp4",
       "reels/o2-sol.html"
@@ -342,9 +347,10 @@
     "titulo": "Estudia para que no andes en el sol, decían…",
     "texto": "Estudia para que no andes en el sol, decían… 😅\nConstructor, CEO de 321 y en la obra, bajo el sol. Así se construye bien.\nEscríbenos SOL y te mandamos el cotizador de tu casa.",
     "palabra": "SOL",
-    "revisa": "Fotos reales de Byron en obra. El original lleva música lofi: Meta o Instagram pueden sumar una pista libre; aquí va sin sonido.",
+    "revisa": "Fotos reales de Byron en obra. Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-sol.mp4"
-    ]
+    ],
+    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «chill» del estudio, ambiente real «obra» (Sonniss GDC, sin atribución). Dice: Constructor, CEO… y en el sol. Escríbenos SOL."
   }
 ]
