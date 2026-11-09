@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
 import { enviarVencidos } from '@/lib/academy/seguimientos'
 import { seguimientoAiuda } from '@/lib/aiuda/seguimiento'
+import { enviarBienvenidas } from '@/lib/aiuda/bienvenida'
 
 export const maxDuration = 60
 
@@ -18,5 +19,7 @@ export async function GET(request: NextRequest) {
   const academy = await enviarVencidos(20)
   // Sin el detalle por lead (nombres) en los registros de n8n: solo el resumen.
   const r: Record<string, unknown> = await seguimientoAiuda().catch((e) => ({ error: String(e) }))
-  return NextResponse.json({ ...academy, aiuda: { ...r, plan: undefined } })
+  // Bienvenida de clientes nuevos de AiUDA (sale a su hora, 7:00 de Ecuador; solo las aprobadas o con «bienvenida_aiuda» encendido).
+  const b: Record<string, unknown> = await enviarBienvenidas().catch((e) => ({ error: String(e) }))
+  return NextResponse.json({ ...academy, aiuda: { ...r, plan: undefined }, bienvenida_aiuda: { ...b, plan: undefined } })
 }

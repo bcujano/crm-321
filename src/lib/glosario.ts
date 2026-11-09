@@ -2104,4 +2104,11 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Esos meses no se descuenta la comisión; después rige la comisión normal de la lista de precios.',
     ejemplo: 'Tus suites reciben $2.000 en reservas el primer mes: no se descuenta la comisión de 321.',
   },
+  bienvenida_aiuda: {
+    titulo: 'Bienvenida de AiUDA',
+    que_es: 'El mensaje de agradecimiento que recibe cada cliente nuevo de AiUDA por el número de AiUDA, con los componentes de su sistema que ya se están desarrollando.',
+    de_donde: 'Se prepara sola cuando el cliente acepta la propuesta en CREATOR, con los componentes del paquete que eligió. Sale a las 7:00 del día siguiente con la plantilla aprobada por Meta.',
+    efecto: 'El cliente siente desde el primer día que su sistema está en marcha. No sale nada hasta que tú la apruebas aquí, o hasta que enciendas el envío automático en el Panel de Control.',
+    ejemplo: 'Juan acepta su propuesta el domingo → el lunes a las 7:00 recibe «Ya estamos desarrollando los componentes de su sistema: iAgente de WhatsApp, fábrica de reels…».',
+  },
 }

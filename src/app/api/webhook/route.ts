@@ -20,6 +20,7 @@ import { leerOferta } from '@/lib/oferta-agente-servidor'
 import { guiaSeguimientoOferta, textoSeguimientoOferta } from '@/lib/oferta-agente'
 import { esCargotectura } from '@/lib/enlace-proyectos'
 import { puedeAtender } from '@/lib/clasificacion'
+import { prepararBienvenida } from '@/lib/aiuda/bienvenida'
 
 /**
  * Get the default agent ID (first superadmin/admin) for auto-assignment.
@@ -161,6 +162,11 @@ export async function POST(request: NextRequest) {
 
       case 'log_activity': {
         const activity = await createActivity(data)
+        // CREATOR avisa «Propuesta ACEPTADA»: se prepara la bienvenida de AiUDA con los componentes del paquete (no sale sin aprobación).
+        const md = (data?.metadata || {}) as Record<string, unknown>
+        if (origen === 'creator' && md.estado === 'aceptada' && data?.lead_id) {
+          await prepararBienvenida({ lead_id: String(data.lead_id), componentes: md.componentes, propuesta: (md.numero as string) || null }).catch((e) => console.error('[bienvenida aiuda]', e))
+        }
         return NextResponse.json({ success: true, message: 'Actividad registrada', activity_id: activity.id })
       }
 

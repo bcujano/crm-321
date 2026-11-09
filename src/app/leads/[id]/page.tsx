@@ -45,6 +45,7 @@ import { toast } from '@/lib/toast'
 import { CotizacionFicha } from '@/components/CotizacionFicha'
 import { CobrosLead } from '@/components/cobros/CobrosLead'
 import { DocumentosCliente } from '@/components/cobros/DocumentosCliente'
+import { BienvenidaAiuda } from '@/components/aiuda/BienvenidaAiuda'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
@@ -391,6 +392,9 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
 
           {/* Cliente ganado: sus documentos (acta, autorización, métricas…) en almacenamiento privado */}
           {lead.stage === 'cerrado_ganado' && <DocumentosCliente leadId={lead.id} />}
+
+          {/* Cliente ganado de AiUDA: su mensaje de bienvenida (componentes, aprobación y estado) */}
+          {lead.stage === 'cerrado_ganado' && (lead as { familia?: string | null }).familia === 'servicios_ia' && <BienvenidaAiuda leadId={lead.id} />}
 
           {/* Stage progression */}
           <div className="bg-white rounded-xl p-6 border border-border">
