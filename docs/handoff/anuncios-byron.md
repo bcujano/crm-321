@@ -4,6 +4,37 @@
 > El sistema inmobiliario para colegas lo vende Byron **a través de AiUDA**: lo pauta la subsesión de AiUDA, no esta.
 > Nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-09 · Ola 2: 10 creativos nuevos, POR REVISAR (nada subido a Meta)
+
+Orden de Byron vía ADS: «dame más sin borrar las que ya existen… fotos, reels, carruseles… busca en la Ads Library qué funciona».
+Todo está en `scripts/anuncios/byron/ola2/`, con el índice en `ola2.json`: por pieza, el ángulo, el referente con enlace, por qué
+engancha, el texto, la palabra y qué revisar. Los 7 de la ola 1 y la campaña en borrador siguen intactos.
+
+| | Formato | Palabra | Regalo |
+|---|---|---|---|
+| P1 | Foto, duotono periódico (Byron al teléfono) | GUION | regalo-llamada |
+| P2 | Foto, libreta de obra (Byron con el maestro) | ARRANQUE | regalo-arranque-obra (no tenía anuncio) |
+| P3 | Foto, lujo silencioso en arco (retrato en la calle) | SOCIO | regalo-inversionistas |
+| P4 | Foto, pantalla partida lima (Byron en la pizarra) | PROMPTS | regalo-mercado |
+| R1 | Reel 14 s, cámara por las obras hasta el plano | CROQUIS | regalo-anteproyecto |
+| R2 | Reel 16,5 s, chat de objeciones sobre su retrato | OBJECION | regalo-llamada |
+| R3 | Reel 16 s, ruleta de ideas y foto en escenario | IDEAS | regalo-lanzamiento |
+| C1 | Carrusel de 6 láminas, preguntas de inversionista | PREGUNTAS | regalo-inversionistas |
+| C2 | Carrusel de 6 láminas, mensajes durante la obra | AVANCE | regalo-entrega |
+| C3 | Carrusel de 6 láminas, libro contable para el banco | TASA | regalo-credito-puente |
+
+- **Referentes (Ads Library, API):**
+  - Enrique V Urdaneta Real Estate, «El error costó $280,000»: activo desde el 10-jun.
+  - Baker House: 12 versiones activas del mismo mensaje.
+  - Lyda F Gallego: guía descargable, 40 días activa.
+  - Pampanga Property Guide: activa desde el 23-jul.
+
+  La vista de cada anuncio en el navegador devuelve 403, así que solo hay título, fecha y versiones.
+- **Fotos reales, no IA.** Higgsfield pide un plan pagado y la llave de Google AI tiene agotada la cuota de imágenes (429). No se gastó nada en ninguno de los dos.
+- **Reels sin audio.** Se renderizaron con HyperFrames; voz y música quedan pendientes. Los carruseles siguen el método y las reglas de la fábrica (doc 42), pero no pasaron por la cola del estudio local.
+- **Palabras:** no chocan con AiUDA, ni con Black Friday, ni con la ola 1. Como todas, necesitan que el agente que atienda el WhatsApp las conozca (pendiente de la ola 1).
+- **Siguiente paso:** la sesión madre las pone en la página única de creativos. Byron elige cuáles entran al conjunto de $1,50/día. No se sube nada antes de su visto bueno.
+
 ## 2026-11-08 (noche) · Campaña a WhatsApp de $1,50/día creada EN BORRADOR (LEER antes de activar)
 Decisión de Byron (vía sesión madre ADS): techo de $6/día entre las tres marcas → 321 $3 (Black Friday), **Byron $1,50**, AiUDA $1,50.
 Byron: un solo conjunto, los 7 regalones, **optimiza a conversaciones de WhatsApp**, nada de Black Friday, en pausa hasta su «dale».

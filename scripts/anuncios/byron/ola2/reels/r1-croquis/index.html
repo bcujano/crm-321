@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* R1 · CROQUIS — una sola toma: la cámara retrocede en el tiempo por las fotos reales de obra de Byron
+         (losa → muros → cimientos → excavación) hasta llegar al plano, donde se dibuja el anteproyecto. */
+      @font-face { font-family: Fraunces; src: url(assets/fraunces-latin-wght-normal.woff2); font-weight: 100 900; }
+      @font-face { font-family: Inter; src: url(assets/inter-latin-wght-normal.woff2); font-weight: 100 900; }
+      @font-face { font-family: Mono; src: url(assets/jetbrains-mono-latin-wght-normal.woff2); font-weight: 100 900; }
+      @font-face { font-family: Anton; src: url(assets/anton-latin-400-normal.woff2); }
+      :root { --ink:#fbf8f1; --lava:#ff4a00; --lima:#d4ff3a; --plano:#0d2440; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:#111; }
+      #root { position:absolute; inset:0; overflow:hidden; background:#111; }
+      #cam { position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:540px 960px; }
+      #strip { position:absolute; left:0; top:0; width:5400px; height:1920px; }
+      .panel { position:absolute; top:0; width:1080px; height:1920px; background-size:cover; background-position:center; }
+      #p0 { left:0; background-image:url(assets/obra-losa-montanas.webp); }
+      #p1 { left:1080px; background-image:url(assets/obra-muros.webp); }
+      #p2 { left:2160px; background-image:url(assets/obra-cimientos.webp); }
+      #p3 { left:3240px; background-image:url(assets/obra-excavacion.webp); }
+      #p4 { left:4320px; background:var(--plano); }
+      #p4 .grid { position:absolute; inset:0; background-image:linear-gradient(rgba(212,255,58,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(212,255,58,.08) 1px, transparent 1px); background-size:54px 54px; }
+      #p4 svg { position:absolute; left:120px; top:520px; width:840px; height:900px; }
+      #p4 .tr { fill:none; stroke:var(--lima); stroke-width:6; stroke-linecap:round; }
+      #p4 .fino { fill:none; stroke:rgba(212,255,58,.55); stroke-width:3; stroke-dasharray:10 10; }
+      #p4 .err { fill:none; stroke:var(--lava); stroke-width:8; }
+      #sombra { position:absolute; left:0; top:0; width:1080px; height:760px; background:linear-gradient(180deg, rgba(10,10,10,.92) 0%, rgba(10,10,10,.8) 60%, rgba(10,10,10,0) 100%); }
+      .line { position:absolute; left:80px; right:80px; top:220px; color:var(--ink); font-family:Fraunces; font-weight:700; font-size:112px; line-height:1.0; letter-spacing:-.03em; }
+      .line em { font-style:normal; color:var(--lava); }
+      .line.chica { font-size:92px; }
+      .w { display:inline-block; }
+      #tag { position:absolute; left:80px; top:168px; font-family:Mono; font-size:30px; letter-spacing:.2em; color:var(--lima); }
+      #pal { position:absolute; left:80px; top:560px; font-family:Mono; font-weight:800; font-size:132px; color:#111; background:var(--lima); padding:14px 36px; }
+      #firma { position:absolute; left:80px; top:1220px; font-family:Anton; font-size:84px; letter-spacing:.02em; }
+      #firma .b { color:var(--lava); } #firma .c { color:rgba(212,255,58,.12); -webkit-text-stroke:3px var(--lima); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1080" data-height="1920">
+      <div id="cam" class="clip" data-start="0" data-duration="14"><div id="strip">
+        <div id="p0" class="panel"></div>
+        <div id="p1" class="panel"></div>
+        <div id="p2" class="panel"></div>
+        <div id="p3" class="panel"></div>
+        <div id="p4" class="panel"><div class="grid"></div>
+          <svg viewBox="0 0 840 900">
+            <rect class="tr" x="20" y="20" width="800" height="860" />
+            <line class="tr" x1="20" y1="420" x2="520" y2="420" />
+            <line class="tr" x1="520" y1="20" x2="520" y2="640" />
+            <line class="tr" x1="520" y1="640" x2="820" y2="640" />
+            <line class="fino" x1="20" y1="220" x2="820" y2="220" />
+            <line class="fino" x1="270" y1="20" x2="270" y2="880" />
+            <path class="tr" d="M 520 640 A 120 120 0 0 1 640 760" />
+            <circle class="err" cx="520" cy="420" r="70" />
+          </svg>
+        </div>
+      </div></div>
+      <div id="sombra" class="clip" data-start="0" data-duration="14"></div>
+      <div id="tag" class="clip" data-start="0" data-duration="14">REGALO · ANTEPROYECTO</div>
+      <div id="l1" class="line clip" data-start="0" data-duration="2.4"><span class="w">El</span> <span class="w">error</span> <span class="w">que</span> <span class="w"><em>más</em></span> <span class="w"><em>cuesta</em></span></div>
+      <div id="l2" class="line clip" data-start="2.2" data-duration="2.4"><span class="w">no</span> <span class="w">aparece</span> <span class="w">en</span> <span class="w">la</span> <span class="w">obra.</span></div>
+      <div id="l3" class="line clip" data-start="4.4" data-duration="2.4"><span class="w">Se</span> <span class="w">dibuja</span> <span class="w">mucho</span> <span class="w"><em>antes.</em></span></div>
+      <div id="l4" class="line clip" data-start="6.6" data-duration="2.6"><span class="w">En</span> <span class="w">el</span> <span class="w">anteproyecto.</span></div>
+      <div id="l5" class="line chica clip" data-start="9.0" data-duration="2.4"><span class="w">Mi</span> <span class="w">lista:</span> <span class="w"><em>15</em></span> <span class="w"><em>puntos</em></span> <span class="w">antes</span> <span class="w">de</span> <span class="w">mostrarlo.</span></div>
+      <div id="l6" class="line chica clip" data-start="11.2" data-duration="2.8"><span class="w">Te</span> <span class="w">la</span> <span class="w">regalo.</span> <span class="w">Escríbeme:</span></div>
+      <div id="pal" class="clip" data-start="11.2" data-duration="2.8">CROQUIS</div>
+      <div id="firma" class="clip" data-start="11.2" data-duration="2.8"><span class="b">BYRON</span> <span class="c">CUJANO</span></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      gsap.set(".w", { opacity: 0 });
+      gsap.set("#l1 .w", { opacity: 1 });
+      gsap.set(["#pal", "#firma"], { opacity: 0 });
+      gsap.set("#cam", { scale: 1.08 });
+      document.querySelectorAll("#p4 .tr, #p4 .err").forEach(el => { const L = el.getTotalLength(); el.style.strokeDasharray = L; el.style.strokeDashoffset = L; });
+
+      const entra = (s, t) => tl.fromTo(s + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t);
+      const sale = (s, t) => tl.to(s + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.04 }, t);
+
+      // Cámara: retrocede en el tiempo, panel por panel, sin cortes.
+      tl.to("#cam", { scale: 1.0, duration: 1.4, ease: "power2.inOut" }, 0);
+      tl.to("#strip", { x: -1080, duration: 1.3, ease: "power2.inOut" }, 1.6);
+      sale("#l1", 2.0); entra("#l2", 2.35);
+      tl.to("#strip", { x: -2160, duration: 1.3, ease: "power2.inOut" }, 3.5);
+      tl.to("#cam", { rotation: -1.2, scale: 1.08, duration: 1.3, ease: "power2.inOut" }, 3.5);
+      sale("#l2", 4.2); entra("#l3", 4.55);
+      tl.to("#strip", { x: -3240, duration: 1.3, ease: "power2.inOut" }, 5.3);
+      tl.to("#cam", { rotation: 0, scale: 1.06, duration: 1.3, ease: "power2.inOut" }, 5.3);
+      sale("#l3", 6.4); entra("#l4", 6.75);
+      tl.to("#strip", { x: -4320, duration: 1.4, ease: "power2.inOut" }, 6.7);
+      tl.to("#cam", { scale: 1.0, duration: 1.4, ease: "power2.inOut" }, 6.7);
+      tl.to("#p4 .tr", { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut", stagger: 0.12 }, 7.6);
+      tl.to("#p4 .err", { strokeDashoffset: 0, duration: 0.6, ease: "power3.out" }, 8.9);
+      tl.to("#cam", { scale: 1.3, x: -130, duration: 1.6, ease: "power2.inOut" }, 8.9);
+      sale("#l4", 8.85); entra("#l5", 9.2);
+      sale("#l5", 11.0);
+      tl.to("#cam", { scale: 1.0, x: 0, duration: 1.2, ease: "power3.out" }, 11.0);
+      entra("#l6", 11.35);
+      tl.fromTo("#pal", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 11.7);
+      tl.fromTo("#firma", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 11.75);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

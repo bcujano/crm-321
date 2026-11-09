@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="../creativos/base.css">
+<style>
+/* P4 · Pantalla partida pop: foto real arriba, bloque lima abajo con un prompt real tipeado y cursor. */
+.lienzo { background: var(--lima); color: var(--tinta); font-family: Grotesk; }
+.foto { position: absolute; left: 0; top: 0; width: 1080px; height: 640px; background: url(../../../../public/pagina/byroncujano/taller-pizarra.webp) 50% 22% / cover; }
+.etq { position: absolute; left: 64px; top: 592px; background: var(--tinta); color: var(--lima); font-family: Mono; font-size: 22px; letter-spacing: .16em; padding: 14px 22px; }
+h1 { position: absolute; left: 64px; right: 64px; top: 700px; font-weight: 700; font-size: 84px; line-height: .98; letter-spacing: -.03em; }
+.prompt { position: absolute; left: 64px; right: 64px; top: 940px; background: #fff; border: 3px solid var(--tinta); border-radius: 18px; padding: 26px 30px; font-family: Mono; font-size: 30px; line-height: 1.4; box-shadow: 10px 10px 0 var(--tinta); }
+.prompt b { color: var(--lava); font-weight: 700; }
+.cursor { display: inline-block; width: 16px; height: 34px; background: var(--tinta); vertical-align: -6px; }
+.regalo { position: absolute; left: 64px; bottom: 66px; }
+.firma.oscura { right: 64px; bottom: 64px; }
+.firma.oscura .b { color: var(--tinta); }
+</style></head><body><div class="lienzo">
+<div class="foto"></div><span class="etq">PROMPT 1 DE 20</span>
+<h1>Antes del primer plano, le pregunto al mercado.</h1>
+<div class="prompt">Actúa como analista inmobiliario. Voy a desarrollar <b>{tipo de proyecto}</b> en <b>{zona}</b>. ¿Qué debo responder antes de definir el producto?<span class="cursor"></span></div>
+<span class="regalo">LOS 20, GRATIS</span>
+<div class="firma oscura"><span class="b">BYRON</span><span class="c">CUJANO</span></div>
+</div></body></html>
