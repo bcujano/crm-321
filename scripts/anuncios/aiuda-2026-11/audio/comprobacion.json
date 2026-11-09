@@ -1,14 +1,38 @@
 [
  {
-  "id": "r3-noche",
-  "oido": "Mientras duermes, alguien atiende tu WhatsApp, responde, escucha audios, lee fotos, califica al cliente y agenda la cita. Se llama IAgente. Escríbenos. IAgente.",
+  "id": "r1-visto",
+  "oido": "¿Se dejaron en visto? No insistas. Y tampoco lo sueltes. Mándale un mensaje que le ayude a decidir. Te regalamos doce, uno para cada momento. Escríbenos mensajes.",
+  "volumen_medio": "-15.3 dB",
+  "pico": "-1.5 dB"
+ },
+ {
+  "id": "r2-kit",
+  "oido": "Byron no encontró un sistema a la altura de su operación inmobiliaria, así que lo construyó. Hoy te regala 7 herramientas de IA. Escríbenos la palabra KIT.",
   "volumen_medio": "-14.8 dB",
-  "pico": "-1.2 dB"
+  "pico": "-1.5 dB"
+ },
+ {
+  "id": "r3-noche",
+  "oido": "Mientras duermes, alguien atiende tu WhatsApp, responde, escucha audios, lee fotos, califica al cliente y agenda la cita. Se llama iAgente. Escríbenos iAgente.",
+  "volumen_medio": "-14.5 dB",
+  "pico": "-1.4 dB"
+ },
+ {
+  "id": "o3-r1-cronometro",
+  "oido": "Un minuto cuarenta y tres segundos. Eso tardó una IA en dibujar este departamento, planta, corte, sombras y el plano para AutoCAD. Escríbenos dibujos y te lo mandamos.",
+  "volumen_medio": "-14.7 dB",
+  "pico": "-1.4 dB"
  },
  {
   "id": "o3-r2-dxf",
-  "oido": "Le pedí a una IA un plano para AutoCAD y no dibujé ni una línea. Tú lo abres, lo revisas y lo corriges. Te regalamos el archivo. Escríbenos la palabra DIBUJOS.",
-  "volumen_medio": "-14.5 dB",
+  "oido": "Le pedí a una IA un plano para AutoCAD y no dibujé ni una línea. Tú lo abres, lo revisas y lo corriges. Te regalamos el archivo. Escríbenos la palabra dibujos.",
+  "volumen_medio": "-15.5 dB",
   "pico": "-1.5 dB"
+ },
+ {
+  "id": "o3-r3-excel",
+  "oido": "39 segundos, eso tardó una IA en armarme un cotizador en Excel. Saca el IVA, te dice a quién escribirle hoy y te arma el mensaje. Gratis. Escríbenos, cotizador.",
+  "volumen_medio": "-15.8 dB",
+  "pico": "-1.4 dB"
  }
 ]

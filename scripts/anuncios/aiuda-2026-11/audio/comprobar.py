@@ -1,4 +1,4 @@
-"""Comprueba el audio de los 6 reels: transcribe la voz (OpenAI) para ver que dice lo que debe, y mide volumen y pista de audio del MP4."""
+"""Comprueba el audio de los 6 reels: transcribe la voz (con OpenAI, solo para transcribir) para ver que dice lo que debe, y mide volumen y pista de audio del MP4."""
 import json
 import os
 import shutil
@@ -16,7 +16,7 @@ res = json.loads((AQUI / "resultado.json").read_text(encoding="utf-8"))
 cli = OpenAI(timeout=60, max_retries=1)
 out = []
 for r in res:
-    voz = AQUI / r["id"] / "voz.wav"
+    voz = AQUI / r["id"] / "voz-leda.wav"   # voz Gemini Leda (la de OpenAI «coral» quedó descartada: sonaba robótica)
     with open(voz, "rb") as f:
         oido = cli.audio.transcriptions.create(model="gpt-4o-mini-transcribe", file=f, language="es").text
     mp4 = AQUI / r["id"] / "con-audio.mp4"

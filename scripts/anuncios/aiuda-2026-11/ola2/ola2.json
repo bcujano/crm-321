@@ -1,8 +1,8 @@
 {
-  "_leeme": "AiUDA · ola 2 de creativos (2026-11-09). NO está en el Administrador de anuncios: Byron los ve primero. No reemplaza ni pausa los 9 de la ola 1 (campaña 120249118803950186). Ninguna cifra inventada: las que aparecen salen del catálogo (catalogo_aiuda IAGENTE_WA), del diagnóstico real (src/lib/pagina/regalos-propios.ts) o de la página del curso; las conversaciones, horas y la casa de las piezas son ejemplos y lo dicen en la imagen.",
+  "_leeme": "AiUDA · ola 2 de creativos (2026-11-09). NO está en el Administrador de anuncios: Byron los ve primero. No reemplaza ni pausa los 9 de la ola 1 (campaña 120249118803950186). Ninguna cifra inventada: las que aparecen salen del catálogo (catalogo_aiuda IAGENTE_WA), del diagnóstico real (src/lib/pagina/regalos-propios.ts) o de la página del curso; las conversaciones y horas de las piezas son ejemplos y lo dicen en la imagen; la casa del carrusel c3 va sin cifras.",
   "como_se_hizo": {
     "fotos": "4 fotos realistas generadas con OpenAI gpt-image-2 (respaldo del motor, motor/respaldo.py). Google Gemini (GOOGLE_AI_API_KEY de postpro) respondió 429 «free tier, limit 0» y la segunda llave es inválida; Higgsfield tiene 0 créditos. Bases en fotos/base/ con su prompt; texto encima con código (fotos/*.html).",
-    "reels": "3 reels HyperFrames 0.8.188 (doc 32, skill reels-hyperframes): una sola toma, 1080×1920, 30 fps, 14–15 s, `check --json` en verde. Con audio (2026-11-09): voz OpenAI «coral», música y sonidos del motor del Estudio, mezclados por audio/poner_audio.py; la imagen no se tocó.",
+    "reels": "3 reels HyperFrames 0.8.188 (doc 32, skill reels-hyperframes): una sola toma, 1080×1920, 30 fps, 14–15 s, `check --json` en verde. Con audio (2026-11-09, v2): voz Gemini «Leda» en una sola toma y sonidos reales con licencia (Sonniss y Kenney), mezclados por audio/poner_audio.py; sin música porque la Biblioteca no tiene pistas con licencia y la música por código está prohibida; la imagen no se tocó.",
     "carruseles": "3 carruseles 1080×1350 con código (HTML/CSS) siguiendo las reglas de la fábrica (doc 42: márgenes ≥ 60 px, letra ≥ 30 px, sin cifras sin origen, sin molde de lista numerada). No pasaron por la cola del estudio local para no ocupar la PC de Byron: se dibujan con `node dibujar.mjs --carrusel …`.",
     "ads_library": "Búsqueda con ads_library_search (MCP de Meta) el 2026-11-09 en EC, MX, CO, PE, AR, CL y US. Límite real: la herramienta solo devuelve anuncios que empezaron entre el 7 y el 9 de noviembre, así que «más de 30 días activo» no se pudo comprobar con ella; la señal usada es la cantidad de versiones activas a la vez y los relanzamientos. La biblioteca web no cargó anuncios sin sesión en el navegador integrado."
   },
@@ -72,7 +72,7 @@
       "revisa": "«5 minutos» comprobado hoy en la página del diagnóstico («Respondes unos 5 minutos de preguntas desde el celular»). Foto generada con IA."
     },
     {
-      "id": "aiu2-r1-visto", "formato": "reel 9:16 · 14 s · con voz, música y sonidos (audio/poner_audio.py)",
+      "id": "aiu2-r1-visto", "formato": "reel 9:16 · 14 s · con voz Gemini Leda y sonidos reales (audio/poner_audio.py)",
       "archivo": ["reels/mp4/r1-visto.mp4"], "fuente": ["reels/r1-visto/index.html"],
       "angulo": "Te dejaron en visto: ¿insistes o lo sueltas? Ni una ni otra: un mensaje que ayuda.",
       "referente": {"ids": ["R8"], "enlace": "https://www.facebook.com/ads/library/?id=1639585661250252"},
@@ -85,7 +85,7 @@
       "revisa": "El mensaje del chat es un ejemplo (lo dice en pantalla); no se afirma que sea uno de los 12."
     },
     {
-      "id": "aiu2-r2-kit", "formato": "reel 9:16 · 14 s · con voz, música y sonidos (audio/poner_audio.py)",
+      "id": "aiu2-r2-kit", "formato": "reel 9:16 · 14 s · con voz Gemini Leda y sonidos reales (audio/poner_audio.py)",
       "archivo": ["reels/mp4/r2-kit.mp4"], "fuente": ["reels/r2-kit/index.html"],
       "angulo": "Colegas: «No encontré un sistema a la altura de mi operación. Así que lo construí. Te regalo siete herramientas».",
       "referente": {"ids": ["R6", "R4"], "enlace": "https://www.facebook.com/ads/library/?id=1595384448568125"},
@@ -98,7 +98,7 @@
       "revisa": "La firma dice «Byron Cujano · AiUDA», sin 321. Las cuatro fichas citan la bajada real del kit (regalos-propios.ts)."
     },
     {
-      "id": "aiu2-r3-noche", "formato": "reel 9:16 · 15 s · con voz, música y sonidos (audio/poner_audio.py)",
+      "id": "aiu2-r3-noche", "formato": "reel 9:16 · 15 s · con voz Gemini Leda y sonidos reales (audio/poner_audio.py)",
       "archivo": ["reels/mp4/r3-noche.mp4"], "fuente": ["reels/r3-noche/index.html"],
       "angulo": "Una noche en tu WhatsApp, hora por hora: alguien responde, escucha audios, califica, lee fotos y agenda.",
       "referente": {"ids": ["R7", "R9"], "enlace": "https://www.facebook.com/ads/library/?id=2171667136760948"},
@@ -147,7 +147,7 @@
       "texto": "La misma casa, dos descripciones: una hace que te escriban y la otra hace que sigan deslizando. En el curso gratis «Fichas y descripciones que venden» aprendes a describir con claridad y honestidad, y a sacar el texto de tus fotos con ayuda de la IA. En línea, 2 horas. Escríbenos FICHAS por WhatsApp.",
       "titulo": "Curso gratis para agentes inmobiliarios",
       "palabra": "FICHAS",
-      "revisa": "La casa es un ejemplo ilustrativo y lo dice en la lámina 3. FICHAS es palabra nueva: falta agregarla al agente (ver aiu2-f2-carro)."
+      "revisa": "La casa de la lámina 3 se muestra sin cifras y sin rótulo de ejemplo (Byron prohibió «ejemplo ilustrativo»). FICHAS es palabra nueva: falta agregarla al agente (ver aiu2-f2-carro)."
     }
   ],
   "guardados_instagram": "No llegaron los guardados de @aiuda.ia a tiempo; cuando la sesión madre los pase, se recrean los virales en una ola 3 sin tocar estos."

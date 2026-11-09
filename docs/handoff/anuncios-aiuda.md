@@ -4,6 +4,19 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
+## 2026-11-09 (noche, v2) · Voz rehecha con Gemini «Leda», sonidos reales, sin música; c3 sin «ejemplo ilustrativo»
+Byron: «la voz está horrible, robótica». La voz OpenAI «coral» quedó descartada.
+- **Voz:** Gemini `gemini-2.5-flash-preview-tts`, voz **Leda**, una sola toma por reel, sin acelerar, con `sanear()`. Se eligió entre
+  Kore, Aoede y Leda (`audio/muestra_voces.py` + `audio/comparar_voces.py`; las 3 muestras están en la carpeta compartida de las
+  sesiones). Aoede se equivocó de palabras; Kore dijo bien pero lenta (14,3 s); Leda dijo exacto y cabe. Gemini solamente: si no da voz,
+  el script para (nunca cae a OpenAI ni a la voz local). La llave 1 dio 429 y entró la 2; no apareció «PerDay».
+- **Sonidos:** grabaciones reales con licencia de `~/estudio-sonidos` (Sonniss GDC royalty-free, Kenney CC0). Reloj antiguo real en los
+  cronómetros. Nada de `musica()` ni `sfx()` por código.
+- **Música: NO hay.** La Biblioteca (`estudio_biblioteca`, tipo sonido, etiqueta `musica-licencia`) tiene 0 pistas y el banco local solo
+  tiene efectos. Cuando Byron suba pistas, se ponen en `MUSICA` de `poner_audio.py` y se vuelve a correr (la voz no se vuelve a pedir).
+- r3-noche y o3-r1 se alargaron 1,4 s y 1,2 s (último cuadro congelado). Las 6 voces se transcribieron bien (`audio/comprobacion.json`).
+- **Carrusel c3, lámina 3:** sin el rótulo «ejemplo ilustrativo» y sin cifras de una casa que no existe; lámina 4 dice «datos».
+
 ## 2026-11-09 (noche) · Los 6 reels de AiUDA ya tienen audio
 Byron: «está sin audio». `scripts/anuncios/aiuda-2026-11/audio/poner_audio.py` les pone voz, música y sonidos sin tocar la imagen
 (los MP4 se reemplazaron con el mismo nombre). Voz OpenAI **«coral»** (AiUDA no es la voz de Byron; Gemini sin cuota y la voz local
