@@ -41,6 +41,19 @@
     Duraciones finales: SEMANAS 22 s, VALLE 22 s, LLAVE 29 s, HORNO 46 s, VALOR 43 s, SOL 19 s. Hallazgos: «más IVA» sonaba
     «masiva» → «más el IVA»; el modelo de voz se comía la última frase corta «Escríbenos LLAVE.» (en mayúsculas) → «Escríbenos la
     palabra llave por WhatsApp…». Verificado con Whisper el final de cada voz y que el MP4 público trae pista de audio.
+  - **Audio v2 (4.º tramo, Byron: «la voz está horrible, robótica»):** se descartó OpenAI y la música hecha por código.
+    - **Voz:** Gemini `gemini-2.5-flash-preview-tts`, voz «Charon». Se genera con `voz_wav` y rota las dos llaves. El script bloquea
+      el respaldo a OpenAI o a la voz local y no marca «voz agotada» para el resto del estudio.
+    - **Imagen sin cámara lenta:** la voz cabe en la duración original porque los guiones son más cortos y las cifras que ya están en
+      pantalla no se repiten. Si la voz se pasa, se sostiene el cartel final hasta 1,5 s; si se pasa más, el script para.
+    - **Hechos y comprobados con Whisper:** HORNO 27,8 s, VALOR 27 s, SEMANAS 16 s y VALLE 18 s.
+    - **Pendientes (cuota):** LLAVE y SOL. Las dos llaves dieron 429 al pedir la voz de LLAVE, así que el script se detuvo. Mientras
+      tanto llevan el original sin audio. Al renovarse la cuota (~08:10 UTC) se corre
+      `audio.py --solo o2-llave` y `--solo o2-sol`, y después `subir.py`.
+    - **Música:** no hay ninguna pista con licencia. La Biblioteca no tiene filas de tipo `sonido` / `musica-licencia`,
+      `~/estudio-sonidos` solo tiene efectos, y HeyGen no tiene sesión iniciada. Por eso los reels van con voz, ambiente Sonniss y
+      efectos Kenney (CC0). Cuando haya una pista, `audio.py --musica pista.mp3` la mezcla sin pedir otra voz, porque las voces quedan
+      guardadas en `hf-ola2-321/audio/*-gemini.wav`.
   - El Instagram del navegador integrado **no tiene sesión**: los reels se leyeron sin entrar (texto completo y un cuadro); no se pudo ver
     el video entero.
 - **Para pautar (con el «dale»):** las de Black Friday van al conjunto `120253317532430220` (fin 27-nov); las normales, a un conjunto nuevo

@@ -199,7 +199,7 @@
   },
   {
     "id": "o2-semanas",
-    "formato": "reel 9:16 · 22 s · con voz",
+    "formato": "reel 9:16 · 16 s · con voz",
     "archivos": [
       "salida/o2-semanas.mp4",
       "reels/o2-semanas.html"
@@ -221,11 +221,11 @@
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-semanas.mp4"
     ],
-    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «chill» del estudio, ambiente real «bosque» (Sonniss GDC, sin atribución). Dice: ¿Una suite de lujo en cinco semanas? Sí. Cuatro en fábrica y una de instalación, con tu terreno listo. En Quito y los valles, con Black Friday, queda en treinta y cuatro mil cuatrocientos noventa y nueve dólares, más el IVA. Escríbenos SEMANAS y te mandamos tu cronograma."
+    "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), ambiente real «bosque» (Sonniss GDC), efectos Kenney (CC0). Dice: ¿Tu suite de lujo en cinco semanas? Cuatro en fábrica y una de instalación, con tu terreno listo. Y con Black Friday, este es el precio. Escríbenos la palabra semanas y te mandamos el cronograma."
   },
   {
     "id": "o2-valle",
-    "formato": "reel 9:16 · 22 s · con voz",
+    "formato": "reel 9:16 · 18 s · con voz",
     "archivos": [
       "salida/o2-valle.mp4",
       "reels/o2-valle.html"
@@ -247,11 +247,11 @@
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-valle.mp4"
     ],
-    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «chill» del estudio, ambiente real «bosque» (Sonniss GDC, sin atribución). Dice: Imagínate despertar con esta vista. Todos los días. Una casa de lujo de sesenta metros, con dos dormitorios y dos baños, para tu terreno en Quito o los valles: cuarenta mil ochocientos nueve dólares, más el IVA. Escríbenos VALLE y te mandamos el precio para tu terreno."
+    "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), ambiente real «bosque» (Sonniss GDC), efectos Kenney (CC0). Dice: Imagínate despertar con esta vista. Todos los días. Sesenta metros, dos dormitorios y dos baños, para tu terreno en Quito o los valles. Escríbenos la palabra valle y te mandamos el precio para tu terreno."
   },
   {
     "id": "o2-llave",
-    "formato": "reel 9:16 · 29 s · con voz (fotos reales)",
+    "formato": "reel 9:16 · 18 s · sin voz (fotos reales)",
     "archivos": [
       "salida/o2-llave.mp4",
       "reels/o2-llave.html"
@@ -273,11 +273,11 @@
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-llave.mp4"
     ],
-    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «epico» del estudio, ambiente real «obra» (Sonniss GDC, sin atribución). Dice: Este es Byron Cujano, el CEO de 321, en la obra. Con el maestro, con los planos, revisando cada avance. Así se construyó Le Paysage. Tu casa, llave en mano, con el mismo equipo: construcción de lujo desde mil cien dólares el metro cuadrado, más el IVA. Escríbenos la palabra llave por WhatsApp y te mandamos el cotizador."
+    "audio": "Pendiente: voz Gemini «Charon» cuando se renueve la cuota del día (la voz OpenAI se descartó por robótica). Va sin audio."
   },
   {
     "id": "o2-horno",
-    "formato": "reel 9:16 · 46 s · con voz (esquema animado)",
+    "formato": "reel 9:16 · 28 s · con voz (esquema animado)",
     "archivos": [
       "salida/o2-horno.mp4",
       "reels/o2-horno.html"
@@ -299,11 +299,11 @@
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-horno.mp4"
     ],
-    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «suspenso» del estudio, ambiente real «olas» (Sonniss GDC, sin atribución). Dice: Ese techo encima del techo no está de adorno. Mira: un contenedor solo, al sol de la Costa, es un horno. Primero, pintura de techo frío, que devuelve el sol. Después, una segunda cubierta que le da sombra, y el aire corre por debajo. Adentro, espuma pegada a la chapa, para que no se condense nada. La casa va elevada sesenta centímetros, lejos de la humedad. Y con ventanas altas, el aire caliente se va solo. Si tu casa contenedor es un horno, le falta esto. ¿Has entrado a una así? Escríbenos la palabra horno por WhatsApp y te contamos cómo la hacemos."
+    "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), ambiente real «olas» (Sonniss GDC), efectos Kenney (CC0). Dice: Ese techo encima del techo no está de adorno. Un contenedor solo, al sol de la Costa, es un horno. Techo frío, que devuelve el sol. Una segunda cubierta le da sombra, y el aire corre. Espuma pegada a la chapa: nada se condensa. Base elevada sesenta centímetros. Y ventanas altas, para que el calor se vaya. ¿Has entrado a una así? Escríbenos la palabra horno por WhatsApp."
   },
   {
     "id": "o2-valor",
-    "formato": "reel 9:16 · 43 s · con voz (texto y dibujo)",
+    "formato": "reel 9:16 · 27 s · con voz (texto y dibujo)",
     "archivos": [
       "salida/o2-valor.mp4",
       "reels/o2-valor.html"
@@ -325,11 +325,11 @@
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-valor.mp4"
     ],
-    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «chill» del estudio. Dice: Tu casa tiene un precio emocional y un valor de mercado. Y solo uno la vende. ¿Cómo se calcula el valor? Primero, no todos los metros valen igual: la sala no pesa lo mismo que el balcón. Después, se compara con casas parecidas que se vendieron, no con las que siguen publicadas. Se mira cuánto costaría hacerla hoy, menos el desgaste. Y se ajusta por demanda, crédito y tiempo de venta. Con el precio emocional, la casa pasa meses publicada… y se termina bajando igual. Escríbenos la palabra valor por WhatsApp y te ayudamos con el tuyo."
+    "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), efectos Kenney (CC0). Dice: Tu casa tiene un precio emocional y un valor de mercado. Solo uno la vende. No todos los metros valen igual. Se compara con lo vendido, no con lo publicado. Se mira cuánto costaría hacerla hoy, menos el desgaste. Y se ajusta al mercado. Con el precio emocional, pasa meses publicada y se baja igual. Escríbenos la palabra valor por WhatsApp."
   },
   {
     "id": "o2-sol",
-    "formato": "reel 9:16 · 19 s · con voz (fotos reales de obra)",
+    "formato": "reel 9:16 · 16 s · sin voz (fotos reales de obra)",
     "archivos": [
       "salida/o2-sol.mp4",
       "reels/o2-sol.html"
@@ -351,6 +351,6 @@
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-sol.mp4"
     ],
-    "audio": "Voz OpenAI «ash» (una toma, saneada; 321 = «tres dos uno»), música «chill» del estudio, ambiente real «obra» (Sonniss GDC, sin atribución). Dice: Constructor, CEO… y en el sol. Escríbenos SOL."
+    "audio": "Pendiente: voz Gemini «Charon» cuando se renueve la cuota del día (la voz OpenAI se descartó por robótica). Va sin audio."
   }
 ]
