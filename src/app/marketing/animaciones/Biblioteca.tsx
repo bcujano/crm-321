@@ -13,12 +13,13 @@ import { PLANTILLAS_REMOTION, PROMPTS_SISTEMA, type ItemBiblioteca } from '@/lib
 import { referenteDeArchivo, type Referente } from '@/lib/marketing/referentes'
 import { Bento } from './Bento'
 import { EstilosBiblioteca, type FilaEstilo } from './EstilosBiblioteca'
+import { MaterialPropio } from './MaterialPropio'
 import { Muestra } from './Muestra'
 
 // urls: las láminas de un carrusel · referente: obra de otra empresa (los archivos de «Referencias» lo son salvo los marcados como propios, 2026-11-07)
 export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[]; referente?: Referente | null }
-type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'sonido'
-const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Referencias'], ['sonido', 'Música con licencia']]
+type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'material' | 'sonido'
+const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Referencias'], ['material', 'Material propio'], ['sonido', 'Música con licencia']]
 interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null; vid?: string | null }
 const CAT = catalogo as ItemCatalogo[]
 const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-xs'
@@ -144,7 +145,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
         <input className="ml-auto w-48 rounded-lg border border-border px-2 py-1 text-xs" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} />
       </div>
 
-      {sec === 'elemento' ? (
+      {sec === 'material' ? <MaterialPropio adjuntos={adjuntos} alternar={alternar} /> : sec === 'elemento' ? (
         <div className="grid gap-2">
           <p className="text-[11px] text-text-muted">Piezas del catálogo oficial de HyperFrames (456). Adjunta las que quieras que el agente use; también puedes elegirlas en los ajustes de HyperFrames al crear el reel.</p>
           <Bento altoMax={620} info={92} items={CAT.filter((c) => c.t !== 'example' && (!q || `${c.n} ${c.ti} ${c.d} ${c.tags.join(' ')}`.toLowerCase().includes(q))).sort((a, b) => Number(!!b.vid) * 2 + Number(!!b.img) - Number(!!a.vid) * 2 - Number(!!a.img)).slice(0, 160)}

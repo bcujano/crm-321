@@ -1,0 +1,100 @@
+{
+  "_leeme": "Patrones virales que el material propio de Byron puede alimentar (Banco de material propio, 2026-11-09). Cada ejemplo sale de la tabla de guardados de docs/handoff/anuncios.md § 2026-11-09 (datos de Instagram leídos ese día): vistas y «x_seg» = vistas ÷ seguidores del autor. Viral = x_seg ≥ 10. La fuerza del patrón es la MEDIANA de x_seg de sus ejemplos (una cuenta, no una opinión). Un patrón sin ejemplos medidos tiene fuerza null: el material que lo alimenta sale «sin dato», nunca con un número inventado. escenas = qué escenas lo alimentan; requiere = condiciones fijas que comprueba el procesador (no el modelo). toma = lo que se le pide a Byron grabar cuando falta material. Lo leen postpro-321/motor/material.py (puntaje y lista de qué grabar) y la Biblioteca del CRM.",
+  "fuente": "docs/handoff/anuncios.md § 2026-11-09 · Guardados de Instagram → virales a recrear",
+  "patrones": [
+    {
+      "id": "detalle_obra",
+      "nombre": "Detalle de obra que todos ven y nadie entiende",
+      "marca": "321",
+      "escenas": ["detalle_tecnico", "obra_en_proceso"],
+      "requiere": {},
+      "ejemplos": [{ "cuenta": "stupy.doo", "codigo": "DfCRoEnlM5j", "vistas": 7700000, "x_seg": 26 }],
+      "toma": "10–15 s de cerca de un detalle de la obra que la gente ve y no entiende (un tubo, una junta, un anclaje del contenedor, la doble cubierta), con tu voz diciendo para qué sirve en una frase."
+    },
+    {
+      "id": "humor_obra",
+      "nombre": "Humor de obra",
+      "marca": "321",
+      "escenas": ["obra_en_proceso", "equipo_trabajando"],
+      "requiere": { "personas": true },
+      "ejemplos": [{ "cuenta": "arqalejandroguzman", "codigo": "DfQ5DyeAdgK", "vistas": 34000, "x_seg": 16 }],
+      "toma": "8–12 s de un momento real de obra que da risa (el sol del mediodía, la lluvia, el material que no llegó), con alguien del equipo en cuadro."
+    },
+    {
+      "id": "avance_obra",
+      "nombre": "¿Cómo va la obra esta semana?",
+      "marca": "321",
+      "escenas": ["obra_en_proceso", "dron"],
+      "requiere": { "video": true },
+      "ejemplos": [{ "cuenta": "antorr.co", "codigo": "DfXxIm_BWP7", "vistas": 18000, "x_seg": 62 }],
+      "toma": "20–30 s caminando la obra de punta a punta (o con el dron), siempre desde el mismo punto, para mostrar el avance de la semana."
+    },
+    {
+      "id": "inmueble_tal_cual",
+      "nombre": "El inmueble mostrado tal cual",
+      "marca": "321",
+      "escenas": ["obra_terminada"],
+      "requiere": { "video": true },
+      "ejemplos": [{ "cuenta": "fiallosinmobiliaria", "codigo": "DeHUe50R4IO", "vistas": 110000, "x_seg": 98, "nota": "golpe aislado: sus otros reels tienen 14–210 vistas" }],
+      "toma": "30–45 s recorriendo un espacio terminado de punta a punta, sin cortes, con luz de día."
+    },
+    {
+      "id": "dato_diseno",
+      "nombre": "Dato de diseño que cambia cómo ves tu espacio",
+      "marca": "321",
+      "escenas": ["obra_terminada", "detalle_tecnico"],
+      "requiere": {},
+      "ejemplos": [
+        { "cuenta": "re.arq", "codigo": "DfNCdDvhwaS", "vistas": 33000, "x_seg": 10.5 },
+        { "cuenta": "martilleropro", "codigo": "DfOBfFREneB", "vistas": 49000, "x_seg": 18 }
+      ],
+      "toma": "10–15 s de un espacio terminado (un pasillo, un balcón, una ventana) desde donde se ve por qué funciona, para contar el dato encima."
+    },
+    {
+      "id": "antes_despues",
+      "nombre": "Antes y después",
+      "marca": "321",
+      "escenas": ["antes_despues"],
+      "requiere": {},
+      "ejemplos": [],
+      "toma": "Dos tomas desde el MISMO punto y el mismo encuadre: una hoy y otra cuando esté terminado (marca el punto en el piso)."
+    },
+    {
+      "id": "ceo_hablando",
+      "nombre": "Byron, CEO, hablando a cámara",
+      "marca": "byron",
+      "escenas": ["byron_a_camara", "oficina", "evento", "obra_en_proceso"],
+      "requiere": { "byron": true, "voz": true },
+      "ejemplos": [
+        { "cuenta": "el.lado.sucio.del.dinero", "codigo": "De_ygNEhQ-d", "vistas": 4100000, "x_seg": 60 },
+        { "cuenta": "bolsaolavida", "codigo": "DfLM2tTtcfv", "vistas": 176000, "x_seg": 50 },
+        { "cuenta": "nextai.pro", "codigo": "DfNvfPOxb4I", "vistas": 116000, "x_seg": 20 },
+        { "cuenta": "eventos_aprender", "codigo": "DfCGFIQqI38", "vistas": 255000, "x_seg": 16 },
+        { "cuenta": "jaimejjat", "codigo": "DfQlMxno3N1", "vistas": 216000, "x_seg": 13.5 }
+      ],
+      "toma": "30–60 s tuyos hablando a cámara, vertical, a la altura de los ojos, con una sola idea que provoque (un secreto del negocio, una pregunta que nadie se hace)."
+    },
+    {
+      "id": "ia_en_programa",
+      "nombre": "IA manejando un programa que el público ya usa",
+      "marca": "aiuda",
+      "escenas": ["pantalla_ia"],
+      "requiere": { "video": true },
+      "ejemplos": [
+        { "cuenta": "lalo.construye", "codigo": "DfU2WAwAqLg", "vistas": 80000, "x_seg": 96 },
+        { "cuenta": "matisenese", "codigo": "DfSxYyxTjiI", "vistas": 171000, "x_seg": 95 },
+        { "cuenta": "the.invest.room", "codigo": "DfPC3WulFZG", "vistas": 523000, "x_seg": 65 }
+      ],
+      "toma": "Grabación de pantalla de 30–60 s: la IA manejando AutoCAD, Revit o Excel, con un cronómetro visible y el resultado al final."
+    },
+    {
+      "id": "obra_con_ia",
+      "nombre": "Obra + IA",
+      "marca": "aiuda",
+      "escenas": ["pantalla_ia", "obra_en_proceso"],
+      "requiere": { "video": true },
+      "ejemplos": [{ "cuenta": "altior.academia", "codigo": "DfQgItrPsW7", "vistas": 68000, "x_seg": 120 }],
+      "toma": "15–30 s en obra con el celular o la laptop en la mano usando IA para resolver algo real (medir, revisar un plano, calcular)."
+    }
+  ]
+}
