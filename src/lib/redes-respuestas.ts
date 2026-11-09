@@ -249,10 +249,22 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
   // A un emoji o una felicitación se le agradece, no se le vende
   if (cortesia && !avisar) {
     const VENTA = /(si quieres|cuando quieras|wa\.me|https?:|whatsapp|escr[ií]b|mensaje directo|pedido|diagn[oó]stico)/i
-    let sinVenta = buenas.filter((s) => !VENTA.test(s)).slice(0, 1)
+    // A un comentario sin palabras (solo emojis), un «¡Así es!» suelto no responde a nada (caso 321, 2026-11-07/08: «😎😎😎» → «¡Así es!»
+    // tres veces): se usa la frase siguiente sin venta y, si no hay, un agradecimiento
+    const sinPalabras = !/\p{L}/u.test(entrante.replace(/@[\w.]+/g, ''))
+    const SOLO_SI = /^[¡!\s]*(as[ií] es|exacto|claro|totalmente|correcto|eso es|tal cual|s[ií])[\s!.]*$/i
+    let sinVenta = buenas.filter((s) => !VENTA.test(s) && !(sinPalabras && SOLO_SI.test(s))).slice(0, 1)
     // Frase única que agradece y vende sin punto en medio: se corta donde empieza la venta
-    if (!sinVenta.length && buenas[0]) { const corte = buenas[0].split(VENTA)[0].trim().replace(/[,;:]$/, ''); if (corte.length >= 10) sinVenta = [corte] }
+    if (!sinVenta.length && buenas[0]) { const corte = buenas[0].split(VENTA)[0].trim().replace(/[,;:]$/, ''); if (corte.length >= 10 && !(sinPalabras && SOLO_SI.test(corte))) sinVenta = [corte] }
+    if (!sinVenta.length && sinPalabras && buenas.some((s) => SOLO_SI.test(s))) sinVenta = ['¡Gracias por comentar!']
     if (sinVenta.length && (sinVenta.length < buenas.length || sinVenta[0] !== buenas[0])) { quitado.push('cortesía: una frase y sin venta'); buenas.splice(0, buenas.length, ...sinVenta) }
+  }
+  // Comentario público: máximo 2 frases (caso 321, 2026-11-08: «Que? No se entiende nada XD» → 3 frases). Queda la primera y, si la IA
+  // lo puso, el cierre con el enlace de la ficha
+  if (!dm && buenas.length > 2) {
+    const cierre = buenas.slice(1).find((s) => /(wa\.me\/|https?:\/\/|www\.)/i.test(s))
+    buenas.splice(0, buenas.length, buenas[0], cierre || buenas[1])
+    quitado.push('comentario: máximo 2 frases')
   }
   t = buenas.join(' ').replace(/\s{2,}/g, ' ').trim()
   // La IA se quedó sin espacio a mitad de frase: esa frase no sale (nada cortado a la mitad)

@@ -175,6 +175,25 @@ describe('control fijo antes de enviar', () => {
     expect(filtrar('Los precios dependen del tamaño. Te paso el detalle por WhatsApp.', choch, '', 500).texto).toBe('Te paso el detalle por WhatsApp.')
     expect(filtrar('El almuerzo varía cada día. Te paso el menú.', choch, '', 500).texto).toBe('El almuerzo varía cada día. Te paso el menú.')
   })
+  // Caso real 2026-11-07/08 (321, IG): «😎😎😎» → la cortesía dejó solo «¡Así es!», que no responde a nada y se repitió tres veces
+  it('a un comentario de solo emojis no le queda un «¡Así es!» suelto', () => {
+    const emoji = '😎😎😎'
+    expect(filtrar('¡Así es! El contenedor es tu base segura y el diseño interior queda a tu total gusto. Si quieres saber más, escríbenos por WhatsApp wa.me/593111111111.', choch, '', 280, emoji).texto)
+      .toBe('El contenedor es tu base segura y el diseño interior queda a tu total gusto.')
+    expect(filtrar('¡Así es! Si quieres saber más, escríbenos por WhatsApp wa.me/593111111111.', choch, '', 280, emoji).texto).toBe('¡Gracias por comentar!')
+    expect(filtrar('¡Qué buena energía! Si quieres saber más, escríbenos.', choch, '', 280, emoji).texto).toBe('¡Qué buena energía!')
+    // Con palabras, «¡Así es!» sí responde («Totalmente de acuerdo»)
+    expect(filtrar('¡Así es! Si quieres, escríbenos.', choch, '', 280, 'Totalmente de acuerdo').texto).toBe('¡Así es!')
+  })
+  // Caso real 2026-11-08 (321, IG comentario «Que? No se entiende nada XD, (no es hate)»): salieron 3 frases
+  it('un comentario público lleva máximo 2 frases y conserva el cierre', () => {
+    const ia = 'Es como dice el texto: antes de enamorarte del departamento, calcula si la renta te deja ganancia real después de gastos. Si no, mejor buscar otra opción. Si quieres te explico mejor, escríbeme al WhatsApp wa.me/593111111111.'
+    const r = filtrar(ia, choch, '', 280, 'Que? No se entiende nada XD, (no es hate)', false)
+    expect(r.texto).toBe('Es como dice el texto: antes de enamorarte del departamento, calcula si la renta te deja ganancia real después de gastos. Si quieres te explico mejor, escríbeme al WhatsApp wa.me/593111111111.')
+    expect(filtrar('Uno. Dos. Tres.', choch, '', 280, '¿Y?', false).texto).toBe('Uno. Dos.')
+    // En un privado no aplica
+    expect(filtrar('Uno. Dos. Tres.', choch, '', 500, '¿Y?', true).texto).toBe('Uno. Dos. Tres.')
+  })
   it('recorta al máximo en una frase completa', () => {
     const r = filtrar('Uno dos tres cuatro. Cinco seis siete ocho nueve diez once doce.', choch, '', 30)
     expect(r.texto).toBe('Uno dos tres cuatro.')
