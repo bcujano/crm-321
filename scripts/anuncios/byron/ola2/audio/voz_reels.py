@@ -13,7 +13,7 @@ for linea in (POSTPRO / ".env.local").read_text(encoding="utf-8").splitlines():
         k, v = linea.split("=", 1)
         if k.strip().startswith("GOOGLE_AI_API_KEY"):
             os.environ[k.strip()] = v.strip().strip('"')
-os.environ["MOTOR_MODELO_VOZ_GEMINI"] = "gemini-2.5-flash-preview-tts"   # el que da voz hoy con las dos llaves
+os.environ.setdefault("MOTOR_MODELO_VOZ_GEMINI", "gemini-3.8-flash-tts")   # 3.x: solo el texto (la dirección de tono la leería en voz alta)
 sys.path.insert(0, str(POSTPRO))
 from motor import estudio_audio as ea  # noqa: E402
 

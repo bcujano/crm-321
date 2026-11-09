@@ -150,7 +150,7 @@
       "palabra": "CROQUIS",
       "regalo": "/byroncujano/regalo-anteproyecto",
       "revisa": "«15» sale de la guía.",
-      "audio": "Voz de Byron (clonada en local), música de suspenso que sube a épica en el plano y golpes en cada cambio. Guion hablado en primera persona, sin cifras nuevas; mezcla a −16 LUFS con la música bajando cuando habla."
+      "audio": "Voz de Gemini (Charon, gemini-3.8-flash-tts), una toma, saneada y verificada por transcripción. Sin música (falta pista con licencia); efectos y ambientes reales del banco (Sonniss GDC y Kenney): ambiente de obra en la calle, barridos en cada foto, golpe al aparecer el plano y un «snap» de cristal al final. Mezcla cerca de −16 LUFS."
     },
     {
       "id": "R2",
@@ -168,7 +168,7 @@
       "palabra": "OBJECION",
       "regalo": "/byroncujano/regalo-llamada",
       "revisa": "La palabra se reconoce con o sin tilde (OBJECIÓN = OBJECION). La respuesta del fideicomiso dice «te muestro lo que ya construimos»: es de la guía.",
-      "audio": "Voz de Byron, música tranquila y un sonido de notificación o «pop» por cada burbuja. Guion hablado en primera persona, sin cifras nuevas; mezcla a −16 LUFS con la música bajando cuando habla."
+      "audio": "Voz de Gemini (Charon, gemini-3.8-flash-tts), una toma, saneada y verificada por transcripción. Sin música (falta pista con licencia); efectos y ambientes reales del banco (Sonniss GDC y Kenney): ambiente de patio tranquilo, un «snap» y un «pop» por cada burbuja. Mezcla cerca de −16 LUFS."
     },
     {
       "id": "R3",
@@ -186,7 +186,7 @@
       "palabra": "IDEAS",
       "regalo": "/byroncujano/regalo-lanzamiento",
       "revisa": "«30» sale de la guía. Mismo regalo que LANZAMIENTO de la ola 1.",
-      "audio": "Voz de Byron, música alegre y un «tic» en cada parada de la ruleta. Guion hablado en primera persona, sin cifras nuevas; mezcla a −16 LUFS con la música bajando cuando habla."
+      "audio": "Voz de Gemini (Charon, gemini-3.8-flash-tts), una toma, saneada y verificada por transcripción. Sin música (falta pista con licencia); efectos y ambientes reales del banco (Sonniss GDC y Kenney): ambiente suave de ciudad, barridos y un tic en cada parada de la ruleta. Mezcla cerca de −16 LUFS."
     },
     {
       "id": "C1",
@@ -256,7 +256,7 @@
     },
     {
       "id": "V1",
-      "formato": "Reel 9:16 (1080×1920, 18,9 s, con audio) · recreación de un viral",
+      "formato": "Reel 9:16 (1080×1920, 17,6 s, con audio) · recreación de un viral",
       "archivos": [
         "reels/v1-truco.mp4"
       ],
@@ -269,12 +269,12 @@
       "texto": "Formas poco obvias de ganar con un terreno, parte 1. Casi todos hacen una casa. El desarrollador hace departamentos, los vende antes de construir y, con esas preventas, el banco le presta. Te regalo la lista de lo que pide el banco para el crédito puente.\n\nEscríbeme TRUCO por WhatsApp y te lo mando.",
       "palabra": "TRUCO",
       "regalo": "/byroncujano/regalo-credito-puente",
-      "revisa": "Sin precios ni montos. Los 12 departamentos y los 4 vendidos son ilustrativos y en pantalla dice «EJEMPLO ILUSTRATIVO». El original dice «poco éticas»; aquí es «poco obvias», porque es el mecanismo real de la preventa.",
-      "audio": "Voz de Byron, música oscura con tensión (como el original), golpe del edificio, tics de ventanas, monedas del banco. Se sostiene el cuadro final 2,9 s para que quepa la voz. Guion hablado en primera persona, sin cifras nuevas; mezcla a −16 LUFS con la música bajando cuando habla."
+      "revisa": "Sin precios ni montos. En pantalla no se dice cuántos departamentos ni cuántos vendidos: el edificio se ve, sin número. El original dice «poco éticas»; aquí es «poco obvias», porque es el mecanismo real de la preventa.",
+      "audio": "Voz de Gemini (Charon, gemini-3.8-flash-tts), una toma, saneada y verificada por transcripción. Sin música (falta pista con licencia); efectos y ambientes reales del banco (Sonniss GDC y Kenney): ambiente industrial oscuro (la tensión del original), «braam» cuando sube el edificio, tics de ventanas y monedas del banco. Se sostiene el cuadro final 1,6 s. Mezcla cerca de −16 LUFS."
     },
     {
       "id": "V2",
-      "formato": "Reel 9:16 (1080×1920, 20,1 s, con audio) · recreación de un viral",
+      "formato": "Reel 9:16 (1080×1920, 18,5 s, con audio) · recreación de un viral",
       "archivos": [
         "reels/v2-minutos.mp4"
       ],
@@ -287,8 +287,8 @@
       "texto": "¿Por qué tantos piden información de un departamento y nunca contestan? Escribir cuesta un clic y olvidarse no cuesta nada. Cada hora sin respuesta, el interés se enfría. Un solo cambio: contestar en menos de 5 minutos y agendar ahí mismo. Te regalo el guion de esa primera llamada.\n\nEscríbeme MINUTOS por WhatsApp y te lo mando.\n\n¿Tú en cuánto contestas? Te leo.",
       "palabra": "MINUTOS",
       "regalo": "/byroncujano/regalo-llamada",
-      "revisa": "Sin cifras de estudios: la cuadrícula y el reloj son ilustrativos («EJEMPLO ILUSTRATIVO» en pantalla). La regla de menos de 5 minutos sale de la guía de lanzamiento de Byron.",
-      "audio": "Voz de Byron, música ligera (como el original), tics del reloj y un sonido al volver a encender. Se sostiene el cuadro final 3,1 s para que quepa la voz. Guion hablado en primera persona, sin cifras nuevas; mezcla a −16 LUFS con la música bajando cuando habla."
+      "revisa": "Sin cifras de estudios: la cuadrícula no lleva número y el reloj solo marca el paso del tiempo. La regla de menos de 5 minutos sale de la guía de lanzamiento de Byron.",
+      "audio": "Voz de Gemini (Charon, gemini-3.8-flash-tts), una toma, saneada y verificada por transcripción. Sin música (falta pista con licencia); efectos y ambientes reales del banco (Sonniss GDC y Kenney): ambiente de patio tranquilo, tics del reloj y un brillo al volver a encender. Se sostiene el cuadro final 1,5 s. Mezcla cerca de −16 LUFS."
     },
     {
       "id": "V3",
@@ -332,7 +332,8 @@
   "palabras_revisadas": "No chocan con las de AiUDA (palabras-anuncio.json), ni con las de Black Friday de 321, ni con las 7 de la ola 1. Se evitó PLANOS porque PLANO ya existe.",
   "no_se_pudo": [
     "Fotos con IA: Higgsfield pide un plan pagado («Requires basic plan or higher») y la llave de Google AI tiene la cuota de imágenes agotada (429). No se gastó nada. Las 4 fotos usan fotos reales de Byron y de sus obras.",
-    "Guardados: el navegador integrado no tiene sesión de Instagram, así que los reels se vieron por fotogramas y por su texto, sin el audio original. Las recreaciones copian la estructura visual y el ritmo de los subtítulos, no la voz."
+    "Guardados: el navegador integrado no tiene sesión de Instagram, así que los reels se vieron por fotogramas y por su texto, sin el audio original. Las recreaciones copian la estructura visual y el ritmo de los subtítulos, no la voz.",
+    "Música: no hay pistas con licencia en la Biblioteca ni en ~/estudio-sonidos; los reels van sin música hasta que Byron apruebe pistas."
   ],
-  "voz": "Los 5 reels llevan la voz de Byron clonada en su PC (Chatterbox, motor/estudio_audio.voz_wav «Byron»), una toma por reel, saneada y verificada con transcripción."
+  "voz": "Los 5 reels llevan la voz «Charon» de Gemini (gemini-3.8-flash-tts), una toma por reel. La voz clonada de Byron (Chatterbox) quedó descartada por robótica. Si Byron graba su propia voz, los guiones están en ola2/guiones.md."
 }

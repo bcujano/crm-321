@@ -4,6 +4,32 @@
 > El sistema inmobiliario para colegas lo vende Byron **a través de AiUDA**: lo pauta la subsesión de AiUDA, no esta.
 > Nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-09 (noche, 3) · Los 5 reels con voz de Gemini 3.8, efectos reales y sin música
+
+Cerrado lo que quedó a medias en la sección de abajo, como pidió ADS.
+
+- **Voz:** las 5 voces van con `gemini-3.8-flash-tts`, voz Charon, porque tiene cuota propia.
+  - También rehice CROQUIS, para que las cinco suenen iguales.
+  - A los modelos 3.x solo se les manda el texto: la dirección de tono la leerían en voz alta.
+  - Transcribí las cinco y todas dicen el guion completo. «Truco» ya se oye claro.
+  - Las voces saneadas están en `ola2/audio/voz-gemini/`.
+- **Sin música:** se usan efectos y ambientes reales de `~/estudio-sonidos` (Sonniss GDC: royalty-free y sin atribución; Kenney: CC0),
+  elegidos a mano en `audio/mezcla_reels.py`:
+
+  | Reel | Ambiente |
+  |---|---|
+  | CROQUIS | Obra en la calle |
+  | OBJECIÓN | Patio tranquilo |
+  | MINUTOS | Patio tranquilo |
+  | IDEAS | Ciudad suave |
+  | TRUCO | Industrial oscuro |
+
+  - Mezcla cerca de −16 LUFS, con fundido de salida.
+  - Si Byron aprueba música con licencia, se agrega encima.
+- **Duraciones:** CROQUIS 14 s, OBJECIÓN 16,5 s e IDEAS 16 s no cambian. TRUCO dura 17,6 s y MINUTOS 18,5 s porque se sostiene el cuadro
+  final unos 1,5 s.
+- **Ola 2:** `ola2.json` ya no dice «ilustrativo» en ninguna parte.
+
 ## 2026-11-09 (noche, 2) · Voz de Gemini, sin «ejemplo ilustrativo» · A MEDIAS: falta cuota
 
 Byron: «la voz está horrible, robótica» (la clonada con Chatterbox) y «nunca ejemplo ilustrativo, hipotético ni supuesto».
