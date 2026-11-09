@@ -271,5 +271,80 @@
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-llave.mp4"
     ]
+  },
+  {
+    "id": "o2-horno",
+    "formato": "reel 9:16 · 27 s · sin voz (esquema animado)",
+    "archivos": [
+      "salida/o2-horno.mp4",
+      "reels/o2-horno.html"
+    ],
+    "black_friday": false,
+    "angulo": "Detalle de obra que todos ven y nadie entiende: el techo encima del techo, armado problema por problema",
+    "referente": {
+      "anunciante": "@stupy.doo (Instagram, guardado de Byron)",
+      "enlace": "https://www.instagram.com/reel/DfCRoEnlM5j/",
+      "dato": "7,7 M de vistas, 26 × sus seguidores; 6 de sus 12 últimos reels pasan sus 300 K seguidores. «Ese tubo que sale de tu boiler… NO está de adorno»: esquema que arma la instalación problema por problema y cierra con una pregunta."
+    },
+    "por_que": "@stupy.doo: 7,7 M de vistas (26 × sus seguidores) con «ese tubo… NO está de adorno» y la instalación armada paso a paso; la cuenta lo repite.",
+    "en_negocio": "Suites y casas contenedor en la Costa (Airbnb y segunda vivienda): responde la objeción número uno, «¿no es un horno?». Sin precio.",
+    "por_que_engancha": "Se mantiene lo viral: gancho «NO está de adorno», plano azul con dibujo que se arma, un problema cada 3 s y pregunta al final para comentar.",
+    "titulo": "Ese techo encima del techo NO está de adorno",
+    "texto": "Ese techo encima del techo de una casa contenedor en la Costa NO está de adorno.\nAsí la armamos, problema por problema: techo frío que devuelve el sol, segunda cubierta que le da sombra, espuma pegada a la chapa para que no condense, base elevada 60 cm contra la humedad y ventanas altas para que el aire caliente se vaya.\n¿Has entrado a una que parecía horno? Escríbenos HORNO y te mandamos cómo la hacemos en la Costa.",
+    "palabra": "HORNO",
+    "revisa": "Contenido técnico de la tropicalización de la Costa (scripts/presupuesto/cargotectura.py, docs/44). En la Sierra no lleva segunda cubierta: el reel dice «Costa». Sin voz: el original usa audio propio; Meta puede sumar música.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-horno.mp4"
+    ]
+  },
+  {
+    "id": "o2-valor",
+    "formato": "reel 9:16 · 27 s · sin voz (texto y dibujo)",
+    "archivos": [
+      "salida/o2-valor.mp4",
+      "reels/o2-valor.html"
+    ],
+    "black_friday": false,
+    "angulo": "Captación: el dueño que quiere vender a su precio emocional; se le explica cómo se calcula el valor de mercado",
+    "referente": {
+      "anunciante": "@theainmobiliaria (Instagram, guardado de Byron)",
+      "enlace": "https://www.instagram.com/reel/DfaAtoMR9yg/",
+      "dato": "95 K vistas, 47 × sus seguidores. «Tu casa tiene un precio emocional y un valor de mercado. Solo uno la vende.» + el método explicado. Se suma la idea de @martilleropro (DfOBfFREneB, 49 K, 18×: «¿el balcón vale lo mismo que la sala?»)."
+    },
+    "por_que": "@theainmobiliaria: 95 K vistas (47 × sus seguidores) con el mismo gancho y el método explicado; @martilleropro suma «cada metro pesa distinto».",
+    "en_negocio": "Captación de propiedades para corretaje: entra por la estimación de valor ($20 + IVA) o el avalúo (1 % del valor avaluado, mínimo $150 + IVA), del Catálogo 321.",
+    "por_que_engancha": "Contradice al dueño con cariño («solo uno la vende») y le da el método completo: se guarda y se manda a quien está por poner el cartel.",
+    "titulo": "Precio emocional o valor de mercado: solo uno vende",
+    "texto": "Tu casa tiene un precio emocional y un valor de mercado. Solo uno la vende.\nAsí se calcula el valor: no todos los metros valen igual (la sala no pesa lo mismo que el balcón), se compara con casas parecidas que se vendieron (no con las publicadas), se mira cuánto costaría hacerla hoy menos el desgaste y se ajusta por demanda, crédito y tiempo de venta.\nEscríbenos VALOR: estimación de valor $20 + IVA; avalúo completo 1 % del valor avaluado, mínimo $150 + IVA.",
+    "palabra": "VALOR",
+    "revisa": "Sin cifras de ejemplo (el original las usa «ilustrativas»; aquí está prohibido). Precios de estimación y avalúo del Catálogo 321.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-valor.mp4"
+    ]
+  },
+  {
+    "id": "o2-sol",
+    "formato": "reel 9:16 · 16 s · sin voz (fotos reales de obra)",
+    "archivos": [
+      "salida/o2-sol.mp4",
+      "reels/o2-sol.html"
+    ],
+    "black_friday": false,
+    "angulo": "Humor de obra: la frase que todo el que construye escuchó, sobre fotos reales de Byron en obra",
+    "referente": {
+      "anunciante": "@arqalejandroguzman (Instagram, guardado de Byron)",
+      "enlace": "https://www.instagram.com/reel/DfQ5DyeAdgK/",
+      "dato": "34 K vistas, 16 × sus seguidores; la cuenta repite. Humor de obra: una sola frase («Estudia para que no andes en el sol, decían…») sobre la obra vista en primera persona, con música lofi."
+    },
+    "por_que": "@arqalejandroguzman: 34 K vistas (16 × sus seguidores) con una sola frase sobre la obra; la cuenta repite el formato.",
+    "en_negocio": "Construcción de lujo llave en mano (desde $1.100 por m² + IVA); el remate dice quién construye.",
+    "por_que_engancha": "Chiste que se comparte entre arquitectos, ingenieros y maestros; 12 s sin vender nada y el remate de 4 s.",
+    "titulo": "Estudia para que no andes en el sol, decían…",
+    "texto": "Estudia para que no andes en el sol, decían… 😅\nConstructor, CEO de 321 y en la obra, bajo el sol. Así se construye bien.\nEscríbenos SOL y te mandamos el cotizador de tu casa.",
+    "palabra": "SOL",
+    "revisa": "Fotos reales de Byron en obra. El original lleva música lofi: Meta o Instagram pueden sumar una pista libre; aquí va sin sonido.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-sol.mp4"
+    ]
   }
 ]

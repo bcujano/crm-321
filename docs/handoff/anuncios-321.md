@@ -24,7 +24,18 @@
   salieron con **gpt-image-2** (llave OpenAI del servidor, 6 imágenes) y llevan «render del modelo» abajo, casi imperceptible. Las láminas y
   reels se hicieron con el mismo método de las fábricas (HTML dibujado en Chrome; HyperFrames 0.8.188 en `C:\Users\Byron David\hf-ola2-321`),
   pero **no pasaron por la cola del estudio local** (no se metió nada en `publicaciones_programadas`): son anuncios, no publicaciones.
-- Guardados de Instagram (punto 4 de la madre): no llegaron durante este tramo; cuando lleguen, se recrean aparte.
+- **Guardados de Instagram (2.º tramo, mismo día):** la madre pasó los virales de 321 (`anuncios.md` §2026-11-09). Se recrearon 3 como reels,
+  conservando gancho, formato y ritmo; quedaron en `ola2.json` (13 piezas en total):
+  - **o2-horno** (HORNO, 27 s): formato @stupy.doo (7,7 M, 26×): plano azul, «Ese techo encima del techo NO está de adorno», la casa
+    contenedor de la Costa se arma problema por problema con la tropicalización real (`scripts/presupuesto/cargotectura.py`).
+  - **o2-valor** (VALOR, 27 s): @theainmobiliaria (95 K, 47×) + la idea de @martilleropro: precio emocional vs. valor de mercado, el
+    método sin números de ejemplo; cierra con estimación $20 y avalúo 1 % (mín. $150) del catálogo. Línea de captación.
+  - **o2-sol** (SOL, 16 s): @arqalejandroguzman (34 K, 16×): «Estudia para que no andes en el sol, decían…» sobre fotos reales de Byron
+    en obra; remate «Constructor, CEO… y en el sol».
+  - No se recrearon: antorr.co (tablero de avance: 321 no tiene esa herramienta y sería prometer algo que no existe), fiallosinmobiliaria
+    (golpe aislado, arriendo puntual) y re.arq (queda para un carrusel de diseño interior).
+  - El Instagram del navegador integrado **no tiene sesión**: los reels se leyeron sin entrar (texto completo y un cuadro); no se pudo ver
+    el video entero.
 - **Para pautar (con el «dale»):** las de Black Friday van al conjunto `120253317532430220` (fin 27-nov); las normales, a un conjunto nuevo
   que empiece el 28-nov. Puntos a confirmar con Byron: en `ola2.json → revisa` (sobre todo «lo diseñamos y lo construimos» de LUJO y si
   las fotos de obra son de Le Paysage, en LLAVE).

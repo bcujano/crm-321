@@ -44,6 +44,13 @@ REF = {
                         "dato": "Quito, activo desde el 16-jul-2026: «Con Hola Valor, analiza la proyección financiera de cada unidad» y «Chatea con nosotros» en muchas versiones: datos de rentabilidad + chat."},
     "wolf": {"anunciante": "Wolf Industries (ADU y casas modulares)", "enlace": "https://www.facebook.com/ads/library/?id=2717230985338908",
              "dato": "«Discover the modular advantage… turn-key» activo desde el 6-ago-2026 y «Discover Your Property's Potential» (https://www.facebook.com/ads/library/?id=1070623841968875): empieza por el terreno del cliente."},
+    # Guardados de Instagram de Byron (madre ADS, 2026-11-09; docs/handoff/anuncios.md). Viral = vistas ≥ 10 × seguidores del autor.
+    "stupy": {"anunciante": "@stupy.doo (Instagram, guardado de Byron)", "enlace": "https://www.instagram.com/reel/DfCRoEnlM5j/",
+              "dato": "7,7 M de vistas, 26 × sus seguidores; 6 de sus 12 últimos reels pasan sus 300 K seguidores. «Ese tubo que sale de tu boiler… NO está de adorno»: esquema que arma la instalación problema por problema y cierra con una pregunta."},
+    "thea": {"anunciante": "@theainmobiliaria (Instagram, guardado de Byron)", "enlace": "https://www.instagram.com/reel/DfaAtoMR9yg/",
+             "dato": "95 K vistas, 47 × sus seguidores. «Tu casa tiene un precio emocional y un valor de mercado. Solo uno la vende.» + el método explicado. Se suma la idea de @martilleropro (DfOBfFREneB, 49 K, 18×: «¿el balcón vale lo mismo que la sala?»)."},
+    "guzman": {"anunciante": "@arqalejandroguzman (Instagram, guardado de Byron)", "enlace": "https://www.instagram.com/reel/DfQ5DyeAdgK/",
+               "dato": "34 K vistas, 16 × sus seguidores; la cuenta repite. Humor de obra: una sola frase («Estudia para que no andes en el sol, decían…») sobre la obra vista en primera persona, con música lofi."},
 }
 
 
@@ -394,6 +401,159 @@ tl.fromTo("#cta",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power4.out"}
                           f"Tu casa llave en mano, con el mismo equipo: construcción de lujo {etq}.\nEscríbenos LLAVE y te mandamos el cotizador de tu casa."),
                 "revisa": "Fotos reales de Byron y de Le Paysage (registro de obras propias). Confirmar que las fotos de obra son de Le Paysage; si son de otra obra de 321, cambiar «Así se construyó Le Paysage» por «Así construimos»."}
 
+    # ═══ RECREADOS DE LOS GUARDADOS (mismo gancho, formato y ritmo; tema y obra de 321) ═════════════════════════════
+    def o2_horno(self) -> dict:
+        """Formato @stupy.doo: plano azul, una casa contenedor dibujada que se arma problema por problema; rótulo en mayúsculas arriba.
+        Contenido real: tropicalización de la Costa de scripts/presupuesto/cargotectura.py (techo frío NEC, segunda cubierta ventilada,
+        espuma pegada a la chapa, base elevada 0,60 m, ventanas altas para ventilación cruzada)."""
+        pasos = [("t0", 0, 3.0, "Ese techo encima del techo NO está de adorno"),
+                 ("t1", 3.2, 2.8, "Un contenedor solo, al sol de la Costa: un horno"),
+                 ("t2", 6.2, 2.8, "Techo frío: pintura blanca que devuelve el sol"),
+                 ("t3", 9.2, 2.8, "Segunda cubierta: le da sombra al techo y el aire corre"),
+                 ("t4", 12.2, 2.8, "Espuma pegada a la chapa: sin hueco donde se condense"),
+                 ("t5", 15.2, 2.8, "Base elevada 60 cm: lejos de la humedad"),
+                 ("t6", 18.2, 2.8, "Ventanas altas: el aire caliente se va solo"),
+                 ("t7", 21.2, 5.8, "Si tu casa contenedor es un horno, le falta esto")]
+        rot = "".join(f'<div id="{i}" class="rot clip" data-start="{a}" data-duration="{d}">{palabras(t.upper())}</div>' for i, a, d, t in pasos)
+        flechas = "".join(f'<path class="aire" d="M{x} 975 h70 m-16 -10 l16 10 l-16 10" />' for x in (230, 420, 610))
+        cuerpo = f"""
+<div id="plano"></div>
+<svg id="dib" viewBox="0 0 1080 1920" width="1080" height="1920">
+ <g id="sol"><circle cx="880" cy="700" r="56"/>{''.join(f'<line x1="{880 + 80 * __import__("math").cos(k * 0.785):.0f}" y1="{700 + 80 * __import__("math").sin(k * 0.785):.0f}" x2="{880 + 110 * __import__("math").cos(k * 0.785):.0f}" y2="{700 + 110 * __import__("math").sin(k * 0.785):.0f}"/>' for k in range(8))}</g>
+ <line class="suelo" x1="80" y1="1290" x2="1000" y2="1290"/>
+ <g id="plintos"><rect x="210" y="1230" width="40" height="60"/><rect x="830" y="1230" width="40" height="60"/><rect x="520" y="1230" width="40" height="60"/></g>
+ <g id="caja">
+  <rect class="cont" x="190" y="1010" width="700" height="260"/>
+  {''.join(f'<line class="corr" x1="{x}" y1="1014" x2="{x}" y2="1266"/>' for x in range(230, 890, 40))}
+  <rect id="techo" x="190" y="1000" width="700" height="14"/>
+  <rect id="espuma" x="204" y="1024" width="672" height="232"/>
+  <g id="vent"><rect x="214" y="1032" width="90" height="34"/><rect x="776" y="1032" width="90" height="34"/>
+   <path class="sale" d="M260 1030 v-60 m-12 14 l12 -14 l12 14"/><path class="sale" d="M820 1030 v-60 m-12 14 l12 -14 l12 14"/></g>
+ </g>
+ <g id="cub"><line x1="150" y1="930" x2="930" y2="930" class="lam"/><line x1="200" y1="930" x2="200" y2="1000"/><line x1="880" y1="930" x2="880" y2="1000"/>{flechas}</g>
+ <g id="calor">{''.join(f'<path d="M{x} 990 q10 -20 0 -40 q-10 -20 0 -40"/>' for x in (300, 460, 620, 780))}</g>
+</svg>
+{rot}
+<div id="preg" class="clip" data-start="22.4" data-duration="4.6">¿Has entrado a una que parecía horno?</div>
+<div id="cta" class="clip" data-start="23.4" data-duration="3.6"><span class="p">Escribe HORNO</span><br><span class="f">y te mandamos cómo la hacemos en la Costa</span></div>"""
+        css = """#plano{position:absolute;inset:0;background:#0d2347;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px}
+#dib{position:absolute;inset:0}#dib *{fill:none;stroke:#f2ece1;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#dib .corr{stroke-width:2;opacity:.35}#dib .suelo{stroke-width:4;opacity:.7}#sol circle,#sol line{stroke:#ffcf5a}#sol circle{fill:#ffcf5a}
+#dib #techo{fill:#ffffff;stroke:#ffffff}#dib #espuma{stroke:#ffcf5a;stroke-dasharray:14 10;stroke-width:6}#dib #plintos rect{fill:#8fa3c4;stroke:#f2ece1}
+#dib .aire{stroke:#7fd4ff;stroke-width:5}#dib #calor path{stroke:#e0572b;stroke-width:5}#dib .sale{stroke:#e0572b}#dib #vent rect{fill:rgba(127,212,255,.25)}
+.rot{position:absolute;left:70px;right:70px;top:230px;font-family:"Archivo Black",sans-serif;font-size:78px;line-height:1.05;color:#fff;text-align:center}.rot .w{display:inline-block}
+#preg{position:absolute;left:70px;right:70px;top:1320px;text-align:center;font-size:42px;color:#f2ece1}"""
+        tl = """fijo("#t0");
+const ocultos=["#cub","#espuma","#plintos","#vent"];
+tl.fromTo(ocultos,{opacity:1},{opacity:0,duration:0.4,ease:"power3.in"},2.8);
+tl.fromTo(["#caja","#cub"],{y:-40},{y:0,duration:0.4,ease:"power3.in"},2.8);
+tl.fromTo("#techo",{fill:"#ffffff",stroke:"#ffffff"},{fill:"#e0572b",stroke:"#e0572b",duration:0.6,ease:"power2.inOut",immediateRender:false},3.2);
+tl.fromTo("#calor",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},3.4);
+tl.fromTo(".aire",{x:-40},{x:120,duration:2.6,ease:"none"},0);
+tl.fromTo("#calor path",{y:0},{y:-30,duration:2.8,ease:"none"},3.2);
+tl.to("#techo",{fill:"#ffffff",stroke:"#ffffff",duration:0.6,ease:"power2.inOut"},6.2);
+tl.to("#calor",{opacity:0.35,duration:0.5,ease:"power2.inOut"},6.4);
+tl.fromTo("#cub",{opacity:0,y:-40},{opacity:1,y:0,duration:0.6,ease:"power4.out",immediateRender:false},9.2);
+tl.to("#calor",{opacity:0,duration:0.5,ease:"power3.in"},9.6);
+tl.fromTo(".aire",{x:-40},{x:120,duration:2.6,ease:"none",immediateRender:false},9.6);
+tl.fromTo("#espuma",{opacity:0},{opacity:1,duration:0.5,ease:"power2.out",immediateRender:false},12.3);
+tl.fromTo("#caja",{y:0},{y:-40,duration:0.8,ease:"power4.out",immediateRender:false},15.3);
+tl.fromTo("#cub",{y:0},{y:-40,duration:0.8,ease:"power4.out",immediateRender:false},15.3);
+tl.fromTo("#plintos",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out",immediateRender:false},15.4);
+tl.fromTo("#vent",{opacity:0},{opacity:1,duration:0.5,ease:"power2.out",immediateRender:false},18.3);
+tl.fromTo(".sale",{y:0},{y:-40,duration:2.4,ease:"none"},18.5);
+tl.fromTo("#dib",{scale:1},{scale:1.06,duration:27,ease:"none",transformOrigin:"540px 1100px"},0);
+const L=[["#t1",3.2,6.0],["#t2",6.2,9.0],["#t3",9.2,12.0],["#t4",12.2,15.0],["#t5",15.2,18.0],["#t6",18.2,21.0]];
+sale("#t0",2.85); L.forEach(([s,a,b])=>{entra(s,a);sale(s,b-0.25);}); entra("#t7",21.2);
+aparece("#preg",22.4,27.5);
+tl.fromTo("#cta",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power4.out"},23.4);"""
+        return {"reel": (cuerpo, css, tl, 27, []), "formato": "reel 9:16 · 27 s · sin voz (esquema animado)", "palabra": "HORNO", "ref": "stupy", "bf": False,
+                "angulo": "Detalle de obra que todos ven y nadie entiende: el techo encima del techo, armado problema por problema",
+                "en_negocio": "Suites y casas contenedor en la Costa (Airbnb y segunda vivienda): responde la objeción número uno, «¿no es un horno?». Sin precio.",
+                "por_que": "@stupy.doo: 7,7 M de vistas (26 × sus seguidores) con «ese tubo… NO está de adorno» y la instalación armada paso a paso; la cuenta lo repite.",
+                "por_que_engancha": "Se mantiene lo viral: gancho «NO está de adorno», plano azul con dibujo que se arma, un problema cada 3 s y pregunta al final para comentar.",
+                "titulo": "Ese techo encima del techo NO está de adorno",
+                "texto": ("Ese techo encima del techo de una casa contenedor en la Costa NO está de adorno.\n"
+                          "Así la armamos, problema por problema: techo frío que devuelve el sol, segunda cubierta que le da sombra, espuma pegada a la chapa "
+                          "para que no condense, base elevada 60 cm contra la humedad y ventanas altas para que el aire caliente se vaya.\n"
+                          "¿Has entrado a una que parecía horno? Escríbenos HORNO y te mandamos cómo la hacemos en la Costa."),
+                "revisa": "Contenido técnico de la tropicalización de la Costa (scripts/presupuesto/cargotectura.py, docs/44). En la Sierra no lleva segunda cubierta: el reel dice «Costa». Sin voz: el original usa audio propio; Meta puede sumar música."}
+
+    def o2_valor(self) -> dict:
+        """Formato @theainmobiliaria (+ idea de @martilleropro): gancho «precio emocional vs valor de mercado» y el método, sin números de ejemplo."""
+        est, av = self.d.catalogo["ESTIMACION_VALOR"], self.d.catalogo["AVALUO"]
+        pasos = [("t1", 4.4, "No todos los metros valen igual.", "La sala cubierta no pesa lo mismo que el balcón o la terraza."),
+                 ("t2", 8.6, "Se compara con lo vendido.", "Casas parecidas de tu zona que se vendieron, no las que siguen publicadas."),
+                 ("t3", 12.8, "Cuánto costaría hacerla hoy.", "Terreno + construirla de nuevo − el desgaste por edad y estado."),
+                 ("t4", 17.0, "Y se ajusta al mercado.", "Demanda de la zona, acceso a crédito y tiempo de venta.")]
+        bloques = "".join(f'<div id="{i}" class="tit clip" data-start="{a}" data-duration="4">{palabras(t)}</div>'
+                          f'<div id="{i}n" class="nota clip" data-start="{a + 0.5}" data-duration="3.5">{n}</div>' for i, a, t, n in pasos)
+        cuerpo = f"""
+<div id="fondo"></div>
+<svg id="casa" viewBox="0 0 1080 1920" width="1080" height="1920"><path d="M290 1500 V1180 L540 990 L790 1180 V1500 Z"/><rect x="490" y="1360" width="100" height="140"/>
+ <rect id="balc" x="790" y="1240" width="170" height="60"/><line x1="790" y1="1240" x2="960" y2="1240"/></svg>
+<div id="emo" class="tag">PRECIO EMOCIONAL</div><div id="mer" class="tag">VALOR DE MERCADO</div>
+<div id="t0" class="tit clip" data-start="0" data-duration="4.2">{palabras('Tu casa tiene un precio emocional y un valor de mercado. Solo uno la vende.')}</div>
+{bloques}
+<div id="t5" class="tit clip" data-start="21.2" data-duration="5.8">{palabras('Con el precio emocional, la casa pasa meses publicada… y se baja igual.')}</div>
+<div id="cta" class="clip" data-start="23" data-duration="4"><span class="p">Escribe VALOR</span><br><span class="f">estimación {est} · avalúo {av}</span></div>"""
+        css = """#fondo{position:absolute;inset:0;background:#f4efe7}#root{color:#141210}.tit{color:#141210;font-size:104px}
+.nota{background:#141210;color:#f4efe7;top:780px}#casa{position:absolute;inset:0}#casa *{fill:none;stroke:#141210;stroke-width:6;stroke-linejoin:round}
+#casa #balc{fill:rgba(180,88,43,.35);stroke:#b4582b}
+.tag{position:absolute;top:1560px;font-weight:600;font-size:30px;padding:16px 24px;border-radius:999px;letter-spacing:.06em}
+#emo{left:70px;background:#e9b48f;color:#141210}#mer{right:70px;background:#141210;color:#f4efe7}#marca{color:#b4582b}
+#cta .p{background:#141210;color:#f4efe7}#cta .f{color:#5d554c;font-size:30px}#cta{bottom:180px}"""
+        tl = """fijo("#t0");
+tl.fromTo("#emo",{opacity:1,scale:1},{opacity:1,scale:1,duration:0.01},0);tl.fromTo("#mer",{opacity:0,y:20},{opacity:1,y:0,duration:0.4,ease:"power4.out"},1.6);
+tl.to("#emo",{opacity:0.25,duration:0.4,ease:"power2.inOut"},3.4);
+sale("#t0",4.0);
+[["#t1",4.4],["#t2",8.6],["#t3",12.8],["#t4",17.0]].forEach(([s,a])=>{entra(s,a);sale(s,a+3.75);aparece(s+"n",a+0.5,a+3.75);});
+tl.fromTo("#balc",{opacity:0.2},{opacity:1,duration:0.4,ease:"power2.out"},5.0);
+tl.to("#balc",{opacity:0.2,duration:0.4,ease:"power2.out"},8.2);
+tl.fromTo("#casa",{y:0},{y:-20,duration:27,ease:"none"},0);
+entra("#t5",21.2);
+tl.to(["#emo","#mer"],{opacity:0,duration:0.4,ease:"power3.in"},22.4);
+tl.fromTo("#cta",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power4.out"},23);"""
+        return {"reel": (cuerpo, css, tl, 27, []), "formato": "reel 9:16 · 27 s · sin voz (texto y dibujo)", "palabra": "VALOR", "ref": "thea", "bf": False,
+                "angulo": "Captación: el dueño que quiere vender a su precio emocional; se le explica cómo se calcula el valor de mercado",
+                "en_negocio": f"Captación de propiedades para corretaje: entra por la estimación de valor ({est}) o el avalúo ({av}), del Catálogo 321.",
+                "por_que": "@theainmobiliaria: 95 K vistas (47 × sus seguidores) con el mismo gancho y el método explicado; @martilleropro suma «cada metro pesa distinto».",
+                "por_que_engancha": "Contradice al dueño con cariño («solo uno la vende») y le da el método completo: se guarda y se manda a quien está por poner el cartel.",
+                "titulo": "Precio emocional o valor de mercado: solo uno vende",
+                "texto": ("Tu casa tiene un precio emocional y un valor de mercado. Solo uno la vende.\n"
+                          "Así se calcula el valor: no todos los metros valen igual (la sala no pesa lo mismo que el balcón), se compara con casas parecidas que se vendieron "
+                          "(no con las publicadas), se mira cuánto costaría hacerla hoy menos el desgaste y se ajusta por demanda, crédito y tiempo de venta.\n"
+                          f"Escríbenos VALOR: estimación de valor {est}; avalúo completo {av}."),
+                "revisa": "Sin cifras de ejemplo (el original las usa «ilustrativas»; aquí está prohibido). Precios de estimación y avalúo del Catálogo 321."}
+
+    def o2_sol(self) -> dict:
+        """Formato @arqalejandroguzman: una sola frase de humor sostenida sobre la obra vista de cerca; el remate de marca al final, corto."""
+        fotos = ["obra-losa-montanas.webp", "obra-contrapicado.webp", "obra-amanecer.webp", "obra-equipo-planos.webp"]
+        imgs = "".join(f'<img id="f{i}" class="ff clip" src="medios/{f}" data-start="{i * 3}" data-duration="3.6">' for i, f in enumerate(fotos))
+        cuerpo = f"""{imgs}
+<div id="frase" class="clip" data-start="0" data-duration="12">Estudia para que no andes en el sol, decían…</div>
+<div id="fin" class="clip" data-start="12" data-duration="4"></div>
+<div id="t9" class="tit clip" data-start="12.2" data-duration="3.8">{palabras('Constructor, CEO… y en el sol.')}</div>
+<div id="cta" class="clip" data-start="13" data-duration="3"><span class="p">Escribe SOL</span><br><span class="f">y te mandamos el cotizador de tu casa</span></div>"""
+        css = """.ff{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+#frase{position:absolute;left:120px;right:120px;top:900px;text-align:center;font-weight:600;font-size:46px;line-height:1.3;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+#fin{position:absolute;inset:0;background:rgba(12,11,10,.72)}"""
+        tl = """for(let i=0;i<4;i++){ tl.fromTo("#f"+i,{scale:1.0,y:0},{scale:1.12,y:-30,duration:3.6,ease:"none"},i*3); if(i) tl.fromTo("#f"+i,{opacity:0},{opacity:1,duration:0.3,ease:"power2.inOut"},i*3); }
+tl.fromTo("#frase",{opacity:1},{opacity:1,duration:0.01},0);
+tl.to("#frase",{opacity:0,duration:0.3,ease:"power3.in"},11.7);
+tl.fromTo("#fin",{opacity:0},{opacity:1,duration:0.4,ease:"power2.inOut"},12);
+entra("#t9",12.2);
+tl.fromTo("#cta",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power4.out"},13);"""
+        return {"reel": (cuerpo, css, tl, 16, [(BYRON / f) for f in fotos]), "formato": "reel 9:16 · 16 s · sin voz (fotos reales de obra)", "palabra": "SOL", "ref": "guzman", "bf": False,
+                "angulo": "Humor de obra: la frase que todo el que construye escuchó, sobre fotos reales de Byron en obra",
+                "en_negocio": f"Construcción de lujo llave en mano ({self.d.catalogo['CONSTRUCCION_LUJO']}); el remate dice quién construye.",
+                "por_que": "@arqalejandroguzman: 34 K vistas (16 × sus seguidores) con una sola frase sobre la obra; la cuenta repite el formato.",
+                "por_que_engancha": "Chiste que se comparte entre arquitectos, ingenieros y maestros; 12 s sin vender nada y el remate de 4 s.",
+                "titulo": "Estudia para que no andes en el sol, decían…",
+                "texto": ("Estudia para que no andes en el sol, decían… 😅\nConstructor, CEO de 321 y en la obra, bajo el sol. Así se construye bien.\n"
+                          "Escríbenos SOL y te mandamos el cotizador de tu casa."),
+                "revisa": "Fotos reales de Byron en obra. El original lleva música lofi: Meta o Instagram pueden sumar una pista libre; aquí va sin sonido."}
+
 
 def palabras(t: str) -> str:
     return " ".join(f'<span class="w">{w}</span>' for w in t.split())
@@ -403,6 +563,7 @@ REEL_BASE = """<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script><style>
 @font-face{font-family:"Instrument Serif";src:url("fuentes/instrument-serif-400-latin.woff2") format("woff2")}
 @font-face{font-family:"Inter";font-weight:400;src:url("fuentes/inter-400-latin.woff2") format("woff2")}
+@font-face{font-family:"Archivo Black";src:url("fuentes/archivo-black-400-latin.woff2") format("woff2")}
 @font-face{font-family:"Inter";font-weight:600;src:url("fuentes/inter-600-latin.woff2") format("woff2")}
 :root{--negro:#0c0b0a;--crema:#f2ece1;--laton:#c8a875;--suave:#d6cfc2}
 *{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:var(--negro)}
@@ -440,7 +601,7 @@ def render_reel(pid: str, reel: tuple) -> Path:
         shutil.rmtree(d)
     (d / "medios").mkdir(parents=True)
     (d / "fuentes").mkdir()
-    for f in ["instrument-serif-400-latin.woff2", "inter-400-latin.woff2", "inter-600-latin.woff2"]:
+    for f in ["instrument-serif-400-latin.woff2", "inter-400-latin.woff2", "inter-600-latin.woff2", "archivo-black-400-latin.woff2"]:
         shutil.copy(FUENTES_HF / f, d / "fuentes" / f)
     for m in medios:
         m = Path(m) if isinstance(m, Path) else FOTOS / m
@@ -467,7 +628,7 @@ def main() -> None:
     x = a.parse_args()
     SALIDA.mkdir(exist_ok=True)
     o = Ola2()
-    ids = ["o2_mar", "o2_cerca", "o2_estudio", "o2_lujo", "o2_total", "o2_playa", "o2_lote", "o2_semanas", "o2_valle", "o2_llave"]
+    ids = ["o2_mar", "o2_cerca", "o2_estudio", "o2_lujo", "o2_total", "o2_playa", "o2_lote", "o2_semanas", "o2_valle", "o2_llave", "o2_horno", "o2_valor", "o2_sol"]
     if x.solo:
         ids = [x.solo.replace("-", "_")]
     from playwright.sync_api import sync_playwright
@@ -506,7 +667,7 @@ def main() -> None:
                            "revisa": p["revisa"]}
             print("ok", pid, archivos[0])
         nav.close()
-    orden = [i.replace("_", "-") for i in ["o2_mar", "o2_cerca", "o2_estudio", "o2_lujo", "o2_total", "o2_playa", "o2_lote", "o2_semanas", "o2_valle", "o2_llave"]]
+    orden = [i.replace("_", "-") for i in ["o2_mar", "o2_cerca", "o2_estudio", "o2_lujo", "o2_total", "o2_playa", "o2_lote", "o2_semanas", "o2_valle", "o2_llave", "o2_horno", "o2_valor", "o2_sol"]]
     (AQUI / "ola2.json").write_text(json.dumps([salida[k] for k in orden if k in salida], ensure_ascii=False, indent=2), encoding="utf-8")
 
 
