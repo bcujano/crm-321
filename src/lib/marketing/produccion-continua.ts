@@ -5,6 +5,7 @@
 // Todo sale de datos (marca, estilos aprobados, agenda): otra empresa lo usa cambiando su ficha de marca, no el código.
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { registrarEventos } from '@/lib/marketing/eventos'
+import { adjuntoDeGuardado, marcarGuardadosUsados, siguienteGuardado } from '@/lib/marketing/guardados'
 import type { Linea } from '@/lib/marketing/marcas'
 
 export interface TurnoProduccion { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[]; lineas?: Linea[] }   // lineas: la marca con dos líneas (Byron) las alterna por día
@@ -87,7 +88,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
     .gte('fecha_programada', new Date(ahora - 86400e3).toISOString()).lte('fecha_programada', new Date(ahora + (horizonte + 1) * 86400e3).toISOString())
   const agenda = (ag || []) as { fecha_programada: string; tipo: string; cuenta: string | null; estilo: string | null }[]
   const cuentaDe = (c: string | null) => c || process.env.META_INSTAGRAM_USER_ID || ''
-  const filas: Record<string, unknown>[] = []
+  const filas: Record<string, unknown>[] = [], usosGuardados: { guardado_id: string; pieza_id: string }[] = []
   for (const m of marcas) {
     const pr = m.contenido.produccion!, ig = m.contenido.redes!.ig_id!
     // Temas ya hechos en esta cuenta: el agente no los repite
@@ -122,9 +123,14 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           prueba ? `FORMA DE GANCHO A PROBAR EN ESTA PIEZA (prueba medida; úsala, con la voz del estilo): ${prueba.texto}. Escribe en salida/viral.json "tipo_gancho": "${prueba.id}".` : '',
           contextoMarca(m, linea, temasHechos)].filter(Boolean).join('\n')
         const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}) }
+        // Guardados de Instagram (Byron, 2026-11-08): si hay uno sin usar que le sirve a esta cuenta, la pieza lo recrea con su estilo y su voz
+        const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
+        const g = m.contenido.cuenta ? await siguienteGuardado(db, { cuentaMarca: m.contenido.cuenta, lineas: linea ? [linea] : lineasMarca, tipo: t.tipo, excluir: usosGuardados.map((u) => u.guardado_id) }) : null
+        if (g) Object.assign(p, { adjuntos: [adjuntoDeGuardado(g)], recrear_referencia: true, guardado_id: g.id })
         const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea })
         if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
         filas.push(filaPieza(m, t.tipo, cuando, p))
+        if (g) usosGuardados.push({ guardado_id: g.id, pieza_id: '' })
         delDia.push({ fecha_programada: cuando.toISOString(), tipo: t.tipo, cuenta: ig, estilo })
         cupo--
       }
@@ -139,6 +145,9 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   if (error) throw error
   const creadas = ((ins || []) as { id: string; tipo: string; fecha_programada: string; propiedad_nombre: string; parametros: { estilo?: string } }[])
     .map((x) => ({ id: x.id, marca: x.propiedad_nombre, fecha: x.fecha_programada, tipo: x.tipo, estilo: x.parametros?.estilo || '' }))
+  // Cada guardado tomado queda marcado con su pieza: no se recrea dos veces
+  await marcarGuardadosUsados(db, ((ins || []) as { id: string; parametros: { guardado_id?: string } }[])
+    .filter((x) => x.parametros?.guardado_id).map((x) => ({ guardado_id: x.parametros.guardado_id!, pieza_id: x.id })))
   await registrarEventos(db, creadas.map((c) => ({ pieza_id: c.id, tipo: 'creada' as const, actor: 'producción continua', detalle: { herramienta: 'continua', marca: c.marca, estilo: c.estilo, tipo: c.tipo } })))
   return { creadas, omitidos }
 }
