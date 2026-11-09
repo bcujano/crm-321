@@ -4,6 +4,27 @@
 > El sistema inmobiliario para colegas lo vende Byron **a través de AiUDA**: lo pauta la subsesión de AiUDA, no esta.
 > Nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-09 (noche) · Ola 2: audio en los 5 reels
+
+Byron revisó la página y dijo «está sin audio». Ahora R1, R2, R3, V1 y V2 tienen la voz de Byron, clonada en su PC
+(`motor/estudio_audio.voz_wav(texto, "Byron")`, Chatterbox, sin cuota), con música y sonidos de `mezclar()`. La imagen no se tocó.
+
+- **Voz:** se usó con el estudio en `listo: true` y la tarjeta casi libre. Esta sesión es la única que usa la voz local.
+- **Guion:** primera persona, sin cifras nuevas, pasado por `pronunciar()`. Una toma por reel, saneada con `sanear()`.
+- **Comprobación:** cada toma se transcribió con Gemini y se repitió la que tenía fallos. Las que empiezan con «¿» perdían el arranque, así que se reescribieron sin pregunta inicial.
+- **Música:**
+
+  | Reel | Música y sonidos |
+  |---|---|
+  | TRUCO | Oscura, con tensión |
+  | MINUTOS | Ligera |
+  | CROQUIS | De suspenso a épica |
+  | OBJECIÓN | Tranquila, con un sonido por burbuja |
+  | IDEAS | Alegre, con un «tic» por parada |
+
+- **Duración:** la voz no se aceleró. TRUCO (18,9 s) y MINUTOS (20,1 s) sostienen el cuadro final unos 3 s.
+- **Archivos:** los MP4 mudos quedan en `ola2/reels/mudos/` (fuera de git) para volver a mezclar. Los guiones y el plan de sonidos están en `ola2/audio/voz_reels.py` y `ola2/audio/mezcla_reels.py`. Las rutas de trabajo apuntan a la carpeta temporal de la sesión: hay que cambiarlas para volver a correrlos.
+
 ## 2026-11-09 (tarde) · Ola 2: 3 recreaciones de virales de los guardados de Byron, por revisar
 
 ADS pasó los guardados virales (vistas ≥ 10 × seguidores; tabla en `docs/handoff/anuncios.md` §2026-11-09). Se recrearon 3, con la estructura viral intacta y el tema inmobiliario. Todo está en `ola2.json` (V1–V3):

@@ -136,7 +136,7 @@
     },
     {
       "id": "R1",
-      "formato": "Reel 9:16 (1080×1920, 14 s, sin audio)",
+      "formato": "Reel 9:16 (1080×1920, 14 s, con audio)",
       "archivos": [
         "reels/r1-croquis.mp4"
       ],
@@ -149,11 +149,12 @@
       "texto": "El error que más cuesta no aparece en la obra. Se dibuja mucho antes, en el anteproyecto. Te regalo la lista de control de 15 puntos que reviso antes de mostrarlo.\n\nEscríbeme CROQUIS por WhatsApp y te la mando.",
       "palabra": "CROQUIS",
       "regalo": "/byroncujano/regalo-anteproyecto",
-      "revisa": "Sin voz ni música (la cuota de Gemini para voz e imagen está agotada). Si Byron quiere audio, se le agrega antes de subir. «15» sale de la guía."
+      "revisa": "«15» sale de la guía.",
+      "audio": "Voz de Byron (clonada en local), música de suspenso que sube a épica en el plano y golpes en cada cambio. Guion hablado en primera persona, sin cifras nuevas; mezcla a −16 LUFS con la música bajando cuando habla."
     },
     {
       "id": "R2",
-      "formato": "Reel 9:16 (1080×1920, 16,5 s, sin audio)",
+      "formato": "Reel 9:16 (1080×1920, 16,5 s, con audio)",
       "archivos": [
         "reels/r2-objecion.mp4"
       ],
@@ -166,11 +167,12 @@
       "texto": "«Está caro». «Me da miedo comprar en planos». «Lo voy a pensar». Te regalo las respuestas que uso en preventa y el guion completo de la llamada.\n\nEscríbeme OBJECIÓN por WhatsApp y te lo mando.",
       "palabra": "OBJECION",
       "regalo": "/byroncujano/regalo-llamada",
-      "revisa": "Sin audio. La palabra se reconoce con o sin tilde (OBJECIÓN = OBJECION). La respuesta del fideicomiso dice «te muestro lo que ya construimos»: es de la guía."
+      "revisa": "La palabra se reconoce con o sin tilde (OBJECIÓN = OBJECION). La respuesta del fideicomiso dice «te muestro lo que ya construimos»: es de la guía.",
+      "audio": "Voz de Byron, música tranquila y un sonido de notificación o «pop» por cada burbuja. Guion hablado en primera persona, sin cifras nuevas; mezcla a −16 LUFS con la música bajando cuando habla."
     },
     {
       "id": "R3",
-      "formato": "Reel 9:16 (1080×1920, 16 s, sin audio)",
+      "formato": "Reel 9:16 (1080×1920, 16 s, con audio)",
       "archivos": [
         "reels/r3-ideas.mp4"
       ],
@@ -183,7 +185,8 @@
       "texto": "¿No sabes qué publicar de tu preventa? Te regalo 30 ideas de contenido y el plan de lanzamiento día por día que uso para probar un proyecto antes de construirlo.\n\nEscríbeme IDEAS por WhatsApp y te las mando.",
       "palabra": "IDEAS",
       "regalo": "/byroncujano/regalo-lanzamiento",
-      "revisa": "Sin audio. «30» sale de la guía. Mismo regalo que LANZAMIENTO de la ola 1."
+      "revisa": "«30» sale de la guía. Mismo regalo que LANZAMIENTO de la ola 1.",
+      "audio": "Voz de Byron, música alegre y un «tic» en cada parada de la ruleta. Guion hablado en primera persona, sin cifras nuevas; mezcla a −16 LUFS con la música bajando cuando habla."
     },
     {
       "id": "C1",
@@ -253,7 +256,7 @@
     },
     {
       "id": "V1",
-      "formato": "Reel 9:16 (1080×1920, 16 s, sin audio) · recreación de un viral",
+      "formato": "Reel 9:16 (1080×1920, 18,9 s, con audio) · recreación de un viral",
       "archivos": [
         "reels/v1-truco.mp4"
       ],
@@ -266,11 +269,12 @@
       "texto": "Formas poco obvias de ganar con un terreno, parte 1. Casi todos hacen una casa. El desarrollador hace departamentos, los vende antes de construir y, con esas preventas, el banco le presta. Te regalo la lista de lo que pide el banco para el crédito puente.\n\nEscríbeme TRUCO por WhatsApp y te lo mando.",
       "palabra": "TRUCO",
       "regalo": "/byroncujano/regalo-credito-puente",
-      "revisa": "Sin precios ni montos. Los 12 departamentos y los 4 vendidos son ilustrativos y en pantalla dice «EJEMPLO ILUSTRATIVO». El original dice «poco éticas»; aquí es «poco obvias», porque es el mecanismo real de la preventa. Sin audio (el original usa voz)."
+      "revisa": "Sin precios ni montos. Los 12 departamentos y los 4 vendidos son ilustrativos y en pantalla dice «EJEMPLO ILUSTRATIVO». El original dice «poco éticas»; aquí es «poco obvias», porque es el mecanismo real de la preventa.",
+      "audio": "Voz de Byron, música oscura con tensión (como el original), golpe del edificio, tics de ventanas, monedas del banco. Se sostiene el cuadro final 2,9 s para que quepa la voz. Guion hablado en primera persona, sin cifras nuevas; mezcla a −16 LUFS con la música bajando cuando habla."
     },
     {
       "id": "V2",
-      "formato": "Reel 9:16 (1080×1920, 17 s, sin audio) · recreación de un viral",
+      "formato": "Reel 9:16 (1080×1920, 20,1 s, con audio) · recreación de un viral",
       "archivos": [
         "reels/v2-minutos.mp4"
       ],
@@ -283,7 +287,8 @@
       "texto": "¿Por qué tantos piden información de un departamento y nunca contestan? Escribir cuesta un clic y olvidarse no cuesta nada. Cada hora sin respuesta, el interés se enfría. Un solo cambio: contestar en menos de 5 minutos y agendar ahí mismo. Te regalo el guion de esa primera llamada.\n\nEscríbeme MINUTOS por WhatsApp y te lo mando.\n\n¿Tú en cuánto contestas? Te leo.",
       "palabra": "MINUTOS",
       "regalo": "/byroncujano/regalo-llamada",
-      "revisa": "Sin cifras de estudios: la cuadrícula y el reloj son ilustrativos («EJEMPLO ILUSTRATIVO» en pantalla). La regla de menos de 5 minutos sale de la guía de lanzamiento de Byron. Sin audio."
+      "revisa": "Sin cifras de estudios: la cuadrícula y el reloj son ilustrativos («EJEMPLO ILUSTRATIVO» en pantalla). La regla de menos de 5 minutos sale de la guía de lanzamiento de Byron.",
+      "audio": "Voz de Byron, música ligera (como el original), tics del reloj y un sonido al volver a encender. Se sostiene el cuadro final 3,1 s para que quepa la voz. Guion hablado en primera persona, sin cifras nuevas; mezcla a −16 LUFS con la música bajando cuando habla."
     },
     {
       "id": "V3",
@@ -327,7 +332,7 @@
   "palabras_revisadas": "No chocan con las de AiUDA (palabras-anuncio.json), ni con las de Black Friday de 321, ni con las 7 de la ola 1. Se evitó PLANOS porque PLANO ya existe.",
   "no_se_pudo": [
     "Fotos con IA: Higgsfield pide un plan pagado («Requires basic plan or higher») y la llave de Google AI tiene la cuota de imágenes agotada (429). No se gastó nada. Las 4 fotos usan fotos reales de Byron y de sus obras.",
-    "Audio de los reels: sin voz (cuota de Gemini agotada) ni música. Se puede agregar antes de subir.",
     "Guardados: el navegador integrado no tiene sesión de Instagram, así que los reels se vieron por fotogramas y por su texto, sin el audio original. Las recreaciones copian la estructura visual y el ritmo de los subtítulos, no la voz."
-  ]
+  ],
+  "voz": "Los 5 reels llevan la voz de Byron clonada en su PC (Chatterbox, motor/estudio_audio.voz_wav «Byron»), una toma por reel, saneada y verificada con transcripción."
 }
