@@ -2,6 +2,22 @@
 
 Dueño único de esta área: la sesión «aiuda-seguimiento». Del lado de 321 solo toca los controles que impiden que las líneas se crucen.
 
+## 2026-11-09 · Bienvenida de clientes nuevos de AiUDA
+
+Byron (2026-11-08): agradecer a cada cliente nuevo de AiUDA su sistema por el número de AiUDA, «debe ajustarse a cada caso automáticamente».
+- Plantilla `aiuda_bienvenida_cliente` (MARKETING, es): APROBADA en Meta (la registró Byron; encabezado fijo «Tu empresa ya tiene IA!!!»).
+  Variables {{1}} nombre, {{2}} componentes en una sola frase. Texto y nombre en `academy_config` · `aiuda_bienvenida` (también en SQL 106).
+- Flujo: CREATOR avisa «Propuesta ACEPTADA» con `metadata.componentes` (nombres de catálogo y entregables del módulo a medida del paquete
+  aceptado; commit b6fd822 en system-creator) → `webhook` → `prepararBienvenida` deja una actividad «nota» con `metadata.bienvenida`
+  (pendiente/enviada/fallida/cancelada), componentes limpios (mayúsculas → tildes) y hora = 7:00 Ecuador del día siguiente.
+- Ficha del cliente ganado de AiUDA: bloque «Bienvenida de AiUDA» (componentes editables, texto final, Aprobar / Cancelar / Reactivar).
+- Envío: cron de Academy (n8n «iAcademy · Seguimientos», cada 5 min, todo el día) → `enviarBienvenidas`. Sale solo si está aprobada en la
+  ficha o si el interruptor `bienvenida_aiuda` (Panel de Control, SQL 106, APAGADO) está encendido, y si la plantilla está APPROVED.
+- Código: `lib/aiuda/bienvenida(-reglas).ts`, `api/leads/[id]/bienvenida`, `components/aiuda/BienvenidaAiuda.tsx`, `lib/lecturas-bienvenida.ts`,
+  término `bienvenida_aiuda` del glosario. Pruebas: `aiuda-bienvenida.test.ts` y `scripts/aiuda-pruebas/bienvenida.mts` (teléfono 999).
+- Juan Montes (Tech Montes EC): bienvenida aprobada por orden de Byron para el 2026-11-09 7:00 con su lista de 8 componentes.
+- Pendiente de Byron: pegar SQL 106 (crea el interruptor en el Panel; mientras tanto vale «apagado»).
+
 ## 2026-11-08 · El agente reconoce las palabras de los anuncios de AiUDA (pedido de la sesión de anuncios)
 
 Los anuncios de AiUDA (en pausa, sin el «dale» de Byron) abren el WhatsApp de AiUDA con una palabra. El agente ya la reconoce:
