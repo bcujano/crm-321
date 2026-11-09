@@ -5,6 +5,30 @@
 > Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
 > Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
 
+## §4 · 2026-11-09 — Ola 2: 10 creativos nuevos con fotos, carruseles y reels, SIN subir a Meta (LEER antes de pautar la ola 2)
+- Orden de Byron vía la madre: «dame más sin borrar las que ya existen… fotos, realismo… reels… carruseles… busca en la Ads Library qué
+  funciona». Los 9 de Black Friday (§3) **no se tocaron**. Nada de la ola 2 está en Meta: Byron la ve primero en la página de la madre.
+- **Todo en** `scripts/anuncios/321/ola2/`: `ola2.json` (id, formato, archivos, urls públicas, ángulo, referente con enlace de la
+  Biblioteca de anuncios, por qué, en el negocio, por qué engancha, título, texto, palabra, qué revisar), `ola2.py` (genera todo con
+  precios en vivo del catálogo y AirROI), `imagen.py` (fotos de IA), `subir.py` (Storage `ai-generated-ads/campanas/anuncios-321/ola2/`),
+  `reels/*.html` (fuente HyperFrames). Los JPG, MP4 y PNG no van al repo: están en Storage.
+- **Las 10:** 4 fotos (MAR y ESTUDIO con Black Friday; CERCA y LUJO normales; LUJO es foto real de Le Paysage), 3 carruseles de 6
+  láminas (TOTAL con Black Friday; PLAYA con datos de AirROI y LOTE, normales) y 3 reels de 16–18 s sin voz (SEMANAS con Black Friday;
+  VALLE normal; LLAVE con fotos reales de Byron en obra y Le Paysage). Las palabras no se repiten con las de las publicaciones.
+- **Referentes (Biblioteca de anuncios, activos al 9-nov):** Eco Casitas Life (mismo anuncio desde el 2-jul, más de 15 versiones, video +
+  WhatsApp), ContainerSolutions («el precio cotizado es el que pagas», «te mudas meses antes»), Casitas by LasVentanas (anuncia desde
+  ago-2025: «dos casas para vivir cerca sin apretarse»), Residences Quito (proyección financiera + chat) y Wolf Industries (empezar por
+  el terreno del cliente). La búsqueda por palabra en EC/MX devuelve casi solo ruido (dramas, estafas); lo útil salió de `radar_anuncios`
+  y de buscar por página.
+- **Herramientas:** las llaves de Google están en plan gratis y la imagen da 429 (cuota 0); Higgsfield tiene 0 créditos. Las fotos de IA
+  salieron con **gpt-image-2** (llave OpenAI del servidor, 6 imágenes) y llevan «render del modelo» abajo, casi imperceptible. Las láminas y
+  reels se hicieron con el mismo método de las fábricas (HTML dibujado en Chrome; HyperFrames 0.8.188 en `C:\Users\Byron David\hf-ola2-321`),
+  pero **no pasaron por la cola del estudio local** (no se metió nada en `publicaciones_programadas`): son anuncios, no publicaciones.
+- Guardados de Instagram (punto 4 de la madre): no llegaron durante este tramo; cuando lleguen, se recrean aparte.
+- **Para pautar (con el «dale»):** las de Black Friday van al conjunto `120253317532430220` (fin 27-nov); las normales, a un conjunto nuevo
+  que empiece el 28-nov. Puntos a confirmar con Byron: en `ola2.json → revisa` (sobre todo «lo diseñamos y lo construimos» de LUJO y si
+  las fotos de obra son de Le Paysage, en LLAVE).
+
 ## §3 · 2026-11-08 — Black Friday armado con $3/día, en borrador, esperando el visto bueno de Byron (LEER antes de activar)
 - **Decisión de Byron (vía la madre):** $3/día para 321; techo de arranque $6/día entre las tres marcas; se sube cuando funcione.
   Esto **reemplaza** la estructura de dos conjuntos de §1.2 (tibio $10 + amplio $15): con $3 no se reparte.

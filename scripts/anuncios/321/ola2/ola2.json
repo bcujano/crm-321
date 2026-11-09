@@ -1,0 +1,275 @@
+[
+  {
+    "id": "o2-mar",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/o2-mar.jpg"
+    ],
+    "black_friday": true,
+    "angulo": "Deseo: la mañana de tu vida en tu propia suite frente al mar (no el contenedor, el amanecer)",
+    "referente": {
+      "anunciante": "Eco Casitas Life",
+      "enlace": "https://www.facebook.com/ads/library/?id=1343094901283722",
+      "dato": "«Tu Ecocasita te espera»: activo desde el 2-jul-2026 (más de 4 meses), con más de 15 versiones activas; video de la casa en la naturaleza y botón a WhatsApp («Imagina despertar rodeado de naturaleza…»)."
+    },
+    "por_que": "Eco Casitas Life sostiene el mismo anuncio más de 4 meses con «Imagina despertar…» y botón a WhatsApp: vende la escena de vida, no la construcción.",
+    "en_negocio": "Suite de lujo 60 m² en la Costa con flete: $42.348 + IVA; Black Friday −10 % = $38.113 + IVA. Lleva al segmento Airbnb/segunda vivienda en la playa.",
+    "por_que_engancha": "Primer plano humano y luz de amanecer: se detiene el pulgar antes de leer; el precio aparece recién como prueba.",
+    "titulo": "Despierta frente al mar: $38.113 + IVA",
+    "texto": "Imagina que esta es tu mañana: tu suite de lujo de 60 m² en la Costa, con el flete incluido, $42.348 + IVA. Con Black Friday baja 10 %: $38.113 + IVA.\nReservas con $600, que se descuentan completos del total.\nHasta el viernes 27 de noviembre, 23:59.\nEscríbenos MAR y te mandamos cuánto factura de verdad un alojamiento en tu playa, con datos públicos.",
+    "palabra": "MAR",
+    "revisa": "La foto es de IA (gpt-image-2) y lleva «render del modelo» abajo a la derecha: no es una obra entregada. Confirmar que se acepta así en pauta.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-mar.jpg"
+    ]
+  },
+  {
+    "id": "o2-cerca",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/o2-cerca.jpg"
+    ],
+    "black_friday": false,
+    "angulo": "Familia: tener a los papás (o al hijo que crece) al lado, sin vivir apretados",
+    "referente": {
+      "anunciante": "Casitas by LasVentanas",
+      "enlace": "https://www.facebook.com/ads/library/?id=3301509683572263",
+      "dato": "Anuncia desde el 13-ago-2025 (más de un año) y rota versiones nuevas: «Two Separate Homes Could Be the Answer to Living Close Without Feeling Crowded» y «built by a family known for luxury custom homes»."
+    },
+    "por_que": "Casitas by LasVentanas anuncia sin parar desde agosto de 2025 con la misma idea: «dos casas separadas para vivir cerca sin sentirse apretados».",
+    "en_negocio": "Módulo de 30 m² con 1 suite en la Sierra: $22.451 + IVA (precio normal, sin Black Friday: sirve antes y después del 28-nov).",
+    "por_que_engancha": "Toca una conversación que casi toda familia tiene pendiente (los papás que envejecen) y da una salida concreta con precio.",
+    "titulo": "Cerca de tus papás. Cada uno en su casa.",
+    "texto": "Una suite de lujo de 30 m² con su dormitorio, en el patio de tu casa en Quito o los valles: $22.451 + IVA.\nTus papás cerca, con su espacio y su puerta. Y tú, con el tuyo.\nEscríbenos CERCA y te decimos si tu patio da para una suite y cuánto cuesta en tu caso.",
+    "palabra": "CERCA",
+    "revisa": "Foto de IA con «render del modelo». Precio normal (sin BF): confirmar que esta pieza corre también después del 28-nov. Permisos municipales para una segunda unidad en el lote no se prometen en el texto.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-cerca.jpg"
+    ]
+  },
+  {
+    "id": "o2-estudio",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/o2-estudio.jpg"
+    ],
+    "black_friday": true,
+    "angulo": "Trabajo desde casa sin la casa encima: el estudio separado en el patio",
+    "referente": {
+      "anunciante": "Wolf Industries (ADU y casas modulares)",
+      "enlace": "https://www.facebook.com/ads/library/?id=2717230985338908",
+      "dato": "«Discover the modular advantage… turn-key» activo desde el 6-ago-2026 y «Discover Your Property's Potential» (https://www.facebook.com/ads/library/?id=1070623841968875): empieza por el terreno del cliente."
+    },
+    "por_que": "Wolf Industries corre desde agosto «turn-key… ADU» empezando por lo que el cliente ya tiene (su terreno, su patio): el producto como extensión de su casa.",
+    "en_negocio": "Oficina de 30 m² con baño y mesón en la Sierra: $21.955 + IVA; Black Friday −5 % = $20.857 + IVA.",
+    "por_que_engancha": "La escena es la del que trabaja en el comedor con ruido: se reconoce en un segundo; el «20 pasos» lo vuelve concreto.",
+    "titulo": "Tu oficina en el patio: $20.857 + IVA",
+    "texto": "Oficina de lujo de 30 m², con baño y mesón, en el patio de tu casa en Quito o los valles: $20.857 + IVA con Black Friday (antes $21.955).\nTrabajas a 20 pasos de tu casa, con la puerta cerrada.\nReserva de $600, que se descuenta del total. Hasta el viernes 27 de noviembre, 23:59.\nEscríbenos ESTUDIO y te mandamos el precio para tu patio.",
+    "palabra": "ESTUDIO",
+    "revisa": "Foto de IA con «render del modelo». «20 pasos» es una imagen, no una medida: si se prefiere, cambiar por «en tu patio».",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-estudio.jpg"
+    ]
+  },
+  {
+    "id": "o2-lujo",
+    "formato": "foto 4:5 (foto real)",
+    "archivos": [
+      "salida/o2-lujo.jpg"
+    ],
+    "black_friday": false,
+    "angulo": "Prueba: una obra terminada de 321, de pie, en vez de una promesa",
+    "referente": {
+      "anunciante": "Casitas by LasVentanas",
+      "enlace": "https://www.facebook.com/ads/library/?id=3301509683572263",
+      "dato": "Anuncia desde el 13-ago-2025 (más de un año) y rota versiones nuevas: «Two Separate Homes Could Be the Answer to Living Close Without Feeling Crowded» y «built by a family known for luxury custom homes»."
+    },
+    "por_que": "LasVentanas vende su línea nueva apoyándose en «una familia conocida por casas de lujo a medida»: la obra previa es el argumento.",
+    "en_negocio": "Construcción de lujo llave en mano, desde $1.100 por m² + IVA (Catálogo 321). Lleva a casas a medida en Quito y los valles.",
+    "por_que_engancha": "Foto real de un edificio terminado y la frase en primera persona: autoridad sin adjetivos.",
+    "titulo": "Este edificio lo construimos nosotros",
+    "texto": "Edificio Le Paysage: lo diseñamos y lo construimos en 321. Con el mismo equipo hacemos tu casa llave en mano: construcción de lujo desde $1.100 por m² + IVA.\nEscríbenos LUJO y te mandamos el cotizador para que veas el presupuesto de tu casa.",
+    "palabra": "LUJO",
+    "revisa": "Foto real de Le Paysage (registro de obras propias). Confirmar que «lo diseñamos y lo construimos» es exacto (si solo se construyó, quitar «diseñamos»). El cotizador es cotiza.321archlab.com.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lujo.jpg"
+    ]
+  },
+  {
+    "id": "o2-total",
+    "formato": "carrusel 4:5 · 6 láminas",
+    "archivos": [
+      "salida/o2-total-01.jpg",
+      "salida/o2-total-02.jpg",
+      "salida/o2-total-03.jpg",
+      "salida/o2-total-04.jpg",
+      "salida/o2-total-05.jpg",
+      "salida/o2-total-06.jpg"
+    ],
+    "black_friday": true,
+    "angulo": "Transparencia: el precio desarmado línea por línea, sin «desde»",
+    "referente": {
+      "anunciante": "ContainerSolutions",
+      "enlace": "https://www.facebook.com/ads/library/?id=1100344975876851",
+      "dato": "«The Price You're Quoted Is the Price You Pay» (activo desde el 23-sep-2026) y «Move In Months Sooner» (desde el 3-jul-2026, https://www.facebook.com/ads/library/?id=872352332136060): precio sin sorpresas y plazo corto."
+    },
+    "por_que": "ContainerSolutions sostiene «The Price You're Quoted Is the Price You Pay»: en casas contenedor el miedo número uno son los costos escondidos.",
+    "en_negocio": "Suite 60 m² Costa: catálogo $39.948 + flete $2.400 = $42.348; −10 % = $38.113 + IVA; reserva $600.",
+    "por_que_engancha": "Cada lámina suma una línea y el contador «van» obliga a deslizar hasta el total.",
+    "titulo": "La cuenta completa: $38.113 + IVA",
+    "texto": "Lo que te cotizan es lo que pagas. Suite de lujo de 60 m² en la Costa: $39.948 de catálogo, $2.400 de flete, −10 % de Black Friday: $38.113 + IVA.\nReservas con $600, que se descuentan del total. Hasta el viernes 27 de noviembre, 23:59.\nEscríbenos TOTAL y te mandamos esta cuenta para tu zona.",
+    "palabra": "TOTAL",
+    "revisa": "Verificar que la cuenta del carrusel cuadra con la cotización en PDF (catálogo + flete − descuento). El IVA no se calcula: se dice «+ IVA».",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-01.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-02.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-03.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-04.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-05.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-06.jpg"
+    ]
+  },
+  {
+    "id": "o2-playa",
+    "formato": "carrusel 4:5 · 6 láminas",
+    "archivos": [
+      "salida/o2-playa-01.jpg",
+      "salida/o2-playa-02.jpg",
+      "salida/o2-playa-03.jpg",
+      "salida/o2-playa-04.jpg",
+      "salida/o2-playa-05.jpg",
+      "salida/o2-playa-06.jpg"
+    ],
+    "black_friday": false,
+    "angulo": "Dato honesto: lo que de verdad factura un alojamiento, con la mediana y no solo el mejor caso",
+    "referente": {
+      "anunciante": "Residences Quito (JW Marriott)",
+      "enlace": "https://www.facebook.com/ads/library/?id=1329757869241424",
+      "dato": "Quito, activo desde el 16-jul-2026: «Con Hola Valor, analiza la proyección financiera de cada unidad» y «Chatea con nosotros» en muchas versiones: datos de rentabilidad + chat."
+    },
+    "por_que": "Residences Quito (JW Marriott) corre desde julio «analiza la proyección financiera de cada unidad»: en inversión, el número manda sobre la foto.",
+    "en_negocio": "Regalo: datos públicos de AirROI de su playa (27 lugares en src/data/mercado-percentiles.json). Lleva a la suite o glamping para rentar; no nombra precio.",
+    "por_que_engancha": "Pregunta que todo inversionista se hace y casi nadie contesta con la mediana; guardable y compartible.",
+    "titulo": "¿Cuánto factura de verdad un Airbnb en la playa?",
+    "texto": "¿Cuánto factura de verdad un Airbnb en la playa? En Montañita, la mitad de los alojamientos factura menos de $376 al mes; el 10 % mejor, desde $1.820. En Olón y Ayampe pasa lo mismo: más de 3 veces de diferencia. Datos públicos de AirROI, 12 meses a septiembre de 2026.\nEscríbenos PLAYA y te mandamos los datos de la tuya.",
+    "palabra": "PLAYA",
+    "revisa": "Cifras de AirROI tal como las publica (src/data/mercado-percentiles.json, actualizado 2026-10-31) con su enlace en cada lámina. «Más de 3 veces» sale de p90/p50 de las tres playas (la menor).",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-01.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-02.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-03.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-04.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-05.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-06.jpg"
+    ]
+  },
+  {
+    "id": "o2-lote",
+    "formato": "carrusel 4:5 · 6 láminas",
+    "archivos": [
+      "salida/o2-lote-01.jpg",
+      "salida/o2-lote-02.jpg",
+      "salida/o2-lote-03.jpg",
+      "salida/o2-lote-04.jpg",
+      "salida/o2-lote-05.jpg",
+      "salida/o2-lote-06.jpg"
+    ],
+    "black_friday": false,
+    "angulo": "Utilidad pura: lo que hay que preguntarle al terreno antes de comprar una casa modular",
+    "referente": {
+      "anunciante": "Wolf Industries (ADU y casas modulares)",
+      "enlace": "https://www.facebook.com/ads/library/?id=2717230985338908",
+      "dato": "«Discover the modular advantage… turn-key» activo desde el 6-ago-2026 y «Discover Your Property's Potential» (https://www.facebook.com/ads/library/?id=1070623841968875): empieza por el terreno del cliente."
+    },
+    "por_que": "Wolf Industries sostiene «Discover Your Property's Potential»: empezar por el terreno del cliente, no por el producto.",
+    "en_negocio": "Abre la conversación con dueños de terreno; la factibilidad cuesta $59 + IVA (Catálogo 321) y lleva a cualquier modelo.",
+    "por_que_engancha": "Útil sin pedir nada: se guarda y se manda al hermano que también tiene un lote.",
+    "titulo": "Antes de poner una casa en tu terreno",
+    "texto": "Antes de poner una casa en tu terreno, pregúntale cuatro cosas: si entra un camión, qué permite el municipio, si llegan agua, luz y desagüe, y qué tan inclinado es.\nEscríbenos LOTE y te decimos qué revisar en el tuyo. Si quieres la factibilidad completa, cuesta $59 + IVA.",
+    "palabra": "LOTE",
+    "revisa": "Sin cifras salvo el precio de factibilidad del catálogo. «IRM» es el nombre del informe en Quito; en otras ciudades cambia.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-01.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-02.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-03.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-04.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-05.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-06.jpg"
+    ]
+  },
+  {
+    "id": "o2-semanas",
+    "formato": "reel 9:16 · 16 s · sin voz",
+    "archivos": [
+      "salida/o2-semanas.mp4",
+      "reels/o2-semanas.html"
+    ],
+    "black_friday": true,
+    "angulo": "Tiempo: la obra que no dura un año; cinco barras que se llenan",
+    "referente": {
+      "anunciante": "ContainerSolutions",
+      "enlace": "https://www.facebook.com/ads/library/?id=1100344975876851",
+      "dato": "«The Price You're Quoted Is the Price You Pay» (activo desde el 23-sep-2026) y «Move In Months Sooner» (desde el 3-jul-2026, https://www.facebook.com/ads/library/?id=872352332136060): precio sin sorpresas y plazo corto."
+    },
+    "por_que": "ContainerSolutions mantiene desde julio «Move In Months Sooner»: el plazo corto es su mensaje que más dura.",
+    "en_negocio": "Suite 60 m² en la Sierra: $38.332 + IVA; Black Friday −10 % = $34.499 + IVA. 4 semanas de fábrica + 1 de instalación con terreno listo.",
+    "por_que_engancha": "El cronograma se llena delante del espectador: algo nuevo cada 1,4 s y el precio como remate.",
+    "titulo": "Tu suite en 5 semanas: $34.499 + IVA",
+    "texto": "Tu suite de lujo de 60 m² en Quito o los valles, en 5 semanas: 4 en fábrica y 1 de instalación, con el terreno listo.\nCon Black Friday: $34.499 + IVA (antes $38.332). Reserva de $600, que se descuenta del total. Hasta el viernes 27 de noviembre, 23:59.\nEscríbenos SEMANAS y te mandamos el cronograma de tu suite.",
+    "palabra": "SEMANAS",
+    "revisa": "Reel sin voz ni música (pensado para verse en silencio; Meta puede sumar música en el Administrador). Fondo de IA con «render del modelo».",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-semanas.mp4"
+    ]
+  },
+  {
+    "id": "o2-valle",
+    "formato": "reel 9:16 · 18 s · sin voz",
+    "archivos": [
+      "salida/o2-valle.mp4",
+      "reels/o2-valle.html"
+    ],
+    "black_friday": false,
+    "angulo": "Deseo tranquilo: la vista del valle al despertar; el precio llega al final",
+    "referente": {
+      "anunciante": "Eco Casitas Life",
+      "enlace": "https://www.facebook.com/ads/library/?id=1343094901283722",
+      "dato": "«Tu Ecocasita te espera»: activo desde el 2-jul-2026 (más de 4 meses), con más de 15 versiones activas; video de la casa en la naturaleza y botón a WhatsApp («Imagina despertar rodeado de naturaleza…»)."
+    },
+    "por_que": "Eco Casitas Life sostiene video de la casa en su paisaje + WhatsApp desde julio en más de 15 versiones: el entorno vende.",
+    "en_negocio": "Casa 60 m², 2 dormitorios y 2 baños, en la Sierra: $40.809 + IVA (precio normal, sirve después del 28-nov).",
+    "por_que_engancha": "Una sola toma que entra del paisaje a la sala: calma de lujo (regla del sitio: luz y materia, nada de rebotes).",
+    "titulo": "Despertar con esta vista: $40.809 + IVA",
+    "texto": "Despertar con esta vista, todos los días. Casa de lujo de 60 m² con 2 dormitorios y 2 baños, para tu terreno en Quito o los valles: $40.809 + IVA.\nEscríbenos VALLE y te mandamos el precio para tu terreno.",
+    "palabra": "VALLE",
+    "revisa": "Imágenes de IA con «render del modelo». Sin voz ni música.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-valle.mp4"
+    ]
+  },
+  {
+    "id": "o2-llave",
+    "formato": "reel 9:16 · 18 s · sin voz (fotos reales)",
+    "archivos": [
+      "salida/o2-llave.mp4",
+      "reels/o2-llave.html"
+    ],
+    "black_friday": false,
+    "angulo": "Detrás de la obra: el dueño de la empresa con casco, no un render",
+    "referente": {
+      "anunciante": "Casitas by LasVentanas",
+      "enlace": "https://www.facebook.com/ads/library/?id=3301509683572263",
+      "dato": "Anuncia desde el 13-ago-2025 (más de un año) y rota versiones nuevas: «Two Separate Homes Could Be the Answer to Living Close Without Feeling Crowded» y «built by a family known for luxury custom homes»."
+    },
+    "por_que": "LasVentanas convierte «la familia constructora detrás» en su argumento, y Byron como CEO cercano ya es el gancho de 321 (videollamada con el CEO).",
+    "en_negocio": "Construcción de lujo llave en mano, desde $1.100 por m² + IVA. Prueba con obra propia (Le Paysage).",
+    "por_que_engancha": "Fotos reales con polvo y varilla: se ve verdad; el cierre muestra el edificio terminado.",
+    "titulo": "Tu casa, llave en mano, con quien la construye",
+    "texto": "El CEO de 321, Byron Cujano, en la obra: con el maestro, con los planos, revisando cada avance. Así se construyó Le Paysage.\nTu casa llave en mano, con el mismo equipo: construcción de lujo desde $1.100 por m² + IVA.\nEscríbenos LLAVE y te mandamos el cotizador de tu casa.",
+    "palabra": "LLAVE",
+    "revisa": "Fotos reales de Byron y de Le Paysage (registro de obras propias). Confirmar que las fotos de obra son de Le Paysage; si son de otra obra de 321, cambiar «Así se construyó Le Paysage» por «Así construimos».",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-llave.mp4"
+    ]
+  }
+]
