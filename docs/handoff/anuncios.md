@@ -5,6 +5,42 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-09 · Guardados de Instagram → virales a recrear (ola 2 de anuncios)
+Leídos en el navegador integrado con la sesión de @soybyroncujano (Byron: «ahí guardo todo de IA, inmo y demás»): sus **50 últimos
+guardados**, con vistas y me gusta de cada uno y seguidores del autor. **Viral = vistas ≥ 10 × seguidores del autor** (cuenta sobre
+datos de Instagram del 2026-11-09). 22 de los 42 reels pasan; los carruseles no traen vistas. Los medios no se copiaron al CRM (los
+enlaces de Instagram caducan y la ruta `/api/marketing/guardados` pide llave de servidor): cada post se abre con `instagram.com/reel/<código>`.
+
+| Para | Código | Cuenta | Vistas | × seg. | Qué lo hace viral (no se cambia al recrear) |
+|---|---|---|---|---|---|
+| AiUDA | DfGGS-xv2n4 | sunriversolution | 1,2M | 946 | «Una IA encontró un atajo que los científicos creían imposible»: noticia de IA contada como misterio |
+| AiUDA | DfU2WAwAqLg | lalo.construye | 80K | 96 | IA conectada a Revit por MCP modela un edificio en 3 min 24 s: cronómetro + resultado en pantalla |
+| AiUDA | DfSxYyxTjiI | matisenese | 171K | 95 | AutoCAD conectado a Claude por MCP: el programa que el público ya usa, manejado por IA |
+| AiUDA | DfPC3WulFZG | the.invest.room | 523K | 65 | Claude Code lee un plano y dibuja axonometría, cortes y sombras en código |
+| AiUDA | DfQgItrPsW7 | altior.academia | 68K | 120 | obra + IA (cuenta de 562 seguidores) |
+| AiUDA | DfX9OGvh4kt | viajatech | 693K | 22 | IA gratis que hace llamadas por ti: herramienta concreta + «descárgala gratis» |
+| AiUDA/Byron | DfQlMxno3N1 | jaimejjat | 216K | 13,5 | «CEO, CTO, COO… ¿quién hace qué?»: siglas que todos usan y nadie explica |
+| Byron | De_ygNEhQ-d | el.lado.sucio.del.dinero | 4,1M | 60 | «Formas poco éticas de generar dinero, parte 2»: serie + secreto de negocio |
+| Byron | DfLM2tTtcfv | bolsaolavida | 176K | 50 | «¿No es absurdo dar tu vida por los sueños de otro?»: provocación sobre el empleo |
+| Byron | DfCGFIQqI38 | eventos_aprender | 255K | 16 | «¿Por qué falta la mitad de la gente a un evento gratis?»: pregunta curiosa + explicación de conducta |
+| Byron | DfNvfPOxb4I | nextai.pro | 116K | 20 | «La próxima empresa de un billón no venderá software, venderá trabajo hecho» (Sequoia) |
+| Byron | De_7MiHjIqL | bozu | 428K | 300 | lista de problemas cotidianos que todos vivieron + producto que lo resuelve |
+| 321 | DfCRoEnlM5j | stupy.doo | 7,7M | 26 | «Ese tubo que sale de tu boiler NO está de adorno»: detalle de obra que todos ven y nadie entiende, obra desde cero |
+| 321 | DeHUe50R4IO | fiallosinmobiliaria | 110K | 98 | arriendo en Quito (La Carolina) mostrado tal cual; golpe aislado: sus otros reels tienen 14–210 vistas |
+| 321 | DfaAtoMR9yg | theainmobiliaria | 95K | 47 | «Tu casa tiene un precio emocional y un valor de mercado; solo uno la vende» |
+| 321 | DfOBfFREneB | martilleropro | 49K | 18 | «¿El balcón vale lo mismo que el living?»: cada metro pesa distinto |
+| 321 | DfXxIm_BWP7 | antorr.co | 18K | 62 | «¿Cómo va la obra esta semana?»: tablero de avance desde el celular |
+| 321 | DfQ5DyeAdgK | arqalejandroguzman | 34K | 16 | humor de obra: «Estudia para que no andes en el sol, decían…» |
+| 321 | DfNCdDvhwaS | re.arq | 33K | 10,5 | «El pasillo también trabaja. O interrumpe.»: dato de diseño que cambia cómo ves tu espacio |
+
+**Cuentas revisadas (12 últimos reels de cada una)** → las que repiten, al Radar como referentes (`radar_cuentas`, origen guardados):
+stupy.doo, theainmobiliaria, arqalejandroguzman (321) · el.lado.sucio.del.dinero, eventos_aprender, nextai.pro (Byron) ·
+the.invest.room, jaimejjat, viajatech (AiUDA). Golpes aislados (se recrea el post, la cuenta no): sunriversolution, bolsaolavida,
+matisenese, altior.academia, fiallosinmobiliaria, martilleropro, antorr.co, bozu. lalo.construye ya estaba en el Radar.
+
+**Patrón más fuerte:** «IA manejando un programa que el público ya usa (Revit, AutoCAD, planos)»: tres cuentas chicas entre 65 y 96 × sus
+seguidores. Es justo el cliente de AiUDA (arquitectos e inmobiliarios de nivel básico).
+
 ## 2026-11-08 (noche) · Presupuesto de arranque y fin de Black Friday
 - **Techo de arranque y prueba: $6/día entre las tres marcas** (Byron: «cuando ya sepamos que funcione le metemos más dinero»). Reparto: 321 Black Friday $3 · Byron Cujano $1,50 · AiUDA $1,50. Un solo conjunto por marca con todos sus creativos dentro (con poco dinero no se reparte en varios conjuntos), optimizado a conversaciones de WhatsApp.
 - **Black Friday termina el 27-nov 23:59 (Ecuador).** Desde el 28 todo vuelve a la normalidad sin romperse: fecha de fin en Meta, el agente responde a palabras de BF que la promo terminó y sigue con la oferta normal, las landings de BF dejan de mostrar la promo vencida y el contenido orgánico vuelve a lo normal.
