@@ -1,0 +1,171 @@
+[INFO] [Compiler] Fetched 11 font face(s) for "Inter" from Google Fonts (cached to C:\Users\Byron David\.cache\hyperframes\fonts\inter)
+[INFO] [Compiler] Fetched 2 font face(s) for "Bodoni Moda" from Google Fonts (cached to C:\Users\Byron David\.cache\hyperframes\fonts\bodoni-moda)
+[INFO] [Compiler] Injected deterministic @font-face rules for 2 requested font families
+[hyperframes] browserGpuMode probe → hardware (WebGL renderer vendor="Google Inc. (Intel)" renderer="ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)")
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"cam\"> is a timeline element that contains nested <div id=\"mesa\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#cam",
+        "dataAttributes": {},
+        "sourceFile": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola2\\reels\\r2-kit\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"cam\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "warning",
+        "time": 11.667,
+        "selector": "#mesa",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": -96.4,
+          "top": 819.2,
+          "right": 1176.4,
+          "bottom": 1937.2,
+          "width": 1272.8,
+          "height": 1118
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 96.4,
+          "right": 96.4
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -96.4,
+          "y": 819.2,
+          "width": 1272.8,
+          "height": 1118
+        },
+        "firstSeen": 0.778,
+        "lastSeen": 13.222,
+        "occurrences": 5,
+        "heldMs": 0,
+        "times": [
+          0.778,
+          8.556,
+          10.111,
+          11.667,
+          13.222
+        ]
+      }
+    ],
+    "duration": 14,
+    "samples": [
+      0.778,
+      2.333,
+      3.889,
+      5.444,
+      7,
+      8.556,
+      10.111,
+      11.667,
+      13.222
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 1,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      0.778,
+      3.889,
+      7,
+      10.111,
+      13.222
+    ],
+    "checked": 52,
+    "passed": 52
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 112
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "a97689fa-6880-4bf7-86bb-b4b9c16629fa",
+    "revision": "3048d66f-ef92-476d-9833-6815f0627db0",
+    "report": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola2\\reels\\r2-kit\\.hyperframes\\artifacts\\checks\\a97689fa-6880-4bf7-86bb-b4b9c16629fa.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.8.188",
+    "updateAvailable": false
+  }
+}

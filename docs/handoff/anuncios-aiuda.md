@@ -4,6 +4,20 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
+## 2026-11-09 · Ola 2: 10 creativos nuevos, SIN subir a Meta — LEER antes de crear anuncios nuevos de AiUDA
+Orden de Byron vía sesión madre: «dame más sin borrar las que ya existen… fotos, realismo, reels, carruseles… busca en la Ads Library».
+Todo en `scripts/anuncios/aiuda-2026-11/ola2/` (`ola2.json` = ficha de cada uno con referente, texto, palabra y qué revisar; hoja `png/hoja-ola2.png`).
+- **4 fotos realistas** (`png/f1…f4`): OpenAI gpt-image-2 (Gemini de postpro da 429 «free tier, limit 0», la otra llave es inválida;
+  Higgsfield con 0 créditos). Texto encima con HTML; `node dibujar.mjs` las dibuja con el Chrome del equipo.
+- **3 reels HyperFrames** (`reels/mp4/r1…r3`, 14–15 s, 1080×1920, `check` en verde, **mudos**: voz y música las pondría el Estudio).
+- **3 carruseles** (`png/c1…c3`, 5–6 láminas 4:5) con las reglas de la fábrica (doc 42), dibujados aquí, no en la cola del estudio.
+- Palabras: 2AM, FICHAS, SINEXCEL, DIAGNOSTICO, MENSAJES, KIT, IAGENTE, ASISTENTE, TEST, FICHAS. **FICHAS es nueva** (curso publicado
+  «Fichas y descripciones que venden»): falta agregarla a `academy_config · aiuda_palabras_anuncio` (sesión de seguimiento de AiUDA).
+  Ningún creativo nuevo usa PLANO (regala lo mismo que TEST).
+- **Ads Library**: 10 referentes con enlace en `ola2.json`. La herramienta solo devuelve anuncios iniciados del 7 al 9-nov: «> 30 días» no
+  se pudo comprobar; se usó como señal el número de versiones activas y los relanzamientos (Conekta, Punto Digital, Inmobiliaria Airbnb).
+- Los 9 de la ola 1 siguen igual (en pausa). La ola 2 no está en el Administrador de anuncios: Byron la ve primero en la página única de creativos.
+
 ## 2026-11-08 (noche) · Campaña de arranque creada EN PAUSA — LEER antes de tocar la pauta de AiUDA
 Encargo de la sesión madre: techo de arranque $6/día entre las tres marcas (321 $3, Byron $1,50, **AiUDA $1,50**); una campaña,
 un conjunto, todos los creativos, a conversaciones de WhatsApp; nada de Black Friday (solo 321).

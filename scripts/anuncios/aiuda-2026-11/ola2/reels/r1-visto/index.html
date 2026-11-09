@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<!-- Reel r1 · MENSAJES · 1080×1920 · 14 s · una sola toma: la cámara entra al chat que te dejó en visto. -->
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&display=swap');
+:root{--fondo:#efeae2;--tinta:#111b21;--acento:#0b8a5f;--burb:#d9fdd3}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--fondo)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--fondo);font-family:Inter,sans-serif;color:var(--tinta)}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 900px}
+.abs{position:absolute}
+#tel{left:150px;top:420px;width:780px;height:1180px;border-radius:70px;background:#fff;box-shadow:0 0 0 18px #111b21,0 50px 80px rgba(0,0,0,.18);overflow:hidden}
+#barra{left:0;top:0;width:780px;height:150px;background:#008069;color:#fff;display:flex;align-items:flex-end;padding:0 40px 30px;font-size:38px;font-weight:600;gap:22px}
+#barra i{display:inline-block;width:64px;height:64px;border-radius:50%;background:#cfd8dc}
+#fondoChat{left:0;top:150px;width:780px;height:1030px;background:#efeae2}
+.b{position:absolute;right:36px;max-width:600px;padding:22px 26px;border-radius:24px 6px 24px 24px;background:var(--burb);font-size:33px;line-height:1.3}
+.b small{display:block;text-align:right;font-size:28px;color:#667781;margin-top:6px}
+#m1{top:210px}
+#m2{top:480px;opacity:0}
+#visto{left:0;top:410px;width:780px;text-align:center;font-size:30px;color:#667781}
+#escribe{left:36px;bottom:40px;width:708px;height:96px;border-radius:48px;background:#fff;display:flex;align-items:center;padding:0 34px;font-size:30px;color:#8696a0}
+.line{position:absolute;left:90px;width:900px;text-align:left;font-family:Fraunces,serif;font-weight:600;font-size:96px;line-height:1;letter-spacing:-1px}
+.line em{font-style:italic;font-weight:500;color:var(--acento)}
+.arriba{top:200px}
+.sub{position:absolute;left:90px;width:900px;font-size:56px;line-height:1.25;font-weight:500}
+.w{display:inline-block}
+#pal{position:absolute;left:90px;top:1200px;background:var(--acento);color:#fff;font-weight:700;font-size:50px;padding:26px 44px;border-radius:999px}
+#nota{position:absolute;right:160px;top:1610px;font-size:30px;color:#667781}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1080" data-height="1920">
+ <div id="cam" class="clip" data-start="0" data-duration="14">
+  <div id="tel" class="abs">
+   <div id="barra" class="abs"><i></i>Cliente</div>
+   <div id="fondoChat" class="abs">
+    <div id="m1" class="b">Te envío la cotización que me pediste.<small>lun 10:12 ✓✓</small></div>
+    <div id="visto" class="abs">visto · sin respuesta</div>
+    <div id="m2" class="b">Hola, ¿pudiste revisar la cotización? Si algo no te cuadra, la ajusto a lo que necesitas.<small>jue 9:30</small></div>
+    <div id="escribe" class="abs"><span id="cursor">Escribe un mensaje</span></div>
+   </div>
+  </div>
+ </div>
+ <div id="l1" class="line arriba clip" data-start="0" data-duration="2.6"><span class="w">Te</span> <span class="w">dejaron</span> <span class="w"><em>en visto.</em></span></div>
+ <div id="l2" class="line arriba clip" data-start="2.4" data-duration="3.0"><span class="w">¿Insistes</span> <span class="w">o</span> <span class="w">lo</span> <span class="w"><em>sueltas?</em></span></div>
+ <div id="l3" class="line arriba clip" data-start="5.2" data-duration="3.4" style="font-size:70px;top:170px"><span class="w">Ni</span> <span class="w">una</span> <span class="w">ni</span> <span class="w">otra:</span> <span class="w"><em>un mensaje</em></span> <span class="w"><em>que ayuda.</em></span></div>
+ <div id="l4" class="sub clip" data-start="8.4" data-duration="5.6" style="top:260px"><span class="w">Hay</span> <span class="w">un</span> <span class="w">mensaje</span> <span class="w">para</span> <span class="w">cada</span> <span class="w">momento:</span> <span class="w">primer</span> <span class="w">contacto,</span> <span class="w">después</span> <span class="w">de</span> <span class="w">cotizar,</span> <span class="w">cuando</span> <span class="w">te</span> <span class="w">dejan</span> <span class="w">en</span> <span class="w">visto</span> <span class="w">y</span> <span class="w">para</span> <span class="w">reactivar.</span></div>
+ <div id="l5" class="line clip" data-start="10.4" data-duration="3.6" style="top:1000px;font-size:110px"><span class="w">12</span> <span class="w">mensajes,</span> <span class="w"><em>gratis.</em></span></div>
+ <div id="pal" class="clip" data-start="11.2" data-duration="2.8">Escríbenos MENSAJES</div>
+ <div id="nota" class="clip" data-start="5" data-duration="5.4">mensaje de ejemplo</div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+gsap.set(".w", { opacity: 0 }); gsap.set("#l1 .w", { opacity: 1 });
+gsap.set("#pal", { opacity: 0 }); gsap.set("#nota", { opacity: 0 });
+function entra(sel, t) { tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t); }
+function sale(sel, t) { tl.to(sel + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t); }
+
+// gancho: fotograma 0 = el chat en visto y la frase ya en pantalla
+tl.to("#cam", { scale: 1.08, y: 40, duration: 2.2, ease: "power2.inOut" }, 0);
+tl.fromTo("#visto", { opacity: 0.4 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.6);
+sale("#l1", 2.3);
+entra("#l2", 2.5);
+tl.to("#cam", { scale: 1.32, y: 120, x: 0, duration: 0.8, ease: "power2.inOut" }, 2.6);
+tl.to("#cursor", { opacity: 0.25, duration: 0.3, ease: "power1.inOut" }, 3.4);
+tl.to("#cursor", { opacity: 1, duration: 0.3, ease: "power1.inOut" }, 3.7);
+sale("#l2", 5.1);
+entra("#l3", 5.3);
+tl.fromTo("#m2", { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power4.out" }, 5.6);
+tl.fromTo("#nota", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 5.8);
+tl.to("#cam", { scale: 1.2, y: 60, duration: 1.4, ease: "power2.inOut" }, 5.6);
+sale("#l3", 8.2);
+tl.to("#nota", { opacity: 0, duration: 0.2, ease: "power3.in" }, 8.2);
+entra("#l4", 8.5);
+tl.to("#cam", { scale: 0.62, y: 520, duration: 1.0, ease: "power2.inOut" }, 8.4);
+tl.to("#tel", { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 9.6);
+entra("#l5", 10.5);
+tl.fromTo("#pal", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 11.3);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
