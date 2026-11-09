@@ -10,6 +10,8 @@ export interface ConfigBienvenida {
   texto: string
   /** Hora de Ecuador a la que sale (0–23). */
   hora: number
+  /** Bandeja de AiUDA en Chatwoot donde queda la nota privada con lo enviado (null: no se deja). */
+  chatwoot_bandeja?: number | null
 }
 
 export interface Bienvenida {

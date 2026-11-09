@@ -9,6 +9,7 @@ import { createActivity } from '@/lib/leads-service'
 import { lineaDeLead } from '@/lib/clasificacion'
 import { enviarPlantilla, estadosEnMeta } from '@/lib/academy/plantillas'
 import { primerNombre } from './seguimiento-reglas'
+import { notaEnChatwoot } from './chatwoot'
 import { fraseComponentes, limpiarComponentes, rellenarBienvenida, siguienteEnvio, tocaEnviar, type Bienvenida, type ConfigBienvenida } from './bienvenida-reglas'
 
 const db = () => getServiceClient()
@@ -18,7 +19,7 @@ export async function leerConfigBienvenida(): Promise<ConfigBienvenida | null> {
   const { data } = await db().from('academy_config').select('valor').eq('clave', 'aiuda_bienvenida').maybeSingle()
   const v = (data?.valor || null) as Partial<ConfigBienvenida> | null
   if (!v?.plantilla || !v?.texto) return null
-  return { plantilla: v.plantilla, texto: v.texto, hora: Number.isFinite(v.hora) ? Number(v.hora) : 7 }
+  return { plantilla: v.plantilla, texto: v.texto, hora: Number.isFinite(v.hora) ? Number(v.hora) : 7, chatwoot_bandeja: Number(v.chatwoot_bandeja) || null }
 }
 
 type Fila = { id: string; lead_id: string; created_at: string; metadata: Record<string, unknown> }
@@ -111,7 +112,11 @@ export async function enviarBienvenidas({ simular = false, ahora = new Date() } 
     if (r.ok) {
       enviadas++; item.resultado = 'enviada'
       await db().from('lead_activities').update({ metadata: { ...m, bienvenida: 'enviada', enviada_en: new Date().toISOString(), error: null } }).eq('id', b.id)
-      await createActivity({ lead_id: l.id, type: 'mensaje', description: `👋 Bienvenida de AiUDA enviada por el número de AiUDA con la plantilla «${cfg.plantilla}»: "${texto}"`, metadata: { canal: 'aiuda', direccion: 'out', plantilla: cfg.plantilla, bienvenida_id: b.id } }).catch(() => undefined)
+      await createActivity({ lead_id: l.id, type: 'mensaje', description: `👋 Bienvenida de AiUDA enviada por el número de AiUDA con la plantilla «${cfg.plantilla}»: "${texto}"`, metadata: { canal: 'aiuda', direccion: 'out', rol: 'agente', texto, plantilla: cfg.plantilla, bienvenida_id: b.id } }).catch(() => undefined)
+      // A la vista en Chatwoot (nota privada en la bandeja de AiUDA): la plantilla sale directo por Meta y Chatwoot no la registra.
+      if (cfg.chatwoot_bandeja) await notaEnChatwoot({ telefono: l.telefono, nombre: l.nombre || '', bandeja: cfg.chatwoot_bandeja, texto: `👋 Bienvenida de AiUDA enviada por el sistema (plantilla ${cfg.plantilla}). Si responde, lo atiende el agente de AiUDA como cliente.
+
+${texto}` }).catch(() => undefined)
       await db().from('leads').update({ ultimo_contacto: new Date().toISOString() }).eq('id', l.id)
     } else {
       fallidas++; item.resultado = `falló: ${r.error || 'error'}`
