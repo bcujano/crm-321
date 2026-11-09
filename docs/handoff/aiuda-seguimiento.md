@@ -16,7 +16,7 @@ Byron (2026-11-08): agradecer a cada cliente nuevo de AiUDA su sistema por el n�
 - Código: `lib/aiuda/bienvenida(-reglas).ts`, `api/leads/[id]/bienvenida`, `components/aiuda/BienvenidaAiuda.tsx`, `lib/lecturas-bienvenida.ts`,
   término `bienvenida_aiuda` del glosario. Pruebas: `aiuda-bienvenida.test.ts` y `scripts/aiuda-pruebas/bienvenida.mts` (teléfono 999).
 - Juan Montes (Tech Montes EC): bienvenida aprobada por orden de Byron para el 2026-11-09 7:00 con su lista de 8 componentes.
-- Pendiente de Byron: pegar SQL 106 (crea el interruptor en el Panel; mientras tanto vale «apagado»).
+- SQL 106 pegado por Byron el 2026-11-09 y, por su orden, `bienvenida_aiuda` ENCENDIDO: las bienvenidas salen solas a las 7:00 sin aprobación en la ficha.
 
 ## 2026-11-08 · El agente reconoce las palabras de los anuncios de AiUDA (pedido de la sesión de anuncios)
 
