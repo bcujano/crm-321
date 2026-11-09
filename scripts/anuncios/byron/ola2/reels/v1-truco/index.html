@@ -8,7 +8,7 @@
       /* V1 · TRUCO — recreación de el.lado.sucio.del.dinero (De_ygNEhQ-d, «Formas poco éticas de generar dinero, parte 2»):
          lo que lo hace viral se mantiene: serie numerada, fondo oscuro con foco cálido, un objeto plano al centro que se multiplica,
          subtítulo grande en mayúsculas bajo una raya, palabra clave en dorado, la cuenta visual de «uno se vuelve muchos».
-         Versión inmobiliaria y honesta: un terreno → departamentos → preventa → crédito puente. Sin precios: las unidades son ilustrativas. */
+         Versión inmobiliaria y honesta: un terreno → departamentos → preventa → crédito puente. Sin precios: sin cifra de unidades en pantalla (Byron: nunca «ejemplo ilustrativo»). */
       @font-face { font-family: Mont; src: url(assets/montserrat-latin-wght-normal.woff2); font-weight: 100 900; }
       @font-face { font-family: Mono; src: url(assets/jetbrains-mono-latin-wght-normal.woff2); font-weight: 100 900; }
       @font-face { font-family: Anton; src: url(assets/anton-latin-400-normal.woff2); }
@@ -24,7 +24,6 @@
       .cap { position:absolute; left:80px; right:80px; top:1150px; text-align:center; font-weight:900; font-size:76px; line-height:1.04; text-transform:uppercase; letter-spacing:.01em; }
       .cap em { font-style:normal; color:var(--oro); }
       .w { display:inline-block; }
-      #ilus { position:absolute; left:0; right:0; top:1062px; text-align:center; font-family:Mono; font-size:28px; letter-spacing:.2em; color:rgba(255,255,255,.7); }
       #firma { position:absolute; left:0; right:0; top:1420px; text-align:center; font-family:Anton; font-size:72px; }
       #firma .b { color:var(--lava); } #firma .c { color:rgba(212,255,58,.12); -webkit-text-stroke:3px var(--lima); }
     </style>
@@ -59,11 +58,10 @@
       </div>
       <div id="serie" class="clip" data-start="0" data-duration="16">Formas poco obvias de ganar con un terreno · <span>Parte 1</span></div>
       <div id="raya" class="clip" data-start="0" data-duration="16"></div>
-      <div id="ilus" class="clip" data-start="6.4" data-duration="9.6"><span>EJEMPLO ILUSTRATIVO</span></div>
       <div id="c1" class="cap clip" data-start="0" data-duration="2.3"><span class="w">Tienes</span> <span class="w">un</span> <span class="w"><em>terreno.</em></span></div>
       <div id="c2" class="cap clip" data-start="2.2" data-duration="2.3"><span class="w">Casi</span> <span class="w">todos</span> <span class="w">hacen</span> <span class="w">una</span> <span class="w"><em>casa.</em></span></div>
       <div id="c3" class="cap clip" data-start="4.4" data-duration="2.1"><span class="w">El</span> <span class="w">desarrollador</span> <span class="w"><em>no.</em></span></div>
-      <div id="c4" class="cap clip" data-start="6.4" data-duration="2.1"><span class="w">Hace</span> <span class="w"><em>doce</em></span> <span class="w">departamentos.</span></div>
+      <div id="c4" class="cap clip" data-start="6.4" data-duration="2.1"><span class="w">Hace</span> <span class="w"><em>departamentos.</em></span></div>
       <div id="c5" class="cap clip" data-start="8.4" data-duration="2.2"><span class="w">Y</span> <span class="w">los</span> <span class="w">vende</span> <span class="w"><em>antes</em></span> <span class="w">de</span> <span class="w">construir.</span></div>
       <div id="c6" class="cap clip" data-start="10.5" data-duration="2.3"><span class="w">Con</span> <span class="w">esas</span> <span class="w">preventas,</span> <span class="w">el</span> <span class="w"><em>banco</em></span> <span class="w">le</span> <span class="w">presta.</span></div>
       <div id="c7" class="cap clip" style="font-size:60px" data-start="12.7" data-duration="3.3"><span class="w">Te</span> <span class="w">regalo</span> <span class="w">lo</span> <span class="w">que</span> <span class="w">pide</span> <span class="w">el</span> <span class="w">banco.</span> <span class="w">Escríbeme</span> <span class="w"><em>TRUCO.</em></span></div>
@@ -72,7 +70,7 @@
     <script>
       const tl = gsap.timeline({ paused: true });
       gsap.set(".w", { opacity: 0 }); gsap.set("#c1 .w", { opacity: 1 });
-      gsap.set(["#casa", "#edif", "#banco", "#mon", "#firma", "#ilus"], { opacity: 0 });
+      gsap.set(["#casa", "#edif", "#banco", "#mon", "#firma"], { opacity: 0 });
       gsap.set("#casa", { transformOrigin: "400px 560px", scale: 0.4 });
       gsap.set("#edif", { transformOrigin: "400px 560px", scaleY: 0 });
       gsap.set(".v", { fill: "#6b604d" }); gsap.set(".t", { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" });
@@ -90,7 +88,6 @@
       tl.set("#edif", { opacity: 1 }, 5.0);
       tl.to("#edif", { scaleY: 1, duration: 0.9, ease: "power4.out" }, 5.0);
       sale("#c3", 6.25); entra("#c4", 6.5);
-      tl.fromTo("#ilus", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 6.5);
       tl.to(".v", { fill: "#ffd27a", duration: 0.12, stagger: 0.07, ease: "none" }, 6.6);
       sale("#c4", 8.3); entra("#c5", 8.5);
       tl.to(".t", { opacity: 1, scale: 1, duration: 0.3, stagger: 0.25, ease: "back.out(2)" }, 8.7);

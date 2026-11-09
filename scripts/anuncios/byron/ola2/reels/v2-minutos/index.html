@@ -8,7 +8,7 @@
       /* V2 · MINUTOS — recreación de eventos_aprender (DfCGFIQqI38, «¿Por qué en un evento gratis falta la mitad?»):
          se mantiene lo que lo hace viral: una pregunta curiosa en el fotograma 0, una cuadrícula de íconos verdes sobre fondo oscuro que
          se va apagando, la explicación de conducta («cuesta un clic…») y un solo cambio que lo arregla. Versión de Byron: los que piden
-         información de un proyecto y no vuelven a contestar. Sin cifras: la cuadrícula es ilustrativa y la regla de 5 minutos sale de su guía. */
+         información de un proyecto y no vuelven a contestar. Sin cifras: la cuadrícula no lleva cifras y la regla de 5 minutos sale de su guía. */
       @font-face { font-family: Inter; src: url(assets/inter-latin-wght-normal.woff2); font-weight: 100 900; }
       @font-face { font-family: Mono; src: url(assets/jetbrains-mono-latin-wght-normal.woff2); font-weight: 100 900; }
       @font-face { font-family: Anton; src: url(assets/anton-latin-400-normal.woff2); }
@@ -25,7 +25,6 @@
       .line em { font-style:normal; color:var(--verde); }
       .line.chica { font-size:70px; }
       .w { display:inline-block; }
-      #ilus { position:absolute; left:0; right:0; top:1490px; text-align:center; font-family:Mono; font-size:28px; letter-spacing:.2em; color:rgba(255,255,255,.55); }
       #pal { position:absolute; left:80px; top:620px; font-family:Mono; font-weight:800; font-size:132px; background:var(--verde); color:#0e1110; padding:14px 36px; }
       #firma { position:absolute; left:80px; top:850px; font-family:Anton; font-size:80px; }
       #firma .b { color:var(--lava); } #firma .c { color:rgba(212,255,58,.12); -webkit-text-stroke:3px var(--lima); }
@@ -37,7 +36,6 @@
         <div id="grid"></div>
         <div id="reloj">0 min</div>
       </div>
-      <div id="ilus" class="clip" data-start="0" data-duration="13">EJEMPLO ILUSTRATIVO</div>
       <div id="l1" class="line clip" data-start="0" data-duration="3.2"><span class="w">¿Por</span> <span class="w">qué</span> <span class="w">tantos</span> <span class="w">piden</span> <span class="w">información</span> <span class="w">de</span> <span class="w">un</span> <span class="w">departamento</span> <span class="w">y</span> <span class="w"><em>nunca</em></span> <span class="w"><em>contestan?</em></span></div>
       <div id="l2" class="line clip" data-start="3.1" data-duration="2.6"><span class="w">Escribir</span> <span class="w">cuesta</span> <span class="w">un</span> <span class="w">clic.</span> <span class="w">Olvidarse,</span> <span class="w"><em>nada.</em></span></div>
       <div id="l3" class="line clip" data-start="5.6" data-duration="2.8"><span class="w">Cada</span> <span class="w">hora</span> <span class="w">sin</span> <span class="w">respuesta,</span> <span class="w">el</span> <span class="w">interés</span> <span class="w"><em>se</em></span> <span class="w"><em>enfría.</em></span></div>
@@ -48,7 +46,7 @@
       <div id="firma" class="clip" data-start="13.1" data-duration="3.9"><span class="b">BYRON</span> <span class="c">CUJANO</span></div>
     </div>
     <script>
-      // 42 íconos de chat (ilustrativos), construidos aquí para no repetir el marcado.
+      // 42 íconos de chat, construidos aquí para no repetir el marcado.
       const g = document.getElementById("grid");
       for (let i = 0; i < 42; i++) g.insertAdjacentHTML("beforeend", '<svg class="ic" viewBox="0 0 96 84"><path d="M12 4 H84 a10 10 0 0 1 10 10 V52 a10 10 0 0 1 -10 10 H40 L20 80 V62 H12 a10 10 0 0 1 -10 -10 V14 a10 10 0 0 1 10 -10 Z"/></svg>');
       const icons = gsap.utils.toArray(".ic path");
@@ -79,7 +77,6 @@
       sale("#l4", 10.85); entra("#l5", 11.1);
       sale("#l5", 12.95);
       tl.to("#cam", { opacity: 0.18, duration: 0.6, ease: "power2.in" }, 12.9);
-      tl.to("#ilus", { opacity: 0, duration: 0.3 }, 12.7);
       entra("#l6", 13.2);
       tl.fromTo("#pal", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 13.6);
       tl.fromTo("#firma", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 13.8);

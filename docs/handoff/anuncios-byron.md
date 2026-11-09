@@ -4,6 +4,30 @@
 > El sistema inmobiliario para colegas lo vende Byron **a través de AiUDA**: lo pauta la subsesión de AiUDA, no esta.
 > Nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-09 (noche, 2) · Voz de Gemini, sin «ejemplo ilustrativo» · A MEDIAS: falta cuota
+
+Byron: «la voz está horrible, robótica» (la clonada con Chatterbox) y «nunca ejemplo ilustrativo, hipotético ni supuesto».
+
+- **Hecho:**
+  - Quité «EJEMPLO ILUSTRATIVO» de TRUCO y MINUTOS.
+  - TRUCO ya no dice «doce departamentos»: dice «Hace departamentos» y el edificio no lleva número.
+  - Volví a renderizar los dos a `reels/mudos/` (sin audio, fuera de git).
+- **Voz:** Gemini `gemini-2.5-flash-preview-tts` con dirección «hombre ecuatoriano, empresario, cercano y seguro».
+  - `audio/voz_reels.py` llama solo a Gemini: si no hay voz, se para. Nunca cae a la voz local ni a OpenAI.
+  - Hice 3 muestras con el guion de CROQUIS (Charon, Orus, Algenib) y las 3 sonaron naturales al transcribirlas.
+  - Elegí **Charon**: acento latinoamericano y la toma más fluida (13,3 s).
+  - CROQUIS ya tiene su voz (la muestra de Charon).
+- **Faltan 4 voces** (OBJECIÓN, IDEAS, TRUCO, MINUTOS): las dos llaves dieron
+  `GenerateRequestsPerDayPerProjectPerModel-FreeTier`. Son 10 al día por llave, compartidas por las 3 sesiones, y se reinician
+  unas 12 h después del 2026-11-09 ~15:00. Para seguir: `python voz_reels.py --voz Charon r2-objecion r3-ideas v1-truco v2-minutos`.
+- **Música:** no hay ninguna pista con licencia.
+  - La Biblioteca no tiene filas `sonido` + `musica-licencia`.
+  - `~/estudio-sonidos` solo trae efectos y ambientes de Kenney y Sonniss, no música.
+  - Sin música de banco no se mezcla con `musica()` por código: falta que Byron suba pistas a Biblioteca → Música con licencia
+    (por ejemplo, Sound Collection de Meta) o que se decida otra salida.
+- **Guiones para que Byron grabe su voz:** `ola2/guiones.md`.
+- **Los MP4 en git siguen siendo los de la voz clonada** hasta tener las 5 voces y la música: no se reemplazaron a medias.
+
 ## 2026-11-09 (noche) · Ola 2: audio en los 5 reels
 
 Byron revisó la página y dijo «está sin audio». Ahora R1, R2, R3, V1 y V2 tienen la voz de Byron, clonada en su PC
