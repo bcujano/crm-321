@@ -58,6 +58,28 @@ Lo que **no** aparece entre los virales: títulos de explicador «Cómo hacer X 
 - Medición a los 7 y 14 días: alcance ÷ seguidores (hoy mediana ~5 %), compartidos ÷ alcance, comentarios (hoy 0), por `gancho_prueba`.
   Una forma necesita ≥10 piezas para concluir.
 
+## 5-b. Rehechas (2026-11-08, Byron: «sí, rehaz»)
+Las 12 piezas de AiUDA (por aprobar y pendientes) volvieron a «por generar» con el encargo nuevo (dirección creativa, sin objetivo
+«educar», indicación de rehacer sin explicador). La versión anterior queda en el historial de cada pieza (evento `rehacer`). La del 5-nov
+tenía fecha pasada: al volver a «por aprobar» hay que darle fecha nueva.
+
+## 5-c. Guardados de Instagram → referencias y estilos (2026-11-08)
+Byron: «quiero que mi sistema detecte los post que guardo en cada cuenta y tome esos posts… como referencia para hacerlo, y si es motion
+graphics tome como estilo; si se repite no hace dos veces el mismo estilo».
+- **Lectura:** la API oficial no da guardados. `scripts/guardados/leer-guardados.js` corre en la página de Instagram con la sesión de la
+  cuenta (llamada interna de la web, con pausa) y para en los ya vistos. `scripts/guardados/enviar-guardados.mjs` lo manda al CRM.
+- **CRM:** `POST /api/marketing/guardados` → `lib/marketing/guardados.ts`: descarta vistos (por código), clasifica cada uno con un modelo
+  (motion graphics o contenido + tema; solo etiqueta, ningún número), copia miniatura, video (≤30 MB) o láminas a Storage y crea la ficha en
+  la Biblioteca (`guardado`, `guardado:<cuenta>`, `referencia` o `referencia-estilo`, tema, formato).
+- **Motion graphics → estilo:** pide a la PC un estilo nuevo (`por_crear`) **uno por creador**: si ya hay un estilo sacado de ese creador
+  (pedido, creado o retirado) no se pide otro; el guardado queda como referencia extra (`estilo: repetido`). Máximo 2 por tanda; el agente
+  recibe la lista de estilos existentes y debe marcar «DUPLICADO DE» si el lenguaje visual es el mismo.
+- **Contenido → producción:** `rellenarAgenda` toma el guardado sin usar más antiguo que le sirve a la cuenta (guardado por esa cuenta o de un
+  tema de su línea: IA → AiUDA/Byron; arquitectura/obra/inmobiliario → 321/Byron) y lo adjunta como referencia a recrear; queda marcado
+  `usado_en` para no recrearlo dos veces.
+- **Falta:** sesión de Instagram en el navegador de la tarea para cada cuenta (no se pueden escribir contraseñas por Byron) y la tarea
+  programada diaria. Resumen: `node --env-file=C:/dev/crm-321/.env.local scripts/guardados/enviar-guardados.mjs --resumen`.
+
 ## 6. Solicitudes a otras áreas
 | Para | Qué |
 |---|---|
