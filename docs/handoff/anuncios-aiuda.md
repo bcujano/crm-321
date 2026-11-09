@@ -4,6 +4,17 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
+## 2026-11-09 (tarde) · Ola 3: 3 reels que recrean los virales de los guardados — SIN subir a Meta
+Todo en `scripts/anuncios/aiuda-2026-11/ola3/` (`ola3.json` = ficha con referente, enlace, cifra y qué revisar).
+- **Sin demostraciones inventadas.** Los virales muestran una IA manejando Revit o AutoCAD; aquí se hizo una demostración REAL:
+  `demo/plano.mjs` define un departamento de ejemplo (70 m²) y saca el DXF (abre en AutoCAD), la planta, la axonometría, el corte y las
+  sombras; `demo-excel/cotizador.py` arma un cotizador en Excel con fórmulas. **Los cronómetros son tiempos medidos** (1:43 y 0:39, con
+  `inicio.txt`/`fin.txt`).
+- Reels (`reels/mp4/`): **o3-r1-cronometro** (lalo.construye + the.invest.room, palabra DIBUJOS), **o3-r2-dxf** (matisenese, DIBUJOS),
+  **o3-r3-excel** (lalo.construye + viajatech, COTIZADOR). Mudos, 15 s, `check` en verde.
+- **Regalos nuevos sin publicar** en `ola3/regalos/` (DXF + dibujos + instrucciones; cotizador.xlsx). Falta decidir dónde se alojan y
+  agregar DIBUJOS y COTIZADOR (y FICHAS de la ola 2) al agente de AiUDA (`academy_config · aiuda_palabras_anuncio`).
+
 ## 2026-11-09 · Ola 2: 10 creativos nuevos, SIN subir a Meta — LEER antes de crear anuncios nuevos de AiUDA
 Orden de Byron vía sesión madre: «dame más sin borrar las que ya existen… fotos, realismo, reels, carruseles… busca en la Ads Library».
 Todo en `scripts/anuncios/aiuda-2026-11/ola2/` (`ola2.json` = ficha de cada uno con referente, texto, palabra y qué revisar; hoja `png/hoja-ola2.png`).

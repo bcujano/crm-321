@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<!-- Ola 3 · o3-r1 · DIBUJOS · recreación de lalo.construye (cronómetro + resultado) y the.invest.room (la IA lee un plano y lo dibuja).
+     Todo lo que se ve es real: ../../demo/plano.mjs generó estos dibujos; 1:43 es el tiempo medido (demo/inicio.txt → demo/fin.txt). -->
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@700&display=swap');
+:root{--fondo:#f2f0ea;--tinta:#14161a;--acento:#c2410c}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--fondo)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--fondo);font-family:'Space Grotesk',sans-serif;color:var(--tinta)}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 1000px}
+#reloj{position:absolute;left:84px;top:190px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:230px;line-height:1;color:var(--acento);letter-spacing:-6px}
+.dib{position:absolute;left:60px;top:640px;width:960px;opacity:0}
+#d-axo{opacity:1}
+.line{position:absolute;left:84px;width:912px;font-weight:700;font-size:62px;line-height:1.1;letter-spacing:-1px;top:440px}
+.line em{font-style:normal;color:var(--acento)}
+.w{display:inline-block}
+#cuadro{position:absolute;left:84px;top:1380px;width:912px;font-size:46px;font-weight:700;line-height:1.3}
+#cuadro span{color:var(--acento)}
+#pal{position:absolute;left:84px;top:1560px;background:var(--tinta);color:#fff;font-weight:700;font-size:48px;padding:24px 40px;border-radius:999px}
+#nota{position:absolute;left:84px;top:1690px;font-size:30px;color:#77736a;width:912px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+ <div id="cam" class="clip" data-start="0" data-duration="15">
+  <img id="d-axo" class="dib" src="assets/axonometria.svg">
+  <img id="d-pla" class="dib" src="assets/planta.svg">
+  <img id="d-cor" class="dib" src="assets/corte.svg">
+  <img id="d-som" class="dib" src="assets/sombras.svg">
+ </div>
+ <div id="reloj" class="clip" data-start="0" data-duration="15">1:43</div>
+ <div id="l1" class="line clip" data-start="0" data-duration="2.9"><span class="w">Eso</span> <span class="w">tardó</span> <span class="w">una</span> <span class="w">IA</span> <span class="w">en</span> <span class="w"><em>dibujar este departamento.</em></span></div>
+ <div id="l2" class="line clip" data-start="2.7" data-duration="2.9"><span class="w">Le</span> <span class="w">pedí</span> <span class="w">dos</span> <span class="w">dormitorios,</span> <span class="w">sala,</span> <span class="w">cocina</span> <span class="w">y</span> <span class="w"><em>baño.</em></span></div>
+ <div id="l3" class="line clip" data-start="5.4" data-duration="2.7"><span class="w">Me</span> <span class="w">entregó</span> <span class="w">la</span> <span class="w">planta,</span> <span class="w">el</span> <span class="w"><em>corte…</em></span></div>
+ <div id="l4" class="line clip" data-start="7.9" data-duration="2.6"><span class="w">…y</span> <span class="w">las</span> <span class="w"><em>sombras</em></span> <span class="w">del</span> <span class="w">sol.</span></div>
+ <div id="l5" class="line clip" data-start="10.3" data-duration="4.7"><span class="w">Y</span> <span class="w">el</span> <span class="w">plano</span> <span class="w">en</span> <span class="w"><em>DXF:</em></span> <span class="w">lo</span> <span class="w">abres</span> <span class="w">en</span> <span class="w">AutoCAD.</span></div>
+ <div id="cuadro" class="clip" data-start="10.6" data-duration="4.4"><span>70 m²</span> · 7 ambientes · 53,4 m de muro</div>
+ <div id="pal" class="clip" data-start="11.6" data-duration="3.4">Escríbenos DIBUJOS</div>
+ <div id="nota" class="clip" data-start="11.9" data-duration="3.1">Proyecto de prueba. Tiempo medido con el reloj del equipo.</div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+gsap.set(".w", { opacity: 0 }); gsap.set("#l1 .w", { opacity: 1 });
+gsap.set(["#cuadro", "#pal", "#nota"], { opacity: 0 });
+function entra(sel, t) { tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t); }
+function sale(sel, t) { tl.to(sel + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t); }
+function cambia(de, a, t) {
+  tl.to(de, { opacity: 0, filter: "blur(12px)", duration: 0.3, ease: "power3.in" }, t);
+  tl.fromTo(a, { opacity: 0, filter: "blur(12px)", scale: 1.04 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.45, ease: "power4.out", immediateRender: false }, t + 0.2);
+}
+// el reloj late al ritmo de la toma y la cámara empuja sobre cada dibujo
+tl.to("#cam", { scale: 1.08, duration: 2.6, ease: "power2.inOut" }, 0);
+sale("#l1", 2.6); entra("#l2", 2.8);
+cambia("#d-axo", "#d-pla", 2.7);
+tl.to("#cam", { scale: 1.0, duration: 0.6, ease: "power2.inOut" }, 2.7);
+tl.to("#cam", { scale: 1.1, duration: 2.4, ease: "power2.inOut" }, 3.3);
+sale("#l2", 5.3); entra("#l3", 5.5);
+cambia("#d-pla", "#d-cor", 5.4);
+tl.to("#cam", { scale: 1.0, duration: 0.6, ease: "power2.inOut" }, 5.4);
+sale("#l3", 7.8); entra("#l4", 8.0);
+cambia("#d-cor", "#d-som", 7.9);
+tl.to("#cam", { scale: 1.12, duration: 2.2, ease: "power2.inOut" }, 8.1);
+sale("#l4", 10.2); entra("#l5", 10.4);
+cambia("#d-som", "#d-axo", 10.3);
+tl.to("#cam", { scale: 0.9, y: -60, duration: 0.8, ease: "power2.inOut" }, 10.3);
+tl.fromTo("#cuadro", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 10.7);
+tl.fromTo("#pal", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 11.7);
+tl.fromTo("#nota", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 12.0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
