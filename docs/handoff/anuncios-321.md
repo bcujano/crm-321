@@ -5,6 +5,40 @@
 > Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
 > Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
 
+## §6 · 2026-11-10 — Black Friday LANZADO con los 6 anuncios de la ola 3 (corte de 72 h: 13-nov)
+
+- **Quién lo publicó:** Byron le dio el «Dale, lanza» a la madre ADS, y la madre publicó desde su sesión.
+  - Esta sesión subió los medios, creó los 6 creativos y los 6 anuncios como borrador, y no publicó. Una aprobación que llega por otra
+    sesión no basta para gastar.
+- **Estado leído en Meta el 2026-11-10:**
+  - Campaña `120253315270090220`: ACTIVE.
+  - Conjunto `120253317532430220`: ACTIVE. $3 al día, fin el 27-nov a las 23:59 (-05:00), optimizado a conversaciones de WhatsApp al
+    +593 96 397 0078, Advantage+. Gastado: $0 al momento de leer.
+  - Anuncios: los 6 en ACTIVE / IN_PROCESS (en revisión de Meta).
+
+    | Anuncio | Id | Creativo |
+    |---|---|---|
+    | o3-tachado · TERRENO | `120253340402870220` | `2360184778091143` |
+    | o3-reloj · PRECIO | `120253340403230220` | `1661971295526111` |
+    | o3-esperar · PRECIO | `120253340403400220` | `1651285213118490` |
+    | o3-modelos · PRECIO | `120253340403530220` | `3333048030415954` |
+    | o3-byron · CEO | `120253340403630220` | `970867195672090` |
+    | o3-obra · TERRENO | `120253340403720220` | `1131061472851101` |
+
+  - Mejoras automáticas de Meta (texto e imagen con IA): todas apagadas (OPT_OUT) en los 6.
+  - Los reels llevan de portada el cuadro del gancho: `ola3/o3-*-portada.jpg` en Storage.
+- **Ola 1:** sus 9 anuncios siguen como borrador sin publicar (no gastan y no se borraron).
+  - 3 de ellos tienen el error de Meta «Link Title and Link Description Are Deprecated».
+  - A sus textos se les agregaron sugerencias de la IA de Meta en Ads Manager. Si alguno se reactiva, primero hay que limpiarlo.
+- **Reserva:** o3-tradicional y o3-600 no se subieron. Quedan para el corte.
+- **Agente:** el interruptor `oferta_agente` está encendido y `/api/publico/reserva` da `promo_activa=true` hasta el 27-nov a las 23:59
+  (reserva de $600, 10 días para firmar, videollamada con Byron). No se probó con un WhatsApp real.
+- **Siguiente:**
+  - Avisar a la madre cuando Meta apruebe o rechace cada anuncio. Si rechaza uno, no se reemplaza por cuenta propia.
+  - A las 24 h, revisar LeadSubmitted en el dataset `1708446220938385`.
+  - **Corte de 72 h: 13-nov-2026.** Se apaga el que peor rinda en conversaciones y leads calificados, y entra o3-tradicional u
+    o3-600.
+
 ## §5 · 2026-11-10 — Ola 3: Black Friday que persuade (ahorro en dólares, ahora o nunca, 2027 sube), SIN subir a Meta
 
 - **Encargo** (Byron, vía la madre ADS): «Me gustan pero no me matan… ninguna persuade ni toca ese ángulo: de ahorro, de más barato, de es
