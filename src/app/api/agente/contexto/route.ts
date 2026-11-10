@@ -10,6 +10,7 @@ import { esCargotectura } from '@/lib/enlace-proyectos'
 import { bloqueOferta } from '@/lib/oferta-agente'
 import { leerOferta, yaMencionada } from '@/lib/oferta-agente-servidor'
 import { bloquePalabra, detectarPalabra } from '@/lib/palabras-whatsapp'
+import { listaDePrecios } from '@/lib/precios/servidor'
 
 function secretoValido(request: NextRequest) {
   const s = request.headers.get('x-webhook-secret') || ''
@@ -31,9 +32,12 @@ export async function POST(request: NextRequest) {
 ${oferta}`
     // Palabra clave de una pieza («Escríbenos MAR»): n8n manda el mensaje del cliente; el agente recibe la promesa y cómo cumplirla.
     const palabra = detectarPalabra(typeof b.mensaje === 'string' ? b.mensaje : null)
-    if (palabra) ctx.instrucciones += `
+    if (palabra) {
+      const precios = palabra.precios?.length ? await listaDePrecios().catch(() => []) : []
+      ctx.instrucciones += `
 
-${bloquePalabra(palabra)}`
+${bloquePalabra(palabra, Date.now(), precios)}`
+    }
     return NextResponse.json(hist ? { ...ctx, historial_seguimiento: hist.texto, lead: { id: hist.lead_id, nombre: hist.nombre, etapa: hist.etapa, proyecto: hist.proyecto, no_contactar: hist.no_contactar } } : ctx)
   } catch (e) {
     // Si el CRM falla, el agente sigue atendiendo sin precios: mejor ofrecer cotizar que inventar.

@@ -5,7 +5,8 @@ import propias from '@/data/palabras-whatsapp-321.json'
 import redes from '@/data/black-friday-palabras.json'
 import mercado from '@/data/mercado-percentiles.json'
 
-export interface PalabraWhatsApp { palabra: string; black_friday: boolean; promesa: string; entrega: string; datos?: string[] }
+/** `precios`: códigos de la lista única de precios (lib/precios) que la pieza promete; se leen en vivo, nunca se escriben aquí. */
+export interface PalabraWhatsApp { palabra: string; black_friday: boolean; promesa: string; entrega: string; datos?: string[]; precios?: string[] }
 
 const PALABRAS: PalabraWhatsApp[] = [
   ...(propias.palabras as PalabraWhatsApp[]),
@@ -41,14 +42,19 @@ export function datosAirroi(): string {
   return [`DATOS DE MERCADO (${mercado.fuente}, ${mercado.periodo}; dato del mercado, no garantía):`, ...filas].join('\n')
 }
 
-/** Bloque para el contexto del agente cuando el cliente escribió una palabra clave. */
-export function bloquePalabra(p: PalabraWhatsApp, ahora = Date.now()): string {
+/** Bloque para el contexto del agente cuando el cliente escribió una palabra clave. `precios`: filas de la lista única (código, nombre, etiqueta). */
+export function bloquePalabra(p: PalabraWhatsApp, ahora = Date.now(), precios: { codigo: string; nombre: string; etiqueta: string }[] = []): string {
   const bf = p.black_friday && ahora < FIN_BLACK_FRIDAY
+  const deEsta = (p.precios || []).map((c) => precios.find((f) => f.codigo === c))
+  const lineasPrecio = (p.precios || []).length
+    ? ['', 'PRECIOS DE ESTA PIEZA (lista de precios vigente):', ...deEsta.map((f, i) => f ? `- ${f.nombre}: ${f.etiqueta}` : `- ${p.precios![i]}: sin precio cargado; no lo des, di que Byron lo confirma`)]
+    : []
   return [
     `PALABRA CLAVE DE CAMPAÑA: el cliente escribió «${p.palabra}» desde una pieza de 321 que le prometió: ${p.promesa}.`,
     `En tu respuesta CUMPLE esa promesa: ${p.entrega}`,
     'Usa solo cifras del CATÁLOGO y de los datos de este bloque; si falta un dato, pídelo en una sola pregunta.',
     p.black_friday ? (bf ? 'Esta pieza es de Black Friday: aplica lo que dice el bloque de la oferta vigente.' : 'Esta pieza era de Black Friday y ya terminó: da el precio normal y no menciones descuentos.') : 'Esta pieza no es de Black Friday: no menciones descuentos.',
+    ...lineasPrecio,
     ...((p.datos || []).includes('airroi') ? ['', datosAirroi()] : []),
   ].join('\n')
 }

@@ -1,12 +1,14 @@
 {
-  "_leeme": "Palabras clave que las piezas de 321 piden escribir por WhatsApp (+593 96 397 0078), orgánico de @tresdosuno.inmo y anuncios a WhatsApp (ola 2, scripts/anuncios/321/ola2/ola2.json). Cuando el cliente escribe solo la palabra (con o sin saludo), el agente de 321 recibe la promesa de la pieza y cómo cumplirla (lib/palabras-whatsapp.ts → /api/agente/contexto). Las cifras NO van aquí: salen del CATÁLOGO 321 que el agente ya recibe y de los datos que se adjuntan (AirROI). black_friday = la pieza habla del Black Friday; terminado el 28-nov el agente da el precio normal. Las 7 palabras de redes (src/data/black-friday-palabras.json) también se reconocen.",
+  "_leeme": "Palabras clave que las piezas de 321 piden escribir por WhatsApp (+593 96 397 0078), orgánico de @tresdosuno.inmo y anuncios a WhatsApp (ola 2, scripts/anuncios/321/ola2/ola2.json). Cuando el cliente escribe solo la palabra (con o sin saludo), el agente de 321 recibe la promesa de la pieza y cómo cumplirla (lib/palabras-whatsapp.ts → /api/agente/contexto). Las cifras NO van aquí: «precios» son códigos de la lista única de precios (lib/precios), que se leen en vivo; salen del CATÁLOGO 321 que el agente ya recibe y de los datos que se adjuntan (AirROI). black_friday = la pieza habla del Black Friday; terminado el 28-nov el agente da el precio normal. Las 7 palabras de redes (src/data/black-friday-palabras.json) también se reconocen.",
   "palabras": [
     {
       "palabra": "MAR",
       "black_friday": true,
       "promesa": "cuánto factura de verdad un alojamiento en su playa y el precio de la suite de lujo de 60 m² en la Costa",
       "entrega": "Pregunta en qué playa piensa construir. Con esa playa da la mediana y el 25 % que más factura del ingreso mensual (DATOS DE MERCADO de abajo, con «dato del mercado, no garantía»). Da el precio de lujo Costa de la «Suite 60 · 1 dormitorio amplio» del CATÁLOGO + IVA, más el transporte por contenedor fuera de Quito que dice el catálogo, y el descuento de Black Friday si sigue vigente.",
-      "datos": ["airroi"]
+      "datos": [
+        "airroi"
+      ]
     },
     {
       "palabra": "CERCA",
@@ -42,7 +44,10 @@
       "palabra": "LOTE",
       "black_friday": false,
       "promesa": "qué revisar en su lote antes de construir",
-      "entrega": "Dale la lista de lo que hay que revisar: acceso para el camión y la grúa, lo que permite el municipio en ese predio, servicios (agua, luz, alcantarillado) y la pendiente. Ofrece la factibilidad completa del lote; da su precio solo si aparece en el CATÁLOGO, si no, di que Byron se la confirma. Pregunta dónde está el lote."
+      "entrega": "Dale la lista de lo que hay que revisar: acceso para el camión y la grúa, lo que permite el municipio en ese predio, servicios (agua, luz, alcantarillado) y la pendiente. Ofrece la factibilidad completa con el precio de PRECIOS DE ESTA PIEZA. Pregunta dónde está el lote.",
+      "precios": [
+        "FACTIBILIDAD"
+      ]
     },
     {
       "palabra": "SEMANAS",
@@ -72,13 +77,26 @@
       "palabra": "VALOR",
       "black_friday": false,
       "promesa": "la estimación de valor o el avalúo de su propiedad",
-      "entrega": "Pregunta qué propiedad es y dónde. Da el precio del «Avalúo comercial» del CATÁLOGO. La estimación de valor rápida: da su precio solo si aparece en el CATÁLOGO; si no, di que Byron se la confirma."
+      "entrega": "Pregunta qué propiedad es y dónde. Ofrece las dos opciones con los precios de PRECIOS DE ESTA PIEZA: la estimación de valor (rápida) y el avalúo comercial (completo).",
+      "precios": [
+        "ESTIMACION_VALOR",
+        "AVALUO"
+      ]
     },
     {
       "palabra": "SOL",
       "black_friday": false,
       "promesa": "el cotizador de su casa",
       "entrega": "Pregunta qué casa quiere (metros y dormitorios), dónde y si tiene terreno. Con eso da el precio de la casa de cargotectura de lujo de su región del CATÁLOGO + IVA, o el de «Construcción llave en mano de lujo (Sierra)» por m² si es construcción tradicional."
+    },
+    {
+      "palabra": "INFORME",
+      "black_friday": false,
+      "promesa": "el Informe del predio de su terreno en Quito, que le llega hoy",
+      "entrega": "Pide la dirección o la clave catastral de su terreno y confirma que está en el Distrito Metropolitano de Quito (si no, dile con amabilidad que el informe solo sirve para Quito). Da el precio de PRECIOS DE ESTA PIEZA. Explica que es un PDF con propietario, catastro, normativa (zonificación, COS, pisos, retiros), capacidad edificatoria, valor del suelo municipal, avalúo municipal y riesgos que publica el Municipio, sacado de los datos abiertos del Municipio de Quito y del SRI; que no reemplaza el IRM oficial ni un avalúo firmado; y que le llega hoy una vez pagado. El pago es con el enlace que le envía el equipo: no inventes enlaces.",
+      "precios": [
+        "INFORME_LOTE"
+      ]
     }
   ]
 }

@@ -26,4 +26,9 @@ describe('palabras clave por WhatsApp', () => {
     expect(bloquePalabra(detectarPalabra('MAR')!, Date.parse('2026-12-01T12:00:00Z'))).toContain('ya terminó')
     expect(bloquePalabra(detectarPalabra('CERCA')!)).toContain('no menciones descuentos')
   })
+  it('INFORME trae su precio de la lista; si falta, no se inventa', () => {
+    const fila = { codigo: 'INFORME_LOTE', nombre: 'Informe del predio', etiqueta: '$65 + IVA' }
+    expect(bloquePalabra(detectarPalabra('informe')!, Date.now(), [fila])).toContain('Informe del predio: $65 + IVA')
+    expect(bloquePalabra(detectarPalabra('INFORME')!, Date.now(), [])).toContain('sin precio cargado')
+  })
 })
