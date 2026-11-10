@@ -4,7 +4,7 @@
 import { limpiarCitasRepetidas, sincronizarCitas } from '@/lib/citas-calendario'
 import { createActivity } from '@/lib/leads-service'
 import { sincronizarEstados } from '@/lib/sync-estados'
-import { evaluarEtapa } from '@/lib/pipeline'
+import { evaluarEtapa, HORAS_EN_NUEVO } from '@/lib/pipeline'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar, enviarWhatsApp, esTelefonoDireccion } from '@/lib/notificar'
 import { opcionesDeLinea } from '@/lib/aiuda/canal'
@@ -85,11 +85,14 @@ export async function recordatoriosCitas() {
 export async function moverPipeline() {
   const db = getServiceClient()
   const desde = new Date(Date.now() - 20 * 60e3).toISOString()
-  const [{ data: acts }, { data: citas }] = await Promise.all([
+  // También los que llevan más de un día en «nuevo» sin actividad reciente: así la columna no se llena de leads que ya contactamos.
+  const unDia = new Date(Date.now() - HORAS_EN_NUEVO * 3600e3).toISOString()
+  const [{ data: acts }, { data: citas }, { data: viejos }] = await Promise.all([
     db.from('lead_activities').select('lead_id').gte('created_at', desde).limit(300),
     db.from('citas').select('lead_id').gte('created_at', desde).limit(100),
+    db.from('leads').select('lead_id:id').eq('stage', 'nuevo').lte('created_at', unDia).order('created_at', { ascending: false }).limit(20),
   ])
-  const ids = [...new Set([...(acts || []), ...(citas || [])].map((x) => x.lead_id).filter(Boolean))].slice(0, 60) as string[]
+  const ids = [...new Set([...(acts || []), ...(citas || []), ...(viejos || [])].map((x) => x.lead_id).filter(Boolean))].slice(0, 60) as string[]
   let movidos = 0
   for (const id of ids) { try { if (await evaluarEtapa(id, { activarSecuencia: true })) movidos++ } catch { /* un lead con error no frena a los demás */ } }
   return movidos

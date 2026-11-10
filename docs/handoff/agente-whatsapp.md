@@ -3,6 +3,18 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-09 — «Nuevo» dura máximo un día (pipeline listo para la campaña)
+
+LEER si tocas el pipeline o ves leads «atascados» en Nuevo.
+- Regla fija nueva en `lib/pipeline.ts` (`etapaPorSeñales`, `HORAS_EN_NUEVO = 24`): pasado un día, si ya le respondimos (≥1 mensaje),
+  le llegó un seguimiento (entregado/leído) o salió bien el privado de Instagram/Facebook (`metadata.origen = palabra_clave`), pasa a
+  **contactado** aunque no haya contestado. Lo que nunca le llegó nada se queda en Nuevo. Pruebas: `pipeline-nuevo.test.ts`.
+- `moverPipeline` (vigilancia) reevalúa además los 20 leads más recientes que llevan más de un día en Nuevo.
+- Limpieza del 2026-11-09: de 79 en Nuevo pasaron 76 a contactado (50 a frío: sin respuesta y sin escribir en 60 días). Respaldo en el
+  scratchpad de la sesión (`respaldo-nuevos.json`). Quedan 3 que nunca recibieron nada: Pablo Román Guillén (131049, pausa al 25-nov),
+  Microbiolab (130472, experimento de Meta) y @franandres91 (el privado de Instagram falló: «supera los 1000 caracteres»; el DM de
+  palabra clave se corta a 1100 en `contenido-ia/route.ts` → es del área de redes).
+
 ## 2026-11-07 — Seguimientos empujan Black Friday (solo cargotectura)
 
 - Byron: «haz que todos los seguimientos empujen Black Friday solo para cargotectura» (reserva $600, precio 2026 congelado, hasta 10 %).

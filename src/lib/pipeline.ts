@@ -12,10 +12,14 @@ const ORDEN = ['nuevo', 'contactado', 'calificado', 'cotizado', 'videollamada', 
 const TOPE_AUTOMATICO = ORDEN.indexOf('videollamada') // más allá, solo humanos
 const DIAS_ACTIVO = 7
 
-type Señales = { mensajes: number; llamadaExitosa: boolean; cita: boolean }
+/** `alcanzado`: le llegó algo nuestro (seguimiento entregado o leído, o el privado de Instagram/Facebook salió bien). */
+type Señales = { mensajes: number; llamadaExitosa: boolean; cita: boolean; alcanzado?: boolean }
+
+/** «Nuevo» dura como máximo un día: pasado ese tiempo, si ya le respondimos o le llegó un mensaje nuestro, es «contactado» aunque no haya contestado. */
+export const HORAS_EN_NUEVO = 24
 
 /** Regla fija: qué etapa corresponde según los hechos del lead. */
-export function etapaPorSeñales(lead: any, s: Señales): { etapa: string; motivo: string } {
+export function etapaPorSeñales(lead: any, s: Señales, ahora = Date.now()): { etapa: string; motivo: string } {
   if (s.cita) return { etapa: 'videollamada', motivo: 'tiene una cita agendada' }
   if (lead.cotizacion_numero || lead.cotizacion_monto) return { etapa: 'cotizado', motivo: 'tiene cotización registrada' }
   const conversó = s.mensajes >= 2 || s.llamadaExitosa
@@ -23,18 +27,23 @@ export function etapaPorSeñales(lead: any, s: Señales): { etapa: string; motiv
     && (lead.ubicacion_proyecto || Number(lead.metros_cuadrados) > 0)
   if (conversó && datosCompletos) return { etapa: 'calificado', motivo: 'conversó y dio servicio, presupuesto y ubicación o metros' }
   if (conversó) return { etapa: 'contactado', motivo: s.llamadaExitosa ? 'llamada IA exitosa' : `respondió ${s.mensajes} mensajes` }
+  const horas = (ahora - new Date(lead.created_at).getTime()) / 3600e3
+  if ((s.mensajes >= 1 || s.alcanzado) && horas >= HORAS_EN_NUEVO) return { etapa: 'contactado', motivo: 'ya le escribimos y no ha seguido la conversación' }
   return { etapa: 'nuevo', motivo: 'sin conversación todavía' }
 }
 
 async function señalesDe(leadId: string): Promise<Señales> {
   const s = db()
-  const [{ count: mensajes }, { data: llamadas }, { count: citas }] = await Promise.all([
+  const [{ count: mensajes }, { data: llamadas }, { count: citas }, { count: llegados }, { data: privados }] = await Promise.all([
     s.from('lead_activities').select('id', { count: 'exact', head: true }).eq('lead_id', leadId).eq('type', 'mensaje'),
     s.from('lead_activities').select('metadata').eq('lead_id', leadId).eq('type', 'llamada_ia').limit(20),
     s.from('citas').select('id', { count: 'exact', head: true }).eq('lead_id', leadId).neq('estado', 'cancelada').gte('fecha_hora', new Date(Date.now() - 24 * 3600e3).toISOString()),
+    s.from('seguimiento_envios').select('id', { count: 'exact', head: true }).eq('lead_id', leadId).in('estado', ['entregado', 'leido']),
+    s.from('lead_activities').select('metadata').eq('lead_id', leadId).eq('metadata->>origen', 'palabra_clave').limit(10),
   ])
   const llamadaExitosa = (llamadas || []).some((l: any) => l.metadata?.call_successful === true || Number(l.metadata?.duration_ms || 0) > 30000)
-  return { mensajes: mensajes || 0, llamadaExitosa, cita: (citas || 0) > 0 }
+  const privadoOk = (privados || []).some((p: any) => /^(enviado|respuesta por privado)/.test(String(p.metadata?.dm || '')))
+  return { mensajes: mensajes || 0, llamadaExitosa, cita: (citas || 0) > 0, alcanzado: (llegados || 0) > 0 || privadoOk }
 }
 
 /** Evalúa un lead y lo avanza si las señales lo justifican. Devuelve el cambio (o null). */
