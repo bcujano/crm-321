@@ -21,6 +21,7 @@ import { guiaSeguimientoOferta, textoSeguimientoOferta } from '@/lib/oferta-agen
 import { esCargotectura } from '@/lib/enlace-proyectos'
 import { puedeAtender } from '@/lib/clasificacion'
 import { prepararBienvenida } from '@/lib/aiuda/bienvenida'
+import { aplicarBaja } from '@/lib/cadencia'
 
 /**
  * Get the default agent ID (first superadmin/admin) for auto-assignment.
@@ -71,6 +72,9 @@ export async function POST(request: NextRequest) {
           // Extract activity description before upserting (not a lead column)
           const activityDesc = data.activity_description
           delete data.activity_description
+          // El agente despidió al lead por no cumplir los requisitos (sin terreno, sin el 50 %, sin fecha) o sin intención: chao definitivo.
+          const descartado = data.next_action === 'cerrar_descartado'
+          delete data.next_action
           // Pieza de contenido: el mensaje del cliente trae «(Ref: R-4F7K)» cuando entró por un enlace nuestro de WhatsApp.
           if (!data.pieza_codigo) { const c = extraerCodigo(activityDesc) ?? extraerCodigo(data.notas); if (c) { data.pieza_codigo = c; data.pieza_via = 'codigo_whatsapp' } }
           // Llegó desde el mensaje privado de un comentario («(Ref: … · IG-7KQ2MX)»): su lead de redes recibe el teléfono y sigue siendo el mismo.
@@ -99,6 +103,10 @@ export async function POST(request: NextRequest) {
 
           data.empresa_id = empresaId
           const { lead, isNew } = await upsertLeadByPhone(data)
+          if (descartado && !(lead as { no_contactar?: boolean | null }).no_contactar && !String(lead.stage).startsWith('cerrado_ganado')) {
+            after(() => aplicarBaja(lead.id, 'El agente lo despidió: no cumple los requisitos para arrancar o no tiene intención real.', true)
+              .then(() => updateLead(lead.id, { stage: 'cerrado_perdido' })).catch((e) => console.error('[descartado]', e)))
+          }
 
           // Auto-log activity if description provided
           if (activityDesc) {

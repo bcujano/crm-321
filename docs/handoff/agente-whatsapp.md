@@ -4,6 +4,25 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-10 (noche) — El agente filtra directo y despide al que no está listo · purga de leads
+
+LEER si tocas el prompt del agente (`src/lib/agente-prompt.ts` → nodo «Agente Arqui 321» de n8n) o el seguimiento.
+
+Orden de Byron (2026-11-10): «el agente debe ser directo a la filtración y calificación… si el lead se molesta le dice que solo
+trabajamos con personas listas para arrancar… sino lo despide rapidito».
+- **Requisitos** (sección 4 del prompt): terreno propio con papeles en regla, obligatorio para toda construcción llave en mano.
+  Cargotectura: 50–60 % por adelantado y el resto por avance; 321 no da ni gestiona crédito (si el cliente quiere, lo gestiona él).
+  Convencional: al menos 50 % propio; el resto, crédito acompañado o desembolsos por avance. Arranque: ya, máximo 3 meses.
+  Cotización vale máximo 30 días; no se congelan precios. Reserva BF $600 = cupo + precio BF; en 10 días se firma y paga ≥ 50 %.
+- **Una sola pregunta con todos los datos que faltan**, no de a uno. El que no cumple o se molesta: despedida en ese mensaje con
+  la página (`/cargotectura` si es contenedor, `cotiza.321archlab.com` si no), sin escalar.
+- `next_action: "cerrar_descartado"` ahora apaga todo: n8n lo manda en «Preparar CRM Body» y `/api/webhook` (new_lead) aplica
+  `aplicarBaja(definitiva)` + `cerrado_perdido`. Con intención y algo que llegará pronto (compra de terreno, crédito con su 50 %):
+  `esperar_respuesta`, el seguimiento sigue.
+- **Purga**: 67 leads (55 que solo mandaron el texto automático del anuncio hace más de 2 semanas o nada; 12 que respondieron sin
+  intención, incluido jorgematabay7) → `cerrado_perdido` + `no_contactar`. Al ejecutarla, Supabase estaba bloqueado por cuota
+  (egress y almacenamiento del plan gratis): ver estado al final de esta sección.
+
 ## 2026-11-10 — Reserva de Black Friday al lead calificado (LEER si tocas la oferta o el supervisor)
 
 **COMERCIAL 321, con el «dale» de Byron (plan de $100.000 de Black Friday):** a quien ya quedó calificado (tiene terreno, tiene
