@@ -23,6 +23,12 @@ Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-no
   - Decisión propuesta: no apagar ni mover nada (ningún anuncio llegó a $3 de gasto; con $0,55 las diferencias todavía no significan
     nada). Borradores sin publicar, como estaban: banco de rotación y venta rápida en 321, campaña de 7 anuncios en Byron.
 
+## 2026-11-10 (14:15) · Medición confirmada e Informe del predio en espera
+
+- **La medición sí cierra.** A las 14:10 el CRM tiene 4 leads de WhatsApp con el clic del anuncio guardado (`ctwa_clid`, canal inmo) y los 4 avisos de lead enviados a Meta y recibidos (`meta_eventos`, `events_received: 1`). El aviso de la mañana (0 clics) era anterior al primer lead con anuncio (08:21). Otro lead trae el anuncio pero no el clic, y 4 de hoy entraron sin dato de anuncio.
+- **Informe del predio fuera como gancho** (aviso de la sesión comercial, con el «dale» de Byron: solo hay catastro de Quito; el producto de ticket bajo es la factibilidad de $59, descontable de la reserva hasta el 27-nov). `vr-plano` y `vr-documento` ya habían salido en orgánico (07:30 y 11:01). `vr-comprador` (14:33) y `vr-chat` (18:05) quedaron en «por aprobar» con la hora original en `parametros.nota`; Byron decide si salen, se cambian o se cancelan. La campaña de venta rápida de 321 en Meta sigue en borrador y no se activa.
+- La cola del 10 salió completa hasta las 13:50 tras el reinicio de n8n. Un reel de «Tema libre» de las 10:00 (no es de anuncios) quedó en error «Reel timeout».
+
 ## 2026-11-10 · Las 80 piezas de anuncios, programadas en orgánico (10 y 11 de noviembre)
 
 Byron: «quiero que todos los anuncios de todas las olas se publiquen entre hoy y el 11 de noviembre máximo. Prográmalo repartidamente».
