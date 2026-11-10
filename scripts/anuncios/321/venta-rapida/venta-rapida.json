@@ -1,0 +1,94 @@
+[
+  {
+    "id": "vr-plano",
+    "concepto": "a · qué puedes construir (plano)",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/vr-plano.jpg"
+    ],
+    "producto": "INFORME_LOTE",
+    "precio": "$65 + IVA",
+    "palabra": "INFORME",
+    "titulo": "¿Qué puedes construir en tu terreno?",
+    "texto": "¿Qué puedes construir en tu terreno?\nEl informe de tu predio en Quito, en PDF: propietario, catastro, normativa (zonificación, COS, pisos, retiros), cuántos m² puedes construir, valor del suelo, avalúo municipal y riesgos que publica el Municipio. $65 + IVA.\nLo pides hoy y te llega hoy. Datos abiertos del Municipio de Quito y del SRI; no reemplaza el IRM oficial.\nEscríbenos INFORME con la dirección o la clave catastral de tu terreno.",
+    "referente": {
+      "anunciante": "Corey's Construction (casas modulares, EE. UU.)",
+      "enlace": "https://www.facebook.com/ads/library/?id=2235885566983010",
+      "dato": "«Have Land? Let's Build on It.» activo desde el 4-sep-2026 y «What Can You Build Here?» (https://www.facebook.com/ads/library/?id=1054147597218568) desde el 5-sep-2026: empieza por lo que permite el terreno."
+    },
+    "por_que_engancha": "Empieza por lo que permite el terreno: el plano con los datos que trae el informe, sin inventar valores.",
+    "revisa": "Solo predios de Quito (Distrito Metropolitano). El cobro es con el enlace de PayPhone del botón «Cobrar» del lead; la entrega, el PDF del informe.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/venta-rapida/vr-plano.jpg"
+    ]
+  },
+  {
+    "id": "vr-documento",
+    "concepto": "b · todo lo que trae el informe",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/vr-documento.jpg"
+    ],
+    "producto": "INFORME_LOTE",
+    "precio": "$65 + IVA",
+    "palabra": "INFORME",
+    "titulo": "Todo lo que el Municipio sabe de tu terreno",
+    "texto": "Todo lo que el Municipio sabe de tu terreno\nEl informe de tu predio en Quito, en PDF: propietario, catastro, normativa (zonificación, COS, pisos, retiros), cuántos m² puedes construir, valor del suelo, avalúo municipal y riesgos que publica el Municipio. $65 + IVA.\nLo pides hoy y te llega hoy. Datos abiertos del Municipio de Quito y del SRI; no reemplaza el IRM oficial.\nEscríbenos INFORME con la dirección o la clave catastral de tu terreno.",
+    "referente": {
+      "anunciante": "Wolf Industries (ADU y casas modulares, EE. UU.)",
+      "enlace": "https://www.facebook.com/ads/library/?id=1070623841968875",
+      "dato": "«Discover Your Property's Potential» activo desde agosto de 2026: el potencial del predio como producto."
+    },
+    "por_que_engancha": "El entregable a la vista, sección por sección: se ve qué compra antes de escribir.",
+    "revisa": "Solo predios de Quito (Distrito Metropolitano). El cobro es con el enlace de PayPhone del botón «Cobrar» del lead; la entrega, el PDF del informe.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/venta-rapida/vr-documento.jpg"
+    ]
+  },
+  {
+    "id": "vr-comprador",
+    "concepto": "c · antes de pagar un terreno",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/vr-comprador.jpg"
+    ],
+    "producto": "INFORME_LOTE",
+    "precio": "$65 + IVA",
+    "palabra": "INFORME",
+    "titulo": "Antes de pagar un terreno, mira su informe",
+    "texto": "Antes de pagar un terreno, mira su informe\nEl informe de tu predio en Quito, en PDF: propietario, catastro, normativa (zonificación, COS, pisos, retiros), cuántos m² puedes construir, valor del suelo, avalúo municipal y riesgos que publica el Municipio. $65 + IVA.\nLo pides hoy y te llega hoy. Datos abiertos del Municipio de Quito y del SRI; no reemplaza el IRM oficial.\nEscríbenos INFORME con la dirección o la clave catastral de tu terreno.",
+    "referente": {
+      "anunciante": "Carolina Country Homes (EE. UU.)",
+      "enlace": "https://www.facebook.com/ads/library/?id=1936051350434304",
+      "dato": "5 anuncios activos desde el 23-jun-2026 (más de 4 meses), cada uno en 3 versiones: «Got Land? Move In by Summer.», «Own Land? We Make Building Easy.»: le habla al dueño del lote."
+    },
+    "por_que_engancha": "Protección al comprador: lo que dice el vendedor contra lo que dice el Municipio.",
+    "revisa": "Solo predios de Quito (Distrito Metropolitano). El cobro es con el enlace de PayPhone del botón «Cobrar» del lead; la entrega, el PDF del informe.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/venta-rapida/vr-comprador.jpg"
+    ]
+  },
+  {
+    "id": "vr-chat",
+    "concepto": "d · se compra por WhatsApp",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/vr-chat.jpg"
+    ],
+    "producto": "INFORME_LOTE",
+    "precio": "$65 + IVA",
+    "palabra": "INFORME",
+    "titulo": "Lo pides por WhatsApp. Te llega hoy.",
+    "texto": "Lo pides por WhatsApp. Te llega hoy.\nEl informe de tu predio en Quito, en PDF: propietario, catastro, normativa (zonificación, COS, pisos, retiros), cuántos m² puedes construir, valor del suelo, avalúo municipal y riesgos que publica el Municipio. $65 + IVA.\nLo pides hoy y te llega hoy. Datos abiertos del Municipio de Quito y del SRI; no reemplaza el IRM oficial.\nEscríbenos INFORME con la dirección o la clave catastral de tu terreno.",
+    "referente": {
+      "anunciante": "Movilix (casas modulares, España)",
+      "enlace": "https://www.facebook.com/ads/library/?id=1814944275830904",
+      "dato": "11 versiones con el WhatsApp en el título (nov-2025): la compra pasa por el chat, sin formulario."
+    },
+    "por_que_engancha": "Cómo se compra, de punta a punta: la fricción desaparece; el precio está en la conversación.",
+    "revisa": "Solo predios de Quito (Distrito Metropolitano). El cobro es con el enlace de PayPhone del botón «Cobrar» del lead; la entrega, el PDF del informe.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/venta-rapida/vr-chat.jpg"
+    ]
+  }
+]

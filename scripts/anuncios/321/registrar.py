@@ -40,7 +40,18 @@ def piezas() -> list[dict]:
             out.append({"id": p["id"], "ola": ola, "bf": p.get("black_friday", False), "titulo": p["titulo"], "texto": p["texto"],
                         "palabra": p["palabra"], "formato": p["formato"], "urls": p.get("urls") or [], "audio": p.get("audio"),
                         "concepto": p.get("concepto") or p.get("angulo"), "referente": (p.get("referente") or {}).get("enlace")})
+    vr = AQUI / "venta-rapida" / "venta-rapida.json"
+    if vr.exists():
+        ids = json.loads((AQUI / "venta-rapida" / "meta.json").read_text(encoding="utf-8"))["anuncios"]
+        for p in json.loads(vr.read_text(encoding="utf-8")):
+            BORRADOR_VR[p["id"]] = ids.get(p["id"])
+            out.append({"id": p["id"], "ola": "venta-rapida", "bf": False, "titulo": p["titulo"], "texto": p["texto"], "palabra": p["palabra"],
+                        "formato": p["formato"], "urls": p.get("urls") or [], "audio": None, "concepto": p["concepto"],
+                        "referente": (p.get("referente") or {}).get("enlace")})
     return out
+
+
+BORRADOR_VR: dict[str, str | None] = {}
 
 
 def fila(p: dict) -> dict:
@@ -52,6 +63,8 @@ def fila(p: dict) -> dict:
         estado, meta = "en-rotacion", ROTACION[p["id"]]
     elif p["ola"] == 1:
         estado, meta = "borrador-meta", OLA1_META.get(p["id"])
+    elif p["id"] in BORRADOR_VR:
+        estado, meta = "borrador-meta", BORRADOR_VR[p["id"]]
     else:
         estado, meta = "reserva", None
     tags = ["anuncio", "anuncios-321", f"ola-{p['ola']}", estado] + (["black-friday-2026"] if p["bf"] else [])

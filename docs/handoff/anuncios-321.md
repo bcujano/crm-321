@@ -5,6 +5,37 @@
 > Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
 > Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
 
+## §7 · 2026-11-10 — Encargos A (venta rápida), B (todo al sistema) y C (banco para rotar)
+
+- **C · banco para rotar, en borrador dentro del conjunto BF:** o2-mar, o2-estudio, o2-lujo, o2-semanas, o2-valle y o2-horno, más
+  bf-calculadora, que ya era borrador de la ola 1.
+  - Ids en `scripts/anuncios/321/black-friday/rotacion.json`.
+  - Son las primeras en entrar en el corte del 13-nov.
+  - bf-calculadora tiene textos sugeridos por la IA de Meta: limpiarla antes de publicarla.
+- **B · todo al sistema:**
+  - **Biblioteca:** `scripts/anuncios/321/registrar.py` registra todas las piezas de pauta en la Biblioteca del CRM (tipo «archivo»,
+    etiquetas `anuncio`, `anuncios-321`, `ola-N` y el estado en Meta). Son 34: las olas 1, 2 y 3 y la venta rápida.
+    - No duplica: busca cada pieza por `contenido.pieza`.
+    - Los reels llevan su portada (`*-portada.jpg`).
+  - **Cola de publicaciones:** todavía no.
+    - `publicaciones_programadas.fecha_programada` es NOT NULL, y la fecha la confirma Byron con la madre («máximo hasta el 11 de
+      noviembre»).
+    - Le pregunté a la dueña del orgánico BF (local_5d977745…) cómo cargarlas sin chocar con sus 49 `pendiente`.
+    - Las 13 palabras nuevas de la ola 2, más INFORME, se le pidieron a la sesión del agente (local_cb3e17de…).
+- **A · venta rápida:** se vende el **Informe del predio** (INFORME_LOTE, $65 + IVA).
+  - **Qué es:** un PDF automático con datos abiertos del Municipio de Quito y del SRI: normativa, capacidad edificatoria, valor del
+    suelo, avalúo municipal y riesgos. Solo predios de Quito. No reemplaza el IRM oficial.
+  - **Ventas previas:** cero. En el CRM `pagina_compras` está vacía y `cobros` solo tiene 2 pendientes, ninguno de ticket bajo.
+  - **Campaña en borrador:** `120253340713270220`, con conjunto `120253340714640220`: $1,50 al día, radio de 35 km alrededor de Quito,
+    conversaciones de WhatsApp.
+  - **4 anuncios:** vr-plano, vr-documento, vr-comprador y vr-chat, en estilo cartel vectorial de la ola 1. Ids en
+    `scripts/anuncios/321/venta-rapida/meta.json`.
+  - **Referentes:** Corey's Construction («What Can You Build Here?», desde el 5-sep-2026), Carolina Country Homes (5 anuncios desde
+    el 23-jun-2026), Wolf Industries y Movilix.
+  - **Antes de publicar:**
+    - Dar de alta la palabra INFORME en el agente.
+    - Que quien atiende pueda cobrar con «Cobrar» (PayPhone) y mandar el PDF el mismo día, porque el anuncio dice «te llega hoy».
+
 ## §6 · 2026-11-10 — Black Friday LANZADO con los 6 anuncios de la ola 3 (corte de 72 h: 13-nov)
 
 - **Quién lo publicó:** Byron le dio el «Dale, lanza» a la madre ADS, y la madre publicó desde su sesión.
