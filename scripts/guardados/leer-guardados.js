@@ -7,8 +7,9 @@
   const H = { 'X-IG-App-ID': '936619743392459' }
   const conocidos = new Set(window.__conocidos || [])
   const tope = window.__tope || 40
-  const yo = await fetch('/api/v1/accounts/current_user/?edit=true', { headers: H, credentials: 'include' }).then((r) => r.json()).catch(() => ({}))
-  const cuenta = yo?.user?.username
+  // 2026-11-10: /api/v1/accounts/current_user/ ya devuelve HTML y /users/<id>/info/ da 429: la cuenta se lee de la propia página
+  // (el primer "username" del HTML es el de la sesión). window.__cuenta lo fuerza si hiciera falta.
+  const cuenta = window.__cuenta || (document.documentElement.innerHTML.match(/"username":"([a-z0-9._]+)"/i) || [])[1]
   if (!cuenta) return { error: 'No hay sesión de Instagram en esta pestaña: inicia sesión con la cuenta y vuelve a correrlo.' }
   const mejor = (m) => m?.image_versions2?.candidates?.[0]?.url || null
   const items = []
