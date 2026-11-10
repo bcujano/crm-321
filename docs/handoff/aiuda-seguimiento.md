@@ -2,6 +2,15 @@
 
 Dueño único de esta área: la sesión «aiuda-seguimiento». Del lado de 321 solo toca los controles que impiden que las líneas se crucen.
 
+## 2026-11-09 (4) · 5 palabras nuevas de anuncios (pedido de la sesión Anuncios AiUDA, con el «dale» de Byron vía ADS)
+
+- FICHAS (curso «Fichas y descripciones que venden»), DIBUJOS y COTIZADOR (regalos de descarga del bucket academy-medios/regalos/descargas/aiuda),
+  REELS (PACK_REELS_5) y EBOOK (EBOOK_N2): 14 palabras en `academy_config` · `aiuda_palabras_anuncio` (fuente: scripts/aiuda-anuncios/palabras-anuncio.json).
+- Venta directa: campo `pago: true` → «Aquí pides y pagas … en línea: enlace» + `lineaPrecio` (promo y precio normal leídos en vivo de
+  catalogo_aiuda). Sin fechas de campaña (Byron no confirmó «hasta el 27 de noviembre»).
+- `detectarPalabra(…, { enFrase })`: dentro de una frase solo cuenta en el primer mensaje o si viene de un anuncio; la palabra sola, siempre.
+  Los clientes ganados nunca entran a palabras de anuncio. Probado con teléfonos 999 (las 5).
+
 ## 2026-11-09 (3) · Verificación del primer seguimiento automático (Victor Jouve · DKB courier)
 
 Revisión automática (solo lectura, 12:26 Ecuador).
