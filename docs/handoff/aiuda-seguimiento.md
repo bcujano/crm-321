@@ -2,6 +2,18 @@
 
 Dueño único de esta área: la sesión «aiuda-seguimiento». Del lado de 321 solo toca los controles que impiden que las líneas se crucen.
 
+## 2026-11-09 (3) · Verificación del primer seguimiento automático (Victor Jouve · DKB courier)
+
+Revisión automática (solo lectura, 12:26 Ecuador).
+- Interruptor `seguimiento_aiuda`: encendido. Última corrida 09:00:46 Ecuador, «1 enviado(s), 0 fallido(s)».
+- Salió a Victor Jouve (+593999383702) a las 09:00:46, paso 1, plantilla `aiuda_retomar_propuesta` por el número de AiUDA, con la propuesta
+  AIU-2026-0127. Ficha: `ultimo_contacto` actualizado y `seguimientos_enviados` = 1. Sin respuesta suya hasta las 12:26.
+- Ningún otro lead recibió seguimiento de AiUDA hoy. La única otra salida de AiUDA fue la bienvenida de Juan Montes (07:00, flujo aparte).
+  El seguimiento de 321 no le escribió a Victor (sin envíos programados ni actividades suyas de 321).
+- Estado en Meta (entregado/leído/fallido): **no se puede saber desde el CRM**. `enviarPlantilla` (`lib/academy/plantillas.ts`) descarta el
+  identificador del mensaje que devuelve Meta y no hay ningún webhook que guarde los estados del número de AiUDA (los de `chatwoot-estado` y
+  `sync-estados` solo cubren `seguimiento_envios` de 321, donde Victor no aparece). Pendiente: guardar el id de Meta y sus estados.
+
 ## 2026-11-09 (2) · El agente atiende a los clientes ganados como clientes; la bienvenida se ve en Chatwoot
 
 Byron: «en chatwoot no lo encuentro, asegúrate que el agente lo atienda teniendo el contexto claro».
