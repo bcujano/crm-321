@@ -3,6 +3,23 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## 2026-11-10 — El agente ya sabe de qué anuncio viene el cliente (caída de n8n cubierta)
+
+LEER si el agente responde genérico («¿qué tipo de proyecto tienes?») a quien llega de un anuncio, o si se cae n8n.
+- **Causa 1 (n8n `kdtUTHuszghCNPQ1`):** «Buscar Referral» corría antes de la espera y el `pg_sleep` no servía (la consulta ve los datos
+  de cuando empezó); «Meta Referral Capture» guarda el anuncio ~5 s después. Ahora Buscar/Agregar Referral corren **después** del
+  Debounce (Typing Indicator → Buscar Referral → Agregar Referral → Contexto CRM) y, si la tabla no lo tiene, se usa
+  `content_attributes.referral` del mensaje de Chatwoot. Versión `f16ff368`; vuelta atrás: publicar `05ce36a9`.
+- **Causa 2 (CRM):** la campaña de Black Friday está en otra cuenta publicitaria (459024445362530) y `sincronizarAnuncios` solo lee
+  `cuentasEnUso()`. Ahora `contextoAgente` trae de Meta al vuelo el anuncio que no está en la tabla (`anuncioAlVuelo`) y lo guarda.
+  La sincronización sigue solo con las cuentas en uso (con todas entraban anuncios de clientes ajenos: se probó y se borraron).
+- **Reglas aprendidas:** se apagaron las 18 `ia_auto` (repetidas; pedían preguntar siempre y escalar a humano, contra el prompt).
+  Respaldo en el scratchpad de la sesión (`respaldo-reglas-apagadas.json`). La aprobada por Byron sigue activa.
+- **Caída de n8n 10-nov 07:00–08:17:** los mensajes de esa ventana no llegan solos; se reenvían al webhook
+  `chatwoot-inmobiliaria` con el mismo cuerpo de `message_created` armado desde la API de Chatwoot (solo si no hay respuesta después).
+- Pendiente: un mensaje (Jose Miguel, 09:21) nunca llegó a n8n (el router recibió otro evento con 429 en ese segundo). No hay red de
+  seguridad que detecte «cliente escribió y nadie respondió»; propuesta para Byron.
+
 ## 2026-11-09 — «Nuevo» dura máximo un día (pipeline listo para la campaña)
 
 LEER si tocas el pipeline o ves leads «atascados» en Nuevo.

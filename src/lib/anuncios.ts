@@ -74,59 +74,72 @@ function textoDe(creative: any) {
   }
 }
 
+const CAMPOS_ANUNCIO = 'id,name,effective_status,created_time,campaign{name},creative{title,body,object_story_spec,asset_feed_spec}'
+
+/** La fila de la tabla `anuncios` para un anuncio de Meta. Lo que una persona ya revisó (producto y precio) no se pisa. */
+function filaDe(a: any, catalogo: any[] | null, revisado: boolean): Record<string, unknown> {
+  const { titulo, texto } = textoDe(a.creative)
+  const todo = `${a.name || ''} ${titulo || ''} ${texto || ''}`
+  const precios = detectarPrecios(todo)
+  const metros = detectarMetros(todo)
+  // Sugerencia de producto: solo por NOMBRE (el nombre del producto aparece en el anuncio). Probado con los 55
+  // anuncios reales: sugerir por precio o por m² asociaba «Suite $23K» a una cafetería de $23.000 y un
+  // anuncio de inspección a un servicio de IA de $3.000. Lo demás lo confirma una persona.
+  const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s+/g, ' ')
+  const oficiales = (catalogo || []).filter((c) => !c.roi_unit_id && c.precio_fuente)
+  const sugerido = oficiales.find((c) => norm(todo).includes(norm(String(c.nombre))))
+  const base: Record<string, unknown> = {
+    id: a.id, nombre: a.name, campana: a.campaign?.name || null, estado: a.effective_status,
+    titulo, texto, creado_en: a.created_time,
+    detectado: { precios, metros, producto_sugerido: sugerido?.nombre || null },
+    sincronizado_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+  }
+  if (!revisado) {
+    base.producto_id = sugerido?.id || null
+    base.precio_anuncio = precios.length === 1 ? precios[0] : null
+    base.es_promo = sugerido && precios.length === 1 && Number(sugerido.precio) > 0 ? precios[0] < Number(sugerido.precio) : null
+  }
+  return base
+}
+
+const catalogoParaAnuncios = () => getServiceClient().from('catalogo_321').select('id,nombre,precio,metros_cuadrados,roi_unit_id,precio_fuente').eq('activo', true)
+
 export async function sincronizarAnuncios() {
+  // Las cuentas en uso (la predeterminada y las de campañas del CRM). Un anuncio de otra cuenta (p. ej. la campaña de Black Friday 2026)
+  // lo trae `anuncioAlVuelo` cuando un cliente llega por él: así no entran a la lista anuncios ajenos a la empresa.
   const cuentas = await cuentasEnUso()
   if (!cuentas.length) throw new Error('Falta la cuenta de anuncios de Meta')
   const s = getServiceClient()
-  const [{ data: catalogo }, { data: existentes }] = await Promise.all([
-    s.from('catalogo_321').select('id,nombre,precio,metros_cuadrados,roi_unit_id,precio_fuente').eq('activo', true),
-    s.from('anuncios').select('id,revisado'),
-  ])
+  const [{ data: catalogo }, { data: existentes }] = await Promise.all([catalogoParaAnuncios(), s.from('anuncios').select('id,revisado')])
   const revisados = new Set((existentes || []).filter((a) => a.revisado).map((a) => a.id))
 
   const filas: Record<string, unknown>[] = []
   for (const cuenta of cuentas) {
-  let after = ''
-  for (let pagina = 0; pagina < 10; pagina++) {
-    const d = await graph(`${cuenta}/ads`, {
-      fields: 'id,name,effective_status,created_time,campaign{name},creative{title,body,object_story_spec,asset_feed_spec}',
-      limit: '100', ...(after ? { after } : {}),
-    })
-    for (const a of d.data || []) {
-      const { titulo, texto } = textoDe(a.creative)
-      const todo = `${a.name || ''} ${titulo || ''} ${texto || ''}`
-      const precios = detectarPrecios(todo)
-      const metros = detectarMetros(todo)
-      // Sugerencia de producto: el del catálogo cuyo nombre aparece en el anuncio, o cuyos m² coinciden.
-      // Solo se sugiere por NOMBRE (el nombre del producto aparece en el anuncio). Probado con los 55
-      // anuncios reales: sugerir por precio o por m² asociaba «Suite $23K» a una cafetería de $23.000 y un
-      // anuncio de inspección a un servicio de IA de $3.000. Lo demás lo confirma una persona.
-      const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s+/g, ' ')
-      const oficiales = (catalogo || []).filter((c) => !c.roi_unit_id && c.precio_fuente)
-      const sugerido = oficiales.find((c) => norm(todo).includes(norm(String(c.nombre))))
-      const base: Record<string, unknown> = {
-        id: a.id, nombre: a.name, campana: a.campaign?.name || null, estado: a.effective_status,
-        titulo, texto, creado_en: a.created_time,
-        detectado: { precios, metros, producto_sugerido: sugerido?.nombre || null },
-        sincronizado_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-      }
-      // Lo que una persona ya confirmó no se pisa: solo se refrescan el texto y el estado.
-      if (!revisados.has(a.id)) {
-        base.producto_id = sugerido?.id || null
-        base.precio_anuncio = precios.length === 1 ? precios[0] : null
-        base.es_promo = sugerido && precios.length === 1 && Number(sugerido.precio) > 0 ? precios[0] < Number(sugerido.precio) : null
-      }
-      filas.push(base)
+    let after = ''
+    for (let pagina = 0; pagina < 10; pagina++) {
+      const d = await graph(`${cuenta}/ads`, { fields: CAMPOS_ANUNCIO, limit: '100', ...(after ? { after } : {}) })
+      for (const a of d.data || []) filas.push(filaDe(a, catalogo, revisados.has(a.id)))
+      after = d.paging?.next ? d.paging?.cursors?.after : ''
+      if (!after) break
     }
-    after = d.paging?.next ? d.paging?.cursors?.after : ''
-    if (!after) break
-  }
   }
   if (filas.length) {
     const { error } = await s.from('anuncios').upsert(filas, { onConflict: 'id' })
     if (error) throw error
   }
-  return { anuncios: filas.length }
+  return { anuncios: filas.length, cuentas: cuentas.length }
+}
+
+/** Un anuncio que el CRM aún no tiene (nuevo desde la última sincronización): se lee de Meta en el momento y se guarda. */
+async function anuncioAlVuelo(id: string) {
+  if (!/^\d{6,}$/.test(id)) return null
+  try {
+    const [a, { data: catalogo }] = await Promise.all([graph(id, { fields: CAMPOS_ANUNCIO }), catalogoParaAnuncios()])
+    if (!a?.id) return null
+    const fila = filaDe(a, catalogo, false)
+    const { data } = await getServiceClient().from('anuncios').upsert(fila, { onConflict: 'id' }).select('*').maybeSingle()
+    return data || fila
+  } catch { return null }
 }
 
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
@@ -182,7 +195,9 @@ export async function contextoAgente(opts: { anuncioId?: string | null; anuncioA
   if (opts.anuncioId && opts.anuncioAt) {
     horas = (Date.now() - new Date(opts.anuncioAt).getTime()) / 3600000
     if (horas >= 0 && horas <= HORAS_INTENCION_ANUNCIO) {
-      const { data: a } = await s.from('anuncios').select('*').eq('id', opts.anuncioId).maybeSingle()
+      const { data: guardado } = await s.from('anuncios').select('*').eq('id', opts.anuncioId).maybeSingle()
+      // Anuncio nuevo (aún sin sincronizar): se lee de Meta en el momento, para que el agente sepa qué le prometió al cliente.
+      const a: any = guardado || await anuncioAlVuelo(String(opts.anuncioId))
       if (a) {
         const prod = (productos || []).find((p: any) => p.id === a.producto_id)
         const lineas = [
