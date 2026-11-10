@@ -13,8 +13,10 @@ Byron (vía sesión madre): «algo de venta rápida para no perder flujo de caja
 - **Meta:** conjunto nuevo `120249139666840186` dentro de la campaña de arranque (CBO $1,50), PAUSED, a WhatsApp. Anuncios PAUSED:
   vr1 tachado REELS `120249139685500186` · vr2 cuenta REELS `120249139687040186` · vr3 ebook EBOOK `120249139688690186` ·
   vr4 panadería REELS `120249139690830186`. Imágenes en `ai-generated-ads/anuncios/aiuda/venta-rapida/`.
-- **Falta para encender:** el «dale» de Byron; su sí o no a «Hasta el 27 de noviembre» (hoy la promoción no vence en el sistema); y las
-  palabras REELS y EBOOK en el agente (pedidas a «AiUDA: seguimiento, agente y citas»).
+- **Falta para encender:** el «dale» de Byron y su sí o no a «Hasta el 27 de noviembre» (hoy la promoción no vence en el sistema).
+  Las palabras ya están en el agente (sesión «AiUDA: seguimiento, agente y citas», main 3302381, comprobado en la base): REELS y EBOOK
+  (tipo producto, `pago: true`, mandan el enlace de pago con el precio leído en vivo del catálogo), FICHAS (curso), DIBUJOS y
+  COTIZADOR (regalo). 14 palabras en total.
 - `subir_storage.py` sube archivos al Storage público sin pisar (para Meta y la cola de publicaciones).
 
 ## 2026-11-10 · Las 26 piezas de anuncios de AiUDA están en el CRM, por aprobar y SIN fecha
