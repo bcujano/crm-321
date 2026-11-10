@@ -32,8 +32,12 @@
     `scripts/anuncios/321/venta-rapida/meta.json`.
   - **Referentes:** Corey's Construction («What Can You Build Here?», desde el 5-sep-2026), Carolina Country Homes (5 anuncios desde
     el 23-jun-2026), Wolf Industries y Movilix.
+  - **Palabras:** las 14 están dadas de alta en el agente (las 13 de la ola 2 más INFORME).
+    - Commits 8af0367c y cb2aa4f1, lista en `src/data/palabras-whatsapp-321.json`.
+    - VALOR y LOTE leen sus precios en vivo de catalogo_aiuda.
+    - ESTIMACION_VALOR figura solo con la marca «Byron Cujano» (no 321): Byron decide si o2-valor la puede ofrecer.
   - **Antes de publicar:**
-    - Dar de alta la palabra INFORME en el agente.
+    - Probar de punta a punta, con un WhatsApp real, alguna palabra (lo hace Byron o la madre).
     - Que quien atiende pueda cobrar con «Cobrar» (PayPhone) y mandar el PDF el mismo día, porque el anuncio dice «te llega hoy».
 
 ## §6 · 2026-11-10 — Black Friday LANZADO con los 6 anuncios de la ola 3 (corte de 72 h: 13-nov)

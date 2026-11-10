@@ -6,7 +6,7 @@
   "anuncios": {"vr-plano": "120253340720910220", "vr-documento": "120253340721600220", "vr-comprador": "120253340721770220", "vr-chat": "120253340722040220"},
   "creativos": {"vr-plano": "1629216909220102", "vr-documento": "1115539754710855", "vr-comprador": "1153995180828435", "vr-chat": "1011997975292301"},
   "antes_de_publicar": [
-    "La palabra INFORME tiene que estar dada de alta en el agente (sesión SEGUIMIENTO, AGENTE Y CITAS): hoy no existe.",
+    "Palabra INFORME: dada de alta en el agente el 2026-11-10 (commit cb2aa4f1). Pide dirección o clave catastral, confirma que sea Quito, da $65 + IVA en vivo (INFORME_LOTE) y no inventa enlaces de pago. Falta la prueba de punta a punta.",
     "El cobro: botón «Cobrar» del lead (PayPhone) con INFORME_LOTE; la entrega, el PDF del informe del predio. Quien atiende tiene que poder hacerlo el mismo día, porque el anuncio dice «te llega hoy».",
     "Presupuesto total con Black Friday: $3 + $1,50 = $4,50 al día (techo $6)."
   ]
