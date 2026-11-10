@@ -1,0 +1,84 @@
+{
+  "_leeme": "Palabras clave que las piezas de 321 piden escribir por WhatsApp (+593 96 397 0078), orgánico de @tresdosuno.inmo y anuncios a WhatsApp (ola 2, scripts/anuncios/321/ola2/ola2.json). Cuando el cliente escribe solo la palabra (con o sin saludo), el agente de 321 recibe la promesa de la pieza y cómo cumplirla (lib/palabras-whatsapp.ts → /api/agente/contexto). Las cifras NO van aquí: salen del CATÁLOGO 321 que el agente ya recibe y de los datos que se adjuntan (AirROI). black_friday = la pieza habla del Black Friday; terminado el 28-nov el agente da el precio normal. Las 7 palabras de redes (src/data/black-friday-palabras.json) también se reconocen.",
+  "palabras": [
+    {
+      "palabra": "MAR",
+      "black_friday": true,
+      "promesa": "cuánto factura de verdad un alojamiento en su playa y el precio de la suite de lujo de 60 m² en la Costa",
+      "entrega": "Pregunta en qué playa piensa construir. Con esa playa da la mediana y el 25 % que más factura del ingreso mensual (DATOS DE MERCADO de abajo, con «dato del mercado, no garantía»). Da el precio de lujo Costa de la «Suite 60 · 1 dormitorio amplio» del CATÁLOGO + IVA, más el transporte por contenedor fuera de Quito que dice el catálogo, y el descuento de Black Friday si sigue vigente.",
+      "datos": ["airroi"]
+    },
+    {
+      "palabra": "CERCA",
+      "black_friday": false,
+      "promesa": "si su patio da para una suite de 30 m² y cuánto cuesta",
+      "entrega": "Explica que una suite de 30 m² (Módulo 30 · 1 suite) ocupa un contenedor de 40 pies y pregunta las medidas aproximadas del patio y si un camión puede llegar. Da el precio de lujo Sierra del «Módulo 30 · 1 suite» del CATÁLOGO + IVA, a precio normal (esta pieza no es de Black Friday)."
+    },
+    {
+      "palabra": "ESTUDIO",
+      "black_friday": true,
+      "promesa": "el precio de la oficina de lujo de 30 m² con baño para su patio en la Sierra",
+      "entrega": "Da el precio de lujo Sierra de la «Oficina 30» del CATÁLOGO + IVA y, si el Black Friday sigue vigente, el 5 % de descuento de los módulos de 30 m². Pregunta para qué la usaría (estudio, consultorio, oficina) y si el camión llega a su patio."
+    },
+    {
+      "palabra": "LUJO",
+      "black_friday": false,
+      "promesa": "el cotizador de construcción de lujo llave en mano",
+      "entrega": "Da el precio del CATÁLOGO de «Construcción llave en mano de lujo (Sierra)» por m² + IVA y aclara lo que el catálogo dice (sin terreno, el precio final sale por presupuesto). Pregunta ciudad y metros aproximados para preparar su cotización y ofrece la videollamada con Byron."
+    },
+    {
+      "palabra": "TOTAL",
+      "black_friday": true,
+      "promesa": "la cuenta línea por línea para su zona: catálogo + flete − Black Friday",
+      "entrega": "Pregunta qué módulo quiere y en qué ciudad. Arma la cuenta en líneas separadas solo con cifras del CATÁLOGO: precio del módulo en su región + IVA; transporte, logística y maniobras por contenedor si es fuera de Quito y los valles; y el descuento de Black Friday si sigue vigente. Cada línea con su cifra; no redondees."
+    },
+    {
+      "palabra": "PLAYA",
+      "black_friday": false,
+      "promesa": "los datos de AirROI de su playa",
+      "entrega": "Pregunta en qué playa o ciudad. Da la tarifa por noche, la ocupación y el ingreso mensual (mediana y 25 % que más factura) de esa ciudad de los DATOS DE MERCADO de abajo, con la fuente y «dato del mercado, no garantía». Si su playa no está en la lista, dilo y ofrece la más cercana que sí esté."
+    },
+    {
+      "palabra": "LOTE",
+      "black_friday": false,
+      "promesa": "qué revisar en su lote antes de construir",
+      "entrega": "Dale la lista de lo que hay que revisar: acceso para el camión y la grúa, lo que permite el municipio en ese predio, servicios (agua, luz, alcantarillado) y la pendiente. Ofrece la factibilidad completa del lote; da su precio solo si aparece en el CATÁLOGO, si no, di que Byron se la confirma. Pregunta dónde está el lote."
+    },
+    {
+      "palabra": "SEMANAS",
+      "black_friday": true,
+      "promesa": "el cronograma de su suite: semanas de fábrica e instalación con el terreno listo",
+      "entrega": "Explica el cronograma de la pieza: 4 semanas de fábrica y 1 de instalación, contadas desde que el terreno está listo y el diseño aprobado. Si el cliente no tiene terreno, no le prometas fechas. Da el precio de lujo Sierra de la «Suite 60 · 1 dormitorio amplio» del CATÁLOGO + IVA con el descuento de Black Friday si sigue vigente."
+    },
+    {
+      "palabra": "VALLE",
+      "black_friday": false,
+      "promesa": "el precio de la casa de 60 m² y 2 dormitorios para su terreno en la Sierra",
+      "entrega": "Da el precio de lujo Sierra de la «Casa 60 · 2 dormitorios» del CATÁLOGO + IVA, a precio normal. Pregunta en qué valle o ciudad está su terreno y si el camión llega."
+    },
+    {
+      "palabra": "LLAVE",
+      "black_friday": false,
+      "promesa": "el cotizador de su casa llave en mano",
+      "entrega": "Da el precio del CATÁLOGO de «Construcción llave en mano de lujo (Sierra)» por m² + IVA con su aclaración. Pregunta ciudad, metros y si tiene terreno para preparar su cotización, y ofrece la videollamada con Byron."
+    },
+    {
+      "palabra": "HORNO",
+      "black_friday": false,
+      "promesa": "cómo hacemos la casa contenedor en la Costa para que no sea un horno",
+      "entrega": "Explica en pocas líneas cómo se hace en la Costa: techo frío con una segunda cubierta ventilada encima del contenedor, espuma aislante pegada a la chapa, base elevada 0,60 m del suelo y ventanas altas para que salga el aire caliente. Luego pregunta en qué playa o ciudad y para qué la quiere."
+    },
+    {
+      "palabra": "VALOR",
+      "black_friday": false,
+      "promesa": "la estimación de valor o el avalúo de su propiedad",
+      "entrega": "Pregunta qué propiedad es y dónde. Da el precio del «Avalúo comercial» del CATÁLOGO. La estimación de valor rápida: da su precio solo si aparece en el CATÁLOGO; si no, di que Byron se la confirma."
+    },
+    {
+      "palabra": "SOL",
+      "black_friday": false,
+      "promesa": "el cotizador de su casa",
+      "entrega": "Pregunta qué casa quiere (metros y dormitorios), dónde y si tiene terreno. Con eso da el precio de la casa de cargotectura de lujo de su región del CATÁLOGO + IVA, o el de «Construcción llave en mano de lujo (Sierra)» por m² si es construcción tradicional."
+    }
+  ]
+}
