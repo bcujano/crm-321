@@ -10,5 +10,5 @@
     {"pieza": "o2-valle", "palabra": "VALLE", "anuncio": "120253340595580220", "creativo": "1549689050240454", "bf": false, "video": "1160019753120653"},
     {"pieza": "o2-horno", "palabra": "HORNO", "anuncio": "120253340598910220", "creativo": "1607110190605931", "bf": false, "video": "1152441447306716"}
   ],
-  "antes_de_publicar": "MAR, ESTUDIO, LUJO, SEMANAS, VALLE y HORNO no están en src/data/black-friday-palabras.json: la sesión del agente (SEGUIMIENTO, AGENTE Y CITAS) tiene que darlas de alta antes."
+  "antes_de_publicar": "Palabras listas: MAR, ESTUDIO, LUJO, SEMANAS, VALLE y HORNO están dadas de alta en el agente desde el 2026-11-10 (src/data/palabras-whatsapp-321.json, commit 8af0367c). Falta la prueba de punta a punta (escribir la palabra al +593 96 397 0078). o2-lujo sigue esperando que Byron confirme «lo diseñamos y lo construimos»."
 }
