@@ -4,6 +4,24 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
+## 2026-11-10 · Venta rápida (pack de 5 reels $9,99 y ebook $2,99) EN PAUSA en Meta — LEER antes de encender AiUDA
+Byron (vía sesión madre): «algo de venta rápida para no perder flujo de caja». Todo en `scripts/anuncios/aiuda-2026-11/venta-rapida/`
+(`venta-rapida.json` = recomendación, referentes de la Ads Library, 4 creativos con texto, palabra e ID de Meta).
+- **Qué se vende y por qué:** lo único de AiUDA con ticket bajo, precio de promoción real (`catalogo_aiuda.precio_promo`) y cobro hoy:
+  PACK_REELS_5 $9,99 (normal $50) en `/byroncujano/pack-reels-5` y EBOOK_N2 $2,99 (normal $9) en `/byroncujano/ebook-n2`. Sin ventas
+  previas en el CRM (pagina_compras, academy_pagos y cobros vacíos salvo una prueba de $1).
+- **Meta:** conjunto nuevo `120249139666840186` dentro de la campaña de arranque (CBO $1,50), PAUSED, a WhatsApp. Anuncios PAUSED:
+  vr1 tachado REELS `120249139685500186` · vr2 cuenta REELS `120249139687040186` · vr3 ebook EBOOK `120249139688690186` ·
+  vr4 panadería REELS `120249139690830186`. Imágenes en `ai-generated-ads/anuncios/aiuda/venta-rapida/`.
+- **Falta para encender:** el «dale» de Byron; su sí o no a «Hasta el 27 de noviembre» (hoy la promoción no vence en el sistema); y las
+  palabras REELS y EBOOK en el agente (pedidas a «AiUDA: seguimiento, agente y citas»).
+- `subir_storage.py` sube archivos al Storage público sin pisar (para Meta y la cola de publicaciones).
+
+## 2026-11-10 · Regalos nuevos alojados: DIBUJOS y COTIZADOR
+En `academy-medios/regalos/descargas/aiuda/` (`dibujos-aiuda.zip`, `cotizador-aiuda.xlsx`) y registrados en `regalos_biblioteca`
+(tipo descarga, etiquetas `palabra:DIBUJOS` / `palabra:COTIZADOR`): el mismo lugar que los demás regalos. Palabras FICHAS, DIBUJOS,
+COTIZADOR pedidas a la sesión del agente.
+
 ## 2026-11-09 (noche, v3) · Fuera «ejemplo», «de prueba» y similares de pantalla y voz (regla de Byron)
 Regla: nunca «ejemplo», «ilustrativo», «hipotético», «supuesto» ni «de prueba» en pantalla ni en la voz; datos genéricos sin rótulo,
 sin personas reales ni cifras que parezcan dato. Limpiado: f1, c1 (lámina 3), r1-visto, r3-noche, o3-r1 (queda «Tiempo medido…»),
