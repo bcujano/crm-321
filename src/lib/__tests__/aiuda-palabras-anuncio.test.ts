@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import lista from '../../../scripts/aiuda-anuncios/palabras-anuncio.json'
-import { detectarPalabra, dinero, etiquetaPalabra, etiquetasDePalabra, palabrasDelLead, respuestaPalabra, type PalabraAnuncio } from '../aiuda/palabras-anuncio'
+import { detectarPalabra, dinero, etiquetaPalabra, etiquetasDePalabra, lineaPrecio, palabrasDelLead, respuestaPalabra, type PalabraAnuncio } from '../aiuda/palabras-anuncio'
 
 const P = lista.palabras as PalabraAnuncio[]
 const de = (t: string) => detectarPalabra(t, P)?.palabra ?? null
@@ -40,6 +40,20 @@ describe('palabras de los anuncios de AiUDA', () => {
     expect(con).toContain('diagnostico-online')
     expect(respuestaPalabra(ia, { precio: null })).not.toMatch(/\$/)
     expect(dinero(379.99)).toBe('$379,99')
+  })
+  it('venta directa: enlace de pago y precio de promoción del catálogo', () => {
+    const reels = P.find((x) => x.palabra === 'REELS')!
+    const r = respuestaPalabra(reels, { nombre: 'Ana', precio: { nombre: 'Pack de 5 reels', setup: 0, mensual: 0, unitario: 50, promo: 9.99 } })
+    expect(r).toContain('Aquí pides y pagas el pack de 5 reels en línea: https://crm.321archlab.com/byroncujano/pack-reels-5')
+    expect(r).toContain('Precio publicado: $9,99 de promoción (normal $50).')
+    expect(r).not.toMatch(/noviembre/)
+    expect(lineaPrecio({ nombre: 'x', setup: 0, mensual: 0, unitario: 9, promo: null })).toBe('Precio publicado: $9.')
+    expect(lineaPrecio({ nombre: 'x', setup: 0, mensual: 0 })).toBe('')
+  })
+  it('a mitad de una conversación, la palabra dentro de una frase no cuenta (sola sí)', () => {
+    expect(detectarPalabra('me interesa el ebook', P, { enFrase: false })).toBeNull()
+    expect(detectarPalabra('Ebook', P, { enFrase: false })?.palabra).toBe('EBOOK')
+    expect(detectarPalabra('Hola, quiero el EBOOK', P)?.palabra).toBe('EBOOK')
   })
   it('cada palabra trae lo que necesita', () => {
     for (const x of P) expect(x.tipo === 'curso' ? x.curso_slug : x.url).toBeTruthy()

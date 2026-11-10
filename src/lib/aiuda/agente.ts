@@ -57,7 +57,7 @@ export async function turnoAiuda(p: Entrada): Promise<RespuestaAgente> {
   }
   // Palabra de un anuncio de AiUDA (DIAGNOSTICO, 2AM, KIT…): regalo de ese anuncio + etiqueta «palabra:XXX» + sigue calificando.
   // Va antes que todo lo demás: el anuncio llega con `referral` y no debe caer en la rama de cursos por eso.
-  const palabra = p.slug || lead?.stage === 'cerrado_ganado' ? null : detectarPalabra(p.texto, await leerPalabras().catch(() => []))
+  const palabra = p.slug || lead?.stage === 'cerrado_ganado' ? null : detectarPalabra(p.texto, await leerPalabras().catch(() => []), { enFrase: !lead || !!p.referral })
   if (palabra) return await turnoPalabra(p, palabra, lead, tel)
   if (!lead) {
     // Sin ficha en el CRM: quien llega por un curso (botón de una landing, anuncio de un curso o ya inscrito en Academy) sigue con Academy.
@@ -118,10 +118,10 @@ async function turnoPalabra(p: Entrada, pal: PalabraAnuncio, existente: Lead | n
 
   const texto = p.texto.trim()
   await createActivity({ lead_id: lead.id, type: 'mensaje', description: `💬 WhatsApp AiUDA: ${texto.slice(0, 1500)}`, metadata: { canal: 'aiuda', direccion: 'in', rol: 'cliente', texto: texto.slice(0, 2000) } }).catch(() => undefined)
-  let precio: { nombre: string; setup: number; mensual: number } | null = null
+  let precio: { nombre: string; setup: number; mensual: number; unitario?: number | null; promo?: number | null } | null = null
   if (pal.tipo === 'producto' && pal.catalogo_codigo) {
     const item = (await leerCatalogo(true).catch(() => [])).find((c) => c.codigo === pal.catalogo_codigo)
-    if (item) precio = { nombre: item.nombre_es, setup: item.precio_setup, mensual: item.precio_mensual }
+    if (item) precio = { nombre: item.nombre_es, setup: item.precio_setup, mensual: item.precio_mensual, unitario: item.precio_unitario, promo: item.precio_promo }
   }
   const nombre = /^Contacto de/.test(lead.nombre) ? '' : primerNombre(lead.nombre)
   const respuesta = respuestaPalabra(pal, { nombre, precio })

@@ -17,6 +17,8 @@ export interface PalabraAnuncio {
   /** Producto: además se ofrece este diagnóstico gratis. */
   diagnostico_url?: string
   diagnostico_titulo?: string
+  /** Producto: el enlace es la página donde se paga (venta directa) → «pídelo y págalo aquí» con el título del anuncio. */
+  pago?: boolean
   /** Etiqueta extra para la línea del anuncio (p. ej. «colegas_inmobiliarios»). */
   etiqueta?: string
 }
@@ -28,13 +30,15 @@ const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpper
  * si es un mensaje corto (hasta 60 letras, como el texto que Meta escribe por la persona) que la trae como palabra suelta. Un mensaje largo
  * nunca se toma por una palabra de anuncio.
  */
-export function detectarPalabra(texto: string, lista: PalabraAnuncio[]): PalabraAnuncio | null {
+export function detectarPalabra(texto: string, lista: PalabraAnuncio[], o: { enFrase?: boolean } = {}): PalabraAnuncio | null {
   const t = normal(String(texto || '')).trim()
   if (!t || !lista?.length) return null
   const compacto = t.replace(/[^A-Z0-9]/g, '')
   const exacta = lista.find((p) => normal(p.palabra).replace(/[^A-Z0-9]/g, '') === compacto)
   if (exacta) return exacta
-  if (t.length > 60) return null
+  // Dentro de una frase solo cuenta en el primer mensaje o si viene de un anuncio: «me interesa el ebook» a mitad de una conversación
+  // no es la palabra de un anuncio (REELS, EBOOK, FICHAS… son palabras comunes).
+  if (o.enFrase === false || t.length > 60) return null
   const palabras = new Set(t.split(/[^A-Z0-9]+/).filter(Boolean))
   return lista.find((p) => palabras.has(normal(p.palabra).replace(/[^A-Z0-9]/g, ''))) || null
 }
@@ -64,15 +68,25 @@ export function dinero(n: number) {
  * Respuesta fija (sin IA) al mensaje con la palabra: el regalo con su enlace y la primera pregunta del setter. Para un producto, el precio
  * sale del catálogo (`precio`); si no hay precio publicado, no se dice ninguno.
  */
-export function respuestaPalabra(p: PalabraAnuncio, o: { nombre?: string; precio?: { nombre: string; setup: number; mensual: number } | null }): string {
+export interface PrecioCatalogo { nombre: string; setup: number; mensual: number; unitario?: number | null; promo?: number | null }
+
+/** «Precio publicado: …» con lo que dice el catálogo; sin precio publicado, nada. */
+export function lineaPrecio(pr: PrecioCatalogo | null | undefined): string {
+  if (!pr) return ''
+  if (pr.setup || pr.mensual) return `Precio publicado: ${[pr.setup ? `implementación ${dinero(pr.setup)}` : '', pr.mensual ? `${dinero(pr.mensual)} al mes` : ''].filter(Boolean).join(' + ')}.`
+  if (pr.promo && pr.unitario && pr.promo < pr.unitario) return `Precio publicado: ${dinero(pr.promo)} de promoción (normal ${dinero(pr.unitario)}).`
+  const unico = pr.promo || pr.unitario
+  return unico ? `Precio publicado: ${dinero(unico)}.` : ''
+}
+
+export function respuestaPalabra(p: PalabraAnuncio, o: { nombre?: string; precio?: PrecioCatalogo | null }): string {
   const hola = `¡Hola${o.nombre ? `, ${o.nombre}` : ''}!`
   const pregunta = '¿A qué se dedica tu negocio y qué te gustaría resolver con IA?'
   if (p.tipo === 'producto') {
-    const precio = o.precio && (o.precio.setup || o.precio.mensual)
-      ? `\nPrecio publicado: ${[o.precio.setup ? `implementación ${dinero(o.precio.setup)}` : '', o.precio.mensual ? `${dinero(o.precio.mensual)} al mes` : ''].filter(Boolean).join(' + ')}.`
-      : ''
+    const precio = lineaPrecio(o.precio)
     const diag = p.diagnostico_url ? `\nAntes de decidir, te regalamos ${p.diagnostico_titulo || 'un diagnóstico gratis de tu negocio'}: ${p.diagnostico_url}` : ''
-    return `${hola} Aquí tienes la ficha de ${o.precio?.nombre || p.titulo}: ${p.url}${precio}${diag}\n\n${pregunta}`
+    const enlace = p.pago ? `Aquí pides y pagas ${p.titulo} en línea: ${p.url}` : `Aquí tienes la ficha de ${o.precio?.nombre || p.titulo}: ${p.url}`
+    return `${hola} ${enlace}${precio ? `\n${precio}` : ''}${diag}\n\n${pregunta}`
   }
   return `${hola} Aquí tienes tu regalo, ${p.titulo}: ${p.url}\n\n${pregunta}`
 }
