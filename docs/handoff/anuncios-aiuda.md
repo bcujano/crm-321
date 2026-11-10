@@ -17,6 +17,17 @@ Byron (vía sesión madre): «algo de venta rápida para no perder flujo de caja
   palabras REELS y EBOOK en el agente (pedidas a «AiUDA: seguimiento, agente y citas»).
 - `subir_storage.py` sube archivos al Storage público sin pisar (para Meta y la cola de publicaciones).
 
+## 2026-11-10 · Las 26 piezas de anuncios de AiUDA están en el CRM, por aprobar y SIN fecha
+Byron: «todo lo que creamos para anuncios quiero que se vea en mi sistema y se programe para publicar». `cargar_cola.py` (simulacro sin
+`--cargar`) metió en `publicaciones_programadas` 26 filas nuevas de @aiuda.ia (`parametros.fuente = anuncios-aiuda`, etiqueta `ads`):
+ola 1 (9 imágenes, a2 con el rótulo corregido), ola 2 (4 fotos, 3 reels con voz, 3 carruseles), ola 3 (3 reels) y venta rápida (4).
+- Se ven en **Marketing IA → Por aprobar** (filtro de cuenta AiUDA, chip «Ads»). Estado `por_aprobar`, `requiere_aprobacion`: nada sale solo.
+- **Sin fecha:** la columna no admite vacío; llevan 2099-01-01 y `parametros.sin_fecha = true` (fuera del horizonte de la producción
+  continua: no le quitan turnos). La fecha real se pone al publicar desde el panel; la confirma Byron («máximo hasta el 11 de noviembre»).
+- Sin duplicar: `parametros.codigo_pieza` = id del anuncio; repetir el script no vuelve a cargar. No se tocó ninguna fila existente.
+- Al publicar, el panel exige elegir el entregable de la palabra (regla del 26-oct).
+- Archivos en `ai-generated-ads/anuncios/aiuda/<ola>/<id>/`.
+
 ## 2026-11-10 · Regalos nuevos alojados: DIBUJOS y COTIZADOR
 En `academy-medios/regalos/descargas/aiuda/` (`dibujos-aiuda.zip`, `cotizador-aiuda.xlsx`) y registrados en `regalos_biblioteca`
 (tipo descarga, etiquetas `palabra:DIBUJOS` / `palabra:COTIZADOR`): el mismo lugar que los demás regalos. Palabras FICHAS, DIBUJOS,
