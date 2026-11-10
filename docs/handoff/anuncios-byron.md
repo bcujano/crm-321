@@ -4,6 +4,40 @@
 > El sistema inmobiliario para colegas lo vende Byron **a través de AiUDA**: lo pauta la subsesión de AiUDA, no esta.
 > Nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-10 · Las 20 piezas (ola 1 y ola 2) cargadas en el CRM, POR APROBAR y SIN FECHA REAL
+
+Orden de Byron, relayada por ADS: «todo lo que creamos para anuncios quiero que se vea en mi sistema y se programe para publicar…
+además de lo que ya esté programado».
+
+Script: `scripts/anuncios/byron/registrar_crm.py`. Se puede volver a correr: actualiza por `parametros.anuncio_clave` y nunca toca una
+pieza aprobada o publicada. Tiene `--probar`.
+
+- **Cola:** 20 filas en `publicaciones_programadas` (`parametros.campana = anuncios-byron`), en `estado por_aprobar`.
+  - Cuenta de Byron: `cuenta_ig 17841401168631269`, página `310473578814746`, `marca_id` de su ficha.
+  - Plataformas: Instagram y Facebook.
+  - Contenido:
+    - ola 1: A, B, C, F, G, H e I, como publicación de una imagen;
+    - ola 2: P1–P4 como publicación de una imagen, C1–C3 y V3 como carrusel, R1–R3, V1 y V2 como reel con portada.
+  - Las imágenes van en JPEG, porque Instagram no acepta PNG por URL.
+  - Las otras 31 piezas de @soybyroncujano no se tocaron.
+- **Biblioteca:** 20 filas `tipo archivo`, con las etiquetas `anuncio`, `anuncios-byron`, `soybyroncujano`, `por-aprobar` y `ola-N`.
+  Llevan el texto, la palabra, el enlace del regalo y el id de la pieza en la cola.
+- **FECHA:** la columna no admite vacío. Por eso llevan **2099-12-31** y `parametros.fecha_por_confirmar = true`.
+  - Si alguien las aprueba, quedan programadas para 2099 y no salen.
+  - En el calendario no aparecen, pero sí en «Por aprobar».
+  - Cuando ADS o Byron confirmen la fecha («máximo hasta el 11 de noviembre»), se cambia `fecha_programada`. Nunca hay que dejarles una
+    fecha pasada: «Aprobar» conserva la fecha y el publicador la sacaría en 2 minutos.
+- **Cierre orgánico:** «Comenta PALABRA y te lo mando por mensaje directo» (el WhatsApp de Byron sigue sin decidir).
+  - Es la misma vía de las piezas de Byron que ya se publican: `parametros.palabra_clave`, y `/api/meta/palabra-clave` responde el
+    comentario y manda el mensaje directo.
+  - El mensaje directo lleva el enlace del regalo: `entregable` de tipo landing `crm.321archlab.com/byroncujano/regalo-…`, con
+    `utm_content` igual al código de la pieza.
+  - Las 8 páginas de regalo responden 200.
+- **Palabra cambiada:** el anuncio F de la ola 1 pasa de PREVENTA a **VENDO**, porque PREVENTA ya es la palabra de un carrusel
+  publicado de Byron (2026-11-06). En Meta, el anuncio en borrador F sigue con PREVENTA por WhatsApp.
+- **Lo que no comprobé:** que el agente de redes de n8n atienda los comentarios de @soybyroncujano. Sus piezas ya publicadas usan la
+  misma vía (PRESUPUESTO, MADRUGADA…), pero no revisé que esos comentarios se hayan atendido.
+
 ## 2026-11-09 (noche, 3) · Los 5 reels con voz de Gemini 3.8, efectos reales y sin música
 
 Cerrado lo que quedó a medias en la sección de abajo, como pidió ADS.
