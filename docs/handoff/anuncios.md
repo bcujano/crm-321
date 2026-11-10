@@ -5,6 +5,24 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## Bitácora de pauta (lectura diaria automática, solo lectura; la línea más nueva arriba)
+
+Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
+
+- **2026-11-10 (leído 08:15 Ecuador, día 1 parcial)** · Gasto total de las tres cuentas: **$0,55** (todo 321; Byron y AiUDA $0, nada
+  activo ahí). Techo de $6/día: sin pasarse. Black Friday 321: 124 impresiones, alcance 103, frecuencia 1,17, **3 conversaciones de
+  WhatsApp** a $0,14 cada una (según Meta).
+  - Por anuncio (gasto · impresiones · clics al enlace · conversaciones): o3-reloj $0,42 · 84 · 3 · **3** | o3-esperar $0,09 · 19 · 0 ·
+    0 | o3-obra $0,04 · 14 · 0 · 0 | o3-tachado $0 · 7 · 1 · 0 | o3-modelos y o3-byron: activos pero todavía «preparándose», 0
+    impresiones. Ninguno rechazado.
+  - CRM: **0 leads con `ctwa_clid`** y **0 filas en `meta_eventos`** (desde el 10-nov y en todo el histórico). Hoy entraron 2 leads por
+    WhatsApp a las 02:11 (Ecuador), etapa «nuevo», sin `anuncio_id` ni clic de anuncio. Cobros pagados: 0.
+  - **Aviso para la madre (medición):** Meta cuenta 3 conversaciones y el CRM no registró ningún clic de anuncio. O las conversaciones
+    no llegaron al CRM o llegaron sin el dato del anuncio (los 2 leads de las 02:11 podrían ser 2 de las 3: no está comprobado). Mientras
+    no se arregle, Meta no recibe LeadSubmitted ni calificados y el corte del 13 solo se puede hacer con las cifras de Meta.
+  - Decisión propuesta: no apagar ni mover nada (ningún anuncio llegó a $3 de gasto; con $0,55 las diferencias todavía no significan
+    nada). Borradores sin publicar, como estaban: banco de rotación y venta rápida en 321, campaña de 7 anuncios en Byron.
+
 ## 2026-11-10 · Las 80 piezas de anuncios, programadas en orgánico (10 y 11 de noviembre)
 
 Byron: «quiero que todos los anuncios de todas las olas se publiquen entre hoy y el 11 de noviembre máximo. Prográmalo repartidamente».
