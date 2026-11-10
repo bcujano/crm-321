@@ -46,6 +46,17 @@ export async function anotarMencion(db: Db, leadId: string, nombre: string) {
   await db.from('lead_activities').insert({ lead_id: leadId, type: 'nota', description: `🏷️ El agente le contó la oferta ${nombre}.`, metadata: { origen: 'oferta_mencionada', oferta: nombre } })
 }
 
+/** ¿Ya se le ofreció la reserva al calificado? (una sola vez por lead; queda en su Actividad). */
+export async function yaOfrecidaReserva(db: Db, leadId: string) {
+  const { data } = await db.from('lead_activities').select('id').eq('lead_id', leadId).eq('metadata->>origen', 'reserva_ofrecida').limit(1)
+  return !!data?.length
+}
+
+export async function anotarReservaOfrecida(db: Db, leadId: string) {
+  if (await yaOfrecidaReserva(db, leadId)) return
+  await db.from('lead_activities').insert({ lead_id: leadId, type: 'nota', description: '💳 El agente le ofreció la reserva de Black Friday (terreno, presupuesto e inicio en menos de 3 meses).', metadata: { origen: 'reserva_ofrecida' } })
+}
+
 /** Lo que escribió el cliente desde nuestro último mensaje (Chatwoot). Solo se usa si n8n no lo manda en `mensaje_cliente`. */
 export async function ultimoMensajeCliente(telefono: string): Promise<string> {
   const base = (process.env.CHATWOOT_URL || '').replace(/\/$/, ''), token = process.env.CHATWOOT_API_TOKEN

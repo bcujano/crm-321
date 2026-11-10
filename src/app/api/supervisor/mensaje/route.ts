@@ -13,9 +13,9 @@ import { EMPRESA } from '@/lib/empresa'
 import { puedeAtender } from '@/lib/clasificacion'
 import { ajustarEnlacesProyectos, esCargotectura } from '@/lib/enlace-proyectos'
 import { controlarCitaVivo } from '@/lib/control-citas'
-import { controlarOferta } from '@/lib/oferta-agente'
-import { frenarBotWhatsapp } from '@/lib/freno-bots-servidor'
-import { anotarMencion, avisarSiCorresponde, leerOferta, ultimoMensajeCliente, yaMencionada } from '@/lib/oferta-agente-servidor'
+import { agregarReserva, calificadoReserva, controlarOferta, mesesHastaInicio } from '@/lib/oferta-agente'
+import { conversacionChatwoot, frenarBotWhatsapp } from '@/lib/freno-bots-servidor'
+import { anotarMencion, anotarReservaOfrecida, avisarSiCorresponde, leerOferta, ultimoMensajeCliente, yaMencionada, yaOfrecidaReserva } from '@/lib/oferta-agente-servidor'
 
 export const maxDuration = 30
 const H = 3600e3
@@ -97,6 +97,18 @@ export async function POST(request: NextRequest) {
       if (oferta.estado === 'vigente') {
         if (c.mencionada && lead?.id) await anotarMencion(s, lead.id, oferta.oferta.nombre).catch(() => undefined)
         if (esCargotectura(lead) !== false) await avisarSiCorresponde({ lead, telefono: String(b.telefono || ''), mensajeCliente, ofertaNombre: oferta.oferta.nombre })
+        // Reserva al calificado (COMERCIAL, 2026-11-10): terreno, presupuesto e inicio en menos de 3 meses → enlace de reserva con el texto
+        // aprobado y la fecha límite, una sola vez. El plazo sale de lo que escribió el cliente (Chatwoot), con reglas fijas.
+        if (lead?.id && esCargotectura(lead) === true && !b.follow_up_id && !(await yaOfrecidaReserva(s, lead.id).catch(() => true))) {
+          const conv = await conversacionChatwoot(String(b.telefono || '')).catch(() => null)
+          const textos = [mensajeCliente, ...[...(conv?.msgs || [])].reverse().filter((m) => m.entrante).map((m) => m.texto)].filter(Boolean)
+          if (calificadoReserva(lead, mesesHastaInicio(textos))) {
+            const r = agregarReserva(texto, oferta.oferta)
+            texto = r.texto
+            await anotarReservaOfrecida(s, lead.id).catch(() => undefined)
+            if (r.agregada) motivoOferta = [motivoOferta, 'Calificado (terreno, presupuesto, menos de 3 meses): se ofreció la reserva'].filter(Boolean).join('; ')
+          }
+        }
       }
     }
   }

@@ -26,6 +26,7 @@ export type Oferta = {
   bonos: { texto: string; precio: string | null; condicion: string | null }[] // precio del catálogo (/api/publico/precios), nunca a mano
   precio2027: string | null
   enlace: string
+  enlaceReserva: string // página de la oferta donde se reserva (COMERCIAL, 2026-11-10: /cargotectura/black-friday)
 }
 
 export type Descuento = { desdeM2: number; pct: number }
@@ -125,6 +126,8 @@ export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembols
       .map((b) => ({ texto: txt(b.texto) || '', precio: txt(b.precio) || txt(b.etiqueta), condicion: txt(b.condicion) })).filter((b) => b.texto),
     precio2027: txt(p.precio_siguiente ?? p.precio_2027),
     enlace,
+    // `promo.pagina` si la oferta la trae; si no, la página de la oferta bajo la de cargotectura (bf-web: /cargotectura/black-friday).
+    enlaceReserva: txt(p.pagina) || `${enlace.replace(/\/$/, '')}/black-friday`,
   }
   if (ahora.getTime() > hasta.getTime()) return { estado: 'vencida', oferta }
   return p.cupos_llenos === true ? { estado: 'agotada', oferta } : { estado: 'vigente', oferta }
@@ -429,6 +432,8 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
     o.bonos.length ? `- Bonos de la oferta (los ÚNICOS que puedes nombrar; el valor es el del catálogo, sin valor si no lo trae):\n${o.bonos.map((b) => `  · ${b.texto}${b.precio ? ` (valor ${b.precio})` : ''}${b.condicion ? ` — solo ${b.condicion}` : ''}`).join('\n')}` : '',
     o.plazos && !sinTerreno ? `- Plazos (dilo tal cual, siempre con su condición): «${o.plazos}»` : '',
     '- Si el cliente escribe «BLACK», «Black Friday» o pregunta por la promoción: responde YA con el texto para el cliente, completo y con el enlace, y después sigue calificando con una sola pregunta (el dato que falte).',
+    `- Cliente calificado (tiene terreno, tiene presupuesto y quiere empezar en menos de 3 meses): ofrécele la reserva con su enlace ${o.enlaceReserva}${o.reembolso ? ` y este texto tal cual: «${o.reembolso}»` : ''}, con la fecha límite: ${cierreTexto(o.hasta)}.`,
+    '- Cliente que todavía no está listo (le falta terreno, presupuesto o quiere empezar en 3 meses o más): primero ofrécele la videollamada de 20 minutos con el CEO, gratis; la reserva, después.',
     '- Si pide reservar o pagar: dale el enlace (ahí arma su proyecto y paga con tarjeta o transferencia) y dile «Le aviso a Byron ahora mismo». No pidas datos bancarios ni ofrezcas enviar otro enlace.',
     lead?.cargotectura === false ? '- Este cliente no busca contenedores: menciónala solo si la pide.'
       : yaMencionada ? '- Ya se le mencionó la oferta a este cliente: no la repitas salvo que pregunte por ella.'
@@ -438,6 +443,46 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
     `- Byron se presenta como «${BYRON}». El gancho: hablas directo con el CEO, gratis. Nunca lo describas solo como «constructor desde 2015».`,
     '- Di «cupos», nunca «turnos». Nunca digas «IA»: di «sistema propio». No inventes cupos, testimonios ni urgencia. Nunca prometas fechas ni bonos que no estén aquí.',
   ].filter(Boolean).join('\n')
+}
+
+// ── Reserva al calificado (COMERCIAL con el «dale» de Byron, 2026-11-10, plan de Black Friday) ──
+// A quien ya quedó calificado (terreno, presupuesto e inicio en menos de 3 meses) se le ofrece el enlace de reserva con el texto aprobado y
+// la fecha límite, una vez. El plazo de inicio no se guarda en la ficha: se lee de lo que el cliente escribió, con reglas fijas (sin IA).
+
+const MESES_NOMBRE = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const NUMERO: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 }
+
+/** En cuántos meses quiere empezar, según sus mensajes (del más nuevo al más viejo; vale el primero que lo diga). null: no lo dijo. */
+export function mesesHastaInicio(textos: string[], ahora = new Date()): number | null {
+  const mesHoy = Number(new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', month: 'numeric' }).format(ahora)) - 1
+  for (const crudo of textos) {
+    const t = crudo.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    if (/\b(de inmediato|inmediatamente|ahora mismo|lo antes posible|cuanto antes|lo mas pronto|este mes|ya mismo|urgente)\b/.test(t)) return 0
+    const n = /\ben\s+(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\s+(semanas?|mes(?:es)?|anos?)\b/.exec(t)
+    if (n) { const k = Number(n[1]) || NUMERO[n[1]] || 1; return n[2].startsWith('semana') ? k / 4 : n[2].startsWith('mes') ? k : k * 12 }
+    if (/\b(el\s+)?(proximo|siguiente)\s+mes\b|\bel\s+otro\s+mes\b/.test(t)) return 1
+    if (/\b(el\s+)?(proximo|siguiente)\s+ano\b|\bel\s+ano\s+que\s+viene\b|\bel\s+otro\s+ano\b/.test(t)) return 12
+    const m = new RegExp(String.raw`\b(en|para|desde|a partir de|hasta|antes de|a inicios de|a finales de|a mediados de)\s+(${MESES_NOMBRE.join('|')})\b`).exec(t)
+    if (m) return (MESES_NOMBRE.indexOf(m[2]) - mesHoy + 12) % 12
+  }
+  return null
+}
+
+/** Calificado para la reserva: terreno, presupuesto y empezar en menos de 3 meses. */
+export const calificadoReserva = (lead: LeadOferta, meses: number | null) =>
+  !!lead && lead.tiene_terreno === true && (num(lead.presupuesto_estimado) ?? 0) > 0 && meses !== null && meses < 3
+
+/** La línea de la reserva: el texto aprobado tal cual, la fecha límite y el enlace de la oferta. */
+export const lineaReserva = (o: Oferta) =>
+  `${o.reembolso ? `${o.reembolso} ` : `Reservas con ${usd(o.monto)}, que se descuentan completos del total. `}Puedes reservar hasta el ${cierreTexto(o.hasta)} aquí: ${o.enlaceReserva}`
+
+/** Agrega la reserva antes de la pregunta final si el texto todavía no trae su enlace. */
+export function agregarReserva(t: string, o: Oferta): { texto: string; agregada: boolean } {
+  if (t.includes(o.enlaceReserva)) return { texto: t, agregada: false }
+  // Si el control ya puso la mención de una línea, la reserva la reemplaza (una sola fecha y un solo enlace).
+  const mencion = lineaOferta(o)
+  if (t.includes(mencion)) return { texto: t.replace(mencion, `Por ${o.nombre} tienes hasta ${pct(o.hastaPct)} de descuento. ${lineaReserva(o)}`).trim(), agregada: true }
+  return { texto: antesDeLaPregunta(t, lineaReserva(o)).trim(), agregada: true }
 }
 
 // ── Seguimientos automáticos (Byron, 2026-11-07: «haz que todos los seguimientos empujen Black Friday solo para cargotectura») ──

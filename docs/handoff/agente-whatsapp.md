@@ -3,6 +3,26 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+
+## 2026-11-10 — Reserva de Black Friday al lead calificado (LEER si tocas la oferta o el supervisor)
+
+**COMERCIAL 321, con el «dale» de Byron (plan de $100.000 de Black Friday):** a quien ya quedó calificado (tiene terreno, tiene
+presupuesto y quiere construir en menos de 3 meses) el agente le ofrece la reserva de $600 con el texto aprobado y la fecha límite; a quien
+no está listo, primero la videollamada de 20 minutos con el CEO.
+- **Control fijo** (supervisor en vivo, `agregarReserva` en `lib/oferta-agente.ts`): lead de cargotectura con `tiene_terreno = true`,
+  `presupuesto_estimado > 0` y plazo de inicio menor a 3 meses → se agrega, una sola vez por lead (Actividad `reserva_ofrecida`), el texto
+  aprobado (`promo.texto_reserva`, tal cual), «Puedes reservar hasta el viernes 27 de noviembre a las 23:59 aquí:» y el enlace
+  `/cargotectura/black-friday` (`promo.pagina` si algún día la trae). Si ya iba la mención de una línea, la reemplaza (una fecha, un enlace).
+  No va en los seguimientos automáticos (tienen su propio texto).
+- **El plazo de inicio no se guarda en la ficha** (n8n lo extrae como `timeline` pero el CRM no lo recibe): `mesesHastaInicio` lo lee de lo
+  que escribió el cliente en Chatwoot, sin IA («en enero», «en 2 meses», «lo antes posible», «el próximo año»…; vale lo más nuevo). Si no
+  lo dijo, no se ofrece la reserva por el control (el agente igual la ofrece si la conversación lo muestra calificado).
+- **Instrucción al agente** (bloque de la oferta): calificado → reserva con su enlace, el texto tal cual y la fecha; no listo → primero la
+  videollamada de 20 minutos con el CEO, gratis.
+- **Se apaga sola** el 28-nov 00:00 con toda la oferta (estado «vencida»).
+- **Probado** con la ruta real del supervisor y la base real (leads inventados, borrados): calificado «enero» → reserva con texto y enlace;
+  segundo mensaje → no se repite; «marzo» (4 meses) → sin reserva. `/cargotectura/black-friday` responde 200 en producción.
+
 ## 2026-11-10 — El agente ya sabe de qué anuncio viene el cliente (caída de n8n cubierta)
 
 LEER si el agente responde genérico («¿qué tipo de proyecto tienes?») a quien llega de un anuncio, o si se cae n8n.
