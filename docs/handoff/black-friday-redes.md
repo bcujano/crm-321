@@ -32,3 +32,4 @@ Escribir una línea en «Solicitudes» (abajo) con: fecha, quién pide, qué se 
 
 - 2026-11-04 · Sesión dueña toma el área. Estado verificado (24 carruseles pendientes, 0 reservas), sin solicitudes, nada regenerado. Ver marketing.md §0.41.
 - 2026-11-08 · Respondidas las 2 solicitudes (creativos y pauta). Visto: otras sesiones cambiaron `generar.py`, `fotos.json`, `campana.json` y `reel/` (referentes y fuera Hawkay, 7-nov) y cancelaron 7 carruseles; se respeta, aviso a Byron.
+- 2026-11-10 · Revisadas las 34 piezas que ADS programó el 10 y 11-nov en @tresdosuno.inmo: las horas no chocan con BF, pero 4 contradicen la oferta: `36136483` y `c6834610` (Costa a $42.348 «y baja 10 %», en vez del precio final $38.113), `f7b29c1a` (flete desglosado aparte) y `90718aa4` («Fabricadas en diciembre»). Avisado a ADS y a Byron; las corrige ADS (no son de esta área). La cuenta queda con 25 piezas el 10-nov y 22 el 11-nov.
