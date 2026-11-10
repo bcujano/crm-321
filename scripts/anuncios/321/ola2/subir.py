@@ -27,10 +27,12 @@ def comprimir(mp4: Path) -> None:
         tmp.unlink()
 
 
-def main() -> None:
+def main(aqui: Path = AQUI, destino: str = DESTINO, nombre: str = "ola2.json") -> None:
+    """Por defecto la ola 2; ola3/subir.py la llama con su carpeta, su destino y su json."""
+    AQUI, DESTINO = aqui, destino  # noqa: N806
     env = {k: v.strip().strip('"') for k, _, v in (l.partition("=") for l in ENV.read_text(encoding="utf-8").splitlines()) if v and not k.startswith("#")}
     url, key = env["NEXT_PUBLIC_SUPABASE_URL"], env["SUPABASE_SERVICE_ROLE_KEY"]
-    piezas = json.loads((AQUI / "ola2.json").read_text(encoding="utf-8"))
+    piezas = json.loads((AQUI / nombre).read_text(encoding="utf-8"))
     for p in piezas:
         p["urls"] = []
         for a in p["archivos"]:
@@ -55,7 +57,7 @@ def main() -> None:
                 raise SystemExit(f"{f.name}: {r.status_code} {r.text[:200]}")
             p["urls"].append(f"{url}/storage/v1/object/public/{ruta}")
             print("ok", f.name, f.stat().st_size)
-    (AQUI / "ola2.json").write_text(json.dumps(piezas, ensure_ascii=False, indent=2), encoding="utf-8")
+    (AQUI / nombre).write_text(json.dumps(piezas, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

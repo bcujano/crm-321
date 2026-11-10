@@ -5,6 +5,54 @@
 > Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
 > Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
 
+## §5 · 2026-11-10 — Ola 3: Black Friday que persuade (ahorro en dólares, ahora o nunca, 2027 sube), SIN subir a Meta
+
+- **Encargo** (Byron, vía la madre ADS): «Me gustan pero no me matan… ninguna persuade ni toca ese ángulo: de ahorro, de más barato, de es
+  ahora o nunca, en 2027 sube el precio… usa el algoritmo de Meta, Andromeda… creativos probados».
+- **Dónde está todo:** `scripts/anuncios/321/ola3/`.
+  - `ola3.py` hace las piezas, `audio.py` pone la voz y `subir.py` las sube.
+  - `ola3.json` tiene los mismos campos que la ola 2, más `concepto` y `guion_voz`.
+  - `ESTRUCTURA.md` es la propuesta de cómo va en Meta.
+  - Los archivos están en Storage: `ai-generated-ads/campanas/anuncios-321/ola3/`.
+- **Un solo mensaje en todas, en el segundo 0 y en la primera línea:** «te ahorras $X», con el precio tachado al lado, hasta el 27-nov
+  a las 23:59, y «en 2027 sube».
+  - El ahorro es una resta exacta de dos precios del Catálogo 321 en vivo (`round(precio_final) − precio_bf`). Por ejemplo, la casa de
+    60 m² en la Sierra pasa de $40.809 a $36.728: te ahorras $4.081. El mayor ahorro del catálogo es $8.429 (casa de 120 m² en la
+    Amazonía).
+  - El catálogo no tiene precio 2027, así que se dice «sube», sin cifra.
+- **8 conceptos distintos** (Andromeda agrupa los parecidos):
+
+  | Concepto | Pieza | Formato |
+  |---|---|---|
+  | a · precio tachado | o3-tachado | foto |
+  | b · cuenta regresiva | o3-reloj | reel de 16 s |
+  | c · lo que cuesta esperar | o3-esperar | reel de 16 s |
+  | d · ahorro modelo por modelo | o3-modelos | carrusel de 6 |
+  | e · Byron de frente | o3-byron | foto real |
+  | f · obra real | o3-obra | reel de 18 s con fotos reales |
+  | g · contra construir tradicional | o3-tradicional | carrusel de 6 |
+  | h · $600 congelan tu precio | o3-600 | foto real |
+
+  - Los reels van en 9:16, con lo importante dentro de la zona segura de Historias: el mismo archivo sirve para Reels y para Historias.
+  - Las fotos y los carruseles van en 4:5.
+- **Material propio:** fotos reales de Byron en obra de la Biblioteca (etiqueta `material-propio`). Se bajan a `ola3/fotos/` y no van al
+  repo.
+- **Referentes de Black Friday en la Biblioteca de anuncios** (con enlace en cada pieza): Maestro Casas (repite en 2026 con más de 25
+  versiones), Pineca.es (2025, y repite el 6-nov-2026 con «Asegúra hoy los precios»), Movilix (11 versiones), Casas de Madera Bálticas,
+  PuertoInmobiliaria («DEL 3 % AL 1,5 %», 2026) y Grupo Eurocasa. En Ecuador, México, Colombia y Estados Unidos no apareció ninguno del
+  rubro con Black Friday.
+- **Voz:** Gemini `gemini-3.8-flash-tts` con la voz «Charon», una toma por reel (3 voces en total). Sin música, porque no hay pista con
+  licencia. Efectos Kenney y ambiente de obra Sonniss. Transcrito con Whisper: los tres dicen el guion completo.
+- **Palabras de WhatsApp:** solo las que el agente ya conoce: PRECIO, TERRENO y CEO.
+- **Propuesta en Meta** (en `ESTRUCTURA.md`, nada activado):
+  - La misma campaña y el mismo conjunto amplio de $3 al día, con Advantage+ y optimizado a conversaciones.
+  - 6 activos: reloj, esperar, obra, tachado, byron y modelos. Tradicional y 600 quedan de reserva para el corte de las 72 h.
+  - Los 9 de la ola 1 se apagan (no se borran). Si Byron quiere conservar uno, que sea bf-fecha.
+- **Pendiente de Byron:**
+  - Confirmar que firma la frase entre comillas de o3-byron.
+  - Confirmar la comparación con lo tradicional: «desde $1.100 por m²» × 60 m² es un mínimo, por eso dice «al menos».
+  - Decidir de dónde sale la música.
+
 ## §4 · 2026-11-09 — Ola 2: 10 creativos nuevos con fotos, carruseles y reels, SIN subir a Meta (LEER antes de pautar la ola 2)
 - Orden de Byron vía la madre: «dame más sin borrar las que ya existen… fotos, realismo… reels… carruseles… busca en la Ads Library qué
   funciona». Los 9 de Black Friday (§3) **no se tocaron**. Nada de la ola 2 está en Meta: Byron la ve primero en la página de la madre.

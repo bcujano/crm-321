@@ -1,0 +1,56 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script><style>
+@font-face{font-family:"Instrument Serif";src:url("fuentes/instrument-serif-400-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;src:url("fuentes/inter-400-latin.woff2") format("woff2")}
+@font-face{font-family:"Archivo Black";src:url("fuentes/archivo-black-400-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;src:url("fuentes/inter-600-latin.woff2") format("woff2")}
+:root{--negro:#0c0b0a;--crema:#f2ece1;--laton:#c8a875;--suave:#d6cfc2}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:var(--negro)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--negro);font-family:"Inter",sans-serif;color:var(--crema)}
+.tit{position:absolute;left:84px;right:84px;top:250px;font-family:"Instrument Serif",serif;font-size:124px;line-height:.98}.tit .w{display:inline-block}
+.nota{position:absolute;left:64px;max-width:952px;top:720px;font-size:38px;line-height:1.3;background:rgba(12,11,10,.72);padding:18px 22px;border-radius:10px}
+#marca{position:absolute;left:84px;top:170px;font-weight:600;font-size:28px;letter-spacing:.3em;text-transform:uppercase;color:var(--laton)}
+#cta{position:absolute;left:0;right:0;bottom:330px;text-align:center}
+#cta .p{display:inline-block;background:var(--crema);color:var(--negro);border-radius:999px;font-weight:600;font-size:50px;padding:30px 56px}
+#cta .f{display:inline-block;margin-top:24px;font-size:34px;color:var(--suave)}
+#rot{position:absolute;right:40px;bottom:120px;font-size:18px;opacity:.5}
+#fondo{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;opacity:.35}
+#velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,11,10,.9),rgba(12,11,10,.6) 50%,rgba(12,11,10,.92))}
+.big{font-family:"Archivo Black",sans-serif;font-size:150px;line-height:1}.lat{color:var(--laton)}
+#cal{position:absolute;left:0;right:0;top:470px;text-align:center}.mes{font-weight:600;font-size:40px;letter-spacing:.3em;color:var(--laton)}
+.ventana{height:420px;overflow:hidden;margin:20px auto;width:620px}.dia{height:420px;line-height:420px;font-family:"Archivo Black",sans-serif;font-size:380px}
+#hora{font-family:"Archivo Black",sans-serif;font-size:110px;color:#e0572b;opacity:0}
+#fin{position:absolute;left:84px;right:84px;top:520px}.tach{font-size:90px;color:var(--suave);text-decoration:line-through;text-decoration-color:#e0572b;text-decoration-thickness:8px}
+.bf{font-family:"Archivo Black",sans-serif;font-size:150px;line-height:1.05}.bf small{font-family:"Inter";font-size:50px}.que{font-size:38px;margin-top:20px;color:var(--suave)}
+#cta{bottom:560px}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1080" data-height="1920">
+
+<img id="fondo" class="clip" src="medios/valle-exterior.png" data-start="0" data-duration="16">
+<div id="velo"></div>
+<div id="t1" class="tit clip" data-start="0" data-duration="3.8"><span class="w big">Te</span> <span class="w big">ahorras</span> <span class="w big lat">$4.081</span></div>
+<div id="n1" class="nota clip" data-start="0" data-duration="3.8">si reservas antes del 27 de noviembre</div>
+<div id="cal" class="clip" data-start="3.6" data-duration="5"><div class="mes">NOVIEMBRE</div><div class="ventana"><div id="rueda"><div class="dia">10</div><div class="dia">11</div><div class="dia">12</div><div class="dia">13</div><div class="dia">14</div><div class="dia">15</div><div class="dia">16</div><div class="dia">17</div><div class="dia">18</div><div class="dia">19</div><div class="dia">20</div><div class="dia">21</div><div class="dia">22</div><div class="dia">23</div><div class="dia">24</div><div class="dia">25</div><div class="dia">26</div><div class="dia">27</div></div></div><div id="hora">23:59</div></div>
+<div id="t3" class="tit clip" data-start="8.6" data-duration="3.2"><span class="w">Después</span> <span class="w">del</span> <span class="w">27:</span> <span class="w">vuelve</span> <span class="w">a</span> <span class="w lat">$40.809.</span></div>
+<div id="n3" class="nota clip" data-start="9.4" data-duration="2.4">Y en 2027, el precio sube.</div>
+<div id="fin" class="clip" data-start="11.8" data-duration="4.2"><div class="tach">$40.809</div><div class="bf">$36.728 <small>+ IVA</small></div>
+<div class="que">Casa de lujo 60 m² · 2 dormitorios · Quito y los valles</div></div>
+<div id="cta" class="clip" data-start="12.6" data-duration="3.4"><span class="p">Escribe PRECIO</span></div>
+<div id="rot">render del modelo</div>
+<div id="marca">321 Soluciones Inmobiliarias</div>
+</div><script>
+const tl=gsap.timeline({paused:true});
+function entra(s,t){tl.fromTo(s+" .w",{opacity:0,filter:"blur(10px)",y:18},{opacity:1,filter:"blur(0px)",y:0,duration:0.16,ease:"power4.out",stagger:0.08},t);}
+function sale(s,t){tl.to(s+" .w",{opacity:0,filter:"blur(10px)",duration:0.14,ease:"power3.in",stagger:0.03},t);}
+function fijo(s){tl.fromTo(s+" .w",{opacity:1},{opacity:1,duration:0.01},0);}
+function aparece(s,t,f){tl.fromTo(s,{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.3,ease:"power4.out"},t);tl.to(s,{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power3.in"},f);}
+fijo("#t1"); tl.fromTo("#n1",{opacity:1},{opacity:1,duration:0.01},0); sale("#t1",3.5); tl.to("#n1",{opacity:0,duration:0.2},3.5);
+tl.fromTo("#cal",{opacity:0},{opacity:1,duration:0.3,ease:"power2.out"},3.6);
+tl.fromTo("#rueda",{y:0},{y:-17*420,duration:3.4,ease:"power3.inOut"},3.9);
+tl.fromTo("#hora",{opacity:0,scale:1.4},{opacity:1,scale:1,duration:0.4,ease:"power4.out"},7.4);
+tl.to("#cal",{opacity:0,duration:0.3,ease:"power3.in"},8.3);
+entra("#t3",8.6); aparece("#n3",9.4,11.6); sale("#t3",11.5);
+tl.fromTo("#fin",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power4.out"},11.8);
+tl.fromTo("#cta",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power4.out"},12.6);
+tl.fromTo("#fondo",{scale:1},{scale:1.1,duration:16,ease:"none"},0);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+</script></body></html>

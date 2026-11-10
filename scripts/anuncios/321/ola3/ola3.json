@@ -1,0 +1,231 @@
+[
+  {
+    "id": "o3-tachado",
+    "concepto": "a · precio tachado",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/o3-tachado.jpg"
+    ],
+    "black_friday": true,
+    "angulo": "El precio tachado y el ahorro en dólares, sin nada más que distraiga",
+    "referente": {
+      "anunciante": "Maestro Casas (casas prefabricadas, España)",
+      "enlace": "https://www.facebook.com/ads/library/?id=1144372514793904",
+      "dato": "Black Friday 2025 «Hasta un -50 %» (desde el 30-oct-2025) y lo repite en 2026: desde el 31-oct-2026 más de 25 versiones («Black Friday: hasta un 50 %», «Liquidación de stock», «MILK y más ofertas»), cada casa con su precio rebajado."
+    },
+    "por_que": "Maestro Casas repite su Black Friday de 2025 en 2026 con más de 25 versiones del mismo formato: cada casa con su precio rebajado a la vista.",
+    "en_negocio": "Casa 60 m² 2 dormitorios, Sierra: $40.809 → $36.728 + IVA (−10 %), te ahorras $4.081.",
+    "por_que_engancha": "El número del ahorro es lo primero que se lee; el precio tachado lo prueba en la misma mirada.",
+    "titulo": "Te ahorras $4.081 hasta el 27",
+    "texto": "Te ahorras $4.081 si reservas antes del viernes 27 de noviembre, 23:59.\nCasa de lujo de 60 m², 2 dormitorios y 2 baños, para tu terreno en Quito o los valles: antes $40.809, con Black Friday $36.728 + IVA.\nReservas con $600, que se descuentan completos del total. En 2027 el precio sube.\nEscríbenos TERRENO y te mandamos el precio para tu terreno.",
+    "palabra": "TERRENO",
+    "revisa": "Foto de IA (gpt-image-2, de la ola 2) con «render del modelo»: el modelo es el mismo de la oferta.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-tachado.jpg"
+    ]
+  },
+  {
+    "id": "o3-reloj",
+    "concepto": "b · cuenta regresiva al 27-nov",
+    "formato": "reel 9:16 · 16 s · con voz (sirve en Reels e Historias)",
+    "archivos": [
+      "salida/o3-reloj.mp4",
+      "reels/o3-reloj.html"
+    ],
+    "black_friday": true,
+    "angulo": "La fecha como protagonista: el calendario corre hasta el 27 y se cierra a las 23:59",
+    "referente": {
+      "anunciante": "Grupo Eurocasa (inmobiliaria)",
+      "enlace": "https://www.facebook.com/ads/library/?id=1166190075621082",
+      "dato": "«⚡ Black Friday 2025 ⚡» en 4 versiones (26-nov-2025): la fecha como gancho."
+    },
+    "por_que": "Grupo Eurocasa y Movilix ponen la fecha del Black Friday en el título en varias versiones: la urgencia es el mensaje.",
+    "en_negocio": "Casa 60 m² Sierra $40.809 → $36.728 + IVA; te ahorras $4.081.",
+    "por_que_engancha": "Segundo 0: el ahorro en dólares. Luego el calendario que corre: se ve el tiempo acabarse.",
+    "titulo": "Te ahorras $4.081. Hasta el 27, 23:59.",
+    "texto": "Te ahorras $4.081 si reservas antes del viernes 27 de noviembre, 23:59. Después vuelve a $40.809, y en 2027 el precio sube.\nCasa de lujo de 60 m², 2 dormitorios, Quito y los valles: $36.728 + IVA. Reserva de $600, que se descuenta del total.\nEscríbenos PRECIO y te mandamos el de tu casa.",
+    "palabra": "PRECIO",
+    "revisa": "Fondo de IA (render del modelo) al 35 %. Sin cifra de 2027: dice «sube».",
+    "guion_voz": "Te ahorras cuatro mil ochenta y un dólares si reservas antes del 27 de noviembre. El 27, a las 23:59, se acaba. Después vuelve el precio normal, y en 2027 sube. Escríbenos la palabra precio.",
+    "audio": "Voz Google Gemini 3.8 «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia), efectos Kenney (CC0). Dice: Te ahorras cuatro mil ochenta y un dólares si reservas antes del 27 de noviembre. El 27, a las 23:59, se acaba. Después vuelve el precio normal, y en 2027 sube. Escríbenos la palabra precio.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-reloj.mp4"
+    ]
+  },
+  {
+    "id": "o3-esperar",
+    "concepto": "c · lo que cuesta esperar a 2027",
+    "formato": "reel 9:16 · 16 s · con voz (sirve en Reels e Historias)",
+    "archivos": [
+      "salida/o3-esperar.mp4",
+      "reels/o3-esperar.html"
+    ],
+    "black_friday": true,
+    "angulo": "La pérdida, no la ganancia: lo que pagas de más por esperar",
+    "referente": {
+      "anunciante": "PuertoInmobiliaria (inmobiliaria)",
+      "enlace": "https://www.facebook.com/ads/library/?id=2221132332080284",
+      "dato": "2026: «Black Friday: DEL 3 % AL 1,5 %» (5-nov-2026) y «Black Friday: 50 % menos en honorarios» en 4 versiones (desde el 28-oct-2026): el antes y el después, uno al lado del otro."
+    },
+    "por_que": "PuertoInmobiliaria repite en 2026 el antes y el después lado a lado («DEL 3 % AL 1,5 %»): el salto entre dos números se entiende sin leer.",
+    "en_negocio": "Casa 60 m² Sierra: hoy $36.728, desde el 28-nov $40.809, 2027 sube (sin cifra en el catálogo).",
+    "por_que_engancha": "Perder pesa más que ganar: el gancho dice cuánto cuesta esperar y las barras lo muestran subiendo.",
+    "titulo": "Esperar te cuesta al menos $4.081",
+    "texto": "Esperar te cuesta al menos $4.081.\nCasa de lujo de 60 m², 2 dormitorios, Quito y los valles: hoy $36.728 + IVA con Black Friday; desde el 28 de noviembre, $40.809; en 2027, el precio sube.\nReserva de $600, que se descuenta del total. Hasta el viernes 27 de noviembre, 23:59.\nEscríbenos PRECIO y te mandamos el de tu casa.",
+    "palabra": "PRECIO",
+    "revisa": "La barra de 2027 no tiene cifra (el catálogo no la tiene): es más alta que la normal solo para mostrar «sube». Si Byron no quiere sugerir cuánto, dejarla igual de alta que la normal con la flecha.",
+    "guion_voz": "Esperar te cuesta al menos cuatro mil ochenta y un dólares. Hoy pagas el precio de Black Friday. Desde el 28 de noviembre, vuelve el precio normal. Y en 2027, sube. Escríbenos la palabra precio.",
+    "audio": "Voz Google Gemini 3.8 «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia), efectos Kenney (CC0). Dice: Esperar te cuesta al menos cuatro mil ochenta y un dólares. Hoy pagas el precio de Black Friday. Desde el 28 de noviembre, vuelve el precio normal. Y en 2027, sube. Escríbenos la palabra precio.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-esperar.mp4"
+    ]
+  },
+  {
+    "id": "o3-modelos",
+    "concepto": "d · la cuenta del ahorro, modelo por modelo",
+    "formato": "carrusel 4:5 · 6 láminas",
+    "archivos": [
+      "salida/o3-modelos-01.jpg",
+      "salida/o3-modelos-02.jpg",
+      "salida/o3-modelos-03.jpg",
+      "salida/o3-modelos-04.jpg",
+      "salida/o3-modelos-05.jpg",
+      "salida/o3-modelos-06.jpg"
+    ],
+    "black_friday": true,
+    "angulo": "Cuánto se ahorra en cada tamaño: cada quien busca el suyo y ve su número",
+    "referente": {
+      "anunciante": "Pineca.es (casas de madera prefabricadas)",
+      "enlace": "https://www.facebook.com/ads/library/?id=2612123889210082",
+      "dato": "Black Friday 2025 con el precio de cada modelo en el anuncio (más de 10 versiones del 27-nov al 2-dic-2025) y lo repite el 6-nov-2026 con 6 versiones de «Asegúra hoy los precios del Black Friday»."
+    },
+    "por_que": "Pineca.es corrió su Black Friday 2025 con el precio de cada modelo en el mismo anuncio (más de 10 versiones) y lo repite en 2026.",
+    "en_negocio": "Suite de lujo 30 m²: $22.451 → $21.328 (−$1.123) · Casa de lujo 60 m²: $40.809 → $36.728 (−$4.081) · Casa de lujo 90 m²: $55.864 → $50.278 (−$5.586) · Casa de lujo 120 m²: $69.718 → $62.746 (−$6.972) · Sierra + IVA.",
+    "por_que_engancha": "La portada dice el ahorro máximo; deslizar es buscar el de su tamaño, y cada lámina es una resta que se entiende sola.",
+    "titulo": "Te ahorras hasta $6.972: modelo por modelo",
+    "texto": "Te ahorras hasta $6.972 con Black Friday, en Quito y los valles:\n· Suite de lujo 30 m²: $22.451 → $21.328 + IVA. Te ahorras $1.123.\n· Casa de lujo 60 m²: $40.809 → $36.728 + IVA. Te ahorras $4.081.\n· Casa de lujo 90 m²: $55.864 → $50.278 + IVA. Te ahorras $5.586.\n· Casa de lujo 120 m²: $69.718 → $62.746 + IVA. Te ahorras $6.972.\nReservas con $600, que se descuentan del total. Hasta el viernes 27 de noviembre, 23:59. En 2027 el precio sube.\nEscríbenos PRECIO y te mandamos el de tu modelo y tu región.",
+    "palabra": "PRECIO",
+    "revisa": "Precios de la Sierra (sin flete); en la Costa y la Amazonía el precio y el ahorro cambian (el agente los da por región).",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-modelos-01.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-modelos-02.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-modelos-03.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-modelos-04.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-modelos-05.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-modelos-06.jpg"
+    ]
+  },
+  {
+    "id": "o3-byron",
+    "concepto": "e · Byron de frente",
+    "formato": "foto 4:5 (foto real de Byron en obra)",
+    "archivos": [
+      "salida/o3-byron.jpg"
+    ],
+    "black_friday": true,
+    "angulo": "El dueño de la empresa, en su obra y con casco, dice la oferta en primera persona",
+    "referente": {
+      "anunciante": "Pineca.es (casas de madera prefabricadas)",
+      "enlace": "https://www.facebook.com/ads/library/?id=2612123889210082",
+      "dato": "Black Friday 2025 con el precio de cada modelo en el anuncio (más de 10 versiones del 27-nov al 2-dic-2025) y lo repite el 6-nov-2026 con 6 versiones de «Asegúra hoy los precios del Black Friday»."
+    },
+    "por_que": "Pineca.es vuelve en 2026 con «Asegúra hoy los precios del Black Friday» en 6 versiones: la oferta dicha como orden directa.",
+    "en_negocio": "Casa 60 m² Sierra $40.809 → $36.728 + IVA; la palabra CEO agenda 20 minutos gratis con Byron.",
+    "por_que_engancha": "Cara real mirando a cámara en obra: en el feed se lee como un mensaje de una persona, no como un anuncio.",
+    "titulo": "«Te ahorras $4.081 si reservas antes del 27»",
+    "texto": "Te ahorras $4.081 si reservas antes del viernes 27 de noviembre, 23:59. En 2027, el precio sube.\nCasa de lujo de 60 m², 2 dormitorios, para tu terreno en Quito o los valles: $40.809 → $36.728 + IVA. Reserva de $600, que se descuenta del total.\nEscríbenos CEO y hablas 20 minutos por videollamada con Byron Cujano, CEO de 321. Gratis.",
+    "palabra": "CEO",
+    "revisa": "Foto real de Byron (Biblioteca, material propio: «Selfie de Byron con casco y chaleco»). La frase entre comillas va en su boca: confirmar que la firma.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-byron.jpg"
+    ]
+  },
+  {
+    "id": "o3-obra",
+    "concepto": "f · prueba de obra real con el precio Black Friday",
+    "formato": "reel 9:16 · 18 s · con voz (sirve en Reels e Historias)",
+    "archivos": [
+      "salida/o3-obra.mp4",
+      "reels/o3-obra.html"
+    ],
+    "black_friday": true,
+    "angulo": "Confianza: quien vende el descuento es una constructora de verdad, con su CEO en obra",
+    "referente": {
+      "anunciante": "Casas de Madera Bálticas",
+      "enlace": "https://www.facebook.com/ads/library/?id=1233738788585037",
+      "dato": "Cuatro anuncios de Black Friday del 13 al 20-nov-2025, uno de ellos con 14 versiones de «¡Ofertas Black Friday!»."
+    },
+    "por_que": "Casas de Madera Bálticas sostuvo cuatro anuncios de Black Friday en 2025 (uno con 14 versiones) mostrando casas reales, no renders.",
+    "en_negocio": "Casa 60 m² Sierra $40.809 → $36.728 + IVA; te ahorras $4.081. Fotos reales de obra de 321.",
+    "por_que_engancha": "El ahorro en el segundo 0 y, enseguida, la objeción respondida: «¿y esto existe?» con polvo, varilla y casco.",
+    "titulo": "Te ahorras $4.081. Y no es un render.",
+    "texto": "Te ahorras $4.081 en tu casa de lujo de 60 m². Y esto no es un render: es nuestra obra, con Byron Cujano, CEO de 321, en cada avance.\nCasa de 60 m², 2 dormitorios, Quito y los valles: $40.809 → $36.728 + IVA con Black Friday. Hasta el viernes 27 de noviembre, 23:59. En 2027 el precio sube.\nEscríbenos TERRENO y te mandamos el precio para tu terreno.",
+    "palabra": "TERRENO",
+    "revisa": "Fotos reales de Byron en obra (Biblioteca, material propio). Son obras de construcción de 321, no de una casa contenedor: el texto dice «nuestra obra», no «esta casa».",
+    "guion_voz": "Te ahorras cuatro mil ochenta y un dólares en tu casa de sesenta metros. Y esto no es un render: es nuestra obra, con Byron Cujano, el CEO de 321, en cada avance. Black Friday, hasta el 27 de noviembre. Escríbenos la palabra terreno.",
+    "audio": "Voz Google Gemini 3.8 «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia), ambiente real «obra» (Sonniss GDC), efectos Kenney (CC0). Dice: Te ahorras cuatro mil ochenta y un dólares en tu casa de sesenta metros. Y esto no es un render: es nuestra obra, con Byron Cujano, el CEO de 321, en cada avance. Black Friday, hasta el 27 de noviembre. Escríbenos la palabra terreno.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-obra.mp4"
+    ]
+  },
+  {
+    "id": "o3-tradicional",
+    "concepto": "g · contra construir tradicional",
+    "formato": "carrusel 4:5 · 6 láminas",
+    "archivos": [
+      "salida/o3-tradicional-01.jpg",
+      "salida/o3-tradicional-02.jpg",
+      "salida/o3-tradicional-03.jpg",
+      "salida/o3-tradicional-04.jpg",
+      "salida/o3-tradicional-05.jpg",
+      "salida/o3-tradicional-06.jpg"
+    ],
+    "black_friday": true,
+    "angulo": "La comparación que hace todo el que piensa construir: lo tradicional contra el contenedor de lujo, con el Black Friday encima",
+    "referente": {
+      "anunciante": "PuertoInmobiliaria (inmobiliaria)",
+      "enlace": "https://www.facebook.com/ads/library/?id=2221132332080284",
+      "dato": "2026: «Black Friday: DEL 3 % AL 1,5 %» (5-nov-2026) y «Black Friday: 50 % menos en honorarios» en 4 versiones (desde el 28-oct-2026): el antes y el después, uno al lado del otro."
+    },
+    "por_que": "PuertoInmobiliaria corre en 2026 «Black Friday: DEL 3 % AL 1,5 %»: el antes y el después en la misma línea es su formato que repite.",
+    "en_negocio": "Tradicional de lujo desde $66.000 (60 m² × desde $1.100 por m² + IVA) vs. casa 60 m² Sierra $36.728 + IVA: al menos $29.272 de diferencia.",
+    "por_que_engancha": "El número de la portada es grande y verificable: el lector ya sabe cuánto cuesta construir y lo compara solo.",
+    "titulo": "Te ahorras $4.081, y frente a lo tradicional, al menos $29.272",
+    "texto": "Te ahorras $4.081 con Black Friday. Y frente a construir tradicional, al menos $29.272.\n60 m² de construcción de lujo tradicional: desde $66.000 + IVA (desde $1.100 por m² + IVA). Casa de lujo en contenedor de 60 m², 2 dormitorios, Quito y los valles: $40.809 → $36.728 + IVA, en 5 semanas con tu terreno listo.\nHasta el viernes 27 de noviembre, 23:59. En 2027 el precio sube.\nEscríbenos TERRENO y te mandamos el precio para tu terreno.",
+    "palabra": "TERRENO",
+    "revisa": "Lo tradicional sale de la etiqueta del Catálogo 321 «construcción de lujo desde $1.100 por m² + IVA» × 60 m²: es un piso, por eso «al menos».",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-tradicional-01.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-tradicional-02.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-tradicional-03.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-tradicional-04.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-tradicional-05.jpg",
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-tradicional-06.jpg"
+    ]
+  },
+  {
+    "id": "o3-600",
+    "concepto": "h · $600 congelan tu precio",
+    "formato": "foto 4:5 (foto real de Byron con planos)",
+    "archivos": [
+      "salida/o3-600.jpg"
+    ],
+    "black_friday": true,
+    "angulo": "La reserva como seguro: $600 hoy y el precio queda fijo aunque en 2027 suba",
+    "referente": {
+      "anunciante": "Pineca.es (casas de madera prefabricadas)",
+      "enlace": "https://www.facebook.com/ads/library/?id=2612123889210082",
+      "dato": "Black Friday 2025 con el precio de cada modelo en el anuncio (más de 10 versiones del 27-nov al 2-dic-2025) y lo repite el 6-nov-2026 con 6 versiones de «Asegúra hoy los precios del Black Friday»."
+    },
+    "por_que": "Pineca.es: «Asegúra hoy los precios del Black Friday» (6 versiones, 2026). Asegurar el precio con poco dinero es lo que empuja a decidir antes de la fecha.",
+    "en_negocio": "Reserva $600 descontable, 10 días para firmar con 100 % de vuelta; mayor ahorro del catálogo: $8.429 (Casa 120 · 3 dormitorios y estudio en Amazonía).",
+    "por_que_engancha": "Quita el miedo a decidir: $600 que vuelven si se arrepiente. Lo que se arriesga es casi nada; lo que se pierde por esperar, miles.",
+    "titulo": "$600 hoy y tu precio no se mueve",
+    "texto": "Te ahorras hasta $8.429 con Black Friday (Casa 120 · 3 dormitorios y estudio en Amazonía).\nCon $600 hoy, tu precio no se mueve: se descuentan completos del total, tienes 10 días para firmar y, si desistes, te devolvemos el 100 %. Tu precio 2026 con hasta 10 % menos queda fijo; en 2027 el precio sube.\nHasta el viernes 27 de noviembre, 23:59.\nEscríbenos PRECIO y te mandamos el link de reserva.",
+    "palabra": "PRECIO",
+    "revisa": "«Hasta $8.429» es el mayor ahorro del catálogo (Casa 120 · 3 dormitorios y estudio en Amazonía). Foto real de Byron con planos (material propio). «100 % de vuelta» sale de las condiciones del Black Friday ya publicadas.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola3/o3-600.jpg"
+    ]
+  }
+]
