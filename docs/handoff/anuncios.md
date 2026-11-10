@@ -5,6 +5,20 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-10 · Las 80 piezas de anuncios, programadas en orgánico (10 y 11 de noviembre)
+
+Byron: «quiero que todos los anuncios de todas las olas se publiquen entre hoy y el 11 de noviembre máximo. Prográmalo repartidamente».
+Hecho con `scripts/anuncios/madre/programar_organico.py --aplicar` (simulacro sin la opción):
+
+- 321 (@tresdosuno.inmo): 34 filas nuevas en `publicaciones_programadas` (`parametros.fuente = anuncios-321`), 17 el 10 y 17 el 11.
+- Byron Cujano: las 20 que estaban en 2099 → 10 y 10. AiUDA: las 26 → 13 y 13 (se les puso la página de Facebook de AiUDA: sin ella
+  el publicador caía en la página de 321).
+- Estado «pendiente»: salen solas a su hora. Lo ya programado no se tocó. Cuenta, página y WhatsApp salen de la ficha de marca.
+- Al final del 11 (frase o precio que Byron aún no confirma; se cancelan desde el panel si dice que no): o2-lujo, o2-llave, o2-valor,
+  aiu-b2-plano, aiu3-r3-excel.
+- Confirmado por Byron: la promo de AiUDA termina el 27 de noviembre («es solo Black Friday»).
+- Sin comprobar: que el bot de comentarios responda en @soybyroncujano (las 20 de Byron piden «Comenta PALABRA»).
+
 ## 2026-11-09 · Guardados de Instagram → virales a recrear (ola 2 de anuncios)
 Leídos en el navegador integrado con la sesión de @soybyroncujano (Byron: «ahí guardo todo de IA, inmo y demás»): sus **50 últimos
 guardados**, con vistas y me gusta de cada uno y seguidores del autor. **Viral = vistas ≥ 10 × seguidores del autor** (cuenta sobre
