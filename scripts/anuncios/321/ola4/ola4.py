@@ -623,6 +623,122 @@ body{{background:#0b0b0b;color:#fff}}.t{{position:absolute;left:50px;top:36px;{B
         return d
 
 
+class Ola4v3(Ola4v2):
+    """Tercera versión de seis piezas (Byron, 2026-11-11 noche, vía la madre): «35 mucho zoom. 36 mala foto, no dice nada. 37 mala foto.
+    39 mala foto. 41 mala foto. 44 mala foto. Elige adecuadamente según lo que dice la pieza». La imagen tiene que decir lo mismo que el
+    texto: renders nuevos de una sola planta y dos contenedores (60 m²) donde la pieza habla de la casa; la tabla sin foto; Byron con un
+    retrato nítido en obra. 321-38, 40, 42, 43 y 45 no se tocan (heredan su versión)."""
+
+    def _sello3(self, img: Path, cod: str, reg: str, titular: str, para: str, palabra: str, extra: str, rot: str, top: int, pos: str) -> str:
+        antes, bf, ah = self.p(cod, reg)
+        return base(f"""{DISPLAY}
+<img class="bg" src="{b64(img)}"><div class="velo"></div>
+<div class="arriba"><div class="bfx">BLACK<br>FRIDAY</div><div class="para serif">{titular}</div></div>
+<div class="sello"><div class="s1 sans">Te ahorras</div><div class="s2">{usd(ah)}</div><div class="s3 mono">−{self.pct(cod)} % · HASTA EL 27·11</div></div>
+<div class="abajo">
+  <div><div class="mono k">{para}</div><div class="pr sans">{usd(bf)} <small>+ IVA</small> <s>{usd(antes)}</s></div></div>
+  {boton(palabra, extra, oscuro=True)}
+</div>
+<div class="pie">{marca()}</div><div class="rot mono">{rot}</div>""", f"""
+.bg{{position:absolute;inset:0;width:1080px;height:1350px;object-fit:cover;object-position:{pos}}}
+.velo{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.5) 0%,rgba(20,18,16,0) 24%,rgba(20,18,16,0) 70%,rgba(20,18,16,.8) 90%)}}
+.arriba{{position:absolute;left:56px;top:40px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.4)}}.bfx{{{BF_GIGANTE};font-size:160px}}
+.para{{font-size:50px;font-style:italic;margin-top:8px}}
+.sello{{position:absolute;right:46px;top:{top}px;width:270px;height:270px;border-radius:50%;background:#e8692c;color:#fff;transform:rotate(-8deg);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,0,0,.35);border:6px solid #fff}}
+.s1{{font-size:28px;font-weight:700}}.s2{{font-family:'Archivo Black';font-size:70px;line-height:1}}.s3{{font-size:16px;letter-spacing:.05em;margin-top:6px}}
+.abajo{{position:absolute;left:56px;right:56px;bottom:128px;display:flex;justify-content:space-between;align-items:flex-end;color:#fff}}
+.k{{font-size:19px;letter-spacing:.1em}}.pr{{font-size:76px;font-weight:800;line-height:1.05}}.pr small{{font-size:28px;font-weight:400}}
+.pr s{{font-size:34px;font-weight:400;opacity:.85;margin-left:8px}}
+.pie{{position:absolute;left:56px;bottom:44px}}.rot{{position:absolute;right:24px;bottom:18px;color:#fff;opacity:.6;font-size:15px}}""")
+
+    def o4_sello_valle(self) -> dict:
+        c, r = "CARGO_C60_2D", SIERRA
+        d = super().o4_sello_valle()
+        d["html"] = self._sello3(F4 / "r3-valle-amplio.png", c, r, "para tu casa de lujo.", "CASA 60 m² · 2 DORMITORIOS · QUITO Y VALLES", "TERRENO",
+                                 "y cotiza la tuya", "render del modelo", 400, "50% 40%")
+        d["revisa"] = "Render nuevo (gpt-image-2): casa de una planta, dos contenedores, completa y con el valle alrededor."
+        return d
+
+    def o4_sello_mar(self) -> dict:
+        c, r = "CARGO_S60_1D", COSTA
+        d = super().o4_sello_mar()
+        d["html"] = self._sello3(F4 / "r3-suite-mar.png", c, r, "para tu suite frente al mar.", "SUITE 60 m² · COSTA · FLETE INCLUIDO", "AIRBNB",
+                                 "y cotiza la tuya", "render del modelo", 400, "50% 50%")
+        d["revisa"] = "Render nuevo (gpt-image-2): suite de madera con terraza y el mar turquesa enfrente."
+        return d
+
+    def o4_tachado_noche(self) -> dict:
+        c, r = "CARGO_C60_2D", SIERRA
+        antes, bf, ah = self.p(c, r)
+        d = super().o4_tachado_noche()
+        d["html"] = base(f"""{DISPLAY}
+<img class="bg" src="{b64(F4 / 'r3-dormitorio.png')}"><div class="velo"></div>
+<div class="bfx">BLACK<br>FRIDAY</div>
+<div class="mono k">CASA DE LUJO 60 m² · 2 DORMITORIOS · QUITO Y VALLES</div>
+<div class="precio"><span class="nuevo">{usd(bf)}</span><span class="viejo sans">{usd(antes)}</span><span class="iva mono">+ IVA</span></div>
+<div class="botones">{boton('TERRENO', 'te mandamos el precio para tu terreno')}<div class="pill sans">{usd(ah)} MENOS</div></div>
+<div class="pie">{marca()}</div><div class="rot mono">render del modelo</div>""", f"""
+.bg{{position:absolute;inset:0;width:1080px;height:1350px;object-fit:cover;object-position:50% 55%}}
+.velo{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,10,.6) 0%,rgba(14,12,10,0) 30%,rgba(14,12,10,0) 52%,rgba(14,12,10,.85) 80%)}}
+.bfx{{position:absolute;left:56px;top:40px;color:#fff;{BF_GIGANTE};font-size:170px;text-shadow:0 4px 30px rgba(0,0,0,.45)}}
+.k{{position:absolute;left:60px;top:360px;font-size:19px;letter-spacing:.1em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}}
+.precio{{position:absolute;left:56px;right:56px;bottom:290px;color:#fff;display:flex;align-items:baseline;flex-wrap:wrap;gap:22px}}
+.nuevo{{font-family:'Archivo Black';font-size:170px;line-height:.9;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(0,0,0,.5)}}
+.viejo{{font-size:58px;text-decoration:line-through;text-decoration-color:{ROJO};text-decoration-thickness:6px}}.iva{{font-size:24px}}
+.botones{{position:absolute;left:56px;right:56px;bottom:128px;display:flex;gap:24px;align-items:center}}
+.pill{{background:{AMARILLO};color:{TINTA};font-size:44px;font-weight:800;padding:22px 30px;border-radius:999px}}
+.pie{{position:absolute;left:56px;bottom:44px}}.rot{{position:absolute;right:24px;bottom:18px;color:#fff;opacity:.6;font-size:15px}}""")
+        d["revisa"] = "Render nuevo (gpt-image-2): dormitorio principal de lujo con vista a la montaña. Precios del catálogo en vivo."
+        return d
+
+    def o4_tabla(self) -> dict:
+        d = super().o4_tabla()
+        h = d["html"]
+        i, j = h.index('<img class="foto"'), h.index('<div class="velo"></div>') + len('<div class="velo"></div>')
+        d["html"] = (h[:i] + h[j:]).replace("font-size:150px}", "font-size:180px}").replace("<br><b>modelo por modelo.</b>", " <b>modelo por modelo.</b>").replace(".sub{position:absolute;left:54px;top:320px;font-size:34px", ".sub{position:absolute;left:54px;top:372px;font-size:32px").replace(".lista{position:absolute;left:40px;right:40px;top:440px}", ".lista{position:absolute;left:40px;right:40px;top:428px}")
+        d["revisa"] = "Sin foto: manda la tipografía. Las cifras son la resta exacta de dos precios del catálogo en vivo."
+        return d
+
+    def o4_byron_sello(self) -> dict:
+        c, r = "CARGO_C60_2D", SIERRA
+        antes, bf, ah = self.p(c, r)
+        d = super().o4_byron_sello()
+        d["html"] = base(f"""{DISPLAY}
+<div class="marco"><img class="foto" src="{b64(RAIZ / 'public/pagina/byroncujano/retrato.webp')}"></div>
+<div class="sello"><span class="g">−{self.pct(c)}</span><span class="pc">%</span></div>
+<div class="caja"><div class="bfx">BLACK FRIDAY</div>
+ <div class="t serif">Tu casa de lujo, <i>construida por nuestro equipo.</i></div>
+ <div class="mono k">CASA 60 m² · QUITO Y VALLES · FÁBRICA E INSTALACIÓN CON 321</div>
+ <div class="fila"><span class="pr sans">{usd(bf)} <small>+ IVA</small></span><s class="sans">{usd(antes)}</s></div>
+ {boton('TERRENO', 'y te mandamos el precio para tu terreno', oscuro=False)}</div>
+<div class="pie">{marca(TINTA, 'icono')}</div>""", f"""
+.marco{{position:absolute;left:0;top:0;width:1080px;height:760px;overflow:hidden}}.foto{{position:absolute;left:0;top:-90px;width:1080px;filter:brightness(1.04) contrast(1.03)}}
+.sello{{position:absolute;right:40px;top:40px;width:230px;height:230px;border-radius:50%;background:{AMARILLO};color:{TINTA};display:flex;align-items:center;justify-content:center;
+ transform:rotate(-10deg);box-shadow:0 14px 30px rgba(0,0,0,.3)}}.g{{font-family:'Archivo Black';font-size:100px;line-height:1}}.pc{{font-family:'Archivo Black';font-size:50px}}
+.caja{{position:absolute;left:0;right:0;top:760px;bottom:0;background:#fbf8f2;color:{TINTA};padding:26px 56px}}
+.bfx{{{BF_GIGANTE};font-size:132px}}.t{{font-size:46px;line-height:1.05;margin-top:12px}}.t i{{color:{MADERA}}}
+.k{{font-size:16px;letter-spacing:.08em;margin-top:10px;color:#5d554c}}
+.fila{{display:flex;align-items:baseline;gap:16px;margin:4px 0 12px}}.pr{{font-size:62px;font-weight:800}}.pr small{{font-size:24px;font-weight:400}}
+.fila s{{font-size:30px;color:#8d857b;text-decoration-color:{ROJO};text-decoration-thickness:4px}}
+.pie{{position:absolute;right:56px;bottom:40px}}""")
+        d["revisa"] = "Retrato real de Byron en obra (banco de material propio): retrato profesional en terraza (public/pagina/byroncujano/retrato.webp): ninguna foto en obra del banco llegó a nítida, bien encuadrada y de lujo; luz y contraste retocados suavemente."
+        return d
+
+    def o4_cartel_negro(self) -> dict:
+        d = super().o4_cartel_negro()
+        h = d["html"]
+        h = h.replace(f'src="{b64(F4 / "eefd28ee9125-img_2906.jpg")}"', f'src="{b64(F4 / "r3-producto.png")}"')
+        h = h.replace(".mod{{position:absolute;right:56px;top:410px;width:270px;height:270px;object-fit:cover;border-radius:50%;border:6px solid #fff}}".replace("{{", "{").replace("}}", "}"),
+                      ".mod{position:absolute;right:50px;top:440px;width:340px;height:260px;object-fit:cover;border-radius:18px;border:5px solid #fff}")
+        h = h.replace(".pct{position:absolute;left:44px;top:480px;font-family:'Archivo Black';font-size:330px", ".pct{position:absolute;left:44px;top:500px;font-family:'Archivo Black';font-size:270px")
+        h = h.replace(".off{position:absolute;right:60px;top:690px;", ".off{position:absolute;right:70px;top:720px;")
+        h = h.replace(f'<div class="rot mono">{FOTO_REAL}</div>', '<div class="rot mono">render del modelo</div>')
+        d["html"] = h
+        d["revisa"] = "Render nuevo (gpt-image-2): casa de lujo de una planta, dos contenedores, en jardín. Dice «hasta 10 %»: los de 30 m² tienen 5 %."
+        return d
+
+
 ORDEN = ["o4_sello_valle", "o4_sello_mar", "o4_tachado_noche", "o4_bajo", "o4_tabla", "o4_catalogo", "o4_byron_sello", "o4_barra",
          "o4_barra_historia", "o4_cartel_negro", "o4_cartel_rojo"]
 
@@ -632,7 +748,7 @@ def main() -> None:
     a.add_argument("--solo")
     x = a.parse_args()
     SALIDA.mkdir(exist_ok=True)
-    o = Ola4v2()
+    o = Ola4v3()
     ids = [x.solo.replace("-", "_")] if x.solo else ORDEN
     ruta = AQUI / "ola4.json"
     salida = {p["id"]: p for p in (json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else [])}

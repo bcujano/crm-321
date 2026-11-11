@@ -40,6 +40,21 @@
       mar (36), interior de contenedor transformado (37), contenedor en el patio (39, 44) y Byron con los brazos abiertos en la losa (41).
     - Dos renders nuevos con gpt-image-2: casa de 60 m² de noche (40) y sala luminosa (42).
   - En Storage se reemplazaron los JPG con el mismo nombre; no se acumulan.
+- **Versión 3 (2026-11-11 noche):** Byron rechazó las fotos de 321-35, 36, 37, 39, 41 y 44. Clase `Ola4v3`.
+  - Regla: la imagen dice lo mismo que el texto.
+  - Imágenes nuevas:
+
+    | Código | Imagen |
+    |---|---|
+    | 321-35 | Render de la casa de 60 m² de una planta, completa, con el valle alrededor |
+    | 321-36 | Render de una suite de madera con terraza y el mar turquesa enfrente |
+    | 321-37 | Render de un dormitorio de lujo con vista a la montaña |
+    | 321-39 | Sin foto: manda la tipografía |
+    | 321-41 | Retrato profesional de Byron (`public/pagina/byroncujano/retrato.webp`) |
+    | 321-44 | Render de la casa de una planta en un jardín |
+
+  - 321-41: ninguna foto en obra del banco salió nítida y bien encuadrada. Hace falta una sesión de fotos de Byron en obra.
+  - 321-38, 40, 42, 43 y 45 no se tocaron, porque ya están en orgánico. Se subieron solo los seis JPG.
 - **Reglas cumplidas:**
   - Las cifras salen del catálogo en vivo, con el precio final y el flete dentro.
   - Usa los descuentos del 10 % y el 5 %, la reserva de $600 y el cierre del 27-nov a las 23:59.
