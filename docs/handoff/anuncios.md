@@ -43,6 +43,25 @@ Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-no
   - Decisión propuesta: no apagar ni mover nada (ningún anuncio llegó a $3 de gasto; con $0,55 las diferencias todavía no significan
     nada). Borradores sin publicar, como estaban: banco de rotación y venta rápida en 321, campaña de 7 anuncios en Byron.
 
+
+## 2026-11-11 · Rotación por turnos de los 6 anuncios de Black Friday 321 (aprobada por Byron)
+
+Byron: «necesito que el presupuesto se reparta en todos los anuncios… no quiero más adsets» · «rotar los anuncios me parece bien».
+Meta ponía el 95 % del gasto en o3-tachado y o3-reloj. Mismo conjunto, mismos $3 al día; solo cambia qué par está encendido.
+
+| Turno | Días | Encendidos |
+|---|---|---|
+| 1 | 11 (desde las 15:00) al 13-nov | o3-esperar `120253340403400220` y o3-obra `120253340403720220` |
+| 2 | 14 y 15-nov | o3-byron `120253340403630220` y o3-modelos `120253340403530220` |
+| 3 | 16 y 17-nov | o3-tachado `120253340402870220` y o3-reloj `120253340403230220` |
+| corte | 18-nov | cifras de los tres turnos a Byron; él decide cuáles quedan hasta el 27 |
+
+- Turno 1 aplicado y comprobado en Meta el 11-nov a las 15:00 (los otros cuatro en pausa).
+- Turnos 2 y 3: tareas programadas `anuncios-321-rotacion-turno-2` (14-nov 00:05) y `anuncios-321-rotacion-turno-3` (16-nov 00:05); corren solo con la app abierta. Si no corrieron, hacer el cambio a mano.
+- Punto de partida (10-nov a 11-nov 13:50): tachado $4,74 · 13 conversaciones; reloj $2,04 · 8; esperar $0,22 · 0; obra $0,09 · 1; byron $0,05 · 0; modelos $0 y 0 impresiones (sin revisar por qué).
+- El corte de 72 h del 13-nov queda reemplazado por el del 18.
+- Leads de la pauta en «nuevo»: el agente les escribió a todos y ninguno respondió; los cierra el filtro de 24 h (dato de la sesión de seguimiento, 11-nov).
+
 ## 2026-11-10 (noche) · Supabase bloqueado por límites del plan, y vr-comprador / vr-chat reprogramadas
 
 - **Supabase restringió el proyecto** (error 402: `exceed_egress_quota`, `exceed_cached_egress_quota`, `exceed_storage_size_quota`). Visto a las 18:57 y a las 19:00 (base, inicio de sesión y archivos); a las 23:40 ya respondía. No se sabe la hora exacta de inicio ni de fin. Los límites siguen siendo los del plan: puede repetirse.
