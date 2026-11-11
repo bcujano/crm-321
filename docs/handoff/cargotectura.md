@@ -7,6 +7,8 @@
 
 ## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
 
+**2026-11-11 · fuera la factibilidad de los bonos (Byron: «quita factibilidad de cargotectura»):** la oferta del catálogo ya no la trae (5 bonos: videollamada con el CEO, estudio de mercado básico, inspección preentrega, 3 meses de Airbnb sin comisión, suite publicada; «valen al menos» $1.850). La web la deja de mostrar sola (todo sale de la oferta). **Promesa cumplida:** quien reserve citando una pieza ya publicada que ofrecía la factibilidad, la recibe igual (las piezas publicadas no se borran). Las piezas de redes que faltan las corrige su sesión dueña (solicitud en `black-friday-redes.md`).
+
 **2026-11-04 · resumen de 20 segundos (pop up, Byron: «el atajo al grueso»):** `components/proyectos/ResumenPagina.tsx`. Aparece a los 4 s, una vez por visitante (`localStorage cargotectura_resumen_visto`); botón «Resumen» abajo a la izquierda para reabrirlo. Para qué, para quién, 4 números (lujo < $700/m², % menos que tradicional, semanas, proyectos con huéspedes), el ejemplo más rentable de `calculadora-proyecto.json → resumen.ciudad` (hoy Cumbayá: Módulo 60 · 4 suites de 15, $47.862 + IVA, $1.441/mes con 321, 31,4 %, 3,3 años; `ejemploMasRentable()`, mismo cálculo y escenario que la calculadora), la oferta y 3 botones fijos al pie. Mide `resumen_abierto`, `resumen_cta`, `resumen_cerrado`.
 
 **2026-11-04 · correcciones de Byron en producción (celular):**

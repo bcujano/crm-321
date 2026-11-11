@@ -2140,7 +2140,7 @@ export const GLOSARIO: Record<string, Termino> = {
     que_es: 'Servicios de 321 que recibes sin costo si reservas dentro de la oferta, además del descuento.',
     de_donde: 'El precio de cada bono es el de la lista vigente de 321. El total es lo mínimo que valen; algunos dependen de tu proyecto (por m² o por porcentaje).',
     efecto: 'Quedan guardados en tu reserva: los conservas aunque la oferta ya haya terminado.',
-    ejemplo: 'El estudio de mercado y la factibilidad van incluidos aunque firmes en diciembre.',
+    ejemplo: 'El estudio de mercado y la inspección preentrega van incluidos aunque firmes en diciembre.',
   },
   bono_administracion: {
     titulo: 'Bono de administración',

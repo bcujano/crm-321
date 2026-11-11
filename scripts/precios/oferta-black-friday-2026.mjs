@@ -34,11 +34,11 @@ const PROMO = {
   tanda: 8,
   cerrada: false,
   // Cada bono lleva el precio real del catálogo (la lista única de /api/publico/precios); el que no está en el catálogo va con su
-  // `etiqueta` y sin valor. Salieron el crédito acompañado y el informe del predio (solo hay catastro de Quito) (Byron, 2026-11-03).
+  // `etiqueta` y sin valor. Salieron el crédito acompañado y el informe del predio (solo hay catastro de Quito) (Byron, 2026-11-03)
+  // y la factibilidad (Byron, 2026-11-11: es para proyectos por unidades con lote en Quito; no le sirve al cliente de cargotectura).
   bonos: [
     { codigo: null, texto: 'Videollamada de 20 minutos con CBR. Byron Cujano, CEO de 321 Soluciones Inmobiliarias', etiqueta: 'Gratis' },
     { codigo: 'ESTUDIO_MERCADO', texto: 'Estudio de mercado', nivel: 'básico' },
-    { codigo: 'FACTIBILIDAD', texto: 'Factibilidad del proyecto' },
     { codigo: 'INSPECCION_PREENTREGA', texto: 'Inspección técnica preentrega con informe firmado' },
     { codigo: 'ADMIN_AIRBNB', texto: 'Los 3 primeros meses de administración de Airbnb sin comisión', condicion: 'si 321 administra tu proyecto' },
     { codigo: null, texto: 'Tu suite publicada en las cuentas de 321', etiqueta: 'Incluido' },
