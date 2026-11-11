@@ -237,5 +237,89 @@
     "urls": [
       "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola4/o4-cartel-rojo.jpg"
     ]
+  },
+  {
+    "id": "o4-obra-byron",
+    "familia": "F · Byron y sello (con obra)",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/o4-obra-byron.jpg"
+    ],
+    "black_friday": true,
+    "referente": {
+      "anunciante": "Vinh Giang (formación)",
+      "enlace": "https://www.facebook.com/ads/library/?id=1063923416690356",
+      "dato": "Activo desde el 8-nov-2026: titular serif, la persona mirando a cámara, sello amarillo redondo y cintas diagonales «BLACK FRIDAY»."
+    },
+    "titulo": "Tu casa de lujo, con 10 % menos",
+    "texto": "Tu casa de lujo, construida por nuestro equipo: fábrica e instalación con 321. Este Black Friday, con 10 % menos.\nCasa de 60 m², 2 dormitorios, Quito y los valles: $40.809 → $36.728 + IVA.\nReservas con $600, que se descuentan completos del total. Hasta el viernes 27 de noviembre, 23:59.\nEscríbenos TERRENO y te mandamos el precio para tu terreno.",
+    "palabra": "TERRENO",
+    "revisa": "Variante con obra de 321-41. Foto real de Byron caminando sobre el encofrado de una losa (banco de material propio); entero y sin nada encima.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola4/o4-obra-byron.jpg"
+    ]
+  },
+  {
+    "id": "o4-obra-sello",
+    "familia": "A · Sello de ahorro (con obra)",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/o4-obra-sello.jpg"
+    ],
+    "black_friday": true,
+    "referente": {
+      "anunciante": "Vehicentro Camiones (Ecuador)",
+      "enlace": "https://www.facebook.com/ads/library/?id=1844645606809844",
+      "dato": "Activo desde el 10-nov-2026: foto del producto en su paisaje, «BLACK FRIDAY para tu…» y sello «Hasta $5.000 en beneficios», «Cotiza tu…»."
+    },
+    "titulo": "Black Friday: te ahorras $4.081. La construye nuestro equipo.",
+    "texto": "Black Friday para tu casa de lujo: te ahorras $4.081.\nCasa de 60 m², 2 dormitorios y 2 baños, para tu terreno en Quito o los valles: $40.809 → $36.728 + IVA (−10 %).\nReservas con $600, que se descuentan completos del total. Hasta el viernes 27 de noviembre, 23:59.\nEscríbenos TERRENO y cotiza la tuya.",
+    "palabra": "TERRENO",
+    "revisa": "Variante con obra de 321-35. Foto real de Byron caminando sobre una losa recién fundida, con el valle detrás; entero y sin nada encima.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola4/o4-obra-sello.jpg"
+    ]
+  },
+  {
+    "id": "o4-obra-barra",
+    "familia": "G · Barra inferior (con obra)",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/o4-obra-barra.jpg"
+    ],
+    "black_friday": true,
+    "referente": {
+      "anunciante": "HackMotion (EE. UU.)",
+      "enlace": "https://www.facebook.com/ads/library/?id=4607054206218863",
+      "dato": "Activo desde el 9-nov-2026: titular con marcador amarillo, producto al centro y barra inferior «BLACK FRIDAY · UP TO $200 OFF»."
+    },
+    "titulo": "$4.081 menos en tu casa de lujo. La construye nuestro equipo.",
+    "texto": "$4.081 menos en tu casa de lujo de 60 m². La construye nuestro equipo. Quito y los valles, 2 dormitorios: $40.809 → $36.728 + IVA.\nBlack Friday: te ahorras hasta $8.429 según el modelo (Casa 120 · 3 dormitorios y estudio en Amazonía). Reservas con $600, que se descuentan completos del total. Hasta el viernes 27 de noviembre, 23:59.\nEscríbenos TERRENO y cotiza la tuya.",
+    "palabra": "TERRENO",
+    "revisa": "Variante con obra de 321-42. Foto real de Byron con casco sobre el encofrado, con una compañera del equipo (551ccd7af517, la reserva): la del apretón de manos (50a4a84e3ad0) viene cortada en el original (Byron de espaldas, sin pies), y la regla es Byron entero.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola4/o4-obra-barra.jpg"
+    ]
+  },
+  {
+    "id": "o4-obra-cartel",
+    "familia": "H · Cartel popular negro (con obra)",
+    "formato": "foto 4:5",
+    "archivos": [
+      "salida/o4-obra-cartel.jpg"
+    ],
+    "black_friday": true,
+    "referente": {
+      "anunciante": "Luna&Skin",
+      "enlace": "https://www.facebook.com/ads/library/?id=1849899152861510",
+      "dato": "Activo desde el 4-nov-2026: cartel negro «BLACK FRIDAY SALE», producto al centro y el porcentaje enorme."
+    },
+    "titulo": "BLACK FRIDAY: hasta 10 % menos",
+    "texto": "BLACK FRIDAY en casas de lujo en contenedor: hasta 10 % menos (10 % en los modelos de 60 m² o más, 5 % en los de 30 m²).\nCasa de 60 m² en Quito y los valles: $36.728 + IVA (antes $40.809).\nReservas con $600. Hasta el viernes 27 de noviembre, 23:59.\nEscríbenos TERRENO al WhatsApp +593 96 397 0078.",
+    "palabra": "TERRENO",
+    "revisa": "Variante con obra de 321-44. Foto real de Byron en un terreno junto a la retroexcavadora; entero y sin nada encima. Palabra TERRENO.",
+    "urls": [
+      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola4/o4-obra-cartel.jpg"
+    ]
   }
 ]

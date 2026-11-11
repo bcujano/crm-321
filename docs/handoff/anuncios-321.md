@@ -55,6 +55,19 @@
 
   - 321-41: ninguna foto en obra del banco salió nítida y bien encuadrada. Hace falta una sesión de fotos de Byron en obra.
   - 321-38, 40, 42, 43 y 45 no se tocaron, porque ya están en orgánico. Se subieron solo los seis JPG.
+- **Piezas con obra (2026-11-11 noche, Byron vía la madre):** 4 piezas ADICIONALES con fotos reales de Byron en obra. Clase `Ola4Obra`.
+  No reemplazan nada: las 10 de la cola y sus JPG siguen iguales. Regla: Byron entero (cabeza, manos y pies) y nada encima de él.
+
+  | Código | Pieza | Variante de | Foto (banco de material propio) | Palabra |
+  |---|---|---|---|---|
+  | 321-46 | o4-obra-byron | 321-41 | 4087e03e9229: Byron con casco caminando sobre el encofrado, foto arriba y texto abajo | TERRENO |
+  | 321-47 | o4-obra-sello | 321-35 | 8028c816a5ea: Byron con chaleco sobre la losa fundida y el valle, a sangre | TERRENO |
+  | 321-48 | o4-obra-barra | 321-42 | 551ccd7af517 (la reserva): Byron de brazos cruzados en la losa con una compañera, en neblina | TERRENO |
+  | 321-49 | o4-obra-cartel | 321-44 | e4b05752e2a0: Byron en el terreno junto a la retroexcavadora, recuadro grande | TERRENO |
+
+  - 321-48 no usa la del apretón de manos (50a4a84e3ad0): en el original Byron sale de espaldas y sin pies.
+  - Textos: «La construye nuestro equipo»; nada de «así queda tu casa», plazos ni factibilidad. Rótulo «foto real · obra de 321».
+  - Se subieron solo los 4 JPG nuevos (unos 0,9 MB) y hay 4 filas nuevas en la Biblioteca (`ola-4`, `por-aprobar`).
 - **Reglas cumplidas:**
   - Las cifras salen del catálogo en vivo, con el precio final y el flete dentro.
   - Usa los descuentos del 10 % y el 5 %, la reserva de $600 y el cierre del 27-nov a las 23:59.
