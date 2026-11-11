@@ -2,6 +2,16 @@
 
 Dueño único de esta área: la sesión «aiuda-seguimiento». Del lado de 321 solo toca los controles que impiden que las líneas se crucen.
 
+## 2026-11-10 (2) · LAS PLANTILLAS DE AiUDA NO SE ENTREGAN: error de pago de la cuenta de WhatsApp
+
+- Byron no recibió la prueba. Reenviada por Chatwoot (conversación 258, mensaje 6438) para ver el estado: **failed · «131042: Business
+  eligibility payment issue»**. La cuenta de WhatsApp de AiUDA (WABA del número +593985663057) no tiene un método de pago válido: Meta acepta
+  la plantilla y luego no la entrega. Lo más probable es que tampoco llegaran el paso 1 a Victor (9-nov 9:00) ni la bienvenida a Juan Montes
+  (9-nov 7:00), aunque el CRM los marca como enviados (`enviarPlantilla` no guarda el id de Meta ni hay webhook de estados para AiUDA).
+- Arreglo (solo Byron): WhatsApp Manager / Configuración del negocio → Pagos → método de pago de la cuenta de WhatsApp de AiUDA.
+- Mientras no se arregle, todo lo que vaya por plantilla del número de AiUDA falla en silencio (paso 2 de Victor el 13-nov incluido).
+- Diagnóstico repetible: enviar la plantilla desde la conversación de Chatwoot (bandeja 4) y leer `content_attributes.external_error`.
+
 ## 2026-11-10 · Victor sin respuesta; cada seguimiento deja nota en Chatwoot; prueba al número de Byron
 
 - Victor Jouve (DKB): paso 1 salió el 9-nov 9:00; sin respuesta (ni en Actividad ni en Chatwoot). Paso 2 (`aiuda_seguimiento_cliente`) el
