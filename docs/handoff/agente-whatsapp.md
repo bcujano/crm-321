@@ -4,6 +4,13 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-11 (mañana) — Filtro de 24 h, Black Friday solo cargotectura, follow-up de fotos apagado
+
+- **Filtro de 24 h** (`src/lib/filtro-24h.ts`, 28ccadc5; corre en `vigilar()` cada ~10 min). Lead nuevo/contactado de 321 cuyo último mensaje en WhatsApp es nuestro y al que le falta ciudad, terreno, dinero o fecha. Con T = su último mensaje: paso 1 ≈ T+2 h, paso 2 ≈ T+8 h, ultimátum ≈ T+20 h (requisitos + /cargotectura o cotiza.321archlab.com), cierre ≈ T+24 h → `aplicarBaja` definitiva + `cerrado_perdido`. Textos fijos (`textoPaso`), piden solo lo que falta. Nada de noche (21:30–07:00) salvo el ultimátum sin otro hueco. Si responde, T cambia y la cuenta se reinicia. Marca: `lead_activities.metadata.origen = filtro_24h`. Lo pendiente de las secuencias antes del cierre se corre para después. Orden de Byron: «la pregunta de 4 datos es el filtro… ultimátum y ahí sí chao».
+- **Black Friday = solo cargotectura:** `clasificacion.ts` manda «black friday» a modular/cargotectura. 4 fichas corregidas (Diego Ramos, Cristian, MENESES, MP).
+- **n8n:** «Generar Followup Mensaje» apagado (siempre `skip_followup`). Versión activa 40bcee84-d5b5-4344-ba51-b785faee0da6; respaldo adcd2321 (archivo en el scratchpad de la sesión).
+- **Carlos (+593962829463):** era proveedor (Mantis Ingeniería, elevadores); se le respondió a mano. La caída de «Memory Arqui» con 3 archivos seguidos sigue sin arreglar (1 caso en la semana).
+
 ## 2026-11-11 — Revisión del agente con el filtro nuevo (10 conversaciones)
 
 - Filtro directo funcionando: primera respuesta con la oferta del anuncio + una sola pregunta (ciudad, terreno con escrituras, dinero, plazo). Sin despedidas todavía (nadie mostró no cumplir).
