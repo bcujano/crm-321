@@ -22,6 +22,7 @@
 | Anuncios AiUDA | [`handoff/anuncios-aiuda.md`](handoff/anuncios-aiuda.md) | Pauta de Meta de AiUDA: cuenta, página, creativos, regalos, presupuesto y corte |
 | Material propio | [`handoff/marketing-material-propio.md`](handoff/marketing-material-propio.md) | Banco de fotos y videos reales de Byron (carpeta «Material 321» de Drive → PC → Biblioteca): clasificación, puntaje viral, privacidad, uso en las fábricas y «qué grabar» (doc 49) |
 | Anuncios 321 | [`handoff/anuncios-321.md`](handoff/anuncios-321.md) | Pauta pagada de 321 en Meta: públicos, creativos, campañas por línea, Black Friday en equipo con el orgánico |
+| Infraestructura | [`handoff/infraestructura.md`](handoff/infraestructura.md) | Supabase, n8n, Railway, Vercel, Git y dominios: estado, fallos, cuotas, limpieza. **Nadie edita workflows de n8n sin avisar a esta área** |
 | Histórico | [`handoff/historico.md`](handoff/historico.md) | Todo lo anterior al 2026-10-21 (§0.12 y antes: seguimiento real, Academy, pendientes numerados de entonces). Se consulta, no se edita |
 
 Un área nueva (Academy, Página personal, Cargotectura…) = archivo nuevo en `docs/handoff/` y una fila aquí.
