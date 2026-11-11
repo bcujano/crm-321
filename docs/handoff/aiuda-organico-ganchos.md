@@ -89,8 +89,12 @@ graphics tome como estilo; si se repite no hace dos veces el mismo estilo».
   Primera re-clasificación: de 34 sin usar, 18 son anuncios guardados en 321 (6 de cargotectura). Tema nuevo `cargotectura` y marca `anuncio`
   (el agente replica la estructura del anuncio vendiendo lo nuestro, con precios reales o sin cifras). `--reclasificar` re-etiqueta los
   ya guardados sin usar.
-- **Reels de noticia del día sin aprobación (Byron, 2026-11-10):** ficha `produccion.noticias.publicar_al_terminar { reel: true }` (321);
-  el motor los publica apenas pasan su revisión. Los carruseles de noticias siguen por aprobar.
+- **Noticias del día sin aprobación (Byron, 2026-11-10 y 11):** «reels y carruseles de noticias del día de todas las cuentas deben
+  publicarse sin aprobación». Ficha `produccion.noticias.publicar_al_terminar { reel: true, carrusel: true }` en 321, AiUDA y Byron; el
+  motor las publica apenas pasan su revisión. Las 15 que esperaban se aprobaron (las vencidas, a turnos de noticias libres del 12 al 17-nov).
+- **Estilos desde guardados, en pausa (Byron, 2026-11-11):** «si por cada guardado creas un estilo vamos a llenarnos de estilos y no de
+  contenido… hay que pensarlo mejor». `procesarGuardados` ya no llama a `pedirEstilos`; los 8 estilos `por_crear` quedaron `retirado`
+  (reactivables desde Estilos); los 7 ya creados están en «Por aprobar». La regla nueva está por acordar con Byron.
 - **Falta:** sesión de Instagram en el navegador de la tarea para cada cuenta (no se pueden escribir contraseñas por Byron) y la tarea
   programada diaria. Resumen: `node --env-file=C:/dev/crm-321/.env.local scripts/guardados/enviar-guardados.mjs --resumen`.
 
