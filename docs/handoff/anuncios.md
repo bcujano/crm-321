@@ -56,6 +56,13 @@ Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-no
     nada). Borradores sin publicar, como estaban: banco de rotación y venta rápida en 321, campaña de 7 anuncios en Byron.
 
 
+## 2026-11-11 (tarde) · Ola 4: elección de Byron y filtro orgánico antes de pautar
+
+- **Elegidas (10):** 321-35, 36, 37, 38, 39, 40, 41, 42, 44 y 45. Fuera la 321-43. Galería v1: https://claude.ai/artifact/P4UmxMDU3vu7B4xeSSDsdx
+- **Cambios pedidos por Byron** (encargados a «Anuncios 321», segunda versión pendiente): foto más visible en 35–38; 39 rehecha para frenar el dedo; variedad de fotos con el banco de material («estás usando la misma foto mil veces»); 41 con otra foto del banco; «BLACK FRIDAY» gigante en todas. Además: 44 no debe prometer 10 % a secas (los de 30 m² tienen 5 %) y fuera «Sale» en inglés.
+- **Plan aprobado («Dale, filtro orgánico»):** con $3 al día no se prueban 10 en pauta. Las 10 salen en orgánico en 321 (2–3 por día desde el 12-nov), se miden a 72 h contra la mediana de la cuenta, y solo las 3 mejores pasan a pauta. El 18-nov se cruza con la rotación de la ola 3; del 19 al 27 los $3 van a los 3–4 mejores de las dos olas.
+- **Pendiente:** recibir la v2, mostrársela a Byron y programarla en orgánico.
+
 ## 2026-11-11 · Ola 4 de Black Friday: referencias rascadas y encargo a Anuncios 321
 
 Byron: «quiero más opciones, quiero diseños, posters, ángulos… déjame verlos y decidimos para la ola 4. Full enfoque y agresivo Black Friday».
