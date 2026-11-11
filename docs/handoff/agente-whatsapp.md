@@ -38,7 +38,9 @@ trabajamos con personas listas para arrancar… sino lo despide rapidito».
   `esperar_respuesta`, el seguimiento sigue.
 - **Purga**: 67 leads (55 que solo mandaron el texto automático del anuncio hace más de 2 semanas o nada; 12 que respondieron sin
   intención, incluido jorgematabay7) → `cerrado_perdido` + `no_contactar`. Al ejecutarla, Supabase estaba bloqueado por cuota
-  (egress y almacenamiento del plan gratis): ver estado al final de esta sección.
+  (egress y almacenamiento del plan gratis). Byron lo reactivó y la purga se aplicó el mismo día: 67 leads, 699 seguimientos
+  pendientes cancelados, 67 actividades; respaldo previo en el scratchpad de la sesión (purga-respaldo.json).
+- n8n INMO V2 activo: adcd2321 (prompt nuevo + next_action + plazo_inicio de la sesión BF). Atrás: ce574dfe, f16ff368.
 
 ## 2026-11-10 — Reserva de Black Friday al lead calificado (LEER si tocas la oferta o el supervisor)
 
