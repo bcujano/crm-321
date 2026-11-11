@@ -217,6 +217,13 @@ export async function POST(request: NextRequest) {
 
         const supabase = getServiceClient()
 
+        // Idempotente (2026-11-11): si n8n repite la llamada para un seguimiento ya marcado con el mismo estado, no se duplica
+        // la actividad ni el contador.
+        const { data: previo } = await supabase.from('scheduled_follow_ups').select('status,completed_at').eq('id', follow_up_id).maybeSingle()
+        if (previo?.completed_at && previo.status === followUpStatus) {
+          return NextResponse.json({ success: true, ya_marcado: true })
+        }
+
         // Update the follow-up record
         const { data: followUp, error: updateError } = await supabase
           .from('scheduled_follow_ups')
@@ -245,37 +252,49 @@ export async function POST(request: NextRequest) {
           ? `${prefix} ${statusLabel}: "${messageText.substring(0, 300)}${messageText.length > 300 ? '...' : ''}"`
           : `${prefix} ${statusLabel}`
 
-        await createActivity({
-          lead_id: leadId,
-          type: 'seguimiento_auto',
-          description,
-          metadata: {
-            follow_up_id,
-            sequence_id: followUp.sequence_id,
-            step_number: followUp.step_number,
-            status: followUpStatus,
-            message_text: messageText || undefined,
-          },
-        })
-
-        // Update lead.ultimo_contacto and increment seguimientos_enviados
-        const leadUpdates: Record<string, unknown> = {
-          ultimo_contacto: new Date().toISOString(),
-          seguimientos_enviados: currentCount + 1,
+        // El seguimiento ya quedó marcado: si la actividad o el contador fallan (Supabase intermitente, PGRST102), se registra el
+        // error y se responde 200 igual, para que n8n no dé la corrida por fallida (infraestructura, 2026-11-11).
+        try {
+          await createActivity({
+            lead_id: leadId,
+            type: 'seguimiento_auto',
+            description,
+            metadata: {
+              follow_up_id,
+              sequence_id: followUp.sequence_id,
+              step_number: followUp.step_number,
+              status: followUpStatus,
+              message_text: messageText || undefined,
+            },
+          })
+        } catch (e) {
+          console.error('[Webhook] mark_follow_up_done: no se pudo crear la actividad', e)
         }
 
-        // Find the next pending follow-up for this lead
-        const { data: nextFollowUps } = await supabase
-          .from('scheduled_follow_ups')
-          .select('scheduled_at')
-          .eq('lead_id', leadId)
-          .eq('status', 'pending')
-          .order('scheduled_at', { ascending: true })
-          .limit(1)
+        let proximo: string | null = null
+        try {
+          // Update lead.ultimo_contacto and increment seguimientos_enviados
+          const leadUpdates: Record<string, unknown> = {
+            ultimo_contacto: new Date().toISOString(),
+            seguimientos_enviados: currentCount + 1,
+          }
 
-        leadUpdates.proximo_seguimiento = nextFollowUps?.[0]?.scheduled_at ?? null
+          // Find the next pending follow-up for this lead
+          const { data: nextFollowUps } = await supabase
+            .from('scheduled_follow_ups')
+            .select('scheduled_at')
+            .eq('lead_id', leadId)
+            .eq('status', 'pending')
+            .order('scheduled_at', { ascending: true })
+            .limit(1)
 
-        await updateLead(leadId, leadUpdates)
+          proximo = nextFollowUps?.[0]?.scheduled_at ?? null
+          leadUpdates.proximo_seguimiento = proximo
+
+          await updateLead(leadId, leadUpdates)
+        } catch (e) {
+          console.error('[Webhook] mark_follow_up_done: no se pudo actualizar el lead', e)
+        }
 
         // === LOG: tabla follow_up_logs + Google Sheets (best-effort, no bloquea) ===
         const tipo: 'manual' | 'secuencia' = isManual ? 'manual' : 'secuencia'
@@ -327,7 +346,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({
           success: true,
           message: 'Follow-up marked as ' + followUpStatus,
-          next_follow_up: nextFollowUps?.[0]?.scheduled_at ?? null,
+          next_follow_up: proximo,
         })
       }
 
