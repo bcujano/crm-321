@@ -5,6 +5,22 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-11 (tarde) · Supabase leído en el panel (solo lectura)
+Organización «Emprendimientum», proyecto `crm-321` (rama `main`, producción). **Ya NO es plan gratis: está en Pro.** Ciclo de facturación
+11-nov → 11-dic (empieza hoy; sin facturas pasadas), por lo que el 402 de la noche del 10-nov coincide con el paso de gratis a Pro (inferido, no
+confirmado). CLAUDE.md regla H y varias notas aún dicen «plan gratis»: están desactualizadas.
+| Medida | Valor | Límite Pro | Lectura |
+|---|---|---|---|
+| Base de datos | 78 MB (+96 MB WAL, 170 MB sistema) = 0,34 GB | disco 8 GB | holgado (4 %) |
+| Storage (archivos) | 3,76 GB | 100 GB | holgado |
+| Egress | 0,59 GB (0,40 GB en caché) | 250 GB | holgado |
+| Disk IO Balance | 99 % | — | sin presión de IO |
+| CPU / memoria | 6 % / 49 % | compute Micro (1 GB) | memoria a vigilar, no urgente |
+| Compute | Micro, 20 h en el ciclo | $10 de crédito incluido | sin costo extra |
+- **Spend cap ACTIVADO**: si alguna cuota se excediera, el proyecto pasaría a solo lectura / lentitud en vez de cobrar. Con el uso actual no hay riesgo;
+  decisión de Byron si quiere desactivarlo para no tener nunca un corte.
+- No hace falta recortar nada en la base. Las reglas de «escrituras en lote» (H) siguen siendo buena práctica, pero ya no es una emergencia.
+
 ## 2026-11-11 · Primera auditoría (solo lectura, nada modificado)
 
 ### Piezas y estado
@@ -62,8 +78,8 @@ Seguimiento/Agente/Citas, Fábrica de reels, AiUDA, Redes (revisión continua): 
   Supabase (Account → Access Tokens) para la API de gestión.
 
 ### Pendientes de esta área (en orden)
-1. Byron inicia sesión en supabase.com en el navegador del pane (o da un token) → leer cuota excedida y uso de disco/IO/egress.
-2. Decidir plan Pro de Supabase vs. recorte (archivos pesados fuera, purgar `lead_activities`/logs viejos).
+1. ~~Leer cuota/uso de Supabase~~ HECHO (tabla de arriba): Pro, todo holgado, el 402 fue el cambio de plan.
+2. Decidir si se desactiva el spend cap (hoy activo) y corregir «plan gratis» en CLAUDE.md (regla H) — CLAUDE.md lo cambia quien tenga permiso de Byron.
 3. Re-compartir hoja «DATA 321 INMO» con la service account.
 4. Instalar `gh` para ver Actions.
 5. Alertas: confirmar que «321 INMO – Alertas de Error» (`8L1IHgJRh8LU7Mfj`) cubre Seguimiento, Motor y Post Pro (hoy cada falla se enteró por revisión manual).
