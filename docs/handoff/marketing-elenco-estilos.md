@@ -37,6 +37,32 @@ Interés (guardados y compartidos por 1000, segundos vistos) · Conversación (c
 «EDITAR» 28 978 me gusta y 50 833 comentarios. Embudo TOFU/MOFU/BOFU. Aplicable: palabra + regalo real en cada pieza, plan por etapa del
 embudo con su indicador, probar texto corto contra largo.
 
+## 8. Zona gris de los referentes y plan Meta (2026-11-11, noche)
+**Dos carriles de referente** (Byron: «si no copia el dibujo, ¿de qué sirve el referente?… si guardé yoga por los dibujos, ¿vas a tomar la
+promesa de los pantalones de yoga?»):
+- **Carril de estilo (el dibujo):** el referente se vuelve un estilo, idéntico al original (personajes, trazo, paleta, cámara). Toda pieza se
+  dibuja con un estilo, así que el dibujo del referente sí se copia, a través de su estilo. El tema del original no se toma.
+- **Carril de contenido (la idea):** el tema, el gancho o la estructura que pegó, hechos con el estilo del turno.
+- Guardados: `contenido.guardado.sirve = {estilo, idea, formato, anuncio}` (`src/lib/marketing/guardados.ts`). La producción usa solo idea,
+  formato o anuncio, y el encargo dice qué parte tomar («REFERENCIA DE FORMA… nunca hablas del tema del original»). Candado fijo: tema
+  ajeno (`otro`) nunca es idea. Solo estilo → catálogo de estilos (se califica antes de crear; §7).
+- Radar: lo que entra a la producción es el carril de contenido (Meta da texto y números, no el video). Una cuenta del Radar que interesa por
+  su dibujo va al carril de estilo con «Recrear desde una referencia» o pedido de estilo, calificado.
+- @empresarios365 descartada (borrada del Radar con sus publicaciones).
+
+**Meta (inventario 2026-11-11):**
+- Ya hay: insights por pieza solo al pedirlos (semáforo, sin guardar), `meta_diario` (cuenta, diario), anuncios con Advantage audience y
+  ubicaciones, CAPI web (Lead, LeadCalificado, InitiateCheckout, CompleteRegistration, Purchase) con deduplicación, CAPI de WhatsApp
+  (LeadSubmitted, QualifiedLead, Purchase; falta SQL 105 y prueba real), Radar con Business Discovery y hashtags.
+- Falta: guardar los insights de cada pieza (base del director), insights de historias, evento de cita agendada a Meta, públicos
+  personalizados desde el CRM (espera el «dale» de Byron, 213 teléfonos), creativos variados para Andromeda (`asset_feed_spec` / creativo
+  dinámico, con los ganadores orgánicos), y la Biblioteca de anuncios desde el CRM.
+- **Biblioteca de anuncios:** la app del CRM no tiene permiso (`ads_archive` → error 10/2332002) y la API oficial fuera de la UE solo da
+  anuncios políticos. El conector oficial de Meta sí da comerciales de EE. UU. (prueba: 30 410 activos para «AI course»). Opciones para
+  explorarla desde el Radar: (A) búsqueda en cola que responde la app de escritorio con el conector, sin costo, solo con la app abierta;
+  (B) servicio externo de pago que lee la Biblioteca pública, en vivo desde el CRM. Decide Byron.
+- Dueños: CAPI, píxel, públicos y Andromeda → sesiones de anuncios (madre + subsesiones). Insights por pieza, Radar y director → esta área.
+
 ## 7. Aplicado 2026-11-11 (tarde), con las respuestas de Byron
 - **El Radar alimenta la producción** (`src/lib/marketing/radar-produccion.ts`): en producción continua, un turno toma primero un guardado y
   el siguiente primero una idea del Radar de esa marca (publicación que pegó ≥3× lo normal de su cuenta, ≤180 días); si una fuente no tiene,
