@@ -161,7 +161,7 @@ export async function POST(request: NextRequest) {
 
   // Cierres pasivos prohibidos (Byron, 2026-10-25): «Quedo atento», «cuando tenga claridad me escribe». Se quitan sin IA.
   if (vivo) {
-    const PASIVO = /[^.!?\n]*\b(quedo atent[oa]s?|quedamos atent[oa]s|cuando (tenga|tengas|tenga usted) (m[aá]s )?claridad|escr[ií]b[ae]me cuando (tenga|tengas)|me escribe cuando (tenga|pueda))[^.!?\n]*[.!?]?/gi
+    const PASIVO = /[^.!?\n]*\b(quedo atent[oa]s?|quedamos atent[oa]s|cuando (tenga|tengas|tenga usted) (m[aá]s )?claridad|escr[ií]b[ae]me cuando (tenga|tengas)|me escribe cuando (tenga|pueda)|aqu[ií] estar[eé]|(cuando|apenas) (est[eé]s|est[eé]) list[oa]s?,? (me|nos) escribw*|(cuando|apenas) (tengas|tenga) tiempo,? (me|nos) escribw*)[^.!?\n]*[.!?]?/gi
     if (PASIVO.test(texto)) {
       const limpio = texto.replace(PASIVO, '').replace(/\s{2,}/g, ' ').replace(/\s+([.!?,])/g, '$1').trim()
       const primer = lead?.nombre ? String(lead.nombre).split(' ')[0] : ''

@@ -108,7 +108,9 @@ export async function filtro24h(opts: { simular?: boolean; ahora?: number } = {}
 
     // Cierre: ultimátum enviado y sin respuesta.
     if (pasos.has(3)) {
-      if (ahora >= h.cierre) {
+      // Se cierra 3 h después de que salió el ultimátum (no de la hora planeada) y nunca antes de que se cierre su ventana.
+      const enviadoU = enviados.find((e) => e.paso === 3)!.at
+      if (ahora >= Math.max(enviadoU + 3 * H, T + 24 * H)) {
         salida.push({ lead: l.id, nombre: l.nombre, accion: 'cerrar' })
         if (!opts.simular) {
           await aplicarBaja(l.id, 'No respondió al filtro en 24 h (recordatorios y último aviso).', true)
