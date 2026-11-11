@@ -1,6 +1,22 @@
 {
   "crons": [
     {
+      "path": "/api/cron/metricas",
+      "schedule": "15 1 * * *"
+    },
+    {
+      "path": "/api/cron/metricas",
+      "schedule": "15 7 * * *"
+    },
+    {
+      "path": "/api/cron/metricas",
+      "schedule": "15 13 * * *"
+    },
+    {
+      "path": "/api/cron/metricas",
+      "schedule": "15 19 * * *"
+    },
+    {
       "path": "/api/cron/radar",
       "schedule": "30 12 * * *"
     },
