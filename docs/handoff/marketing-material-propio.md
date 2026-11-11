@@ -32,6 +32,10 @@ use supa menos pago, supa se usa para lo estrictamente necesario. lo demás son 
   A mitad de la corrida Drive para escritorio se reinició (15:38) y G: desapareció: ahora la corrida se corta limpia y sigue la hora siguiente.
 - **Lo del 9-nov:** `python -m motor.material --a-drive` lo copia a `_procesado` y cambia las URL; **no borra** nada de Supabase: deja la
   lista en `postpro-321/material-a-borrar.txt`. Borrar solo con el visto bueno de Byron.
+- **Borrado hecho (2026-11-11, con el «sí, bórralas» de Byron):** antes de borrar, 10 piezas de la cola (7 pendientes, 3 por aprobar)
+  tenían en `parametros.adjuntos` 34 de esas URL de Supabase; se cambiaron a la ruta del CRM `…/archivo?a=_procesado/<archivo>` (los 34
+  archivos estaban en Drive). Luego se borraron las 195 copias de `ai-generated-ads/estudio/material/2026-11/` (unos 48 MB): quedan 0.
+  Comprobado: las 226 fichas del banco apuntan a 457 archivos y los 457 están en `_procesado`; ninguna tabla apunta ya a esa carpeta.
 
 ## 2026-11-09 — Banco de material propio en marcha (LEER si tocas la Biblioteca, las fábricas o las fotos de Byron)
 
