@@ -4,6 +4,14 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-11 — Revisión del agente con el filtro nuevo (10 conversaciones)
+
+- Filtro directo funcionando: primera respuesta con la oferta del anuncio + una sola pregunta (ciudad, terreno con escrituras, dinero, plazo). Sin despedidas todavía (nadie mostró no cumplir).
+- **Arreglado (ae26a1e1):** el control de citas tomaba «te confirmo el precio» como cita y cambiaba la respuesta por «¿me confirmas el día y la hora?». 3 casos en noviembre, todos falsos (Coco dos veces, 3b8d5bd3 el 8-nov). Ahora «te confirmo» solo cuenta con cita/videollamada/llamada/reunión/visita.
+- **Pendiente (n8n, pide «dale»):** nodo «Generar Followup Mensaje» (90 s después de enviar fotos) compara con la hora del mensaje que arrancó la ejecución, nunca con uno nuevo: el «¿Pudo ver el material?» sale siempre, aunque el cliente ya escribió (MENESES pidió planos y recibió eso). Además va en «usted».
+- **Pendiente (n8n):** 3 archivos seguidos de Carlos (+593962829463, 10-nov 17:31) rompieron «Memory Arqui» («input values have 3 keys»): sin respuesta y sin ficha. Único error de la semana.
+- MENESES (casa de lujo 60 m² Black Friday) quedó como construcción convencional y el supervisor le quitó la oferta en el 2.º mensaje.
+
 ## 2026-11-10 (noche) — Plazo de inicio guardado en el lead (LEER si tocas la ficha, el webhook de n8n o la reserva)
 
 COMERCIAL con orden de Byron («arregla punto débil crm»): la ficha no guardaba cuándo quiere empezar el cliente. Ahora:
