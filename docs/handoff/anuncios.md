@@ -23,6 +23,14 @@ Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-no
   - Decisión propuesta: no apagar ni mover nada (ningún anuncio llegó a $3 de gasto; con $0,55 las diferencias todavía no significan
     nada). Borradores sin publicar, como estaban: banco de rotación y venta rápida en 321, campaña de 7 anuncios en Byron.
 
+## 2026-11-10 (noche) · Supabase bloqueado por límites del plan, y vr-comprador / vr-chat reprogramadas
+
+- **Supabase restringió el proyecto** (error 402: `exceed_egress_quota`, `exceed_cached_egress_quota`, `exceed_storage_size_quota`). Visto a las 18:57 y a las 19:00 (base, inicio de sesión y archivos); a las 23:40 ya respondía. No se sabe la hora exacta de inicio ni de fin. Los límites siguen siendo los del plan: puede repetirse.
+- **La cola del 10 salió completa** pese al bloqueo: todas las piezas de anuncios de las tres cuentas quedaron «publicado».
+- **Leads:** entre las 14:04 y las 20:17 no entró ninguno al CRM; no está comprobado si alguno se perdió en ese tramo. Desde las 20:18, 5 de WhatsApp, todos con el clic del anuncio guardado.
+- **vr-comprador y vr-chat** (Informe del predio, $65 + IVA): la sesión comercial corrigió su aviso (lo retirado era el informe como bono de Black Friday, no la venta rápida) y pasó el «dale» de Byron. Reprogramadas en 321 para el 11-nov a las 09:52 y 17:19. La campaña pagada de venta rápida sigue en borrador.
+- **Pendiente:** creativos de la factibilidad de $59 para cargotectura (orden de Byron vía comercial): sin empezar; falta definir qué recibe el cliente, porque la «Factibilidad del proyecto» actual pide clave catastral de Quito y datos de un proyecto por unidades.
+
 ## 2026-11-10 (14:15) · Medición confirmada e Informe del predio en espera
 
 - **La medición sí cierra.** A las 14:10 el CRM tiene 4 leads de WhatsApp con el clic del anuncio guardado (`ctwa_clid`, canal inmo) y los 4 avisos de lead enviados a Meta y recibidos (`meta_eventos`, `events_received: 1`). El aviso de la mañana (0 clics) era anterior al primer lead con anuncio (08:21). Otro lead trae el anuncio pero no el clic, y 4 de hoy entraron sin dato de anuncio.
