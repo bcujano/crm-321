@@ -3,6 +3,13 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.47 · 2026-11-11 — El privado de 321 lo atiende completo el agente de redes (LEER si tocas respuestas en redes o el agente)
+
+- Todo privado de 321 (IG y FB) lo atiende el setter de redes como el agente de WhatsApp: nace el lead en el primer mensaje, pide nombre
+  y WhatsApp, califica con la sección 4 de `lib/agente-prompt.ts` (leída, no copiada), agenda la videollamada o despide, y deja la ficha
+  completa. Detalle en [`43-respuestas-redes-multimarca.md`](../43-respuestas-redes-multimarca.md) §6f.
+- Si cambias la sección 2 o 4 de `agente-prompt.ts`, cambia también lo que dice el agente de redes (es a propósito: un solo lugar).
+
 ## §0.46 · 2026-11-11 — Black Friday: la factibilidad ya no es bono (LEER antes de tocar la campaña)
 
 - Byron (vía COMERCIAL 321): «quita factibilidad de cargotectura». Quedan 5 bonos: 20 min con el CEO, estudio de mercado básico, inspección

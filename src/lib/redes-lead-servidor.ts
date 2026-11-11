@@ -55,6 +55,22 @@ export async function registrarLeadDeComentario(db: Db, a: {
   return { leadId: lead.id, nuevo: true }
 }
 
+/** Quien escribe por privado sin haber comentado una palabra clave (Byron, 2026-11-11: «lo mete al CRM como lead bien completo»): nace
+ *  su lead en el primer mensaje, con su usuario y su red, sin teléfono todavía (el setter se lo pide). Nunca duplica a la misma persona. */
+export async function registrarLeadDePrivado(db: Db, a: { red: Red; deId: string; usuario: string; texto: string; prueba?: boolean }): Promise<{ leadId: string; nuevo: boolean }> {
+  const etiqueta = etiquetaPersona(a.red, a.deId, a.usuario)
+  const previo = await leadDePersona(db, etiqueta) || (a.usuario ? await leadDePersona(db, etiquetaPersona(a.red, null, a.usuario)) : null)
+  if (previo) return { leadId: previo.id, nuevo: false }
+  const donde = a.red === 'instagram' ? 'Instagram' : 'Facebook'
+  const tags = [etiqueta, a.usuario ? etiquetaPersona(a.red, null, a.usuario) : null, 'origen:privado', `ref:${refPersonal(a.red)}`].filter(Boolean) as string[]
+  const { lead } = await upsertLeadByPhone({
+    nombre: nombreDeRed(a.red, a.usuario), telefono: null, tiene_terreno: null, source: a.red, stage: 'nuevo', temperature: 'tibio', tags: [...new Set(tags)], es_prueba: !!a.prueba,
+    notas: [['Origen', `Mensaje privado de ${donde}`], ['Usuario', nombreDeRed(a.red, a.usuario)]].map(([k, v]) => `${k}: ${v}`).join('\n'),
+  })
+  await createActivity({ lead_id: lead.id, type: 'nota', description: `💬 Escribió por privado de ${donde}: «${a.texto.replace(/\s+/g, ' ').slice(0, 200)}». Lo atiende el agente de redes.`, metadata: { origen: 'redes_privado', red: a.red } })
+  return { leadId: lead.id, nuevo: true }
+}
+
 /** Cuando escribe por WhatsApp con su código personal, el lead de la red recibe el teléfono y sigue siendo el mismo lead.
  *  Si ese teléfono ya era otro lead, no se toca ninguno: se anotan los dos como la misma persona para que Byron decida. */
 export async function unirTelefonoDeRedes(telefono: string, texto: string, db: Db = getServiceClient()): Promise<string | null> {

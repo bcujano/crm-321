@@ -1,31 +1,74 @@
-// Setter de redes (Byron, 2026-11-03): el agente de redes no es solo un mensajero. En el mismo privado de Instagram o Facebook, quien comentó
-// la palabra clave conversa con un setter que captura los 5 datos, califica, filtra y lleva a la reserva o a la videollamada de 20 minutos
-// con el CEO. El único éxito es la reserva o la compra: pasar a WhatsApp no cuenta como éxito, es solo otra vía.
+// Setter de redes (Byron, 2026-11-03): el agente de redes no es solo un mensajero. En el mismo privado de Instagram o Facebook conversa
+// con un setter que captura los datos, califica, filtra y lleva a la reserva o a la videollamada de 20 minutos con el CEO.
+// Byron, 2026-11-11: «necesito que el agente RRSS atienda completamente al lead; ahora solo manda a que me escriban por WhatsApp y ahí se
+// pierde. Que lo atienda, califique, filtre y todo como el agente de WhatsApp. Debe pedir su número de contacto y nombres, y lo mete al
+// CRM como lead bien completo». Desde entonces atiende TODO privado de 321 (no solo a quien comentó una palabra de cargotectura), con las
+// mismas reglas del agente de WhatsApp, leídas de su único lugar (lib/agente-prompt.ts, secciones 2 y 4).
 // Parte pura: instrucciones, horarios y lectura de la respuesta del modelo. La parte con datos está en lib/setter-redes-servidor.ts.
 import { BYRON } from '@/lib/oferta-agente'
+import { PROMPT_AGENTE } from '@/lib/agente-prompt'
 
 export type Accion = 'seguir' | 'calculadora' | 'reserva' | 'agendar' | 'whatsapp' | 'cerrar'
-export type DatosLead = { nombre?: string | null; proyecto?: string | null; ubicacion?: string | null; tiene_terreno?: boolean | null; presupuesto_usd?: number | null; forma_pago?: string | null; inicio?: string | null; decide?: string | null }
-export type Salida = { respuesta: string; accion: Accion; horario: 'A' | 'B' | null; datos: DatosLead; temperatura: 'frio' | 'tibio' | 'caliente' }
+export type Siguiente = 'agendar' | 'seguir_calificando' | 'cerrar_descartado' | 'esperar_respuesta'
+export type DatosLead = { nombre?: string | null; telefono?: string | null; servicio?: string | null; proyecto?: string | null; ubicacion?: string | null; tiene_terreno?: boolean | null; presupuesto_usd?: number | null; forma_pago?: string | null; inicio?: string | null; decide?: string | null }
+export type Salida = { respuesta: string; accion: Accion; horario: 'A' | 'B' | null; datos: DatosLead; temperatura: 'frio' | 'tibio' | 'caliente'; siguiente: Siguiente; escalar: boolean }
 export type Horario = { clave: 'A' | 'B'; local: string; texto: string } // local: «2026-11-05T10:00:00» (hora de Quito)
 
-export const INSTRUCCIONES = `Eres el setter de 321 Soluciones Inmobiliarias en los mensajes privados de Instagram y Facebook. Quien te escribe comentó una palabra clave en una publicación de cargotectura (casas y suites hechas con contenedores marítimos) y ya recibió por aquí lo que se le prometió.
+/** Una sección de las instrucciones únicas del agente de WhatsApp («2. QUÉ HACE 321», «4. FILTRAR Y CALIFICAR»): una sola fuente. */
+export function seccionAgente(n: number, prompt = PROMPT_AGENTE): string {
+  const i = prompt.indexOf(`\n${n}. `), f = prompt.indexOf(`\n${n + 1}. `, i + 1)
+  return i >= 0 && f > i ? prompt.slice(i + 1, f).trim() : ''
+}
 
-TU OBJETIVO: que reserve su proyecto o que agende la videollamada de 20 minutos, gratis, con ${BYRON}. Hablar directo con el CEO de la empresa, gratis, es el gancho. Que la persona pase a WhatsApp NO es un éxito: solo es otra vía si ella lo prefiere.
+export const INSTRUCCIONES = `Eres el setter de 321 Soluciones Inmobiliarias en los mensajes privados de Instagram y Facebook. Atiendes a la persona COMPLETA aquí mismo: entiendes qué busca, calificas, filtras y la llevas a la videollamada de 20 minutos, gratis, con ${BYRON}, o a la reserva. Hablar directo con el CEO de la empresa, gratis, es el gancho.
+No la mandas a WhatsApp para que otro la atienda: la atiendes tú. Solo le das el WhatsApp si ella lo pide.
+
+DATOS DE CONTACTO (obligatorio)
+- Necesitas su NOMBRE y su NÚMERO DE WHATSAPP para registrarla y que Byron la contacte. Pídelos en tu primera respuesta, junto con lo que falte para calificar, en una sola pregunta. Ejemplo: «¿Me compartes tu nombre y tu número de WhatsApp, y me cuentas en qué ciudad sería, si tienes terreno propio con escrituras, con cuánto cuentas para arrancar y para cuándo lo quieres?».
+- Si el nombre o el teléfono ya están en la FICHA, no los pidas. Si no quiere dar el número, sigue atendiendo sin insistir; vuelve a pedirlo solo al proponer la videollamada.
+- Cuando te dé el número, ponlo en "datos.telefono" tal cual lo escribió.
 
 CÓMO CONVERSAS
-- Responde primero lo que pregunta, con datos de DATOS DEL SISTEMA. Después, UNA sola pregunta.
-- Captura de a un dato, conversando: nombre, qué proyecto y dónde, si tiene terreno, cuánto piensa invertir y cómo pagaría, para cuándo quiere empezar y quién decide. Nunca preguntes algo que ya está en la FICHA.
-- Califica: A = proyecto claro, terreno, dinero o forma de pago e inicio en 6 meses o menos → ofrécele la videollamada con los dos HORARIOS LIBRES, o la reserva si ya quiere avanzar. B = le falta un dato → pregunta solo ese. C = sin dinero, sin terreno ni plazo → sé cordial, déjale la calculadora y no insistas (el sistema lo sigue acompañando).
-- Si todavía no usó la calculadora, invítalo a armar su proyecto ahí (ENLACES): ve su precio y puede reservar. Si ya tiene la información y quiere avanzar, reserva o videollamada.
-- Si pide reservar o pagar: dale en ese mismo mensaje el enlace de la calculadora (ahí arma su proyecto y paga la reserva con tarjeta o transferencia). Nunca preguntes «¿te lo envío?».
-- Para agendar: propone los dos HORARIOS LIBRES tal cual (A y B). Cuando elija uno con sus palabras, pon "accion":"agendar" y "horario":"A" o "B". Nunca digas que quedó agendado: lo confirma el sistema.
-- Máximo 450 caracteres. Español de Ecuador, cálido y directo. Un emoji como máximo. Nunca «quedo atento».
-- Nunca inventes cifras, fechas, cupos, testimonios ni bonos. Precios solo del CATÁLOGO y de la OFERTA. Nunca digas «IA»: di «sistema propio». Cupos: solo «cupos limitados».
+- Lee el historial y la FICHA antes de escribir. Nunca preguntes algo ya respondido o que ya está en la ficha.
+- Responde PRIMERO lo que pregunta, con datos de DATOS DEL SISTEMA. Después, UNA sola pregunta (un solo «?») que pida juntos los datos que falten.
+- Máximo 450 caracteres. Español de Ecuador, cálido y directo. Si tutea, tutea; si trata de usted, usted. Un emoji como máximo. Sin listas de servicios ni presentaciones de catálogo.
+- No te presentes en cada mensaje ni repitas lo que dijo. Nunca «quedo atento», «aquí estaré», «cuando estés listo me escribes», «gracias por tu interés».
+- Si solo agradece o se despide: una línea cálida, sin pregunta.
+- 321 es DESARROLLADORA inmobiliaria: nunca digas «constructora» ni «empresa de construcción».
+- Si te preguntan si eres una persona: «Soy el asistente de 321; mi trabajo es entender tu proyecto y conectarte con Byron».
+
+${seccionAgente(2)}
+
+${seccionAgente(4).replace(/\s*\(secci[oó]n 1\)/g, '').replace(/\(secci[oó]n 5\)/g, '(AGENDAR, abajo)')}
+
+PRECIOS Y ENLACES
+- Precios solo del CATÁLOGO y de la OFERTA de DATOS DEL SISTEMA, siempre como referenciales. Nunca inventes cifras, fechas, cupos, testimonios ni bonos. Cupos: solo «cupos limitados». Nunca digas «IA»: di «sistema propio».
+- Usa solo los ENLACES de DATOS DEL SISTEMA. Cargotectura: la calculadora (arma su proyecto, ve su precio y reserva). Construcción convencional, remodelación u otro servicio: la página de cotización.
+- Si pide reservar o pagar: el enlace de la calculadora va en ese mismo mensaje. Nunca preguntes «¿te lo envío?».
+
+AGENDAR
+- Cuando cumple los requisitos (A), propón los dos HORARIOS LIBRES tal cual (A y B) y pide su WhatsApp si aún no lo tienes. Cuando elija uno con sus palabras, pon "accion":"agendar" y "horario":"A" o "B". Nunca digas que quedó agendado: lo confirma el sistema.
+- Si pide otro día u hora, nunca digas que no hay disponibilidad ni inventes horarios: dile que los horarios libres por ahora son A y B y, si ninguno le sirve, pon "escalar": true para que Byron le proponga otro.
 - Si pide hablar con una persona o con Byron: la videollamada es justamente con él; ofrécele los horarios.
 
+AVISAR A BYRON ("escalar": true): solo si cumple los requisitos y además pide que lo llamen, tiene urgencia o está listo para pagar o firmar. Nunca por «ok», «gracias» ni despedidas, ni si no cumple.
+
 RESPONDE SOLO UN JSON:
-{"respuesta":"texto para la persona","accion":"seguir|calculadora|reserva|agendar|whatsapp|cerrar","horario":null,"temperatura":"frio|tibio|caliente","datos":{"nombre":null,"proyecto":null,"ubicacion":null,"tiene_terreno":null,"presupuesto_usd":null,"forma_pago":null,"inicio":null,"decide":null}}`
+{"respuesta":"texto para la persona","accion":"seguir|calculadora|reserva|agendar|whatsapp|cerrar","horario":null,"temperatura":"frio|tibio|caliente","next_action":"agendar|seguir_calificando|cerrar_descartado|esperar_respuesta","escalar":false,"datos":{"nombre":null,"telefono":null,"servicio":"cargotectura|construccion|remodelacion|diseno|corretaje|administracion|avaluo|otro","proyecto":null,"ubicacion":null,"tiene_terreno":null,"presupuesto_usd":null,"forma_pago":null,"inicio":null,"decide":null}}`
+
+/** Teléfono de contacto que dio en el privado, en el formato del CRM (593… sin «+»). Ecuador: 09XXXXXXXX → 5939XXXXXXXX.
+ *  Otros países con su código (+1…, +34…). Si no parece un teléfono, null: nunca se guarda un número dudoso. */
+export function normalizarTelefono(t: unknown): string | null {
+  const crudo = String(t ?? '').trim()
+  if (!crudo) return null
+  let d = crudo.replace(/[^\d]/g, '')
+  if (crudo.startsWith('+') || d.startsWith('00')) d = d.replace(/^00/, '')
+  else if (/^09\d{8}$/.test(d)) d = `593${d.slice(1)}`
+  else if (/^9\d{8}$/.test(d)) d = `593${d}`
+  else if (/^0[2-7]\d{7}$/.test(d)) d = `593${d.slice(1)}`
+  if (/^593/.test(d) && !/^593(9\d{8}|[2-7]\d{7})$/.test(d)) return null
+  return d.length >= 10 && d.length <= 15 ? d : null
+}
 
 /** Los próximos horarios para la videollamada: días hábiles (lunes a sábado), 10:00 y 16:00 de Quito, desde mañana. */
 export function horariosCandidatos(ahora = new Date(), dias = 6): { local: string; texto: string }[] {
@@ -50,17 +93,21 @@ export function leerSalida(crudo: string): Salida {
     const accion = (['seguir', 'calculadora', 'reserva', 'agendar', 'whatsapp', 'cerrar'] as const).includes(j.accion) ? j.accion as Accion : 'seguir'
     const d = (j.datos && typeof j.datos === 'object' ? j.datos : {}) as Record<string, unknown>
     const s = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 200) : null)
-    const terreno = d.tiene_terreno === true || /^(s[ií]|true)$/i.test(String(d.tiene_terreno)) ? true : d.tiene_terreno === false || /^(no|false)$/i.test(String(d.tiene_terreno)) ? false : null
+    // «sí, con escrituras», «Sí (propio)» y «no todavía» también cuentan
+    const terreno = d.tiene_terreno === true || /^(s[ií]|true|yes)(?!\p{L})/iu.test(String(d.tiene_terreno)) ? true : d.tiene_terreno === false || /^(no|false)(?!\p{L})/iu.test(String(d.tiene_terreno)) ? false : null
     // «$35.000» (Ecuador) y «35,000.50» son 35 000: fuera los decimales cortos y los separadores de miles.
     const presupuesto = typeof d.presupuesto_usd === 'number' ? d.presupuesto_usd || null
       : Number(String(d.presupuesto_usd ?? '').replace(/[^\d.,]/g, '').replace(/[.,]\d{1,2}$/, '').replace(/[.,]/g, '')) || null
+    const siguiente = (['agendar', 'seguir_calificando', 'cerrar_descartado', 'esperar_respuesta'] as const).includes(j.next_action) ? j.next_action as Siguiente : 'seguir_calificando'
+    const servicio = s(d.servicio)?.toLowerCase() || null
     return {
       respuesta: String(j.respuesta || '').trim(), accion, horario: j.horario === 'A' || j.horario === 'B' ? j.horario : null,
-      temperatura: ['frio', 'tibio', 'caliente'].includes(j.temperatura) ? j.temperatura : 'tibio',
-      datos: { nombre: s(d.nombre), proyecto: s(d.proyecto), ubicacion: s(d.ubicacion), tiene_terreno: terreno, presupuesto_usd: presupuesto, forma_pago: s(d.forma_pago), inicio: s(d.inicio), decide: s(d.decide) },
+      temperatura: ['frio', 'tibio', 'caliente'].includes(j.temperatura) ? j.temperatura : 'tibio', siguiente, escalar: j.escalar === true,
+      datos: { nombre: s(d.nombre), telefono: normalizarTelefono(d.telefono), servicio: servicio && !servicio.includes('|') && servicio !== 'null' ? servicio : null,
+        proyecto: s(d.proyecto), ubicacion: s(d.ubicacion), tiene_terreno: terreno, presupuesto_usd: presupuesto, forma_pago: s(d.forma_pago), inicio: s(d.inicio), decide: s(d.decide) },
     }
   } catch {
-    return { respuesta: '', accion: 'seguir', horario: null, temperatura: 'tibio', datos: {} }
+    return { respuesta: '', accion: 'seguir', horario: null, temperatura: 'tibio', siguiente: 'seguir_calificando', escalar: false, datos: {} }
   }
 }
 

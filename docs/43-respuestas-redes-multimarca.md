@@ -152,6 +152,33 @@ lleva a AiUDA; si en AiUDA preguntan algo inmobiliario, a Byron/321.
   - 321: encendido el 2026-11-07 con el tono y 4 respuestas aprobadas. Prueba con IA real (sin enviar) en los 6 comentarios reales del día:
     todas dicen «es un referente», ninguna insulta; el reclamo del dueño fue a persona.
 
+## 6f · El privado de 321 lo atiende completo el agente de redes (2026-11-11, Byron)
+
+Byron: «necesito que el agente RRSS atienda completamente al lead; ahora solo manda a que me escriban por WhatsApp y ahí se pierde el
+lead. Que lo atienda, califique, filtre y todo como el agente de WhatsApp. Debe pedir su número de contacto y nombres, y lo mete al CRM
+como lead bien completo».
+
+- **Todo privado de 321** (Instagram y Facebook) pasa por el setter (`lib/setter-redes-servidor.ts`), no solo quien comentó una palabra
+  de cargotectura. Fuera: spam y bots ajenos (`noResponder`) y reclamos por una obra (`acusacionDeObra`), que siguen con el pase a una
+  persona. Interruptor: «Redes: comentario con palabra clave → lead» (`redes_lead`, encendido).
+- **Lead desde el primer mensaje** (`registrarLeadDePrivado`): usuario y red, origen «Mensaje privado de …». El setter pide **nombre y
+  WhatsApp** junto con los datos de calificación en una sola pregunta. El teléfono se normaliza (`normalizarTelefono`: 09… → 5939…) y,
+  si nadie más lo tiene, pasa por la misma alta del agente de WhatsApp (`upsertLeadByPhone`: clasificación, notas y plazo en un solo
+  lugar). Si ya es de otro lead, no se pisa: se anotan como la misma persona (`mismo:`).
+- **Mismas reglas que WhatsApp:** las instrucciones leen las secciones 2 (qué hace 321) y 4 (filtrar y calificar: terreno con escrituras,
+  50 %, 3 meses, cotización 30 días) de `lib/agente-prompt.ts` (`seccionAgente`), sin copiarlas. A: videollamada de 20 min con el CEO
+  (calendario real). B: pide lo que falta. C: despide en ese mismo mensaje; `cerrar_descartado` aplica la baja definitiva y cerrado
+  perdido, igual que el webhook de WhatsApp.
+- **Ficha completa:** nombre, WhatsApp, servicio (clasificado con `detectServiceType`), ubicación, terreno, presupuesto, plazo de inicio
+  (`plazo_inicio`), forma de pago y quién decide en Notas («Campo: valor»), temperatura y etapa; después corre el «CRM vivo»
+  (`alRecibirMensaje`). Aviso a Byron si quiere reservar, es caliente o pide que lo contacten.
+- **Primer privado por defecto** de una palabra clave (`textosPorDefecto`): ya no manda a WhatsApp; abre la conversación ahí mismo.
+- **Palabra de una pieza en el privado** (respuesta a historia): solo si el mensaje ES la palabra (máx. 2 palabras) y la pieza es de
+  esa página. Antes «Cuál es el costo» o «quiero una casa contenedor» disparaban la entrega de otra pieza (y de otra cuenta).
+- Probado en modo prueba con 5 conversaciones (cargotectura con terreno, sin terreno ni dinero, historia AIRBNB, administración de
+  Airbnb, «Cuál es el costo»); fichas revisadas y leads de prueba borrados. Otras marcas (AiUDA, Byron Cujano, La Chochería) siguen con
+  la voz de su ficha.
+
 ## 7 · Token para responder (`META_REDES_TOKEN`, lo genera Byron)
 Usuario del sistema de Meta Business (no vence): Configuración del negocio «321 Soluciones Inmobiliarias» → Usuarios → Usuarios del
 sistema → uno con rol administrador → Asignar activos: las 4 páginas (control total) y sus 4 cuentas de Instagram → Generar token

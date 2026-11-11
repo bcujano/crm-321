@@ -113,8 +113,11 @@ export async function POST(request: NextRequest) {
   // vino por una palabra clave (o responde una historia con ella) lo atiende el setter: captura los 5 datos, califica y lleva a la
   // reserva o a la videollamada de 20 minutos con el CEO. Los demás privados siguen con la voz de la marca. `setter: true` lo prueba.
   // Spam o bot de otra cuenta no llega al setter: el control fijo va antes (caso 2026-11-05, «¿De que rubro es tu negocio?»)
-  if (esDM(canal) && /321/.test(marca.nombre) && !noResponder(texto) && (probar ? b.setter === true : await activa('redes_lead', false))) {
-    const s = await atenderPrivado({ red: canal === 'IG_DM' ? 'instagram' : 'facebook', deId: replyId, texto, usuario: String(b.nombre || ''), token, probar }).catch(async (e) => {
+  // Desde 2026-11-11 (Byron: «que el agente RRSS atienda completamente al lead… como el agente de WhatsApp») el setter atiende TODO
+  // privado de 321, no solo a quien comentó una palabra: nace el lead, pide nombre y WhatsApp, califica y filtra. Un reclamo por una obra
+  // (dueño o acusación) no es un lead: sigue con el pase a una persona.
+  if (esDM(canal) && /321/.test(marca.nombre) && !noResponder(texto) && !acusacionDeObra(texto) && (probar ? b.setter === true : await activa('redes_lead', false))) {
+    const s = await atenderPrivado({ red: canal === 'IG_DM' ? 'instagram' : 'facebook', deId: replyId, texto, usuario: String(b.nombre || ''), token, probar, paginaId: marca.redes.pagina_id }).catch(async (e) => {
       await traza(db, marca, 'fallo', { canal, texto, error: `Setter: ${(e as Error).message}` })
       return null
     })
@@ -126,7 +129,7 @@ export async function POST(request: NextRequest) {
         detalle: `Escribió: «${texto.slice(0, 200)}».\nIba a responder: «${s.respuesta.slice(0, 300)}».\nNo salió. Si es una persona, respóndele tú.`, enlace: `/leads/${s.leadId}` }).catch(() => undefined)
       return NextResponse.json({ enviado: false, setter: true, marca: marca.nombre, motivo: `WhatsApp de otra marca (${ajeno})` })
     }
-    if (s && probar) return NextResponse.json({ enviado: false, prueba: true, setter: true, marca: marca.nombre, canal, respuesta: s.respuesta, lead_id: s.leadId, accion: s.accion, cita: s.cita, quitado: s.motivos })
+    if (s && probar) return NextResponse.json({ enviado: false, prueba: true, setter: true, marca: marca.nombre, canal, respuesta: s.respuesta, lead_id: s.leadId, accion: s.accion, cita: s.cita, quitado: s.motivos, siguiente: s.siguiente, telefono: s.telefono })
     if (s) {
       const { url, body } = destino(canal, marca, replyId, s.respuesta)
       try {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { horariosCandidatos, leerSalida, soloEnlaces } from '@/lib/setter-redes'
+import { INSTRUCCIONES, horariosCandidatos, leerSalida, normalizarTelefono, seccionAgente, soloEnlaces } from '@/lib/setter-redes'
 import { calcularEmbudoPalabras } from '@/lib/marketing/embudo-palabras'
 
 describe('setter de redes', () => {
@@ -31,5 +31,31 @@ describe('embudo de palabras clave', () => {
     expect(ceo).toMatchObject({ comentarios: 3, personas: 2, conTelefono: 1, videollamada: 1, reservas: 1, dolaresReserva: 600 }) // «x» es de prueba: no cuenta
     expect(e).toMatchObject({ personas: 3, reservas: 2, dolaresReserva: 1200 })
     expect(e.porPieza.map((f) => f.clave)).toContain('C-YHJZ · AIRBNB')
+  })
+})
+
+describe('setter de redes: atención completa (Byron, 2026-11-11)', () => {
+  it('lee el WhatsApp que dio y lo deja en el formato del CRM', () => {
+    expect(normalizarTelefono('0991234567')).toBe('593991234567')
+    expect(normalizarTelefono('099 123 4567')).toBe('593991234567')
+    expect(normalizarTelefono('+593 99 123 4567')).toBe('593991234567')
+    expect(normalizarTelefono('+1 (305) 555-1234')).toBe('13055551234')
+    expect(normalizarTelefono('12345')).toBeNull()
+    expect(normalizarTelefono('59312')).toBeNull()
+    expect(normalizarTelefono(null)).toBeNull()
+  })
+  it('usa los requisitos de filtro del agente de WhatsApp, de su único lugar', () => {
+    expect(seccionAgente(4)).toMatch(/^4\. FILTRAR Y CALIFICAR/)
+    expect(seccionAgente(4)).toContain('TERRENO PROPIO CON PAPELES')
+    expect(seccionAgente(2)).toMatch(/^2\. QUÉ HACE 321/)
+    expect(INSTRUCCIONES).toContain('TERRENO PROPIO CON PAPELES')
+    expect(INSTRUCCIONES).toContain('NÚMERO DE WHATSAPP')
+    expect(INSTRUCCIONES).not.toContain('5. AGENDAR (en este orden')
+  })
+  it('lee teléfono, servicio, siguiente paso y aviso', () => {
+    const s = leerSalida('{"respuesta":"x","accion":"seguir","next_action":"cerrar_descartado","escalar":true,"datos":{"telefono":"0987654321","servicio":"Cargotectura","inicio":"en 2 meses"}}')
+    expect(leerSalida('{"datos":{"tiene_terreno":"Sí, con escrituras"}}').datos.tiene_terreno).toBe(true)
+    expect(s).toMatchObject({ siguiente: 'cerrar_descartado', escalar: true, datos: { telefono: '593987654321', servicio: 'cargotectura', inicio: 'en 2 meses' } })
+    expect(leerSalida('{"respuesta":"x","datos":{"servicio":"cargotectura|construccion"}}').datos.servicio).toBeNull()
   })
 })
