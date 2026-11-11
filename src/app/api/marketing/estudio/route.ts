@@ -256,7 +256,8 @@ export async function POST(request: NextRequest) {
         db.from('estudio_estado').select('valor,updated_at').eq('clave', 'material_propio').maybeSingle(),
       ])
       if (filas.error) return NextResponse.json({ error: filas.error.message }, { status: 400 })
-      return NextResponse.json({ items: filas.data || [], estado: est.data ? { ...(est.data.valor as object), updated_at: est.data.updated_at } : null })
+      const { firmarFilaMaterial } = await import('@/lib/material-firma')   // los archivos están en Drive: enlaces firmados (2026-11-11)
+      return NextResponse.json({ items: (filas.data || []).map((f) => firmarFilaMaterial(f)), estado: est.data ? { ...(est.data.valor as object), updated_at: est.data.updated_at } : null })
     }
     case 'material_firmar': {
       // Subida por partes (videos grandes del iPhone): el plan gratis de Supabase corta cada archivo en 50 MB, así que el navegador parte el

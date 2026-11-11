@@ -10,8 +10,8 @@
    largos; también JPG/MP4 de cámara o dron). Sin tope de peso.
    - Opcional: una subcarpeta con el nombre de la obra («Material 321/Le Paysage/…») le dice al sistema de qué obra es. Ese dato manda
      sobre lo que adivine el modelo.
-2. **Desde el CRM** (otra opción, sirve en Safari del iPhone): Marketing → Animaciones → Biblioteca → **Material propio** → «Subir desde
-   aquí». El navegador parte cada video en trozos de 40 MB (el almacenamiento del plan gratis corta en 50 MB) y la PC los junta.
+2. **Ya no se sube desde el CRM** (2026-11-11, Byron: «supa se usa para lo estrictamente necesario»). Todo entra por Drive y se queda
+   en Drive: lo procesado va a la subcarpeta `_procesado`; en Supabase solo queda la ficha (etiquetas, puntaje, enlace).
 3. A la hora aparece en **Material propio**, clasificado, con su marca, su puntaje y, si habla, lo que dice. Ahí Byron puede corregir la
    obra, las marcas, autorizar un video con caras de clientes o descartar.
 4. Las fábricas de reels y carruseles lo toman solas (ver abajo). **Nada se publica solo**: las piezas siguen quedando «por aprobar».
@@ -22,7 +22,7 @@
 |---|---|---|
 | Puerta | `G:\My Drive\Material 321` (Drive para escritorio en la PC de Byron, cuenta brncjn) | Drive sincroniza lo que sube el teléfono |
 | Revisión cada hora | Tarea de Windows **«Material 321»** → `postpro-321: python -m motor.material` | Procesa solo lo nuevo (huella de cada archivo); se omite lo que Drive todavía está bajando |
-| Conversión | ffmpeg + pillow-heif | HEIC → JPG (2048 px); el original **se queda en Drive** (no se duplica en Storage). Live Photo (HEIC + MOV del mismo nombre) → foto + clip. Video → MP4 vertical 1080×1920 y horizontal 1920×1080 (720 p si dura más de 90 s), cada uno < 45 MB, HDR del iPhone pasado a SDR. De un video de más de 10 min se procesan los primeros 10 |
+| Conversión | ffmpeg + pillow-heif | HEIC → JPG (2048 px); el original **se queda en Drive** (no se duplica en Storage). Live Photo (HEIC + MOV del mismo nombre) → foto + clip. Video → MP4 vertical 1080×1920 y horizontal 1920×1080 (720 p si dura más de 90 s), guardados en `Material 321/_procesado` (Drive, no Supabase), HDR del iPhone pasado a SDR. De un video de más de 10 min se procesan los primeros 10 |
 | Medidas (cuentas, regla C) | `medidas_imagen` | Luz media (0–255) y nitidez (varianza del laplaciano a 1024 px). **Movida si nitidez < 80; oscura si luz < 50** (calibrado con las fotos de «FOTOS BYRON»: la movida dio 46, las nítidas 120–1 100) |
 | Voz | OpenAI `gpt-4o-mini-transcribe` | Si el sonido pasa −50 dB se transcribe; **«tiene voz» = 6 palabras o más** |
 | Etiquetas (modelo) | Gemini Flash gratis (`gemini-3-flash-preview` → `gemini-flash-latest`); respaldo OpenAI `gpt-5-mini` | Con dos retratos de Byron de referencia: quién aparece (byron, equipo, cliente, niño, desconocido, con la caja de su cara), escena, obra (solo del registro), problemas, marcas, patrones. **El modelo solo etiqueta** |

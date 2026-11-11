@@ -10,7 +10,7 @@ export interface MaterialLeido {
   }
 }
 export interface EstadoMaterial {
-  ultima_corrida?: string; carpeta?: string
+  ultima_corrida?: string; carpeta?: string; carpeta_url?: string
   que_grabar?: { patron: string; nombre: string; marca: string; fuerza: number | null; disponibles: number; faltan: number; toma: string }[]
 }
 

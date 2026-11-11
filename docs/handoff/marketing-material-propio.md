@@ -3,6 +3,30 @@
 > Fotos y videos reales de Byron → fábricas de reels, carruseles y anuncios. Lo más nuevo arriba. Doc completo:
 > [`docs/49-banco-material-propio.md`](../49-banco-material-propio.md).
 
+## 2026-11-11 — Los archivos del banco viven en Drive, no en Supabase (LEER antes de tocar el banco)
+
+**Orden de Byron (vía la sesión de anuncios):** «banco de materiales no debe estar en supa cargado, debería jalar del drive, mientras menos
+use supa menos pago, supa se usa para lo estrictamente necesario. lo demás son por fuera.»
+
+- **Tarea «Material 321» arreglada.** Nunca había corrido (9 al 11-nov, «No module named 'httpx'»): los paquetes `pip --user` instalados
+  desde la app de Claude quedan en una carpeta virtual de la app (`AppData\Local\Packages\Claude_…\LocalCache\Roaming\Python`) que el
+  Programador de tareas no ve. Ahora la tarea usa `C:\dev\postpro-321\.venv` (el mismo Python del estudio local). Ojo para cualquier
+  tarea de Windows nueva: usar el `.venv`, nunca el Python del sistema con paquetes de usuario.
+- **Dónde está cada cosa:** lo procesado (JPG 2048, vista previa 640, MP4 vertical/horizontal, clip de Live Photo) se escribe en
+  `G:\My Drive\Material 321\_procesado\` (Drive para escritorio lo sube). La ficha en `estudio_biblioteca` guarda la URL del CRM
+  `/api/marketing/estudio/material/archivo?a=_procesado/<archivo>` y `contenido.almacen = "drive"`.
+- **CRM:** esa ruta busca el archivo por nombre en Drive con la cuenta de servicio (`lib/google-drive.ts → flujoPorNombre`) y lo entrega
+  con rango (los videos se adelantan). La lista del banco firma cada enlace (`lib/material-firma.ts`, vence en 1–2 días) porque `<img>`
+  y `<video>` no mandan la sesión. Se quitó «Subir desde aquí» (subía por partes a Supabase); queda «Abrir la carpeta en Drive»
+  (`estado.carpeta_url`, de `MATERIAL_CARPETA_URL` en el `.env.local` de postpro-321). Las acciones `material_firmar`/`material_registrar`
+  siguen en la API sin uso.
+- **Fábricas:** `material.ruta_local(url)` → el archivo en el disco de la PC; `agente._adjuntos` y la portada con foto lo leen de ahí, sin
+  internet. Una fábrica fuera de esta PC no puede leer el banco.
+- **Requisito:** la carpeta «Material 321» debe estar compartida (lector) con la cuenta de servicio del CRM para que las fotos se vean en
+  la pantalla. Sin eso, las tarjetas salen sin imagen (las fábricas funcionan igual).
+- **Lo del 9-nov:** `python -m motor.material --a-drive` lo copia a `_procesado` y cambia las URL; **no borra** nada de Supabase: deja la
+  lista en `postpro-321/material-a-borrar.txt`. Borrar solo con el visto bueno de Byron.
+
 ## 2026-11-09 — Banco de material propio en marcha (LEER si tocas la Biblioteca, las fábricas o las fotos de Byron)
 
 **Qué quedó:**

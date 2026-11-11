@@ -1,13 +1,12 @@
 'use client'
 
 // Banco de material propio (2026-11-09, doc 49): las fotos y videos reales de Byron, procesados por su PC desde la carpeta «Material 321»
-// de Drive o desde la subida por partes de aquí. Cada tarjeta dice para qué marca sirve, qué patrón viral alimenta y si ya se usó.
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, Check, Loader2, Mic, Paperclip, ShieldAlert, Upload } from 'lucide-react'
+// de Drive. Desde 2026-11-11 los archivos se quedan en Drive (subcarpeta «_procesado»); Supabase guarda solo la ficha. Cada tarjeta dice para qué marca sirve, qué patrón viral alimenta y si ya se usó.
+import { useCallback, useEffect, useState } from 'react'
+import { Camera, Check, FolderOpen, Loader2, Mic, Paperclip, ShieldAlert } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { acaFetch } from '@/lib/academy/cliente'
-import { supabase } from '@/lib/supabase'
 import { toast } from '@/lib/toast'
 import registro from '@/data/obras-fotos.json'
 import { referenteDeArchivo } from '@/lib/marketing/referentes'
@@ -50,8 +49,6 @@ export function MaterialPropio({ adjuntos, alternar }: { adjuntos: Adjunto[]; al
   const [cargando, setCargando] = useState(true)
   const [marca, setMarca] = useState('')
   const [filtro, setFiltro] = useState<Filtro>('listos')
-  const [subiendo, setSubiendo] = useState('')
-  const archivoRef = useRef<HTMLInputElement>(null)
 
   const cargar = useCallback(async () => {
     try {
@@ -61,24 +58,6 @@ export function MaterialPropio({ adjuntos, alternar }: { adjuntos: Adjunto[]; al
     setCargando(false)
   }, [])
   useEffect(() => { cargar() }, [cargar])
-
-  async function subir(files: FileList | null) {
-    for (const f of Array.from(files || [])) {
-      try {
-        const firma = await acaFetch<{ bucket: string; partes: { path: string; token: string }[]; tam_parte: number }>('/api/marketing/estudio',
-          { body: { accion: 'material_firmar', nombre: f.name, mime: f.type || 'application/octet-stream', bytes: f.size } })
-        for (const [i, p] of firma.partes.entries()) {
-          setSubiendo(`${f.name}: parte ${i + 1} de ${firma.partes.length}`)
-          const trozo = f.slice(i * firma.tam_parte, (i + 1) * firma.tam_parte)
-          const { error } = await supabase.storage.from(firma.bucket).uploadToSignedUrl(p.path, p.token, trozo, { contentType: 'application/octet-stream' })
-          if (error) throw new Error(error.message)
-        }
-        await acaFetch('/api/marketing/estudio', { body: { accion: 'material_registrar', nombre: f.name, bytes: f.size, mime: f.type, partes: firma.partes.map((p) => p.path) } })
-        toast.success(`${f.name}: en cola de tu PC`)
-      } catch (e) { toast.error(`${f.name}: ${(e as Error).message}`) }
-    }
-    setSubiendo(''); if (archivoRef.current) archivoRef.current.value = ''; setFiltro('cola'); cargar()
-  }
 
   async function ajustar(it: Fila, cambios: Record<string, unknown>) {
     try { await acaFetch('/api/marketing/estudio', { body: { accion: 'material_ajustar', id: it.id, ...cambios } }); cargar() }
@@ -116,7 +95,7 @@ export function MaterialPropio({ adjuntos, alternar }: { adjuntos: Adjunto[]; al
         <div className="flex flex-wrap items-center gap-2">
           <Camera size={14} className="text-accent" />
           <b>Material propio</b> <Ayuda termino="material_propio" />
-          <span className="text-text-muted">Suelta tus fotos y videos en la carpeta <b>«Material 321»</b> de Google Drive (app de Drive del iPhone → Material 321 → +). Tu PC la revisa cada hora.</span>
+          <span className="text-text-muted">Suelta tus fotos y videos en la carpeta <b>«Material 321»</b> de Google Drive (app de Drive del iPhone → Material 321 → +). Tu PC la revisa cada hora y lo procesado queda en la misma carpeta (subcarpeta «_procesado»): aquí solo se guarda la ficha.</span>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-text-muted">
           <span>Última revisión: <b className="text-text">{hace(estado?.ultima_corrida)}</b></span>
@@ -124,13 +103,9 @@ export function MaterialPropio({ adjuntos, alternar }: { adjuntos: Adjunto[]; al
           <span>Con tu voz: <b className="text-text">{estado?.con_voz ?? '—'}</b></span>
           <span>Esperan permiso: <b className="text-text">{estado?.bloqueados ?? '—'}</b> <Ayuda termino="privacidad_material" /></span>
           <span>Descartados: <b className="text-text">{estado?.descartados ?? '—'}</b></span>
-          <span className="ml-auto inline-flex items-center gap-1">
-            <input ref={archivoRef} type="file" multiple className="hidden" accept="image/*,video/*,.heic,.heif,.mov" onChange={(e) => subir(e.target.files)} />
-            <button type="button" disabled={!!subiendo} onClick={() => archivoRef.current?.click()} className="inline-flex items-center gap-1 rounded-lg border border-border bg-white px-3 py-1.5 text-xs text-text">
-              {subiendo ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />} {subiendo || 'Subir desde aquí (sin tope de peso)'}
-            </button>
-            <Ayuda termino="subida_por_partes" />
-          </span>
+          {estado?.carpeta_url && <a href={estado.carpeta_url} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 rounded-lg border border-border bg-white px-3 py-1.5 text-xs text-text">
+            <FolderOpen size={12} /> Abrir la carpeta en Drive
+          </a>}
         </div>
         {!!estado?.errores?.length && <p className="text-[11px] text-red-700">No se pudieron procesar: {estado.errores.slice(0, 3).join(' · ')}</p>}
       </div>

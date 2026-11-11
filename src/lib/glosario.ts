@@ -564,7 +564,7 @@ export const GLOSARIO: Record<string, Termino> = {
   material_propio: {
     titulo: 'Material propio',
     que_es: 'Tus fotos y videos reales (iPhone, cámara, dron) listos para que las fábricas de reels, carruseles y anuncios los usen antes que cualquier imagen de IA.',
-    de_donde: 'Los sueltas en la carpeta «Material 321» de tu Google Drive (desde la app de Drive del teléfono) o los subes aquí. Tu PC los revisa cada hora: convierte, mide, etiqueta y los deja aquí.',
+    de_donde: 'Los sueltas en la carpeta «Material 321» de tu Google Drive (desde la app de Drive del teléfono). Tu PC la revisa cada hora: convierte, mide y etiqueta. Los archivos se quedan en tu Drive (subcarpeta «_procesado»); aquí solo se guarda la ficha, para no pagar almacenamiento.',
     efecto: 'Cada pieza de una marca toma primero el material de esa marca que nunca se usó en otra. Una toma usada en 321 no sale en Byron ni en AiUDA.',
     ejemplo: 'Grabas 20 s del anclaje de un contenedor, lo sueltas en Drive y a la hora aparece aquí como «Detalle técnico · 321», con su puntaje.',
   },
