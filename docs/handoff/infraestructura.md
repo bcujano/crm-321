@@ -5,6 +5,32 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-11 (noche) · Meta de Byron: volver a los límites del plan gratis (Pro fue solo la salida de emergencia)
+**Corrección:** el 402 NO fue el cambio de plan; fue el bloqueo por pasar los límites gratis. Byron pasó a Pro para destrabar. Meta: bajar consumo
+hasta caber otra vez en el plan gratis y volver a él (el ciclo Pro termina el 11-dic).
+
+Límites gratis vs. hoy: base 500 MB (hoy 78 MB, ok) · **Storage 1 GB (hoy ≈4,4 GB)** · **Egress 5 GB + 5 GB en caché al mes (hoy ≈0,6 GB en el primer día
+del ciclo)**. El problema es el Storage y, por reflejo, la salida de datos (los videos se descargan).
+
+Storage por bucket (lectura por API, 2026-11-11): `ai-generated-ads` 4 188 MB · `post-pro-temp` 142 · `academy-medios` 40 · `clientes-documentos` 2.
+Dentro de `ai-generated-ads`: `contenido-ia/` 2 079 MB (1 266 archivos: 1 046 MB de piezas ya publicadas, ~1 020 MB de piezas pendientes/por aprobar/canceladas) ·
+`estudio/estilos` 1 021 (videos de ejemplo de cada estilo) · `estudio/guardados` 469 · `estudio/referencias` 260 · `estudio/originales` 90 · `estudio/archivos` 61 ·
+`estudio/material` 51 (banco de material: su sesión lo está sacando de Supabase hacia Drive) · `campanas` 61 · `reels` 59 · `anuncios` 25.
+
+**Hecho (nivel seguro, sin romper nada):** respaldo local de 131 archivos / 490 MB en `C:\dev\respaldo-supabase\<bucket>\<ruta>` (fuera del repo):
+117 archivos de piezas canceladas o con error (313 MB), 6 de `reels/` y `pruebas/` de más de 30 días (59 MB) y 8 temporales de abril en `post-pro-temp` (142 MB).
+Estado: respaldados, **aún sin borrar de Supabase** (esperando el visto bueno de Byron; lista exacta en el scratchpad de esa sesión, `plan-borrado.json`).
+Ese nivel baja de ≈4,4 GB a ≈3,9 GB: **no alcanza**; para llegar a 1 GB hay que sacar lo estructural:
+1. `contenido-ia/` de piezas ya publicadas (≈1 GB): una vez publicadas en Meta/IG ya no se necesita el archivo en Supabase; falta decidir qué ve el CRM en el historial (miniatura chica en lugar del video).
+2. `estudio/estilos`, `guardados`, `referencias`, `originales` (≈1,8 GB): moverlos a disco local/Drive y que el estudio los lea de allí. Es cambio de código del área Marketing/estudio.
+3. Regla nueva para todo lo que se genere: subir a Supabase solo mientras se publica y borrar después (en `post-pro-temp` ya existe esa limpieza); el material pesado nuevo va a Drive.
+Alternativa a evaluar: Storage de Cloudflare R2 (10 GB gratis, sin cobro por salida) mantiene los enlaces públicos sin pagar Pro; decisión de Byron.
+
+**Git limpiado (sin perder nada):** quitados 11 worktrees viejos (limpios y con todos sus commits ya en `origin/main`) y sus ramas: ads-multicuenta, agent-a1b56e7a…, agent-a6702fea…,
+agent-adcb8004…, cobros-clientes, cotiza-sitio, historias-ig-fb, nostalgic-wing, plan-comercial, precio-unico, reverent-carson. Borrados 4 `tmp_pack_*` huérfanos. Quedan 21 worktrees.
+NO tocados: los de sesiones activas, `sitio-321-panel` (133 cambios sin confirmar) y `rev-redes-1105`/`revision-redes-1105` (52 cambios sin confirmar, rama `main`): son de otras sesiones.
+**`gh` instalado** (v2.103.3, `C:\Program Files\GitHub CLI\gh.exe`); falta que Byron haga `gh auth login` una vez.
+
 ## 2026-11-11 (tarde) · Supabase leído en el panel (solo lectura)
 Organización «Emprendimientum», proyecto `crm-321` (rama `main`, producción). **Ya NO es plan gratis: está en Pro.** Ciclo de facturación
 11-nov → 11-dic (empieza hoy; sin facturas pasadas), por lo que el 402 de la noche del 10-nov coincide con el paso de gratis a Pro (inferido, no
