@@ -5,6 +5,18 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## Solicitud de estrategia de contenido (2026-11-11, noche) — para la madre «ADS»
+Byron, textual: «dale. públicos desde el crm --- andromeda debemos explotarla a nuestro favor --- envía lo que corresponda a cada sesión, tú
+encárgate de lo tuyo».
+1. **Públicos desde el CRM** (con «dale» de Byron): la lista de clientes (213 teléfonos, anuncios-321.md:272) con hash, por marca y sin
+   cruzar marcas; públicos de exclusión (clientes y cerrados) y semillas para lookalike. Las campañas siguen necesitando su aprobación.
+2. **Andromeda:** hoy no hay creativo dinámico ni `asset_feed_spec` (solo se lee, `src/lib/anuncios.ts:70`). Los ganadores orgánicos (72 h vs.
+   mediana de la cuenta) entran como creativos variados (ángulo, formato, estilo) a campañas amplias por marca.
+3. **CAPI:** evento de cita agendada (Schedule) cuando el agente agenda; prueba real del CAPI de WhatsApp (SQL 105, §anuncios:153); confirmar
+   el Lead en el píxel de Byron (690860821360424).
+Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar y su Biblioteca de anuncios, director automático
+(`marketing-elenco-estilos.md` §8). Cuando exista la tabla de métricas por pieza, de ahí salen los ganadores para Andromeda.
+
 ## Bitácora de pauta (lectura diaria automática, solo lectura; la línea más nueva arriba)
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
