@@ -4,6 +4,14 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-11 (09:30) — Revisión: Antonio reabierto, cierres pasivos, cierre del filtro
+
+- n8n activo **5a57b925** (respaldo 40bcee84): con terreno propio y plan concreto a más de 3 meses = `esperar_respuesta`, nunca cerrar; prohíbe «aquí estaré» / «cuando estés listo, me escribes»; no repetir la ciudad si dijo dónde vive. Mismo texto en `agente-prompt.ts` (79ef0ab4).
+- Supervisor: el filtro de cierres pasivos ahora también quita «aquí estaré», «cuando estés listo, me escribes» y «cuando tengas tiempo, me escribes» (caso MJ).
+- Filtro 24 h: el cierre se cuenta desde que salió el ultimátum (+3 h), no desde la hora planeada. Remigio se cerró 34 min después del ultimátum por ese error (su ventana ya vencía).
+- Antonio (Checa, terreno propio, mediados de 2027) estaba cerrado por el agente: reabierto, secuencia post_contacto, pausa hasta 2027-02-09.
+- Primeros resultados del filtro (08:27): respondieron MJ y Cristian; Coco se despidió solo (no le alcanzaba); Andrés calificado (Puerto Quito, 100 m², $30.000).
+
 ## 2026-11-11 (mañana) — Filtro de 24 h, Black Friday solo cargotectura, follow-up de fotos apagado
 
 - **Filtro de 24 h** (`src/lib/filtro-24h.ts`, 28ccadc5; corre en `vigilar()` cada ~10 min). Lead nuevo/contactado de 321 cuyo último mensaje en WhatsApp es nuestro y al que le falta ciudad, terreno, dinero o fecha. Con T = su último mensaje: paso 1 ≈ T+2 h, paso 2 ≈ T+8 h, ultimátum ≈ T+20 h (requisitos + /cargotectura o cotiza.321archlab.com), cierre ≈ T+24 h → `aplicarBaja` definitiva + `cerrado_perdido`. Textos fijos (`textoPaso`), piden solo lo que falta. Nada de noche (21:30–07:00) salvo el ultimátum sin otro hueco. Si responde, T cambia y la cuenta se reinicia. Marca: `lead_activities.metadata.origen = filtro_24h`. Lo pendiente de las secuencias antes del cierre se corre para después. Orden de Byron: «la pregunta de 4 datos es el filtro… ultimátum y ahí sí chao».
