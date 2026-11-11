@@ -195,6 +195,31 @@ describe('control fijo antes de enviar', () => {
     // En un privado no aplica
     expect(filtrar('Uno. Dos. Tres.', choch, '', 500, '¿Y?', true).texto).toBe('Uno. Dos. Tres.')
   })
+  // Caso real 2026-11-11 (321, FB, anuncio de Black Friday «Escríbenos TERRENO y te mandamos el precio para tu terreno.»): comentaron
+  // «terreno» y la cortesía dejó «Perfecto, te envío la info completa por» (cortado en la palabra «WhatsApp»)
+  describe('comentario con la palabra que pide la publicación', () => {
+    const anuncio = 'Te ahorras $4.081 si reservas antes del viernes 27 de noviembre, 23:59.\nReservas con $600, que se descuentan completos del total. En 2027 el precio sube.\nEscríbenos TERRENO y te mandamos el precio para tu terreno.'
+    const ia = 'Perfecto, te envío la info completa por WhatsApp para tu terreno en Quito o los Valles. Escríbeme al wa.me/593111111111 y te paso el precio con el descuento Black Friday.'
+    it('no es cortesía: sale la respuesta completa con el cierre', () => {
+      const r = filtrar(ia, choch, anuncio, 280, 'terreno', false)
+      expect(r.texto).toBe(ia)
+      expect(r.quitado).toEqual([])
+      expect(filtrar(ia, choch, anuncio, 280, 'Terreno 🙌', false).texto).toBe(ia)
+    })
+    it('otra palabra suelta o un emoji en esa publicación siguen siendo cortesía', () => {
+      expect(filtrar('¡Qué bueno que te gustó! Escríbeme al wa.me/593111111111.', choch, anuncio, 280, 'Hermoso', false).texto).toBe('¡Qué bueno que te gustó!')
+      expect(filtrar('¡Qué bueno que te gustó! Escríbeme al wa.me/593111111111.', choch, anuncio, 280, '😍', false).texto).toBe('¡Qué bueno que te gustó!')
+    })
+    it('una publicación que no pide ninguna palabra en mayúsculas no cambia nada', () => {
+      // «Comenta qué te parece» no es una palabra clave: «Que lindo» sigue siendo cortesía
+      expect(filtrar('¡Gracias! Escríbeme al wa.me/593111111111.', choch, 'Comenta qué te parece esta casa.', 280, 'Que lindo', false).texto).toBe('¡Gracias!')
+    })
+    it('la cortesía nunca deja una frase cortada en «por», «al», «de»…', () => {
+      const r = filtrar(ia, choch, '', 280, '😍', false)
+      expect(r.texto).toBe('Perfecto, te envío la info completa')
+      expect(filtrar('Qué gusto leerte, cuéntanos más al WhatsApp wa.me/593111111111.', choch, '', 280, '😍', false).texto).toBe('Qué gusto leerte, cuéntanos más')
+    })
+  })
   it('recorta al máximo en una frase completa', () => {
     const r = filtrar('Uno dos tres cuatro. Cinco seis siete ocho nueve diez once doce.', choch, '', 30)
     expect(r.texto).toBe('Uno dos tres cuatro.')

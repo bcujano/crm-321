@@ -3,6 +3,7 @@
 // `marca`, `contenido.redes`), nunca en n8n ni en el código. n8n solo recibe el evento de Meta y lo manda a `/api/meta/responder`.
 // Ver docs/43-respuestas-redes-multimarca.md.
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { palabraDelTexto, trae } from '@/lib/palabra-clave'
 
 export type Canal = 'FB_CMT' | 'IG_CMT' | 'FB_DM' | 'IG_DM'
 export const CANALES: Canal[] = ['FB_CMT', 'IG_CMT', 'FB_DM', 'IG_DM']
@@ -104,6 +105,16 @@ const traeTema = (t: string) => /\p{L}{2,}/u.test(t.replace(/@[\w.]+/g, '').repl
 // Comentario sin pregunta ni intención: solo emojis, etiquetas o un saludo corto
 export const soloCortesia = (t: string) => !/[?¿]/.test(t) && t.replace(/@[\w.]+/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\s!.,]/gu, '').length <= 30 &&
   !/(info|precio|costo|cuánto|cuanto|pedido|quiero|necesito|ayuda|interesa)/i.test(t)
+// La publicación pide escribir una palabra («Escríbenos TERRENO y te mandamos el precio») y el comentario la trae: es alguien que pide lo
+// prometido, no cortesía (caso 321, 2026-11-11: «terreno» en un anuncio salió recortado como si fuera un saludo). La palabra tiene que
+// estar en MAYÚSCULAS en la publicación: «Comenta qué te parece» no pide ninguna
+const sinTildes = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '')
+export function pideLaPalabra(entrante: string, publicacion: string): boolean {
+  const p = palabraDelTexto(publicacion)
+  return !!p && new RegExp(`(^|[^\\p{L}\\d])${p}([^\\p{L}\\d]|$)`, 'u').test(sinTildes(publicacion)) && trae(entrante, p)
+}
+// Palabras que no pueden cerrar una frase: si el corte de la cortesía termina en una, se quita («…la info completa por»)
+const COLGADA = /[\s,;:]+(por|al?|del?|en|con|para|sin|sobre|y|e|o|u|que|si|el|la|los|las|un|una|unos|unas|mi|tu|su|nuestr[oa]s?|te|me|se|lo|le|nos)$/i
 // Una frase termina en . ! ? seguido de espacio (así «wa.me/…» o «4.50» no se parten)
 const frases = (t: string) => t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean)
 
@@ -214,7 +225,7 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
   const pase = (inicio: string) => dm ? `${inicio} En un momento te responde una persona del equipo.` : `${inicio.replace(/\.$/, ',')} te escribo por mensaje directo.`
   // Reclamo o acusación de que la obra no es de la marca (fuera del modo referente): lo atiende una persona, sin promesas
   if (acusacionDeObra(entrante)) return { texto: pase('Gracias por avisarnos.'), quitado: ['reclamo: lo atiende una persona'], avisar: true }
-  const cortesia = !!entrante && soloCortesia(entrante) && !(dm && traeTema(entrante))
+  const cortesia = !!entrante && soloCortesia(entrante) && !(dm && traeTema(entrante)) && !pideLaPalabra(entrante, publicacion)
   let t = (crudo || '').trim().replace(/^["«]|["»]$/g, '').trim()
   // [AVISAR]: la persona pidió que la contacten; la respuesta sale y además se avisa a una persona del equipo
   const avisar = /^\[avisar\]/i.test(t)
@@ -259,7 +270,7 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     const SOLO_SI = /^[¡!\s]*(as[ií] es|exacto|claro|totalmente|correcto|eso es|tal cual|s[ií])[\s!.]*$/i
     let sinVenta = buenas.filter((s) => !VENTA.test(s) && !(sinPalabras && SOLO_SI.test(s))).slice(0, 1)
     // Frase única que agradece y vende sin punto en medio: se corta donde empieza la venta
-    if (!sinVenta.length && buenas[0]) { const corte = buenas[0].split(VENTA)[0].trim().replace(/[,;:]$/, ''); if (corte.length >= 10 && !(sinPalabras && SOLO_SI.test(corte))) sinVenta = [corte] }
+    if (!sinVenta.length && buenas[0]) { let corte = buenas[0].split(VENTA)[0].trim().replace(/[,;:]$/, ''); while (COLGADA.test(corte)) corte = corte.replace(COLGADA, ''); if (corte.length >= 10 && !(sinPalabras && SOLO_SI.test(corte))) sinVenta = [corte] }
     if (!sinVenta.length && sinPalabras && buenas.some((s) => SOLO_SI.test(s))) sinVenta = ['¡Gracias por comentar!']
     if (sinVenta.length && (sinVenta.length < buenas.length || sinVenta[0] !== buenas[0])) { quitado.push('cortesía: una frase y sin venta'); buenas.splice(0, buenas.length, ...sinVenta) }
   }
