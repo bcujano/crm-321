@@ -37,6 +37,19 @@ Interés (guardados y compartidos por 1000, segundos vistos) · Conversación (c
 «EDITAR» 28 978 me gusta y 50 833 comentarios. Embudo TOFU/MOFU/BOFU. Aplicable: palabra + regalo real en cada pieza, plan por etapa del
 embudo con su indicador, probar texto corto contra largo.
 
+## 9. Corrección de Byron y métricas por pieza (2026-11-11, noche)
+- Byron: «no debe hablar del tema original solo si el original no tiene nada que ver con lo que comunica cada una de mis marcas». Regla fija
+  en `guardados.ts`: tema nuestro → idea siempre (también motion graphics guardados por el dibujo); tema ajeno (`otro`) → solo forma o
+  dibujo. Si hay un estilo aprobado sacado de la cuenta del guardado, la pieza usa ESE estilo (no el de la rotación): tema y dibujo juntos.
+  Reclasificados los 58 sin usar: 57 usables (idea 49, forma 26, anuncio 27, dibujo 14); uno ajeno sin nada útil.
+- **Métricas de cada pieza** (SQL 108 `metricas_piezas` + `metricas_piezas_dia`, **falta que Byron lo pegue**): cron `/api/cron/metricas`
+  cada 6 h (01:15, 07:15, 13:15, 19:15 UTC) mide reels, carruseles, imágenes (45 días) e historias vivas de las cuentas de marca. Historia
+  con menos de 5 espectadores: Meta no da cifras → se guarda sin números con el motivo. Pantalla: Marketing → Resultados → «Métricas de
+  cada pieza» (por marca y tipo, gráfica contra la mediana, lista, lecturas, «Medir ahora»). Prueba sin escribir:
+  `npx tsx scripts/prueba-metricas-piezas.mts` (321: 77 reels, mediana 497, mejor 8 778; 3 historias vivas).
+- Públicos desde el CRM, Andromeda y evento de cita: enviados a la madre ADS (mensaje en cola y solicitud en `anuncios.md`).
+- @empresarios365 descartada.
+
 ## 8. Zona gris de los referentes y plan Meta (2026-11-11, noche)
 **Dos carriles de referente** (Byron: «si no copia el dibujo, ¿de qué sirve el referente?… si guardé yoga por los dibujos, ¿vas a tomar la
 promesa de los pantalones de yoga?»):
