@@ -82,6 +82,15 @@ graphics tome como estilo; si se repite no hace dos veces el mismo estilo».
   la cuenta se lee del HTML de la página (`leer-guardados.js`). La página de Instagram no deja enviar a otro servidor (CSP): los datos se
   pasan navegando a un receptor local (`http://127.0.0.1:<puerto>/#<json>`) que los guarda en un archivo y luego `enviar-guardados.mjs`.
   Ojo: el tope de 2 estilos es **por tanda de 10**, no por día: la primera lectura pidió 14 estilos a la PC.
+- **Reparto por cuenta (Byron, 2026-11-10):** «en la cuenta de Byron está lo útil para todas las marcas; en 321 guardo cargotectura,
+  ejemplos de anuncios para replicar a nuestro negocio y cosas de IA». Ficha de Byron `guardados.para_todas: true`. `sirveA()`: de una
+  cuenta «para todas», cada tema va a las marcas de su línea (sin línea → a cualquiera); de otra cuenta, lo de su línea y lo sin línea se quedan
+  en ella (los **anuncios** se replican para su negocio), y lo de otra línea (IA en 321, anuncio o no) va a las marcas de esa línea.
+  Primera re-clasificación: de 34 sin usar, 18 son anuncios guardados en 321 (6 de cargotectura). Tema nuevo `cargotectura` y marca `anuncio`
+  (el agente replica la estructura del anuncio vendiendo lo nuestro, con precios reales o sin cifras). `--reclasificar` re-etiqueta los
+  ya guardados sin usar.
+- **Reels de noticia del día sin aprobación (Byron, 2026-11-10):** ficha `produccion.noticias.publicar_al_terminar { reel: true }` (321);
+  el motor los publica apenas pasan su revisión. Los carruseles de noticias siguen por aprobar.
 - **Falta:** sesión de Instagram en el navegador de la tarea para cada cuenta (no se pueden escribir contraseñas por Byron) y la tarea
   programada diaria. Resumen: `node --env-file=C:/dev/crm-321/.env.local scripts/guardados/enviar-guardados.mjs --resumen`.
 

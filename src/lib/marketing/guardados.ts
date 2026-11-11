@@ -203,13 +203,13 @@ async function cuentasQueGuardan(db: Db): Promise<Map<string, CuentaQueGuarda>> 
 /** ¿A esta marca le sirve este guardado? (Byron, 2026-11-10: «en la cuenta de Byron está guardado lo que puede ser útil para todas las
  *  marcas; en 321 guardo cargotectura, ejemplos de anuncios para replicar a nuestro negocio, y cosas de IA»). Exportada para probarla.
  *  - Cuenta «para todas»: cada guardado va a las marcas de la línea de su tema; los de tema sin línea (marketing, humor…), a cualquiera.
- *  - Otra cuenta: lo suyo es suyo (su línea, temas sin línea y los anuncios, que se replican para su propio negocio); lo de una línea que
- *    no es la suya (IA guardada en 321) va a las marcas de esa línea. */
+ *  - Otra cuenta: lo suyo es suyo (su línea y los temas sin línea; los anuncios se replican para su propio negocio); lo de una línea que
+ *    no es la suya (IA guardada en 321, anuncio o no) va a las marcas de esa línea. */
 export function sirveA(g: GuardadoInfo, marca: { cuenta: string; lineas: string[] }, cuentas: Map<string, CuentaQueGuarda>): boolean {
   const linea = LINEA_DE_TEMA[g.tema] || null
   const quien = cuentas.get(g.por)
   if (quien?.para_todas) return !linea || marca.lineas.includes(linea)
-  const propia = g.anuncio || !linea || !quien || quien.lineas.includes(linea)
+  const propia = !linea || !quien || quien.lineas.includes(linea)   // un anuncio de IA guardado en 321 también va a la línea IA
   return propia ? g.por === marca.cuenta : !!linea && marca.lineas.includes(linea)
 }
 
