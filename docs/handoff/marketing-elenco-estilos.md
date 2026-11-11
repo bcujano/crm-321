@@ -37,6 +37,33 @@ Interés (guardados y compartidos por 1000, segundos vistos) · Conversación (c
 «EDITAR» 28 978 me gusta y 50 833 comentarios. Embudo TOFU/MOFU/BOFU. Aplicable: palabra + regalo real en cada pieza, plan por etapa del
 embudo con su indicador, probar texto corto contra largo.
 
+## 6. Propuesta por aprobar: director de marketing automático y orden con el Radar (2026-11-11)
+Byron: «que no se cruce con el radar de referentes… mis guardados siguen siendo fuente de referentes, contenido, ideas… todo automático,
+como si fuera mi gerente director de marketing».
+
+**Cruces encontrados (datos reales, 2026-11-11):**
+- Dos listas de pilares por marca: `contenido.radar.pilares` (Radar) y `contenido.produccion.pilares` (producción). No dicen lo mismo
+  (321 en el Radar no tiene «servicios inmobiliarios» ni el humor de Plantas).
+- Dos listas de referentes que no se hablan: 77 cuentas en el Radar y 67 cuentas en 80 guardados; solo 3 en ambas (theainmobiliaria,
+  viajatech, annderrey). El Radar no alimenta la producción; los guardados no se miden en el Radar. 22 de 80 guardados ya se usaron.
+- Leer los guardados exige la sesión de Byron en el navegador (Instagram no tiene vía oficial): hoy es un paso manual.
+
+**Orden propuesto (un dueño por función):** Radar = descubrir y medir afuera · Guardados = curaduría de Byron · Director = decide qué se usa ·
+Producción = ejecuta. El Radar y los guardados nunca crean estilos ni piezas directo: pasan por el director.
+1. Una lista de pilares por marca (la del Radar, con id), y la producción la lee de ahí.
+2. Un registro de referentes: cada cuenta de guardado entra al Radar (origen `guardado`) para medirla; los virales comprobados del Radar
+   entran a la producción como ideas de tema, igual que los guardados. Un estilo por cuenta referente (`referencia_cuenta`), nunca dos.
+3. Guardados con tres usos: idea de tema, referente de estilo (catálogo, sin pedir estilo solo) y anuncio a replicar (→ sesiones de anuncios).
+
+**Director (modelo: `/api/cron/aprendizaje` del agente, que mide, propone y aplica solo lo permitido):**
+- Mandato aprobado una vez por Byron en la ficha de marca (metas, núcleo/prueba, límites de decisión). Toda decisión es una regla sobre
+  números del sistema con su origen (regla C); el modelo solo escribe indicaciones creativas, nunca números. Todo queda en bitácora y se
+  puede deshacer. Resumen semanal a Byron por WhatsApp.
+- Diario: medir, cumplimiento, cola y fallos. Semanal: estilos tras 4 pruebas (núcleo / v2 / archivar), pesos de ganchos, horarios, temas.
+  Mensual: mezcla del embudo (descubrimiento / confianza / venta) según metas y leads.
+- Decide solo: rotación, ganchos, temas, horarios dentro de sus turnos, pasar a v2, núcleo o archivo por la regla aprobada.
+  Con «dale»: pilares, metas, marcas, gasto en Meta, mensajes a clientes, retirar un núcleo, estilos nuevos fuera del cupo.
+
 ## 5. Solicitudes a otras áreas
 | Para | Qué |
 |---|---|
