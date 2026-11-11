@@ -113,6 +113,9 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   const cuentaDe = (c: string | null) => c || process.env.META_INSTAGRAM_USER_ID || ''
   const filas: Record<string, unknown>[] = [], usosGuardados: { guardado_id: string; pieza_id: string }[] = []
   const radarUsadas = await ideasRadarUsadas(db)
+  // Estilo aprobado sacado de cada cuenta referente (para piezas que recrean un guardado de esa cuenta)
+  const estiloDeCuenta = new Map(((est || []) as { contenido: { id_estilo?: string; referencia_cuenta?: string } }[])
+    .filter((e) => e.contenido.id_estilo && e.contenido.referencia_cuenta).map((e) => [e.contenido.referencia_cuenta!.replace(/^@/, '').toLowerCase(), e.contenido.id_estilo!]))
   for (const m of marcas) {
     const pr = m.contenido.produccion!, ig = m.contenido.redes!.ig_id!
     // Ideas del Radar de esta marca (lo que pegó en las cuentas que sigue), en orden de prioridad
@@ -178,12 +181,17 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const g = idea ? null : await buscarGuardado()
         if (!g && !idea) idea = siguienteIdeaRadar(ideasRadar, t.tipo, radarUsadas)
         if (g) Object.assign(p, { adjuntos: [adjuntoDeGuardado(g)], recrear_referencia: true, guardado_id: g.id })
+        // Tema y dibujo alineados (Byron, 2026-11-11: «si el tema y el estilo se alinean con mis marcas, ¿lo vuelves a diluir?»): si ya hay un
+        // estilo aprobado sacado de la cuenta del guardado, la pieza usa ESE estilo, no el de la rotación.
+        const estiloRef = g && g.tema !== 'otro' ? estiloDeCuenta.get(g.cuenta.toLowerCase()) : undefined
+        if (estiloRef && estiloRef !== estilo) Object.assign(p, { estilo: estiloRef, ...(pr.personajes?.[estiloRef]?.length ? { personajes: pr.personajes[estiloRef].slice(0, 3) } : {}),
+          tema: `${p.tema}\nESTILO DEL REFERENTE: esta pieza usa el estilo sacado de @${g!.cuenta} (el mismo dibujo del original que Byron guardó), con su tema hecho nuestro.` })
         if (idea) { Object.assign(p, { tema: `${p.tema}\n${textoIdeaRadar(idea)}`, radar_pub: idea.id, radar_cuenta: idea.usuario }); radarUsadas.add(idea.id) }
         const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea })
         if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
         filas.push(filaPieza(m, t.tipo, cuando, p))
         if (g) usosGuardados.push({ guardado_id: g.id, pieza_id: '' })
-        delDia.push({ fecha_programada: cuando.toISOString(), tipo: t.tipo, cuenta: ig, estilo })
+        delDia.push({ fecha_programada: cuando.toISOString(), tipo: t.tipo, cuenta: ig, estilo: String(p.estilo || estilo) })
         cupo--
       }
     }

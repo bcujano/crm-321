@@ -23,7 +23,10 @@ const TEMAS: TemaGuardado[] = ['cargotectura', 'arquitectura', 'obra', 'inmobili
 /** Para qué guardó Byron la publicación (2026-11-11: «si un guardado habla de yoga pero lo guardé por los dibujos, ¿vas a tomar la promesa de
  *  usar pantalones ajustados para hacer yoga?»). estilo = lo valioso es lo gráfico (va al catálogo de estilos, nunca como tema);
  *  idea = su tema o mensaje sirve a nuestras marcas; formato = su estructura (cómo abre, ritmo, cómo revela y cierra) sirve aunque el tema no
- *  sea nuestro; anuncio = publicidad a replicar con nuestra oferta. La producción solo usa idea, formato o anuncio, y solo esa parte. */
+ *  sea nuestro; anuncio = publicidad a replicar con nuestra oferta. Sirve para más de una cosa a la vez.
+ *  Byron (2026-11-11, noche): «no debe hablar del tema original solo si el original no tiene nada que ver con lo que comunica cada una de mis
+ *  marcas». Regla fija: tema nuestro → idea SIEMPRE (su valor se usa, aunque sea motion graphics guardado por el dibujo); tema ajeno → nunca
+ *  idea, solo forma o dibujo. */
 export interface SirveGuardado { estilo: boolean; idea: boolean; formato: boolean; anuncio: boolean }
 export const LINEA_DE_TEMA: Record<TemaGuardado, string | null> = { cargotectura: 'inmobiliaria', arquitectura: 'inmobiliaria', obra: 'inmobiliaria', inmobiliario: 'inmobiliaria', ia: 'ia', marketing: null, humor: null, otro: null }
 
@@ -63,7 +66,7 @@ Cuenta: @${it.usuario}. Formato: ${it.formato}${it.segundos ? ` (${it.segundos} 
 3) anuncio: true si es publicidad de un negocio que vende un producto o servicio concreto (muestra la oferta o el precio, o pide comprar, cotizar o escribir); false si es contenido que enseña, entretiene o informa.
 4) sirve: para qué la guardaría un director creativo de estas marcas (321: inmobiliaria, desarrollo, cargotectura, arquitectura; AiUDA y Byron: inteligencia artificial y negocios). Marca cada uno true o false:
    - estilo: lo valioso es lo gráfico (dibujo, personajes, ilustración, tipografía, paleta, animación, dirección de arte).
-   - idea: su tema o su mensaje le sirve tal cual a estas marcas (solo si el tema es de los suyos; yoga, moda o recetas NO).
+   - idea: su tema o su mensaje le sirve a estas marcas (el sistema lo decide por el tema; puedes dejarlo en false).
    - formato: su estructura sirve aunque el tema sea ajeno (forma de abrir, ritmo, cómo revela, cómo cierra, recurso narrativo).
    - anuncio: es publicidad cuya forma de vender se puede replicar con la oferta de estas marcas.
 Responde solo JSON: {"clase":"…","tema":"…","anuncio":true,"sirve":{"estilo":false,"idea":true,"formato":false,"anuncio":false},"motivo":"una frase"}`
@@ -79,7 +82,7 @@ Responde solo JSON: {"clase":"…","tema":"…","anuncio":true,"sirve":{"estilo"
     const tema: TemaGuardado = TEMAS.includes(o.tema) ? o.tema : 'otro'
     const sv = o.sirve && typeof o.sirve === 'object' ? o.sirve : null
     // Candado fijo: un tema ajeno nunca es idea (aunque el modelo diga que sí)
-    const sirve: SirveGuardado | null = sv ? { estilo: sv.estilo === true, idea: sv.idea === true && tema !== 'otro', formato: sv.formato === true, anuncio: sv.anuncio === true || o.anuncio === true } : null
+    const sirve: SirveGuardado | null = sv ? { estilo: sv.estilo === true, idea: tema !== 'otro', formato: sv.formato === true, anuncio: sv.anuncio === true || o.anuncio === true } : null
     return { clase, tema, anuncio: o.anuncio === true, sirve, motivo: String(o.motivo || '').slice(0, 200) }
   } catch (e) {
     return { clase: 'sin_clasificar', tema: 'otro', anuncio: false, sirve: null, motivo: `no se pudo clasificar: ${(e as Error).message.slice(0, 80)}` }
@@ -201,10 +204,10 @@ export async function pedirEstilos(db: Db, actor: string | null): Promise<string
   return pedidos
 }
 
-export interface GuardadoReferencia { id: string; nombre: string; url: string; urls?: string[]; texto: string | null; cuenta: string; tema: string; anuncio?: boolean; sirve?: SirveGuardado }
+export interface GuardadoReferencia { id: string; nombre: string; url: string; urls?: string[]; texto: string | null; cuenta: string; tema: string; anuncio?: boolean; sirve?: SirveGuardado; motion?: boolean }
 /** ¿Lo puede usar la producción? Solo si sirve como idea, formato o anuncio. Sin clasificación nueva: solo si su tema es de los nuestros. */
 export const usableEnProduccion = (g: { tema: TemaGuardado; anuncio?: boolean; sirve?: SirveGuardado }) =>
-  g.sirve ? g.sirve.idea || g.sirve.formato || g.sirve.anuncio : g.tema !== 'otro' || !!g.anuncio
+  g.tema !== 'otro' || !!g.anuncio || !!g.sirve?.formato || !!g.sirve?.anuncio
 interface GuardadoInfo { por: string; tema: TemaGuardado; clase: ClaseGuardado; anuncio?: boolean; sirve?: SirveGuardado; video_sin_copiar?: boolean }
 interface CuentaQueGuarda { lineas: string[]; para_todas: boolean }
 
@@ -236,19 +239,19 @@ export function sirveA(g: GuardadoInfo, marca: { cuenta: string; lineas: string[
 export async function siguienteGuardado(db: Db, op: { cuentaMarca: string; lineas: string[]; tipo: 'reel' | 'carrusel'; excluir?: string[] }): Promise<GuardadoReferencia | null> {
   const cuenta = limpiarCuenta(op.cuentaMarca)
   const formatos = op.tipo === 'reel' ? ['reel'] : ['carrusel', 'foto']
-  const { data } = await db.from('estudio_biblioteca').select('id,nombre,tags,contenido').eq('tipo', 'archivo').contains('tags', ['guardado', 'referencia'])
+  const { data } = await db.from('estudio_biblioteca').select('id,nombre,tags,contenido').eq('tipo', 'archivo').contains('tags', ['guardado'])
     .is('contenido->guardado->>usado_en', null).order('created_at', { ascending: true }).limit(200)
   const filas = (data || []) as { id: string; nombre: string; tags: string[]; contenido: { url: string; urls?: string[]; texto: string | null; cuenta: string; guardado: GuardadoInfo } }[]
   const cuentas = await cuentasQueGuardan(db)
-  const sirve = filas.find((f) => !op.excluir?.includes(f.id) && f.contenido.guardado && f.contenido.guardado.clase !== 'motion_graphics' && !f.contenido.guardado.video_sin_copiar
+  const sirve = filas.find((f) => !op.excluir?.includes(f.id) && f.contenido.guardado && !f.contenido.guardado.video_sin_copiar
     && formatos.some((x) => f.tags.includes(x)) && usableEnProduccion(f.contenido.guardado) && sirveA(f.contenido.guardado, { cuenta, lineas: op.lineas }, cuentas))
   return sirve ? { id: sirve.id, nombre: sirve.nombre, url: sirve.contenido.url, urls: sirve.contenido.urls, texto: sirve.contenido.texto, cuenta: sirve.contenido.cuenta,
-    tema: sirve.contenido.guardado.tema, anuncio: !!sirve.contenido.guardado.anuncio, sirve: sirve.contenido.guardado.sirve } : null
+    tema: sirve.contenido.guardado.tema, anuncio: !!sirve.contenido.guardado.anuncio, sirve: sirve.contenido.guardado.sirve, motion: sirve.contenido.guardado.clase === 'motion_graphics' } : null
 }
 
 /** Vuelve a clasificar (tema y si es anuncio) los guardados de contenido sin usar; la clase no cambia (ya pudo pedir su estilo). */
 export async function reclasificarGuardados(db: Db, op: { cuenta?: string; tope?: number } = {}): Promise<{ revisados: number; cambiados: number }> {
-  let q = db.from('estudio_biblioteca').select('id,preview_url,tags,contenido').eq('tipo', 'archivo').contains('tags', ['guardado', 'referencia']).is('contenido->guardado->>usado_en', null)
+  let q = db.from('estudio_biblioteca').select('id,preview_url,tags,contenido').eq('tipo', 'archivo').contains('tags', ['guardado']).is('contenido->guardado->>usado_en', null)
   if (op.cuenta) q = q.eq('contenido->guardado->>por', limpiarCuenta(op.cuenta))
   const { data } = await q.order('created_at', { ascending: true }).limit(Math.min(op.tope || 60, 120))
   let cambiados = 0
@@ -279,7 +282,7 @@ export async function marcarGuardadosUsados(db: Db, usos: { guardado_id: string;
 /** El adjunto que el agente recibe para recrear el guardado (mismo formato que «Recrear desde una referencia»). */
 export function adjuntoDeGuardado(g: GuardadoReferencia) {
   return { tipo: 'referencia', nombre: g.nombre, url: g.url, ...(g.urls?.length ? { urls: g.urls } : {}),
-    texto: [g.sirve && !g.sirve.idea && !g.sirve.anuncio
+    texto: [g.tema === 'otro' && !g.anuncio
       ? `REFERENCIA DE FORMA: un post que Byron guardó por SU FORMA, no por su tema (habla de ${g.tema === 'otro' ? 'algo ajeno a esta cuenta' : g.tema}). Toma solo la estructura: cómo abre, el ritmo, cómo revela y cómo cierra. El tema lo eliges tú de los pilares de esta cuenta y nunca hablas del tema del original.`
       : 'REFERENCIA A RECREAR: un post que Byron guardó en Instagram porque le sirve a esta cuenta. Toma su idea, su ángulo y su remate y hazlo nuestro, con la voz del estilo y para el público de esta cuenta.',
       g.anuncio ? 'ES UN ANUNCIO DE OTRO NEGOCIO que Byron guardó para replicarlo al nuestro: copia su estructura, su gancho y su forma de pedir la acción, pero vendiendo lo que vende esta cuenta, con productos, precios y condiciones REALES de su catálogo (si no los tienes, sin cifras). Nunca la marca, el producto ni el precio del original.' : '',
