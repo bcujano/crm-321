@@ -1,6 +1,8 @@
 // Deja a la vista en Chatwoot (bandeja de AiUDA) lo que el sistema envía directo por la API de Meta (plantillas): sin esto, el contacto no
 // existe en Chatwoot hasta que la persona responde y nadie ve qué se le mandó (Byron, 2026-11-09: «en chatwoot no lo encuentro»).
 // Solo crea el contacto y la conversación y escribe una NOTA PRIVADA: nunca envía nada al cliente.
+import { getServiceClient } from '@/lib/supabase'
+
 const base = () => (process.env.CHATWOOT_URL || '').replace(/\/$/, '')
 const cuenta = () => Number(process.env.CHATWOOT_ACCOUNT_ID || 1)
 
@@ -31,6 +33,12 @@ export async function conversacionEnBandeja(p: { telefono: string; nombre: strin
   if (abierta) return abierta.id
   const conv = await cw<Conversacion>('/conversations', 'POST', { source_id: digitos, inbox_id: p.bandeja, contact_id: contacto.id })
   return conv.id
+}
+
+/** Bandeja de AiUDA en Chatwoot: un solo lugar, `academy_config` · `aiuda_bienvenida.chatwoot_bandeja`. Sin dato, null (no se anota). */
+export async function bandejaAiuda(): Promise<number | null> {
+  const { data } = await getServiceClient().from('academy_config').select('valor').eq('clave', 'aiuda_bienvenida').maybeSingle()
+  return Number((data?.valor as { chatwoot_bandeja?: unknown } | null)?.chatwoot_bandeja) || null
 }
 
 /** Nota privada (no la recibe el cliente) en la conversación de este teléfono en la bandeja de AiUDA. */

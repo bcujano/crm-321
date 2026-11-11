@@ -10,6 +10,7 @@ import { lineaDeLead } from '@/lib/clasificacion'
 import { enviarAcademy } from '@/lib/academy/seguimientos'
 import { enviarPlantilla, estadosEnMeta } from '@/lib/academy/plantillas'
 import { getMarca } from '@/lib/academy/servidor'
+import { bandejaAiuda, notaEnChatwoot } from './chatwoot'
 import { decidir, dentroDeHorario, rellenarTexto, variablesDeLead, type ConfigAiuda, type HistoriaAiuda, type LeadAiuda } from './seguimiento-reglas'
 
 const db = () => getServiceClient()
@@ -33,6 +34,10 @@ async function historias(ids: string[]) {
   }
   return mapa
 }
+
+/** Nota privada que deja cada seguimiento enviado en la conversación de Chatwoot. */
+export const notaSeguimiento = (paso: number, plantilla: string | null | undefined, texto: string) =>
+  `🔁 Seguimiento de AiUDA (paso ${paso}) enviado por el sistema${plantilla ? ` con la plantilla ${plantilla}` : ''}. Si responde, el seguimiento se pausa y lo atiende el agente de AiUDA.\n\n${texto}`
 
 export interface PlanAiuda { lead_id: string; nombre: string; accion: 'enviar' | 'esperar'; motivo?: string; desde?: string; paso?: number; via?: 'texto' | 'plantilla'; plantilla?: string; texto?: string; resultado?: string }
 
@@ -58,6 +63,7 @@ export async function seguimientoAiuda({ simular = false, ahora = new Date(), pr
   const plan: PlanAiuda[] = []
   let enviados = 0, fallidos = 0
   const maximo = cfg.maximo_por_corrida ?? 5
+  let bandeja: number | null | undefined
 
   for (const l of lista) {
     const h = hist.get(l.id)!
@@ -84,6 +90,9 @@ export async function seguimientoAiuda({ simular = false, ahora = new Date(), pr
       enviados++; item.resultado = 'enviado'
       await createActivity({ lead_id: l.id, type: 'seguimiento_auto', description: `Seguimiento AiUDA (paso ${d.numero}) enviado por el número de AiUDA${plantilla ? ` con la plantilla «${plantilla.nombre}»` : ''}: "${texto}"`, metadata: { canal: 'aiuda', direccion: 'out', paso: d.numero, plantilla: plantilla?.nombre || null } }).catch(() => undefined)
       await db().from('leads').update({ ultimo_contacto: new Date().toISOString(), seguimientos_enviados: (l.seguimientos_enviados || 0) + 1 }).eq('id', l.id)
+      // A la vista en Chatwoot (nota privada, el cliente no la recibe): lo que sale directo por Meta no aparece en la bandeja.
+      if (bandeja === undefined) bandeja = await bandejaAiuda().catch(() => null)
+      if (bandeja) await notaEnChatwoot({ telefono: l.telefono!, nombre: l.nombre || '', bandeja, texto: notaSeguimiento(d.numero, plantilla?.nombre, texto) })
     } else {
       fallidos++; item.resultado = `falló: ${r.error || 'error'}`
       await createActivity({ lead_id: l.id, type: 'seguimiento_auto', description: `Seguimiento AiUDA (paso ${d.numero}) no salió: ${(r.error || 'error').slice(0, 200)}. Se reintenta mañana.`, metadata: { canal: 'aiuda', direccion: 'fallo', paso: d.numero } }).catch(() => undefined)
