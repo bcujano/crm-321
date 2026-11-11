@@ -8,7 +8,13 @@ import { registrarEventos } from '@/lib/marketing/eventos'
 import { adjuntoDeGuardado, marcarGuardadosUsados, siguienteGuardado } from '@/lib/marketing/guardados'
 import type { Linea } from '@/lib/marketing/marcas'
 
-export interface TurnoProduccion { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[]; lineas?: Linea[] }   // lineas: la marca con dos líneas (Byron) las alterna por día
+// prueba: estilos en prueba en este turno (Byron, 2026-11-11: «probar si funciona cada estilo 3-4 pruebas, se optimiza con base en resultados y
+// si no funciona se archiva»). 1 de cada 3 turnos toma el estilo en prueba con menos piezas hasta que cada uno llega a PRUEBAS_POR_ESTILO.
+export interface TurnoProduccion { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[]; lineas?: Linea[]; prueba?: string[] }
+const PRUEBAS_POR_ESTILO = 4
+/** Ficha de uso de un estilo (la aprueba Byron; vive en el estilo: contenido.uso). `marcas` va por id de marca. */
+export interface UsoEstilo { que_es?: string; emocion?: string; habla?: string; entrega?: string; para?: string; duracion?: string; v2?: string
+  marcas?: Record<string, { rol: 'nucleo' | 'prueba' | 'archivo'; para?: string }> }   // lineas: la marca con dos líneas (Byron) las alterna por día
 export interface ProduccionMarca {
   activa: boolean; dias?: number; turnos: TurnoProduccion[]
   pilares: string; publico: string
@@ -81,6 +87,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   if (!marcas.length) return { creadas: [], omitidos: ['Ninguna marca tiene la producción continua activa'] }
   const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>estado', 'aprobado')
   const aprobados = new Set(((est || []) as { contenido: { id_estilo?: string } }[]).map((e) => e.contenido.id_estilo).filter(Boolean))
+  const usos = new Map(((est || []) as { contenido: { id_estilo?: string; uso?: UsoEstilo } }[]).filter((e) => e.contenido.id_estilo && e.contenido.uso).map((e) => [e.contenido.id_estilo!, e.contenido.uso!]))
   const { count: enCola } = await db.from('publicaciones_programadas').select('id', { count: 'exact', head: true }).eq('estado', 'por_generar')
   let cupo = Math.max(0, TOPE_COLA - (enCola || 0))
   if (!cupo) return { creadas: [], omitidos: [`Ya hay ${enCola} piezas esperando en la cola de la PC`] }
@@ -97,6 +104,14 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
     // Temas ya hechos en esta cuenta: el agente no los repite
     const { data: hechos } = await db.from('publicaciones_programadas').select('tema:parametros->>tema').eq('parametros->>cuenta_ig', ig).neq('estado', 'cancelado').order('created_at', { ascending: false }).limit(60)
     const temasHechos = ((hechos || []) as { tema?: string }[]).map((h) => String(h.tema || '').split('\n')[0].slice(0, 110)).filter((t) => t && !t.startsWith('TEMA LIBRE'))
+    // Piezas que ya lleva cada estilo en prueba en esta cuenta (para repartir las 3-4 pruebas)
+    const enPrueba = [...new Set(pr.turnos.flatMap((t) => t.prueba || []))]
+    const pruebas = new Map<string, number>()
+    if (enPrueba.length) {
+      const { data: pz } = await db.from('publicaciones_programadas').select('estilo:parametros->>estilo').eq('parametros->>cuenta_ig', ig).in('parametros->>estilo', enPrueba)
+        .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicando', 'publicado'])
+      for (const x of (pz || []) as { estilo: string }[]) pruebas.set(x.estilo, (pruebas.get(x.estilo) || 0) + 1)
+    }
     for (let d = 0; d < (pr.dias || 7) && cupo > 0; d++) {
       const dia = new Date(Date.parse(diaQuito(ahora + d * 86400e3)))
       const delDia = agenda.filter((a) => cuentaDe(a.cuenta) === ig && diaQuito(a.fecha_programada) === dia.toISOString().slice(0, 10))
@@ -111,8 +126,14 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const lista = t.estilos.filter((e) => aprobados.has(e))
         if (!lista.length) { omitidos.push(`${m.nombre} ${t.hora} ${t.tipo}: ningún estilo de este turno está aprobado todavía`); continue }
         const giro = Math.floor(cuando.getTime() / 86400e3)
-        const estilo = [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
+        const kTurno = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
+        // 1 de cada 3 turnos: el estilo en prueba aprobado con menos piezas que todavía no completa sus pruebas
+        const deturno = kTurno % 3 === 2 ? (t.prueba || []).filter((e) => aprobados.has(e) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
+          .sort((a, b) => (pruebas.get(a) || 0) - (pruebas.get(b) || 0))[0] : undefined
+        const estilo = deturno || [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
         if (!estilo) { omitidos.push(`${m.nombre} ${dia.toISOString().slice(0, 10)} ${t.hora}: todos sus estilos ya salen ese día`); continue }
+        if (deturno) pruebas.set(deturno, (pruebas.get(deturno) || 0) + 1)
+        const uso = usos.get(estilo), usoMarca = uso?.marcas?.[m.id]
         // Línea de esta pieza: la única de la marca, o la que toca hoy en una marca con dos (Byron: desarrollo inmobiliario e IA)
         const lineasT = t.lineas?.length ? t.lineas : undefined
         const linea = lineasT ? lineasT[giro % lineasT.length] : undefined
@@ -124,8 +145,12 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           ? `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú el tema, la forma y el ángulo con libertad creativa (lee la DIRECCIÓN CREATIVA de abajo): lo que más gente de este público querría ver hasta el final, guardar o mandarle a alguien.`
           : `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú un tema nuevo y concreto dentro de sus pilares, el que más le sirva a su público hoy.`,
           prueba ? `FORMA DE GANCHO A PROBAR EN ESTA PIEZA (prueba medida; úsala, con la voz del estilo): ${prueba.texto}. Escribe en salida/viral.json "tipo_gancho": "${prueba.id}".` : '',
+          // Ficha de uso del estilo aprobada por Byron (qué es, qué entrega, para qué en esta marca y qué mejorar en su v2)
+          uso ? `FICHA DE USO DEL ESTILO (aprobada por Byron; síguela con la voz del estilo): ${[uso.que_es && `es ${uso.que_es}`, uso.entrega && `entrega ${uso.entrega}`,
+            usoMarca?.para && `en esta cuenta sirve para ${usoMarca.para}`, uso.duracion && `duración ${uso.duracion}`, uso.v2 && `mejoras de su v2: ${uso.v2}`].filter(Boolean).join('; ')}.` : '',
+          deturno ? `PIEZA DE PRUEBA DEL ESTILO (${(pruebas.get(deturno) || 1)} de ${PRUEBAS_POR_ESTILO}): se mide para decidir si el estilo se queda, se optimiza o se archiva. Hazla con todo.` : '',
           contextoMarca(m, linea, temasHechos)].filter(Boolean).join('\n')
-        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}) }
+        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}), ...(deturno ? { prueba_estilo: true } : {}) }
         // Guardados de Instagram (Byron, 2026-11-08): si hay uno sin usar que le sirve a esta cuenta, la pieza lo recrea con su estilo y su voz
         const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
         const g = m.contenido.cuenta ? await siguienteGuardado(db, { cuentaMarca: m.contenido.cuenta, lineas: linea ? [linea] : lineasMarca, tipo: t.tipo, excluir: usosGuardados.map((u) => u.guardado_id) }) : null
