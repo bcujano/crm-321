@@ -204,5 +204,7 @@ export async function vigilar() {
   // Fallas de entrega y conversaciones trabadas se resuelven solas.
   const h = await tratarFallosEntrega().catch(() => 0)
   const i = await destrabarHumano().catch(() => 0)
-  return { avisos: a, recordatorios: b, pipeline_movidos: c, estados: d, citas_repetidas_borradas: e?.borrados ?? 0, citas: f, recordatorios_dia: g, fallos_tratados: h, humano_destrabadas: i }
+  // Filtro de 24 h (Byron, 2026-11-11): al lead nuevo que no responde la pregunta del filtro, recordatorios y último aviso dentro de la ventana; luego, baja.
+  const j = await import('@/lib/filtro-24h').then((m) => m.filtro24h()).then((r) => r.length).catch((e) => { console.error('[filtro24h]', e); return 0 })
+  return { avisos: a, recordatorios: b, pipeline_movidos: c, estados: d, citas_repetidas_borradas: e?.borrados ?? 0, citas: f, recordatorios_dia: g, fallos_tratados: h, humano_destrabadas: i, filtro_24h: j }
 }
