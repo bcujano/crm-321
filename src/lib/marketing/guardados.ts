@@ -148,7 +148,9 @@ export async function procesarGuardados(db: Db, cuentaQueGuardo: string, crudos:
     if (error) { res.errores.push(error.message); return res }
     res.guardados = filas.length
   }
-  res.estilos_pedidos = await pedirEstilos(db, op.actor || null)
+  // Ya no se pide un estilo por guardado (Byron, 2026-11-11: «si por cada guardado creas un estilo vamos a llenarnos de estilos y no de
+  // contenido… hay que pensarlo mejor»). Los motion graphics quedan como candidatos hasta que se decida cómo agruparlos; `pedirEstilos`
+  // queda para cuando él lo apruebe.
   return res
 }
 
