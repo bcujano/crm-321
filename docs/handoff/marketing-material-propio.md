@@ -24,6 +24,12 @@ use supa menos pago, supa se usa para lo estrictamente necesario. lo demás son 
   internet. Una fábrica fuera de esta PC no puede leer el banco.
 - **Requisito:** la carpeta «Material 321» debe estar compartida (lector) con la cuenta de servicio del CRM para que las fotos se vean en
   la pantalla. Sin eso, las tarjetas salen sin imagen (las fábricas funcionan igual).
+- **Tanda del iPhone del 11-nov (133 archivos), procesada:** 131 fichas (las Live Photos van juntas): 122 listas y 9 descartadas
+  (4 capturas ajenas, 2 que no son material grabado, 2 oscuras, 1 movida). 0 esperan permiso; 26 fotos salieron con caras difuminadas.
+  Escenas: 73 obra en proceso, 13 oficina, 13 equipo trabajando, 7 detalle técnico, 7 obra terminada, 4 retratos, 1 Byron a cámara.
+  Marcas sugeridas: 321 → 100, Byron → 30, AiUDA → 4. Patrones: 43 «detalle de obra» (47), 3 «humor de obra», 1 «¿cómo va la obra?» (60).
+  83 de obra dicen «obra sin identificar» (Byron pone la obra en la tarjeta o usa subcarpetas). 4 videos, ninguno con voz.
+  A mitad de la corrida Drive para escritorio se reinició (15:38) y G: desapareció: ahora la corrida se corta limpia y sigue la hora siguiente.
 - **Lo del 9-nov:** `python -m motor.material --a-drive` lo copia a `_procesado` y cambia las URL; **no borra** nada de Supabase: deja la
   lista en `postpro-321/material-a-borrar.txt`. Borrar solo con el visto bueno de Byron.
 
