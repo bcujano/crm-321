@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cuentasPropias, destino, filtrar, marcaDeCuenta, mensajesIA, noResponder, whatsappAjeno, type MarcaRedes } from '@/lib/redes-respuestas'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { cuentasPropias, destino, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, noResponder, whatsappAjeno, type MarcaRedes } from '@/lib/redes-respuestas'
 
 const marca = (nombre: string, pagina: string, ig: string, extra: Partial<MarcaRedes['redes']> = {}): MarcaRedes => ({
   id: nombre, nombre, empresa_id: 'e1',
@@ -224,5 +225,30 @@ describe('antes del setter (privados de 321)', () => {
     expect(whatsappAjeno(dm, choch)).toBe('wa.me/593985663057')
     expect(whatsappAjeno('Escríbenos: https://wa.me/593111111111?text=SUITE', choch)).toBe(null)
     expect(whatsappAjeno('Arma tu proyecto aquí: https://crm.321archlab.com/proyectos', choch)).toBe(null)
+  })
+})
+
+// Caso real 2026-11-10 23:17 UTC: la base no contestó, el CRM le dijo a n8n que no había cuentas propias (lista vacía) y un comentario
+// de Facebook en 321 se quedó sin atender. Una base que falla no es lo mismo que «no hay marcas»
+describe('lista de marcas cuando la base falla', () => {
+  const fila = { id: 'm1', nombre: 'Chocheria', empresa_id: 'e1', contenido: { redes: choch.redes } }
+  const base = (respuestas: { data: unknown; error: unknown }[]) => {
+    let n = 0
+    const db = { from: () => ({ select: () => ({ eq: () => ({ limit: async () => respuestas[Math.min(n++, respuestas.length - 1)] }) }) }) }
+    return { db: db as unknown as SupabaseClient, veces: () => n }
+  }
+  it('si la primera lectura falla, reintenta y devuelve las marcas', async () => {
+    const b = base([{ data: null, error: { message: 'timeout' } }, { data: [fila], error: null }])
+    expect((await marcasRedes(b.db, 0)).map((m) => m.nombre)).toEqual(['Chocheria'])
+    expect(b.veces()).toBe(2)
+  })
+  it('si sigue fallando, da error: nunca una lista vacía que parezca «sin marcas»', async () => {
+    const b = base([{ data: null, error: { message: 'timeout' } }])
+    await expect(marcasRedes(b.db, 0)).rejects.toThrow(/marcas/)
+  })
+  it('sin error y sin fichas, lista vacía y una sola lectura', async () => {
+    const b = base([{ data: [], error: null }])
+    expect(await marcasRedes(b.db, 0)).toEqual([])
+    expect(b.veces()).toBe(1)
   })
 })

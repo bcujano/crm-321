@@ -34,9 +34,13 @@ export interface RespuestaReferente {
 
 export interface MarcaRedes { id: string; nombre: string; empresa_id: string | null; redes: FichaRedes }
 
-/** Las marcas con ficha de redes (activas o no). */
-export async function marcasRedes(db: SupabaseClient): Promise<MarcaRedes[]> {
-  const { data } = await db.from('estudio_biblioteca').select('id,nombre,empresa_id,contenido').eq('tipo', 'marca').limit(100)
+/** Las marcas con ficha de redes (activas o no). Si la base no contesta se reintenta una vez y, si sigue sin contestar, da error: una
+ *  lista vacía haría creer que no hay marcas (caso 2026-11-10: n8n recibió «sin cuentas propias» y un comentario quedó sin atender). */
+export async function marcasRedes(db: SupabaseClient, pausaMs = 500): Promise<MarcaRedes[]> {
+  const leer = () => db.from('estudio_biblioteca').select('id,nombre,empresa_id,contenido').eq('tipo', 'marca').limit(100)
+  let { data, error } = await leer()
+  if (error) { await new Promise((r) => setTimeout(r, pausaMs)); ({ data, error } = await leer()) }
+  if (error) throw new Error(`No se pudieron leer las marcas de Respuestas en redes: ${error.message}`)
   return (data || []).filter((m) => (m.contenido as { redes?: FichaRedes })?.redes?.pagina_id)
     .map((m) => ({ id: m.id, nombre: m.nombre, empresa_id: m.empresa_id ?? null, redes: (m.contenido as { redes: FichaRedes }).redes }))
 }
