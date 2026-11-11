@@ -1,12 +1,13 @@
 // Guardados de Instagram (Byron, 2026-11-08): recibe lo que el navegador leyó en «Guardado» de una cuenta y lo vuelve referencias y estilos.
 // Lo manda scripts/guardados/enviar-guardados.mjs (tarea programada) o un administrador. La lógica vive en lib/marketing/guardados.ts.
 //   POST { cuenta: 'soybyroncujano', items: [...], probar?: true }  → con probar no escribe nada (cuenta nuevos y ya vistos)
+//   POST { reclasificar: true, cuenta?, tope? }  → vuelve a etiquetar tema y anuncio de los de contenido sin usar
 //   GET  → resumen por cuenta (cuántos, de qué tipo, usados y estilos pedidos) y los códigos ya vistos de una cuenta (?codigos=cuenta)
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { autorizadoSistema } from '@/lib/auth-sistema'
 import { clienteDeOServicio } from '@/lib/cliente-empresa'
-import { procesarGuardados } from '@/lib/marketing/guardados'
+import { procesarGuardados, reclasificarGuardados } from '@/lib/marketing/guardados'
 
 export const maxDuration = 300
 
@@ -23,6 +24,11 @@ export async function POST(request: NextRequest) {
   const a = await acceso(request)
   if (!a.ok) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
+  // { reclasificar: true, cuenta? }: vuelve a etiquetar tema y «anuncio» de los guardados de contenido sin usar (tras cambiar las reglas)
+  if (b.reclasificar) {
+    try { return NextResponse.json(await reclasificarGuardados(await clienteDeOServicio(a.auth), { cuenta: b.cuenta ? String(b.cuenta) : undefined, tope: Number(b.tope) || undefined })) }
+    catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }) }
+  }
   const cuenta = String(b.cuenta || '')
   if (!cuenta) return NextResponse.json({ error: 'Falta la cuenta que guardó los posts' }, { status: 400 })
   const db = await clienteDeOServicio(a.auth)

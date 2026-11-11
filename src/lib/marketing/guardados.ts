@@ -17,10 +17,10 @@ export const ESTILOS_POR_TANDA = 2        // estilos nuevos que se piden a la PC
 const HOSTS_MEDIO = /^https:\/\/[a-z0-9.-]*(cdninstagram\.com|fbcdn\.net)\//i   // solo se bajan medios de Instagram (nada de URLs arbitrarias)
 
 export type ClaseGuardado = 'motion_graphics' | 'contenido' | 'sin_clasificar'
-export type TemaGuardado = 'arquitectura' | 'obra' | 'inmobiliario' | 'ia' | 'marketing' | 'humor' | 'otro'
-const TEMAS: TemaGuardado[] = ['arquitectura', 'obra', 'inmobiliario', 'ia', 'marketing', 'humor', 'otro']
+export type TemaGuardado = 'cargotectura' | 'arquitectura' | 'obra' | 'inmobiliario' | 'ia' | 'marketing' | 'humor' | 'otro'
+const TEMAS: TemaGuardado[] = ['cargotectura', 'arquitectura', 'obra', 'inmobiliario', 'ia', 'marketing', 'humor', 'otro']
 /** Qué línea de negocio puede usar un guardado de cada tema (las marcas declaran sus líneas en su ficha). */
-export const LINEA_DE_TEMA: Record<TemaGuardado, string | null> = { arquitectura: 'inmobiliaria', obra: 'inmobiliaria', inmobiliario: 'inmobiliaria', ia: 'ia', marketing: null, humor: null, otro: null }
+export const LINEA_DE_TEMA: Record<TemaGuardado, string | null> = { cargotectura: 'inmobiliaria', arquitectura: 'inmobiliaria', obra: 'inmobiliaria', inmobiliario: 'inmobiliaria', ia: 'ia', marketing: null, humor: null, otro: null }
 
 export interface ItemGuardado {
   codigo: string; usuario: string; formato: 'reel' | 'carrusel' | 'foto'; texto?: string
@@ -48,14 +48,15 @@ export function normalizarItems(crudos: unknown): ItemGuardado[] {
 }
 
 /** Motion graphics o contenido, y su tema: un modelo mira la miniatura y el texto (no escribe ningún número; solo etiqueta). */
-export async function clasificarGuardado(it: ItemGuardado, miniaturaPublica: string | null): Promise<{ clase: ClaseGuardado; tema: TemaGuardado; motivo: string }> {
+export async function clasificarGuardado(it: ItemGuardado, miniaturaPublica: string | null): Promise<{ clase: ClaseGuardado; tema: TemaGuardado; anuncio: boolean; motivo: string }> {
   const clave = process.env.OPENAI_API_KEY
-  if (!clave) return { clase: 'sin_clasificar', tema: 'otro', motivo: 'sin llave del modelo en el servidor' }
+  if (!clave) return { clase: 'sin_clasificar', tema: 'otro', anuncio: false, motivo: 'sin llave del modelo en el servidor' }
   const pedido = `Clasifica una publicación de Instagram guardada como referencia de contenido.
 Cuenta: @${it.usuario}. Formato: ${it.formato}${it.segundos ? ` (${it.segundos} s)` : ''}. Texto: «${(it.texto || '').slice(0, 600)}».
 1) clase: "motion_graphics" si lo principal es animación gráfica hecha por diseño (tipografía animada, interfaces o pantallas animadas, ilustración o personajes animados 2D/3D, infografía animada, objetos 3D renderizados); "contenido" si es una persona hablando, video grabado real, fotos, o un carrusel/post de texto o diseño estático.
-2) tema: uno de ${TEMAS.join(', ')} (ia = inteligencia artificial, herramientas de IA, automatización; obra = construcción y sus procesos; inmobiliario = comprar, vender, arrendar, invertir; marketing = redes, ventas, anuncios).
-Responde solo JSON: {"clase":"…","tema":"…","motivo":"una frase"}`
+2) tema: uno de ${TEMAS.join(', ')} (cargotectura = casas, cabañas o locales hechos con contenedores marítimos; ia = inteligencia artificial, herramientas de IA, automatización; obra = construcción y sus procesos; inmobiliario = comprar, vender, arrendar, invertir; marketing = redes, ventas, anuncios).
+3) anuncio: true si es publicidad de un negocio que vende un producto o servicio concreto (muestra la oferta o el precio, o pide comprar, cotizar o escribir); false si es contenido que enseña, entretiene o informa.
+Responde solo JSON: {"clase":"…","tema":"…","anuncio":true,"motivo":"una frase"}`
   try {
     const r = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST', headers: { Authorization: `Bearer ${clave}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000),
@@ -65,9 +66,9 @@ Responde solo JSON: {"clase":"…","tema":"…","motivo":"una frase"}`
     const j = await r.json()
     const o = JSON.parse(j.choices?.[0]?.message?.content || '{}')
     const clase: ClaseGuardado = o.clase === 'motion_graphics' || o.clase === 'contenido' ? o.clase : 'sin_clasificar'
-    return { clase, tema: TEMAS.includes(o.tema) ? o.tema : 'otro', motivo: String(o.motivo || '').slice(0, 200) }
+    return { clase, tema: TEMAS.includes(o.tema) ? o.tema : 'otro', anuncio: o.anuncio === true, motivo: String(o.motivo || '').slice(0, 200) }
   } catch (e) {
-    return { clase: 'sin_clasificar', tema: 'otro', motivo: `no se pudo clasificar: ${(e as Error).message.slice(0, 80)}` }
+    return { clase: 'sin_clasificar', tema: 'otro', anuncio: false, motivo: `no se pudo clasificar: ${(e as Error).message.slice(0, 80)}` }
   }
 }
 
@@ -136,7 +137,7 @@ export async function procesarGuardados(db: Db, cuentaQueGuardo: string, crudos:
       tags: ['guardado', `guardado:${cuenta}`, esMotion ? 'referencia-estilo' : 'referencia', it.formato, cl.tema, it.usuario].filter(Boolean).slice(0, 10),
       contenido: { url: url || mini, ...(urls?.length ? { urls } : {}), clase: it.formato === 'reel' ? 'video' : it.formato === 'carrusel' ? 'carrusel' : 'imagen',
         cuenta: it.usuario, codigo: it.codigo, enlace: `https://www.instagram.com/${it.formato === 'reel' ? 'reel' : 'p'}/${it.codigo}/`, texto: it.texto || null,
-        guardado: { por: cuenta, clase: cl.clase, tema: cl.tema, motivo: cl.motivo, visto_at: new Date().toISOString(), video_sin_copiar: it.formato === 'reel' && !url },
+        guardado: { por: cuenta, clase: cl.clase, tema: cl.tema, anuncio: cl.anuncio, motivo: cl.motivo, visto_at: new Date().toISOString(), video_sin_copiar: it.formato === 'reel' && !url },
         ...(esMotion ? { estilo: creadores.has(it.usuario) ? 'repetido' : 'candidato' } : {}) },
     })
     if (esMotion && creadores.has(it.usuario)) res.estilo_repetido++
@@ -184,19 +185,65 @@ export async function pedirEstilos(db: Db, actor: string | null): Promise<string
   return pedidos
 }
 
-export interface GuardadoReferencia { id: string; nombre: string; url: string; urls?: string[]; texto: string | null; cuenta: string; tema: string }
+export interface GuardadoReferencia { id: string; nombre: string; url: string; urls?: string[]; texto: string | null; cuenta: string; tema: string; anuncio?: boolean }
+interface GuardadoInfo { por: string; tema: TemaGuardado; clase: ClaseGuardado; anuncio?: boolean; video_sin_copiar?: boolean }
+interface CuentaQueGuarda { lineas: string[]; para_todas: boolean }
 
-/** El guardado de contenido más antiguo sin usar que le sirve a esta marca: guardado por su propia cuenta o de un tema de su línea. */
+/** Las cuentas de las marcas: sus líneas y si lo que guardan sirve a todas (ficha de la marca: contenido.guardados.para_todas). */
+async function cuentasQueGuardan(db: Db): Promise<Map<string, CuentaQueGuarda>> {
+  const { data } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'marca')
+  const m = new Map<string, CuentaQueGuarda>()
+  for (const f of (data || []) as { contenido?: { cuenta?: string; identidad?: { lineas?: string[] }; guardados?: { para_todas?: boolean } } }[]) {
+    const c = limpiarCuenta(f.contenido?.cuenta || '')
+    if (c) m.set(c, { lineas: f.contenido?.identidad?.lineas || [], para_todas: !!f.contenido?.guardados?.para_todas })
+  }
+  return m
+}
+
+/** ¿A esta marca le sirve este guardado? (Byron, 2026-11-10: «en la cuenta de Byron está guardado lo que puede ser útil para todas las
+ *  marcas; en 321 guardo cargotectura, ejemplos de anuncios para replicar a nuestro negocio, y cosas de IA»). Exportada para probarla.
+ *  - Cuenta «para todas»: cada guardado va a las marcas de la línea de su tema; los de tema sin línea (marketing, humor…), a cualquiera.
+ *  - Otra cuenta: lo suyo es suyo (su línea, temas sin línea y los anuncios, que se replican para su propio negocio); lo de una línea que
+ *    no es la suya (IA guardada en 321) va a las marcas de esa línea. */
+export function sirveA(g: GuardadoInfo, marca: { cuenta: string; lineas: string[] }, cuentas: Map<string, CuentaQueGuarda>): boolean {
+  const linea = LINEA_DE_TEMA[g.tema] || null
+  const quien = cuentas.get(g.por)
+  if (quien?.para_todas) return !linea || marca.lineas.includes(linea)
+  const propia = g.anuncio || !linea || !quien || quien.lineas.includes(linea)
+  return propia ? g.por === marca.cuenta : !!linea && marca.lineas.includes(linea)
+}
+
+/** El guardado de contenido más antiguo sin usar que le sirve a esta marca (reglas en `sirveA`). */
 export async function siguienteGuardado(db: Db, op: { cuentaMarca: string; lineas: string[]; tipo: 'reel' | 'carrusel'; excluir?: string[] }): Promise<GuardadoReferencia | null> {
   const cuenta = limpiarCuenta(op.cuentaMarca)
   const formatos = op.tipo === 'reel' ? ['reel'] : ['carrusel', 'foto']
   const { data } = await db.from('estudio_biblioteca').select('id,nombre,tags,contenido').eq('tipo', 'archivo').contains('tags', ['guardado', 'referencia'])
     .is('contenido->guardado->>usado_en', null).order('created_at', { ascending: true }).limit(200)
-  const filas = (data || []) as { id: string; nombre: string; tags: string[]; contenido: { url: string; urls?: string[]; texto: string | null; cuenta: string; guardado: { por: string; tema: TemaGuardado; clase: ClaseGuardado; video_sin_copiar?: boolean } } }[]
-  const sirve = filas.find((f) => !op.excluir?.includes(f.id) && f.contenido.guardado?.clase !== 'motion_graphics' && !f.contenido.guardado?.video_sin_copiar
-    && formatos.some((x) => f.tags.includes(x))
-    && (f.contenido.guardado?.por === cuenta || (!!LINEA_DE_TEMA[f.contenido.guardado?.tema] && op.lineas.includes(LINEA_DE_TEMA[f.contenido.guardado.tema]!))))
-  return sirve ? { id: sirve.id, nombre: sirve.nombre, url: sirve.contenido.url, urls: sirve.contenido.urls, texto: sirve.contenido.texto, cuenta: sirve.contenido.cuenta, tema: sirve.contenido.guardado.tema } : null
+  const filas = (data || []) as { id: string; nombre: string; tags: string[]; contenido: { url: string; urls?: string[]; texto: string | null; cuenta: string; guardado: GuardadoInfo } }[]
+  const cuentas = await cuentasQueGuardan(db)
+  const sirve = filas.find((f) => !op.excluir?.includes(f.id) && f.contenido.guardado && f.contenido.guardado.clase !== 'motion_graphics' && !f.contenido.guardado.video_sin_copiar
+    && formatos.some((x) => f.tags.includes(x)) && sirveA(f.contenido.guardado, { cuenta, lineas: op.lineas }, cuentas))
+  return sirve ? { id: sirve.id, nombre: sirve.nombre, url: sirve.contenido.url, urls: sirve.contenido.urls, texto: sirve.contenido.texto, cuenta: sirve.contenido.cuenta,
+    tema: sirve.contenido.guardado.tema, anuncio: !!sirve.contenido.guardado.anuncio } : null
+}
+
+/** Vuelve a clasificar (tema y si es anuncio) los guardados de contenido sin usar; la clase no cambia (ya pudo pedir su estilo). */
+export async function reclasificarGuardados(db: Db, op: { cuenta?: string; tope?: number } = {}): Promise<{ revisados: number; cambiados: number }> {
+  let q = db.from('estudio_biblioteca').select('id,preview_url,tags,contenido').eq('tipo', 'archivo').contains('tags', ['guardado', 'referencia']).is('contenido->guardado->>usado_en', null)
+  if (op.cuenta) q = q.eq('contenido->guardado->>por', limpiarCuenta(op.cuenta))
+  const { data } = await q.order('created_at', { ascending: true }).limit(Math.min(op.tope || 60, 120))
+  let cambiados = 0
+  const filas = (data || []) as { id: string; preview_url: string | null; tags: string[]; contenido: { cuenta: string; texto: string | null; codigo: string; guardado: GuardadoInfo & Record<string, unknown> } }[]
+  for (const f of filas) {
+    const formato = f.tags.includes('reel') ? 'reel' : f.tags.includes('carrusel') ? 'carrusel' : 'foto'
+    const cl = await clasificarGuardado({ codigo: f.contenido.codigo, usuario: f.contenido.cuenta, formato, texto: f.contenido.texto || undefined }, f.preview_url)
+    if (cl.clase === 'sin_clasificar' || (cl.tema === f.contenido.guardado.tema && cl.anuncio === !!f.contenido.guardado.anuncio)) continue
+    const tags = [...f.tags.filter((t) => t !== f.contenido.guardado.tema), cl.tema].slice(0, 10)
+    await db.from('estudio_biblioteca').update({ tags, contenido: { ...f.contenido, guardado: { ...f.contenido.guardado, tema: cl.tema, anuncio: cl.anuncio } } }).eq('id', f.id)
+    cambiados++
+    await new Promise((s) => setTimeout(s, 150))
+  }
+  return { revisados: filas.length, cambiados }
 }
 
 /** Marca los guardados como usados por una pieza (no se vuelven a tomar). Uno por uno con pausa: son pocos por tanda. */
@@ -213,5 +260,7 @@ export async function marcarGuardadosUsados(db: Db, usos: { guardado_id: string;
 /** El adjunto que el agente recibe para recrear el guardado (mismo formato que «Recrear desde una referencia»). */
 export function adjuntoDeGuardado(g: GuardadoReferencia) {
   return { tipo: 'referencia', nombre: g.nombre, url: g.url, ...(g.urls?.length ? { urls: g.urls } : {}),
-    texto: ['REFERENCIA A RECREAR: un post que Byron guardó en Instagram porque le gustó. Toma su idea, su ángulo y su remate y hazlo nuestro, con la voz del estilo y para el público de esta cuenta.', g.texto ? `Texto del original: ${g.texto.slice(0, 1500)}` : ''].filter(Boolean).join('\n') }
+    texto: ['REFERENCIA A RECREAR: un post que Byron guardó en Instagram porque le gustó. Toma su idea, su ángulo y su remate y hazlo nuestro, con la voz del estilo y para el público de esta cuenta.',
+      g.anuncio ? 'ES UN ANUNCIO DE OTRO NEGOCIO que Byron guardó para replicarlo al nuestro: copia su estructura, su gancho y su forma de pedir la acción, pero vendiendo lo que vende esta cuenta, con productos, precios y condiciones REALES de su catálogo (si no los tienes, sin cifras). Nunca la marca, el producto ni el precio del original.' : '',
+      g.texto ? `Texto del original: ${g.texto.slice(0, 1500)}` : ''].filter(Boolean).join('\n') }
 }

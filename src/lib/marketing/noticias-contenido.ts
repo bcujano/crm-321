@@ -1,7 +1,8 @@
 // Noticias → contenido (Byron, 2026-10-31: «haz que las noticias sean contenido reel y carrusel, cada día refresca noticias y entrega 2 reels y
 // 2 carruseles con noticias relevantes del sector»). Corre justo después de que el cron de noticias trae las del día (y con «Llenar ahora»):
 // toma las más relevantes que ninguna pieza ha contado todavía y las encarga a las fábricas en la cuenta de cada marca que lo tenga activo
-// (su ficha: contenido.produccion.noticias). Una noticia = una pieza; nunca se cuenta dos veces la misma. Cada pieza llega a «Por aprobar».
+// (su ficha: contenido.produccion.noticias). Una noticia = una pieza; nunca se cuenta dos veces la misma. Cada pieza llega a «Por aprobar», salvo
+// los tipos que la ficha aprueba de antemano (`noticias.publicar_al_terminar`): esos salen apenas el motor los termina y revisa.
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { registrarEventos } from '@/lib/marketing/eventos'
 import { contextoMarca, diaQuito, enQuito, filaPieza, MARGEN_H, parametrosBase, TOPE_COLA, type Db, type Marca } from '@/lib/marketing/produccion-continua'
@@ -83,6 +84,9 @@ export async function noticiasAContenido(db: Db, op: { soloMarca?: string; ahora
           contextoMarca(m, lineas.length > 1 ? 'inmobiliaria' : undefined, [])].join('\n')
         const p: Record<string, unknown> = { ...parametrosBase(m, tipo, estilo, 'noticias'), tema,
           noticia: { id: n.id, titulo: n.titulo, fuente: n.fuente, url: n.url, fecha: n.fecha } }
+        // Aprobada de antemano si la ficha lo dice para este tipo: el motor la publica apenas pasa la revisión (no espera su hora ni «Por aprobar»)
+        const pre = cfg.publicar_al_terminar
+        if (pre?.aprobado_por && pre[tipo]) p.publicar_al_terminar = { aprobado_por: pre.aprobado_por, cuando: new Date(ahora).toISOString(), regla: 'noticias' }
         const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea: lineas.length > 1 ? 'inmobiliaria' : undefined })
         if (err) { omitidos.push(`${m.nombre} ${hora}: ${err}`); candidatas.unshift(n); continue }
         filas.push(filaPieza(m, tipo, cuando, p)); usadas.push(n)

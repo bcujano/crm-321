@@ -24,7 +24,10 @@ export interface ProduccionMarca {
 export interface GanchoPrueba { id: string; texto: string }
 // Cuántas de cada 10 piezas llevan una forma de gancho a prueba (Byron aprobó «3 de cada 10», 2026-11-08)
 const PRUEBA_DE_10 = 3
-export interface NoticiasMarca { activa: boolean; reels: number; carruseles: number; horas_reel?: string[]; horas_carrusel?: string[] }
+// `publicar_al_terminar`: aprobación de antemano por tipo (Byron, 2026-11-10: «cuando se generan reels con noticia del día se deben publicar
+// inmediatamente, no necesitan aprobación»). El motor la publica apenas pasa su revisión, a nombre de `aprobado_por` (quien dio la orden).
+export interface NoticiasMarca { activa: boolean; reels: number; carruseles: number; horas_reel?: string[]; horas_carrusel?: string[]
+  publicar_al_terminar?: { reel?: boolean; carrusel?: boolean; aprobado_por: string; desde?: string } }
 export interface Marca { id: string; nombre: string; empresa_id?: string; contenido: { cuenta?: string; produccion?: ProduccionMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[]; colaboradores?: string[] } } }
 export type Db = { from: (t: string) => any }   // cliente de Supabase (de servicio en el cron, con sesión en el botón)
 

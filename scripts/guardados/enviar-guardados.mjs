@@ -11,6 +11,9 @@ if (args[0] === '--conocidos') {
   const r = await fetch(`${BASE}/api/marketing/guardados?codigos=${encodeURIComponent(args[1] || '')}`, { headers: H })
   const j = await r.json()
   console.log(JSON.stringify(j.codigos || j))
+} else if (args[0] === '--reclasificar') {   // --reclasificar [cuenta]: vuelve a etiquetar tema y anuncio de los de contenido sin usar
+  const r = await fetch(`${BASE}/api/marketing/guardados`, { method: 'POST', headers: H, body: JSON.stringify({ reclasificar: true, ...(args[1] ? { cuenta: args[1] } : {}), tope: 120 }) })
+  console.log(JSON.stringify(await r.json().catch(() => ({ error: `respuesta ${r.status}` }))))
 } else if (args[0] === '--resumen') {
   const r = await fetch(`${BASE}/api/marketing/guardados`, { headers: H })
   console.log(JSON.stringify(await r.json(), null, 1))
