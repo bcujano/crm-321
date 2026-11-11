@@ -460,6 +460,27 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Te dice qué estilo pedir más y cuál «Ads» pasa a anuncio. El plan del mes rota los estilos en este mismo orden.',
     ejemplo: 'Plantas con mediana de 1.418 vistas contra 158 del elenco: el plan del mes pone más Plantas.',
   },
+  metricas_pieza: {
+    titulo: 'Métricas de cada pieza',
+    que_es: 'Los números de Instagram de cada reel, carrusel, imagen e historia que publicó la cuenta: alcance, vistas, guardados, compartidos y segundos vistos.',
+    de_donde: 'El sistema los lee de Instagram cada 6 horas y los guarda; las historias, mientras están vivas (24 horas).',
+    efecto: 'Muestra qué piezas superan lo normal de la cuenta y cuáles quedan abajo, para repetir lo que funciona y corregir lo que no.',
+    ejemplo: 'Un reel con 8.778 personas alcanzadas en una cuenta cuya mediana es 497 rindió casi 18 veces lo normal.',
+  },
+  alcance_pieza: {
+    titulo: 'Alcance',
+    que_es: 'Cuántas personas distintas vieron la pieza al menos una vez.',
+    de_donde: 'Instagram, tal cual lo entrega para cada publicación o historia.',
+    efecto: 'Es la medida de descubrimiento: dice a cuánta gente llegó. La línea punteada de la gráfica es la mediana de la cuenta.',
+    ejemplo: 'Alcance 500: quinientas cuentas distintas lo vieron, aunque alguna lo haya visto varias veces.',
+  },
+  historia_sin_cifras: {
+    titulo: 'Historia sin cifras',
+    que_es: 'Una historia de la que Instagram no entrega números porque la vieron menos de 5 personas.',
+    de_donde: 'Instagram responde «no hay suficientes espectadores» al pedir sus métricas.',
+    efecto: 'No se estima nada: queda registrada sin números. Si pasa seguido, las historias salen a horas con poco público.',
+    ejemplo: 'Una historia publicada a las 3 de la mañana con 4 vistas aparece «sin cifras».',
+  },
   mediana_rendimiento: {
     titulo: 'Mediana',
     que_es: 'El valor del medio cuando se ordenan las publicaciones de menor a mayor. Un reel que se volvió viral no la infla como haría el promedio.',
