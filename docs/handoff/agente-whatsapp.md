@@ -14,9 +14,8 @@ COMERCIAL con orden de Byron («arregla punto débil crm»): la ficha no guardab
   `mesesHastaInicio` se movió aquí; `oferta-agente.ts` lo reexporta.
 - **Entra por tres lados:** `/api/webhook` (new_lead) acepta `plazo_inicio` (o `timeline`) → `upsertLeadByPhone` → `guardarPlazo`;
   el supervisor anota lo que el cliente escribe («en enero»); y la ficha lo deja escribir a mano (PATCH `/api/leads/[id]` calcula la fecha).
-- **n8n:** el nodo «Preparar CRM Body» de INMO V2 ya calcula `lead_timeline` (datos_lead.timeline) pero no lo mandaba. Falta la línea
-  `plazo_inicio: parser.lead_timeline || null,` en `data`. Se la pedí a SEGUIMIENTO, que publicó ce574dfe (next_action) y es quien
-  edita ese nodo. Respaldo de ce574dfe: historial de n8n.
+- **n8n:** «Preparar CRM Body» de INMO V2 ahora manda `plazo_inicio: parser.lead_timeline || null` (datos_lead.timeline del agente).
+  Lo publicó SEGUIMIENTO: versión activa adcd2321 (la anterior, ce574dfe, sirve para volver atrás; está en el historial de n8n).
 - **Ficha:** fila «Inicio de obra» con `<Ayuda termino="plazo_inicio" />` («en ~2 meses (ene 2027)», o «Sin dato»).
 - **Reserva al calificado:** meses = lo que dice en este mensaje → ficha (`inicio_estimado`) → mensajes anteriores en Chatwoot.
 - **Sin probar con datos reales:** al subirlo, Supabase estaba bloqueado por cuota (exceed_egress_quota, storage), y producción
