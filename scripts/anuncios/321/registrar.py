@@ -35,11 +35,14 @@ def piezas() -> list[dict]:
     for pid, p in ola1.items():
         out.append({"id": pid, "ola": 1, "bf": True, "titulo": p["titulo"], "texto": p["texto"], "palabra": p["palabra"],
                     "formato": "foto 4:5", "urls": [f"{ST}/black-friday/{pid}.jpg"], "audio": None, "concepto": p.get("descripcion")})
-    for ola in (2, 3):
-        for p in json.loads((AQUI / f"ola{ola}" / f"ola{ola}.json").read_text(encoding="utf-8")):
+    for ola in (2, 3, 4):
+        ruta = AQUI / f"ola{ola}" / f"ola{ola}.json"
+        if not ruta.exists():
+            continue
+        for p in json.loads(ruta.read_text(encoding="utf-8")):
             out.append({"id": p["id"], "ola": ola, "bf": p.get("black_friday", False), "titulo": p["titulo"], "texto": p["texto"],
                         "palabra": p["palabra"], "formato": p["formato"], "urls": p.get("urls") or [], "audio": p.get("audio"),
-                        "concepto": p.get("concepto") or p.get("angulo"), "referente": (p.get("referente") or {}).get("enlace")})
+                        "concepto": p.get("concepto") or p.get("familia") or p.get("angulo"), "referente": (p.get("referente") or {}).get("enlace")})
     vr = AQUI / "venta-rapida" / "venta-rapida.json"
     if vr.exists():
         ids = json.loads((AQUI / "venta-rapida" / "meta.json").read_text(encoding="utf-8"))["anuncios"]
@@ -65,6 +68,8 @@ def fila(p: dict) -> dict:
         estado, meta = "borrador-meta", OLA1_META.get(p["id"])
     elif p["id"] in BORRADOR_VR:
         estado, meta = "borrador-meta", BORRADOR_VR[p["id"]]
+    elif p["ola"] == 4:
+        estado, meta = "por-aprobar", None     # ola 4: Byron la ve en la galería; nada en Meta ni en la cola
     else:
         estado, meta = "reserva", None
     tags = ["anuncio", "anuncios-321", f"ola-{p['ola']}", estado] + (["black-friday-2026"] if p["bf"] else [])

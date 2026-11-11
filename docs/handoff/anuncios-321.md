@@ -5,6 +5,36 @@
 > Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
 > Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
 
+## §8 · 2026-11-11 — Ola 4 de Black Friday: 11 creativos en 7 familias, POR APROBAR (nada en Meta ni en la cola)
+
+- **Encargo** (Byron, vía la madre ADS): «quiero más opciones, diseños, posters, ángulos… full enfoque y agresivo Black Friday».
+  - Las referencias son el tablero de la madre: 14 anuncios en 8 familias.
+  - La familia D (foto real sin diseño) espera la tanda nueva del banco de material.
+- **Dónde está:** `scripts/anuncios/321/ola4/`, con `ola4.py`, `ola4.json` y `subir.py`.
+  - En Storage: `…/anuncios-321/ola4/`, solo los JPG finales (15 archivos, unos 2,5 MB).
+  - En la Biblioteca: 11 filas con las etiquetas `ola-4` y `por-aprobar` (`registrar.py`).
+- **Piezas** (códigos sugeridos para la galería):
+
+  | Código | Pieza | Familia | Palabra |
+  |---|---|---|---|
+  | 321-35 | o4-sello-valle | A · sello de ahorro | TERRENO |
+  | 321-36 | o4-sello-mar | A · sello de ahorro | AIRBNB |
+  | 321-37 | o4-tachado-noche | B · tachado, oscuro con foto | TERRENO |
+  | 321-38 | o4-bajo | B · «Bajó de precio», blanco | PRECIO |
+  | 321-39 | o4-tabla | C · tabla de ahorro con 6 modelos | PRECIO |
+  | 321-40 | o4-catalogo | E · carrusel de 5 láminas | PRECIO |
+  | 321-41 | o4-byron-sello | F · Byron y sello | TERRENO |
+  | 321-42 | o4-barra | G · barra inferior, 4:5 | TERRENO |
+  | 321-43 | o4-barra-historia | G · barra inferior, 9:16 | TERRENO |
+  | 321-44 | o4-cartel-negro | H · cartel negro | PRECIO |
+  | 321-45 | o4-cartel-rojo | H · cartel rojo | PRECIO |
+
+- **Reglas cumplidas:**
+  - Las cifras salen del catálogo en vivo, con el precio final y el flete dentro.
+  - Usa los descuentos del 10 % y el 5 %, la reserva de $600 y el cierre del 27-nov a las 23:59.
+  - No menciona la factibilidad, no usa «hablar con el CEO» como gancho y no promete plazos de fabricación.
+  - Los renders de IA llevan «render del modelo».
+
 ## §7 · 2026-11-10 — Encargos A (venta rápida), B (todo al sistema) y C (banco para rotar)
 
 - **C · banco para rotar, en borrador dentro del conjunto BF:** o2-mar, o2-estudio, o2-lujo, o2-semanas, o2-valle y o2-horno, más

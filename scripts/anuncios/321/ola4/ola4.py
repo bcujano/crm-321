@@ -1,0 +1,421 @@
+"""Ola 4 de pauta de 321 · Black Friday «full enfoque y agresivo» (Byron, 2026-11-11, vía la madre ADS): «los ads que están corriendo son
+nuestro estilo pero quiero más opciones, quiero diseños, posters, ángulos… quiero ver más creativos».
+
+Siete familias de la Biblioteca de anuncios (tablero de la madre, 14 referencias): A sello de ahorro, B precio tachado (oscuro con foto y
+blanco solo tipografía), C tabla de ahorro, E catálogo por modelo, F Byron y sello, G barra inferior, H cartel popular. La D (foto real
+sin diseño) espera la tanda nueva del banco de material.
+
+Reglas: todo número sale del Catálogo 321 en vivo y de la oferta vigente (10 % en 60 m² o más, 5 % en 30 m², reserva $600, hasta el
+27-nov 23:59); precio final con el flete dentro, como el orgánico de Black Friday. Sin factibilidad, sin «hablar con el CEO» como gancho,
+sin plazos de fabricación. Palabras de WhatsApp que el agente ya conoce. Renders de IA llevan «render del modelo».
+Uso: C:\\dev\\postpro-321\\.venv\\Scripts\\python.exe scripts/anuncios/321/ola4/ola4.py [--solo o4-sello-valle]
+Salida: ola4/salida/<id>.jpg | <id>-NN.jpg (JPG comprimido) y ola4.json.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+RAIZ = AQUI.parents[3]
+SALIDA = AQUI / "salida"
+R2 = RAIZ / "scripts/anuncios/321/ola2/fotos"          # renders del modelo (gpt-image-2, ola 2)
+MP = RAIZ / "scripts/anuncios/321/ola3/fotos"          # material propio de la Biblioteca (no va al repo)
+_s = importlib.util.spec_from_file_location("ola3", RAIZ / "scripts/anuncios/321/ola3/ola3.py")
+o3 = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(o3)  # type: ignore[union-attr]
+usd, b64, base, marca, boton = o3.usd, o3.b64, o3.base, o3.marca, o3.boton
+TINTA, CREMA, MADERA = o3.TINTA, o3.CREMA, o3.MADERA
+AMARILLO, ROJO = "#ffd23f", "#d7261e"
+FIN = "Hasta el viernes 27 de noviembre, 23:59."
+WA = "+593 96 397 0078"
+DISPLAY = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=block">'
+SIERRA, COSTA = "sierra", "costa"
+
+REF = {
+    "vehicentro": {"anunciante": "Vehicentro Camiones (Ecuador)", "enlace": "https://www.facebook.com/ads/library/?id=1844645606809844",
+                   "dato": "Activo desde el 10-nov-2026: foto del producto en su paisaje, «BLACK FRIDAY para tu…» y sello «Hasta $5.000 en beneficios», «Cotiza tu…»."},
+    "jackery_hasta": {"anunciante": "Jackery (EE. UU.)", "enlace": "https://www.facebook.com/ads/library/?id=998706472591842",
+                      "dato": "Activo desde el 4-nov-2026: «EARLY BLACK FRIDAY SALE · UP TO $3,230 OFF»: el ahorro en dólares es el titular."},
+    "jackery_tachado": {"anunciante": "Jackery (EE. UU.)", "enlace": "https://www.facebook.com/ads/library/?id=1867427234712792",
+                        "dato": "Activo desde el 4-nov-2026: fondo oscuro, precio final enorme, el anterior tachado y pastilla «$1,200 OFF»."},
+    "omi": {"anunciante": "Omi (EE. UU.)", "enlace": "https://www.facebook.com/ads/library/?id=1647224853561473",
+            "dato": "Activo desde el 10-nov-2026: póster blanco «PRICE DROPPED · 28% OFF», precio viejo tachado y nuevo al lado, producto pequeño."},
+    "magichome": {"anunciante": "Magic Home (EE. UU.)", "enlace": "https://www.facebook.com/ads/library/?id=1168852862146944",
+                  "dato": "Activo desde el 6-nov-2026: fila de etiquetas «$1,500+ Save $70 … $6,000+ Save $1,100»: cada quien busca su tramo."},
+    "almostheaven": {"anunciante": "Almost Heaven Saunas (EE. UU.)", "enlace": "https://www.facebook.com/ads/library/?id=957222780453232",
+                     "dato": "Activo desde el 3-nov-2026: un modelo por lámina, recortado sobre blanco, con su precio rebajado en el pie."},
+    "vinh": {"anunciante": "Vinh Giang (formación)", "enlace": "https://www.facebook.com/ads/library/?id=1063923416690356",
+             "dato": "Activo desde el 8-nov-2026: titular serif, la persona mirando a cámara, sello amarillo redondo y cintas diagonales «BLACK FRIDAY»."},
+    "hackmotion": {"anunciante": "HackMotion (EE. UU.)", "enlace": "https://www.facebook.com/ads/library/?id=4607054206218863",
+                   "dato": "Activo desde el 9-nov-2026: titular con marcador amarillo, producto al centro y barra inferior «BLACK FRIDAY · UP TO $200 OFF»."},
+    "infertec": {"anunciante": "INFERTEC (Ecuador)", "enlace": "https://www.facebook.com/ads/library/?id=2134348670803645",
+                 "dato": "Activo desde el 10-nov-2026: rojo y negro, porcentajes grandes y el WhatsApp gigante: lo que más se ve en Ecuador en noviembre."},
+    "lunaskin": {"anunciante": "Luna&Skin", "enlace": "https://www.facebook.com/ads/library/?id=1849899152861510",
+                 "dato": "Activo desde el 4-nov-2026: cartel negro «BLACK FRIDAY SALE», producto al centro y el porcentaje enorme."},
+}
+
+
+class Ola4:
+    def __init__(self) -> None:
+        self.o = o3.Ola3()
+        self.d = self.o.d
+
+    def p(self, c: str, r: str) -> tuple[int, int, int]:
+        return self.o.precios(c, r)
+
+    def pct(self, c: str) -> int:
+        return self.d.descuento(c)
+
+    def tope(self) -> tuple[int, str]:
+        return self.o.tope()
+
+    # ═══ A · Sello de ahorro ═══════════════════════════════════════════════════════════════════════════════════════
+    def _sello(self, foto: str, cod: str, reg: str, titular: str, para: str, palabra: str, extra: str) -> str:
+        antes, bf, ah = self.p(cod, reg)
+        return base(f"""{DISPLAY}
+<img class="bg" src="{b64(R2 / foto)}"><div class="velo"></div>
+<div class="arriba"><div class="bfx">BLACK FRIDAY</div><div class="para serif">{titular}</div></div>
+<div class="sello"><div class="s1 sans">Te ahorras</div><div class="s2">{usd(ah)}</div><div class="s3 mono">−{self.pct(cod)} % · HASTA EL 27·11</div></div>
+<div class="abajo">
+  <div><div class="mono k">{para}</div><div class="pr sans">{usd(bf)} <small>+ IVA</small> <s>{usd(antes)}</s></div></div>
+  {boton(palabra, extra, oscuro=True)}
+</div>
+<div class="pie">{marca()}</div><div class="rot mono">render del modelo</div>""", f"""
+.bg{{position:absolute;inset:0;width:1080px;height:1350px;object-fit:cover}}
+.velo{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.8) 0%,rgba(20,18,16,.05) 30%,rgba(20,18,16,0) 55%,rgba(20,18,16,.9) 82%)}}
+.arriba{{position:absolute;left:64px;top:56px;color:#fff}}.bfx{{font-family:'Archivo Black';font-size:110px;line-height:.9;letter-spacing:-.01em}}
+.para{{font-size:58px;font-style:italic;margin-top:6px}}
+.sello{{position:absolute;right:56px;top:420px;width:360px;height:360px;border-radius:50%;background:#e8692c;color:#fff;transform:rotate(-8deg);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,0,0,.35);border:6px solid #fff}}
+.s1{{font-size:34px;font-weight:700}}.s2{{font-family:'Archivo Black';font-size:92px;line-height:1}}.s3{{font-size:20px;letter-spacing:.06em;margin-top:6px}}
+.abajo{{position:absolute;left:64px;right:64px;bottom:130px;display:flex;justify-content:space-between;align-items:flex-end;color:#fff}}
+.k{{font-size:19px;letter-spacing:.1em;opacity:.9}}.pr{{font-size:76px;font-weight:800;line-height:1.05}}.pr small{{font-size:28px;font-weight:400}}
+.pr s{{font-size:34px;font-weight:400;opacity:.7;margin-left:8px}}
+.pie{{position:absolute;left:64px;bottom:44px}}.rot{{position:absolute;right:24px;bottom:18px;color:#fff;opacity:.55;font-size:15px}}""")
+
+    def o4_sello_valle(self) -> dict:
+        c, r = "CARGO_C60_2D", SIERRA
+        antes, bf, ah = self.p(c, r)
+        return {"html": self._sello("valle-exterior.png", c, r, "para tu casa de lujo.", "CASA 60 m² · 2 DORMITORIOS · QUITO Y VALLES", "TERRENO", "y cotiza la tuya"),
+                "familia": "A · Sello de ahorro", "ref": "vehicentro", "palabra": "TERRENO",
+                "titulo": f"Black Friday: te ahorras {usd(ah)} en tu casa",
+                "texto": (f"Black Friday para tu casa de lujo: te ahorras {usd(ah)}.\nCasa de 60 m², 2 dormitorios y 2 baños, para tu terreno en Quito o los valles: "
+                          f"{usd(antes)} → {usd(bf)} + IVA (−{self.pct(c)} %).\nReservas con $600, que se descuentan completos del total. {FIN}\n"
+                          "Escríbenos TERRENO y cotiza la tuya.")}
+
+    def o4_sello_mar(self) -> dict:
+        c, r = "CARGO_S60_1D", COSTA
+        antes, bf, ah = self.p(c, r)
+        return {"html": self._sello("amanecer.png", c, r, "para tu suite frente al mar.", "SUITE 60 m² · COSTA · FLETE INCLUIDO", "AIRBNB", "y cotiza la tuya"),
+                "familia": "A · Sello de ahorro", "ref": "vehicentro", "palabra": "AIRBNB",
+                "titulo": f"Black Friday: te ahorras {usd(ah)} en tu suite en la Costa",
+                "texto": (f"Black Friday para tu suite frente al mar: te ahorras {usd(ah)}.\nSuite de lujo de 60 m² en la Costa, con el flete incluido: "
+                          f"{usd(antes)} → {usd(bf)} + IVA (−{self.pct(c)} %).\nReservas con $600, que se descuentan completos del total. {FIN}\n"
+                          "Escríbenos AIRBNB y cotiza la tuya.")}
+
+    # ═══ B · Precio tachado ════════════════════════════════════════════════════════════════════════════════════════
+    def o4_tachado_noche(self) -> dict:
+        c, r = "CARGO_C60_2D", SIERRA
+        antes, bf, ah = self.p(c, r)
+        html = base(f"""{DISPLAY}
+<img class="bg" src="{b64(R2 / 'valle-interior.png')}"><div class="velo"></div>
+<div class="top"><div class="mono k">BLACK FRIDAY · CASA DE LUJO 60 m² · QUITO Y VALLES</div><div class="t serif">Black Friday <i>Sale</i></div></div>
+<div class="precio"><span class="nuevo">{usd(bf)}</span><span class="viejo sans">{usd(antes)}</span></div>
+<div class="mono iva">+ IVA · 2 DORMITORIOS Y 2 BAÑOS · {FIN.upper()}</div>
+<div class="botones">{boton('TERRENO', 'te mandamos el precio para tu terreno')}<div class="pill sans">{usd(ah)} MENOS</div></div>
+<div class="pie">{marca()}</div><div class="rot mono">render del modelo</div>""", f"""
+.bg{{position:absolute;inset:0;width:1080px;height:1350px;object-fit:cover}}
+.velo{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,10,.92) 0%,rgba(14,12,10,.55) 38%,rgba(14,12,10,.35) 55%,rgba(14,12,10,.92) 80%)}}
+.top{{position:absolute;left:64px;top:60px;color:{CREMA}}}.k{{font-size:19px;letter-spacing:.12em;color:#e9b48f}}.t{{font-size:96px;line-height:1;margin-top:10px}}.t i{{color:#e9b48f}}
+.precio{{position:absolute;left:64px;right:64px;top:290px;color:#fff}}
+.nuevo{{display:block;font-family:'Archivo Black';font-size:200px;line-height:.9;letter-spacing:-.02em}}
+.viejo{{display:inline-block;font-size:60px;opacity:.8;text-decoration:line-through;text-decoration-color:{ROJO};text-decoration-thickness:6px;margin-top:10px}}
+.iva{{position:absolute;left:64px;top:580px;color:{CREMA};font-size:20px;letter-spacing:.06em}}
+.botones{{position:absolute;left:64px;right:64px;bottom:130px;display:flex;gap:24px;align-items:center}}
+.pill{{background:{AMARILLO};color:{TINTA};font-size:44px;font-weight:800;padding:22px 30px;border-radius:999px}}
+.pie{{position:absolute;left:64px;bottom:44px}}.rot{{position:absolute;right:24px;bottom:18px;color:#fff;opacity:.55;font-size:15px}}""")
+        return {"html": html, "familia": "B · Precio tachado (oscuro con foto)", "ref": "jackery_tachado", "palabra": "TERRENO",
+                "titulo": f"{usd(bf)} + IVA. Antes {usd(antes)}.",
+                "texto": (f"Black Friday: casa de lujo de 60 m², 2 dormitorios y 2 baños, para tu terreno en Quito o los valles. {usd(bf)} + IVA; antes {usd(antes)}. "
+                          f"Son {usd(ah)} menos.\nReservas con $600, que se descuentan completos del total. {FIN}\nEscríbenos TERRENO y te mandamos el precio para tu terreno.")}
+
+    def o4_bajo(self) -> dict:
+        c, r = "CARGO_S60_1D", SIERRA
+        antes, bf, ah = self.p(c, r)
+        html = base(f"""{DISPLAY}
+<div class="t">BAJÓ DE<br>PRECIO</div>
+<div class="fila"><div class="pct">−{self.pct(c)}<span>%</span></div><img class="mod" src="{b64(R2 / 'valle-exterior.png')}">
+ <div class="pre"><span class="n">{usd(bf)}</span><span class="mono iva">+ IVA</span><s class="sans">{usd(antes)}</s></div></div>
+<div class="mono q">SUITE DE LUJO 60 m² · 1 DORMITORIO AMPLIO · QUITO Y VALLES</div>
+<div class="cta">{boton('PRECIO', 'y te mandamos el de tu suite')}</div>
+<div class="mono f">BLACK FRIDAY · HASTA EL 27·11 · 23:59 · RESERVA $600</div>
+<div class="pie">{marca(TINTA, 'icono')}</div><div class="rot mono">render del modelo</div>""", f"""
+body{{background:#fff;color:{TINTA}}}
+.t{{position:absolute;left:0;right:0;top:70px;text-align:center;font-family:'Archivo Black';font-size:150px;line-height:.88;letter-spacing:-.02em}}
+.fila{{position:absolute;left:60px;right:60px;top:380px;display:grid;grid-template-columns:1fr 300px;grid-template-rows:auto auto;column-gap:30px;align-items:center}}
+.pct{{font-family:'Archivo Black';font-size:200px;color:{ROJO};line-height:1;transform:rotate(-6deg)}}.pct span{{font-size:120px}}
+.mod{{width:300px;height:300px;object-fit:cover;border-radius:50%;border:8px solid {TINTA};grid-row:1 / span 2;grid-column:2}}
+.pre{{grid-column:1;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}}.pre s{{font-size:48px;color:#8d857b;text-decoration-color:{ROJO};text-decoration-thickness:5px}}
+.n{{font-family:'Archivo Black';font-size:110px;line-height:1}}.iva{{font-size:24px}}
+.q{{position:absolute;left:0;right:0;top:860px;text-align:center;font-size:22px;letter-spacing:.1em}}
+.cta{{position:absolute;left:0;right:0;top:920px;display:flex;justify-content:center}}
+.f{{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-size:20px;letter-spacing:.12em;color:#5d554c}}
+.pie{{position:absolute;left:64px;bottom:44px}}.rot{{position:absolute;right:24px;bottom:18px;opacity:.5;font-size:15px}}""")
+        return {"html": html, "familia": "B · Precio tachado (blanco, tipografía)", "ref": "omi", "palabra": "PRECIO",
+                "titulo": f"Bajó de precio: {usd(bf)} + IVA",
+                "texto": (f"Bajó de precio. Suite de lujo de 60 m², 1 dormitorio amplio, Quito y los valles: antes {usd(antes)}, con Black Friday {usd(bf)} + IVA "
+                          f"(−{self.pct(c)} %, {usd(ah)} menos).\nReservas con $600, que se descuentan completos del total. {FIN}\nEscríbenos PRECIO y te mandamos el de tu suite.")}
+
+    # ═══ C · Tabla de ahorro ═══════════════════════════════════════════════════════════════════════════════════════
+    def o4_tabla(self) -> dict:
+        mods = [("CARGO_O30", SIERRA, "Oficina 30 m²"), ("CARGO_M30_SUITE", SIERRA, "Suite 30 m²"), ("CARGO_C60_2D", SIERRA, "Casa 60 m²"),
+                ("CARGO_M60_4X15", "oriente", "Glamping 4 suites"), ("CARGO_C90_3D", SIERRA, "Casa 90 m²"), ("CARGO_C120_3D", SIERRA, "Casa 120 m²")]
+        filas = [(n, *self.p(c, r), r) for c, r, n in mods]
+        reg = {"sierra": "Quito y valles", "oriente": "Amazonía, flete incluido", "costa": "Costa"}
+        et = "".join(f'<div class="et"><div class="n sans">{n}</div><div class="r mono">{reg[r]}</div><div class="a">−{usd(ah)}</div><div class="b mono">queda en {usd(bf)}</div></div>'
+                     for n, antes, bf, ah, r in filas)
+        html = base(f"""{DISPLAY}
+<div class="cab"><div class="t serif">Black Friday <i>Sale</i></div><div class="sans s">Busca tu modelo y mira cuánto te ahorras.</div></div>
+<img class="foto" src="{b64(R2 / 'valle-interior.png')}">
+<div class="grid">{et}</div>
+<div class="barra mono"><span>+ IVA · RESERVA $600 QUE SE DESCUENTA DEL TOTAL</span><span>HASTA EL 27·11 · 23:59</span></div>
+<div class="cta">{boton('PRECIO', 'y te mandamos el de tu modelo')}</div>
+<div class="pie">{marca(TINTA, 'icono')}</div><div class="rot mono">render del modelo</div>""", f"""
+body{{background:#f6efe4;color:{TINTA}}}
+.cab{{position:absolute;left:64px;top:52px}}.t{{font-size:92px;line-height:1}}.t i{{color:#b4582b}}.s{{font-size:30px;margin-top:4px}}
+.foto{{position:absolute;left:0;right:0;top:250px;width:1080px;height:360px;object-fit:cover}}
+.grid{{position:absolute;left:44px;right:44px;top:560px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}}
+.et{{background:linear-gradient(180deg,#2b2016,#141210);color:#f6e6c8;border:3px solid #c9a24b;border-radius:16px;padding:18px 18px 16px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.25)}}
+.n{{font-size:28px;font-weight:700}}.r{{font-size:15px;opacity:.75;letter-spacing:.04em;margin-top:2px}}
+.a{{font-family:'Archivo Black';font-size:52px;color:{AMARILLO};line-height:1.15;margin-top:6px}}.b{{font-size:16px;opacity:.85}}
+.barra{{position:absolute;left:44px;right:44px;top:1000px;display:flex;justify-content:space-between;font-size:17px;letter-spacing:.06em;color:#5d554c}}
+.cta{{position:absolute;left:0;right:0;top:1050px;display:flex;justify-content:center}}
+.pie{{position:absolute;left:64px;bottom:44px}}.rot{{position:absolute;right:24px;top:262px;color:#fff;opacity:.6;font-size:15px}}""")
+        return {"html": html, "familia": "C · Tabla de ahorro", "ref": "magichome", "palabra": "PRECIO",
+                "titulo": f"Busca tu modelo: te ahorras hasta {usd(max(f[3] for f in filas))}",
+                "texto": ("Black Friday: busca tu modelo y mira cuánto te ahorras.\n" + "\n".join(f"· {n} ({reg[r]}): −{usd(ah)}, queda en {usd(bf)} + IVA." for n, a, bf, ah, r in filas)
+                          + f"\nReservas con $600, que se descuentan completos del total. {FIN}\nEscríbenos PRECIO y te mandamos el de tu modelo.")}
+
+    # ═══ E · Catálogo por modelo (carrusel) ════════════════════════════════════════════════════════════════════════
+    def o4_catalogo(self) -> dict:
+        mods = [("cerca.png", "CARGO_M30_SUITE", SIERRA, "Suite de lujo 30 m²", "1 suite con baño · Quito y valles"),
+                ("estudio.png", "CARGO_O30", SIERRA, "Oficina de lujo 30 m²", "baño y mesón · Quito y valles"),
+                ("valle-exterior.png", "CARGO_C60_2D", SIERRA, "Casa de lujo 60 m²", "2 dormitorios y 2 baños · Quito y valles"),
+                ("amanecer.png", "CARGO_S60_1D", COSTA, "Suite de lujo 60 m²", "1 dormitorio amplio · Costa, flete incluido")]
+        total = len(mods) + 1
+        lams = []
+        for i, (f, c, r, n, sub) in enumerate(mods, 1):
+            antes, bf, ah = self.p(c, r)
+            lams.append(base(f"""{DISPLAY}
+<div class="mono tag">BLACK FRIDAY · −{self.pct(c)} %</div><div class="num mono">{i:02d} / {total:02d}</div>
+<div class="marco"><img src="{b64(R2 / f)}"></div>
+<div class="pieza"><div class="n sans">{n}</div><div class="sub sans">{sub}</div>
+ <div class="pr"><span class="bf">{usd(bf)}</span><span class="iva mono">+ IVA</span><s class="sans">{usd(antes)}</s></div></div>
+<div class="pie">{marca(TINTA, 'icono')}</div><div class="rot mono">render del modelo</div>""", f"""
+body{{background:#fff;color:{TINTA}}}.tag{{position:absolute;left:64px;top:60px;font-size:22px;letter-spacing:.14em;background:{TINTA};color:#fff;padding:10px 16px}}
+.num{{position:absolute;right:64px;top:66px;font-size:22px;opacity:.6}}
+.marco{{position:absolute;left:64px;right:64px;top:140px;height:760px;border-radius:24px;overflow:hidden}}.marco img{{width:100%;height:100%;object-fit:cover}}
+.pieza{{position:absolute;left:64px;right:64px;top:930px}}.n{{font-size:54px;font-weight:800}}.sub{{font-size:28px;color:#5d554c;margin-top:4px}}
+.pr{{display:flex;align-items:baseline;gap:16px;margin-top:14px}}.bf{{font-family:'Archivo Black';font-size:84px}}.iva{{font-size:22px}}
+.pr s{{font-size:38px;color:#8d857b;text-decoration-color:{ROJO};text-decoration-thickness:4px}}
+.pie{{position:absolute;left:64px;bottom:44px}}.rot{{position:absolute;right:76px;top:868px;color:#fff;opacity:.7;font-size:15px}}"""))
+        lams.append(base(f"""{DISPLAY}
+<div class="num mono">{total:02d} / {total:02d}</div>
+<div class="t">BLACK<br>FRIDAY</div>
+<div class="sans s">Precio final con el flete dentro.<br>Reservas con $600, que se descuentan del total.</div>
+<div class="mono f">HASTA EL VIERNES 27·11 · 23:59</div>
+<div class="cta">{boton('PRECIO', 'y te mandamos el de tu modelo', oscuro=False)}</div>
+<div class="pie">{marca(CREMA)}</div>""", f"""
+body{{background:{TINTA};color:#fff}}.num{{position:absolute;right:64px;top:66px;font-size:22px;opacity:.6}}
+.t{{position:absolute;left:64px;top:200px;font-family:'Archivo Black';font-size:200px;line-height:.86}}
+.s{{position:absolute;left:64px;top:620px;font-size:38px;line-height:1.3}}.f{{position:absolute;left:64px;top:780px;font-size:24px;letter-spacing:.12em;color:{AMARILLO}}}
+.cta{{position:absolute;left:64px;top:860px}}.pie{{position:absolute;left:64px;bottom:44px}}"""))
+        lineas = []
+        for f, c, r, n, sub in mods:
+            a, bf, ah = self.p(c, r)
+            lineas.append(f"· {n} ({sub}): {usd(bf)} + IVA, antes {usd(a)}.")
+        return {"laminas": lams, "familia": "E · Catálogo por modelo (carrusel)", "ref": "almostheaven", "palabra": "PRECIO",
+                "titulo": "Black Friday, modelo por modelo",
+                "texto": ("Black Friday, modelo por modelo:\n" + "\n".join(lineas) + f"\nReservas con $600, que se descuentan completos del total. {FIN}\nEscríbenos PRECIO y te mandamos el de tu modelo.")}
+
+    # ═══ F · Byron y sello ═════════════════════════════════════════════════════════════════════════════════════════
+    def o4_byron_sello(self) -> dict:
+        c, r = "CARGO_C60_2D", SIERRA
+        antes, bf, ah = self.p(c, r)
+        html = base(f"""{DISPLAY}
+<div class="t serif">Tu casa de lujo,<br><i>construida por<br>nuestro equipo.</i></div>
+<div class="sans s">Fábrica e instalación con 321.<br>Este Black Friday, con {self.pct(c)} % menos.</div>
+<img class="foto" src="{b64(MP / o3.CASCO)}">
+<div class="sello"><span class="g">−{self.pct(c)}</span><span class="pc">%</span></div>
+<div class="cinta c1 mono">BLACK FRIDAY · BLACK FRIDAY · BLACK FRIDAY · BLACK FRIDAY</div>
+<div class="dato"><div class="mono k">CASA 60 m² · QUITO Y VALLES</div><div class="pr sans">{usd(bf)} <small>+ IVA</small></div><s class="sans">{usd(antes)}</s></div>
+<div class="cta">{boton('TERRENO', 'y te mandamos el precio para tu terreno')}</div>
+<div class="pie">{marca(TINTA, 'icono')}</div>""", f"""
+body{{background:#fbf8f2;color:{TINTA}}}
+.t{{position:absolute;left:60px;top:60px;width:440px;font-size:70px;line-height:1;z-index:2}}.t i{{color:{MADERA}}}
+.s{{position:absolute;left:60px;top:380px;width:440px;font-size:27px;line-height:1.35;color:#3b352f;z-index:2}}
+.foto{{position:absolute;right:0;top:0;width:540px;height:1350px;object-fit:cover;object-position:4% 85%}}
+.sello{{position:absolute;left:210px;top:540px;width:290px;height:290px;border-radius:50%;background:{AMARILLO};display:flex;align-items:center;justify-content:center;
+ transform:rotate(-10deg);box-shadow:0 14px 30px rgba(0,0,0,.25);z-index:3}}.g{{font-family:'Archivo Black';font-size:112px;line-height:1}}.pc{{font-family:'Archivo Black';font-size:54px}}
+.cinta{{position:absolute;left:-80px;right:-80px;bottom:300px;background:{TINTA};color:#fff;font-size:26px;letter-spacing:.2em;padding:14px 0;transform:rotate(-6deg);white-space:nowrap;z-index:2}}
+.dato{{position:absolute;left:60px;top:880px;z-index:2}}.k{{font-size:18px;letter-spacing:.1em}}.pr{{font-size:72px;font-weight:800;line-height:1.05}}.pr small{{font-size:26px;font-weight:400}}
+.dato s{{font-size:32px;color:#8d857b;text-decoration-color:{ROJO};text-decoration-thickness:4px}}
+.cta{{position:absolute;left:60px;bottom:120px;z-index:4}}.pie{{position:absolute;left:60px;bottom:44px;z-index:4}}""")
+        return {"html": html, "familia": "F · Byron y sello", "ref": "vinh", "palabra": "TERRENO",
+                "titulo": f"Tu casa de lujo, con {self.pct(c)} % menos",
+                "texto": (f"Tu casa de lujo, construida por nuestro equipo: fábrica e instalación con 321. Este Black Friday, con {self.pct(c)} % menos.\n"
+                          f"Casa de 60 m², 2 dormitorios, Quito y los valles: {usd(antes)} → {usd(bf)} + IVA.\nReservas con $600, que se descuentan completos del total. {FIN}\n"
+                          "Escríbenos TERRENO y te mandamos el precio para tu terreno."),
+                "revisa": "Foto real de Byron en obra (Biblioteca, material propio, 9-nov). El foco es el servicio, no «hablar con el CEO»."}
+
+    # ═══ G · Barra inferior (4:5 y 9:16) ═══════════════════════════════════════════════════════════════════════════
+    def _barra(self, alto: int) -> str:
+        c, r = "CARGO_C60_2D", SIERRA
+        antes, bf, ah = self.p(c, r)
+        hasta, _ = self.tope()
+        img_h = 560 if alto == 1350 else 720
+        return base(f"""{DISPLAY}
+<div class="t sans"><mark>{usd(ah)} menos</mark><br>en tu casa de lujo<br>de 60 m².</div>
+<img class="mod" src="{b64(R2 / 'valle-exterior.png')}">
+<div class="dato mono">QUITO Y VALLES · 2 DORMITORIOS · {usd(antes)} → {usd(bf)} + IVA · RESERVA $600</div>
+<div class="cta">{boton('TERRENO', 'y cotiza la tuya')}</div>
+<div class="barra"><span class="bfx">BLACK<br>FRIDAY</span><span class="hasta sans">TE AHORRAS HASTA</span><span class="cifra">{usd(hasta)}</span><span class="fin mono">HASTA EL<br>27·11 · 23:59</span></div>
+<div class="rot mono">render del modelo</div><div class="firmab">{marca(TINTA, 'icono')}</div>""", f"""
+.firmab{{position:absolute;right:60px;top:{1060 if alto == 1350 else 1290}px}}
+html,body{{height:{alto}px}}body{{background:#f2f2f0;color:{TINTA}}}
+.t{{position:absolute;left:60px;top:60px;font-size:{88 if alto == 1350 else 104}px;font-weight:800;line-height:1.02;letter-spacing:-.02em}}
+mark{{background:{AMARILLO};color:{TINTA};padding:0 10px}}
+.mod{{position:absolute;left:60px;right:60px;top:{340 if alto == 1350 else 450}px;width:960px;height:{img_h}px;object-fit:cover;border-radius:20px}}
+.dato{{position:absolute;left:60px;right:60px;top:{920 if alto == 1350 else 1200}px;font-size:19px;letter-spacing:.04em;color:#4a443d}}
+.cta{{position:absolute;left:60px;top:{970 if alto == 1350 else 1250}px}}
+.barra{{position:absolute;left:40px;right:40px;bottom:{50 if alto == 1350 else 380}px;background:{AMARILLO};border:4px solid {TINTA};display:flex;align-items:center;gap:22px;padding:18px 26px}}
+.bfx{{font-family:'Archivo Black';font-size:34px;line-height:.95}}.hasta{{font-size:24px;font-weight:700}}.cifra{{font-family:'Archivo Black';font-size:70px;line-height:1}}
+.fin{{margin-left:auto;font-size:18px;text-align:right}}.rot{{position:absolute;right:76px;top:{870 if alto == 1350 else 1140}px;color:#fff;opacity:.7;font-size:15px}}""")
+
+    def _g_meta(self) -> dict:
+        c, r = "CARGO_C60_2D", SIERRA
+        antes, bf, ah = self.p(c, r)
+        hasta, donde = self.tope()
+        return {"familia": "G · Barra inferior", "ref": "hackmotion", "palabra": "TERRENO",
+                "titulo": f"{usd(ah)} menos en tu casa de lujo",
+                "texto": (f"{usd(ah)} menos en tu casa de lujo de 60 m². Quito y los valles, 2 dormitorios: {usd(antes)} → {usd(bf)} + IVA.\n"
+                          f"Black Friday: te ahorras hasta {usd(hasta)} según el modelo ({donde}). Reservas con $600, que se descuentan completos del total. {FIN}\n"
+                          "Escríbenos TERRENO y cotiza la tuya.")}
+
+    def o4_barra(self) -> dict:
+        return {"html": self._barra(1350), **self._g_meta()}
+
+    def o4_barra_historia(self) -> dict:
+        return {"html": self._barra(1920), "alto": 1920, **self._g_meta(), "familia": "G · Barra inferior (historia 9:16)"}
+
+    # ═══ H · Cartel popular (negro y rojo) ═════════════════════════════════════════════════════════════════════════
+    def o4_cartel_negro(self) -> dict:
+        c, r = "CARGO_C60_2D", SIERRA
+        antes, bf, ah = self.p(c, r)
+        html = base(f"""{DISPLAY}
+<div class="t">BLACK FRIDAY</div>
+<div class="sub mono">CASAS DE LUJO EN CONTENEDOR · 321</div>
+<img class="mod" src="{b64(R2 / 'valle-exterior.png')}">
+<div class="pct">{self.pct(c)}<span>%</span></div><div class="off sans">MENOS</div>
+<div class="txt sans">Casa 60 m² en Quito y valles: <b>{usd(bf)} + IVA</b> <s>{usd(antes)}</s></div>
+<div class="wa sans"><span class="ic">WhatsApp</span> {WA}</div>
+<div class="mono f">ESCRIBE «PRECIO» · HASTA EL 27·11 · 23:59 · RESERVA $600</div>
+<div class="pie">{marca()}</div><div class="rot mono">render del modelo</div>""", f"""
+body{{background:#0b0b0b;color:#fff}}.t{{position:absolute;left:0;right:0;top:60px;text-align:center;font-family:'Archivo Black';font-size:118px;letter-spacing:-.01em}}
+.sub{{position:absolute;left:0;right:0;top:205px;text-align:center;font-size:22px;letter-spacing:.2em;color:{AMARILLO}}}
+.mod{{position:absolute;left:70px;top:290px;width:470px;height:470px;object-fit:cover;border-radius:50%;border:6px solid #fff}}
+.pct{{position:absolute;right:50px;top:300px;font-family:'Archivo Black';font-size:250px;line-height:1;color:{AMARILLO}}}.pct span{{font-size:130px}}
+.off{{position:absolute;right:70px;top:600px;font-size:64px;font-weight:800}}
+.txt{{position:absolute;left:0;right:0;top:880px;text-align:center;font-size:40px}}.txt s{{opacity:.6;font-size:32px;margin-left:8px}}
+.wa{{position:absolute;left:90px;right:90px;top:970px;background:#25d366;color:#08240f;border-radius:20px;text-align:center;font-size:70px;font-weight:800;padding:18px 0}}
+.wa .ic{{font-size:30px;font-weight:700;margin-right:10px;vertical-align:middle}}
+.f{{position:absolute;left:0;right:0;top:1130px;text-align:center;font-size:20px;letter-spacing:.1em}}
+.pie{{position:absolute;left:64px;bottom:44px}}.rot{{position:absolute;right:24px;bottom:18px;opacity:.5;font-size:15px}}""")
+        return {"html": html, "familia": "H · Cartel popular (negro)", "ref": "lunaskin", "palabra": "PRECIO",
+                "titulo": f"BLACK FRIDAY: {self.pct(c)} % menos",
+                "texto": (f"BLACK FRIDAY en casas de lujo en contenedor: {self.pct(c)} % menos en los modelos de 60 m² o más.\n"
+                          f"Casa de 60 m² en Quito y los valles: {usd(bf)} + IVA (antes {usd(antes)}).\nReservas con $600. {FIN}\n"
+                          f"Escríbenos PRECIO al WhatsApp {WA}.")}
+
+    def o4_cartel_rojo(self) -> dict:
+        hasta, donde = self.tope()
+        html = base(f"""{DISPLAY}
+<div class="banda"></div>
+<div class="t">BLACK<br>FRIDAY</div>
+<div class="mono sub">EN CASAS DE LUJO EN CONTENEDOR</div>
+<div class="hasta sans">TE AHORRAS HASTA</div>
+<div class="cifra">{usd(hasta)}</div>
+<div class="sans q">según el modelo y la región · + IVA · reserva $600</div>
+<div class="wa sans">WhatsApp {WA}</div>
+<div class="sans esc">Escribe <b>PRECIO</b> y te mandamos el de tu modelo</div>
+<div class="mono f">HASTA EL VIERNES 27 DE NOVIEMBRE · 23:59</div>
+<div class="pie">{marca()}</div>""", f"""
+body{{background:{ROJO};color:#fff}}.banda{{position:absolute;left:0;right:0;top:0;height:470px;background:#0b0b0b}}
+.t{{position:absolute;left:64px;top:56px;font-family:'Archivo Black';font-size:170px;line-height:.88}}
+.sub{{position:absolute;left:64px;top:400px;font-size:22px;letter-spacing:.18em;color:{AMARILLO}}}
+.hasta{{position:absolute;left:64px;top:520px;font-size:48px;font-weight:800}}
+.cifra{{position:absolute;left:56px;top:570px;font-family:'Archivo Black';font-size:250px;line-height:1;letter-spacing:-.03em;color:#fff;text-shadow:0 8px 0 #0b0b0b}}
+.q{{position:absolute;left:64px;top:840px;font-size:28px;opacity:.95}}
+.wa{{position:absolute;left:64px;right:64px;top:910px;background:#fff;color:#0b0b0b;border-radius:18px;text-align:center;font-size:72px;font-weight:800;padding:16px 0}}
+.esc{{position:absolute;left:64px;right:64px;top:1060px;text-align:center;font-size:32px}}.f{{position:absolute;left:0;right:0;top:1120px;text-align:center;font-size:20px;letter-spacing:.12em}}
+.pie{{position:absolute;left:64px;bottom:44px}}""")
+        return {"html": html, "familia": "H · Cartel popular (rojo)", "ref": "infertec", "palabra": "PRECIO",
+                "titulo": f"BLACK FRIDAY: te ahorras hasta {usd(hasta)}",
+                "texto": (f"BLACK FRIDAY en casas de lujo en contenedor: te ahorras hasta {usd(hasta)}, según el modelo y la región ({donde}).\n"
+                          f"10 % menos en los de 60 m² o más; 5 % en los de 30 m². Precio final con el flete dentro, + IVA. Reservas con $600. {FIN}\n"
+                          f"Escríbenos PRECIO al WhatsApp {WA} y te mandamos el de tu modelo.")}
+
+
+ORDEN = ["o4_sello_valle", "o4_sello_mar", "o4_tachado_noche", "o4_bajo", "o4_tabla", "o4_catalogo", "o4_byron_sello", "o4_barra",
+         "o4_barra_historia", "o4_cartel_negro", "o4_cartel_rojo"]
+
+
+def main() -> None:
+    a = argparse.ArgumentParser()
+    a.add_argument("--solo")
+    x = a.parse_args()
+    SALIDA.mkdir(exist_ok=True)
+    o = Ola4()
+    ids = [x.solo.replace("-", "_")] if x.solo else ORDEN
+    ruta = AQUI / "ola4.json"
+    salida = {p["id"]: p for p in (json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else [])}
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        nav = pw.chromium.launch(channel="chrome")
+        for f in ids:
+            p = getattr(o, f)()
+            pid = f.replace("_", "-")
+            alto = p.get("alto", 1350)
+            pag = nav.new_page(viewport={"width": 1080, "height": alto})
+
+            def dibuja(html: str, destino: Path) -> None:
+                pag.set_content(html, wait_until="networkidle")
+                pag.evaluate("document.fonts.ready")
+                pag.screenshot(path=str(destino), type="jpeg", quality=82)   # JPG liviano (Supabase solo lo necesario)
+
+            if "html" in p:
+                dibuja(p["html"], SALIDA / f"{pid}.jpg")
+                archivos = [f"salida/{pid}.jpg"]
+            else:
+                archivos = []
+                for i, h in enumerate(p["laminas"], 1):
+                    dibuja(h, SALIDA / f"{pid}-{i:02d}.jpg")
+                    archivos.append(f"salida/{pid}-{i:02d}.jpg")
+            pag.close()
+            formato = ("historia 9:16" if alto == 1920 else f"carrusel 4:5 · {len(archivos)} láminas" if len(archivos) > 1 else "foto 4:5")
+            previo = salida.get(pid, {})
+            salida[pid] = {"id": pid, "familia": p["familia"], "formato": formato, "archivos": archivos, "black_friday": True,
+                           "referente": REF[p["ref"]], "titulo": p["titulo"], "texto": p["texto"], "palabra": p["palabra"],
+                           "revisa": p.get("revisa", "Precios del Catálogo 321 en vivo, precio final con el flete dentro (+ IVA). Renders de IA con «render del modelo»."),
+                           **({"urls": previo["urls"]} if "urls" in previo else {})}
+            print("ok", pid, archivos[0], flush=True)
+        nav.close()
+    orden = [i.replace("_", "-") for i in ORDEN]
+    ruta.write_text(json.dumps([salida[k] for k in orden if k in salida], ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
