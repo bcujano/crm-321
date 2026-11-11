@@ -77,6 +77,11 @@ graphics tome como estilo; si se repite no hace dos veces el mismo estilo».
 - **Contenido → producción:** `rellenarAgenda` toma el guardado sin usar más antiguo que le sirve a la cuenta (guardado por esa cuenta o de un
   tema de su línea: IA → AiUDA/Byron; arquitectura/obra/inmobiliario → 321/Byron) y lo adjunta como referencia a recrear; queda marcado
   `usado_en` para no recrearlo dos veces.
+- **Primera lectura real (2026-11-10, navegador integrado de Claude, sesión iniciada por Byron):** @soybyroncujano 40 (21 contenido,
+  19 motion graphics) y @tresdosuno.inmo 40. Instagram ya no responde JSON en `accounts/current_user` y da 429 en `users/<id>/info`:
+  la cuenta se lee del HTML de la página (`leer-guardados.js`). La página de Instagram no deja enviar a otro servidor (CSP): los datos se
+  pasan navegando a un receptor local (`http://127.0.0.1:<puerto>/#<json>`) que los guarda en un archivo y luego `enviar-guardados.mjs`.
+  Ojo: el tope de 2 estilos es **por tanda de 10**, no por día: la primera lectura pidió 14 estilos a la PC.
 - **Falta:** sesión de Instagram en el navegador de la tarea para cada cuenta (no se pueden escribir contraseñas por Byron) y la tarea
   programada diaria. Resumen: `node --env-file=C:/dev/crm-321/.env.local scripts/guardados/enviar-guardados.mjs --resumen`.
 
