@@ -9,6 +9,26 @@
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-11 (leído 08:15 Ecuador; 10-nov completo y 11-nov parcial)** · Gasto total de las tres cuentas desde el 10-nov: **$5,49**
+  (todo 321; AiUDA con 4 campañas en pausa y $0; Byron sin campañas publicadas). Por día según Meta: **10-nov $4,47** y 11-nov $1,02
+  hasta la lectura. El 10 pasó de los $3 del conjunto (Meta puede gastar de más un día y compensar en la semana), sin llegar al techo de
+  $6/día. Black Friday 321 acumulado: 1.328 impresiones, alcance 1.039, frecuencia 1,28, **20 conversaciones de WhatsApp a $0,27**.
+  - Por anuncio, acumulado (gasto · impresiones · alcance · frecuencia · clics · costo por clic · conversaciones · costo por
+    conversación): o3-tachado $3,09 · 863 · 702 · 1,23 · 97 · $0,03 · **11** · $0,28 | o3-reloj $2,04 · 386 · 321 · 1,20 · 38 · $0,05 ·
+    **8** · $0,26 | o3-esperar $0,22 · 41 · 38 · 1,08 · 0 · — · 0 | o3-obra $0,09 · 32 · 31 · 1,03 · 2 · $0,05 · 1 · $0,09 | o3-byron
+    $0,05 · 6 · 4 · 1,5 · 1 · $0,05 · 0 | o3-modelos $0 · 0 impresiones. Los 6 activos y aprobados; ninguno rechazado.
+  - **Meta reparte casi todo en dos anuncios:** tachado y reloj llevan el 93 % del gasto; el 11-nov solo ha salido tachado. Los otros
+    cuatro suman $0,36: con eso no se puede decir si son buenos o malos.
+  - CRM desde el 10-nov: 22 leads (19 WhatsApp, 3 Instagram). **13 con `ctwa_clid`** (9 del 10 y 4 del 11, todos canal inmo, ninguno de
+    prueba) y 1 más con anuncio pero sin clic. Por anuncio: tachado 10 (8 nuevo, 1 contactado, 1 cerrado perdido) y reloj 4 (2 nuevo,
+    1 contactado, 1 cerrado perdido, sin motivo anotado). `meta_eventos`: **13 LeadSubmitted enviados, 0 fallidos**; 0 QualifiedLead;
+    0 Purchase. Cobros pagados de esos leads: 0.
+  - **Diferencia Meta ↔ CRM:** 20 conversaciones contra 14 leads con anuncio. En reloj son 8 contra 4, y reloj solo gastó el 10-nov, el
+    día del bloqueo de Supabase (sin leads entre las 14:04 y las 20:17). No está comprobado que los 6 que faltan se perdieran ahí.
+  - Decisión propuesta: no apagar ni meter nada hoy. Nadie gastó $3 sin conversación; tachado ($0,28) y reloj ($0,26) cuestan lo mismo;
+    el $0,09 de obra es una sola conversación y no significa nada. Lo que sí pesa: 9 de los 13 leads siguen en «nuevo» y ninguno está
+    calificado. Para el corte del 13: con $3/día Meta no va a probar los seis, así que el corte será tachado contra reloj más cuáles
+    de los que no salen se cambian por o3-tradicional y o3-600.
 - **2026-11-10 (leído 08:15 Ecuador, día 1 parcial)** · Gasto total de las tres cuentas: **$0,55** (todo 321; Byron y AiUDA $0, nada
   activo ahí). Techo de $6/día: sin pasarse. Black Friday 321: 124 impresiones, alcance 103, frecuencia 1,17, **3 conversaciones de
   WhatsApp** a $0,14 cada una (según Meta).
