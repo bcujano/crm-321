@@ -23,10 +23,10 @@ lo de la campaña. Historia completa: `docs/handoff/marketing.md` §0.34 a §0.4
   con el flete incluido. Se muestra el precio final y el ahorro sin IVA: «−10 % · ahorras $4.235 + IVA».
 - La reserva de $600 solo asegura el precio y se descuenta completa del total. 10 días para firmar, 100 % de vuelta si desiste en el plazo.
 - **Nunca:** «Ahorras $600», «$600 vale $1.200», flete aparte, número de cupos, «tanda», «diciembre», crédito acompañado, informe del
-  predio, «ves tu casa por videollamada», «constructor desde 2015», «IA».
+  predio, «ves tu casa por videollamada», «constructor desde 2015», «IA», factibilidad (Byron, 2026-11-11: no es bono de cargotectura).
 - Solo «Cupos limitados». Fecha siempre «27 de noviembre». Byron: «CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones
   Inmobiliarias»; gancho «habla directo con el CEO, gratis» (videollamada de 20 min).
-- Bonos: 20 min gratis con el CEO, estudio de mercado básico, factibilidad, inspección preentrega con informe firmado, 3 meses de
+- Bonos: 20 min gratis con el CEO, estudio de mercado básico, inspección preentrega con informe firmado, 3 meses de
   administración de Airbnb sin comisión (si 321 administra) y la suite publicada en las cuentas de 321. Sin total sumado.
 
 ## Archivos

@@ -14,7 +14,7 @@
     },
     "descuento_regla": "10 % en módulos de 60 m² o más, 5 % en los de 30 m²; sobre el precio del catálogo con el flete incluido"
   },
-  "caption_cola": "Black Friday de cargotectura, hasta el viernes 27 de noviembre de 2026 a las 23:59 (hora de Ecuador):\n· Hasta 10 % de descuento: 10 % en módulos de 60 m² o más (60, 90 y 120 m²) y 5 % en los de 30 m², sobre el precio con el flete incluido.\n· Aseguras el precio con una reserva de $600, que se descuenta completa del total.\n· Tienes 10 días para firmar. Si desistes dentro del plazo, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.\n· {cupos_frase}.\n· Videollamada gratis de 20 minutos con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias.\n· Bonos de quien reserva: estudio de mercado básico (en el catálogo de 321, {catbasico:ESTUDIO_MERCADO}), factibilidad del proyecto ({cat:FACTIBILIDAD}), inspección técnica preentrega con informe firmado ({cat:INSPECCION_PREENTREGA}), los 3 primeros meses de administración de Airbnb sin comisión si 321 administra tu proyecto (normalmente {cat:ADMIN_AIRBNB}) y tu suite publicada en las cuentas de 321.\n· Aseguras el precio 2026: en el primer trimestre de 2027 entran los precios nuevos del año.\nComenta {palabra} y {promesa}.\n#cargotectura #casascontenedor #blackfriday #ecuador #arquitecturadelujo",
+  "caption_cola": "Black Friday de cargotectura, hasta el viernes 27 de noviembre de 2026 a las 23:59 (hora de Ecuador):\n· Hasta 10 % de descuento: 10 % en módulos de 60 m² o más (60, 90 y 120 m²) y 5 % en los de 30 m², sobre el precio con el flete incluido.\n· Aseguras el precio con una reserva de $600, que se descuenta completa del total.\n· Tienes 10 días para firmar. Si desistes dentro del plazo, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.\n· {cupos_frase}.\n· Videollamada gratis de 20 minutos con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias.\n· Bonos de quien reserva: estudio de mercado básico (en el catálogo de 321, {catbasico:ESTUDIO_MERCADO}), inspección técnica preentrega con informe firmado ({cat:INSPECCION_PREENTREGA}), los 3 primeros meses de administración de Airbnb sin comisión si 321 administra tu proyecto (normalmente {cat:ADMIN_AIRBNB}) y tu suite publicada en las cuentas de 321.\n· Aseguras el precio 2026: en el primer trimestre de 2027 entran los precios nuevos del año.\nComenta {palabra} y {promesa}.\n#cargotectura #casascontenedor #blackfriday #ecuador #arquitecturadelujo",
   "dias": [
     {
       "fecha": "2026-11-04",
@@ -188,22 +188,22 @@
       "fecha": "2026-11-11",
       "segmento": "sierra",
       "palabra": "TERRENO",
-      "angulo": "estudio de mercado y factibilidad",
-      "caption": "qué se puede construir en mi terreno\nQuien reserve en Black Friday recibe sin costo el estudio de mercado y la factibilidad del proyecto (en el catálogo de 321, {cat:FACTIBILIDAD}). Si tu proyecto no da, te lo decimos antes de que firmes.",
+      "angulo": "estudio de mercado",
+      "caption": "cuánto renta una casa contenedor en mi zona\nQuien reserve en Black Friday recibe sin costo el estudio de mercado básico (en el catálogo de 321, {catbasico:ESTUDIO_MERCADO}): lo que se renta y se vende cerca de tu terreno, para que decidas con datos antes de firmar.",
       "laminas": [
         {
           "foto": "byron/obra-equipo-planos",
           "t": "¿Qué se puede hacer en tu terreno?",
-          "s": "Antes de fabricar, se revisa."
+          "s": "Primero, los números de tu zona."
         },
         {
           "foto": "ayangue/06",
-          "t": "Estudio de mercado y factibilidad",
-          "s": "Sin costo para quien reserva. En el catálogo, la factibilidad cuesta {cat:FACTIBILIDAD}."
+          "t": "Estudio de mercado básico",
+          "s": "Sin costo para quien reserva. En el catálogo cuesta {catbasico:ESTUDIO_MERCADO}."
         },
         {
           "foto": "ayangue/03",
-          "t": "Si no da, te lo decimos antes",
+          "t": "Decides con datos",
           "s": "Antes de que firmes."
         }
       ]
@@ -477,7 +477,7 @@
       "segmento": "sierra",
       "palabra": "TERRENO",
       "angulo": "casa de campo",
-      "caption": "casa de campo en contenedor en la Sierra\nCasa de lujo de 90 m² con 3 dormitorios en Quito y los valles: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra}) ({cm2:CARGO_C90_3D:sierra} por m²). Quien reserve hasta el viernes 27 de noviembre asegura el precio 2026 y recibe el estudio de mercado y la factibilidad sin costo.",
+      "caption": "casa de campo en contenedor en la Sierra\nCasa de lujo de 90 m² con 3 dormitorios en Quito y los valles: {cprecio:CARGO_C90_3D:sierra} + IVA ({cahorro:CARGO_C90_3D:sierra}) ({cm2:CARGO_C90_3D:sierra} por m²). Quien reserve hasta el viernes 27 de noviembre asegura el precio 2026 y recibe el estudio de mercado básico sin costo.",
       "laminas": [
         {
           "foto": "ayangue/06",
@@ -491,7 +491,7 @@
         },
         {
           "foto": "ayangue/05",
-          "t": "Con estudio de mercado y factibilidad",
+          "t": "Con estudio de mercado básico",
           "s": "Sin costo para quien reserva en Black Friday."
         }
       ]

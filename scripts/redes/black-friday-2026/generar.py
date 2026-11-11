@@ -317,7 +317,7 @@ def lamina_foto(l: dict, n: int) -> str:
 
 # Lo que lleva la reserva de Black Friday (COMERCIAL 321, 2026-11-03). Los precios de cada bono van en el texto, no aquí.
 BONOS_LAMINA = ["10 días para firmar · 100 % de vuelta si desistes", "20 minutos gratis con Byron Cujano, CEO de 321",
-                "Estudio de mercado y factibilidad del proyecto", "Inspección preentrega con informe firmado",
+                "Estudio de mercado básico", "Inspección preentrega con informe firmado",
                 "3 meses de administración de Airbnb sin comisión", "Tu suite publicada en las cuentas de 321",
                 "Precio 2026 asegurado"]
 
@@ -561,8 +561,8 @@ def hacer_dia(nav, d: Datos, crm: CRM | None, dia: dict) -> None:
     jpgs = [dibujar(nav, h, 1080, 1350, carpeta / f"lamina-{i + 1:02d}.jpg", semilla, i) for i, h in enumerate(htmls)]
     alts = [f"Foto de {CATALOGO_FOTOS[l['foto']]['obra']}. Texto: «{l['t']}». {l['s']}" for l in laminas] + [
         "Fondo negro. «Hasta 10 % de descuento en Black Friday»: 10 % en módulos de 60 m² o más y 5 % en los de 30 m², precio asegurado con una reserva de $600 que se descuenta completa del total, hasta el viernes 27 de noviembre a las 23:59; 10 días para firmar con 100 % de vuelta si desistes, "
-        + d.llenar("{cupos_frase}", fecha).lower() + ", 20 minutos gratis con Byron Cujano, CEO de 321, estudio de mercado y "
-        "factibilidad del proyecto, inspección preentrega con informe firmado, 3 meses de administración de Airbnb sin comisión, tu suite publicada en las cuentas "
+        + d.llenar("{cupos_frase}", fecha).lower() + ", 20 minutos gratis con Byron Cujano, CEO de 321, estudio de mercado "
+        "básico, inspección preentrega con informe firmado, 3 meses de administración de Airbnb sin comisión, tu suite publicada en las cuentas "
         "de 321 y precio 2026 asegurado.",
         f"Fondo oscuro sobre {CATALOGO_FOTOS[f_cierre]['obra']}. «Comenta {palabra} y {promesa}». Hasta el viernes 27 de noviembre, 23:59."]
     refs = referentes_de_pieza()   # dibujar() ya comprobó que cada lámina con foto ajena muestra su etiqueta

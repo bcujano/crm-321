@@ -3,6 +3,15 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.46 · 2026-11-11 — Black Friday: la factibilidad ya no es bono (LEER antes de tocar la campaña)
+
+- Byron (vía COMERCIAL 321): «quita factibilidad de cargotectura». Quedan 5 bonos: 20 min con el CEO, estudio de mercado básico, inspección
+  preentrega con informe firmado, 3 meses de administración de Airbnb sin comisión y la suite publicada en las cuentas de 321.
+- Corregido en `scripts/redes/black-friday-2026/` (`campana.json`, `generar.py`, `LEEME.md`) y rehechos con `--corregir-programadas` los 10
+  carruseles pendientes del 12 al 24-nov y sus historias (hora y aprobación intactas). Verificado: 0 de 45 pendientes dicen «factibilidad».
+- El 17-nov no se pudo rehacer porque su lámina usa `ayangue/04` (marcada para no usarse); no tiene piezas pendientes (carrusel cancelado).
+- Lo ya publicado no se borra: quien reserve citándolo recibe la factibilidad igual (bf-web).
+
 ## §0.45 · 2026-11-07 (17:24) — Estudio local reiniciado con los referentes; R-V9RP resuelto
 
 - `C:\dev\postpro-321` pasó de `f24170d` a `32056d2` (`merge --ff-only`) y el estudio se reinició entre trabajos (`estudio_local`
