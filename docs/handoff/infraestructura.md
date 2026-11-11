@@ -32,7 +32,9 @@ que poner `POSTPRO_LEGACY=1` en Railway, **no** hacerlo sin necesidad. Para comp
 3. **«Seguimiento Automático 321 V6.1» (`xBmNcOiaWP9YxBCP`)**: ~11 % de corridas fallan en «Marcar Enviado CRM»: `/api/webhook`
    `mark_follow_up_done` responde 500 con `PGRST102 Empty or invalid json` (intermitente, PostgREST/Supabase). **El follow-up sí queda marcado
    `sent`** (verificado con el id `b0d582af…`), por eso no hay doble envío; se puede perder la actividad del lead y el contador. Arreglo = código
-   (idempotente + try/catch aparte) en `src/app/api/webhook/route.ts`: es del área Agente/Seguimiento, avisada.
+   (idempotente + try/catch aparte) en `src/app/api/webhook/route.ts`: es del área Agente/Seguimiento. **RESUELTO el 2026-11-11** por esa sesión
+   (commit `08b63baa`, verificado en `origin/main`): ahora responde 200 aunque falle Supabase al registrar actividad/lead. Falta comprobar que en
+   las próximas corridas de V6.1 ya no aparezca el error en «Marcar Enviado CRM».
 4. **«Post Pro – Publicar Programadas» (`EUOjH9vDVTkvaGnl`)**: `GET /api/post-pro/schedule` → 500 «Reel timeout». El reel tarda más que el límite.
    Del área Marketing (avisada).
 5. **Google Sheets**: `appendFollowUpLog: The caller does not have permission` (no bloqueante). La service account perdió permiso sobre la hoja
