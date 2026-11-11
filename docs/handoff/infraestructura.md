@@ -19,7 +19,7 @@ Dentro de `ai-generated-ads`: `contenido-ia/` 2 079 MB (1 266 archivos: 1 046 MB
 
 **Hecho (nivel seguro, sin romper nada):** respaldo local de 131 archivos / 490 MB en `C:\dev\respaldo-supabase\<bucket>\<ruta>` (fuera del repo):
 117 archivos de piezas canceladas o con error (313 MB), 6 de `reels/` y `pruebas/` de más de 30 días (59 MB) y 8 temporales de abril en `post-pro-temp` (142 MB).
-Estado: respaldados Y **borrados de Supabase el 2026-11-11 con el visto bueno de Byron** (131 archivos, 514 MB; antes de borrar se verificó que cada uno existiera en el respaldo con el mismo tamaño). El respaldo vive solo en el disco de la PC de Byron: conviene una segunda copia (Drive) si se quiere conservar.
+Estado: respaldados Y **borrados de Supabase el 2026-11-11 con el visto bueno de Byron** (131 archivos, 514 MB; antes de borrar se verificó que cada uno existiera en el respaldo con el mismo tamaño). El respaldo está en `C:\dev\respaldo-supabase\` y copiado a Drive: `G:\My Drive\Respaldos 321\supabase-2026-11-11\` (131 archivos, 490 MB, verificado).
 **Cloudflare R2 aprobado por Byron** como destino del material pesado; falta que él cree la cuenta/bucket y entregue las llaves (se guardan como variables de entorno, nunca en el repo ni en el chat). Después: mover `contenido-ia` publicado y `estudio/*` a R2 y apuntar el código a R2 (cambio del área Marketing/estudio, con aviso).
 Ese nivel baja de ≈4,4 GB a ≈3,9 GB: **no alcanza**; para llegar a 1 GB hay que sacar lo estructural:
 1. `contenido-ia/` de piezas ya publicadas (≈1 GB): una vez publicadas en Meta/IG ya no se necesita el archivo en Supabase; falta decidir qué ve el CRM en el historial (miniatura chica en lugar del video).
