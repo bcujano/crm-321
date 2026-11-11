@@ -37,6 +37,25 @@ Interés (guardados y compartidos por 1000, segundos vistos) · Conversación (c
 «EDITAR» 28 978 me gusta y 50 833 comentarios. Embudo TOFU/MOFU/BOFU. Aplicable: palabra + regalo real en cada pieza, plan por etapa del
 embudo con su indicador, probar texto corto contra largo.
 
+## 7. Aplicado 2026-11-11 (tarde), con las respuestas de Byron
+- **El Radar alimenta la producción** (`src/lib/marketing/radar-produccion.ts`): en producción continua, un turno toma primero un guardado y
+  el siguiente primero una idea del Radar de esa marca (publicación que pegó ≥3× lo normal de su cuenta, ≤180 días); si una fuente no tiene,
+  la otra. Orden: cuentas agregadas a mano (referentes y competencia) → virales comprobados → más veces. La pieza guarda `radar_pub` y
+  `radar_cuenta` (no se repite). Toma la idea, no el texto ni el dibujo. Prueba sin escribir: `npx tsx scripts/prueba-radar-produccion.mts`
+  (321: 75 ideas, Byron 129, AiUDA 107).
+- **Cuenta con varios estilos** (regla de Byron): «una cuenta da un solo estilo si es repetitivo; si tiene varios, se analizan, se califican y
+  se decide si nos convienen. No se copian estilos a la muda: solo si se ajusta a lo que hacemos y queremos lograr». Aplica a todo estilo que
+  salga de un guardado o del Radar (pedido a la sesión de reels/motor, §5).
+- **Fechas del año** en cada ficha (`produccion.fechas`: fecha, nombre, antes, enfoque por marca): décimos, utilidades, Black Friday, Navidad,
+  año nuevo, Carnaval, Semana Santa, Madre, Padre. Entran al encargo el mismo día y el anterior siempre, y antes 1 de cada 3 turnos.
+- **Regalos sin enlaces del almacenamiento** (`src/lib/enlace-propio.ts`, ruta `/descarga/<bucket>/<ruta>`): ebooks, archivos entregables y
+  regalos de palabras de AiUDA salen desde crm.321archlab.com o academy.321archlab.com; candado en `enviarWhatsApp`, `enviarNativo`,
+  `enviarPorChatwoot` y respuestas de redes. Expuestos antes: el ebook de contenedores y dos regalos de AiUDA (zip de dibujos, cotizador).
+- **@empresarios365** al Radar de AiUDA (referente): sistema contable Perseo para pymes; 548 seguidores, mediana 0-1 interacciones en 200
+  publicaciones (≈0,2 por día). Sirve por tema; no da ideas a la producción hasta que algo suyo pegue.
+- **Guardados automáticos:** tarea programada de la app «guardados-instagram-diario» (05:30) con la sesión de Byron en el navegador integrado;
+  lee la cuenta activa y las otras ya abiertas en el selector, sin contraseñas. Respaldo: `scripts/guardados/receptor.mjs`.
+
 ## 6. Propuesta por aprobar: director de marketing automático y orden con el Radar (2026-11-11)
 Byron: «que no se cruce con el radar de referentes… mis guardados siguen siendo fuente de referentes, contenido, ideas… todo automático,
 como si fuera mi gerente director de marketing».
@@ -67,5 +86,5 @@ Producción = ejecuta. El Radar y los guardados nunca crean estilos ni piezas di
 ## 5. Solicitudes a otras áreas
 | Para | Qué |
 |---|---|
-| Sesión de reels / motor (`postpro-321`) | La regla de la Mona Lisa ya está en `motor/estilos.py`, pero Byron ve estilos «totalmente diferentes» al referente (ej.: prefirió Plantas animadas a su v2). Propuesta: que la creación del estilo no termine sin `salida/lado_a_lado.jpg` y que la ficha del estilo muestre referencia y ejemplo lado a lado para que Byron apruebe la fidelidad. |
+| Sesión de reels / motor (`postpro-321`) | La regla de la Mona Lisa ya está en `motor/estilos.py`, pero Byron ve estilos «totalmente diferentes» al referente (ej.: prefirió Plantas animadas a su v2). Propuesta: que la creación del estilo no termine sin `salida/lado_a_lado.jpg` y que la ficha del estilo muestre referencia y ejemplo lado a lado para que Byron apruebe la fidelidad. **Y (2026-11-11):** antes de crear un estilo desde una cuenta, revisar sus publicaciones: si repite un lenguaje visual, un estilo; si tiene varios, calificar cada uno (marca, público, objetivo) y escribir en NOTAS.md cuáles convienen y por qué, sin crear los que no. |
 | Sesión de producción / panel de marca | Byron pidió un **panel de control** al configurar la creación de reels y carruseles: turnos, núcleo/prueba, ficha de uso del estilo y dirección creativa editables con su `<Ayuda>` (hoy viven solo en datos). |
