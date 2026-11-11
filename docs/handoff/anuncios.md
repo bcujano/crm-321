@@ -56,6 +56,15 @@ Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-no
     nada). Borradores sin publicar, como estaban: banco de rotación y venta rápida en 321, campaña de 7 anuncios en Byron.
 
 
+## 2026-11-11 · Ola 4 de Black Friday: referencias rascadas y encargo a Anuncios 321
+
+Byron: «quiero más opciones, quiero diseños, posters, ángulos… déjame verlos y decidimos para la ola 4. Full enfoque y agresivo Black Friday».
+- **Rascado:** biblioteca de anuncios de Meta, solo activos con imagen, 11-nov: «black friday» en EE. UU., México y Ecuador, más búsquedas de cabañas, modulares, casas pequeñas, lotes y contenedores. 389 anuncios, 144 imágenes revisadas (máximo 2 por anunciante). Inmobiliarias y constructoras en español con Black Friday: casi nada activo.
+- **Tablero para Byron:** https://claude.ai/artifact/F5fuGrjWq9Zv7gbdJdzFRw — 14 referencias en ocho familias: A sello de ahorro en dólares (Vehicentro Camiones EC, Jackery), B precio tachado (Jackery, Omi), C tabla de ahorro por tramo (Magic Home), D foto real sin diseño (SheShed, Studio Français, lotes de Brasil, bodega), E catálogo por modelo (Almost Heaven Saunas), F persona y sello (Vinh Giang), G barra inferior (HackMotion), H cartel popular (INFERTEC EC, Luna&Skin).
+- **Límite:** la biblioteca dice qué está activo y desde cuándo, no cuánto vende.
+- **Encargo:** a «Anuncios 321», 10–12 creativos en A, B, C, E, F, G y H, todo en borrador. La familia D espera la tanda nueva del banco de material.
+- Byron elige familias; nada va a Meta sin su «dale».
+
 ## 2026-11-11 · Rotación por turnos de los 6 anuncios de Black Friday 321 (aprobada por Byron)
 
 Byron: «necesito que el presupuesto se reparta en todos los anuncios… no quiero más adsets» · «rotar los anuncios me parece bien».
