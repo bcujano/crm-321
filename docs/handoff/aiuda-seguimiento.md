@@ -2,6 +2,16 @@
 
 Dueño único de esta área: la sesión «aiuda-seguimiento». Del lado de 321 solo toca los controles que impiden que las líneas se crucen.
 
+## 2026-11-10 · Victor sin respuesta; cada seguimiento deja nota en Chatwoot; prueba al número de Byron
+
+- Victor Jouve (DKB): paso 1 salió el 9-nov 9:00; sin respuesta (ni en Actividad ni en Chatwoot). Paso 2 (`aiuda_seguimiento_cliente`) el
+  viernes 13-nov desde las 9:00; paso 3 a los 10 días; luego cada 30.
+- `seguimiento.ts`: cada envío deja una NOTA PRIVADA en la bandeja de AiUDA (`bandejaAiuda()` en `lib/aiuda/chatwoot.ts`, lee
+  `academy_config` · `aiuda_bienvenida.chatwoot_bandeja`). Nota retroactiva del paso 1 de Victor: conversación 257.
+- Prueba pedida por Byron: la misma plantilla con las variables de Victor a +593996929624 → ok; nota en la conversación 258.
+  Script: `scripts/aiuda-pruebas/seguimiento-a-mi-numero.mts` (sale de verdad). Ojo: `ACADEMY_WA_*` son variables protegidas en Vercel
+  (bajan vacías); para correrlo local se toman de la bandeja 4 de Chatwoot (`provider_config`), nunca se imprimen.
+
 ## 2026-11-09 (4) · 5 palabras nuevas de anuncios (pedido de la sesión Anuncios AiUDA, con el «dale» de Byron vía ADS)
 
 - FICHAS (curso «Fichas y descripciones que venden»), DIBUJOS y COTIZADOR (regalos de descarga del bucket academy-medios/regalos/descargas/aiuda),
