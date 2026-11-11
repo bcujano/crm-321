@@ -29,6 +29,17 @@
   | 321-44 | o4-cartel-negro | H · cartel negro | PRECIO |
   | 321-45 | o4-cartel-rojo | H · cartel rojo | PRECIO |
 
+- **Versión 2 (2026-11-11, tras la elección de Byron):** entran 321-35 a 42, 44 y 45. La 321-43 queda intacta.
+  - Clase `Ola4v2` en `ola4.py`.
+  - «BLACK FRIDAY» gigante en todas, y se quitó «Black Friday Sale».
+  - Las fotos se ven más: menos velo, imagen más grande.
+  - La tabla se rehízo en negro con el ahorro en amarillo gigante.
+  - La 321-44 ahora dice «hasta 10 %» (5 % en 30 m²).
+  - **Una imagen distinta por pieza:**
+    - Fotos reales del banco de material propio (tanda del iPhone, `G:\My Drive\Material 321\_procesado`): dormitorio con ventanal al
+      mar (36), interior de contenedor transformado (37), contenedor en el patio (39, 44) y Byron con los brazos abiertos en la losa (41).
+    - Dos renders nuevos con gpt-image-2: casa de 60 m² de noche (40) y sala luminosa (42).
+  - En Storage se reemplazaron los JPG con el mismo nombre; no se acumulan.
 - **Reglas cumplidas:**
   - Las cifras salen del catálogo en vivo, con el precio final y el flete dentro.
   - Usa los descuentos del 10 % y el 5 %, la reserva de $600 y el cierre del 27-nov a las 23:59.
