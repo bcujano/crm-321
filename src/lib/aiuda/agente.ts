@@ -21,6 +21,7 @@ import { fraseComponentes } from './bienvenida-reglas'
 import { empresaDe, enlacePropuesta, primerNombre } from './seguimiento-reglas'
 import { leerConfig } from './seguimiento'
 import { detectarPalabra, etiquetasDePalabra, palabrasDelLead, respuestaPalabra, type PalabraAnuncio } from './palabras-anuncio'
+import { enlacePropio } from '@/lib/enlace-propio'
 
 const db = () => getServiceClient()
 const MODELO = process.env.ACADEMY_AGENTE_MODELO || 'gpt-4.1-mini'
@@ -39,7 +40,9 @@ async function leerPalabras(): Promise<PalabraAnuncio[]> {
   const { data } = await db().from('academy_config').select('valor').eq('clave', 'aiuda_palabras_anuncio').maybeSingle()
   const v = data?.valor as { palabras?: PalabraAnuncio[] } | PalabraAnuncio[] | null | undefined
   const lista = Array.isArray(v) ? v : v?.palabras
+  // Regalos desde nuestro dominio, nunca con la dirección del almacenamiento (Byron, 2026-11-11)
   return (lista || []).filter((x) => x?.palabra && x?.tipo && (x.tipo === 'curso' ? x.curso_slug : x.url))
+    .map((x) => ({ ...x, ...(x.url ? { url: enlacePropio(x.url, 'academy') } : {}), ...(x.diagnostico_url ? { diagnostico_url: enlacePropio(x.diagnostico_url, 'academy') } : {}) }))
 }
 
 /** Turno del agente de AiUDA: decide si responde la parte de cursos (Academy) o el setter de AiUDA, sin cruzar nunca con 321. */

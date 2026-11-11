@@ -9,6 +9,7 @@ import { GERENTES, type Departamento } from '@/lib/agente/gerentes'
 import { appHost, telefonoDireccion } from '@/lib/empresa'
 import { activa } from '@/lib/automatizaciones'
 import { ENVIO_DEMO, esTelefonoDemo } from '@/lib/demo'
+import { sinEnlacesDelProveedor } from '@/lib/enlace-propio'
 
 const WA_PHONE_ID = process.env.META_WHATSAPP_PHONE_ID || '937260122807094'
 const DIRECCION = telefonoDireccion()
@@ -46,7 +47,7 @@ export async function enviarWhatsApp(telefono: string, texto: string, opts: { ph
   const to = telefono.replace(/\D/g, '')
   const url = `https://graph.facebook.com/v22.0/${opts.phoneId || WA_PHONE_ID}/messages?access_token=${token}`
   const enviar = (cuerpo: object) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, ...cuerpo }) }).then((r) => r.json())
-  let r = await enviar({ type: 'text', text: { body: texto.slice(0, 4000) } })
+  let r = await enviar({ type: 'text', text: { body: sinEnlacesDelProveedor(texto).slice(0, 4000) } })
   if (r.error && [131047, 131026, 470].includes(r.error.code) && opts.plantilla === false && opts.plantillaPropia) {
     // Sin plantilla general (p. ej. el número de AiUDA): solo la plantilla propia del caso, en ese mismo número.
     const p = await enviar({ type: 'template', template: { name: opts.plantillaPropia.nombre, language: { code: 'es' }, components: [{ type: 'body', parameters: opts.plantillaPropia.params.map((t) => ({ type: 'text', text: t })) }] } })

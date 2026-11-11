@@ -6,6 +6,7 @@
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { registrarEventos } from '@/lib/marketing/eventos'
 import { adjuntoDeGuardado, marcarGuardadosUsados, siguienteGuardado } from '@/lib/marketing/guardados'
+import { ideasRadarDeMarca, ideasRadarUsadas, siguienteIdeaRadar, textoIdeaRadar } from '@/lib/marketing/radar-produccion'
 import type { Linea } from '@/lib/marketing/marcas'
 
 // prueba: estilos en prueba en este turno (Byron, 2026-11-11: «probar si funciona cada estilo 3-4 pruebas, se optimiza con base en resultados y
@@ -26,8 +27,20 @@ export interface ProduccionMarca {
   objetivo?: string
   direccion_creativa?: string             // cómo se crea en esta cuenta (oficio, lo que pega en su nicho); va en el encargo de cada pieza
   ganchos_prueba?: GanchoPrueba[]         // formas de gancho que se prueban en ~3 de cada 10 piezas, para medir cuál funciona
+  fechas?: FechaDelAnio[]                 // fechas del año de esta marca (Byron aprobó, 2026-11-11): entran al encargo antes de cada fecha
 }
 export interface GanchoPrueba { id: string; texto: string }
+/** Una fecha del año que pesa para el público de la marca. `antes`: desde cuántos días antes entra (14 si no se dice). */
+export interface FechaDelAnio { fecha: string; nombre: string; antes?: number; enfoque?: string }
+/** La fecha cercana para una pieza: el mismo día y el anterior siempre; antes de eso, 1 de cada 3 turnos (no todo habla de la fecha). */
+export function fechaCercana(fechas: FechaDelAnio[] | undefined, dia: string, kTurno: number): { f: FechaDelAnio; faltan: number } | null {
+  for (const f of [...(fechas || [])].sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+    const faltan = Math.round((Date.parse(f.fecha) - Date.parse(dia)) / 86400e3)
+    if (faltan < 0 || faltan > (f.antes ?? 14)) continue
+    if (faltan <= 1 || kTurno % 3 === 0) return { f, faltan }
+  }
+  return null
+}
 // Cuántas de cada 10 piezas llevan una forma de gancho a prueba (Byron aprobó «3 de cada 10», 2026-11-08)
 const PRUEBA_DE_10 = 3
 // `publicar_al_terminar`: aprobación de antemano por tipo (Byron, 2026-11-10: «cuando se generan reels con noticia del día se deben publicar
@@ -99,8 +112,11 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   const agenda = (ag || []) as { fecha_programada: string; tipo: string; cuenta: string | null; estilo: string | null }[]
   const cuentaDe = (c: string | null) => c || process.env.META_INSTAGRAM_USER_ID || ''
   const filas: Record<string, unknown>[] = [], usosGuardados: { guardado_id: string; pieza_id: string }[] = []
+  const radarUsadas = await ideasRadarUsadas(db)
   for (const m of marcas) {
     const pr = m.contenido.produccion!, ig = m.contenido.redes!.ig_id!
+    // Ideas del Radar de esta marca (lo que pegó en las cuentas que sigue), en orden de prioridad
+    const ideasRadar = await ideasRadarDeMarca(db, m.nombre).catch(() => [])
     // Temas ya hechos en esta cuenta: el agente no los repite
     const { data: hechos } = await db.from('publicaciones_programadas').select('tema:parametros->>tema').eq('parametros->>cuenta_ig', ig).neq('estado', 'cancelado').order('created_at', { ascending: false }).limit(60)
     const temasHechos = ((hechos || []) as { tema?: string }[]).map((h) => String(h.tema || '').split('\n')[0].slice(0, 110)).filter((t) => t && !t.startsWith('TEMA LIBRE'))
@@ -148,13 +164,21 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           // Ficha de uso del estilo aprobada por Byron (qué es, qué entrega, para qué en esta marca y qué mejorar en su v2)
           uso ? `FICHA DE USO DEL ESTILO (aprobada por Byron; síguela con la voz del estilo): ${[uso.que_es && `es ${uso.que_es}`, uso.entrega && `entrega ${uso.entrega}`,
             usoMarca?.para && `en esta cuenta sirve para ${usoMarca.para}`, uso.duracion && `duración ${uso.duracion}`, uso.v2 && `mejoras de su v2: ${uso.v2}`].filter(Boolean).join('; ')}.` : '',
+          ((fc) => fc ? `FECHA DEL AÑO CERCANA: ${fc.f.nombre} (${fc.f.fecha}, ${fc.faltan === 0 ? 'es hoy' : fc.faltan === 1 ? 'es mañana' : `faltan ${fc.faltan} días`}).${fc.f.enfoque ? ` ${fc.f.enfoque}` : ''} Úsala como ángulo si encaja con el público; si la marca tiene una campaña de esa fecha, alinéate con ella y no inventes ofertas.` : '')(fechaCercana(pr.fechas, diaQuito(cuando.getTime()), kTurno)),
           deturno ? `PIEZA DE PRUEBA DEL ESTILO (${(pruebas.get(deturno) || 1)} de ${PRUEBAS_POR_ESTILO}): se mide para decidir si el estilo se queda, se optimiza o se archiva. Hazla con todo.` : '',
           contextoMarca(m, linea, temasHechos)].filter(Boolean).join('\n')
         const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}), ...(deturno ? { prueba_estilo: true } : {}) }
         // Guardados de Instagram (Byron, 2026-11-08): si hay uno sin usar que le sirve a esta cuenta, la pieza lo recrea con su estilo y su voz
         const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
-        const g = m.contenido.cuenta ? await siguienteGuardado(db, { cuentaMarca: m.contenido.cuenta, lineas: linea ? [linea] : lineasMarca, tipo: t.tipo, excluir: usosGuardados.map((u) => u.guardado_id) }) : null
+        // Radar con el mismo peso (Byron, 2026-11-11): un turno toma primero un guardado y el siguiente primero una idea del Radar; si una
+        // fuente no tiene nada, se usa la otra.
+        const buscarGuardado = () => m.contenido.cuenta ? siguienteGuardado(db, { cuentaMarca: m.contenido.cuenta, lineas: linea ? [linea] : lineasMarca, tipo: t.tipo, excluir: usosGuardados.map((u) => u.guardado_id) }) : Promise.resolve(null)
+        const radarPrimero = kTurno % 2 === 1
+        let idea = radarPrimero ? siguienteIdeaRadar(ideasRadar, t.tipo, radarUsadas) : null
+        const g = idea ? null : await buscarGuardado()
+        if (!g && !idea) idea = siguienteIdeaRadar(ideasRadar, t.tipo, radarUsadas)
         if (g) Object.assign(p, { adjuntos: [adjuntoDeGuardado(g)], recrear_referencia: true, guardado_id: g.id })
+        if (idea) { Object.assign(p, { tema: `${p.tema}\n${textoIdeaRadar(idea)}`, radar_pub: idea.id, radar_cuenta: idea.usuario }); radarUsadas.add(idea.id) }
         const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea })
         if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
         filas.push(filaPieza(m, t.tipo, cuando, p))

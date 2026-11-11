@@ -4,6 +4,7 @@
 // Ver docs/43-respuestas-redes-multimarca.md.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { palabraDelTexto, trae } from '@/lib/palabra-clave'
+import { sinEnlacesDelProveedor } from '@/lib/enlace-propio'
 
 export type Canal = 'FB_CMT' | 'IG_CMT' | 'FB_DM' | 'IG_DM'
 export const CANALES: Canal[] = ['FB_CMT', 'IG_CMT', 'FB_DM', 'IG_DM']
@@ -295,7 +296,8 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
 }
 
 /** Dónde se publica la respuesta según el canal (Graph API de Meta). */
-export function destino(canal: Canal, m: MarcaRedes, replyId: string, texto: string) {
+export function destino(canal: Canal, m: MarcaRedes, replyId: string, textoOriginal: string) {
+  const texto = sinEnlacesDelProveedor(textoOriginal)   // regalos desde nuestro dominio (Byron, 2026-11-11)
   const G = 'https://graph.facebook.com/v22.0/'
   if (canal === 'FB_CMT') return { url: `${G}${replyId}/comments`, body: { message: texto } }
   if (canal === 'IG_CMT') return { url: `${G}${replyId}/replies`, body: { message: texto } }
