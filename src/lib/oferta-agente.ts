@@ -447,26 +447,10 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
 
 // ── Reserva al calificado (COMERCIAL con el «dale» de Byron, 2026-11-10, plan de Black Friday) ──
 // A quien ya quedó calificado (terreno, presupuesto e inicio en menos de 3 meses) se le ofrece el enlace de reserva con el texto aprobado y
-// la fecha límite, una vez. El plazo de inicio no se guarda en la ficha: se lee de lo que el cliente escribió, con reglas fijas (sin IA).
+// la fecha límite, una vez. El plazo de inicio sale de la ficha del lead (sql/107); si falta, de lo que el cliente escribió (reglas fijas, sin IA).
 
-const MESES_NOMBRE = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
-const NUMERO: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 }
-
-/** En cuántos meses quiere empezar, según sus mensajes (del más nuevo al más viejo; vale el primero que lo diga). null: no lo dijo. */
-export function mesesHastaInicio(textos: string[], ahora = new Date()): number | null {
-  const mesHoy = Number(new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', month: 'numeric' }).format(ahora)) - 1
-  for (const crudo of textos) {
-    const t = crudo.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    if (/\b(de inmediato|inmediatamente|ahora mismo|lo antes posible|cuanto antes|lo mas pronto|este mes|ya mismo|urgente)\b/.test(t)) return 0
-    const n = /\ben\s+(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\s+(semanas?|mes(?:es)?|anos?)\b/.exec(t)
-    if (n) { const k = Number(n[1]) || NUMERO[n[1]] || 1; return n[2].startsWith('semana') ? k / 4 : n[2].startsWith('mes') ? k : k * 12 }
-    if (/\b(el\s+)?(proximo|siguiente)\s+mes\b|\bel\s+otro\s+mes\b/.test(t)) return 1
-    if (/\b(el\s+)?(proximo|siguiente)\s+ano\b|\bel\s+ano\s+que\s+viene\b|\bel\s+otro\s+ano\b/.test(t)) return 12
-    const m = new RegExp(String.raw`\b(en|para|desde|a partir de|hasta|antes de|a inicios de|a finales de|a mediados de)\s+(${MESES_NOMBRE.join('|')})\b`).exec(t)
-    if (m) return (MESES_NOMBRE.indexOf(m[2]) - mesHoy + 12) % 12
-  }
-  return null
-}
+// El plazo de inicio vive en lib/plazo-inicio.ts (una función, un lugar); aquí se reexporta para no romper a quien ya lo usa.
+export { mesesHastaInicio } from './plazo-inicio'
 
 /** Calificado para la reserva: terreno, presupuesto y empezar en menos de 3 meses. */
 export const calificadoReserva = (lead: LeadOferta, meses: number | null) =>

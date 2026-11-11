@@ -4,6 +4,24 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-10 (noche) — Plazo de inicio guardado en el lead (LEER si tocas la ficha, el webhook de n8n o la reserva)
+
+COMERCIAL con orden de Byron («arregla punto débil crm»): la ficha no guardaba cuándo quiere empezar el cliente. Ahora:
+- **Base (sql/107, la pega Byron):** `leads.plazo_inicio` (sus palabras), `inicio_estimado` (fecha que sale de ellas el día que lo dijo, así
+  no se vuelve vieja) y `plazo_inicio_at`. Sin la 107 nada se rompe: solo no se guarda (aviso en el registro).
+- **Una función, un lugar:** `src/lib/plazo-inicio.ts` (reglas fijas, sin IA: «inmediato», «3 meses», «1-3 meses» → el extremo largo,
+  «enero 2027», «2027»; lo que no es claro queda sin dato) y `plazo-inicio-servidor.ts` (`guardarPlazo` solo escribe si cambia).
+  `mesesHastaInicio` se movió aquí; `oferta-agente.ts` lo reexporta.
+- **Entra por tres lados:** `/api/webhook` (new_lead) acepta `plazo_inicio` (o `timeline`) → `upsertLeadByPhone` → `guardarPlazo`;
+  el supervisor anota lo que el cliente escribe («en enero»); y la ficha lo deja escribir a mano (PATCH `/api/leads/[id]` calcula la fecha).
+- **n8n:** el nodo «Preparar CRM Body» de INMO V2 ya calcula `lead_timeline` (datos_lead.timeline) pero no lo mandaba. Falta la línea
+  `plazo_inicio: parser.lead_timeline || null,` en `data`. Se la pedí a SEGUIMIENTO, que publicó ce574dfe (next_action) y es quien
+  edita ese nodo. Respaldo de ce574dfe: historial de n8n.
+- **Ficha:** fila «Inicio de obra» con `<Ayuda termino="plazo_inicio" />` («en ~2 meses (ene 2027)», o «Sin dato»).
+- **Reserva al calificado:** meses = lo que dice en este mensaje → ficha (`inicio_estimado`) → mensajes anteriores en Chatwoot.
+- **Sin probar con datos reales:** al subirlo, Supabase estaba bloqueado por cuota (exceed_egress_quota, storage), y producción
+  respondía `promo_activa: false`. Probar cuando vuelva: escribir «empiezo en enero» y ver la ficha.
+
 ## 2026-11-10 (noche) — El agente filtra directo y despide al que no está listo · purga de leads
 
 LEER si tocas el prompt del agente (`src/lib/agente-prompt.ts` → nodo «Agente Arqui 321» de n8n) o el seguimiento.

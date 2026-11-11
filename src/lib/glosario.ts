@@ -432,6 +432,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Es lo que permite saber de qué pieza vino un lead. Si la persona borra el código del mensaje, ese lead queda sin origen.',
     ejemplo: 'R-4F7K es un reel; C-9MWB, un carrusel.',
   },
+  plazo_inicio: {
+    titulo: 'Inicio de obra',
+    que_es: 'Cuándo quiere empezar el cliente su proyecto, con sus palabras y la fecha que sale de ellas.',
+    de_donde: 'Lo anota el agente de WhatsApp cuando el cliente lo dice («en enero», «en 2 meses», «ya mismo»). También se puede escribir a mano en la ficha.',
+    efecto: 'Con terreno, presupuesto e inicio en menos de 3 meses, el cliente está listo: en Black Friday se le ofrece la reserva. Si falta, el agente se lo pregunta.',
+    ejemplo: '«en enero», dicho el 10 de noviembre, queda como inicio estimado en enero: en ~2 meses.',
+  },
   origen_desconocido: {
     titulo: 'Origen desconocido',
     que_es: 'Leads que no dicen de qué pieza vienen: escribieron sin enlace ni código, o llegaron antes de que existiera el código.',

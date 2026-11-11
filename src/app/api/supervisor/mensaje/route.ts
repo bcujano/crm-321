@@ -14,6 +14,8 @@ import { puedeAtender } from '@/lib/clasificacion'
 import { ajustarEnlacesProyectos, esCargotectura } from '@/lib/enlace-proyectos'
 import { controlarCitaVivo } from '@/lib/control-citas'
 import { agregarReserva, calificadoReserva, controlarOferta, mesesHastaInicio } from '@/lib/oferta-agente'
+import { mesesHastaFecha } from '@/lib/plazo-inicio'
+import { guardarPlazo, leerPlazo } from '@/lib/plazo-inicio-servidor'
 import { conversacionChatwoot, frenarBotWhatsapp } from '@/lib/freno-bots-servidor'
 import { anotarMencion, anotarReservaOfrecida, avisarSiCorresponde, leerOferta, ultimoMensajeCliente, yaMencionada, yaOfrecidaReserva } from '@/lib/oferta-agente-servidor'
 
@@ -98,11 +100,11 @@ export async function POST(request: NextRequest) {
         if (c.mencionada && lead?.id) await anotarMencion(s, lead.id, oferta.oferta.nombre).catch(() => undefined)
         if (esCargotectura(lead) !== false) await avisarSiCorresponde({ lead, telefono: String(b.telefono || ''), mensajeCliente, ofertaNombre: oferta.oferta.nombre })
         // Reserva al calificado (COMERCIAL, 2026-11-10): terreno, presupuesto e inicio en menos de 3 meses → enlace de reserva con el texto
-        // aprobado y la fecha límite, una sola vez. El plazo sale de lo que escribió el cliente (Chatwoot), con reglas fijas.
+        // aprobado y la fecha límite, una sola vez. El plazo: lo que el cliente dice en este mensaje; si no, la ficha del lead (sql/107,
+        // la llena n8n con el plazo que anotó el agente); si tampoco, lo que escribió antes en Chatwoot. Reglas fijas, sin IA.
         if (lead?.id && esCargotectura(lead) === true && !b.follow_up_id && !(await yaOfrecidaReserva(s, lead.id).catch(() => true))) {
-          const conv = await conversacionChatwoot(String(b.telefono || '')).catch(() => null)
-          const textos = [mensajeCliente, ...[...(conv?.msgs || [])].reverse().filter((m) => m.entrante).map((m) => m.texto)].filter(Boolean)
-          if (calificadoReserva(lead, mesesHastaInicio(textos))) {
+          const meses = await mesesDelLead(s, lead.id, mensajeCliente, String(b.telefono || ''))
+          if (calificadoReserva(lead, meses)) {
             const r = agregarReserva(texto, oferta.oferta)
             texto = r.texto
             await anotarReservaOfrecida(s, lead.id).catch(() => undefined)
@@ -206,4 +208,36 @@ Devuelve JSON: {"decision":"aprobar|reescribir|bloquear","texto":"texto final (i
     // En vivo no se puede dejar al cliente sin respuesta: se envía el texto original (el agente ya tiene sus propias reglas).
     return decidir(vivo ? 'aprobar' : 'posponer', `Supervisor no disponible: ${String(e.message).slice(0, 100)}`)
   }
+}
+
+/**
+ * Meses hasta que el cliente quiere empezar. Orden: lo que dice en este mensaje (y se anota en su ficha) → la ficha del lead → lo que
+ * escribió antes en Chatwoot (también se anota). null: nunca lo dijo; entonces el sistema no ofrece la reserva por su cuenta.
+ */
+async function mesesDelLead(s: ReturnType<typeof getServiceClient>, leadId: string, mensajeCliente: string, telefono: string): Promise<number | null> {
+  const ahora = new Date()
+  const enEste = mesesHastaInicio([mensajeCliente], ahora)
+  if (enEste !== null) {
+    await guardarPlazo(s, leadId, recortePlazo(mensajeCliente), ahora).catch(() => null)
+    return enEste
+  }
+  const ficha = await leerPlazo(s, leadId).catch(() => null)
+  const deFicha = mesesHastaFecha(ficha?.inicio_estimado, ahora)
+  if (deFicha !== null) return deFicha
+  const conv = await conversacionChatwoot(telefono).catch(() => null)
+  const previos = [...(conv?.msgs || [])].reverse().filter((m) => m.entrante).map((m) => m.texto).filter(Boolean)
+  for (const t of previos) {
+    const m = mesesHastaInicio([t], ahora)
+    if (m === null) continue
+    // Lo dijo en un mensaje anterior que no quedó en la ficha: se anota contando desde hoy (no se sabe qué día lo escribió).
+    await guardarPlazo(s, leadId, recortePlazo(t), ahora).catch(() => null)
+    return m
+  }
+  return null
+}
+
+/** La frase del cliente que dice el plazo (para la ficha): la oración donde aparece, máximo 120 letras. */
+function recortePlazo(texto: string) {
+  const frases = texto.split(/(?<=[.!?\n])\s*/).map((f) => f.trim()).filter(Boolean)
+  return (frases.find((f) => mesesHastaInicio([f]) !== null) || texto).slice(0, 120)
 }

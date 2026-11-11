@@ -4,6 +4,7 @@ import { clasificarLead, conservarLinea, SERVICIO_DE_FAMILIA } from './clasifica
 import { componerNotas, separarNotas } from './notas-lead'
 import { normalizarPieza, type PiezaDeLead, type ViaPieza } from './marketing/atribucion'
 import { guardarCtwa, normalizarCtwa } from './meta-eventos-whatsapp'
+import { guardarPlazo } from './plazo-inicio-servidor'
 
 const db = () => getServiceClient()
 
@@ -252,6 +253,15 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
   delete leadData.ctwa_at
   delete leadData.ctwa_canal
 
+  // Plazo de inicio que anotó el agente (datos_lead.timeline): va a sus columnas aparte (sql/107), sin romper la entrada del lead
+  // si la migración aún no se pegó.
+  const plazoBruto = leadData.plazo_inicio ?? leadData.timeline
+  const plazoInicio = typeof plazoBruto === 'string' ? plazoBruto : null
+  delete leadData.plazo_inicio
+  delete leadData.timeline
+  delete leadData.inicio_estimado
+  delete leadData.plazo_inicio_at
+
   const empresaId = typeof leadData.empresa_id === 'string' ? leadData.empresa_id : undefined
   const existing = telefono ? await findLeadByPhone(telefono, empresaId) : null
 
@@ -335,6 +345,7 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
     }
     if (pieza) await guardarPieza(existing.id, pieza)
     if (ctwa && (existing as Lead & { ctwa_clid?: string | null }).ctwa_clid !== ctwa.ctwa_clid) await guardarCtwa(existing.id, ctwa)
+    if (plazoInicio) await guardarPlazo(db(), existing.id, plazoInicio).catch(() => null)
     return { lead, isNew: false }
   } else {
     // Create new lead
@@ -345,6 +356,7 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
     if (lead?.telefono && !(lead as Lead & { es_prueba?: boolean }).es_prueba) autoActivateSequence(lead.id, 'nuevo').catch((e) => console.error('[lead nuevo] secuencia', e))
     if (pieza && lead?.id) await guardarPieza(lead.id, pieza)
     if (ctwa && lead?.id) await guardarCtwa(lead.id, ctwa)
+    if (plazoInicio && lead?.id) await guardarPlazo(db(), lead.id, plazoInicio).catch(() => null)
     return { lead, isNew: true }
   }
 }
