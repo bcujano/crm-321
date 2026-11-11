@@ -81,7 +81,8 @@ export async function ultimoMensajeCliente(telefono: string): Promise<string> {
 }
 
 /** Aviso a Byron en el momento (campana + WhatsApp a dirección, el mismo medio de siempre). Una vez por lead y motivo. */
-export async function avisarSiCorresponde(a: { lead: (LeadOferta & { id?: string; nombre?: string | null; telefono?: string | null }) | null; telefono: string; mensajeCliente: string; ofertaNombre: string }) {
+export async function avisarSiCorresponde(a: { lead: (LeadOferta & { id?: string; nombre?: string | null; telefono?: string | null; es_prueba?: boolean | null }) | null; telefono: string; mensajeCliente: string; ofertaNombre: string }) {
+  if (a.lead?.es_prueba) return null   // un lead de prueba no le escribe a Byron
   const reserva = pideReservar(a.mensajeCliente)
   const caliente = esCaliente(a.lead)
   if (!reserva && !caliente) return null

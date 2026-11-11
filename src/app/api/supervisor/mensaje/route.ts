@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
   // Texto de emergencia en vivo: no promete nada que no se cumpla. Cuando se usa, dirección recibe el aviso para escribirle (ver decidir).
   const SEGURA = 'Gracias por tu mensaje. Cuéntame, ¿qué proyecto tienes en mente y en qué zona sería?'
   const s = getServiceClient()
-  const campos = 'id,nombre,stage,temperature,service_type,servicio_detalle,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,ultimo_inbound_at,tiene_terreno'
+  const campos = 'id,nombre,stage,temperature,service_type,servicio_detalle,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,ultimo_inbound_at,tiene_terreno,es_prueba'
   let lead: any = null
   if (b.lead_id) ({ data: lead } = await s.from('leads').select(campos).eq('id', b.lead_id).single())
   if (!lead && b.telefono) {

@@ -18,8 +18,12 @@ COMERCIAL con orden de Byron («arregla punto débil crm»): la ficha no guardab
   Lo publicó SEGUIMIENTO: versión activa adcd2321 (la anterior, ce574dfe, sirve para volver atrás; está en el historial de n8n).
 - **Ficha:** fila «Inicio de obra» con `<Ayuda termino="plazo_inicio" />` («en ~2 meses (ene 2027)», o «Sin dato»).
 - **Reserva al calificado:** meses = lo que dice en este mensaje → ficha (`inicio_estimado`) → mensajes anteriores en Chatwoot.
-- **Sin probar con datos reales:** al subirlo, Supabase estaba bloqueado por cuota (exceed_egress_quota, storage), y producción
-  respondía `promo_activa: false`. Probar cuando vuelva: escribir «empiezo en enero» y ver la ficha.
+- **Probado con datos reales (2026-11-11, sql/107 ya pegada):** rutas reales `/api/webhook` y `/api/supervisor/mensaje` contra la base,
+  dos leads de prueba borrados al final. «enero 2027» → ficha 2027-01-10 y, sin que el cliente lo repita, el supervisor ofrece la
+  reserva con el texto aprobado (una vez; el segundo mensaje no la repite). «6 meses» → no la ofrece; si luego dice «en 2 meses», sí
+  y la ficha se corrige. «cuando pueda» no borra una fecha clara. A mano («marzo») → 2027-03-12.
+- **Arreglo de paso:** el aviso «🔥 Lead caliente» le llegó a Byron por WhatsApp con el lead de prueba. Ahora `avisarSiCorresponde`
+  no avisa por leads `es_prueba` (el supervisor ya lee esa columna).
 
 ## 2026-11-10 (noche) — El agente filtra directo y despide al que no está listo · purga de leads
 
