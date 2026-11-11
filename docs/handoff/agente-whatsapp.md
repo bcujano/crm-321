@@ -19,6 +19,17 @@
 - **Pendiente (n8n):** 3 archivos seguidos de Carlos (+593962829463, 10-nov 17:31) rompieron «Memory Arqui» («input values have 3 keys»): sin respuesta y sin ficha. Único error de la semana.
 - MENESES (casa de lujo 60 m² Black Friday) quedó como construcción convencional y el supervisor le quitó la oferta en el 2.º mensaje.
 
+## 2026-11-11 — Factibilidad fuera de los bonos de Black Friday (LEER si tocas los bonos de la oferta)
+
+Byron (vía COMERCIAL): «quita factibilidad de cargotectura». Bonos que quedan: videollamada de 20 min con el CEO, estudio de mercado
+básico, inspección preentrega, 3 meses de administración de Airbnb sin comisión y la suite publicada en las cuentas de 321.
+- El agente, el setter de redes y el supervisor no tienen la factibilidad escrita en ningún texto fijo: los bonos se leen en vivo de
+  `promo.bonos` (bf-web la quita ahí). Las palabras clave (BLACK y las de `src/data/*.json`) tampoco la prometen como bono; LOTE
+  ofrece la factibilidad como servicio pagado con su precio (no es bono) y se queda.
+- Nuevo en `controlarOferta`: un bono que ya no está en la oferta se quita, salvo que el cliente lo pida citando una pieza publicada
+  («en el reel decía…»): se le cumple. El bloque del agente lo dice. Ojo: las imágenes ya publicadas (alt de ECUADOR, AIRBNB, CEO,
+  OFICINA, GLAMPING) dicen «estudio de mercado y factibilidad del proyecto»; las piezas pendientes son de bf-redes.
+
 ## 2026-11-10 (noche) — Plazo de inicio guardado en el lead (LEER si tocas la ficha, el webhook de n8n o la reserva)
 
 COMERCIAL con orden de Byron («arregla punto débil crm»): la ficha no guardaba cuándo quiere empezar el cliente. Ahora:

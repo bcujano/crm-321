@@ -247,7 +247,11 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
 
   // Bonos: solo los de la oferta. Una promesa de algo gratis o de regalo que no corresponde a ningún bono se quita.
   const clave = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  const palabrasBonos = new Set(['reserva', ...o.bonos.flatMap((b) => clave(b.texto).match(/[a-z]{6,}/g) || [])])
+  // Excepción (Byron, 2026-11-11, al retirar la factibilidad): si el cliente pide un bono citando una pieza ya publicada («en el
+  // reel decía…»), se le cumple: las palabras de ese bono que él mismo nombra no se quitan.
+  const citaPieza = /\b(reel|post|publicaci\w*|anuncio|carrusel|video|historia|story|vi que|vi en|dec[ií]a|dice|dijeron|ofrec[ií]an|ofrecen|promet\w*)\b/i.test(a.mensajeCliente)
+  const pedidas = citaPieza ? clave(a.mensajeCliente).match(/[a-z]{6,}/g) || [] : []
+  const palabrasBonos = new Set(['reserva', ...o.bonos.flatMap((b) => clave(b.texto).match(/[a-z]{6,}/g) || []), ...pedidas])
   const bonoAjeno = (s: string) => PROMESA.test(s) && !(clave(s).match(/[a-z]{6,}/g) || []).some((w) => palabrasBonos.has(w))
   if (oraciones(t).some(bonoAjeno)) {
     const limpio = oraciones(t).filter((s) => !bonoAjeno(s)).join('').replace(/\s{2,}/g, ' ').trim()
@@ -430,6 +434,7 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
     `- Reserva: ${usd(o.monto)}, se descuenta completa del total${o.diasFirma ? `; después tiene ${o.diasFirma} días para firmar` : ''}. Nunca digas que la reserva «vale» más de lo que se paga.`,
     o.reembolso ? `- Reembolso (dilo tal cual si preguntan): «${o.reembolso}»` : '- Reembolso: sin dato; si preguntan, lo explica Byron en la llamada.',
     o.bonos.length ? `- Bonos de la oferta (los ÚNICOS que puedes nombrar; el valor es el del catálogo, sin valor si no lo trae):\n${o.bonos.map((b) => `  · ${b.texto}${b.precio ? ` (valor ${b.precio})` : ''}${b.condicion ? ` — solo ${b.condicion}` : ''}`).join('\n')}` : '',
+    '- Si el cliente pide un bono que no está en esta lista citando una publicación nuestra («en el reel decía…»), se le cumple; no se lo ofrezcas a nadie más.',
     o.plazos && !sinTerreno ? `- Plazos (dilo tal cual, siempre con su condición): «${o.plazos}»` : '',
     '- Si el cliente escribe «BLACK», «Black Friday» o pregunta por la promoción: responde YA con el texto para el cliente, completo y con el enlace, y después sigue calificando con una sola pregunta (el dato que falte).',
     `- Cliente calificado (tiene terreno, tiene presupuesto y quiere empezar en menos de 3 meses): ofrécele la reserva con su enlace ${o.enlaceReserva}${o.reembolso ? ` y este texto tal cual: «${o.reembolso}»` : ''}, con la fecha límite: ${cierreTexto(o.hasta)}.`,

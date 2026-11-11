@@ -16,7 +16,7 @@ const PROMO = { id: 'black-friday-2026', nombre: 'Black Friday de cargotectura',
   cupos: 5, cupos_unidad: 'cliente', cupos_quedan: 5, cupos_llenos: false, cupos_mes: 'diciembre', agotado: 'Cupos agotados',
   plazos: 'Fabricado en diciembre, rentando antes de Carnaval, si tu terreno está listo.',
   // Los precios reales los pone bf-web desde el catálogo (/api/publico/precios); aquí van sin valor para no inventar ninguno.
-  bonos: ['Factibilidad del proyecto', 'Videollamada de 20 minutos con Byron Cujano, CEO de 321 Soluciones Inmobiliarias, gratis', 'Estudio de mercado', 'Inspección técnica preentrega con informe firmado',
+  bonos: ['Videollamada de 20 minutos con Byron Cujano, CEO de 321 Soluciones Inmobiliarias, gratis', 'Estudio de mercado', 'Inspección técnica preentrega con informe firmado',
     '3 meses de administración de Airbnb sin comisión', 'Tu suite publicada en las cuentas de 321 durante el lanzamiento'].map((texto) => ({ codigo: null, texto, precio: null })),
 
   texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio. Se descuenta completa del valor de tu proyecto. Tienes 10 días para firmar. Si en ese tiempo decides no seguir, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.',

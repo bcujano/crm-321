@@ -222,6 +222,13 @@ describe('control fijo', () => {
     const r = ctl('Te incluimos el informe del predio sin costo. También te regalamos los muebles. ¿Tienes terreno?', 'hola', vigente(), null, true)
     expect(r.texto).toBe('Te incluimos el informe del predio sin costo. ¿Tienes terreno?')
   })
+  it('bono retirado (factibilidad): no se ofrece, pero se cumple a quien lo pide citando una pieza publicada', () => {
+    const t = 'Te incluimos la factibilidad sin costo. ¿Tienes terreno?'
+    expect(ctl(t, 'hola', vigente(), null, true).texto).toBe('¿Tienes terreno?')
+    expect(ctl(t, 'En el reel decía que la factibilidad venía gratis', vigente(), null, true).texto).toBe(t)
+    expect(ctl('Te incluimos la factibilidad sin costo. También te regalamos los muebles. ¿Tienes terreno?', 'vi en el post la factibilidad gratis', vigente(), null, true).texto)
+      .toBe('Te incluimos la factibilidad sin costo. ¿Tienes terreno?')
+  })
   it('fechas: con terreno solo las de la oferta', () => {
     const lead = { tiene_terreno: true }
     expect(ctl('Lo fabricamos en diciembre. ¿Te llamo?', 'hola', vigente(), lead, true).texto).toBe('Lo fabricamos en diciembre. ¿Te llamo?')
