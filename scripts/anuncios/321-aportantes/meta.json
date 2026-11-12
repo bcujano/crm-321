@@ -1,0 +1,19 @@
+{
+  "_leeme": "Aportantes de terreno en Meta (sesión «Anuncios 321: aportantes de terreno», 2026-11-12). TODO EN BORRADOR dentro de Ads Manager, sin publicar: nada gasta hasta que Byron dé el «dale». Mejoras automáticas de Meta apagadas (OPT_OUT) en los 8.",
+  "cuenta": "Le Paysage Properties 459024445362530 · página 108060001396487 · Instagram 17841445688986577",
+  "campana": {"id": "120253386711390220", "nombre": "321 · Aportantes de terreno · WhatsApp · pauta (BORRADOR, no activar sin el dale de Byron)", "objetivo": "OUTCOME_ENGAGEMENT", "fin": null},
+  "conjunto": {"id": "120253386714060220", "presupuesto_diario_usd_propuesto": 2, "optimiza": "CONVERSATIONS (WhatsApp +593 96 397 0078)",
+               "publico": "radio de 35 km alrededor de Quito (-0,1807, -78,4678): Quito y los valles · edad 30–65 como sugerencia (mínimo firme 25) · Advantage+ audiencia · sin intereses"},
+  "anuncios": {"ap-socio": "120253386756990220", "ap-potencial": "120253386762730220", "ap-parado": "120253386766940220", "ap-byron": "120253386768760220",
+               "ap-califica": "120253386775380220", "ap-opciones": "120253386779250220", "ap-equipo": "120253386780410220", "ap-dibujo": "120253386781840220"},
+  "creativos": {"ap-socio": "1143332501625880", "ap-potencial": "29938797789056419", "ap-parado": "1126152110315310", "ap-byron": "1649097607014021",
+                "ap-califica": "2395553294551066", "ap-opciones": "917857294747830", "ap-equipo": "2225190028378433", "ap-dibujo": "1149075747499549"},
+  "presupuesto": "Propuesta: $2 al día. Origen: Black Friday 321 lleva 23 conversaciones de WhatsApp por $8,42 = $0,37 cada una (lectura de Meta del 12-nov, docs/handoff/anuncios.md). $2 ÷ $0,37 = 5,4 conversaciones al día SI este público costara lo mismo; no hay dato propio de dueños de terreno (0 leads de aportantes en el CRM), así que el costo real se sabe recién al correr. Con $2 Meta no prueba 8 anuncios: encender 3 o 4.",
+  "antes_de_publicar": [
+    "Byron define qué recibe el dueño (porcentaje o unidades), en qué zonas y desde qué tamaño. Hoy los anuncios no lo dicen.",
+    "El agente de WhatsApp no conoce las palabras APORTE, POTENCIAL, PARADO, SOCIO, CALIFICA, OPCIONES, OBRA y PROYECTO, y su filtro pide «50 % de dinero», que a un aportante no le aplica: pedirlo a la sesión «SEGUIMIENTO, AGENTE Y CITAS».",
+    "La palabra sola no clasifica al lead como aportante (la regla pide «aportar… terreno» en la misma frase): que la palabra lo marque.",
+    "Techo de pauta: $6 al día entre las tres marcas; Black Friday 321 usa $3 hasta el 27-nov. Byron decide si estos $2 entran ya o desde el 28-nov.",
+    "Elegir 3 o 4 de los 8 y borrar o dejar en pausa el resto."
+  ]
+}
