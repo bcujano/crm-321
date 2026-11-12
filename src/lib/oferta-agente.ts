@@ -432,13 +432,14 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
         '- Cuando sepas qué quiere armar y dónde, dile su precio de Black Friday y cuánto ahorra en dólares con la línea de ese módulo y esa zona. Si son varios módulos, suma sus líneas. Si todavía no sabes qué quiere, pregúntaselo; el total exacto lo ve en el enlace.'
       : '- Ahorro en dólares: sin precios del catálogo en este momento; no digas cifras de ahorro, solo el porcentaje y el enlace.',
     `- Reserva: ${usd(o.monto)}, se descuenta completa del total${o.diasFirma ? `; después tiene ${o.diasFirma} días para firmar` : ''}. Nunca digas que la reserva «vale» más de lo que se paga.`,
-    o.reembolso ? `- Reembolso (dilo tal cual si preguntan): «${o.reembolso}»` : '- Reembolso: sin dato; si preguntan, lo explica Byron en la llamada.',
+    o.reembolso ? `- Reembolso (si preguntan, dilo tal cual y con calma): «${o.reembolso}»` : '- Reembolso: sin dato; si preguntan, lo explica Byron en la llamada.',
     o.bonos.length ? `- Bonos de la oferta (los ÚNICOS que puedes nombrar; el valor es el del catálogo, sin valor si no lo trae):\n${o.bonos.map((b) => `  · ${b.texto}${b.precio ? ` (valor ${b.precio})` : ''}${b.condicion ? ` — solo ${b.condicion}` : ''}`).join('\n')}` : '',
     '- Si el cliente pide un bono que no está en esta lista citando una publicación nuestra («en el reel decía…»), se le cumple; no se lo ofrezcas a nadie más.',
     o.plazos && !sinTerreno ? `- Plazos (dilo tal cual, siempre con su condición): «${o.plazos}»` : '',
     '- Si el cliente escribe «BLACK», «Black Friday» o pregunta por la promoción: responde YA con el texto para el cliente, completo y con el enlace, y después sigue calificando con una sola pregunta (el dato que falte).',
-    `- Cliente calificado (tiene terreno, tiene presupuesto y quiere empezar en menos de 3 meses): ofrécele la reserva con su enlace ${o.enlaceReserva}${o.reembolso ? ` y este texto tal cual: «${o.reembolso}»` : ''}, con la fecha límite: ${cierreTexto(o.hasta)}.`,
-    '- Cliente que todavía no está listo (le falta terreno, presupuesto o quiere empezar en 3 meses o más): primero ofrécele la videollamada de 20 minutos con el CEO, gratis; la reserva, después.',
+    `- Cliente calificado (tiene terreno, tiene presupuesto y quiere empezar en menos de 3 meses): ofrécele la reserva sin asustar, como una de dos opciones y nunca como única salida. Dilo así: «${lineaReserva(o)}». Sin presión, sin urgencia falsa y sin tandas.`,
+    '- Siempre que hables de la reserva menciona la devolución dentro del plazo, que el precio queda congelado y que se descuenta del total. Lo que pasa si vence el plazo sin firmar dilo solo si aplica o si el cliente pregunta, con calma y con el texto de reembolso.',
+    `- Cliente que todavía no está listo (le falta terreno, presupuesto o quiere empezar en 3 meses o más): primero ofrécele la videollamada gratis${minutosLlamada(o) ? ` de ${minutosLlamada(o)}` : ''}; la reserva, después.`,
     '- Si pide reservar o pagar: dale el enlace (ahí arma su proyecto y paga con tarjeta o transferencia) y dile «Le aviso a Byron ahora mismo». No pidas datos bancarios ni ofrezcas enviar otro enlace.',
     lead?.cargotectura === false ? '- Este cliente no busca contenedores: menciónala solo si la pide.'
       : yaMencionada ? '- Ya se le mencionó la oferta a este cliente: no la repitas salvo que pregunte por ella.'
@@ -461,9 +462,23 @@ export { mesesHastaInicio } from './plazo-inicio'
 export const calificadoReserva = (lead: LeadOferta, meses: number | null) =>
   !!lead && lead.tiene_terreno === true && (num(lead.presupuesto_estimado) ?? 0) > 0 && meses !== null && meses < 3
 
-/** La línea de la reserva: el texto aprobado tal cual, la fecha límite y el enlace de la oferta. */
-export const lineaReserva = (o: Oferta) =>
-  `${o.reembolso ? `${o.reembolso} ` : `Reservas con ${usd(o.monto)}, que se descuentan completos del total. `}Puedes reservar hasta el ${cierreTexto(o.hasta)} aquí: ${o.enlaceReserva}`
+// Reserva sin asustar (Byron, 2026-11-11: «ofrece la reserva si está listo pero sin asustar, y dando opción a otra cosa, tipo la
+// videollamada… siempre menciona la devolución»). Dos opciones, tono tranquilo; lo que pasa si vence sin firmar solo si pregunta.
+// Todo sale de la oferta: monto, días, % de devolución (del texto de reembolso) y minutos de la videollamada (del bono).
+const devolucionPct = (o: Oferta) => { const m = /(\d{1,3})\s?%/.exec(o.reembolso || ''); return m ? `${m[1]} %` : null }
+const minutosLlamada = (o: Oferta) => { const b = o.bonos.find((x) => /videollamada/i.test(x.texto)); const m = b && /(\d+)\s*minutos/i.exec(b.texto); return m ? `${m[1]} minutos` : null }
+
+/** La línea de la reserva: dos opciones (reservar con devolución, o una videollamada gratis si aún no está seguro), con fecha y enlace. */
+export function lineaReserva(o: Oferta) {
+  const dev = devolucionPct(o)
+  const min = minutosLlamada(o)
+  const reservar = [
+    `Si ya te sientes listo, puedes reservar con ${usd(o.monto)}: guardan tu cupo y el precio de ${o.nombre}, y se descuentan completos del total.`,
+    o.diasFirma ? `Tienes ${o.diasFirma} días para decidir con calma${dev ? ` y, si dentro de ese plazo desistes, te devolvemos el ${dev}` : ''}.` : '',
+    `Puedes reservar hasta el ${cierreTexto(o.hasta)} aquí: ${o.enlaceReserva}`,
+  ].filter(Boolean).join(' ')
+  return `${reservar}\n\nY si todavía no estás seguro, no pasa nada: hacemos una videollamada gratis${min ? ` de ${min}` : ''} con el equipo de 321 para ver tu proyecto, tus dudas y los números antes de decidir.`
+}
 
 /** Agrega la reserva antes de la pregunta final si el texto todavía no trae su enlace. */
 export function agregarReserva(t: string, o: Oferta): { texto: string; agregada: boolean } {

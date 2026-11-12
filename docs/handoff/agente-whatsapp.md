@@ -27,6 +27,16 @@
 - **Pendiente (n8n):** 3 archivos seguidos de Carlos (+593962829463, 10-nov 17:31) rompieron «Memory Arqui» («input values have 3 keys»): sin respuesta y sin ficha. Único error de la semana.
 - MENESES (casa de lujo 60 m² Black Friday) quedó como construcción convencional y el supervisor le quitó la oferta en el 2.º mensaje.
 
+## 2026-11-11 — Reserva sin asustar (LEER si tocas la reserva, el bloque de la oferta o el prompt)
+
+Byron (vía COMERCIAL, «Y SI TEXTO DE RESERVA DALE»): la reserva al cliente listo va como una de dos opciones, nunca como única
+salida: a) reservar con $600 (cupo y precio de Black Friday, se descuenta del total, 10 días para decidir y devolución del 100 % si
+desiste en el plazo) con fecha y enlace; b) si no está seguro, videollamada gratis de 20 minutos con el equipo de 321.
+- `lineaReserva` arma el texto con datos de la oferta: monto, `dias_firma`, el % del texto de reembolso y los minutos del bono de
+  videollamada. Lo que pasa si vence sin firmar ya no va en el mensaje: el agente lo dice con calma solo si aplica o preguntan.
+- Bloque del agente y `agente-prompt.ts` (sección 4) dicen lo mismo. El prompt va en el nodo «Agente Arqui 321» de n8n: lo
+  republica SEGUIMIENTO.
+
 ## 2026-11-11 — Factibilidad fuera de los bonos de Black Friday (LEER si tocas los bonos de la oferta)
 
 Byron (vía COMERCIAL): «quita factibilidad de cargotectura». Bonos que quedan: videollamada de 20 min con el CEO, estudio de mercado

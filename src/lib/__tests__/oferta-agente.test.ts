@@ -309,16 +309,19 @@ describe('reserva al calificado (COMERCIAL, 2026-11-10)', () => {
     expect(calificadoReserva({ tiene_terreno: true, presupuesto_estimado: null }, 1)).toBe(false)
     expect(calificadoReserva({ tiene_terreno: true, presupuesto_estimado: 35000 }, null)).toBe(false)
   })
-  it('agrega el texto aprobado, la fecha límite y el enlace de la oferta antes de la pregunta, una vez', async () => {
+  it('reserva sin asustar: dos opciones, devolución, fecha y enlace antes de la pregunta, una vez (Byron, 2026-11-11)', async () => {
     const { agregarReserva } = await import('@/lib/oferta-agente')
-    const e = armarOferta(reserva({ ...PROMO, texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio. Se descuenta completa del valor de tu proyecto.' }), ENLACE, hoy)
+    const e = armarOferta(reserva({ ...PROMO, dias_firma: 10,
+      texto_reserva: 'Tu reserva de $600 te guarda el cupo y congela el precio. Tienes 10 días para firmar. Si en ese tiempo decides no seguir, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona.',
+      bonos: [{ texto: 'Videollamada de 20 minutos con el equipo de 321', codigo: null }] }), ENLACE, hoy)
     if (e.estado !== 'vigente') throw new Error()
     expect(e.oferta.enlaceReserva).toBe(`${ENLACE}/black-friday`)
     const r = agregarReserva('Perfecto, con terreno en Puembo avanzamos. ¿Quién decide contigo?', e.oferta)
-    expect(r.texto).toBe(`Perfecto, con terreno en Puembo avanzamos. Tu reserva de $600 te guarda el cupo y congela el precio. Se descuenta completa del valor de tu proyecto. Puedes reservar hasta el viernes 27 de noviembre a las 23:59 aquí: ${ENLACE}/black-friday\n\n¿Quién decide contigo?`)
+    expect(r.texto).toBe(`Perfecto, con terreno en Puembo avanzamos. Si ya te sientes listo, puedes reservar con $600: guardan tu cupo y el precio de Black Friday, y se descuentan completos del total. Tienes 10 días para decidir con calma y, si dentro de ese plazo desistes, te devolvemos el 100 %. Puedes reservar hasta el viernes 27 de noviembre a las 23:59 aquí: ${ENLACE}/black-friday\n\nY si todavía no estás seguro, no pasa nada: hacemos una videollamada gratis de 20 minutos con el equipo de 321 para ver tu proyecto, tus dudas y los números antes de decidir.\n\n¿Quién decide contigo?`)
+    expect(r.texto).not.toMatch(/otra persona|compensaci/)   // lo que pasa si vence sin firmar: solo si pregunta
     expect(agregarReserva(r.texto, e.oferta).agregada).toBe(false)
     const b = bloqueOferta(e, { cargotectura: true, tiene_terreno: true }, false)
-    expect(b).toContain(`ofrécele la reserva con su enlace ${ENLACE}/black-friday`)
-    expect(b).toContain('primero ofrécele la videollamada de 20 minutos con el CEO, gratis')
+    expect(b).toContain('como una de dos opciones y nunca como única salida')
+    expect(b).toContain('primero ofrécele la videollamada gratis de 20 minutos')
   })
 })
