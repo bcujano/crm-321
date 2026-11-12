@@ -22,6 +22,9 @@ const EMPRESA = env.EMPRESA_ID || '00000000-0000-0000-0000-000000000321'
 // 60 % de anticipo y sin descuentos»). La reserva de $600, con su devolución y su precio congelado, es un bono de la promo
 // (oferta-black-friday-2026.mjs) y se apaga con ella. Esta es la condición normal que muestran la web, la tarjeta de pago y el PDF.
 const CONDICIONES_NORMALES = 'Arrancamos con el 60 % de anticipo al firmar y el resto por avance de obra, sin descuentos. Tu cotización vale 30 días.'
+// Lo mismo en datos sueltos, para que el agente y el PDF no escriban números a mano (bf-agente, 2026-11-11). El reparto del resto
+// (30 % por avance y 10 % a la entrega) está en src/data/calculadora-proyecto.json → pago, igual que la cotización formal del CRM.
+const CONDICIONES_DETALLE = { anticipo_pct: 60, resto: 'por avance de obra', descuentos: false, validez_cotizacion_dias: 30 }
 
 const BONOS = [
   // Antes de comprar: gratis, para todos, sin pedir nada
@@ -51,7 +54,7 @@ const filas = await (await fetch(`${U}catalogo_321?select=id,nombre,precio,espec
 const r = filas[0]
 if (!r) throw new Error('No existe el ítem RESERVA_CARGOTECTURA en el Catálogo 321 (lo crea publicar-cargotectura.mjs).')
 const { dias_congelado: _d, reembolso: _r, ...previas } = r.especificaciones || {}
-const especificaciones = { ...previas, bonos_permanentes: BONOS, solo_en_promo: true, condiciones_normales: CONDICIONES_NORMALES,
+const especificaciones = { ...previas, bonos_permanentes: BONOS, solo_en_promo: true, condiciones_normales: CONDICIONES_NORMALES, condiciones_detalle: CONDICIONES_DETALLE,
   incluye: 'Solo en promociones: congela el precio de tu configuración, separa tu cupo de fabricación y se descuenta completa al firmar.' }
 
 console.log(`${aplicar ? 'APLICANDO' : 'SIMULACRO'} · ${r.nombre} ($${r.precio})`)

@@ -11,7 +11,8 @@
 - La reserva y sus bonos (100 % de vuelta en 10 días, precio congelado, se descuenta completa) pasaron a la capa de promoción (`promo.bonos`, etapa «reserva»); la videollamada de 20 min quedó permanente en «antes de comprar».
 - Ítem de reserva con `solo_en_promo: true` y `condiciones_normales` («Arrancamos con el 60 % de anticipo al firmar y el resto por avance de obra, sin descuentos. Tu cotización vale 30 días.»); se quitaron `dias_congelado` y `reembolso`. `leerReserva()` devuelve `reservable` y `condiciones`; sin promo, `GET /api/publico/reserva` da `reservable: false`, `monto: null` y el `POST` responde 409.
 - Desde el 28-nov: sin botón de reserva; la tarjeta dice «Así arrancamos tu proyecto» con la condición normal y «Quiero arrancar mi proyecto» (WhatsApp); el PDF trae «Cómo arrancamos»; /cargotectura/black-friday redirige.
-- Forma de pago (`calculadora-proyecto.json → pago`): 60 % al firmar y 40 % por avance de obra (antes 50-30-10-10).
+- Forma de pago (`calculadora-proyecto.json → pago`): 60 % al firmar, 30 % al avance y 10 % a la entrega (antes 50-30-10-10), igual que la cotización formal (`lib/cotizacion.ts`).
+- Para el agente, la condición normal también en datos: `condiciones_detalle: { anticipo_pct: 60, resto: 'por avance de obra', descuentos: false, validez_cotizacion_dias: 30 }` (catálogo → endpoint). En cargotectura la validez de 30 días manda; `lib/cotizacion.ts` (15 días por defecto) es la cotización formal de todos los servicios y no se tocó.
 - Ver la página en otra fecha sin tocar producción: `FECHA_SIMULADA=2026-11-28T05:00:01Z` al levantar el servidor local (`ahoraServidor()`, ignorado en producción) y el reloj del navegador en esa fecha.
 - Capturas: `docs/capturas/black-friday/v7-hoy-*` y `v7-desde28-*` (web y PDF).
 

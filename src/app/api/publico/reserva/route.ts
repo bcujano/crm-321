@@ -35,8 +35,8 @@ export async function GET() {
   if (!r) return NextResponse.json({ disponible: false, promo_activa: false, promo: null, bonos: [], ahora }, { headers: CORS })
   // `disponible`: se puede pagar con tarjeta en línea (PayPhone). La reserva existe igual: con transferencia o por WhatsApp.
   // Fuera de la promo no hay reserva (`reservable` false: sin monto ni botón) y vale `condiciones` (60 % de anticipo, cotización de 30 días).
-  if (!r.reservable) return NextResponse.json({ disponible: false, tarjeta: false, transferencia: false, reservable: false, monto: null, dias: null, reembolso: null, condiciones: r.condiciones, promo_activa: false, promo: null, bonos: listaBonos(r.bonos, null), ahora }, { headers: CORS })
-  return NextResponse.json({ disponible: formas.includes('payphone'), tarjeta: formas.includes('payphone'), transferencia: true, reservable: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso, condiciones: r.condiciones, promo_activa: r.abierta, promo, bonos: listaBonos(r.bonos, promo), ahora }, { headers: CORS })
+  if (!r.reservable) return NextResponse.json({ disponible: false, tarjeta: false, transferencia: false, reservable: false, monto: null, dias: null, reembolso: null, condiciones: r.condiciones, condiciones_detalle: r.condiciones_detalle, promo_activa: false, promo: null, bonos: listaBonos(r.bonos, null), ahora }, { headers: CORS })
+  return NextResponse.json({ disponible: formas.includes('payphone'), tarjeta: formas.includes('payphone'), transferencia: true, reservable: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso, condiciones: r.condiciones, condiciones_detalle: r.condiciones_detalle, promo_activa: r.abierta, promo, bonos: listaBonos(r.bonos, promo), ahora }, { headers: CORS })
 }
 
 export async function POST(request: NextRequest) {

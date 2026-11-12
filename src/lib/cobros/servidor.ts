@@ -29,6 +29,14 @@ export async function formasActivas(): Promise<FormaCobro[]> {
 
 export const enlaceCobro = (c: Pick<Cobro, 'token'>) => `${appUrl()}/cobro/${c.token}`
 
+/** Condición normal en datos sueltos (catálogo → `condiciones_detalle`); null si falta lo esencial (regla C). */
+function condicionesDetalle(v: unknown) {
+  const c = (v && typeof v === 'object' ? v : null) as Record<string, unknown> | null
+  const anticipo = Number(c?.anticipo_pct), dias = Number(c?.validez_cotizacion_dias)
+  if (!c || !(anticipo > 0 && anticipo <= 100) || !(dias > 0)) return null
+  return { anticipo_pct: anticipo, resto: typeof c.resto === 'string' ? c.resto : null, descuentos: c.descuentos === true, validez_cotizacion_dias: dias }
+}
+
 /** Hora del servidor. Solo fuera de producción, `FECHA_SIMULADA` (ISO) la fija para ver la página en otra fecha (p. ej. después de
  *  una promoción) sin tocar producción. En producción se ignora siempre. */
 export const ahoraServidor = () => {
@@ -71,6 +79,8 @@ export async function leerReserva(db: Cliente = getServiceClient(), ahora = ahor
     reservable: abierta || e.solo_en_promo !== true,
     /** Cómo se arranca sin promoción (60 % de anticipo, cotización de 30 días…), tal cual del catálogo. */
     condiciones,
+    /** Lo mismo en datos (para el agente): anticipo_pct, resto, descuentos, validez_cotizacion_dias. null si el catálogo no lo trae. */
+    condiciones_detalle: condicionesDetalle(e.condiciones_detalle),
     reembolso: abierta ? promo!.texto_reserva : normal.reembolso,
     promo, abierta,
     /** Capa permanente de bonos (lib/bonos-cargotectura.ts), con su precio del catálogo. La promo trae los suyos en `promo.bonos`. */
