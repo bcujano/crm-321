@@ -6,6 +6,15 @@
 > Página de decisión (privada de Byron): https://claude.ai/artifact/DRxhkVyT6NKx1oqe3p9seT (decisiones en su base: `decisiones/<estilo>`,
 > `indicadores/propuesta`).
 
+## 0. Publicador de reels: «Reel timeout» (2026-11-11 noche)
+- El reel de noticia «¿Recargo al inquilino que paga el arriendo con tarjeta?» (321, `67eb6de5…`) falló 3 veces con «Reel timeout»: el publicador
+  esperaba 2 min a que Meta procesara la subida. El video estaba bien (92 s, H.264, 1080×1920).
+- `src/app/api/post-pro/schedule/route.ts`: el contenedor se guarda en `parametros.ig_contenedor_reel` y la siguiente vuelta lo retoma; «Reel timeout»
+  tiene 6 intentos. **Plan B:** si la subida sigue «procesando» más de 8 min, se crea otro contenedor con `video_url` (Meta descarga el enlace público)
+  y se marca `via: 'url'` (no se repite el plan B). Commits 828c56c4 y el siguiente.
+- Con la orden de Byron («PUBLICALO EN ESTE MOMENTO») salió a mano por `video_url` desde R2: Instagram https://www.instagram.com/reel/DfoELUuFOkP/;
+  Facebook lo subió el publicador (fila «publicado» con las dos redes).
+
 ## 1. Lo aplicado (2026-11-11, con su «sí»)
 | Marca | Núcleo (5, rotan en su turno) | En prueba (1 de cada 3 turnos, 4 piezas por estilo) |
 |---|---|---|

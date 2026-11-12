@@ -283,13 +283,26 @@ export async function GET(request: NextRequest) {
 
             // Contenedor de un intento anterior (2026-11-11, reel del recargo con tarjeta: 3 intentos cortados en «Reel timeout»).
             // Meta a veces tarda más de 2 min en procesar un reel: el contenedor se guarda y la siguiente vuelta lo retoma en vez de subir otra vez.
-            const previo = post.parametros?.ig_contenedor_reel as { id?: string; at?: string } | undefined
-            let containerId = ''
+            const previo = post.parametros?.ig_contenedor_reel as { id?: string; at?: string; via?: string } | undefined
+            let containerId = '', via = previo?.via
             if (previo?.id && previo.at && Date.now() - new Date(previo.at).getTime() < 20 * 3600 * 1000) {
               const st = await fetch(`https://graph.facebook.com/v22.0/${previo.id}?fields=status_code&access_token=${META_TOKEN}`).then((r) => r.json()).catch(() => null)
-              if (st?.status_code === 'FINISHED' || st?.status_code === 'IN_PROGRESS') { containerId = previo.id; console.log(`[Schedule] Reel: retoma el contenedor ${previo.id} (${st.status_code})`) }
+              // Plan B (2026-11-11, mismo reel: el video subido se quedó «procesando» más de 15 min dentro de Meta). Si la subida lleva más de 8 min
+              // trabada, se pide a Meta que descargue el video desde su enlace público (video_url): esa misma noche salió así en 2 min.
+              const trabado = st?.status_code === 'IN_PROGRESS' && via !== 'url' && Date.now() - new Date(previo.at).getTime() > 8 * 60 * 1000
+                && /^https:\/\//.test(videoUrl) && !/drive\.google\.com|lh3\.googleusercontent\.com/.test(videoUrl)
+              if (trabado) {
+                const b = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ media_type: 'REELS', video_url: videoUrl, caption: post.caption, access_token: META_TOKEN,
+                    ...(portadaDe(post) ? { cover_url: portadaDe(post) } : {}),
+                    ...(Array.isArray(post.parametros?.colaboradores) && post.parametros.colaboradores.length ? { collaborators: post.parametros.colaboradores.slice(0, 3) } : {}) }) }).then((r) => r.json())
+                if (b.error) throw new Error(`Reel container (plan B): ${b.error.message}`)
+                containerId = b.id; via = 'url'
+                console.log(`[Schedule] Reel: subida trabada en ${previo.id}; plan B por enlace → ${b.id}`)
+              } else if (st?.status_code === 'FINISHED' || st?.status_code === 'IN_PROGRESS') { containerId = previo.id; console.log(`[Schedule] Reel: retoma el contenedor ${previo.id} (${st.status_code})`) }
             }
             if (!containerId) {
+            via = undefined
             // Step 1: Create resumable container
             const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
               method: 'POST',
@@ -347,7 +360,7 @@ export async function GET(request: NextRequest) {
               await new Promise(r => setTimeout(r, 2000))
             }
             if (!reelReady) {
-              const parametros = { ...(post.parametros || {}), ig_contenedor_reel: { id: containerId, at: previo?.id === containerId ? previo.at : new Date().toISOString() } }
+              const parametros = { ...(post.parametros || {}), ig_contenedor_reel: { id: containerId, at: previo?.id === containerId ? previo.at : new Date().toISOString(), ...(via ? { via } : {}) } }
               await db.from('publicaciones_programadas').update({ parametros }).eq('id', post.id)
               post.parametros = parametros
               throw new Error('Reel timeout')
