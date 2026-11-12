@@ -7,12 +7,28 @@ import { proyectosUrl } from '@/lib/empresa'
 import { notificar } from '@/lib/notificar'
 import { telefonoWa } from '@/lib/whatsapp-nativo'
 import { armarOferta, esCaliente, pideReservar, type EstadoOferta, type LeadOferta, type ModuloCatalogo } from '@/lib/oferta-agente'
+import { listaBonos } from '@/lib/bonos-cargotectura'
+import { bonosParaAgente, type BonoAgente } from '@/lib/bonos-agente'
 
 type Db = ReturnType<typeof getServiceClient>
 
 /** La oferta, leída de la misma función que la página (/api/publico/reserva). Nunca escrita aquí. */
 export async function leerOferta(db: Db = getServiceClient()): Promise<EstadoOferta> {
+  return (await leerOfertaYBonos(db)).oferta
+}
+
+/**
+ * La oferta y la lista única de bonos de cargotectura (capa permanente + la de la promoción vigente), con UNA lectura de la reserva:
+ * la misma lista que publica /api/publico/reserva → bonos (bf-web, lib/bonos-cargotectura.ts). Los bonos no dependen del interruptor
+ * de la oferta: la capa permanente es para todo cliente y siempre.
+ */
+export async function leerOfertaYBonos(db: Db = getServiceClient()): Promise<{ oferta: EstadoOferta; bonos: BonoAgente[] }> {
   const r = await leerReserva(db).catch(() => null)
+  const bonos = r ? bonosParaAgente(listaBonos(r.bonos, r.promo)) : []
+  return { oferta: await ofertaDe(db, r), bonos }
+}
+
+async function ofertaDe(db: Db, r: Awaited<ReturnType<typeof leerReserva>> | null): Promise<EstadoOferta> {
   let e = armarOferta(r as Parameters<typeof armarOferta>[0], proyectosUrl(), new Date(), await modulosCatalogo(db))
   // Fuera de fecha `leerReserva()` ya no trae `promo`. Para poder decir «terminó el viernes 27» se mira la misma oferta guardada en el
   // ítem de la reserva (Catálogo 321 → especificaciones.promo, el único lugar donde vive); si alguien la quitó, queda «sin dato».

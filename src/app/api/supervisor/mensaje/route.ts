@@ -17,7 +17,8 @@ import { agregarReserva, calificadoReserva, controlarOferta, mesesHastaInicio } 
 import { mesesHastaFecha } from '@/lib/plazo-inicio'
 import { guardarPlazo, leerPlazo } from '@/lib/plazo-inicio-servidor'
 import { conversacionChatwoot, frenarBotWhatsapp } from '@/lib/freno-bots-servidor'
-import { anotarMencion, anotarReservaOfrecida, avisarSiCorresponde, leerOferta, ultimoMensajeCliente, yaMencionada, yaOfrecidaReserva } from '@/lib/oferta-agente-servidor'
+import { anotarMencion, anotarReservaOfrecida, avisarSiCorresponde, leerOfertaYBonos, ultimoMensajeCliente, yaMencionada, yaOfrecidaReserva } from '@/lib/oferta-agente-servidor'
+import { quitarBonosAjenos } from '@/lib/bonos-agente'
 
 export const maxDuration = 30
 const H = 3600e3
@@ -90,7 +91,7 @@ export async function POST(request: NextRequest) {
   // Control, no hace nada (ni lee Chatwoot). Ver lib/oferta-agente.ts.
   let motivoOferta: string | null = null
   if (vivo && !b.manual) {
-    const oferta = await leerOferta(s).catch(() => ({ estado: 'apagada' as const }))
+    const { oferta, bonos } = await leerOfertaYBonos(s).catch(() => ({ oferta: { estado: 'apagada' as const }, bonos: [] }))
     if (oferta.estado !== 'apagada') {
       const mensajeCliente = String(b.mensaje_cliente || '') || await ultimoMensajeCliente(String(b.telefono || '')).catch(() => '')
       const c = controlarOferta({ texto, mensajeCliente, estado: oferta, lead: lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, yaMencionada: await yaMencionada(s, lead?.id).catch(() => false), seguimiento: !!b.follow_up_id })
@@ -112,6 +113,13 @@ export async function POST(request: NextRequest) {
           }
         }
       }
+    }
+    // Bonos de cargotectura sin oferta vigente (Byron, 2026-11-11): la capa permanente sigue; un bono que no está en la lista se quita
+    // (con oferta vigente ya lo hizo controlarOferta). Solo a leads de cargotectura: los otros servicios no tienen estos bonos.
+    if (oferta.estado !== 'vigente' && bonos.length && esCargotectura(lead) === true) {
+      const mensajeCliente = String(b.mensaje_cliente || '')
+      const q = quitarBonosAjenos(texto, mensajeCliente, bonos.map((x) => [x.texto, x.detalle].filter(Boolean).join(' ')))
+      if (q.quitado) { texto = q.texto; motivoOferta = [motivoOferta, 'Bono que no está en la lista de bonos: quitado'].filter(Boolean).join('; ') }
     }
   }
 

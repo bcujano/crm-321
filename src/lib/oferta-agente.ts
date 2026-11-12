@@ -8,6 +8,7 @@
 // Oferta de Byron desde el 2026-11-03 (noche): descuento por tamaño de módulo sobre el precio del catálogo (10 % en 60 m² o más, 5 % en
 // 30 m²), el ahorro se dice en dólares y lo calcula el sistema con el precio del catálogo; la reserva de $600 se descuenta completa del
 // total y hay 10 días para firmar. Ya no se dice que la reserva «vale» más de lo que se paga.
+import { quitarBonosAjenos } from './bonos-agente'
 
 export type Oferta = {
   nombre: string
@@ -23,7 +24,8 @@ export type Oferta = {
   cuposUnidad: string | null // en qué se cuentan los cupos («contenedor»)
   mesFabricacion: string | null
   plazos: string | null // la promesa de plazos con su condición, tal cual
-  bonos: { texto: string; precio: string | null; condicion: string | null }[] // precio del catálogo (/api/publico/precios), nunca a mano
+  bonos: { texto: string; precio: string | null; condicion: string | null }[] // capa de la promoción; precio del catálogo, nunca a mano
+  permanentes: string[] // textos de la capa permanente de bonos (leerReserva().bonos): el control los acepta; el agente los lee en bloqueBonos
   precio2027: string | null
   enlace: string
   enlaceReserva: string // página de la oferta donde se reserva (COMERCIAL, 2026-11-10: /cargotectura/black-friday)
@@ -98,7 +100,7 @@ export function calcularAhorros(descuentos: Descuento[], modulos: ModuloCatalogo
   })
 }
 
-export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembolso?: unknown; promo?: unknown } | null, enlace: string, ahora = new Date(), modulos: ModuloCatalogo[] = []): Exclude<EstadoOferta, { estado: 'apagada' }> {
+export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembolso?: unknown; promo?: unknown; bonos?: unknown } | null, enlace: string, ahora = new Date(), modulos: ModuloCatalogo[] = []): Exclude<EstadoOferta, { estado: 'apagada' }> {
   const p = (reserva?.promo && typeof reserva.promo === 'object' ? reserva.promo : null) as Record<string, unknown> | null
   if (!reserva || !p) return { estado: 'sin_dato', falta: [!reserva ? 'reserva' : 'promo'] }
   // Byron la cerró antes de tiempo (`cerrada`, bf-web): no se menciona y nunca se dice que «terminó el 27».
@@ -124,6 +126,7 @@ export function armarOferta(reserva: { monto?: unknown; dias?: unknown; reembols
     plazos: txt(p.plazos),
     bonos: (Array.isArray(p.bonos) ? p.bonos : []).map((b) => (b && typeof b === 'object' ? b : {}) as Record<string, unknown>)
       .map((b) => ({ texto: txt(b.texto) || '', precio: txt(b.precio) || txt(b.etiqueta), condicion: txt(b.condicion) })).filter((b) => b.texto),
+    permanentes: (Array.isArray(reserva.bonos) ? reserva.bonos : []).map((b) => { const x = (b || {}) as Record<string, unknown>; return [txt(x.texto), txt(x.detalle)].filter(Boolean).join(' ') }).filter(Boolean),
     precio2027: txt(p.precio_siguiente ?? p.precio_2027),
     enlace,
     // `promo.pagina` si la oferta la trae; si no, la página de la oferta bajo la de cargotectura (bf-web: /cargotectura/black-friday).
@@ -191,7 +194,6 @@ const quitarOraciones = (t: string, re: RegExp) => oraciones(t).filter((o) => !r
 
 /** Cómo se nombra a Byron (Byron, 2026-11-03). */
 export const BYRON = 'CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias'
-const PROMESA = /\b(gratis|de regalo|regal\w*|sin costo|sin cargo|bonos?|cortes[ií]a|obsequi\w*|sin comisi[oó]n|te incluimos)\b/i
 const FECHA_PROMETIDA = /\b(entreg\w*|list[oa]s?|fabric\w*|arranc\w*|empez\w*|instal\w*)\b[^.!?\n]{0,50}\b(diciembre|enero|febrero|marzo|navidad|\d+\s*(semanas|d[ií]as|meses))\b|\b(diciembre|enero)\b[^.!?\n]{0,40}\b(entreg\w*|list[oa]s?|fabric\w*)\b|\b(toma|tarda|demora|dura|en un plazo de)\b[^.!?\n]{0,25}\b\d+(\s*(a|y|-)\s*\d+)?\s*(semanas|d[ií]as|meses)\b/i
 
 /** Plazos y fechas prometidas (Byron, 2026-11-03): sin terreno, ninguna; con terreno, solo las palabras de fecha que trae la oferta. */
@@ -245,18 +247,10 @@ export function controlarOferta(a: { texto: string; mensajeCliente: string; esta
     motivos.push(sinTerreno ? 'Sin terreno: se quitó la fecha prometida' : 'Fecha que no está en la oferta: quitada')
   }
 
-  // Bonos: solo los de la oferta. Una promesa de algo gratis o de regalo que no corresponde a ningún bono se quita.
-  const clave = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  // Excepción (Byron, 2026-11-11, al retirar la factibilidad): si el cliente pide un bono citando una pieza ya publicada («en el
-  // reel decía…»), se le cumple: las palabras de ese bono que él mismo nombra no se quitan.
-  const citaPieza = /\b(reel|post|publicaci\w*|anuncio|carrusel|video|historia|story|vi que|vi en|dec[ií]a|dice|dijeron|ofrec[ií]an|ofrecen|promet\w*)\b/i.test(a.mensajeCliente)
-  const pedidas = citaPieza ? clave(a.mensajeCliente).match(/[a-z]{6,}/g) || [] : []
-  const palabrasBonos = new Set(['reserva', ...o.bonos.flatMap((b) => clave(b.texto).match(/[a-z]{6,}/g) || []), ...pedidas])
-  const bonoAjeno = (s: string) => PROMESA.test(s) && !(clave(s).match(/[a-z]{6,}/g) || []).some((w) => palabrasBonos.has(w))
-  if (oraciones(t).some(bonoAjeno)) {
-    const limpio = oraciones(t).filter((s) => !bonoAjeno(s)).join('').replace(/\s{2,}/g, ' ').trim()
-    if (limpio.length >= 8) { t = limpio; motivos.push('Bono que no está en la oferta: quitado') }
-  }
+  // Bonos: solo los de las dos capas (permanente y de la oferta). Una promesa de algo gratis que no es ningún bono se quita, salvo que
+  // el cliente lo pida citando una pieza publicada (lib/bonos-agente.ts).
+  const b = quitarBonosAjenos(t, a.mensajeCliente, [...o.bonos.map((x) => x.texto), ...o.permanentes])
+  if (b.quitado) { t = b.texto; motivos.push('Bono que no está en la oferta: quitado') }
 
   // La oferta vieja («tu reserva de $600 vale $1.200») ya no existe (Byron, 2026-11-03): ninguna frase así sale.
   if (oraciones(t).some((s) => VALE_VIEJO.test(s))) {
@@ -433,8 +427,8 @@ export function bloqueOferta(e: EstadoOferta, lead: LeadOferta, yaMencionada: bo
       : '- Ahorro en dólares: sin precios del catálogo en este momento; no digas cifras de ahorro, solo el porcentaje y el enlace.',
     `- Reserva: ${usd(o.monto)}, se descuenta completa del total${o.diasFirma ? `; después tiene ${o.diasFirma} días para firmar` : ''}. Nunca digas que la reserva «vale» más de lo que se paga.`,
     o.reembolso ? `- Reembolso (si preguntan, dilo tal cual y con calma): «${o.reembolso}»` : '- Reembolso: sin dato; si preguntan, lo explica Byron en la llamada.',
-    o.bonos.length ? `- Bonos de la oferta (los ÚNICOS que puedes nombrar; el valor es el del catálogo, sin valor si no lo trae):\n${o.bonos.map((b) => `  · ${b.texto}${b.precio ? ` (valor ${b.precio})` : ''}${b.condicion ? ` — solo ${b.condicion}` : ''}`).join('\n')}` : '',
-    '- Si el cliente pide un bono que no está en esta lista citando una publicación nuestra («en el reel decía…»), se le cumple; no se lo ofrezcas a nadie más.',
+    // Los bonos (los de la oferta incluidos, con su fecha) van en BONOS DE CARGOTECTURA (lib/bonos-agente.ts → bloqueBonos): una sola lista.
+    o.bonos.length ? '- Bonos: los de BONOS DE CARGOTECTURA; los marcados «solo …» son de esta oferta y terminan con ella.' : '',
     o.plazos && !sinTerreno ? `- Plazos (dilo tal cual, siempre con su condición): «${o.plazos}»` : '',
     '- Si el cliente escribe «BLACK», «Black Friday» o pregunta por la promoción: responde YA con el texto para el cliente, completo y con el enlace, y después sigue calificando con una sola pregunta (el dato que falte).',
     `- Cliente calificado (tiene terreno, tiene presupuesto y quiere empezar en menos de 3 meses): ofrécele la reserva sin asustar, como una de dos opciones y nunca como única salida. Dilo así: «${lineaReserva(o)}». Sin presión, sin urgencia falsa y sin tandas.`,
@@ -466,7 +460,7 @@ export const calificadoReserva = (lead: LeadOferta, meses: number | null) =>
 // videollamada… siempre menciona la devolución»). Dos opciones, tono tranquilo; lo que pasa si vence sin firmar solo si pregunta.
 // Todo sale de la oferta: monto, días, % de devolución (del texto de reembolso) y minutos de la videollamada (del bono).
 const devolucionPct = (o: Oferta) => { const m = /(\d{1,3})\s?%/.exec(o.reembolso || ''); return m ? `${m[1]} %` : null }
-const minutosLlamada = (o: Oferta) => { const b = o.bonos.find((x) => /videollamada/i.test(x.texto)); const m = b && /(\d+)\s*minutos/i.exec(b.texto); return m ? `${m[1]} minutos` : null }
+const minutosLlamada = (o: Oferta) => { const b = [...o.bonos.map((x) => x.texto), ...o.permanentes].find((x) => /videollamada/i.test(x)); const m = b && /(\d+)\s*minutos/i.exec(b); return m ? `${m[1]} minutos` : null }
 
 /** La línea de la reserva: dos opciones (reservar con devolución, o una videollamada gratis si aún no está seguro), con fecha y enlace. */
 export function lineaReserva(o: Oferta) {

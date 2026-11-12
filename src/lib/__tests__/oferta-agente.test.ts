@@ -234,10 +234,10 @@ describe('control fijo', () => {
     expect(ctl('Lo fabricamos en diciembre. ¿Te llamo?', 'hola', vigente(), lead, true).texto).toBe('Lo fabricamos en diciembre. ¿Te llamo?')
     expect(ctl('Te lo entregamos en 6 semanas. ¿Te llamo?', 'hola', vigente(), lead, true).texto).toBe('¿Te llamo?')
   })
-  it('el bloque lista los bonos con su precio y su condición', () => {
+  it('el bloque remite a la lista única de bonos (no los repite) y dice los plazos con su condición', () => {
     const b = bloqueOferta(vigente(), { tiene_terreno: true }, false)
-    expect(b).toContain('Informe del predio (valor $250)')
-    expect(b).toContain('Acompañamiento de crédito (valor desde $300) — solo si lo necesitas')
+    expect(b).toContain('- Bonos: los de BONOS DE CARGOTECTURA')
+    expect(b).not.toContain('Informe del predio')
     expect(b).toContain('rentando antes de Carnaval')
     expect(bloqueOferta(vigente(), { tiene_terreno: false }, false)).not.toContain('Carnaval')
   })

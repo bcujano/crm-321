@@ -27,6 +27,21 @@
 - **Pendiente (n8n):** 3 archivos seguidos de Carlos (+593962829463, 10-nov 17:31) rompieron «Memory Arqui» («input values have 3 keys»): sin respuesta y sin ficha. Único error de la semana.
 - MENESES (casa de lujo 60 m² Black Friday) quedó como construcción convencional y el supervisor le quitó la oferta en el 2.º mensaje.
 
+## 2026-11-11 (noche) — Bonos en dos capas en el agente, el setter y el supervisor (LEER si tocas bonos)
+
+Byron (vía COMERCIAL; lista de bf-web en main fdc87c38): el agente usa la lista única de bonos de cargotectura, capa permanente
+(para todo cliente y siempre) + la de la promoción vigente (con fecha). Ningún bono escrito a mano.
+- `leerOfertaYBonos` (oferta-agente-servidor.ts): una sola lectura de `leerReserva()` → la oferta y `listaBonos(r.bonos, r.promo)`, la
+  misma lista de `/api/publico/reserva → bonos`. `leerOferta` sigue igual para quien solo necesita la oferta.
+- `src/lib/bonos-agente.ts`: `bloqueBonos` (por etapa, con la duda que quita cada uno, su valor tal cual y la fecha si es de promo)
+  y `quitarBonosAjenos` (el control fijo, ahora con palabras de 4+ letras sin conectores, y el detalle de cada bono, para reconocer
+  «Tu obra en vivo»). El bloque va en `/api/agente/contexto` y en el setter de redes SIEMPRE para cargotectura, haya o no oferta.
+- Supervisor: con oferta vigente el control va en `controlarOferta` (acepta las dos capas); sin oferta, a leads de cargotectura se
+  aplica `quitarBonosAjenos` con la capa permanente. El bloque de la oferta ya no repite bonos: remite a BONOS DE CARGOTECTURA.
+- Los minutos de la videollamada de la reserva salen del bono permanente («Videollamada de 20 minutos con el equipo de 321»).
+- Probado con la ruta real: el contexto trae los 14 bonos (13 + 1 de Black Friday); el supervisor quita «te regalamos los muebles» y
+  deja «tu precio queda congelado» y «tu obra en vivo».
+
 ## 2026-11-11 — Reserva sin asustar (LEER si tocas la reserva, el bloque de la oferta o el prompt)
 
 Byron (vía COMERCIAL, «Y SI TEXTO DE RESERVA DALE»): la reserva al cliente listo va como una de dos opciones, nunca como única

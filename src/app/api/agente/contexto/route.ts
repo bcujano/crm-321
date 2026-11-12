@@ -8,7 +8,8 @@ import { historialSeguimiento } from '@/lib/recursos-seguimiento'
 import { getServiceClient } from '@/lib/supabase'
 import { esCargotectura } from '@/lib/enlace-proyectos'
 import { bloqueOferta } from '@/lib/oferta-agente'
-import { leerOferta, yaMencionada } from '@/lib/oferta-agente-servidor'
+import { leerOfertaYBonos, yaMencionada } from '@/lib/oferta-agente-servidor'
+import { bloqueBonos } from '@/lib/bonos-agente'
 import { bloquePalabra, detectarPalabra } from '@/lib/palabras-whatsapp'
 import { listaDePrecios } from '@/lib/precios/servidor'
 
@@ -50,9 +51,12 @@ ${bloquePalabra(palabra, Date.now(), precios)}`
 
 async function bloqueDeOferta(leadId: string | null) {
   const db = getServiceClient()
-  const estado = await leerOferta(db)
-  if (estado.estado === 'apagada' || estado.estado === 'sin_dato') return ''
-  if (estado.estado === 'vencida' || estado.estado === 'agotada') return bloqueOferta(estado, null, false)
+  const { oferta: estado, bonos } = await leerOfertaYBonos(db)
   const { data: lead } = leadId ? await db.from('leads').select('id,tiene_terreno,service_type,servicio_detalle').eq('id', leadId).maybeSingle() : { data: null }
-  return bloqueOferta(estado, lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, await yaMencionada(db, leadId))
+  // Bonos de cargotectura (Byron, 2026-11-11): la capa permanente va siempre, con o sin oferta, salvo al que no busca contenedores.
+  const deBonos = lead && esCargotectura(lead) === false ? '' : bloqueBonos(bonos)
+  const deOferta = estado.estado === 'apagada' || estado.estado === 'sin_dato' ? ''
+    : estado.estado === 'vencida' || estado.estado === 'agotada' ? bloqueOferta(estado, null, false)
+      : bloqueOferta(estado, lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, await yaMencionada(db, leadId))
+  return [deOferta, deBonos].filter(Boolean).join('\n\n')
 }
