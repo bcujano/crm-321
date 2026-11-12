@@ -30,7 +30,7 @@ const CARBON: [number, number, number] = [35, 33, 44], PINO: [number, number, nu
 export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string; reserva?: { monto: number; dias: number; promo?: OfertaPublica | null } | null
   /** La lista única de bonos (lib/bonos-cargotectura.ts), tal como la da /api/publico/reserva. */
   bonos?: BonoListo[]
-  /** Sin promoción no hay reserva: cómo se arranca (60 % de anticipo, cotización de 30 días…), tal cual del catálogo. */
+  /** Sin promoción no hay reserva: cómo se arranca (lib/condiciones-cargotectura.ts: la forma de pago única y la validez de la cotización). */
   condiciones?: string | null }): Promise<Blob> {
   // Oferta vigente al descargar (lib/oferta-reserva.ts): el descuento por tamaño de módulo en el resumen, en el total y en la reserva.
   const promo = ofertaAbierta(o.reserva?.promo) ? o.reserva!.promo! : null

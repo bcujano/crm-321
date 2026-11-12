@@ -57,7 +57,8 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   useEffect(() => { if (vencida) fetch('/api/publico/reserva').then((x) => x.json()).then(setR).catch(() => undefined) }, [vencida])
   const promo = r?.promo && !vencida ? r.promo : null
   // Fuera de una promoción no hay reserva (Byron, 2026-11-11: «esta metodología solo por Black Friday; normalmente arrancamos con el
-  // 60 % de anticipo y sin descuentos»): sin botón de reserva y con la condición normal del catálogo.
+  // 60 % de anticipo y sin descuentos»; luego: «50.30.10.10 es lo correcto»): sin botón de reserva y con la condición normal
+  // (lib/condiciones-cargotectura.ts, armada con la forma de pago única).
   const sinReserva = !!r && r.reservable === false
   const dias = r?.dias || 30
   // La lista única de bonos que trae el endpoint; la capa de promoción se descarta si la oferta ya venció en este navegador.
@@ -70,6 +71,8 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   const detalle = d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''
   const waComprobante = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola Byron, hice la transferencia de mi reserva de cargotectura${d ? ` (${d.unidades}, ${d.m2} m², acabado ${d.acabado}, ${usd(d.total)})` : ''}. Te envío el comprobante.`)}`
   const wa = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola, quiero ver una obra o agendar una videollamada antes de ${sinReserva ? 'arrancar' : 'reservar'} mi cargotectura${detalle}.`)}`
+  // La forma de pago única (calculadora-proyecto.json → pago): la misma de la tarjeta «Forma de pago», el PDF y la condición normal.
+  const formaDePago = DATOS.pago.desembolsos.map((p, i) => `${p} % ${DATOS.pago.hitos[i].toLowerCase()}`).join(' · ')
   const waArrancar = `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(`Hola, quiero arrancar mi cargotectura${detalle}.`)}`
 
   const reservar = async () => {
@@ -92,14 +95,14 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
     { t: 'Obras reales', x: 'Fotos y video de proyectos terminados.', href: obrasHref, cta: 'Ver obras' },
     planosHref ? { t: 'Planos', x: 'La distribución de tu configuración.', href: planosHref, cta: 'Ver planos' } : null,
     d?.pago.garantia ? { t: 'Garantía', x: d.pago.garantia } : null,
-    d?.pago.desembolsos?.length ? { t: 'Forma de pago', x: d.pago.desembolsos.map((p) => `${p.pct} % ${p.hito.toLowerCase()}`).join(' · ') } : null,
+    { t: 'Forma de pago', x: formaDePago },
   ].filter(Boolean) as { t: string; x: string; href?: string; cta?: string }[]
 
   const preguntas = sinReserva ? [
     ...(r?.condiciones ? [{ p: '¿Cómo arrancamos?', r: r.condiciones }] : []),
     { p: '¿Qué precio me respetan?', r: d ? `El de tu cotización de hoy: ${usd(d.total)}.${r?.condiciones ? ` ${r.condiciones}` : ''}` : 'El de la cotización que armes en la calculadora.' },
     ...(bonos.length ? [{ p: '¿Qué recibo además?', r: porEtapa(bonos).filter((x) => x.id !== 'antes').map((x) => `${x.titulo}:\n${x.bonos.map((b) => `· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}: ${valorBono(b)}`).join('\n')}`).join('\n\n') }] : []),
-    { p: '¿Cómo pago?', r: `Por transferencia o con tarjeta de débito o crédito.\n${DATOS.pago.cuenta.banco} · ${DATOS.pago.cuenta.tipo} ${DATOS.pago.cuenta.numero}\n${DATOS.pago.cuenta.titular} · RUC ${DATOS.pago.cuenta.ruc}` },
+    { p: '¿Cómo pago?', r: `${formaDePago}.\nPor transferencia o con tarjeta de débito o crédito.\n${DATOS.pago.cuenta.banco} · ${DATOS.pago.cuenta.tipo} ${DATOS.pago.cuenta.numero}\n${DATOS.pago.cuenta.titular} · RUC ${DATOS.pago.cuenta.ruc}` },
     { p: '¿Puedo verlo antes?', r: `Sí: agenda una videollamada gratis con ${EMPRESA.directorNombre} o visita una obra.` },
   ] : [
     { p: '¿Qué pasa si al final no firmo?', r: r?.reembolso || 'Escríbenos antes de pagar y te explicamos la regla de reembolso por escrito.' },

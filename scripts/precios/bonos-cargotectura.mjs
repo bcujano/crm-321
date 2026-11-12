@@ -21,10 +21,9 @@ const EMPRESA = env.EMPRESA_ID || '00000000-0000-0000-0000-000000000321'
 // Fuera de una promoción NO hay reserva (Byron, 2026-11-11: «esta metodología solo por Black Friday; normalmente arrancamos con el
 // 60 % de anticipo y sin descuentos»). La reserva de $600, con su devolución y su precio congelado, es un bono de la promo
 // (oferta-black-friday-2026.mjs) y se apaga con ella. Esta es la condición normal que muestran la web, la tarjeta de pago y el PDF.
-const CONDICIONES_NORMALES = 'Arrancamos con el 60 % de anticipo al firmar y el resto por avance de obra, sin descuentos. Tu cotización vale 30 días.'
-// Lo mismo en datos sueltos, para que el agente y el PDF no escriban números a mano (bf-agente, 2026-11-11). El reparto del resto
-// (30 % por avance y 10 % a la entrega) está en src/data/calculadora-proyecto.json → pago, igual que la cotización formal del CRM.
-const CONDICIONES_DETALLE = { anticipo_pct: 60, resto: 'por avance de obra', descuentos: false, validez_cotizacion_dias: 30 }
+// La condición normal se arma en el servidor (src/lib/condiciones-cargotectura.ts) con la forma de pago única de
+// src/data/calculadora-proyecto.json → pago (50-30-10-10; Byron, 2026-11-11). Aquí solo lo que no está en otro lado.
+const CONDICIONES_DETALLE = { descuentos: false, validez_cotizacion_dias: 30 }
 
 const BONOS = [
   // Antes de comprar: gratis, para todos, sin pedir nada
@@ -53,13 +52,13 @@ const BONOS = [
 const filas = await (await fetch(`${U}catalogo_321?select=id,nombre,precio,especificaciones,activo&empresa_id=eq.${EMPRESA}&especificaciones->>codigo=eq.RESERVA_CARGOTECTURA`, { headers: H })).json()
 const r = filas[0]
 if (!r) throw new Error('No existe el ítem RESERVA_CARGOTECTURA en el Catálogo 321 (lo crea publicar-cargotectura.mjs).')
-const { dias_congelado: _d, reembolso: _r, ...previas } = r.especificaciones || {}
-const especificaciones = { ...previas, bonos_permanentes: BONOS, solo_en_promo: true, condiciones_normales: CONDICIONES_NORMALES, condiciones_detalle: CONDICIONES_DETALLE,
+const { dias_congelado: _d, reembolso: _r, condiciones_normales: _c, ...previas } = r.especificaciones || {}
+const especificaciones = { ...previas, bonos_permanentes: BONOS, solo_en_promo: true, condiciones_detalle: CONDICIONES_DETALLE,
   incluye: 'Solo en promociones: congela el precio de tu configuración, separa tu cupo de fabricación y se descuenta completa al firmar.' }
 
 console.log(`${aplicar ? 'APLICANDO' : 'SIMULACRO'} · ${r.nombre} ($${r.precio})`)
 for (const e of ['antes', 'firma', 'despues']) console.log(`  ${e}: ${BONOS.filter((b) => b.etapa === e).map((b) => b.id).join(', ')}`)
-console.log(`  sin promoción: no hay reserva · ${CONDICIONES_NORMALES}`)
+console.log(`  sin promoción: no hay reserva · validez ${CONDICIONES_DETALLE.validez_cotizacion_dias} días · ${CONDICIONES_DETALLE.descuentos ? 'con' : 'sin'} descuentos`)
 if (!aplicar) console.log('(simulacro: agrega --aplicar)')
 else {
   const dir = path.join(os.homedir(), 'Documents', 'respaldos-crm321', new Date().toISOString().slice(0, 10) + '-bonos-cargotectura')

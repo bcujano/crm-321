@@ -77,14 +77,14 @@ describe('quien reservó dentro del plazo conserva sus condiciones', () => {
 })
 
 describe('fuera de la promo no hay reserva (Byron, 2026-11-11: «esta metodología solo por Black Friday»)', () => {
-  const normal = 'Arrancamos con el 60 % de anticipo al firmar y el resto por avance de obra, sin descuentos. Tu cotización vale 30 días.'
+  const normal = 'Arrancamos con el 50 % al firmar el contrato e iniciar y el resto por avance de obra: 30 % y 10 % al avance de obra y 10 % a la entrega. Sin descuentos. Tu cotización vale 30 días.'
   it('con la promo vigente se reserva; desde el 28 a las 00:00 ya no, y vale la condición normal', async () => {
-    const extra = { solo_en_promo: true, condiciones_normales: normal, condiciones_detalle: { anticipo_pct: 60, resto: 'por avance de obra', descuentos: false, validez_cotizacion_dias: 30 } }
+    const extra = { solo_en_promo: true, condiciones_detalle: { descuentos: false, validez_cotizacion_dias: 30 } }
     const hoy = await leerReserva(db(undefined, null, extra), t('2026-11-27T23:59:59-05:00'))
     expect(hoy).toMatchObject({ reservable: true, abierta: true })
     const despues = await leerReserva(db(undefined, null, extra), t('2026-11-28T00:00:00-05:00'))
     expect(despues).toMatchObject({ reservable: false, abierta: false, condiciones: normal, promo: null })
-    expect(despues?.condiciones_detalle).toEqual({ anticipo_pct: 60, resto: 'por avance de obra', descuentos: false, validez_cotizacion_dias: 30 })
+    expect(despues?.condiciones_detalle).toMatchObject({ anticipo_pct: 50, resto: 'por avance de obra', descuentos: false, validez_cotizacion_dias: 30 })
     // Sin la marca, la reserva sigue como siempre (otra empresa que sí reserva fuera de promociones)
     expect((await leerReserva(db(), t('2026-11-28T00:00:00-05:00')))?.reservable).toBe(true)
   })

@@ -13,6 +13,8 @@ import { esTelefonoDemo } from '@/lib/demo'
 import { appUrl } from '@/lib/empresa'
 import { listaDePrecios } from '@/lib/precios/servidor'
 import { leerBonosPermanentes } from '@/lib/bonos-cargotectura'
+import { condicionesNormales, type CondicionesCatalogo } from '@/lib/condiciones-cargotectura'
+import datosCalculadora from '@/data/calculadora-proyecto.json'
 import { ahorroDeConfig, bonoConPrecio, type Bono, type BonoConfig, bonosMinimo, etiquetaPct, fraseDescuento, condicionesDe, condicionesDeCobro, cuposQuedan, leerPromo, promoVigente, type OfertaPublica, type PromoReserva } from '@/lib/oferta-reserva'
 import {
   CODIGO_RESERVA, DIAS_RESERVA, errorDelPedido, linkVigente, nuevaReferenciaCobro, nuevaVenta, nuevoToken, redondear, textoWhatsApp,
@@ -28,14 +30,6 @@ export async function formasActivas(): Promise<FormaCobro[]> {
 }
 
 export const enlaceCobro = (c: Pick<Cobro, 'token'>) => `${appUrl()}/cobro/${c.token}`
-
-/** Condición normal en datos sueltos (catálogo → `condiciones_detalle`); null si falta lo esencial (regla C). */
-function condicionesDetalle(v: unknown) {
-  const c = (v && typeof v === 'object' ? v : null) as Record<string, unknown> | null
-  const anticipo = Number(c?.anticipo_pct), dias = Number(c?.validez_cotizacion_dias)
-  if (!c || !(anticipo > 0 && anticipo <= 100) || !(dias > 0)) return null
-  return { anticipo_pct: anticipo, resto: typeof c.resto === 'string' ? c.resto : null, descuentos: c.descuentos === true, validez_cotizacion_dias: dias }
-}
 
 /** Hora del servidor. Solo fuera de producción, `FECHA_SIMULADA` (ISO) la fija para ver la página en otra fecha (p. ej. después de
  *  una promoción) sin tocar producción. En producción se ignora siempre. */
@@ -72,15 +66,15 @@ export async function leerReserva(db: Cliente = getServiceClient(), ahora = ahor
   })() : null
   const abierta = !!promo
   const dias = abierta ? promo!.dias_firma : normal.dias
-  const condiciones = typeof e.condiciones_normales === 'string' && e.condiciones_normales.trim() ? e.condiciones_normales.trim() : null
+  // Condición normal: la forma de pago única (calculadora-proyecto.json → pago) + validez y descuentos del catálogo.
+  const normalArranque = condicionesNormales(datosCalculadora.pago, e.condiciones_detalle as CondicionesCatalogo)
   return {
     id: r.id, nombre: r.nombre, monto, dias,
     /** Se puede reservar: siempre, o solo con una promo vigente si el catálogo dice `solo_en_promo`. */
     reservable: abierta || e.solo_en_promo !== true,
-    /** Cómo se arranca sin promoción (60 % de anticipo, cotización de 30 días…), tal cual del catálogo. */
-    condiciones,
-    /** Lo mismo en datos (para el agente): anticipo_pct, resto, descuentos, validez_cotizacion_dias. null si el catálogo no lo trae. */
-    condiciones_detalle: condicionesDetalle(e.condiciones_detalle),
+    /** Cómo se arranca sin promoción (lib/condiciones-cargotectura.ts): texto para el cliente y los mismos datos sueltos para el agente. */
+    condiciones: normalArranque?.texto ?? null,
+    condiciones_detalle: normalArranque?.detalle ?? null,
     reembolso: abierta ? promo!.texto_reserva : normal.reembolso,
     promo, abierta,
     /** Capa permanente de bonos (lib/bonos-cargotectura.ts), con su precio del catálogo. La promo trae los suyos en `promo.bonos`. */
