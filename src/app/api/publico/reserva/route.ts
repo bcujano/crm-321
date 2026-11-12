@@ -34,7 +34,9 @@ export async function GET() {
   const ahora = new Date().toISOString()
   if (!r) return NextResponse.json({ disponible: false, promo_activa: false, promo: null, bonos: [], ahora }, { headers: CORS })
   // `disponible`: se puede pagar con tarjeta en línea (PayPhone). La reserva existe igual: con transferencia o por WhatsApp.
-  return NextResponse.json({ disponible: formas.includes('payphone'), tarjeta: formas.includes('payphone'), transferencia: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso, promo_activa: r.abierta, promo, bonos: listaBonos(r.bonos, promo), ahora }, { headers: CORS })
+  // Fuera de la promo no hay reserva (`reservable` false: sin monto ni botón) y vale `condiciones` (60 % de anticipo, cotización de 30 días).
+  if (!r.reservable) return NextResponse.json({ disponible: false, tarjeta: false, transferencia: false, reservable: false, monto: null, dias: null, reembolso: null, condiciones: r.condiciones, promo_activa: false, promo: null, bonos: listaBonos(r.bonos, null), ahora }, { headers: CORS })
+  return NextResponse.json({ disponible: formas.includes('payphone'), tarjeta: formas.includes('payphone'), transferencia: true, reservable: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso, condiciones: r.condiciones, promo_activa: r.abierta, promo, bonos: listaBonos(r.bonos, promo), ahora }, { headers: CORS })
 }
 
 export async function POST(request: NextRequest) {
@@ -46,7 +48,7 @@ export async function POST(request: NextRequest) {
   if (!nombre || telefono.replace(/\D/g, '').length < 7) return NextResponse.json({ error: 'Escribe tu nombre y un WhatsApp válido.' }, { status: 400 })
   if (!b.consentimiento) return NextResponse.json({ error: 'Necesitamos tu autorización para contactarte.' }, { status: 400 })
   const reserva = await leerReserva()
-  if (!reserva) return NextResponse.json({ error: 'La reserva en línea no está disponible ahora. Escríbenos por WhatsApp.' }, { status: 409 })
+  if (!reserva || !reserva.reservable) return NextResponse.json({ error: 'La reserva en línea no está disponible ahora. Escríbenos por WhatsApp.' }, { status: 409 })
 
   const utm = (b.utm && typeof b.utm === 'object' ? b.utm : {}) as Record<string, string>
   // El mismo canal que guarda el rastreo de la visita (instagram, facebook, google, directo…): clics y reservas se comparan igual.

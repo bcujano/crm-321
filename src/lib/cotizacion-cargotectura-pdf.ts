@@ -29,7 +29,9 @@ const CARBON: [number, number, number] = [35, 33, 44], PINO: [number, number, nu
 
 export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string; reserva?: { monto: number; dias: number; promo?: OfertaPublica | null } | null
   /** La lista única de bonos (lib/bonos-cargotectura.ts), tal como la da /api/publico/reserva. */
-  bonos?: BonoListo[] }): Promise<Blob> {
+  bonos?: BonoListo[]
+  /** Sin promoción no hay reserva: cómo se arranca (60 % de anticipo, cotización de 30 días…), tal cual del catálogo. */
+  condiciones?: string | null }): Promise<Blob> {
   // Oferta vigente al descargar (lib/oferta-reserva.ts): el descuento por tamaño de módulo en el resumen, en el total y en la reserva.
   const promo = ofertaAbierta(o.reserva?.promo) ? o.reserva!.promo! : null
   // La cuenta honesta: precio total que de verdad paga con el descuento y el saldo después de la reserva.
@@ -136,6 +138,12 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
     }
     const c = datos.pago.cuenta
     parrafo(`Transferencia: ${c.banco}, ${c.tipo.toLowerCase()} ${c.numero}, a nombre de ${c.titular} (RUC ${c.ruc}). Envía el comprobante por WhatsApp para confirmar tu reserva.`)
+  }
+
+  // Sin reserva (fuera de una promoción): cómo arrancamos.
+  if (!o.reserva && o.condiciones) {
+    titulo('Cómo arrancamos')
+    parrafo(o.condiciones, 10)
   }
 
   // Lo que recibes con 321, por etapa: la capa permanente y, si la oferta sigue vigente, la de promoción (con su fin).

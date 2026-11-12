@@ -6,7 +6,7 @@
 //   node scripts/precios/bonos-cargotectura.mjs              (simulacro)
 //   node scripts/precios/bonos-cargotectura.mjs --aplicar
 // Cada bono: id, etapa (antes | reserva | firma | despues), texto, miedo que quita y, si está en el catálogo, `codigo` (su precio se lee
-// en vivo; nunca se escribe aquí). Sin código: `etiqueta` («Gratis», «Incluido»). «{dias}» se llena con los días de la reserva.
+// en vivo; nunca se escribe aquí). Sin código: `etiqueta` («Gratis», «Incluido»). «{dias}» se llena con los días de la reserva de la promo.
 // Público: el foco es el servicio («el equipo de 321»), nunca «hablar con el CEO»; nada de «IA» («sistema propio»).
 import fs from 'fs'
 import os from 'os'
@@ -18,10 +18,10 @@ const U = env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1/', K = env.SUPABASE_SERVICE_R
 const H = { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=minimal' }
 const EMPRESA = env.EMPRESA_ID || '00000000-0000-0000-0000-000000000321'
 
-// La reserva normal (sin oferta) queda con las mismas condiciones aprobadas (Byron y Fagal Abogados): 10 días y 100 % de vuelta.
-const DIAS = 10
-const REEMBOLSO = 'Tu reserva de $600 te guarda el cupo y congela el precio. Se descuenta completa del valor de tu proyecto. Tienes 10 días para firmar. Si en ese tiempo decides no seguir, te devolvemos el 100 %. Si el plazo vence sin firma, el cupo pasa a otra persona y la reserva queda como compensación por el espacio que te guardamos.'
-const INCLUYE = 'Congela el precio de tu configuración {dias} días, separa tu cupo de fabricación y se descuenta completa al firmar. Si desistes dentro de esos días, te devolvemos el 100 %.'
+// Fuera de una promoción NO hay reserva (Byron, 2026-11-11: «esta metodología solo por Black Friday; normalmente arrancamos con el
+// 60 % de anticipo y sin descuentos»). La reserva de $600, con su devolución y su precio congelado, es un bono de la promo
+// (oferta-black-friday-2026.mjs) y se apaga con ella. Esta es la condición normal que muestran la web, la tarjeta de pago y el PDF.
+const CONDICIONES_NORMALES = 'Arrancamos con el 60 % de anticipo al firmar y el resto por avance de obra, sin descuentos. Tu cotización vale 30 días.'
 
 const BONOS = [
   // Antes de comprar: gratis, para todos, sin pedir nada
@@ -35,11 +35,7 @@ const BONOS = [
       'Informe de regulación del municipio (en Quito, el IRM; en otros cantones, la línea de fábrica): dice qué y cuánto se puede construir.',
       'Acceso para el camión y la grúa, y cómo llegan el agua y la luz.',
     ] },
-  // Al reservar
-  { id: 'devolucion', etapa: 'reserva', texto: 'Te devolvemos el 100 % si desistes dentro de los {dias} días', miedo: '¿Y si me arrepiento?', etiqueta: 'Garantizado' },
-  { id: 'precio_congelado', etapa: 'reserva', texto: 'Tu precio queda congelado', detalle: 'Firmas con el precio del día en que reservaste.', miedo: '¿Y si suben los precios?', etiqueta: 'Incluido' },
-  { id: 'se_descuenta', etapa: 'reserva', texto: 'La reserva se descuenta completa del total', miedo: '¿La reserva es un pago extra?', etiqueta: 'Incluido' },
-  { id: 'videollamada', etapa: 'reserva', texto: 'Videollamada de 20 minutos con el equipo de 321 para revisar tu proyecto', detalle: 'Si tienes dudas antes de pagar.', miedo: 'Todavía tengo dudas', etiqueta: 'Gratis' },
+  { id: 'videollamada', etapa: 'antes', texto: 'Videollamada de 20 minutos con el equipo de 321 para revisar tu proyecto', detalle: 'Si tienes dudas antes de decidir.', miedo: 'Todavía tengo dudas', etiqueta: 'Gratis' },
   // Al firmar: todo cliente, siempre
   { id: 'estudio_mercado', ayuda: 'estudio_mercado_basico', etapa: 'firma', codigo: 'ESTUDIO_MERCADO', nivel: 'básico', texto: 'Estudio de mercado básico de tu zona', miedo: '¿Hay demanda donde voy a construir?' },
   { id: 'inspeccion', ayuda: 'inspeccion_preentrega', etapa: 'firma', codigo: 'INSPECCION_PREENTREGA', texto: 'Inspección técnica preentrega con informe firmado', miedo: '¿Y si me entregan con fallas?' },
@@ -54,11 +50,13 @@ const BONOS = [
 const filas = await (await fetch(`${U}catalogo_321?select=id,nombre,precio,especificaciones,activo&empresa_id=eq.${EMPRESA}&especificaciones->>codigo=eq.RESERVA_CARGOTECTURA`, { headers: H })).json()
 const r = filas[0]
 if (!r) throw new Error('No existe el ítem RESERVA_CARGOTECTURA en el Catálogo 321 (lo crea publicar-cargotectura.mjs).')
-const especificaciones = { ...(r.especificaciones || {}), bonos_permanentes: BONOS, dias_congelado: DIAS, reembolso: REEMBOLSO, incluye: INCLUYE.replace('{dias}', String(DIAS)) }
+const { dias_congelado: _d, reembolso: _r, ...previas } = r.especificaciones || {}
+const especificaciones = { ...previas, bonos_permanentes: BONOS, solo_en_promo: true, condiciones_normales: CONDICIONES_NORMALES,
+  incluye: 'Solo en promociones: congela el precio de tu configuración, separa tu cupo de fabricación y se descuenta completa al firmar.' }
 
 console.log(`${aplicar ? 'APLICANDO' : 'SIMULACRO'} · ${r.nombre} ($${r.precio})`)
-for (const e of ['antes', 'reserva', 'firma', 'despues']) console.log(`  ${e}: ${BONOS.filter((b) => b.etapa === e).map((b) => b.id).join(', ')}`)
-console.log(`  reserva normal: ${DIAS} días, 100 % de vuelta (texto aprobado)`)
+for (const e of ['antes', 'firma', 'despues']) console.log(`  ${e}: ${BONOS.filter((b) => b.etapa === e).map((b) => b.id).join(', ')}`)
+console.log(`  sin promoción: no hay reserva · ${CONDICIONES_NORMALES}`)
 if (!aplicar) console.log('(simulacro: agrega --aplicar)')
 else {
   const dir = path.join(os.homedir(), 'Documents', 'respaldos-crm321', new Date().toISOString().slice(0, 10) + '-bonos-cargotectura')

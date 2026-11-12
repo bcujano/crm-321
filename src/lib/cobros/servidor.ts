@@ -29,9 +29,17 @@ export async function formasActivas(): Promise<FormaCobro[]> {
 
 export const enlaceCobro = (c: Pick<Cobro, 'token'>) => `${appUrl()}/cobro/${c.token}`
 
+/** Hora del servidor. Solo fuera de producción, `FECHA_SIMULADA` (ISO) la fija para ver la página en otra fecha (p. ej. después de
+ *  una promoción) sin tocar producción. En producción se ignora siempre. */
+export const ahoraServidor = () => {
+  const f = process.env.NODE_ENV !== 'production' ? Date.parse(process.env.FECHA_SIMULADA || '') : NaN
+  return Number.isNaN(f) ? Date.now() : f
+}
+
 /** La reserva de cargotectura sale del Catálogo 321 (ítem con `especificaciones.codigo = RESERVA_CARGOTECTURA`). Sin ese ítem
- *  activo no hay botón de reserva: el monto nunca se escribe en el código. */
-export async function leerReserva(db: Cliente = getServiceClient(), ahora = Date.now()) {
+ *  activo no hay botón de reserva: el monto nunca se escribe en el código. Con `solo_en_promo` (Byron, 2026-11-11: «esta metodología
+ *  solo por Black Friday»), fuera de una promoción tampoco: `reservable` es false y vale la condición normal (`condiciones`). */
+export async function leerReserva(db: Cliente = getServiceClient(), ahora = ahoraServidor()) {
   const { data } = await db.from('catalogo_321').select('id,nombre,precio,especificaciones,activo').eq('especificaciones->>codigo', CODIGO_RESERVA).eq('activo', true).limit(1)
   const r = data?.[0] as { id: string; nombre: string; precio: number | null; especificaciones: Record<string, unknown> } | undefined
   if (!r || !(Number(r.precio) > 0)) return null
@@ -51,13 +59,18 @@ export async function leerReserva(db: Cliente = getServiceClient(), ahora = Date
   const promo: OfertaPublica | null = p && vigente ? await (async () => {
     const pagadas = await cuposOferta(db, p)
     // Cada bono con su precio real de la misma lista que publica /api/publico/precios (nunca escrito a mano).
-    const bonos = p.bonos.map(conPrecio)
+    const bonos = p.bonos.map((b) => conPrecio({ ...b, texto: b.texto.replace(/\{dias\}/g, String(p.dias_firma)) }))
     return { ...p, monto_reserva: monto, reservas_pagadas: pagadas, cupos_quedan: cuposQuedan(p.tanda, pagadas), bonos, bonos_minimo: bonosMinimo(bonos) }
   })() : null
   const abierta = !!promo
   const dias = abierta ? promo!.dias_firma : normal.dias
+  const condiciones = typeof e.condiciones_normales === 'string' && e.condiciones_normales.trim() ? e.condiciones_normales.trim() : null
   return {
     id: r.id, nombre: r.nombre, monto, dias,
+    /** Se puede reservar: siempre, o solo con una promo vigente si el catálogo dice `solo_en_promo`. */
+    reservable: abierta || e.solo_en_promo !== true,
+    /** Cómo se arranca sin promoción (60 % de anticipo, cotización de 30 días…), tal cual del catálogo. */
+    condiciones,
     reembolso: abierta ? promo!.texto_reserva : normal.reembolso,
     promo, abierta,
     /** Capa permanente de bonos (lib/bonos-cargotectura.ts), con su precio del catálogo. La promo trae los suyos en `promo.bonos`. */

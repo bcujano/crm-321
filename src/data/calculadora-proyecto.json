@@ -272,19 +272,15 @@
     ],
     "recargo_tarjeta_pct": 6,
     "desembolsos": [
-      50,
-      30,
-      10,
-      10
+      60,
+      40
     ],
     "hitos": [
       "Al firmar el contrato e iniciar",
-      "Al avance de obra",
-      "Al avance de obra",
-      "A la entrega"
+      "Por avance de obra"
     ],
     "cuenta": {"banco": "Produbanco", "tipo": "Cuenta corriente", "numero": "27059138411", "titular": "TRES DOS UNO SOLUCIONES INMOBILIARIAS SAS", "ruc": "1793232459001", "fuente": "321 (Byron, 2026-11-03)"},
-    "fuente": "321 (Byron, 2026-11-02): efectivo o transferencia sin recargo; tarjeta de crédito o débito con 6 % de recargo; desembolsos 50-30-10-10"
+    "fuente": "321 (Byron, 2026-11-02): efectivo o transferencia sin recargo; tarjeta de crédito o débito con 6 % de recargo; desembolsos 50-30-10-10. Desde 2026-11-11 (Byron): «normalmente arrancamos con el 60 % de anticipo»; el resto por avance de obra"
   },
   "resumen": {
     "nota": "Resumen de 20 segundos de /cargotectura (Byron, 2026-11-04): ejemplo con el módulo de renta más rentable de esta ciudad.",

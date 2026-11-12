@@ -7,6 +7,14 @@
 
 ## 2026-11-03 · Black Friday de cargotectura en toda la web (LEER si tocas la reserva, /cargotectura, el sitio o cotiza.321)
 
+**2026-11-11 (2) · la reserva es SOLO de Black Friday (Byron: «el precio se congela con la reserva… se reembolsa 100 % dentro de los 10 días… esta metodología solo por Black Friday, normalmente arrancamos con el 60 % de anticipo y sin descuentos»):**
+- La reserva y sus bonos (100 % de vuelta en 10 días, precio congelado, se descuenta completa) pasaron a la capa de promoción (`promo.bonos`, etapa «reserva»); la videollamada de 20 min quedó permanente en «antes de comprar».
+- Ítem de reserva con `solo_en_promo: true` y `condiciones_normales` («Arrancamos con el 60 % de anticipo al firmar y el resto por avance de obra, sin descuentos. Tu cotización vale 30 días.»); se quitaron `dias_congelado` y `reembolso`. `leerReserva()` devuelve `reservable` y `condiciones`; sin promo, `GET /api/publico/reserva` da `reservable: false`, `monto: null` y el `POST` responde 409.
+- Desde el 28-nov: sin botón de reserva; la tarjeta dice «Así arrancamos tu proyecto» con la condición normal y «Quiero arrancar mi proyecto» (WhatsApp); el PDF trae «Cómo arrancamos»; /cargotectura/black-friday redirige.
+- Forma de pago (`calculadora-proyecto.json → pago`): 60 % al firmar y 40 % por avance de obra (antes 50-30-10-10).
+- Ver la página en otra fecha sin tocar producción: `FECHA_SIMULADA=2026-11-28T05:00:01Z` al levantar el servidor local (`ahoraServidor()`, ignorado en producción) y el reloj del navegador en esa fecha.
+- Capturas: `docs/capturas/black-friday/v7-hoy-*` y `v7-desde28-*` (web y PDF).
+
 **2026-11-11 · bonos en dos capas (Byron: «Dale, implementa»; estrategia en docs/privado/estrategia-bonos-2026-11-11.md):**
 - **Una sola lista, en la base:** el ítem de reserva del Catálogo 321. Capa permanente en `especificaciones.bonos_permanentes` (carga `scripts/precios/bonos-cargotectura.mjs`, con respaldo); capa de promoción en `especificaciones.promo.bonos` (`oferta-black-friday-2026.mjs`), que se apaga sola el 28-nov 00:00. Reglas en `src/lib/bonos-cargotectura.ts` (`leerBonosPermanentes`, `listaBonos`, `porEtapa`, `valorBono`). Cada bono: etapa (antes / reserva / firma / despues), texto, miedo que quita, `codigo` del catálogo (precio en vivo) o `etiqueta`, `ayuda` (glosario), `puntos`, `enlace`. «{dias}» = días de la reserva.
 - **Permanente (13):** antes: calculadora, proyección de renta, lista de papeles del terreno (texto general de Ecuador, **lo revisa Byron**); reserva: 100 % de vuelta en 10 días, precio congelado, se descuenta completa, videollamada de 20 min con el equipo; firma: estudio de mercado básico ($1.500), inspección preentrega (mín. $350), obra en vivo, suite publicada con reel, kit de Airbnb; después: $500 por referido con contrato firmado. **Promoción (BF):** 3 meses de Airbnb sin comisión (+ descuento 10 %/5 % y precio 2026, que ya son campos de la oferta).

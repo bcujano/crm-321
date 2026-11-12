@@ -23,9 +23,9 @@ const PROMO = {
 }
 
 // Cliente de base falso: el ítem de reserva y los cobros pagados (2 reservas = 2 cupos).
-function db(cobros: unknown[] = [{ lead_id: 'a' }, { lead_id: 'b' }], error: unknown = null) {
+function db(cobros: unknown[] = [{ lead_id: 'a' }, { lead_id: 'b' }], error: unknown = null, extra: Record<string, unknown> = {}) {
   const consulta = (filas: unknown[], e: unknown = null) => { const q: Record<string, unknown> = {}; for (const m of ['select', 'eq', 'gte']) q[m] = () => q; q.limit = async () => ({ data: e ? null : filas, error: e }); return q }
-  return { from: (t: string) => consulta(t === 'catalogo_321' ? [{ id: 'r', nombre: 'Reserva de cargotectura', precio: 600, especificaciones: { codigo: 'RESERVA_CARGOTECTURA', promo: PROMO } }] : cobros, t === 'catalogo_321' ? null : error) } as never
+  return { from: (t: string) => consulta(t === 'catalogo_321' ? [{ id: 'r', nombre: 'Reserva de cargotectura', precio: 600, especificaciones: { codigo: 'RESERVA_CARGOTECTURA', promo: PROMO, ...extra } }] : cobros, t === 'catalogo_321' ? null : error) } as never
 }
 const t = (iso: string) => Date.parse(iso)
 
@@ -73,5 +73,18 @@ describe('quien reservó dentro del plazo conserva sus condiciones', () => {
     expect(condicionesDeCobro({ detalle: guardado, estado: 'pendiente' }, t('2026-11-28T00:00:00-05:00'))).toBeNull()
     expect(condicionesDeCobro({ detalle: guardado, estado: 'pendiente' }, t('2026-11-27T20:00:00-05:00'))?.descuentos).toHaveLength(2)
     expect(condicionesDeCobro({ detalle: {}, estado: 'pagado', pagado_at: '2026-11-10T10:00:00-05:00' })).toBeNull()
+  })
+})
+
+describe('fuera de la promo no hay reserva (Byron, 2026-11-11: «esta metodología solo por Black Friday»)', () => {
+  const normal = 'Arrancamos con el 60 % de anticipo al firmar y el resto por avance de obra, sin descuentos. Tu cotización vale 30 días.'
+  it('con la promo vigente se reserva; desde el 28 a las 00:00 ya no, y vale la condición normal', async () => {
+    const extra = { solo_en_promo: true, condiciones_normales: normal }
+    const hoy = await leerReserva(db(undefined, null, extra), t('2026-11-27T23:59:59-05:00'))
+    expect(hoy).toMatchObject({ reservable: true, abierta: true })
+    const despues = await leerReserva(db(undefined, null, extra), t('2026-11-28T00:00:00-05:00'))
+    expect(despues).toMatchObject({ reservable: false, abierta: false, condiciones: normal, promo: null })
+    // Sin la marca, la reserva sigue como siempre (otra empresa que sí reserva fuera de promociones)
+    expect((await leerReserva(db(), t('2026-11-28T00:00:00-05:00')))?.reservable).toBe(true)
   })
 })

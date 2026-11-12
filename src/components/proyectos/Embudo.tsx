@@ -36,9 +36,9 @@ export default function Embudo({ pixelId }: { pixelId: string | null }) {
     setGenerando(true)
     try {
       const n = whatsappRedes()
-      const r = await fetch('/api/publico/reserva').then((x) => x.json()).catch(() => null) as { disponible?: boolean; monto?: number; dias?: number; promo?: OfertaPublica | null; bonos?: BonoListo[] } | null
+      const r = await fetch('/api/publico/reserva').then((x) => x.json()).catch(() => null) as { disponible?: boolean; monto?: number; dias?: number; promo?: OfertaPublica | null; bonos?: BonoListo[]; condiciones?: string | null } | null
       const reserva = r?.disponible && r.monto ? { monto: r.monto, dias: r.dias || 30, promo: r.promo || null } : null
-      const blob = await pdfCotizacion(d, { cliente: f.nombre || 'ti', marca: '321', contacto: `+${n.slice(0, 3)} ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}`, web: window.location.host, reserva, bonos: r?.bonos || [] })
+      const blob = await pdfCotizacion(d, { cliente: f.nombre || 'ti', marca: '321', contacto: `+${n.slice(0, 3)} ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}`, web: window.location.host, reserva, bonos: r?.bonos || [], condiciones: r?.condiciones ?? null })
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cotizacion-cargotectura-321.pdf'; a.click()
       marcar('descarga_cotizacion', d.uso)
     } finally { setGenerando(false) }

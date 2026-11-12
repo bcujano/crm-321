@@ -39,6 +39,11 @@ const PROMO = {
   // crédito acompañado y el informe del predio (2026-11-03) y la factibilidad (2026-11-11: es para proyectos por unidades en Quito).
   // Cada bono lleva el precio real del catálogo (la lista única de /api/publico/precios); el que no está, su `etiqueta`.
   bonos: [
+    // La reserva es SOLO de Black Friday (Byron, 2026-11-11): «el precio se congela con la reserva… se reembolsa 100 % dentro de los
+    // 10 días… esta metodología solo por Black Friday». «{dias}» = dias_firma.
+    { id: 'devolucion', etapa: 'reserva', texto: 'Te devolvemos el 100 % si desistes dentro de los {dias} días', miedo: '¿Y si me arrepiento?', etiqueta: 'Garantizado' },
+    { id: 'precio_congelado', etapa: 'reserva', texto: 'Tu precio queda congelado', detalle: 'Firmas con el precio del día en que reservaste.', miedo: '¿Y si suben los precios?', etiqueta: 'Incluido' },
+    { id: 'se_descuenta', etapa: 'reserva', texto: 'La reserva se descuenta completa del total', miedo: '¿La reserva es un pago extra?', etiqueta: 'Incluido' },
     { codigo: 'ADMIN_AIRBNB', texto: 'Los 3 primeros meses de administración de Airbnb sin comisión', condicion: 'si 321 administra tu proyecto', etapa: 'despues', miedo: '¿Quién me lo administra al arrancar?' },
   ],
   precio_siguiente: 'En el primer trimestre de 2027 entran los precios nuevos del año. Reserva hasta el 27 de noviembre de 2026 y aseguras el precio 2026.',
