@@ -54,7 +54,7 @@ async function bloqueDeOferta(leadId: string | null) {
   const { oferta: estado, bonos, reserva } = await leerOfertaYBonos(db)
   const { data: lead } = leadId ? await db.from('leads').select('id,tiene_terreno,service_type,servicio_detalle').eq('id', leadId).maybeSingle() : { data: null }
   // Bonos de cargotectura (Byron, 2026-11-11): la capa permanente va siempre, con o sin oferta, salvo al que no busca contenedores.
-  // Sin promoción no hay reserva: la condición normal (60 % de anticipo, cotización de 30 días) tal cual del catálogo.
+  // Sin promoción no hay reserva: la condición normal (anticipo, reparto y validez de la cotización) tal cual del catálogo.
   const deBonos = lead && esCargotectura(lead) === false ? '' : [bloqueBonos(bonos), bloqueCondiciones(reserva, bonos)].filter(Boolean).join('\n\n')
   const deOferta = estado.estado === 'apagada' || estado.estado === 'sin_dato' ? ''
     : estado.estado === 'vencida' || estado.estado === 'agotada' ? bloqueOferta(estado, null, false)

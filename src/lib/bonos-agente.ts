@@ -74,8 +74,8 @@ export function quitarBonosAjenos(t: string, mensajeCliente: string, bonos: stri
   return limpio.length >= 8 ? { texto: limpio, quitado: true } : { texto: t, quitado: false }
 }
 
-// ── Reserva solo en promoción (Byron, 2026-11-11: «esta metodología solo por Black Friday, normalmente arrancamos con el 60 % de
-// anticipo y sin descuentos») ──
+// ── Reserva solo en promoción (Byron, 2026-11-11: «esta metodología solo por Black Friday»). Fuera de ella vale la condición normal
+// del catálogo (anticipo y reparto los fija Byron ahí: el 2026-11-12 corrigió a «50.30.10.10»); aquí nunca se escriben cifras. ──
 export type CondicionesReserva = { reservable: boolean; condiciones: string | null }
 
 /** Sin promoción: no hay reserva; al cliente listo se le dice la condición normal tal cual del catálogo. Con reserva abierta: vacío. */
