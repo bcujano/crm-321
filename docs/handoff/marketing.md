@@ -10,6 +10,15 @@
   completa. Detalle en [`43-respuestas-redes-multimarca.md`](../43-respuestas-redes-multimarca.md) §6f.
 - Si cambias la sección 2 o 4 de `agente-prompt.ts`, cambia también lo que dice el agente de redes (es a propósito: un solo lugar).
 
+## §0.47 · 2026-11-11 — Black Friday: archivos en Cloudflare R2 (LEER si generas o rehaces piezas de la campaña)
+
+- Pedido de SERVIDORES 321 (Byron bajó Supabase Storage a lo gratis). Las 44 piezas pendientes de Black Friday (84 archivos) y los 8 creativos
+  de anuncios de la Biblioteca apuntan ahora a R2, misma ruta (`${R2_PUBLIC_URL}/ai-generated-ads/<ruta>`). Antes de escribir se comprobó 200
+  en cada archivo; respaldo de las filas en la PC (scratchpad de la sesión dueña). 0 quedan en Supabase.
+- `scripts/redes/black-friday-2026/r2.py`: subida a R2 con firma S3 v4 (sin boto3). `generar.py` (`CRM.subir`), `medir.py` (resultados.md) y
+  `apagar.py` (apagado.md) ya suben a R2. Probado: re-subida de un archivo existente con los mismos bytes y `medir.py` completo.
+- El apagado del 28-nov corre `apagar.py` desde la carpeta que use la tarea programada: si es `C:\dev\crm-321`, necesita `main` al día.
+
 ## §0.46 · 2026-11-11 — Black Friday: la factibilidad ya no es bono (LEER antes de tocar la campaña)
 
 - Byron (vía COMERCIAL 321): «quita factibilidad de cargotectura». Quedan 5 bonos: 20 min con el CEO, estudio de mercado básico, inspección

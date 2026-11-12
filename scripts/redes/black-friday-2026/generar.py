@@ -36,6 +36,7 @@ AQUI = Path(__file__).resolve().parent
 POSTPRO = Path(os.environ.get("POSTPRO_DIR", r"C:\dev\postpro-321"))
 sys.path.insert(0, str(POSTPRO))
 from motor import marca_agua  # noqa: E402  (la misma marca de agua de reels y carruseles)
+import r2  # noqa: E402  (los archivos viven en Cloudflare R2 desde el 2026-11-11)
 
 SALIDA = Path(os.environ.get("BF_SALIDA", Path(os.environ.get("TEMP", "/tmp")) / "bf-2026"))
 FUENTES = POSTPRO / "estudio_base" / "carrusel" / "fuentes" / "fuentes.css"
@@ -456,6 +457,7 @@ def dibujar(navegador, html_txt: str, w: int, h: int, destino: Path, semilla: st
 class CRM:
     def __init__(self) -> None:
         v = env()
+        self.v = v
         self.url, k = v["NEXT_PUBLIC_SUPABASE_URL"], v["SUPABASE_SERVICE_ROLE_KEY"]
         self.h = {"apikey": k, "Authorization": f"Bearer {k}"}
         self.c = httpx.Client(timeout=60)
@@ -468,10 +470,7 @@ class CRM:
         return r.json()
 
     def subir(self, ruta: str, archivo: Path, tipo: str) -> str:
-        r = self.c.post(f"{self.url}/storage/v1/object/ai-generated-ads/{ruta}", headers={**self.h, "Content-Type": tipo, "x-upsert": "true"},
-                        content=archivo.read_bytes())
-        r.raise_for_status()
-        return f"{self.url}/storage/v1/object/public/ai-generated-ads/{ruta}"
+        return r2.subir(self.v, ruta, archivo.read_bytes(), tipo, self.c)   # misma ruta que tenía en Supabase
 
     def existente(self, clave: str) -> dict | None:
         r = self.get(f"publicaciones_programadas?select=id,estado,parametros&parametros->>campana=eq.{CAMPANA}&parametros->>bf_clave=eq.{quote(clave)}")

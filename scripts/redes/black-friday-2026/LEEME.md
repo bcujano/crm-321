@@ -39,6 +39,7 @@ lo de la campaña. Historia completa: `docs/handoff/marketing.md` §0.34 a §0.4
 | `generar.py` | Dibuja láminas, historias y anuncios, pone la marca de agua, sube y crea o actualiza filas |
 | `medir.py` | Reservas pagadas por pieza, palabra y anuncio (el éxito de la campaña) |
 | `apagar.py` | Apagado del 28-nov |
+| `r2.py` | Subida a Cloudflare R2 (desde el 11-nov los archivos viven ahí, misma ruta que tenían en Supabase) |
 | `reel/` | Reel en HyperFrames (`reel/LEEME.md`) |
 | `SEGMENTOS.md`, `MEDICION.md` | Investigación con fuentes: creativo = segmentación; reserva como evento de éxito y aprendizaje de Meta |
 

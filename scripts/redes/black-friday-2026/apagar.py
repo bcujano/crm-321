@@ -10,7 +10,7 @@ archiva ni borra), borrar las historias del 27 que siguen vivas hasta 24 h, quit
 Uso (Python del estudio):
   C:\\dev\\postpro-321\\.venv\\Scripts\\python.exe scripts/redes/black-friday-2026/apagar.py            # solo la lista, no cambia nada
   … apagar.py --aplicar                                                                            # el 28 a las 00:00
-La lista queda también en Storage: ai-generated-ads/campanas/black-friday-2026/apagado.md
+La lista queda también en Cloudflare R2: ai-generated-ads/campanas/black-friday-2026/apagado.md
 """
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ import re
 from pathlib import Path
 
 import httpx
+
+import r2
 
 CAMPANA = "black-friday-2026"
 EC = dt.timezone(dt.timedelta(hours=-5))
@@ -114,9 +116,7 @@ def main() -> int:
                "", f"Historias publicadas en total: {len(historias)} (las anteriores al 27 ya vencieron solas)."]
     texto = "\n".join(lineas) + "\n"
     print(texto)
-    c.post(f"{url}/storage/v1/object/ai-generated-ads/campanas/{CAMPANA}/apagado.md",
-           headers={"apikey": k, "Authorization": f"Bearer {k}", "Content-Type": "text/markdown; charset=utf-8", "x-upsert": "true"},
-           content=texto.encode("utf-8"))
+    r2.subir(v, f"campanas/{CAMPANA}/apagado.md", texto.encode("utf-8"), "text/markdown; charset=utf-8")
     return 0
 
 

@@ -9,7 +9,7 @@ muestran solo como contexto. Cuentas:
 Las historias no llevan código de pieza: lo que llega por ellas aparece como «sin pieza».
 
   C:\\dev\\postpro-321\\.venv\\Scripts\\python.exe scripts/redes/black-friday-2026/medir.py
-El informe también queda en Storage: ai-generated-ads/campanas/black-friday-2026/resultados.md
+El informe también queda en Cloudflare R2: ai-generated-ads/campanas/black-friday-2026/resultados.md
 """
 from __future__ import annotations
 
@@ -19,6 +19,8 @@ from collections import defaultdict
 from pathlib import Path
 
 import httpx
+
+import r2
 
 CAMPANA = "black-friday-2026"
 DESDE = "2026-11-03T00:00:00-05:00"
@@ -88,8 +90,7 @@ def main() -> int:
     L += ["", f"Reservas sin pieza ni anuncio (llegaron por otro camino o por una historia): {sin_origen[0]} · {usd(sin_origen[1])}."]
     texto = "\n".join(L) + "\n"
     print(texto)
-    c.post(f"{url}/storage/v1/object/ai-generated-ads/campanas/{CAMPANA}/resultados.md",
-           headers={**h, "Content-Type": "text/markdown; charset=utf-8", "x-upsert": "true"}, content=texto.encode("utf-8"))
+    r2.subir(v, f"campanas/{CAMPANA}/resultados.md", texto.encode("utf-8"), "text/markdown; charset=utf-8")
     return 0
 
 

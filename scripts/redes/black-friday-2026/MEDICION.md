@@ -5,7 +5,7 @@ Byron (2026-11-03): «solo la reserva o compra es evento exitoso, chat a wtpp no
 ## Cómo se mide hoy (en el sistema, sin nada nuevo)
 
 `scripts/redes/black-friday-2026/medir.py` cuenta las **reservas pagadas** por pieza, por palabra clave y por anuncio. El informe queda en
-Storage `campanas/black-friday-2026/resultados.md`.
+R2 `ai-generated-ads/campanas/black-friday-2026/resultados.md`.
 
 | Paso | De dónde sale | Estado |
 |---|---|---|
