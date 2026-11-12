@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { leerReserva } from '@/lib/cobros/servidor'
 import { fraseDescuento, paraPublico, textoTramos } from '@/lib/oferta-reserva'
+import { listaBonos, porEtapa, valorBono } from '@/lib/bonos-cargotectura'
 import { EMPRESA, proyectosUrl } from '@/lib/empresa'
 import { PortadaBlackFriday } from '@/components/proyectos/BlackFriday'
 import datos from '@/data/calculadora-proyecto.json'
@@ -51,7 +52,9 @@ export default async function CondicionesBlackFriday() {
                   ['La reserva', `Pagas ${usd(o.monto_reserva)}. Se descuentan completos del valor total de tu proyecto al firmar.`],
                   ['Plazo, reembolso y cupo', o.texto_reserva],
                   ['Cupos', 'Un cupo es una reserva pagada, sin importar el tamaño del proyecto.'],
-                  ['Bonos', [...o.bonos.map((b) => `${b.texto}${b.condicion ? ` (${b.condicion})` : ''}${`: ${b.precio || b.etiqueta || 'Incluido'}`}`)].join(' · ') + (o.bonos_minimo > 0 ? `. En total valen al menos ${usd(o.bonos_minimo)} con los precios de la lista vigente de 321.` : '.')],
+                  // La lista única de bonos (lib/bonos-cargotectura.ts): los de Black Friday y, aparte, lo que recibe siempre todo cliente.
+                  ['Bonos de Black Friday', o.bonos.map((b) => `${b.texto}${b.condicion ? ` (${b.condicion})` : ''}: ${valorBono({ precio: b.precio, etiqueta: b.etiqueta })}`).join(' · ') + '. Precios de la lista vigente de 321.'],
+                  ['Además, siempre', porEtapa(listaBonos(r?.bonos ?? [], null)).map((x) => `${x.titulo}: ${x.bonos.map((b) => b.texto).join('; ')}`).join('. ') + '.'],
                   ['Precio 2027', o.precio_siguiente],
                   ['Plazos', `${o.plazos} Tiempos de fábrica: ${fabrica}, más ${t.semanas_instalacion} semana de instalación y ${t.semanas_lanzamiento} de lanzamiento.`],
                   ['Cómo pagas', `Con tarjeta de crédito o débito por PayPhone, o por transferencia a ${c.banco} (${c.tipo.toLowerCase()} ${c.numero}, ${c.titular}, RUC ${c.ruc}).`],

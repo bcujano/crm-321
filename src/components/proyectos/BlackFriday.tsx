@@ -127,7 +127,7 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
           className="mt-12 flex w-full items-center justify-between gap-4 border-y py-5 text-left" style={{ borderColor: 'rgba(253,248,236,.18)' }}>
           <span>
             <span className="block text-[18px] sm:text-[22px] font-semibold">{abierta ? 'Ocultar lo que incluye' : 'Ver lo que incluye'}</span>
-            <span className="mt-1 block text-[14px] sm:text-[15px] opacity-70">Precio 2026 asegurado · {o.dias_firma} días para firmar{o.bonos.length ? ` · ${o.bonos.length} bonos` : ''}{o.bonos_minimo > 0 ? ` que valen al menos ${usd(o.bonos_minimo)}` : ''}</span>
+            <span className="mt-1 block text-[14px] sm:text-[15px] opacity-70">Precio 2026 asegurado · {o.dias_firma} días para firmar{o.bonos.length ? ` · ${o.bonos.length === 1 ? 'un bono' : `${o.bonos.length} bonos`} de Black Friday` : ''}{o.bonos_minimo > 0 ? ` que valen al menos ${usd(o.bonos_minimo)}` : ''}</span>
           </span>
           <ChevronDown size={26} className={`shrink-0 transition-transform duration-300 ${abierta ? 'rotate-180' : ''}`} style={{ color: CALENDULA }} />
         </button>
@@ -159,7 +159,7 @@ export function PortadaBlackFriday({ inicial, base = '' }: { inicial: OfertaPubl
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[13px] opacity-60">Precios de la lista vigente de 321.</p>
+            <p className="mt-3 text-[13px] opacity-60">Precios de la lista vigente de 321. Además recibes todo lo que recibe siempre un cliente de 321: <a href={`${base}#bonos`} className="underline underline-offset-4">mira lo que recibes</a>.</p>
           </div>
         )}
 

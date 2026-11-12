@@ -11,6 +11,7 @@ import { SLUG_CARGOTECTURA } from '@/lib/cargotectura-embudo'
 import { cotizacionArmada, pdfCotizacion } from '@/lib/cotizacion-cargotectura-pdf'
 import { whatsappRedes } from '@/lib/empresa'
 import type { OfertaPublica } from '@/lib/oferta-reserva'
+import type { BonoListo } from '@/lib/bonos-cargotectura'
 
 declare global { interface Window { fbq?: (...a: unknown[]) => void } }
 
@@ -35,9 +36,9 @@ export default function Embudo({ pixelId }: { pixelId: string | null }) {
     setGenerando(true)
     try {
       const n = whatsappRedes()
-      const r = await fetch('/api/publico/reserva').then((x) => x.json()).catch(() => null) as { disponible?: boolean; monto?: number; dias?: number; promo?: OfertaPublica | null } | null
+      const r = await fetch('/api/publico/reserva').then((x) => x.json()).catch(() => null) as { disponible?: boolean; monto?: number; dias?: number; promo?: OfertaPublica | null; bonos?: BonoListo[] } | null
       const reserva = r?.disponible && r.monto ? { monto: r.monto, dias: r.dias || 30, promo: r.promo || null } : null
-      const blob = await pdfCotizacion(d, { cliente: f.nombre || 'ti', marca: '321', contacto: `+${n.slice(0, 3)} ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}`, web: window.location.host, reserva })
+      const blob = await pdfCotizacion(d, { cliente: f.nombre || 'ti', marca: '321', contacto: `+${n.slice(0, 3)} ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}`, web: window.location.host, reserva, bonos: r?.bonos || [] })
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cotizacion-cargotectura-321.pdf'; a.click()
       marcar('descarga_cotizacion', d.uso)
     } finally { setGenerando(false) }

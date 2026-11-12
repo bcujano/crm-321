@@ -4,10 +4,12 @@
 //  GET  → si la reserva está disponible y su monto, días y regla de reembolso (para pintar el botón; sin ítem en el catálogo, no hay botón),
 //         y la oferta vigente en `promo` (lib/oferta-reserva.ts; null sin oferta). Lo leen la página, el PDF, el sitio, cotiza.321 y el
 //         agente de WhatsApp en n8n: los nombres de los campos están en docs/handoff/cargotectura.md (no cambiarlos sin avisar).
+//         `bonos`: la lista única de bonos en dos capas (lib/bonos-cargotectura.ts): la permanente y, encima, la de la promo vigente.
 //  POST → crea o actualiza el lead por teléfono y el cobro de reserva; devuelve el enlace /cobro/<token>.
 import { extraerCodigo } from '@/lib/marketing/atribucion'
 import { NextRequest, NextResponse } from 'next/server'
 import { ahorroDeConfig, condicionesDe, etiquetaPct, paraPublico } from '@/lib/oferta-reserva'
+import { listaBonos } from '@/lib/bonos-cargotectura'
 import { getServiceClient } from '@/lib/supabase'
 import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
 import { limitar } from '@/lib/limite-peticiones'
@@ -30,9 +32,9 @@ export async function GET() {
   // Sin tandas ni conteos: son internos (lib/oferta-reserva.ts → paraPublico).
   const promo = r?.promo ? paraPublico(r.promo) : null
   const ahora = new Date().toISOString()
-  if (!r) return NextResponse.json({ disponible: false, promo_activa: false, promo: null, ahora }, { headers: CORS })
+  if (!r) return NextResponse.json({ disponible: false, promo_activa: false, promo: null, bonos: [], ahora }, { headers: CORS })
   // `disponible`: se puede pagar con tarjeta en línea (PayPhone). La reserva existe igual: con transferencia o por WhatsApp.
-  return NextResponse.json({ disponible: formas.includes('payphone'), tarjeta: formas.includes('payphone'), transferencia: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso, promo_activa: r.abierta, promo, ahora }, { headers: CORS })
+  return NextResponse.json({ disponible: formas.includes('payphone'), tarjeta: formas.includes('payphone'), transferencia: true, monto: r.monto, dias: r.dias, reembolso: r.reembolso, promo_activa: r.abierta, promo, bonos: listaBonos(r.bonos, promo), ahora }, { headers: CORS })
 }
 
 export async function POST(request: NextRequest) {

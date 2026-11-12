@@ -3,7 +3,8 @@
 import { normalizar, prepararFuente } from '@/lib/pdf-321'
 import { POR_QUE_CHICOS } from '@/lib/cargotectura-promesa'
 import datos from '@/data/calculadora-proyecto.json'
-import { cuentaDeCotizacion, fraseDescuento, textoTramos, ofertaAbierta, type OfertaPublica } from '@/lib/oferta-reserva'
+import { porEtapa, valorBono, type BonoListo } from '@/lib/bonos-cargotectura'
+import { cuentaDeCotizacion, fraseDescuento, marcaOferta, textoTramos, ultimoDia, ofertaAbierta, type OfertaPublica } from '@/lib/oferta-reserva'
 
 export type DatosCotizacion = {
   ciudad: string; uso: string; acabado: string; incluye: string[]
@@ -26,7 +27,9 @@ export const cotizacionArmada = () => ultima
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const CARBON: [number, number, number] = [35, 33, 44], PINO: [number, number, number] = [0, 100, 52], CREMA: [number, number, number] = [246, 241, 230], CALENDULA: [number, number, number] = [252, 189, 28]
 
-export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string; reserva?: { monto: number; dias: number; promo?: OfertaPublica | null } | null }): Promise<Blob> {
+export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; marca: string; contacto: string; web: string; reserva?: { monto: number; dias: number; promo?: OfertaPublica | null } | null
+  /** La lista única de bonos (lib/bonos-cargotectura.ts), tal como la da /api/publico/reserva. */
+  bonos?: BonoListo[] }): Promise<Blob> {
   // Oferta vigente al descargar (lib/oferta-reserva.ts): el descuento por tamaño de módulo en el resumen, en el total y en la reserva.
   const promo = ofertaAbierta(o.reserva?.promo) ? o.reserva!.promo! : null
   // La cuenta honesta: precio total que de verdad paga con el descuento y el saldo después de la reserva.
@@ -43,7 +46,8 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
   const titulo = (s: string) => { salto(14); y += 4; doc.setFont(f, 'bold'); doc.setFontSize(12); doc.setTextColor(...PINO); doc.text(t(s.toUpperCase()), M, y); y += 6; doc.setTextColor(...CARBON) }
   const fila = (a: string, b: string, negrita = false) => {
     salto(7); doc.setFont(f, negrita ? 'bold' : 'normal'); doc.setFontSize(10.5)
-    const lineas = doc.splitTextToSize(t(a), 130); doc.text(lineas, M, y); doc.text(t(b), W - M, y, { align: 'right' }); y += 5.2 * lineas.length
+    // El texto de la izquierda deja siempre lugar al valor de la derecha (un valor largo ya no se monta encima).
+    const lineas = doc.splitTextToSize(t(a), Math.min(130, W - 2 * M - doc.getTextWidth(t(b)) - 6)); doc.text(lineas, M, y); doc.text(t(b), W - M, y, { align: 'right' }); y += 5.2 * lineas.length
   }
   const parrafo = (s: string, tam = 9.5) => { doc.setFont(f, 'normal'); doc.setFontSize(tam); const l = doc.splitTextToSize(t(s), W - 2 * M); salto(l.length * 4.6); doc.text(l, M, y); y += l.length * 4.6 + 1 }
 
@@ -124,10 +128,6 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
       parrafo(`${fraseDescuento(promo)}: ${textoTramos(promo)}, sobre el precio de cada módulo con el transporte incluido.`)
       parrafo(promo.texto_reserva)
       if (promo.precio_siguiente) parrafo(promo.precio_siguiente)
-      if (promo.bonos.length) {
-        fila(`Bonos si reservas hasta el ${promo.termina_texto}`, promo.bonos_minimo > 0 ? `al menos ${usd(promo.bonos_minimo)}` : '', true)
-        promo.bonos.forEach((b) => fila(`· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}`, b.precio || b.etiqueta || 'Incluido'))
-      }
       if (promo.plazos) parrafo(promo.plazos)
       parrafo(`Condiciones completas: ${o.web}/cargotectura/black-friday. Se paga con tarjeta por PayPhone en ${o.web}/cargotectura#reservar, por el enlace que te enviamos por WhatsApp o por transferencia.`)
     } else {
@@ -136,6 +136,22 @@ export async function pdfCotizacion(d: DatosCotizacion, o: { cliente: string; ma
     }
     const c = datos.pago.cuenta
     parrafo(`Transferencia: ${c.banco}, ${c.tipo.toLowerCase()} ${c.numero}, a nombre de ${c.titular} (RUC ${c.ruc}). Envía el comprobante por WhatsApp para confirmar tu reserva.`)
+  }
+
+  // Lo que recibes con 321, por etapa: la capa permanente y, si la oferta sigue vigente, la de promoción (con su fin).
+  const bonos = (o.bonos || []).filter((b) => b.capa === 'permanente' || !!promo)
+  if (bonos.length) {
+    titulo('Lo que recibes con 321')
+    for (const e of porEtapa(bonos)) {
+      salto(12); doc.setFont(f, 'bold'); doc.setFontSize(10); doc.setTextColor(...CARBON); doc.text(t(e.titulo.toUpperCase()), M, y); y += 5.5
+      for (const b of e.bonos) {
+        const marca = b.capa === 'promocion' && b.promo ? ` (${marcaOferta(b.promo)}${b.termina ? `, hasta el ${ultimoDia(b.termina)}` : ''})` : ''
+        fila(`· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}${marca}`, b.precio ? `vale ${b.precio}` : valorBono(b))
+        if (b.puntos?.length) b.puntos.forEach((x) => parrafo(`   – ${x}`, 8.5))
+      }
+      y += 1.5
+    }
+    parrafo('Valores de la lista vigente de 321.', 8.5)
   }
 
   titulo('Próximos pasos')

@@ -12,6 +12,7 @@ import { marcar } from '@/lib/pagina/rastreo'
 import { cotizacionArmada } from '@/lib/cotizacion-cargotectura-pdf'
 import { EMPRESA, whatsappRedes } from '@/lib/empresa'
 import { DATOS } from '@/lib/calculadora-proyecto'
+import { porEtapa, valorBono, type BonoListo } from '@/lib/bonos-cargotectura'
 import { cuentaDeCotizacion, fraseDescuento, marcaOferta, promoVigente, textoTramos, type OfertaPublica } from '@/lib/oferta-reserva'
 import { CuentaRegresiva, Cupos, CONDICIONES_HREF } from '@/components/proyectos/BlackFriday'
 import Ayuda from '@/components/Ayuda'
@@ -19,7 +20,7 @@ import Ayuda from '@/components/Ayuda'
 const CARBON = '#23212c', CALENDULA = '#fcbd1c', PAPEL = '#f6f5f1'
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
-type Reserva = { disponible: boolean; tarjeta?: boolean; monto?: number; dias?: number; reembolso?: string | null; promo?: OfertaPublica | null }
+type Reserva = { disponible: boolean; tarjeta?: boolean; monto?: number; dias?: number; reembolso?: string | null; promo?: OfertaPublica | null; bonos?: BonoListo[] }
 // Los UTM de la visita los guarda el embudo de /cargotectura con esta clave (los primeros que trajo).
 const utmGuardado = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem('cargotectura_utm') || '{}') } catch { return {} } }
 
@@ -56,6 +57,10 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   useEffect(() => { if (vencida) fetch('/api/publico/reserva').then((x) => x.json()).then(setR).catch(() => undefined) }, [vencida])
   const promo = r?.promo && !vencida ? r.promo : null
   const dias = r?.dias || 30
+  // La lista única de bonos que trae el endpoint; la capa de promoción se descarta si la oferta ya venció en este navegador.
+  const bonos = (r?.bonos || []).filter((b) => b.capa === 'permanente' || !!promo)
+  const conReserva = bonos.filter((b) => b.etapa === 'reserva')
+  const masAdelante = bonos.filter((b) => b.etapa === 'firma' || b.etapa === 'despues')
   // La cuenta honesta: el descuento de sus módulos, el precio total que de verdad paga y lo que falta después de la reserva.
   const bf = promo && d ? cuentaDeCotizacion(promo, d) : null
   const k = bf?.k ?? null
@@ -78,7 +83,8 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
   }
 
   const confianza = [
-    { t: 'Hablas directo con el CEO de la empresa, gratis', x: `${EMPRESA.director}, ${EMPRESA.directorCargo}. Te atiende él, no un intermediario. ${EMPRESA.directorApoyo}` },
+    // El foco es el servicio, no «hablar con el CEO» (Byron, 2026-11-11).
+    { t: 'Te acompaña el equipo de 321', x: 'Diseño, fabricación en taller e instalación en tu terreno, con el avance de tu obra a la vista. Y después de la entrega, te ayudamos a lanzarla en Airbnb.' },
     { t: 'Obras reales', x: 'Fotos y video de proyectos terminados.', href: obrasHref, cta: 'Ver obras' },
     planosHref ? { t: 'Planos', x: 'La distribución de tu configuración.', href: planosHref, cta: 'Ver planos' } : null,
     d?.pago.garantia ? { t: 'Garantía', x: d.pago.garantia } : null,
@@ -90,7 +96,7 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
     { p: '¿La reserva es un pago extra?', r: `No. Se descuenta completa del valor de tu proyecto al firmar.` },
     ...(promo ? [{ p: '¿Cuánto es el descuento?', r: `${fraseDescuento(promo)}: ${textoTramos(promo)}, sobre el precio de cada módulo con el transporte incluido. Reservando hasta el ${promo.termina_texto}.` }] : []),
     { p: '¿Qué precio me respetan?', r: promo ? `${d ? `El de tu configuración de hoy: ${usd(d.total)}. ` : ''}${promo.precio_siguiente}` : d ? `El de tu configuración de hoy: ${usd(d.total)}, durante ${dias} días.` : `El de la cotización que armes en la calculadora, durante ${dias} días.` },
-    ...(promo?.bonos.length ? [{ p: '¿Qué bonos recibo?', r: promo.bonos.map((b) => `· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}: ${b.precio || b.etiqueta || "Incluido"}`).join('\n') }] : []),
+    ...(bonos.length ? [{ p: '¿Qué recibo además?', r: porEtapa(bonos).filter((x) => x.id !== 'antes').map((x) => `${x.titulo}:\n${x.bonos.map((b) => `· ${b.texto}${b.condicion ? ` (${b.condicion})` : ''}${b.capa === 'promocion' && b.promo ? ` · ${marcaOferta(b.promo)}` : ''}: ${valorBono(b)}`).join('\n')}`).join('\n\n') }] : []),
     ...(promo?.plazos ? [{ p: '¿Cuándo estaría listo?', r: promo.plazos }] : []),
     { p: '¿Cómo pago?', r: `Con tarjeta de débito o crédito por PayPhone, desde tu teléfono, o por transferencia.\n${DATOS.pago.cuenta.banco} · ${DATOS.pago.cuenta.tipo} ${DATOS.pago.cuenta.numero}\n${DATOS.pago.cuenta.titular} · RUC ${DATOS.pago.cuenta.ruc}\nEnvía el comprobante por WhatsApp para confirmar tu reserva.` },
     { p: '¿Puedo verlo antes?', r: `Sí: agenda una videollamada gratis con ${EMPRESA.directorNombre} o visita una obra. Después te mandamos este mismo enlace de reserva por WhatsApp.` },
@@ -140,18 +146,21 @@ export default function ReservaCargotectura({ obrasHref = '#obras', planosHref, 
               </>
             ) : <p className="text-sm opacity-80">Arma tu proyecto en la calculadora de arriba: el precio que te dé es el que congela la reserva.</p>}
 
-            <ul className="mx-auto mt-6 w-fit space-y-3 text-left text-sm">
-              {promo ? <>
-                <li className="flex gap-3"><Hammer size={18} className="shrink-0" style={{ color: CALENDULA }} />Te guarda el cupo y congela el precio.</li>
-                <li className="flex gap-3"><CalendarClock size={18} className="shrink-0" style={{ color: CALENDULA }} />Se descuenta completa del valor de tu proyecto al firmar.</li>
-                <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />Tienes {promo.dias_firma} días para firmar.</li>
-              </> : <>
+            {/* Lo que trae la reserva: de la lista única de bonos (lib/bonos-cargotectura.ts, etapa «al reservar»). Sin la lista, lo de siempre. */}
+            {conReserva.length ? (
+              <ul className="mx-auto mt-6 w-fit space-y-3 text-left text-sm">
+                {conReserva.map((b, i) => { const Icono = [ShieldCheck, Hammer, CalendarClock, Video][i % 4]; return (
+                  <li key={b.id} className="flex gap-3"><Icono size={18} className="shrink-0" style={{ color: CALENDULA }} /><span>{b.texto}.{b.detalle ? <span className="opacity-70"> {b.detalle}</span> : null}</span></li>
+                ) })}
+              </ul>
+            ) : (
+              <ul className="mx-auto mt-6 w-fit space-y-3 text-left text-sm">
                 <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />Congela el precio de tu configuración {dias} días.</li>
-                <li className="flex gap-3"><Hammer size={18} className="shrink-0" style={{ color: CALENDULA }} />Separa tu cupo de fabricación.</li>
                 <li className="flex gap-3"><CalendarClock size={18} className="shrink-0" style={{ color: CALENDULA }} />Se descuenta completa del valor al firmar.</li>
                 {r?.reembolso && <li className="flex gap-3"><ShieldCheck size={18} className="shrink-0" style={{ color: CALENDULA }} />{r.reembolso}</li>}
-              </>}
-            </ul>
+              </ul>
+            )}
+            {masAdelante.length > 0 && <p className="mx-auto mt-3 max-w-[340px] text-center text-xs opacity-70">Al firmar y después de la entrega recibes {masAdelante.length} cosas más. <a href="#bonos" className="underline underline-offset-4">Mira lo que recibes</a></p>}
 
             <div className="mx-auto mt-8 flex w-full max-w-[340px] flex-col gap-3">
               {r?.monto ? (

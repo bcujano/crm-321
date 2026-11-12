@@ -12,7 +12,8 @@ import { notificar } from '@/lib/notificar'
 import { esTelefonoDemo } from '@/lib/demo'
 import { appUrl } from '@/lib/empresa'
 import { listaDePrecios } from '@/lib/precios/servidor'
-import { ahorroDeConfig, bonoConPrecio, bonosMinimo, etiquetaPct, fraseDescuento, condicionesDe, condicionesDeCobro, cuposQuedan, leerPromo, promoVigente, type OfertaPublica, type PromoReserva } from '@/lib/oferta-reserva'
+import { leerBonosPermanentes } from '@/lib/bonos-cargotectura'
+import { ahorroDeConfig, bonoConPrecio, type Bono, type BonoConfig, bonosMinimo, etiquetaPct, fraseDescuento, condicionesDe, condicionesDeCobro, cuposQuedan, leerPromo, promoVigente, type OfertaPublica, type PromoReserva } from '@/lib/oferta-reserva'
 import {
   CODIGO_RESERVA, DIAS_RESERVA, errorDelPedido, linkVigente, nuevaReferenciaCobro, nuevaVenta, nuevoToken, redondear, textoWhatsApp,
   usd, ventaCoincide, TIPOS_COBRO, FORMAS_COBRO, type Cobro, type FormaCobro, type PedidoCobro,
@@ -43,18 +44,24 @@ export async function leerReserva(db: Cliente = getServiceClient(), ahora = Date
   }
   // Oferta temporal (lib/oferta-reserva.ts): en fecha manda sobre los días y el reembolso. Al vencer, `promo` es null y vuelve lo normal.
   const p = leerPromo(e.promo)
-  const promo: OfertaPublica | null = p && promoVigente(p, ahora) ? await (async () => {
-    const [pagadas, lista] = await Promise.all([cuposOferta(db, p), listaDePrecios().catch(() => [])])
+  const vigente = !!p && promoVigente(p, ahora)
+  // Una sola lectura de la lista de precios para los bonos de las dos capas (la misma de /api/publico/precios).
+  const lista = await listaDePrecios().catch(() => [] as Awaited<ReturnType<typeof listaDePrecios>>)
+  const conPrecio = <T extends BonoConfig>(b: T) => bonoConPrecio(b, b.codigo ? lista.find((f) => f.codigo === b.codigo) : null) as T & Bono
+  const promo: OfertaPublica | null = p && vigente ? await (async () => {
+    const pagadas = await cuposOferta(db, p)
     // Cada bono con su precio real de la misma lista que publica /api/publico/precios (nunca escrito a mano).
-    const bonos = p.bonos.map((b) => bonoConPrecio(b, b.codigo ? lista.find((f) => f.codigo === b.codigo) : null))
+    const bonos = p.bonos.map(conPrecio)
     return { ...p, monto_reserva: monto, reservas_pagadas: pagadas, cupos_quedan: cuposQuedan(p.tanda, pagadas), bonos, bonos_minimo: bonosMinimo(bonos) }
   })() : null
   const abierta = !!promo
+  const dias = abierta ? promo!.dias_firma : normal.dias
   return {
-    id: r.id, nombre: r.nombre, monto,
-    dias: abierta ? promo!.dias_firma : normal.dias,
+    id: r.id, nombre: r.nombre, monto, dias,
     reembolso: abierta ? promo!.texto_reserva : normal.reembolso,
     promo, abierta,
+    /** Capa permanente de bonos (lib/bonos-cargotectura.ts), con su precio del catálogo. La promo trae los suyos en `promo.bonos`. */
+    bonos: leerBonosPermanentes(e.bonos_permanentes, dias).map(conPrecio),
   }
 }
 

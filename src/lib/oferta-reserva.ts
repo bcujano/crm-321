@@ -75,7 +75,9 @@ export function leerPromo(e: unknown): PromoReserva | null {
   const r: PromoReserva = {
     id: texto(p.id), nombre: texto(p.nombre), empieza: texto(p.empieza), termina: texto(p.termina), termina_texto: texto(p.termina_texto),
     descuentos: leerTramos(p.descuentos), dias_firma: num(p.dias_firma), texto_reserva: texto(p.texto_reserva), tanda: Math.floor(num(p.tanda)), cerrada: p.cerrada === true,
-    bonos: Array.isArray(p.bonos) ? p.bonos.map((b) => b as Record<string, unknown>).map((b) => ({ codigo: texto(b?.codigo) || null, texto: texto(b?.texto), condicion: texto(b?.condicion) || undefined, nivel: texto(b?.nivel) || undefined, etiqueta: texto(b?.etiqueta) || undefined })).filter((b) => b.texto) : [],
+    bonos: Array.isArray(p.bonos) ? p.bonos.map((b) => b as Record<string, unknown>).map((b) => ({ codigo: texto(b?.codigo) || null, texto: texto(b?.texto), condicion: texto(b?.condicion) || undefined, nivel: texto(b?.nivel) || undefined, etiqueta: texto(b?.etiqueta) || undefined,
+      // Etapa y miedo que quita (lib/bonos-cargotectura.ts): la promo es la capa de arriba de la misma lista de bonos.
+      ...(texto(b?.etapa) ? { etapa: texto(b?.etapa) } : {}), ...(texto(b?.miedo) ? { miedo: texto(b?.miedo) } : {}), ...(texto(b?.detalle) ? { detalle: texto(b?.detalle) } : {}) })).filter((b) => b.texto) : [],
     precio_siguiente: texto(p.precio_siguiente), plazos: texto(p.plazos),
     condiciones: Array.isArray(p.condiciones) ? p.condiciones.map(texto).filter(Boolean) : [],
   }

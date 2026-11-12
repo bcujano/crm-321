@@ -33,15 +33,13 @@ const PROMO = {
   // Al público solo «Cupos limitados», sin número. Para cerrar antes de tiempo: cerrada: true (Byron, 2026-11-03).
   tanda: 8,
   cerrada: false,
-  // Cada bono lleva el precio real del catálogo (la lista única de /api/publico/precios); el que no está en el catálogo va con su
-  // `etiqueta` y sin valor. Salieron el crédito acompañado y el informe del predio (solo hay catastro de Quito) (Byron, 2026-11-03)
-  // y la factibilidad (Byron, 2026-11-11: es para proyectos por unidades con lote en Quito; no le sirve al cliente de cargotectura).
+  // Capa de PROMOCIÓN de la lista única de bonos (src/lib/bonos-cargotectura.ts; Byron, 2026-11-11): solo lo que es de Black Friday.
+  // Lo que todo cliente recibe siempre (videollamada, estudio de mercado básico, inspección, obra en vivo, suite publicada, kit de
+  // Airbnb, referido) vive en la capa permanente (scripts/precios/bonos-cargotectura.mjs) y sigue después del 28-nov. Antes salieron el
+  // crédito acompañado y el informe del predio (2026-11-03) y la factibilidad (2026-11-11: es para proyectos por unidades en Quito).
+  // Cada bono lleva el precio real del catálogo (la lista única de /api/publico/precios); el que no está, su `etiqueta`.
   bonos: [
-    { codigo: null, texto: 'Videollamada de 20 minutos con CBR. Byron Cujano, CEO de 321 Soluciones Inmobiliarias', etiqueta: 'Gratis' },
-    { codigo: 'ESTUDIO_MERCADO', texto: 'Estudio de mercado', nivel: 'básico' },
-    { codigo: 'INSPECCION_PREENTREGA', texto: 'Inspección técnica preentrega con informe firmado' },
-    { codigo: 'ADMIN_AIRBNB', texto: 'Los 3 primeros meses de administración de Airbnb sin comisión', condicion: 'si 321 administra tu proyecto' },
-    { codigo: null, texto: 'Tu suite publicada en las cuentas de 321', etiqueta: 'Incluido' },
+    { codigo: 'ADMIN_AIRBNB', texto: 'Los 3 primeros meses de administración de Airbnb sin comisión', condicion: 'si 321 administra tu proyecto', etapa: 'despues', miedo: '¿Quién me lo administra al arrancar?' },
   ],
   precio_siguiente: 'En el primer trimestre de 2027 entran los precios nuevos del año. Reserva hasta el 27 de noviembre de 2026 y aseguras el precio 2026.',
   plazos: 'Fabricado en diciembre, rentando antes de Carnaval, si tu terreno está listo.',

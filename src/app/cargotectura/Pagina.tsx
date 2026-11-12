@@ -21,6 +21,8 @@ import Calculadora from '@/components/proyectos/Calculadora'
 import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
 import ResumenPagina from '@/components/proyectos/ResumenPagina'
+import BonosCargotectura from '@/components/proyectos/BonosCargotectura'
+import type { listaBonos } from '@/lib/bonos-cargotectura'
 import Preguntas from '@/components/proyectos/Preguntas'
 import { CintaBlackFriday, FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF, useOferta } from '@/components/proyectos/BlackFriday'
 import { descuentoMaximo, marcaOferta, pctModulo, ultimoDia, type OfertaPublica } from '@/lib/oferta-reserva'
@@ -247,7 +249,7 @@ function Cursor() {
   )
 }
 
-export default function GaleriaProyectos({ precios, oferta = null }: { precios: PreciosVivos; oferta?: OfertaPublica | null }) {
+export default function GaleriaProyectos({ precios, oferta = null, bonos = [] }: { precios: PreciosVivos; oferta?: OfertaPublica | null; bonos?: Parameters<typeof listaBonos>[0] }) {
   // Precio vivo del Catálogo 321 (lo publica el cálculo): la calculadora, el PDF y los textos lo leen desde aquí.
   aplicarPrecios(precios)
   LUJO_M2_TECHO = techoLujo()
@@ -762,7 +764,10 @@ export default function GaleriaProyectos({ precios, oferta = null }: { precios: 
         <Calculadora whatsapp={enlaceWa} onVerParecido={(s) => { const p = porSlug(s); if (p) abrir(p) }} nombreDe={(s) => porSlug(s)?.nombre} />
       </section>
 
-      {/* Reserva con el precio de hoy (monto del Catálogo 321) y, al lado, ver una obra o videollamada con Byron */}
+      {/* Lo que recibes con 321: la lista única de bonos por etapa (capa permanente + la promo vigente) */}
+      <BonosCargotectura permanentes={bonos} oferta={oferta} />
+
+      {/* Reserva con el precio de hoy (monto del Catálogo 321) y, al lado, ver una obra o una videollamada con el equipo */}
       <ReservaCargotectura obrasHref="#carrusel" />
 
       {/* Modelos listos, al estilo «del diario» */}
