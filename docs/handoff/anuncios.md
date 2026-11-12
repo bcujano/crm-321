@@ -21,6 +21,32 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-12 (leído 13:13 Ecuador; 10 y 11-nov completos, 12-nov parcial)** · Gasto total de las tres cuentas desde el 10-nov:
+  **$8,42** (todo 321; AiUDA con 4 campañas en pausa y $0; Byron sin campañas publicadas). Por día según Meta: 10-nov $4,48 · **11-nov
+  $2,89** · 12-nov $1,05 hasta la lectura. Techo de $6/día: sin pasarse. Black Friday 321 acumulado: 2.059 impresiones, alcance 1.558,
+  frecuencia 1,32, **23 conversaciones de WhatsApp a $0,37**.
+  - Estado: campaña y conjunto activos ($3/día). Turno 1 como se aprobó: o3-esperar y o3-obra activos y aprobados; tachado, reloj,
+    byron y modelos en pausa. Ninguno rechazado ni en revisión.
+  - Por anuncio, acumulado (gasto · impresiones · alcance · frecuencia · clics · costo por clic · conversaciones · costo por
+    conversación): o3-tachado $4,97 · 1.488 · 1.182 · 1,26 · 151 · $0,03 · **13** · $0,38 | o3-reloj $2,04 · 386 · 321 · 1,20 · 38 ·
+    $0,05 · **8** · $0,26 | o3-esperar $1,03 · 119 · 103 · 1,16 · 7 · $0,15 · **0** · — | o3-obra $0,33 · 60 · 55 · 1,09 · 4 · $0,08 ·
+    2 · $0,17 | o3-byron $0,05 · 6 · 4 · 1,5 · 1 · $0,05 · 0 | o3-modelos $0 · 0 impresiones.
+  - **El turno 1 casi no salió el 11:** el cambio fue a las 15:00 y tachado ya había gastado $2,89 ese día (7 conversaciones, $0,41);
+    esperar tuvo 1 impresión y obra 0. El turno 1 empezó de verdad el 12: esperar $0,81 · 77 impresiones · 7 clics · 0 conversaciones;
+    obra $0,24 · 28 impresiones · 1 conversación. Meta le da a esperar el 77 % del gasto del día.
+  - CRM desde el 10-nov: 26 leads (22 WhatsApp, 3 Instagram, 1 Facebook). **16 con `ctwa_clid`** (9 del 10, 6 del 11 y 1 del 12; todos
+    canal inmo, ninguno de prueba) y 1 más con anuncio pero sin clic. Por anuncio: tachado 12 (8 contactado, 3 cerrado perdido,
+    **1 calificado**), reloj 4 (2 contactado, 2 cerrado perdido), obra 1 (contactado). De los 5 cerrados con clic: 4 por no responder al
+    filtro en 24 h y 1 por la purga del 10-nov. `meta_eventos`: **16 LeadSubmitted y 1 QualifiedLead enviados, 0 fallidos**; 0
+    Purchase. Cobros pagados de esos leads: 0.
+  - **Diferencia Meta ↔ CRM:** 23 conversaciones contra 17 leads con anuncio (tachado 13 contra 12, reloj 8 contra 4, obra 2 contra 1).
+    La de reloj sigue siendo la del 10-nov (día del bloqueo de Supabase); no está comprobado dónde quedaron.
+  - Decisión propuesta: no apagar ni meter nada hoy. Nadie llegó a $3 sin conversación y tachado ($0,38) no dobla al mejor con datos
+    (reloj, $0,26); el $0,17 de obra son 2 conversaciones y no significa nada. **A vigilar: o3-esperar** lleva $1,03 y 7 clics sin
+    ninguna conversación; si llega a $3 sin conversación (puede pasar el 13), toca apagarlo y darle su parte del turno a o3-obra o a
+    o3-tradicional. El primer calificado de la pauta salió de tachado.
+  - Aviso: la revisión automática de `main` está en rojo desde el 12-nov 02:03 UTC (`revisar-clientes.mjs`: `cron/director`,
+    `cron/metricas` y `leads/[id]` usan `getServiceClient()`). No es de esta área; avisado a Byron. Esta línea es solo de documentación.
 - **2026-11-11 (leído 08:15 Ecuador; 10-nov completo y 11-nov parcial)** · Gasto total de las tres cuentas desde el 10-nov: **$5,49**
   (todo 321; AiUDA con 4 campañas en pausa y $0; Byron sin campañas publicadas). Por día según Meta: **10-nov $4,47** y 11-nov $1,02
   hasta la lectura. El 10 pasó de los $3 del conjunto (Meta puede gastar de más un día y compensar en la semana), sin llegar al techo de
