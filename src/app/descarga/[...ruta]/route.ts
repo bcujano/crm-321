@@ -10,8 +10,11 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ ruta: stri
   const ruta = resto.map((s) => decodeURIComponent(s)).join('/')
   const ok = !!bucket && !!ruta && !ruta.includes('..') && DESCARGAS_PERMITIDAS.some((d) => d.bucket === bucket && d.prefijos.some((p) => ruta.startsWith(p)))
   if (!ok) return new NextResponse('No encontrado', { status: 404 })
-  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '')
-  const r = await fetch(`${base}/storage/v1/object/public/${bucket}/${ruta.split('/').map(encodeURIComponent).join('/')}`, { signal: AbortSignal.timeout(50000) }).catch(() => null)
+  // Primero Cloudflare R2 (2026-11-11: los archivos pesados salen de Supabase; clave R2 = <bucket>/<ruta>); si no está, Supabase
+  const camino = `${bucket}/${ruta.split('/').map(encodeURIComponent).join('/')}`
+  const r2 = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, ''), sb = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '')
+  const leer = (url: string) => fetch(url, { signal: AbortSignal.timeout(50000) }).then((x) => (x.ok && x.body ? x : null)).catch(() => null)
+  const r = (r2 ? await leer(`${r2}/${camino}`) : null) || (sb ? await leer(`${sb}/storage/v1/object/public/${camino}`) : null)
   if (!r || !r.ok || !r.body) return new NextResponse('No encontrado', { status: 404 })
   const nombre = ruta.split('/').pop() || 'archivo'
   const tipo = r.headers.get('content-type') || 'application/octet-stream'
