@@ -68,6 +68,10 @@
   - 321-48 no usa la del apretón de manos (50a4a84e3ad0): en el original Byron sale de espaldas y sin pies.
   - Textos: «La construye nuestro equipo»; nada de «así queda tu casa», plazos ni factibilidad. Rótulo «foto real · obra de 321».
   - Se subieron solo los 4 JPG nuevos (unos 0,9 MB) y hay 4 filas nuevas en la Biblioteca (`ola-4`, `por-aprobar`).
+  - **Ya viven en Cloudflare R2** (Byron aprobó R2 y bajar Supabase Storage a lo gratis; sesión SERVIDORES 321). `ola4.json` y las
+    4 filas de la Biblioteca apuntan a `${R2_PUBLIC_URL}/ai-generated-ads/campanas/anuncios-321/ola4/o4-obra-*.jpg`.
+  - **Desde ahora nada nuevo a Supabase Storage:** las olas nuevas se suben a R2 (S3: `R2_ENDPOINT`, `R2_BUCKET`) o a Drive.
+    Ojo: `registrar.py` reescribe las URLs desde los JSON; antes de correrlo entero, pasar los JSON a las URLs de R2.
 - **Reglas cumplidas:**
   - Las cifras salen del catálogo en vivo, con el precio final y el flete dentro.
   - Usa los descuentos del 10 % y el 5 %, la reserva de $600 y el cierre del 27-nov a las 23:59.
