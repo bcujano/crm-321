@@ -20,7 +20,7 @@
     "palabra": "MAR",
     "revisa": "La foto es de IA (gpt-image-2) y lleva «render del modelo» abajo a la derecha: no es una obra entregada. Confirmar que se acepta así en pauta.",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-mar.jpg"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-mar.jpg"
     ]
   },
   {
@@ -44,7 +44,7 @@
     "palabra": "CERCA",
     "revisa": "Foto de IA con «render del modelo». Precio normal (sin BF): confirmar que esta pieza corre también después del 28-nov. Permisos municipales para una segunda unidad en el lote no se prometen en el texto.",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-cerca.jpg"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-cerca.jpg"
     ]
   },
   {
@@ -68,7 +68,7 @@
     "palabra": "ESTUDIO",
     "revisa": "Foto de IA con «render del modelo». «20 pasos» es una imagen, no una medida: si se prefiere, cambiar por «en tu patio».",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-estudio.jpg"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-estudio.jpg"
     ]
   },
   {
@@ -92,7 +92,7 @@
     "palabra": "LUJO",
     "revisa": "Foto real de Le Paysage (registro de obras propias). Confirmar que «lo diseñamos y lo construimos» es exacto (si solo se construyó, quitar «diseñamos»). El cotizador es cotiza.321archlab.com.",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lujo.jpg"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-lujo.jpg"
     ]
   },
   {
@@ -121,12 +121,12 @@
     "palabra": "TOTAL",
     "revisa": "Verificar que la cuenta del carrusel cuadra con la cotización en PDF (catálogo + flete − descuento). El IVA no se calcula: se dice «+ IVA».",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-01.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-02.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-03.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-04.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-05.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-06.jpg"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-01.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-02.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-03.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-04.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-05.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-total-06.jpg"
     ]
   },
   {
@@ -155,12 +155,12 @@
     "palabra": "PLAYA",
     "revisa": "Cifras de AirROI tal como las publica (src/data/mercado-percentiles.json, actualizado 2026-10-31) con su enlace en cada lámina. «Más de 3 veces» sale de p90/p50 de las tres playas (la menor).",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-01.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-02.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-03.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-04.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-05.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-06.jpg"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-01.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-02.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-03.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-04.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-05.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-playa-06.jpg"
     ]
   },
   {
@@ -189,12 +189,12 @@
     "palabra": "LOTE",
     "revisa": "Sin cifras salvo el precio de factibilidad del catálogo. «IRM» es el nombre del informe en Quito; en otras ciudades cambia.",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-01.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-02.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-03.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-04.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-05.jpg",
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-06.jpg"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-01.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-02.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-03.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-04.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-05.jpg",
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-lote-06.jpg"
     ]
   },
   {
@@ -219,7 +219,7 @@
     "palabra": "SEMANAS",
     "revisa": "Fondo de IA con «render del modelo». Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-semanas.mp4"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-semanas.mp4"
     ],
     "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), ambiente real «bosque» (Sonniss GDC), efectos Kenney (CC0). Dice: ¿Tu suite de lujo en cinco semanas? Cuatro en fábrica y una de instalación, con tu terreno listo. Y con Black Friday, este es el precio. Escríbenos la palabra semanas y te mandamos el cronograma."
   },
@@ -245,7 +245,7 @@
     "palabra": "VALLE",
     "revisa": "Imágenes de IA con «render del modelo». Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-valle.mp4"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-valle.mp4"
     ],
     "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), ambiente real «bosque» (Sonniss GDC), efectos Kenney (CC0). Dice: Imagínate despertar con esta vista. Todos los días. Sesenta metros, dos dormitorios y dos baños, para tu terreno en Quito o los valles. Escríbenos la palabra valle y te mandamos el precio para tu terreno."
   },
@@ -271,7 +271,7 @@
     "palabra": "LLAVE",
     "revisa": "Fotos reales de Byron y de Le Paysage (registro de obras propias). Confirmar que las fotos de obra son de Le Paysage; si son de otra obra de 321, cambiar «Así se construyó Le Paysage» por «Así construimos». Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-llave.mp4"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-llave.mp4"
     ],
     "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), ambiente real «obra» (Sonniss GDC), efectos Kenney (CC0). Dice: Este es Byron Cujano, el CEO de 321, en la obra. Con el maestro y los planos, revisando cada avance. Así se construyó Le Paysage. Tu casa, llave en mano, con el mismo equipo. Escríbenos la palabra llave por WhatsApp."
   },
@@ -297,7 +297,7 @@
     "palabra": "HORNO",
     "revisa": "Contenido técnico de la tropicalización de la Costa (scripts/presupuesto/cargotectura.py, docs/44). En la Sierra no lleva segunda cubierta: el reel dice «Costa». Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-horno.mp4"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-horno.mp4"
     ],
     "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), ambiente real «olas» (Sonniss GDC), efectos Kenney (CC0). Dice: Ese techo encima del techo no está de adorno. Un contenedor solo, al sol de la Costa, es un horno. Techo frío, que devuelve el sol. Una segunda cubierta le da sombra, y el aire corre. Espuma pegada a la chapa: nada se condensa. Base elevada sesenta centímetros. Y ventanas altas, para que el calor se vaya. ¿Has entrado a una así? Escríbenos la palabra horno por WhatsApp."
   },
@@ -323,7 +323,7 @@
     "palabra": "VALOR",
     "revisa": "Sin cifras de ejemplo (el original las usa «ilustrativas»; aquí está prohibido). Precios de estimación y avalúo del Catálogo 321. Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-valor.mp4"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-valor.mp4"
     ],
     "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), efectos Kenney (CC0). Dice: Tu casa tiene un precio emocional y un valor de mercado. Solo uno la vende. No todos los metros valen igual. Se compara con lo vendido, no con lo publicado. Se mira cuánto costaría hacerla hoy, menos el desgaste. Y se ajusta al mercado. Con el precio emocional, pasa meses publicada y se baja igual. Escríbenos la palabra valor por WhatsApp."
   },
@@ -349,7 +349,7 @@
     "palabra": "SOL",
     "revisa": "Fotos reales de Byron en obra. Con audio desde el 2026-11-09 (audio.py): si el reel no alcanzaba para la voz, se alargó entero, sin acelerar la voz.",
     "urls": [
-      "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/ola2/o2-sol.mp4"
+      "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/ola2/o2-sol.mp4"
     ],
     "audio": "Voz Google Gemini «Charon» (una toma, saneada; 321 = «tres dos uno»), sin música (no hay pista con licencia en la Biblioteca), ambiente real «obra» (Sonniss GDC), efectos Kenney (CC0). Dice: Constructor, CEO… y en el sol. Escríbenos la palabra sol."
   }

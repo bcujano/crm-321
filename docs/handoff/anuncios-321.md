@@ -71,7 +71,12 @@
   - **Ya viven en Cloudflare R2** (Byron aprobó R2 y bajar Supabase Storage a lo gratis; sesión SERVIDORES 321). `ola4.json` y las
     4 filas de la Biblioteca apuntan a `${R2_PUBLIC_URL}/ai-generated-ads/campanas/anuncios-321/ola4/o4-obra-*.jpg`.
   - **Desde ahora nada nuevo a Supabase Storage:** las olas nuevas se suben a R2 (S3: `R2_ENDPOINT`, `R2_BUCKET`) o a Drive.
-    Ojo: `registrar.py` reescribe las URLs desde los JSON; antes de correrlo entero, pasar los JSON a las URLs de R2.
+  - **Todo anuncios-321 pasado a R2 (2026-11-11, con el sí de Byron):** los 74 enlaces de `ola2.json`, `ola3.json`, `ola4.json`,
+    `venta-rapida.json` y `black-friday/APROBAR.md` apuntan a R2 (cada copia comprobada con respuesta 200 antes de cambiarla).
+    `registrar.py` lee `R2_PUBLIC_URL` de `.env.local` para la ola 1 y las portadas. Las 49 filas de la Biblioteca quedaron en R2.
+  - Falta: los `subir.py` (ola2, ola3, ola4, venta-rapida) todavía suben a Supabase. No usarlos: subir a R2 o pedírselo a SERVIDORES 321.
+  - La portada `ola2/o2-valor-portada.jpg` nunca existió (tampoco en Supabase): la vista previa de esa fila en la Biblioteca sale rota.
+  - La cola de publicaciones (`publicaciones_programadas.media_urls`) no se tocó: es de la sesión de Black Friday redes.
 - **Reglas cumplidas:**
   - Las cifras salen del catálogo en vivo, con el precio final y el flete dentro.
   - Usa los descuentos del 10 % y el 5 %, la reserva de $600 y el cierre del 27-nov a las 23:59.

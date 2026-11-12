@@ -18,7 +18,9 @@ import httpx
 AQUI = Path(__file__).resolve().parent
 ENV = Path(r"C:\dev\crm-321\.env.local")
 EMPRESA = "00000000-0000-0000-0000-000000000321"
-ST = "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321"
+# Los archivos viven en Cloudflare R2 (2026-11-11: Byron aprobó R2 y bajar Supabase Storage a lo gratis). Misma ruta que tenían en Supabase.
+_R2 = next(l.partition("=")[2].strip().strip('"') for l in ENV.read_text(encoding="utf-8").splitlines() if l.startswith("R2_PUBLIC_URL="))
+ST = f"{_R2}/ai-generated-ads/campanas/anuncios-321"
 
 # Estado en Meta (leído el 2026-11-10): anuncio activo, borrador de rotación o reserva.
 EN_META = {"o3-tachado": "120253340402870220", "o3-reloj": "120253340403230220", "o3-esperar": "120253340403400220",

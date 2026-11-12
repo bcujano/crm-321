@@ -11,15 +11,15 @@ del Catálogo 321 (catálogo + flete − descuento, + IVA). Mejoras automáticas
 
 | # | Anuncio (id Meta) | Palabra | Imagen | Título |
 |---|---|---|---|---|
-| 1 | bf-ticket `120253317533690220` | AIRBNB | [ver](https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/black-friday/bf-ticket.jpg) | Suite frente al mar: $38.113 + IVA |
-| 2 | bf-plano `120253317534350220` | TERRENO | [ver](https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/black-friday/bf-plano.jpg) | Tu terreno ya tiene plano |
-| 3 | bf-ceo `120253317534760220` | CEO | [ver](https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/black-friday/bf-ceo.jpg) | 20 minutos con quien decide |
-| 4 | bf-fecha `120253317535360220` | PRECIO | [ver](https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/black-friday/bf-fecha.jpg) | El precio 2027 sube. El tuyo no. |
-| 5 | bf-perfil `120253317535890220` | ECUADOR | [ver](https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/black-friday/bf-perfil.jpg) | Tu casa en Ecuador, desde donde vivas |
-| 6 | bf-costos `120253317536240220` | TERRENO | [ver](https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/black-friday/bf-costos.jpg) | Lujo a $612 por m² |
-| 7 | bf-calculadora `120253317536610220` | PRECIO | [ver](https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/black-friday/bf-calculadora.jpg) | Tu precio y tu renta en 1 minuto |
-| 8 | bf-glamping `120253317536770220` | GLAMPING | [ver](https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/black-friday/bf-glamping.jpg) | Tu glamping en la Amazonía |
-| 9 | bf-cronograma `120253317537140220` | OFICINA | [ver](https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/ai-generated-ads/campanas/anuncios-321/black-friday/bf-cronograma.jpg) | Tu oficina abre en 5 semanas |
+| 1 | bf-ticket `120253317533690220` | AIRBNB | [ver](https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/black-friday/bf-ticket.jpg) | Suite frente al mar: $38.113 + IVA |
+| 2 | bf-plano `120253317534350220` | TERRENO | [ver](https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/black-friday/bf-plano.jpg) | Tu terreno ya tiene plano |
+| 3 | bf-ceo `120253317534760220` | CEO | [ver](https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/black-friday/bf-ceo.jpg) | 20 minutos con quien decide |
+| 4 | bf-fecha `120253317535360220` | PRECIO | [ver](https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/black-friday/bf-fecha.jpg) | El precio 2027 sube. El tuyo no. |
+| 5 | bf-perfil `120253317535890220` | ECUADOR | [ver](https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/black-friday/bf-perfil.jpg) | Tu casa en Ecuador, desde donde vivas |
+| 6 | bf-costos `120253317536240220` | TERRENO | [ver](https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/black-friday/bf-costos.jpg) | Lujo a $612 por m² |
+| 7 | bf-calculadora `120253317536610220` | PRECIO | [ver](https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/black-friday/bf-calculadora.jpg) | Tu precio y tu renta en 1 minuto |
+| 8 | bf-glamping `120253317536770220` | GLAMPING | [ver](https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/black-friday/bf-glamping.jpg) | Tu glamping en la Amazonía |
+| 9 | bf-cronograma `120253317537140220` | OFICINA | [ver](https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/black-friday/bf-cronograma.jpg) | Tu oficina abre en 5 semanas |
 
 ## Texto de cada anuncio (tal cual está en Meta)
 
