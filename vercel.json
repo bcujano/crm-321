@@ -17,6 +17,10 @@
       "schedule": "15 19 * * *"
     },
     {
+      "path": "/api/cron/director",
+      "schedule": "0 13 * * 1"
+    },
+    {
       "path": "/api/cron/radar",
       "schedule": "30 12 * * *"
     },

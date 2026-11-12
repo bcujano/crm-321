@@ -35,8 +35,10 @@ export async function GET(request: NextRequest) {
     const variantes = a.page_id ? activosPorPagina.get(a.page_id) || 0 : 0
     return { ...a, variantes, ...nivelAnuncio(a, variantes) }
   })
+  // Explorador de la Biblioteca: lo pedido desde aquí (cola que resuelve la tarea del Radar con el conector de Meta)
+  const { data: busquedas } = await db.from('radar_busquedas').select('*').eq('marca', marca).order('created_at', { ascending: false }).limit(40)
   return NextResponse.json({ marca, marcas, pilares: pilares[marca] || [], cuentas: cuentasM, publicaciones: leidasM, lecturas: lecturasRadar(cuentasM, leidasM),
-    candidatos: cand || [], descartadas: descartadas || 0, anuncios, falta_sql: !!errCand && /radar_candidatos/.test(errCand.message) })
+    candidatos: cand || [], descartadas: descartadas || 0, anuncios, busquedas: busquedas || [], falta_sql: !!errCand && /radar_candidatos/.test(errCand.message) })
 }
 
 export async function POST(request: NextRequest) {
@@ -105,6 +107,23 @@ export async function POST(request: NextRequest) {
     }
     case 'descartar_candidato': {   // no vuelve a salir nunca para esa marca
       const { error } = await db.from('radar_candidatos').update({ estado: 'descartada', motivo: String(b.motivo || 'Descartada por Byron').slice(0, 200) }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ ok: true })
+    }
+    case 'buscar_anuncios': {   // Explorador: queda en cola y la tarea del Radar la resuelve con el conector oficial de Meta
+      const termino = String(b.termino || '').trim().slice(0, 120), pageId = String(b.page_id || '').replace(/\D/g, '').slice(0, 30)
+      if (!termino && !pageId) return NextResponse.json({ error: 'Escribe qué buscar (por ejemplo, real estate coaching)' }, { status: 400 })
+      const paises = (Array.isArray(b.paises) ? b.paises : ['US']).map((x: unknown) => String(x).toUpperCase()).filter((x: string) => /^[A-Z]{2}$/.test(x)).slice(0, 10)
+      const { data: ya } = await db.from('radar_busquedas').select('id').eq('marca', String(b.marca || '')).eq('estado', 'pendiente')
+        .eq(pageId ? 'page_id' : 'termino', pageId || termino).maybeSingle()
+      if (ya) return NextResponse.json({ ok: true, ya: true })
+      const { error } = await db.from('radar_busquedas').insert({ marca: String(b.marca || '').slice(0, 140), termino: termino || null, page_id: pageId || null,
+        page_name: String(b.page_name || '').slice(0, 140) || null, paises: paises.length ? paises : ['US'], pedida_por: auth.agent.nombre || auth.agent.email || null })
+      if (error) return NextResponse.json({ error: /radar_busquedas/.test(error.message) ? 'Falta pegar el SQL 109 en Supabase' : error.message }, { status: 400 })
+      return NextResponse.json({ ok: true })
+    }
+    case 'cancelar_busqueda': {
+      const { error } = await db.from('radar_busquedas').delete().eq('id', b.id).eq('estado', 'pendiente')
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
       return NextResponse.json({ ok: true })
     }

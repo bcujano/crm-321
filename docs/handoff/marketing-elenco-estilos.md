@@ -37,6 +37,34 @@ Interés (guardados y compartidos por 1000, segundos vistos) · Conversación (c
 «EDITAR» 28 978 me gusta y 50 833 comentarios. Embudo TOFU/MOFU/BOFU. Aplicable: palabra + regalo real en cada pieza, plan por etapa del
 embudo con su indicador, probar texto corto contra largo.
 
+## 10. Director automático y explorador de la Biblioteca de anuncios (2026-11-11, noche; Byron: «dale las dos»)
+- **SQL 109** (`radar_busquedas`, `radar_anuncios.busqueda_id`, `director_informes`): **falta que Byron lo pegue**. Sin él, ambas pantallas
+  avisan y nada se rompe.
+- **Director** (`src/lib/marketing/director.ts`, cron `/api/cron/director` lunes 13:00 UTC = 8:00 Quito, pantalla en Marketing →
+  Resultados → «Director de marketing»). Mide sobre `metricas_piezas` + `publicaciones_programadas.parametros` (estilo, prueba_estilo,
+  gancho_prueba, radar_pub, guardado_id). Vara: alcance ÷ mediana de su tipo en la cuenta, piezas >48 h, últimos 60 días.
+  Reglas (en la ficha: `produccion.director`, por defecto `REGLAS_DIRECTOR`):
+  - **Estilo en prueba.** Con 4 piezas MARCADAS de prueba: ≥1× → núcleo (aplica); <0,5× → archivo (aplica, `uso.marcas[id].rol`);
+    en medio → optimizar v2 (por hacer). Solo cuentan las piezas de prueba, no las viejas: así se respeta lo que Byron dijo de Infografía,
+    Editorial y Diorama («se optimizan y se prueban»).
+  - **Núcleo.** 6 piezas o más bajo 0,5× → se propone retirarlo con «dale». Nunca se aplica solo.
+  - **Ganchos.** Con 4 piezas: ≥1,5× → `peso: 2` (la producción continua lo mete el doble en la rotación); <0,6× → pasa a
+    `ganchos_archivados`.
+  - **Informe.** Fuentes (guardado / Radar / propia), horas, cumplimiento de 7 días, historias, candidatas a anuncio (≥2×, ≤21 días).
+  - **Bitácora y deshacer.** Todo queda en `director_informes` con su origen, y se puede deshacer desde la pantalla. Lo deshecho,
+    descartado o pendiente no se vuelve a decidir solo.
+  - **WhatsApp.** Resumen a DIRECCION_TELEFONO.
+  - Pruebas: `npx tsx scripts/director-simular.mts` (real, sin escribir; hoy no decide nada porque las piezas de prueba aún no maduran)
+    y `scripts/prueba-director.mts` (en memoria: núcleo, archivo, optimizar, ganchos y deshacer → PRUEBA OK).
+- **Explorador** (Radar → «Explorar la Biblioteca de anuncios»).
+  - Byron escribe el término y elige el país (USA primero). «Sus versiones» en cada anuncio pide todas las del anunciante.
+  - Queda en cola en `radar_busquedas`. Se resuelve con el conector oficial de Meta: `scripts/radar-busquedas-pendientes.mts`, luego
+    `ads_library_search`, luego `radar-anuncios-guardar.mts` con `busqueda_id` en cada lote, que marca la búsqueda como hecha.
+  - **Pendiente:** el sistema de permisos rechazó crear la tarea «radar-busquedas-cola» (cada 2 h, de 8:00 a 22:00) y también agregar el
+    paso 0 a «radar-explorar-cuentas-y-anuncios». Byron debe autorizar una de las dos. Mientras tanto, la cola se resuelve pidiéndolo en
+    una sesión.
+- **Para anuncios (ADS):** las candidatas a anuncio de cada semana están en `director_informes.datos.ganadores` (media_id, enlace, ×).
+
 ## 9. Corrección de Byron y métricas por pieza (2026-11-11, noche)
 - Byron: «no debe hablar del tema original solo si el original no tiene nada que ver con lo que comunica cada una de mis marcas». Regla fija
   en `guardados.ts`: tema nuestro → idea siempre (también motion graphics guardados por el dibujo); tema ajeno (`otro`) → solo forma o

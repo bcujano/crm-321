@@ -20,9 +20,13 @@ const num = (n: number | null | undefined) => (n == null ? '—' : n.toLocaleStr
 const veces = (n: number | null) => (n == null ? '—' : `${n.toLocaleString('es-EC', { maximumFractionDigits: 1 })}×`)
 const FORMATO: Record<string, string> = { REELS: 'Reel', FEED: 'Foto', CAROUSEL_ALBUM: 'Carrusel', IMAGE: 'Foto', VIDEO: 'Video' }
 const fecha = (f: string | null) => (f ? new Date(f).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }) : '—')
-interface Anuncio { id: string; ad_id: string; pilar: string | null; termino: string | null; pais: string | null; page_name: string | null; titulo: string | null; cuerpo: string | null
+interface Anuncio { id: string; ad_id: string; page_id: string | null; busqueda_id?: string | null; pilar: string | null; termino: string | null; pais: string | null; page_name: string | null; titulo: string | null; cuerpo: string | null
   inicio: string | null; activo: boolean | null; snapshot_url: string | null; variantes: number; nivel: 'ganador' | 'prometedor' | 'nuevo'; dias: number | null }
-interface Datos { marca: string; marcas: string[]; pilares: Pilar[]; cuentas: Cuenta[]; publicaciones: PublicacionLeida[]; lecturas: Lectura[]; candidatos: Candidato[]; descartadas: number; anuncios: Anuncio[]; falta_sql?: boolean }
+interface Datos { marca: string; marcas: string[]; pilares: Pilar[]; cuentas: Cuenta[]; publicaciones: PublicacionLeida[]; lecturas: Lectura[]; candidatos: Candidato[]; descartadas: number; anuncios: Anuncio[]; busquedas?: Busqueda[]; falta_sql?: boolean }
+interface Busqueda { id: string; termino: string | null; page_id: string | null; page_name: string | null; paises: string[]; estado: 'pendiente' | 'hecha' | 'error'; resultados: number | null; nota: string | null; created_at: string; hecha_at: string | null }
+// Países del explorador: USA es la fuente dura (Byron, 2026-11-02); luego México, Colombia y España, y Ecuador
+const PAISES: { id: string; nombre: string; lista: string[] }[] = [{ id: 'us', nombre: 'Estados Unidos', lista: ['US'] }, { id: 'latam', nombre: 'México, Colombia y España', lista: ['MX', 'CO', 'ES'] },
+  { id: 'ec', nombre: 'Ecuador', lista: ['EC'] }, { id: 'todos', nombre: 'Todos', lista: ['US', 'MX', 'CO', 'ES', 'EC', 'AR', 'CL', 'PE'] }]
 
 // Los pilares se editan como texto: «Nombre: palabra, palabra | cruza: Otra marca» (una línea por pilar)
 const aTexto = (ps: Pilar[]) => ps.map((p) => `${p.nombre}: ${p.palabras.join(', ')}${p.cruza?.length ? ` | cruza: ${p.cruza.join(', ')}` : ''}`).join('\n')
@@ -40,6 +44,8 @@ export default function RadarPage() {
   const [propuestas, setPropuestas] = useState('')
   const [pilaresTxt, setPilaresTxt] = useState('')
   const [ocupado, setOcupado] = useState('')
+  const [busca, setBusca] = useState({ termino: '', paises: 'us' })
+  const [verBusqueda, setVerBusqueda] = useState('')
 
   const cargar = useCallback(async () => {
     try {
@@ -61,6 +67,10 @@ export default function RadarPage() {
   const sugeridas = (d?.candidatos || []).filter((c) => c.estado === 'sugerida')
   const enCola = (d?.candidatos || []).filter((c) => c.estado === 'por_validar').length
   const marca = d?.marca || marcaSel
+  const busquedas = d?.busquedas || []
+  const pendientes = busquedas.filter((b) => b.estado === 'pendiente').length
+  const anunciosVista = useMemo(() => (d?.anuncios || []).filter((a) => !verBusqueda || a.busqueda_id === verBusqueda), [d, verBusqueda])
+  const versiones = (a: Anuncio) => a.page_id && accion({ accion: 'buscar_anuncios', marca, page_id: a.page_id, page_name: a.page_name, paises: PAISES[3].lista }, `v-${a.id}`, `Pedidas todas las versiones de ${a.page_name || 'este anunciante'}: llegan en la próxima vuelta del explorador`)
 
   return (
     <div>
@@ -152,11 +162,40 @@ export default function RadarPage() {
       </section>
 
       <section className="mb-8">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <h2 className="text-base font-semibold">Explorar la Biblioteca de anuncios <Ayuda termino="radar_explorar_anuncios" /></h2>
+          <span className="text-xs text-text-muted">{pendientes ? `${pendientes} en cola: se resuelven en la próxima vuelta del explorador del Radar` : 'Escribe lo que quieres ver y el sistema lo trae de Meta'}</span>
+        </div>
+        <div className="grid gap-2 rounded-xl border border-border bg-white p-3 sm:grid-cols-[1fr_220px_auto]">
+          <input className={campo} placeholder="Qué buscar (ej.: real estate coaching, container home, IA para inmobiliarias)" value={busca.termino}
+            onChange={(e) => setBusca({ ...busca, termino: e.target.value })} />
+          <select className={campo} value={busca.paises} onChange={(e) => setBusca({ ...busca, paises: e.target.value })}>
+            {PAISES.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+          </select>
+          <button type="button" disabled={!!ocupado || !busca.termino.trim()}
+            onClick={() => accion({ accion: 'buscar_anuncios', marca, termino: busca.termino, paises: PAISES.find((p) => p.id === busca.paises)?.lista }, 'buscar', 'Búsqueda en cola: llega en la próxima vuelta del explorador').then(() => setBusca({ ...busca, termino: '' }))}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm text-white disabled:opacity-50">
+            {ocupado === 'buscar' ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />} Buscar anuncios</button>
+        </div>
+        {!!busquedas.length && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {busquedas.map((b) => (
+              <span key={b.id} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${verBusqueda === b.id ? 'border-accent bg-accent/10 text-accent' : 'border-border'}`}>
+                <button type="button" disabled={b.estado !== 'hecha'} onClick={() => setVerBusqueda(verBusqueda === b.id ? '' : b.id)} title={b.estado === 'hecha' ? 'Ver solo los anuncios de esta búsqueda' : b.nota || ''}>
+                  {b.page_id ? `Anunciante: ${b.page_name || b.page_id}` : b.termino} · {b.paises.join(', ')} · {b.estado === 'pendiente' ? 'en cola' : b.estado === 'error' ? <span className="text-red-600">no se pudo</span> : `${b.resultados ?? 0} anuncios`}
+                </button>
+                {b.estado === 'pendiente' && <button type="button" title="Quitar de la cola" onClick={() => accion({ accion: 'cancelar_busqueda', id: b.id }, b.id, 'Búsqueda quitada')} className="text-text-muted hover:text-red-600"><X size={11} /></button>}
+              </span>))}
+          </div>
+        )}
+      </section>
+
+      <section className="mb-8">
         <div className="mb-2 flex items-center gap-2">
           <h2 className="text-base font-semibold">Anuncios ganadores <Ayuda termino="radar_anuncios" /></h2>
           <span className="text-xs text-text-muted">{(d?.anuncios || []).filter((a) => a.nivel === 'ganador').length} ganadores · {(d?.anuncios || []).filter((a) => a.nivel === 'prometedor').length} prometedores de {(d?.anuncios || []).length} anuncios</span>
         </div>
-        <ListaPro<Anuncio> id={`radar-anuncios-${marca}`} items={d?.anuncios || []} clave={(a) => a.id} nombrePlural="anuncios"
+        <ListaPro<Anuncio> id={`radar-anuncios-${marca}`} items={anunciosVista} clave={(a) => a.id} nombrePlural="anuncios"
           buscar={(a) => `${a.page_name || ''} ${a.titulo || ''} ${a.cuerpo || ''} ${a.termino || ''}`}
           ordenInicial={{ columna: 'dias', desc: true }}
           filtros={[{ id: 'nivel', titulo: 'Nivel', botones: true, valor: (a) => (a.nivel === 'ganador' ? 'Ganador' : a.nivel === 'prometedor' ? 'Prometedor' : 'Nuevo'), orden: ['Ganador', 'Prometedor', 'Nuevo'] },
@@ -168,7 +207,9 @@ export default function RadarPage() {
             { id: 'texto', titulo: 'Anuncio', render: (a) => <span className="line-clamp-2">{a.titulo || a.cuerpo || '(solo imagen o video)'}</span> },
             { id: 'termino', titulo: 'Búsqueda', render: (a) => a.termino || '—', ancho: '150px', ocultarMovil: true },
           ]}
-          acciones={(a) => a.snapshot_url ? <a href={a.snapshot_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">Ver <ExternalLink size={12} /></a> : null}
+          acciones={(a) => <span className="inline-flex items-center gap-2">
+            {a.page_id && <button type="button" disabled={!!ocupado} onClick={() => versiones(a)} title="Pide todas las versiones activas de este anunciante y desde cuándo corren" className="text-xs text-text-muted hover:text-accent disabled:opacity-50">Sus versiones</button>}
+            {a.snapshot_url && <a href={a.snapshot_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">Ver <ExternalLink size={12} /></a>}</span>}
           vacio="Todavía no hay anuncios: la búsqueda diaria en la Biblioteca de anuncios los trae por los pilares de esta cuenta." />
       </section>
 

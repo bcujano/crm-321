@@ -460,6 +460,34 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Te dice qué estilo pedir más y cuál «Ads» pasa a anuncio. El plan del mes rota los estilos en este mismo orden.',
     ejemplo: 'Plantas con mediana de 1.418 vistas contra 158 del elenco: el plan del mes pone más Plantas.',
   },
+  director_marketing: {
+    titulo: 'Director de marketing',
+    que_es: 'Revisa cada semana cómo rindió cada cuenta y decide por regla qué estilos y formas de gancho se quedan, cuáles salen y qué piezas pasan a anuncio.',
+    de_donde: 'Corre solo los lunes a las 8:00 con las métricas de cada pieza (Instagram) y lo que la producción encargó; te manda el resumen por WhatsApp.',
+    efecto: 'Aplica solo lo que su regla permite (núcleo, archivo, peso de ganchos) y todo se puede deshacer. Lo grande (retirar un estilo núcleo) espera tu «dale».',
+    ejemplo: 'Un estilo en prueba llega a 1,2× lo normal en sus 4 piezas → entra al núcleo de su turno el lunes.',
+  },
+  director_x_normal: {
+    titulo: 'Frente a lo normal',
+    que_es: 'Cuántas veces el alcance de las piezas supera lo normal de la cuenta: 1× es lo normal, 2× el doble, 0,5× la mitad.',
+    de_donde: 'Alcance de cada pieza ÷ la mediana de alcance de su tipo (reel o carrusel) en la cuenta, con piezas de más de 48 horas de los últimos 60 días. De varias piezas se toma la mediana.',
+    efecto: 'Compara estilos, ganchos y horas en la misma vara, aunque la cuenta crezca o baje.',
+    ejemplo: 'Mediana de reels de 321: 878 personas. Un reel con 1.756 → 2×.',
+  },
+  director_reglas: {
+    titulo: 'Reglas del director',
+    que_es: 'Estilo en prueba con sus 4 piezas: 1× o más → núcleo; menos de 0,5× → archivo; en medio → se optimiza (v2). Gancho con 4 piezas: 1,5× o más → entra el doble; menos de 0,6× → sale.',
+    de_donde: 'Viven en la ficha de cada marca y se pueden cambiar. Retirar un estilo núcleo (6 piezas bajo 0,5×) nunca se aplica solo: espera tu «dale».',
+    efecto: 'Cada decisión dice su cuenta y su origen. «Deshacer» devuelve la ficha de la marca a como estaba.',
+    ejemplo: '«Infografía de papel» con 4 pruebas en 0,3× → sale de la prueba y queda archivada en esa cuenta (no se borra).',
+  },
+  director_ganadora: {
+    titulo: 'Candidata a anuncio',
+    que_es: 'Pieza de los últimos 21 días que pasó el doble de lo normal de la cuenta sin pagar.',
+    de_donde: 'Alcance de la pieza ÷ mediana de su tipo en la cuenta (Instagram), con más de 48 horas publicada.',
+    efecto: 'Ya probó que engancha: es la primera opción para la pauta antes de crear un anuncio desde cero.',
+    ejemplo: 'La suite principal en Quito llegó a 10× lo normal → candidata a anuncio de 321.',
+  },
   metricas_pieza: {
     titulo: 'Métricas de cada pieza',
     que_es: 'Los números de Instagram de cada reel, carrusel, imagen e historia que publicó la cuenta: alcance, vistas, guardados, compartidos y segundos vistos.',
@@ -837,6 +865,13 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'De la Biblioteca de anuncios oficial de Meta, buscada cada día por las palabras de cada pilar en Ecuador y la región.',
     efecto: 'Nadie paga meses por un anuncio que no vende: «ganador» = sigue activo con 30 días o más, o su anunciante tiene 5 versiones activas o más; «prometedor» = 14 días o 3 versiones. Copia su estructura, no su contenido.',
     ejemplo: 'Un anuncio de departamentos en Cumbayá activo hace 45 días → ganador.',
+  },
+  radar_explorar_anuncios: {
+    titulo: 'Explorar la Biblioteca de anuncios',
+    que_es: 'Buscas lo que quieras en la Biblioteca de anuncios de Meta (un tema, un servicio, una competencia) y los anuncios activos llegan a esta cuenta del Radar.',
+    de_donde: 'La búsqueda la hace el conector oficial de Meta en la próxima vuelta del explorador del Radar, en los países que elijas. «Sus versiones» trae todos los anuncios activos de ese anunciante.',
+    efecto: 'Ves qué anuncios siguen pagando otros y cuántas versiones prueban: lo que lleva semanas activo es lo que vende. Toca una búsqueda hecha para ver solo sus anuncios.',
+    ejemplo: '«real estate coaching» en Estados Unidos → 40 anuncios; un anunciante con 12 versiones activas desde hace 60 días es un ganador para estudiar.',
   },
   radar_pega: {
     titulo: 'Pega más de lo normal',

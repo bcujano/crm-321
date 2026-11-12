@@ -12,7 +12,7 @@ import type { Linea } from '@/lib/marketing/marcas'
 // prueba: estilos en prueba en este turno (Byron, 2026-11-11: «probar si funciona cada estilo 3-4 pruebas, se optimiza con base en resultados y
 // si no funciona se archiva»). 1 de cada 3 turnos toma el estilo en prueba con menos piezas hasta que cada uno llega a PRUEBAS_POR_ESTILO.
 export interface TurnoProduccion { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[]; lineas?: Linea[]; prueba?: string[] }
-const PRUEBAS_POR_ESTILO = 4
+export const PRUEBAS_POR_ESTILO = 4
 /** Ficha de uso de un estilo (la aprueba Byron; vive en el estilo: contenido.uso). `marcas` va por id de marca. */
 export interface UsoEstilo { que_es?: string; emocion?: string; habla?: string; entrega?: string; para?: string; duracion?: string; v2?: string
   marcas?: Record<string, { rol: 'nucleo' | 'prueba' | 'archivo'; para?: string }> }   // lineas: la marca con dos líneas (Byron) las alterna por día
@@ -28,8 +28,13 @@ export interface ProduccionMarca {
   direccion_creativa?: string             // cómo se crea en esta cuenta (oficio, lo que pega en su nicho); va en el encargo de cada pieza
   ganchos_prueba?: GanchoPrueba[]         // formas de gancho que se prueban en ~3 de cada 10 piezas, para medir cuál funciona
   fechas?: FechaDelAnio[]                 // fechas del año de esta marca (Byron aprobó, 2026-11-11): entran al encargo antes de cada fecha
+  ganchos_archivados?: GanchoPrueba[]     // formas de gancho que el director sacó de la rotación por rendir poco (se pueden devolver)
+  director?: ReglasDirector              // mandato del director de marketing automático (lib/marketing/director.ts)
 }
-export interface GanchoPrueba { id: string; texto: string }
+/** Reglas del director (datos en la ficha de la marca). Sin el campo, valen las de REGLAS_DIRECTOR. */
+export interface ReglasDirector { activo?: boolean; nucleo_desde?: number; archivo_bajo?: number; retirar_nucleo_bajo?: number; gancho_gana_desde?: number; gancho_pierde_bajo?: number; ganador_desde?: number }
+// peso: cuántas veces entra en la rotación (el director le da 2 a la forma que gana; sin el campo, 1)
+export interface GanchoPrueba { id: string; texto: string; peso?: number }
 /** Una fecha del año que pesa para el público de la marca. `antes`: desde cuántos días antes entra (14 si no se dice). */
 export interface FechaDelAnio { fecha: string; nombre: string; antes?: number; enfoque?: string }
 /** La fecha cercana para una pieza: el mismo día y el anterior siempre; antes de eso, 1 de cada 3 turnos (no todo habla de la fecha). */
@@ -158,7 +163,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const linea = lineasT ? lineasT[giro % lineasT.length] : undefined
         // Forma de gancho a prueba en ~3 de cada 10 piezas (rotación fija por hora, para que se pueda medir cuál pega)
         // Contador de turnos de la cuenta (día × turnos + turno): 3 de cada 10 seguidos, y cada prueba usa la forma siguiente
-        const formas = pr.ganchos_prueba || [], k = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
+        const formas = (pr.ganchos_prueba || []).flatMap((g) => Array<GanchoPrueba>(Math.min(3, Math.max(1, Math.round(g.peso || 1)))).fill(g)), k = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
         const prueba = formas.length && k % 10 < PRUEBA_DE_10 ? formas[(Math.floor(k / 10) * PRUEBA_DE_10 + (k % 10)) % formas.length] : undefined
         const tema = [pr.direccion_creativa
           ? `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú el tema, la forma y el ángulo con libertad creativa (lee la DIRECCIÓN CREATIVA de abajo): lo que más gente de este público querría ver hasta el final, guardar o mandarle a alguien.`
