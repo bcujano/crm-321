@@ -281,6 +281,15 @@ export async function GET(request: NextRequest) {
             const videoUrl = mediaUrls[0]
             console.log(`[Schedule] Reel resumable upload from: ${videoUrl}`)
 
+            // Contenedor de un intento anterior (2026-11-11, reel del recargo con tarjeta: 3 intentos cortados en «Reel timeout»).
+            // Meta a veces tarda más de 2 min en procesar un reel: el contenedor se guarda y la siguiente vuelta lo retoma en vez de subir otra vez.
+            const previo = post.parametros?.ig_contenedor_reel as { id?: string; at?: string } | undefined
+            let containerId = ''
+            if (previo?.id && previo.at && Date.now() - new Date(previo.at).getTime() < 20 * 3600 * 1000) {
+              const st = await fetch(`https://graph.facebook.com/v22.0/${previo.id}?fields=status_code&access_token=${META_TOKEN}`).then((r) => r.json()).catch(() => null)
+              if (st?.status_code === 'FINISHED' || st?.status_code === 'IN_PROGRESS') { containerId = previo.id; console.log(`[Schedule] Reel: retoma el contenedor ${previo.id} (${st.status_code})`) }
+            }
+            if (!containerId) {
             // Step 1: Create resumable container
             const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
               method: 'POST',
@@ -294,7 +303,7 @@ export async function GET(request: NextRequest) {
             })
             const createData = await createRes.json()
             if (createData.error) throw new Error(`Reel container: ${createData.error.message}`)
-            const containerId = createData.id
+            containerId = createData.id
 
             // Step 2: Download video
             let videoBuffer: Buffer
@@ -326,6 +335,7 @@ export async function GET(request: NextRequest) {
             })
             const upData = await upRes.json()
             if (upData.error) throw new Error(`Reel upload: ${upData.error.message}`)
+            }
 
             // Step 4: Poll
             let reelReady = false
@@ -336,7 +346,12 @@ export async function GET(request: NextRequest) {
               if (sd.status_code === 'ERROR') throw new Error(`Reel processing: ${sd.status}`)
               await new Promise(r => setTimeout(r, 2000))
             }
-            if (!reelReady) throw new Error('Reel timeout')
+            if (!reelReady) {
+              const parametros = { ...(post.parametros || {}), ig_contenedor_reel: { id: containerId, at: previo?.id === containerId ? previo.at : new Date().toISOString() } }
+              await db.from('publicaciones_programadas').update({ parametros }).eq('id', post.id)
+              post.parametros = parametros
+              throw new Error('Reel timeout')
+            }
 
             // Step 5: Publish
             const pubRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
@@ -444,7 +459,9 @@ export async function GET(request: NextRequest) {
       const currentAttempts = post.intentos + 1
       // Si una red ya publicó y la otra agotó sus intentos, la pieza SÍ salió: se marca publicada y el fallo queda como aviso, no como error.
       const algunaSalio = ((post.resultado as unknown[]) || []).length > 0 || (await db.from('publicaciones_programadas').select('resultado').eq('id', post.id).single()).data?.resultado?.length > 0
-      const newState = currentAttempts >= 3 ? (algunaSalio ? 'publicado' : 'error') : 'pendiente'
+      // «Reel timeout» no es un fallo del video: Meta sigue procesando y la siguiente vuelta retoma el contenedor guardado, por eso tiene más intentos.
+      const limite = err.message === 'Reel timeout' ? 6 : 3
+      const newState = currentAttempts >= limite ? (algunaSalio ? 'publicado' : 'error') : 'pendiente'
       await db.from('publicaciones_programadas')
         .update({ estado: newState, error_mensaje: newState === 'publicado' ? `Aviso: ${err.message}` : err.message, intentos: currentAttempts })
         .eq('id', post.id)
