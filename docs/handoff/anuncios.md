@@ -5,6 +5,35 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## Aportantes de terreno: definiciones de Byron y cómo se maneja el aporte (2026-11-12)
+Byron, textual: «1. porcentaje, unidades o ambos. hay que negociar. pero investiga como deberiamos manejar eso, que opciones existen, como
+lo hacen los desarrolladores exitosos. --- 2. zonas: para desarrollo inmobiliario: quito y valles. para cargotectura: lugares turisticos,
+tamano minimo: 600m2. lo del terreno ocn contruccion entra a analisis de demolision etc. --- 3. aportante calificado ademas debe decir el
+precio deseado por su terreno. 4. 321 gestiona todo --- 5. ya la cuenta 321».
+- **Queda definido:** lo que recibe el dueño se negocia caso por caso (ni anuncios ni agente dan cifras); Quito y valles (inmobiliario),
+  lugares turísticos (cargotectura); mínimo 600 m²; con construcción entra a análisis, no se descarta; el calificado dice su precio
+  deseado; 321 gestiona todo; la pauta va ya, en la cuenta de 321 (Le Paysage `459024445362530`), $2/día sugeridos.
+- **Enviado** a SEGUIMIENTO (filtro de aportante + 8 palabras) y a la subsesión de aportantes (corregir piezas, elegir 4, separar
+  cargotectura turística). **No se activa** hasta que el agente reconozca las palabras: si no, al aportante se le pediría el 50 % de dinero.
+- **Opciones de aporte (investigación en fuentes públicas; ninguna cifra es de 321):**
+  1. *Canje por unidades o metros terminados:* el dueño entrega el terreno y recibe unidades de la misma obra. España: 20–25 % de la
+     edificabilidad ([Gibobs](https://www.gibobs.com/?p=99090)). Argentina: uso creciente porque el desarrollador pone su dinero en obra y no
+     en tierra ([Cronista](https://www.cronista.com/apertura/real-estate/para-evitar-un-freno-en-la-actividad-crece-el-canje-de-terrenos-para-desarrollos-inmobiliarios)).
+  2. *Porcentaje de las ventas:* el dueño cobra una parte de cada venta hasta un tope o sin tope
+     ([A.CRE](https://www.adventuresincre.com/land-equity-development-strategies/)).
+  3. *Socio del proyecto (participación en la utilidad):* el terreno entra a su valor de avalúo y el dueño comparte utilidad y riesgo
+     ([Brown&Co](https://www.brown-co.com/view-insight/landowner-developer-joint-ventures)).
+  4. *Mixto:* parte en dinero y parte en unidades o porcentaje.
+  5. *Compra a plazo:* precio fijo pagado con las ventas (no es aporte, pero resuelve al dueño que solo quiere vender).
+  - En Ecuador el vehículo es el **fideicomiso mercantil inmobiliario**: el dueño aporta el terreno como constituyente, una fiduciaria lo
+    administra y nada se construye ni se toca el dinero de compradores antes del punto de equilibrio (legal, técnico y financiero); el
+    canje es una modalidad reconocida ([tesis UISEK](https://repositorio.uisek.edu.ec/bitstream/123456789/2125/3/Garc%c3%ada%20Endara%20Johanna%20Pamela.pdf),
+    [tesis UTPL](https://dspace.utpl.edu.ec/bitstream/123456789/971/3/338X1031.pdf)). Riesgo real que el dueño teme: en Quito hubo un
+    proyecto embargado porque la constructora no pagó el terreno ([Primicias](https://www.primicias.ec/quito/alpha-builders-construccion-venta-departamentos-edificios-municipio-amc-118971/)).
+  - **No encontré un porcentaje de referencia para Quito.** Sin dato propio no se publica ninguno (regla C).
+- **Recomendación a Byron (pendiente de su decisión):** punto de partida = precio deseado del dueño contra avalúo; ofrecer tres salidas
+  (unidades, porcentaje de ventas, mixto) siempre dentro de un fideicomiso; el agente solo califica y pasa a una persona.
+
 ## Solicitud de estrategia de contenido (2026-11-11, noche) — para la madre «ADS»
 Byron, textual: «dale. públicos desde el crm --- andromeda debemos explotarla a nuestro favor --- envía lo que corresponda a cada sesión, tú
 encárgate de lo tuyo».
