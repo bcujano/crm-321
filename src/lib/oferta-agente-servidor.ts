@@ -2,13 +2,13 @@
 // lib/oferta-agente.ts. Todo queda apagado mientras el interruptor «Agente: oferta vigente» (SQL 101) esté apagado.
 import { getServiceClient } from '@/lib/supabase'
 import { activa } from '@/lib/automatizaciones'
-import { leerReserva } from '@/lib/cobros/servidor'
+import { ahoraServidor, leerReserva } from '@/lib/cobros/servidor'
 import { proyectosUrl } from '@/lib/empresa'
 import { notificar } from '@/lib/notificar'
 import { telefonoWa } from '@/lib/whatsapp-nativo'
 import { armarOferta, esCaliente, pideReservar, type EstadoOferta, type LeadOferta, type ModuloCatalogo } from '@/lib/oferta-agente'
 import { listaBonos } from '@/lib/bonos-cargotectura'
-import { bonosParaAgente, type BonoAgente } from '@/lib/bonos-agente'
+import { bonosParaAgente, type BonoAgente, type CondicionesReserva } from '@/lib/bonos-agente'
 
 type Db = ReturnType<typeof getServiceClient>
 
@@ -22,24 +22,28 @@ export async function leerOferta(db: Db = getServiceClient()): Promise<EstadoOfe
  * la misma lista que publica /api/publico/reserva → bonos (bf-web, lib/bonos-cargotectura.ts). Los bonos no dependen del interruptor
  * de la oferta: la capa permanente es para todo cliente y siempre.
  */
-export async function leerOfertaYBonos(db: Db = getServiceClient()): Promise<{ oferta: EstadoOferta; bonos: BonoAgente[] }> {
-  const r = await leerReserva(db).catch(() => null)
+export async function leerOfertaYBonos(db: Db = getServiceClient()): Promise<{ oferta: EstadoOferta; bonos: BonoAgente[]; reserva: CondicionesReserva }> {
+  // `ahoraServidor()`: en desarrollo acepta FECHA_SIMULADA para probar antes y después del cierre; en producción es la hora real.
+  const ahora = ahoraServidor()
+  const r = await leerReserva(db, ahora).catch(() => null)
   const bonos = r ? bonosParaAgente(listaBonos(r.bonos, r.promo)) : []
-  return { oferta: await ofertaDe(db, r), bonos }
+  // Reserva solo con la promo vigente (Byron, 2026-11-11): fuera de ella, la condición normal del catálogo (60 % de anticipo…).
+  const reserva: CondicionesReserva = { reservable: !!r?.reservable, condiciones: r?.condiciones ?? null }
+  return { oferta: await ofertaDe(db, r, new Date(ahora)), bonos, reserva }
 }
 
-async function ofertaDe(db: Db, r: Awaited<ReturnType<typeof leerReserva>> | null): Promise<EstadoOferta> {
-  let e = armarOferta(r as Parameters<typeof armarOferta>[0], proyectosUrl(), new Date(), await modulosCatalogo(db))
+async function ofertaDe(db: Db, r: Awaited<ReturnType<typeof leerReserva>> | null, ahora: Date): Promise<EstadoOferta> {
+  let e = armarOferta(r as Parameters<typeof armarOferta>[0], proyectosUrl(), ahora, await modulosCatalogo(db))
   // Fuera de fecha `leerReserva()` ya no trae `promo`. Para poder decir «terminó el viernes 27» se mira la misma oferta guardada en el
   // ítem de la reserva (Catálogo 321 → especificaciones.promo, el único lugar donde vive); si alguien la quitó, queda «sin dato».
   if (e.estado === 'sin_dato' && r) {
     const { data } = await db.from('catalogo_321').select('especificaciones').eq('id', r.id).maybeSingle()
-    const guardada = armarOferta({ monto: r.monto, promo: (data?.especificaciones as Record<string, unknown> | null)?.promo }, proyectosUrl())
+    const guardada = armarOferta({ monto: r.monto, promo: (data?.especificaciones as Record<string, unknown> | null)?.promo }, proyectosUrl(), ahora)
     if (guardada.estado === 'vencida') e = guardada
   }
   // Terminada se aplica SIEMPRE, aunque nadie la apague a mano (Byron: el 28-nov 00:00 todo vuelve a la normalidad).
   // Pasados 60 días ya no hace falta vigilar (y se ahorra leer Chatwoot en cada mensaje).
-  if (e.estado === 'vencida') return Date.now() - e.oferta.hasta.getTime() < 60 * 86400e3 ? e : { estado: 'apagada' }
+  if (e.estado === 'vencida') return ahora.getTime() - e.oferta.hasta.getTime() < 60 * 86400e3 ? e : { estado: 'apagada' }
   return (await activa('oferta_agente', false)) ? e : { estado: 'apagada' }
 }
 

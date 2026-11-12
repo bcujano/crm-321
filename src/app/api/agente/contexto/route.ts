@@ -9,7 +9,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { esCargotectura } from '@/lib/enlace-proyectos'
 import { bloqueOferta } from '@/lib/oferta-agente'
 import { leerOfertaYBonos, yaMencionada } from '@/lib/oferta-agente-servidor'
-import { bloqueBonos } from '@/lib/bonos-agente'
+import { bloqueBonos, bloqueCondiciones } from '@/lib/bonos-agente'
 import { bloquePalabra, detectarPalabra } from '@/lib/palabras-whatsapp'
 import { listaDePrecios } from '@/lib/precios/servidor'
 
@@ -51,10 +51,11 @@ ${bloquePalabra(palabra, Date.now(), precios)}`
 
 async function bloqueDeOferta(leadId: string | null) {
   const db = getServiceClient()
-  const { oferta: estado, bonos } = await leerOfertaYBonos(db)
+  const { oferta: estado, bonos, reserva } = await leerOfertaYBonos(db)
   const { data: lead } = leadId ? await db.from('leads').select('id,tiene_terreno,service_type,servicio_detalle').eq('id', leadId).maybeSingle() : { data: null }
   // Bonos de cargotectura (Byron, 2026-11-11): la capa permanente va siempre, con o sin oferta, salvo al que no busca contenedores.
-  const deBonos = lead && esCargotectura(lead) === false ? '' : bloqueBonos(bonos)
+  // Sin promoción no hay reserva: la condición normal (60 % de anticipo, cotización de 30 días) tal cual del catálogo.
+  const deBonos = lead && esCargotectura(lead) === false ? '' : [bloqueBonos(bonos), bloqueCondiciones(reserva, bonos)].filter(Boolean).join('\n\n')
   const deOferta = estado.estado === 'apagada' || estado.estado === 'sin_dato' ? ''
     : estado.estado === 'vencida' || estado.estado === 'agotada' ? bloqueOferta(estado, null, false)
       : bloqueOferta(estado, lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, await yaMencionada(db, leadId))

@@ -15,7 +15,7 @@ import { oracionQueAfirma } from '@/lib/control-citas'
 import { trae } from '@/lib/palabra-clave'
 import { BYRON, bloqueOferta, controlarOferta, pideReservar, quitarFechasPrometidas, reglasDeVoz } from '@/lib/oferta-agente'
 import { leerOfertaYBonos } from '@/lib/oferta-agente-servidor'
-import { bloqueBonos } from '@/lib/bonos-agente'
+import { bloqueBonos, bloqueCondiciones } from '@/lib/bonos-agente'
 import { calculadoraConCodigos, conCalculadora, etiquetaPersona, whatsappConCodigos, type Red } from '@/lib/redes-lead'
 import { registrarLeadDeComentario, registrarLeadDePrivado, refDePersona } from '@/lib/redes-lead-servidor'
 import { INSTRUCCIONES, horariosCandidatos, leerSalida, soloEnlaces, type Horario } from '@/lib/setter-redes'
@@ -112,7 +112,7 @@ export async function atenderPrivado(a: { red: Red; deId: string; texto: string;
   }).filter((x) => x.content)
 
   const horarios = await horariosLibres(!!a.probar)
-  const { oferta, bonos } = await leerOfertaYBonos(db).catch(() => ({ oferta: { estado: 'apagada' as const }, bonos: [] }))
+  const { oferta, bonos, reserva } = await leerOfertaYBonos(db).catch(() => ({ oferta: { estado: 'apagada' as const }, bonos: [], reserva: { reservable: true, condiciones: null } }))
   const catalogo = await contextoAgente({}).then((c) => c.instrucciones, () => '')
   const sinNombre = /^(@|Contacto de)/.test(lead.nombre)
   const ficha = [sinNombre ? `Nombre: todavía no lo sabemos (usuario ${lead.nombre})` : `Nombre: ${lead.nombre}`, `WhatsApp: ${lead.telefono ? `ya lo tenemos (${lead.telefono})` : 'todavía no lo tenemos'}`,
@@ -120,7 +120,7 @@ export async function atenderPrivado(a: { red: Red; deId: string; texto: string;
     lead.tiene_terreno !== null && `Tiene terreno: ${lead.tiene_terreno ? 'sí' : 'no'}`, lead.presupuesto_estimado && `Presupuesto: $${lead.presupuesto_estimado}`,
     lead.plazo_inicio && `Para cuándo: ${lead.plazo_inicio}`, cargo && `Usó la calculadora: ${usoCalculadora ? 'sí' : 'no'}`,
     lead.tags?.some((t) => t.startsWith('palabra:')) ? `Palabra que comentó: ${palabra}` : 'Llegó escribiendo por privado'].filter(Boolean).join(' · ')
-  const datos = [catalogo, bloqueOferta(oferta, { ...lead, cargotectura: cargo }, true), cargo !== false ? bloqueBonos(bonos) : '', `FICHA: ${ficha}`,
+  const datos = [catalogo, bloqueOferta(oferta, { ...lead, cargotectura: cargo }, true), cargo ? bloqueBonos(bonos) : '', cargo ? bloqueCondiciones(reserva, bonos) : '', `FICHA: ${ficha}`,
     `ENLACES (los únicos que puedes usar): ${cargo ? `calculadora de cargotectura para armar su proyecto, ver su precio y reservar → ${calculadora} · ` : `página de cargotectura (solo si su proyecto es en contenedor) → ${calculadora} · `}cotización de construcción convencional, remodelación u otro servicio → ${COTIZA} · WhatsApp de 321 (solo si lo pide) → ${whatsapp}`,
     horarios.length ? `HORARIOS LIBRES para la videollamada de 20 minutos (hora de Ecuador): A) ${horarios[0].texto}${horarios[1] ? ` · B) ${horarios[1].texto}` : ''}` : 'HORARIOS LIBRES: el calendario no respondió. Pregúntale qué día y hora prefiere y dile que Byron se lo confirma por aquí.'].filter(Boolean).join('\n\n')
 

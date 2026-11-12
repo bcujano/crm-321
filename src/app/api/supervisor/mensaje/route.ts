@@ -18,7 +18,7 @@ import { mesesHastaFecha } from '@/lib/plazo-inicio'
 import { guardarPlazo, leerPlazo } from '@/lib/plazo-inicio-servidor'
 import { conversacionChatwoot, frenarBotWhatsapp } from '@/lib/freno-bots-servidor'
 import { anotarMencion, anotarReservaOfrecida, avisarSiCorresponde, leerOfertaYBonos, ultimoMensajeCliente, yaMencionada, yaOfrecidaReserva } from '@/lib/oferta-agente-servidor'
-import { quitarBonosAjenos } from '@/lib/bonos-agente'
+import { quitarBonosAjenos, quitarReserva } from '@/lib/bonos-agente'
 
 export const maxDuration = 30
 const H = 3600e3
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
   // Control, no hace nada (ni lee Chatwoot). Ver lib/oferta-agente.ts.
   let motivoOferta: string | null = null
   if (vivo && !b.manual) {
-    const { oferta, bonos } = await leerOfertaYBonos(s).catch(() => ({ oferta: { estado: 'apagada' as const }, bonos: [] }))
+    const { oferta, bonos, reserva } = await leerOfertaYBonos(s).catch(() => ({ oferta: { estado: 'apagada' as const }, bonos: [], reserva: { reservable: true, condiciones: null } }))
     if (oferta.estado !== 'apagada') {
       const mensajeCliente = String(b.mensaje_cliente || '') || await ultimoMensajeCliente(String(b.telefono || '')).catch(() => '')
       const c = controlarOferta({ texto, mensajeCliente, estado: oferta, lead: lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, yaMencionada: await yaMencionada(s, lead?.id).catch(() => false), seguimiento: !!b.follow_up_id })
@@ -120,6 +120,11 @@ export async function POST(request: NextRequest) {
       const mensajeCliente = String(b.mensaje_cliente || '')
       const q = quitarBonosAjenos(texto, mensajeCliente, bonos.map((x) => [x.texto, x.detalle].filter(Boolean).join(' ')))
       if (q.quitado) { texto = q.texto; motivoOferta = [motivoOferta, 'Bono que no está en la lista de bonos: quitado'].filter(Boolean).join('; ') }
+    }
+    // Reserva solo en promoción (Byron, 2026-11-11): fuera de ella, ninguna oferta de reserva sale (a nadie que no sea de otro servicio).
+    if (!reserva.reservable && esCargotectura(lead) !== false) {
+      const q = quitarReserva(texto, reserva)
+      if (q.quitado) { texto = q.texto; motivoOferta = [motivoOferta, 'Sin promoción no hay reserva: se quitó la oferta de reserva'].filter(Boolean).join('; ') }
     }
   }
 

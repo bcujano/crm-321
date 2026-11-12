@@ -46,3 +46,27 @@ describe('bonos en dos capas para el agente', () => {
     expect(lineaReserva(e.oferta)).toContain('videollamada gratis de 20 minutos con el equipo de 321')
   })
 })
+
+describe('reserva solo en promoción (Byron, 2026-11-11)', async () => {
+  const { bloqueCondiciones, quitarReserva } = await import('@/lib/bonos-agente')
+  const COND = 'Arrancamos con el 60 % de anticipo al firmar y el resto por avance de obra, sin descuentos. Tu cotización vale 30 días.'
+  const fuera = { reservable: false, condiciones: COND }
+  const dentro = { reservable: true, condiciones: COND }
+  const llamada = bonosParaAgente([{ capa: 'permanente', etapa: 'antes', texto: 'Videollamada de 20 minutos con el equipo de 321', etiqueta: 'Gratis', miedo: 'Tengo dudas' }])
+  it('con la promo: nada cambia', () => {
+    expect(bloqueCondiciones(dentro, llamada)).toBe('')
+    expect(quitarReserva('Reserva con $600 aquí: https://crm.321archlab.com/cargotectura/black-friday ¿Te parece?', dentro).quitado).toBe(false)
+  })
+  it('sin promo: el agente recibe la condición normal tal cual y la videollamada para quien duda', () => {
+    const b = bloqueCondiciones(fuera, llamada)
+    expect(b).toContain('No existe reserva')
+    expect(b).toContain(`dile tal cual: «${COND}»`)
+    expect(b).toContain('Videollamada de 20 minutos con el equipo de 321 (Gratis)')
+  })
+  it('sin promo: el supervisor quita la oferta de reserva y deja lo demás', () => {
+    const r = quitarReserva('Perfecto, con terreno en Tumbaco avanzamos. Puedes reservar con $600 y te devolvemos el 100 % si desistes. ¿Qué día te viene bien la videollamada?', fuera)
+    expect(r).toEqual({ texto: 'Perfecto, con terreno en Tumbaco avanzamos. ¿Qué día te viene bien la videollamada?', quitado: true })
+    expect(quitarReserva('Ya no hay reserva: la promoción terminó. ¿Tienes terreno?', fuera).quitado).toBe(false)
+    expect(quitarReserva('Reserva aquí: https://crm.321archlab.com/cargotectura/black-friday', fuera).texto).toBe(COND)
+  })
+})

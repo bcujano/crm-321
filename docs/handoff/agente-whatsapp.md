@@ -27,6 +27,24 @@
 - **Pendiente (n8n):** 3 archivos seguidos de Carlos (+593962829463, 10-nov 17:31) rompieron «Memory Arqui» («input values have 3 keys»): sin respuesta y sin ficha. Único error de la semana.
 - MENESES (casa de lujo 60 m² Black Friday) quedó como construcción convencional y el supervisor le quitó la oferta en el 2.º mensaje.
 
+## 2026-11-12 — Reserva solo en Black Friday; fuera de la promo, 60 % de anticipo (LEER si tocas reserva o condiciones)
+
+Byron (vía COMERCIAL): «ESTA METODOLOGIA SOLO POR BLACKFRIDAY, NORMALMENTE ARRANCAMOS CON EL 60% DE ANTICIPO Y SIN DESCUENTOS».
+bf-web (main ac1a0676): `leerReserva()` trae `reservable` (solo con la promo vigente) y `condiciones` (texto del catálogo, tal cual);
+los bonos de la reserva (devolución, precio congelado, se descuenta completa) pasaron a la capa de promoción.
+- `leerOfertaYBonos` devuelve también `reserva: { reservable, condiciones }` y usa `ahoraServidor()` (en desarrollo acepta
+  FECHA_SIMULADA; en producción, la hora real).
+- `bloqueCondiciones` (bonos-agente.ts): sin promo, el agente y el setter reciben «No existe reserva…» + la condición normal tal cual +
+  la videollamada para quien duda. Con promo, nada (sigue la reserva sin asustar).
+- Supervisor: sin promo, `quitarReserva` quita toda oración que ofrezca reserva ($, enlace de black-friday, cupo, congelado,
+  devolución…) a leads que no sean de otro servicio; una pregunta «¿…?» cuenta como oración aparte.
+- `agente-prompt.ts` (sección 4): la forma de pago de cargotectura remite a CONDICIONES DE CARGOTECTURA (antes decía «50–60 %»).
+  Va en el nodo de n8n: lo republica SEGUIMIENTO.
+- Prueba con fecha simulada (FECHA_SIMULADA con tsx, mismas funciones que usan las rutas, datos reales): 28-nov → oferta vencida,
+  reservable false, 10 bonos permanentes sin la etapa «Al reservar», bloque de condiciones con el 60 %, el supervisor quita la reserva y
+  deja la pregunta. 20-nov → vigente, 14 bonos, sin bloque de condiciones y la reserva pasa. Con `next dev` la variable no llegó al
+  servidor (el endpoint marcaba la hora real): esa vía no quedó probada.
+
 ## 2026-11-11 (noche) — Bonos en dos capas en el agente, el setter y el supervisor (LEER si tocas bonos)
 
 Byron (vía COMERCIAL; lista de bf-web en main fdc87c38): el agente usa la lista única de bonos de cargotectura, capa permanente

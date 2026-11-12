@@ -73,3 +73,33 @@ export function quitarBonosAjenos(t: string, mensajeCliente: string, bonos: stri
   const limpio = partes.filter((s) => !ajeno(s)).join('').replace(/\s{2,}/g, ' ').trim()
   return limpio.length >= 8 ? { texto: limpio, quitado: true } : { texto: t, quitado: false }
 }
+
+// ── Reserva solo en promoción (Byron, 2026-11-11: «esta metodología solo por Black Friday, normalmente arrancamos con el 60 % de
+// anticipo y sin descuentos») ──
+export type CondicionesReserva = { reservable: boolean; condiciones: string | null }
+
+/** Sin promoción: no hay reserva; al cliente listo se le dice la condición normal tal cual del catálogo. Con reserva abierta: vacío. */
+export function bloqueCondiciones(c: CondicionesReserva, bonos: BonoAgente[] = []): string {
+  if (c.reservable) return ''
+  const llamada = bonos.find((b) => /videollamada/i.test(b.texto))
+  return [
+    'CONDICIONES DE CARGOTECTURA (hoy no hay promoción):',
+    '- No existe reserva: no la ofrezcas, no des enlace de reserva ni hables de devolución, precio congelado o descuentos.',
+    c.condiciones ? `- Al cliente listo (terreno, presupuesto y arrancar en menos de 3 meses) dile tal cual: «${c.condiciones}»`
+      : '- Las condiciones de pago: sin dato; si pregunta, las explica Byron en la llamada.',
+    llamada ? `- Si todavía duda, ofrécele: ${llamada.texto} (${llamada.valor}).` : '',
+  ].filter(Boolean).join('\n')
+}
+
+// Una oración que ofrece la reserva: «reserva/reservar» con su monto, su enlace o lo que solo existe con la promo.
+const OFRECE_RESERVA = /\breserv\w*\b[^\n]*(\$\s?\d|black-friday|cupo|congel|devol|reembols|se descuenta)|(\$\s?\d|black-friday|cupo|congel|devol|reembols|se descuenta)[^\n]*\breserv\w*\b/i
+
+/** Sin promoción: quita las oraciones que ofrecen la reserva. Si no queda nada, deja la condición normal. */
+export function quitarReserva(t: string, c: CondicionesReserva): { texto: string; quitado: boolean } {
+  if (c.reservable) return { texto: t, quitado: false }
+  // Una pregunta («¿…?») es su propia oración aunque la anterior termine en un enlace sin punto.
+  const partes = t.split(/(?=¿)/).flatMap(oraciones)
+  if (!partes.some((s) => OFRECE_RESERVA.test(s))) return { texto: t, quitado: false }
+  const limpio = partes.filter((s) => !OFRECE_RESERVA.test(s)).join('').replace(/\s{2,}/g, ' ').trim()
+  return { texto: limpio.length >= 8 ? limpio : (c.condiciones || 'Cuéntame, ¿qué proyecto tienes en mente y en qué zona sería?'), quitado: true }
+}
