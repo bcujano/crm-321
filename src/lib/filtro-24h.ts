@@ -78,7 +78,8 @@ type Envio = { paso: number; at: number }
 export async function filtro24h(opts: { simular?: boolean; ahora?: number } = {}) {
   const ahora = opts.ahora ?? Date.now()
   const db = getServiceClient()
-  const desde = new Date(ahora - 30 * H).toISOString()
+  // 48 h: el cierre puede caer de noche y la vigilancia no corre de madrugada; con 30 h el lead se salía antes de cerrarlo (MSS, 2026-11-11).
+  const desde = new Date(ahora - 48 * H).toISOString()
   const campos = 'id,nombre,telefono,stage,tags,familia,es_prueba,ultimo_inbound_at,ubicacion_proyecto,tiene_terreno,presupuesto_estimado,service_type,servicio_detalle,no_contactar,pausa_hasta'
   const { data: leads, error } = await db.from('leads').select(campos).in('stage', ['nuevo', 'contactado'])
     .gte('ultimo_inbound_at', desde).or('no_contactar.is.null,no_contactar.eq.false').limit(200)
@@ -88,8 +89,10 @@ export async function filtro24h(opts: { simular?: boolean; ahora?: number } = {}
   for (const l0 of (leads || []) as (LeadFiltro & { pausa_hasta?: string | null })[]) {
     const tel = l0.telefono
     if (!tel || l0.es_prueba || esTelefonoDireccion(tel) || !puedeAtender('321', l0)) continue
-    if (l0.pausa_hasta && new Date(l0.pausa_hasta).getTime() > ahora) continue
     const T = new Date(String(l0.ultimo_inbound_at)).getTime()
+    // Toda respuesta del cliente pone una pausa automática de 3 días (chatwoot-estado) para las secuencias; esa no frena el filtro.
+    // Solo frena una pausa pedida o puesta a mano (más de 4 días desde su último mensaje).
+    if (l0.pausa_hasta && new Date(l0.pausa_hasta).getTime() > Math.max(ahora, T + 4 * 24 * H)) continue
     if (!T || ahora - T < 1.5 * H) continue
     // Plazo de inicio (sql/107); si la columna aún no existe, se sigue sin él.
     const { data: pl } = await db.from('leads').select('plazo_inicio').eq('id', l0.id).maybeSingle()
@@ -122,7 +125,13 @@ export async function filtro24h(opts: { simular?: boolean; ahora?: number } = {}
     }
     if (ahora > h.limite) continue // la ventana se cerró sin ultimátum (sistema caído): no se cierra a ciegas
     let paso: 1 | 2 | 3 | null = null
-    if (ahora >= h.u) paso = 3
+    const ultimoEnvio = enviados.length ? Math.max(...enviados.map((e) => e.at)) : 0
+    if (ahora >= h.u) {
+      // Si no salió ningún recordatorio en este ciclo, primero el recordatorio y el último aviso 3 h después, si cabe en la ventana.
+      const sinRecordatorio = !pasos.has(1) && !pasos.has(2)
+      paso = sinRecordatorio && !deNoche(ahora) && ahora + 3 * H <= h.limite ? 1 : 3
+      if (paso === 3 && !sinRecordatorio && ahora - ultimoEnvio < 3 * H && ultimoEnvio + 3 * H <= h.limite) paso = null
+    }
     else if (!pasos.has(1) && !pasos.has(2) && ahora >= h.p1 && !deNoche(ahora)) paso = 1
     else if (h.p2 && pasos.has(1) && !pasos.has(2) && ahora >= h.p2 && !deNoche(ahora) && ahora - Math.max(...enviados.map((e) => e.at)) >= 3 * H) paso = 2
     if (!paso) continue
