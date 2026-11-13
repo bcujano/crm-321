@@ -46,10 +46,12 @@ def subir(env: dict, clave: str, datos: bytes, tipo: str) -> None:
 
 def main() -> None:
     env = {k: v.strip().strip('"') for k, _, v in (l.partition("=") for l in ENV.read_text(encoding="utf-8").splitlines()) if v and not k.startswith("#")}
-    ruta = AQUI / "aportantes.json"
+    import sys
+    v2 = "--v2" in sys.argv          # tanda v2 (carteles.py): aportantes-v2.json, ids ap2-*
+    ruta = AQUI / ("aportantes-v2.json" if v2 else "aportantes.json")
     piezas = json.loads(ruta.read_text(encoding="utf-8"))
     for p in piezas:
-        clave = f"{CARPETA}/{p['id']}-v2.jpg"  # v2 = textos del 12-nov (Quito y valles, 600 m², fideicomiso); nombre nuevo para que Meta no use la copia vieja
+        clave = f"{CARPETA}/{p['id']}.jpg" if v2 else f"{CARPETA}/{p['id']}-v2.jpg"   # las v1 se resubieron con -v2 el 12-nov (textos nuevos)
         subir(env, clave, (AQUI / p["archivo"]).read_bytes(), "image/jpeg")
         p["urls"] = [f"{env['R2_PUBLIC_URL']}/{clave}"]
         r = httpx.get(p["urls"][0], params={"v": int(time.time())}, timeout=60)

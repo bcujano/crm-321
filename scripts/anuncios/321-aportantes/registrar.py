@@ -23,24 +23,29 @@ def main() -> None:
     env = {k: v.strip().strip('"') for k, _, v in (l.partition("=") for l in ENV.read_text(encoding="utf-8").splitlines()) if v and not k.startswith("#")}
     url, key = env["NEXT_PUBLIC_SUPABASE_URL"], env["SUPABASE_SERVICE_ROLE_KEY"]
     c = httpx.Client(timeout=60, headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json", "Prefer": "return=representation"})
-    piezas = json.loads((AQUI / "aportantes.json").read_text(encoding="utf-8"))
-    meta = json.loads((AQUI / "meta.json").read_text(encoding="utf-8")).get("anuncios", {}) if (AQUI / "meta.json").exists() else {}
+    import sys
+    v2 = "--v2" in sys.argv          # tanda v2 (carteles.py). Sin --v2: las 8 de la v1, que Byron rechazó el 12-nov y quedan ARCHIVADAS
+    piezas = json.loads((AQUI / ("aportantes-v2.json" if v2 else "aportantes.json")).read_text(encoding="utf-8"))
+    todo = json.loads((AQUI / "meta.json").read_text(encoding="utf-8")) if (AQUI / "meta.json").exists() else {}
+    meta = todo.get("anuncios_v2" if v2 else "anuncios_v1", {})
+    carpeta = "anuncios-321-aportantes-v2" if v2 else "anuncios-321-aportantes"
     previas = {x["contenido"].get("pieza"): x["id"] for x in
-               c.get(f"{url}/rest/v1/estudio_biblioteca", params={"select": "id,contenido", "tags": "cs.{aportantes}"}).json()}
+               c.get(f"{url}/rest/v1/estudio_biblioteca", params={"select": "id,contenido", "contenido->>pieza": f"like.{carpeta}/*"}).json()}
     nuevas, cambiadas, ids = [], 0, {}
     for p in piezas:
         if not p.get("urls"):
             print("sin archivo en R2:", p["id"]); continue
-        clave = f"anuncios-321-aportantes/{p['id']}"
+        clave = f"{carpeta}/{p['id']}"
         f = {"tipo": "archivo", "motor": "ambos", "origen": "propio", "empresa_id": EMPRESA,
-             "nombre": f"Anuncio 321 · {p['codigo']} · {p['titulo']}"[:140], "descripcion": p["texto"][:2000],
+             "nombre": (f"Anuncio 321 · {p['codigo']} · {p['titulo']}" if v2 else f"ARCHIVADO · Anuncio 321 · {p['codigo']} · {p['titulo']}")[:140], "descripcion": p["texto"][:2000],
              "contenido": {"pieza": clave, "codigo": p["codigo"], "url": p["urls"][0], "urls": p["urls"], "clase": "imagen", "formato": p["formato"],
                            "palabra": p["palabra"], "concepto": p["angulo"], "diseno": p["diseno"], "linea": "aportantes de terreno",
-                           "referente": p["referente"]["enlace"], "promete": p["promete"], "origen_datos": p["origen"], "foto": p["foto"],
-                           "estado_meta": "borrador-meta" if meta.get(p["id"]) else "por-aprobar", "meta_ad_id": meta.get(p["id"]),
+                           "referente": p["referente"]["enlace"], "promete": p["promete"], "origen_datos": p["origen"], "foto": p.get("foto"),
+                           "estado_meta": ("borrador-meta" if meta.get(p["id"]) else "por-aprobar") if v2 else "archivado", "meta_ad_id": meta.get(p["id"]), "tanda": "v2" if v2 else "v1",
                            "cuenta": "@tresdosuno.inmo"},
              "preview_url": p["urls"][0],
-             "tags": ["anuncio", "anuncios-321", "aportantes", "por-aprobar"] + (["borrador-meta"] if meta.get(p["id"]) else [])}
+             "tags": (["anuncio", "anuncios-321", "aportantes", "v2", "por-aprobar"] + (["borrador-meta"] if meta.get(p["id"]) else [])) if v2
+                     else ["anuncio-archivado", "aportantes-v1", "archivado"]}
         if clave in previas:
             c.patch(f"{url}/rest/v1/estudio_biblioteca", params={"id": f"eq.{previas[clave]}"}, json=f).raise_for_status()
             cambiadas += 1; ids[p["id"]] = previas[clave]
@@ -55,7 +60,7 @@ def main() -> None:
     # Uso de cada foto en el banco de material propio (una fila por foto; no se repite si ya está anotado).
     hoy = dt.datetime.now(dt.timezone.utc).isoformat()
     for p in piezas:
-        if p["id"] not in ids:
+        if p["id"] not in ids or not p.get("foto"):
             continue
         fichas = c.get(f"{url}/rest/v1/estudio_biblioteca", params={"select": "id,contenido", "tags": "cs.{material-propio}",
                                                                     "contenido->>huella": f"like.{p['foto']['huella']}*"}).json()

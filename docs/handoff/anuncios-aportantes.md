@@ -6,6 +6,76 @@
 > AGENTE Y CITAS»).
 > Regla: **nada se activa, gasta ni sale a clientes sin el «dale» de Byron.** Todo lo de abajo está en borrador.
 
+## §3 · 2026-11-12 (noche) — Byron RECHAZÓ la primera tanda; tanda v2 con carteles, reel y carrusel (LEER PRIMERO: manda sobre §1 y §2)
+
+**Byron (vía la madre):** «no me gustan, están blandas, tibias, a medias, necesito personalidad, debe ser woow, usa todo lo que tengas, la
+fábrica de reels carruseles, hazlo bien. lo que me acabas de dar no venden ni pan gratis… el objetivo es que vendan, filtrar desde el
+creativo, el copy» · «ponlas en donde pueda verlas, no quiero que me llenes de carpetas, organízalas bien en donde ya estén las demás».
+
+**Por qué falló la v1 (no repetir):** titulares que anuncian el tema («Aporta tu terreno») en vez de una situación con algo en juego; letra
+chica y educada; fotos que no dicen nada; ningún filtro a la vista; solo foto fija.
+
+**Vara de la v2:** titular gigante (Archivo Black, como la ola 4 de Black Friday que sí aprobó) que ocupa media pieza; una situación que el
+dueño reconoce (plata, familia, miedo), reglas 1–4, 7 y 9 de `marketing-ganchos-portadas.md`; voz de Byron; foto que dice lo mismo que el
+texto y sin cortar personas; en TODAS la franja «DESDE 600 m² · QUITO Y VALLES · ESCRITURAS AL DÍA». Cero cifras de lo que recibe el dueño.
+
+### 3.1 Las ocho piezas de la v2
+
+| Código | Pieza | Titular | Palabra | Dónde queda |
+|---|---|---|---|---|
+| AP2-01 | ap2-socio (cartel, Byron entero) | NO COMPRO TU TERRENO. TE HAGO SOCIO. | SOCIO | Biblioteca · anuncio `120253386768760220` |
+| AP2-02 | ap2-parado (cartel, terreno con maleza) | ¿CUÁNTOS AÑOS PAGANDO PREDIAL POR UN TERRENO VACÍO? | PARADO | Biblioteca · `120253386766940220` |
+| AP2-03 | ap2-proyecto (**reel**, Estudio, estilo «Planta con personitas») | TRES HERMANOS. UN TERRENO. NADIE SE PONE DE ACUERDO. | PROYECTO | Animaciones y reels · pieza `dc0ebb2d-870b-498d-bd9e-b82e6e407e28` |
+| AP2-04 | ap2-aporte (cartel de objeción) | ¿Y SI APORTO MI TERRENO Y NO ME PAGAN? | APORTE | Biblioteca · `120253386756990220` |
+| AP2-05 | ap2-opciones (cartel) | TE OFRECIERON MENOS DE LO QUE VALE. NO FIRMES TODAVÍA. | OPCIONES | Biblioteca · `120253386779250220` |
+| AP2-06 | ap2-califica (cartel-filtro) | BUSCAMOS TERRENOS EN QUITO Y LOS VALLES · +600 m² | CALIFICA | Biblioteca · `120253386775380220` |
+| AP2-07 | ap2-obra (cartel, retroexcavadora) | TU TERRENO LLEVA AÑOS ESPERANDO ESTA MÁQUINA. | OBRA | Biblioteca · `120253386780410220` |
+| AP2-08 | ap2-potencial (**carrusel**, Fábrica, estilo «Infografía de papel») | ANTES DE VENDERLO BARATO, MIRA LO QUE CABE AHÍ | POTENCIAL | Carruseles · pieza `9bf6fc8d-fde3-4093-a0de-a8b6e20d5d8a` |
+
+- **Carteles:** `carteles.py` → `salida/ap2-*.jpg` y `aportantes-v2.json`. R2: `…/aportantes/ap2-<id>.jpg`. Subir: `subir.py --v2`. Registrar:
+  `registrar.py --v2`.
+- **Reel y carrusel:** `encargar.py` crea el pedido en `publicaciones_programadas` igual que la pantalla (marca, cuenta, entregables y reglas
+  copiados de la última pieza de 321 de esa fábrica); los produce el estudio local de la PC y quedan **por aprobar** en su pantalla. Sin
+  `publicar_al_terminar`: nada se publica solo. `encargar.py --ver` muestra el estado. Sin voz (regla de Byron: nada de locución de robot).
+- **Dónde las ve Byron:** Marketing → Animaciones y reels → pestaña **Biblioteca** → buscar `aportantes v2` (etiquetas `anuncio`,
+  `anuncios-321`, `aportantes`, `v2`, `por-aprobar`, `borrador-meta`: las mismas de Black Friday más dos). La Biblioteca no acepta el
+  filtro en el enlace: se escribe en su buscador. Carrusel en Marketing → Carruseles; reel en Animaciones y reels.
+- **v1 archivada:** las 8 filas de la Biblioteca pasaron a `anuncio-archivado`, `aportantes-v1`, `archivado` y nombre «ARCHIVADO · …»: ya no
+  salen al buscar `anuncios-321`. No se borró nada (ni filas, ni R2, ni creativos de Meta).
+- **Meta:** seis creativos nuevos (`meta.json → creativos_v2`) puestos en seis de los mismos anuncios en borrador, renombrados
+  «aportantes v2 · …». Sin errores de validación. Los otros dos anuncios en borrador (`…762730220` y `…781840220`) siguen con creativo de la
+  v1: **no publicar**. Nada activo.
+- **Galería (misma dirección):** v2 arriba, v1 plegada como archivada.
+
+### 3.2 Palabra → promesa (para la sesión del agente)
+
+| Palabra | Situación y promesa |
+|---|---|
+| SOCIO | No se le compra el terreno: entra como socio. 321 pone diseño, permisos, obra y ventas, dentro de un fideicomiso. Habla Byron |
+| PARADO | Años pagando predial por un terreno vacío: puede entrar a un proyecto sin venderlo |
+| PROYECTO | Tres hermanos y un terreno heredado: no se parte en tres, se convierte en un edificio y cada uno queda con su parte |
+| APORTE | Miedo a no cobrar: el terreno no pasa a nombre de 321, entra a un fideicomiso que administra una fiduciaria |
+| OPCIONES | Le ofrecieron poco y está por firmar: tres salidas (unidades terminadas, porcentaje de las ventas o mixto), siempre con fideicomiso |
+| CALIFICA | Filtro puro: más de 600 m², Quito y valles (Cumbayá, Tumbaco, Puembo, Los Chillos), escrituras al día |
+| OBRA | El dueño pone el terreno y 321 pone la obra completa |
+| POTENCIAL | Antes de venderlo barato: 321 revisa sin costo qué permite la normativa en ese terreno y muestra las tres salidas |
+
+En todas el agente pide: zona, tamaño (desde 600 m²), escrituras al día y el precio que espera. Nunca cifras de lo que recibe el dueño.
+
+### 3.3 Plan de pauta ($2 al día)
+
+Pauta: AP2-06 CALIFICA, AP2-04 APORTE, AP2-01 SOCIO y AP2-02 PARADO. AP2-05, AP2-07, el reel y el carrusel pasan primero por el orgánico;
+los que superen la mediana de la cuenta entran a la pauta.
+
+### 3.4 Pendiente
+
+1. **Byron:** aprobar la v2; confirmar la frase legal de AP2-04 («no pasa a nombre de 321: entra a un fideicomiso que administra una
+   fiduciaria»); AP2-01 habla en primera persona.
+2. **Esta sesión, al terminar las fábricas:** mirar el reel y el carrusel uno por uno (`encargar.py --ver`); si no cumplen la vara, «Rehacer»
+   con indicaciones. Actualizar la galería con sus imágenes.
+3. **Sesión del agente** (vía la madre): tabla 3.2.
+4. La Biblioteca no tiene filtro por enlace (pantalla del área de Marketing): si Byron lo quiere, se pide a esa área.
+
 ## §2 · 2026-11-12 (tarde) — Byron definió la oferta: piezas v2, cuatro recomendadas y cargotectura aparte (LEER antes de activar)
 
 **Palabras de Byron (vía la madre):** «porcentaje, unidades o ambos. hay que negociar» · «zonas: para desarrollo inmobiliario: quito y valles.
