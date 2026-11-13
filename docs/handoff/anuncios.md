@@ -60,6 +60,26 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-13 · CORTE DE 72 H (leído 13:18 Ecuador; 10, 11 y 12-nov completos, 13-nov parcial)** · El conector de anuncios dio error
+  en 5 intentos; las cifras se leyeron directo de la API de Meta (Graph v22, solo lectura, la misma llave del CRM). Gasto por día
+  (todo 321): 10-nov $4,48 · 11-nov $2,89 · **12-nov $3,70** · 13-nov $0,21 hasta la lectura. Techo de $6/día: sin pasarse. Byron y
+  AiUDA: ninguna campaña activa y $0. Conjunto activo a $3/día; activos o3-esperar y o3-obra, los otros cuatro en pausa; ninguno
+  rechazado ni con observaciones de revisión.
+  - Ranking acumulado 10→13-nov (gasto · impresiones · alcance · frecuencia · clics · costo por clic · conversaciones · costo por
+    conversación · leads con clic en el CRM): 1) o3-tachado $4,97 · 1.488 · 1.182 · 1,26 · 151 · $0,03 · **13** · $0,38 · 12 (6
+    contactado, 5 cerrado perdido, **1 calificado**) | 2) o3-reloj $2,04 · 386 · 321 · 1,20 · 38 · $0,05 · **8** · $0,26 · 3 (1
+    contactado, 2 cerrado perdido); todo del 10-nov | 3) o3-obra $0,47 · 86 · 73 · 1,18 · 4 · $0,12 · 2 · $0,24 · 1 (cerrado: no
+    respondió al filtro) | 4) **o3-esperar $3,75 · 518 · 417 · 1,24 · 33 · $0,11 · 4 · $0,94** · 4 (3 nuevo, 1 despedido por el agente) |
+    5) o3-byron $0,05 · 6 impresiones · 0 | 6) o3-modelos $0 · 0 impresiones.
+  - El 12-nov Meta le dio a esperar $3,33 de $3,70 (90 %): 4 conversaciones a $0,83. **Esperar cumple la regla de apagado:** su costo
+    por conversación ($0,94) es más del doble del de reloj ($0,26) y del de tachado ($0,38). Con 4 conversaciones contra 13 la
+    diferencia ya es clara contra tachado; obra (2 conversaciones, $0,47) todavía no dice nada.
+  - CRM desde el 10-nov: 31 leads; **20 con `ctwa_clid`** (todos canal inmo, ninguno de prueba). `meta_eventos`: **20 LeadSubmitted y 1
+    QualifiedLead enviados, 0 fallidos**, 0 Purchase. Cobros de esos leads: ninguno. Meta ↔ CRM: esperar 4 = 4; tachado 13 vs 12;
+    reloj 8 vs 3; obra 2 vs 1 (la brecha de reloj sigue siendo la del 10-nov).
+  - **Propuesta (espera el «dale»):** apagar o3-esperar; reactivar o3-tachado (el más barato con volumen y el único con calificado) y
+    meter o3-tradicional del banco junto a o3-obra. Presupuesto igual, $3/día.
+
 - **2026-11-12 (leído 13:13 Ecuador; 10 y 11-nov completos, 12-nov parcial)** · Gasto total de las tres cuentas desde el 10-nov:
   **$8,42** (todo 321; AiUDA con 4 campañas en pausa y $0; Byron sin campañas publicadas). Por día según Meta: 10-nov $4,48 · **11-nov
   $2,89** · 12-nov $1,05 hasta la lectura. Techo de $6/día: sin pasarse. Black Friday 321 acumulado: 2.059 impresiones, alcance 1.558,
