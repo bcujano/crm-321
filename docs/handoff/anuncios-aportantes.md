@@ -234,3 +234,7 @@ La biblioteca dice qué está activo y desde cuándo, no qué vende. Enlaces en 
    Pedido a través de la madre.
 4. Registrar los anuncios en `/marketing/anuncios` cuando se publiquen. A las 24 h de activar, revisar `LeadSubmitted` en `meta_eventos`.
 5. Sin hacer: reels y carruseles para este público; página propia para aportantes.
+
+<!-- 2026-11-12, 21:00 · corrección del carrusel POTENCIAL (pedido de la madre): lámina 8 «321 Soluciones Inmobiliarias» (decía «321 Negocios
+Inmobiliario», que es el nombre de la ficha de marca del CRM: si la marca correcta es la otra, se corrige en Biblioteca → Marca, área de
+Marketing) y lámina 2 «El mismo terreno». Rehecho con indicaciones; comparadas las ocho: solo cambiaron esos dos textos. -->
