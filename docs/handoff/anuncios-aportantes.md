@@ -6,6 +6,24 @@
 > AGENTE Y CITAS»).
 > Regla: **nada se activa, gasta ni sale a clientes sin el «dale» de Byron.** Todo lo de abajo está en borrador.
 
+## §4 · 2026-11-13 — Byron: «me faltan reels». Cuatro reels más: ya son cinco (LEER PRIMERO)
+
+Encargados con `encargar.py` (misma vía que el primero), por aprobar en Marketing → Animaciones y reels. Nada publicado, nada en Meta.
+
+| Código | Palabra | Estilo | Pieza | Estado |
+|---|---|---|---|---|
+| AP2-09 | SOCIO | `duo-de-pizarra` | `e8af2279-93f7-429b-93f8-0175b4ae5eb1` | Bien, 34 s. |
+| AP2-10 | PARADO | `planta-con-personitas` | `fbc0fdbc-45a2-4ec1-b86f-594d315b9ed5` | Bien, 33 s. |
+| AP2-11 | OBRA | `presentador-maestro-jose` | `a348856f-9aac-48fc-b2e7-c7c782890236` | Con dos fallas en el chat del cierre (abajo), 35 s. |
+| AP2-12 | APORTE | `duo-de-pizarra` | `a68951ff-9eb7-45f4-87c8-7511c40ff128` | Rehecho completo (la primera vez salió en otro estilo, con indicaciones de diseño en pantalla); 49 s, más de los 20–35 pedidos. Una falla (abajo). |
+
+- En los cuatro la franja de filtro va grande y dos veces (inicio y cierre), como se pidió en el encargo (`FILTRO_REEL`). El primer reel (PROYECTO) sigue con el filtro chico al final.
+- **Falla que no pude quitar:** el chat de WhatsApp del cierre de OBRA y APORTE dice «321 Negocios Inmobiliario». Se pidió dos veces por «rehacer con indicaciones» y, la segunda, cambiando el nombre dentro del pedido (`marca_agua`, `entregables`, `reglas_marca`, `propiedad_nombre`): la fábrica lo vuelve a poner, lo toma de la ficha de marca. Se arregla corrigiendo la ficha (Biblioteca → Marca, área de Marketing) y rehaciendo esos dos. No insistir pieza por pieza.
+- OBRA además muestra en ese chat una conversación inventada («Está en Puembo, tiene 900 m²» / «Recibido. Revisamos su terreno.»); se pidió quitarla y no la quitó.
+- APORTE muestra una tarjeta «BYRON · el jefe de 321» que el encargo no pedía.
+- `fabricas.py` (nuevo) lee el estado de las piezas de las fábricas, baja los reels y saca cinco fotogramas de cada uno para la galería (`fabricas.json` y `salida/fab/` no se suben).
+- Los archivos de los reels los guarda la fábrica en Supabase Storage (su comportamiento, no de esta área).
+
 ## §3 · 2026-11-12 (noche) — Byron RECHAZÓ la primera tanda; tanda v2 con carteles, reel y carrusel (LEER PRIMERO: manda sobre §1 y §2)
 
 **Byron (vía la madre):** «no me gustan, están blandas, tibias, a medias, necesito personalidad, debe ser woow, usa todo lo que tengas, la
