@@ -31,8 +31,10 @@ precio deseado por su terreno. 4. 321 gestiona todo --- 5. ya la cuenta 321».
     [tesis UTPL](https://dspace.utpl.edu.ec/bitstream/123456789/971/3/338X1031.pdf)). Riesgo real que el dueño teme: en Quito hubo un
     proyecto embargado porque la constructora no pagó el terreno ([Primicias](https://www.primicias.ec/quito/alpha-builders-construccion-venta-departamentos-edificios-municipio-amc-118971/)).
   - **No encontré un porcentaje de referencia para Quito.** Sin dato propio no se publica ninguno (regla C).
-- **Recomendación a Byron (pendiente de su decisión):** punto de partida = precio deseado del dueño contra avalúo; ofrecer tres salidas
-  (unidades, porcentaje de ventas, mixto) siempre dentro de un fideicomiso; el agente solo califica y pasa a una persona.
+- **Aprobado por Byron (12-nov, textual: «recomendaciones aprobadas todas --- tres salidas para duenios siempre fideicomiso»):** punto
+  de partida = precio deseado del dueño contra avalúo; tres salidas (unidades, porcentaje de ventas, mixto) siempre dentro de un
+  fideicomiso; el agente solo califica y pasa a una persona. Sin cifras en anuncios ni en el agente. Enviado a ambas sesiones.
+  Sigue sin activarse la pauta: falta que el agente reconozca las 8 palabras y que la subsesión entregue las 4 piezas.
 
 ## Solicitud de estrategia de contenido (2026-11-11, noche) — para la madre «ADS»
 Byron, textual: «dale. públicos desde el crm --- andromeda debemos explotarla a nuestro favor --- envía lo que corresponda a cada sesión, tú
