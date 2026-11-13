@@ -24,7 +24,7 @@ QUIÉN HABLA: 321, desarrolladora inmobiliaria de Quito. Voz de Byron Cujano: di
 LO QUE 321 OFRECE (palabras de Byron, no cambiar ni adornar): el dueño aporta el terreno a un proyecto; 321 pone diseño, permisos, obra y ventas (gestiona todo). El dueño tiene tres salidas: unidades terminadas, un porcentaje de las ventas, o mixto. Siempre dentro de un fideicomiso: el terreno no pasa a nombre de 321, entra a un fideicomiso que administra una fiduciaria.
 PROHIBIDO: cualquier cifra de lo que recibe el dueño (ni porcentajes, ni número de departamentos, ni «cada hermano recibe X», ni dólares, ni plazos). No contar unidades. No prometer que el terreno será aceptado. Nunca «ejemplo», «ilustrativo» ni «hipotético». Nada inventado sobre normativa: no escribir pisos, alturas ni coeficientes; se dice que 321 revisa qué permite la normativa en ESE terreno.
 FILTRO, visible y legible en la pieza (tal cual): «{FILTRO}».
-FORMA: nada de «3 pasos», «3 errores» ni listas numeradas con «la última es la más importante». Nada de títulos de explicador («cómo…», «qué es…»). «321» se dice «tres dos uno». Sin locución sintética.
+FORMA: nada de «3 pasos», «3 errores» ni listas numeradas con «la última es la más importante». Nada de títulos de explicador («cómo…», «qué es…»). «321» se dice «tres dos uno».
 LLAMADA: escribir la palabra por WhatsApp a 321 (+593 96 397 0078) y contar dónde está el terreno y de qué tamaño es.
 """
 
@@ -52,6 +52,64 @@ PALABRA CLAVE OBLIGATORIA: POTENCIAL.
 LÁMINAS: 6 a 8. Titulares cortos y gruesos; cada lámina una sola idea.
 {COMUN}"""
 
+# Tanda de reels 2 (Byron, 2026-11-12: «me faltan reels»). El primer reel dejó el filtro chico y solo al final: aquí va grande y dos veces.
+FILTRO_REEL = f"""FILTRO EN PANTALLA, OBLIGATORIO Y GRANDE: la franja «{FILTRO}» aparece DOS veces, a todo el ancho, en letra gruesa que se lea en un celular chico: una antes del segundo 6 (apenas termina el gancho) y otra en el cierre, quieta al menos 2 segundos. No va en letra chica ni solo al final.
+ES UN ANUNCIO, no un explicador: gancho gigante en el fotograma 0, una sola idea, 20 a 35 s."""
+
+REEL_SOCIO = f"""REEL PARA DUEÑOS DE TERRENO. Diálogo de dos: el dueño del terreno (el que duda, con sus palabras reales) y Byron Cujano, de 321.
+GANCHO EN EL FOTOGRAMA 0, gigante: «NO COMPRO TU TERRENO. TE HAGO SOCIO.»
+DIÁLOGO (corto, con carácter; el dueño habla como habla la gente):
+— Dueño: «Tengo un terreno en Tumbaco. ¿Cuánto me das?»
+— Byron: «Nada. No te lo compro.»
+— Dueño: «¿Entonces para qué me llamas?»
+— Byron: «Porque quien te lo compra hace el proyecto y se queda con todo lo que ese terreno deja. Yo te propongo otra cosa: entras como socio.»
+— Dueño: «¿Y yo qué pongo?»
+— Byron: «El terreno. Yo pongo diseño, permisos, obra y ventas.»
+— Dueño: «¿Y mi terreno queda a tu nombre?»
+— Byron: «No. Entra a un fideicomiso que administra una fiduciaria.»
+EN LA PIZARRA se dibuja: a la izquierda «VENDER» (el dueño sale del dibujo y el proyecto se queda del otro lado); a la derecha «SOCIO» (el dueño queda dentro del proyecto). Sin números.
+CIERRE: «Tú pones el terreno. 321 pone todo lo demás.» + filtro + «Escribe SOCIO por WhatsApp».
+PALABRA CLAVE OBLIGATORIA: SOCIO.
+{FILTRO_REEL}
+{COMUN}"""
+
+REEL_PARADO = f"""REEL PARA DUEÑOS DE TERRENO. Sketch mudo visto desde arriba, una sola toma: el MISMO terreno vacío mientras pasan los años.
+GANCHO EN EL FOTOGRAMA 0, gigante: «¿CUÁNTOS AÑOS PAGANDO PREDIAL POR UN TERRENO VACÍO?»
+HISTORIA: un lote vacío con cerramiento, entre casas. El dueño llega, mira, paga (un papel que dice «PREDIAL» y un sello «PAGADO») y se va. La maleza crece. Vuelve: otro «PREDIAL», otro «PAGADO». A los lados los vecinos construyen, la calle se llena, y el lote sigue igual: maleza, un rótulo torcido, basura que alguien botó. Cada vuelta el dueño está un poco más cansado. NO escribir años, montos ni fechas: el paso del tiempo se ve en lo que cambia alrededor, no en un contador.
+REMATE (frase en pantalla, quieta, grande): «Un terreno vacío no te da nada. Te cobra.»
+GIRO: el mismo lote, sin venderlo, entra a un proyecto: se dibuja el edificio encima y el dueño queda adentro, como socio. ✓.
+CIERRE: «No lo vendas. Apórtalo a un proyecto. 321 pone diseño, permisos, obra y ventas. Siempre con fideicomiso.» + filtro + «Escribe PARADO por WhatsApp».
+PALABRA CLAVE OBLIGATORIA: PARADO.
+Texto de pantalla en mayúsculas gruesas. Sin voz: música y efectos.
+{FILTRO_REEL}
+{COMUN}"""
+
+REEL_OBRA = f"""REEL PARA DUEÑOS DE TERRENO, en la voz del maestro de obra: directo, de obra, con cariño y sin vueltas.
+GANCHO EN EL FOTOGRAMA 0, gigante: «ESE TERRENO LLEVA AÑOS ESPERANDO LA MÁQUINA.»
+LO QUE DICE (con sus palabras, corto): pasa todos los días frente a un terreno vacío. El dueño le dice que «algún día» va a construir. Para construir hacen falta planos, permisos, plata para la obra y alguien que venda lo construido; el dueño tiene solo una de esas cosas: el terreno. Y con eso alcanza para entrar.
+REMATE: «Usted ponga el terreno. La obra la ponemos nosotros.»
+SE ACLARA, en una línea: 321 pone diseño, permisos, obra y ventas; el terreno no pasa a nombre de 321, entra a un fideicomiso que administra una fiduciaria.
+CIERRE: filtro + «Escribe OBRA por WhatsApp».
+PALABRA CLAVE OBLIGATORIA: OBRA.
+No es una clase de construcción ni de mantenimiento: no explica técnica. Habla del terreno parado y de cómo entra a un proyecto.
+{FILTRO_REEL}
+{COMUN}"""
+
+REEL_APORTE = f"""REEL PARA DUEÑOS DE TERRENO. Diálogo de dos: la dueña del terreno, desconfiada (dice el miedo con las palabras de la gente), y quien le responde con la pizarra.
+GANCHO EN EL FOTOGRAMA 0, gigante: «¿Y SI APORTO MI TERRENO Y NO ME PAGAN?»
+DIÁLOGO:
+— Dueña: «A mi vecino le dijeron lo mismo: "ponga el terreno y después le damos su parte". Nunca vio nada.»
+— Respuesta: «Porque puso el terreno a nombre del constructor. Ese es el error.»
+— Dueña: «¿Y con ustedes a nombre de quién queda?»
+— Respuesta: «De nadie de nosotros. Entra a un fideicomiso que administra una fiduciaria.»
+— Dueña: «¿Y eso qué cambia?»
+— Respuesta: «Que el terreno no es de 321 y que lo que te toca queda escrito antes de mover una piedra: unidades terminadas, un porcentaje de las ventas, o las dos cosas.»
+EN LA PIZARRA: el terreno pasa a una caja con candado que dice «FIDEICOMISO», en medio del dueño y de 321; ninguno de los dos la abre solo. Sin números. No explicar más derecho que eso ni prometer resultados.
+CIERRE: «Tu terreno no pasa a nombre de 321.» + filtro + «Escribe APORTE por WhatsApp».
+PALABRA CLAVE OBLIGATORIA: APORTE.
+{FILTRO_REEL}
+{COMUN}"""
+
 PEDIDOS = [
     {"pieza": "anuncios-321-aportantes-v2/ap2-proyecto", "codigo": "AP2-03", "modelo": "hyperframes", "tipo": "reel", "estilo": "planta-con-personitas", "tema": REEL,
      "estrategia": {"objetivo": "captar", "angulo": "dolor", "llamada": "whatsapp",
@@ -61,6 +119,22 @@ PEDIDOS = [
      "estrategia": {"objetivo": "captar", "angulo": "perdida", "llamada": "whatsapp",
                     "publico": "dueños de un terreno en Quito y los valles, desde 600 m², con escrituras al día, a punto de venderlo",
                     "dolor": "le ofrecieron poco por el terreno y no sabe cuánto vale de verdad"}},
+    {"pieza": "anuncios-321-aportantes-v2/reel-socio", "codigo": "AP2-09", "modelo": "hyperframes", "tipo": "reel", "estilo": "duo-de-pizarra", "tema": REEL_SOCIO,
+     "estrategia": {"objetivo": "captar", "angulo": "contraste", "llamada": "whatsapp",
+                    "publico": "dueños de un terreno en Quito y los valles, desde 600 m², con escrituras al día, que piensan venderlo",
+                    "dolor": "cree que la única salida es venderlo, y quien lo compra se queda con lo que el terreno deja"}},
+    {"pieza": "anuncios-321-aportantes-v2/reel-parado", "codigo": "AP2-10", "modelo": "hyperframes", "tipo": "reel", "estilo": "planta-con-personitas", "tema": REEL_PARADO,
+     "estrategia": {"objetivo": "captar", "angulo": "dolor", "llamada": "whatsapp",
+                    "publico": "dueños de un terreno vacío en Quito y los valles, desde 600 m², con escrituras al día",
+                    "dolor": "lleva años pagando predial por un terreno vacío que no le da nada"}},
+    {"pieza": "anuncios-321-aportantes-v2/reel-obra", "codigo": "AP2-11", "modelo": "hyperframes", "tipo": "reel", "estilo": "presentador-maestro-jose", "tema": REEL_OBRA,
+     "estrategia": {"objetivo": "captar", "angulo": "dolor", "llamada": "whatsapp",
+                    "publico": "dueños de un terreno en Quito y los valles, desde 600 m², con escrituras al día, que «algún día» van a construir",
+                    "dolor": "tiene el terreno pero no los planos, los permisos, la plata de la obra ni quién venda"}},
+    {"pieza": "anuncios-321-aportantes-v2/reel-aporte", "codigo": "AP2-12", "modelo": "hyperframes", "tipo": "reel", "estilo": "duo-de-pizarra", "tema": REEL_APORTE,
+     "estrategia": {"objetivo": "captar", "angulo": "objecion", "llamada": "whatsapp",
+                    "publico": "dueños de un terreno en Quito y los valles, desde 600 m², con escrituras al día, que desconfían de aportar",
+                    "dolor": "miedo a aportar el terreno y no cobrar"}},
 ]
 # Lo que se copia de la última pieza de 321 hecha por la misma fábrica (marca, cuenta, entregables y reglas: un solo lugar, la ficha de marca).
 COPIAR = ["linea", "motor", "nivel", "origen", "imagenes", "marca_id", "cuenta_ig", "pagina_id", "entregables", "marca_agua", "reglas_marca",

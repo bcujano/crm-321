@@ -100,14 +100,48 @@
    "tipo": "reel",
    "pieza_id": "dc0ebb2d-870b-498d-bd9e-b82e6e407e28",
    "estilo": "planta-con-personitas",
-   "palabra": "PROYECTO"
+   "palabra": "PROYECTO",
+   "titulo": "Tres hermanos. Un terreno. Nadie se pone de acuerdo."
   },
   "ap2-potencial": {
    "codigo": "AP2-08",
    "tipo": "carrusel",
    "pieza_id": "9bf6fc8d-fde3-4093-a0de-a8b6e20d5d8a",
    "estilo": "infografia-de-papel-carrusel",
-   "palabra": "POTENCIAL"
+   "palabra": "POTENCIAL",
+   "titulo": "Antes de venderlo barato, mira lo que cabe ahí"
+  },
+  "reel-socio": {
+   "codigo": "AP2-09",
+   "tipo": "reel",
+   "pieza_id": "e8af2279-93f7-429b-93f8-0175b4ae5eb1",
+   "estilo": "duo-de-pizarra",
+   "palabra": "SOCIO",
+   "titulo": "No compro tu terreno. Te hago socio."
+  },
+  "reel-parado": {
+   "codigo": "AP2-10",
+   "tipo": "reel",
+   "pieza_id": "fbc0fdbc-45a2-4ec1-b86f-594d315b9ed5",
+   "estilo": "planta-con-personitas",
+   "palabra": "PARADO",
+   "titulo": "¿Cuántos años pagando predial por un terreno vacío?"
+  },
+  "reel-obra": {
+   "codigo": "AP2-11",
+   "tipo": "reel",
+   "pieza_id": "a348856f-9aac-48fc-b2e7-c7c782890236",
+   "estilo": "presentador-maestro-jose",
+   "palabra": "OBRA",
+   "titulo": "Ese terreno lleva años esperando la máquina."
+  },
+  "reel-aporte": {
+   "codigo": "AP2-12",
+   "tipo": "reel",
+   "pieza_id": "a68951ff-9eb7-45f4-87c8-7511c40ff128",
+   "estilo": "duo-de-pizarra",
+   "palabra": "APORTE",
+   "titulo": "¿Y si aporto mi terreno y no me pagan?"
   }
  },
  "plan_de_pauta": "Con $2 al día entran 3 o 4. Propuesta para la pauta: AP2-06 CALIFICA (filtro puro, el formato que más tiempo llevan activo los referentes), AP2-04 APORTE (la objeción del pago, con el fideicomiso), AP2-01 SOCIO (Byron) y AP2-02 PARADO (predial). AP2-05 OPCIONES y AP2-07 OBRA, el reel y el carrusel pasan primero por el orgánico; los que superen la mediana de la cuenta entran a la pauta."

@@ -1,5 +1,5 @@
 """Arma la galería para Byron (salida/galeria.html, se publica como artefacto, siempre en la misma dirección): arriba la tanda v2 (seis
-carteles + el reel y el carrusel que hacen las fábricas del CRM), después dónde verlas en el CRM, la tabla palabra → promesa y el plan de
+carteles + los cinco reels y el carrusel que hacen las fábricas del CRM), después dónde verlas en el CRM, la tabla palabra → promesa y el plan de
 pauta; al final, plegadas, las ocho de la v1 que Byron rechazó (archivadas). Las imágenes van dentro del archivo (la página no puede cargar
 imágenes de fuera). Uso: python scripts/anuncios/321-aportantes/galeria.py"""
 from __future__ import annotations
@@ -56,20 +56,21 @@ def tarjeta(p: dict) -> str:
 <dt>En Meta</dt><dd>Anuncio en borrador <span class="mono">{ad}</span>, sin publicar.</dd></dl></div></article>"""
 
 
-def fabrica(k: str, titulo: str, donde: str) -> str:
+def fabrica(k: str) -> str:
     f, d = M["fabricas"][k], FAB.get(k, {})
-    estado = {"por_generar": "en la cola de la PC", "generando": "la PC lo está produciendo", "por_aprobar": "listo, por aprobar"}.get(d.get("estado", ""), d.get("estado") or "en la cola de la PC")
+    donde = "CRM → Marketing → Carruseles." if f["tipo"] == "carrusel" else "CRM → Marketing → Animaciones y reels."
+    estado = {"por_generar": "en la cola de la PC", "generando": "la PC lo está produciendo", "por_aprobar": "listo, por aprobar", "error": "la fábrica falló; se vuelve a encargar"}.get(d.get("estado", ""), d.get("estado") or "en la cola de la PC")
     vista = "".join(f'<img src="{img(Path(x), 300, 72)}" alt="" width="300">' for x in d.get("vistas", []))
+    dur = f' · {d["duracion_s"]:.0f} s' if d.get("duracion_s") else ""
     return f"""<article class="pieza" id="{f["codigo"].lower()}"><div class="img fab">{vista or '<div class="espera">Todavía no hay imagen: ' + e(estado) + ".</div>"}</div>
-<div class="info"><div class="cab"><span class="cod">{f["codigo"]}</span><span class="pal">Escribe {f["palabra"]}</span><span class="rec">{f["tipo"]}</span></div>
-<h3>{e(titulo)}</h3><dl><dt>Estado</dt><dd>{e(estado.capitalize())}.</dd><dt>Dónde se aprueba</dt><dd>{donde}</dd>
+<div class="info"><div class="cab"><span class="cod">{f["codigo"]}</span><span class="pal">Escribe {f["palabra"]}</span><span class="rec">{f["tipo"]}{dur}</span></div>
+<h3>{e(f["titulo"])}</h3><dl><dt>Estado</dt><dd>{e(estado.capitalize())}.</dd><dt>Dónde se aprueba</dt><dd>{donde}</dd>
 <dt>Texto</dt><dd class="txt">{e(d.get("caption") or "Lo escribe la fábrica con el encargo; se ve al terminar.").replace(chr(10), "<br>")}</dd></dl></div></article>"""
 
 
 CSS = (AQUI / "galeria.css").read_text(encoding="utf-8")
 piezas = "".join(tarjeta(p) for p in V2)
-fabs = (fabrica("ap2-proyecto", "Tres hermanos. Un terreno. Nadie se pone de acuerdo.", "CRM → Marketing → Animaciones y reels.")
-        + fabrica("ap2-potencial", "Antes de venderlo barato, mira lo que cabe ahí", "CRM → Marketing → Carruseles."))
+fabs = "".join(fabrica(k) for k in M["fabricas"])
 tabla = "".join(f'<tr><td class="n">{w}</td><td>{e(t)}</td></tr>' for w, t in PROMESAS)
 pend = "".join(f"<li>{e(x)}</li>" for x in M["antes_de_publicar"])
 viejas = "".join(f'<figure><img src="{img(AQUI / p["archivo"], 300, 70)}" alt="{e(p["titulo"])}" width="300" height="375"><figcaption>{p["codigo"]} · {e(p["titulo"])}</figcaption></figure>' for p in V1)
@@ -86,14 +87,14 @@ PAGINA = f"""<title>Aportantes de terreno 321</title>
 <section><h2>Dónde verlas en el CRM</h2><ul>
 <li><strong>Los seis carteles:</strong> Marketing → Animaciones y reels → pestaña Biblioteca, y en el buscador escribe <span class="mono">aportantes v2</span>. Salen juntas, con las mismas etiquetas que el resto de anuncios (<span class="mono">anuncio</span>, <span class="mono">anuncios-321</span>).</li>
 <li><strong>El carrusel:</strong> Marketing → Carruseles, por aprobar.</li>
-<li><strong>El reel:</strong> Marketing → Animaciones y reels, por aprobar.</li>
+<li><strong>Los cinco reels:</strong> Marketing → Animaciones y reels, por aprobar.</li>
 <li>Las ocho de la primera tanda quedaron archivadas: ya no salen al buscar <span class="mono">anuncios-321</span>.</li></ul></section>
 
 <section><h2>Los seis carteles</h2></section>
 <section class="piezas">{piezas}</section>
 
-<section><h2>El reel y el carrusel, hechos por las fábricas</h2>
-<p>Los produce el estudio de tu PC con el encargo que escribí. Quedan por aprobar en su pantalla, igual que cualquier otro reel o carrusel.</p></section>
+<section><h2>Los cinco reels y el carrusel, hechos por las fábricas</h2>
+<p>Los produce el estudio de tu PC con el encargo que escribí. Quedan por aprobar en su pantalla, igual que cualquier otro reel o carrusel. De cada reel se ven aquí cinco fotogramas; el video completo está en el CRM.</p></section>
 <section class="piezas">{fabs}</section>
 
 <section><h2>Qué promete cada palabra</h2>
