@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getLeadById, updateLead, getActivities, createActivity, deleteLead, autoActivateSequence, shouldActivateSequence } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { esDeOtraEmpresa } from '@/lib/empresa-sesion'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
 import { guardarPlazo } from '@/lib/plazo-inicio-servidor'
 
 export async function GET(
@@ -62,7 +62,7 @@ export async function PATCH(
     delete body.inicio_estimado
     delete body.plazo_inicio_at
     if (plazoManual !== undefined) {
-      const db = getServiceClient()
+      const db = await clienteDe(auth)
       if (plazoManual) await guardarPlazo(db, id, plazoManual)
       else await db.from('leads').update({ plazo_inicio: null, inicio_estimado: null, plazo_inicio_at: new Date().toISOString() }).eq('id', id)
     }

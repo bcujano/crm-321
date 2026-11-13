@@ -2,7 +2,7 @@
 // Cada 6 h para alcanzar a leer las historias mientras están vivas (24 h). Lógica en src/lib/marketing/metricas-piezas.ts.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDeOServicio } from '@/lib/cliente-empresa'
 import { medirYGuardar } from '@/lib/marketing/metricas-piezas'
 
 export const maxDuration = 300
@@ -12,6 +12,6 @@ export async function GET(request: NextRequest) {
   const ok = (bearer && bearer === process.env.CRON_SECRET) || (await verifyAuth(request))?.agent.role === 'superadmin'
   if (!ok) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   // Sin sesión de empresa: el cron mide las cuentas de las marcas con el cliente de servicio a propósito (igual que el radar diario)
-  const r = await medirYGuardar(getServiceClient())
+  const r = await medirYGuardar(await clienteDeOServicio(null))
   return NextResponse.json(r)
 }
