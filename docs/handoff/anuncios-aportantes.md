@@ -47,6 +47,13 @@ texto y sin cortar personas; en TODAS la franja «DESDE 600 m² · QUITO Y VALLE
   v1: **no publicar**. Nada activo.
 - **Galería (misma dirección):** v2 arriba, v1 plegada como archivada.
 
+- **Fábricas, terminado y revisado (12-nov, 20:30):** las dos piezas quedaron **por aprobar**.
+  - Reel PROYECTO: 30 s, sin voz. Gancho en el fotograma 0, los tres hermanos tirando cada uno para su lado, la X, el edificio con tres
+    partes (sin contar unidades), el candado «FIDEICOMISO» y el cierre con la palabra. Flojo: el filtro sale solo al final y en letra chica.
+  - Carrusel POTENCIAL: 8 láminas. Portada con tensión, la 2 ya entrega («la misma parcela, dos miradas»), revisión sin costo, «no firmes
+    todavía», tres salidas, fideicomiso, filtro grande en la 7 y la palabra en la 8.
+  - La fábrica guarda sus archivos en el Storage de Supabase (`contenido-ia/<id>/`), como todo lo que produce: no es de esta área.
+
 ### 3.2 Palabra → promesa (para la sesión del agente)
 
 | Palabra | Situación y promesa |
