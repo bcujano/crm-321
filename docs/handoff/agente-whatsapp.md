@@ -4,6 +4,16 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-12 — Aportantes de terreno, filtro de 24 h sin la pausa de 3 días, GT (LEER si tocas el filtro o la pauta de aportantes)
+
+- **Aportantes** (Byron, 12-nov, vía ADS; «dale» directo): n8n activo **9a6b50c8** (respaldo fe7da3dc), commit 0b85c90d.
+  - Las 8 palabras de la pauta (APORTE, POTENCIAL, PARADO, SOCIO, CALIFICA, OPCIONES, OBRA, PROYECTO) viven en `src/data/palabras-whatsapp-321.json` con `familia: "aporte_terreno"`. El contexto fija la familia del lead si ya existe, y el agente escribe «aporte de terreno» en el servicio (la regla de `clasificacion.ts` ya lo reconoce).
+  - Prompt, sección 4 «APORTANTES DE TERRENO»: sin dinero, 50 % ni arranque. Pide ubicación exacta, m², escrituras, vacío o construido y precio deseado. Busca desde 600 m², en Quito y valles (desarrollo) o zonas turísticas (cargotectura); un terreno con construcción pasa a análisis. Tres salidas siempre con fideicomiso (unidades, porcentaje de ventas o mixto), sin cifras. El calificado sale con `escalar_humano` (n8n le pone la etiqueta «humano»).
+  - `filtro-24h.ts`: el aportante tiene sus propios datos faltantes y textos; el ultimátum no menciona el 50 %.
+- **Filtro 24 h** (55e016b6): la pausa automática de 3 días que pone cada respuesta ya no frena el filtro; busca 48 h para cerrar aunque el cierre caiga de noche; sin recordatorio en el ciclo, primero recordatorio y ultimátum 3 h después.
+- **GT** (fe7fdba8, 780 m² en Amaguasí del Inca): Byron le preguntó para qué son los departamentos, si el terreno está vacío o construido, si le interesa la aportación y la ubicación exacta. Un vigilante temporal en la PC de Byron (`src/zz-vigia-gt-aportacion.mts`, no está en git): si responde abierto a la aportación, pone «humano» y le dice que lo atiende un especialista.
+- Revisión en rojo arreglada (f6b89a76): `leads/[id]` usa `clienteDe(auth)`; los cron director y métricas usan `clienteDeOServicio(null)`.
+
 ## 2026-11-11 (09:30) — Revisión: Antonio reabierto, cierres pasivos, cierre del filtro
 
 - n8n activo **5a57b925** (respaldo 40bcee84): con terreno propio y plan concreto a más de 3 meses = `esperar_respuesta`, nunca cerrar; prohíbe «aquí estaré» / «cuando estés listo, me escribes»; no repetir la ciudad si dijo dónde vive. Mismo texto en `agente-prompt.ts` (79ef0ab4).
