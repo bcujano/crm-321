@@ -15,6 +15,14 @@ precio deseado por su terreno. 4. 321 gestiona todo --- 5. ya la cuenta 321».
   deseado; 321 gestiona todo; la pauta va ya, en la cuenta de 321 (Le Paysage `459024445362530`), $2/día sugeridos.
 - **Enviado** a SEGUIMIENTO (filtro de aportante + 8 palabras) y a la subsesión de aportantes (corregir piezas, elegir 4, separar
   cargotectura turística). **No se activa** hasta que el agente reconozca las palabras: si no, al aportante se le pediría el 50 % de dinero.
+- **AP-01 a AP-08 rechazadas por Byron (12-nov):** «no me gustan, estan blandas, tibias, a medias, necesito personalidad, debe ser woow,
+  usa todo lo que tengas, la fabrica de reels carruseles… el objetivo es que vendan, filtrar desde el creativo, el copy». Se archivan.
+  Encargada la **v2** a la subsesión con 9 conceptos: titular gigante, situación con algo en juego, franja de filtro en todas («Desde
+  600 m² · Quito y valles · Escrituras al día»), un reel (Estudio de reels) y un carrusel (Fábrica). Ganchos de partida: «No compro tu
+  terreno. Te hago socio.» · «¿Cuántos años llevas pagando predial por un terreno vacío?» · «Tres hermanos. Un terreno. Nadie se pone de
+  acuerdo.» · «¿Y si aporto mi terreno y no me pagan?» · «Te ofrecieron menos de lo que vale. No firmes todavía.» · «Buscamos terrenos en
+  Quito y los valles · +600 m²» · «Tu terreno lleva años esperando esta máquina.» · «Antes de venderlo barato, mira lo que cabe ahí.»
+  La madre revisa cada pieza antes de mostrarla. El filtro del agente (SEGUIMIENTO, commit a999e097) está listo pero no en vivo.
 - **Opciones de aporte (investigación en fuentes públicas; ninguna cifra es de 321):**
   1. *Canje por unidades o metros terminados:* el dueño entrega el terreno y recibe unidades de la misma obra. España: 20–25 % de la
      edificabilidad ([Gibobs](https://www.gibobs.com/?p=99090)). Argentina: uso creciente porque el desarrollador pone su dinero en obra y no
