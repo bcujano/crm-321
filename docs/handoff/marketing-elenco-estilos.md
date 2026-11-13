@@ -6,6 +6,18 @@
 > Página de decisión (privada de Byron): https://claude.ai/artifact/DRxhkVyT6NKx1oqe3p9seT (decisiones en su base: `decisiones/<estilo>`,
 > `indicadores/propuesta`).
 
+## 00. Contenido nuevo a Cloudflare R2 (2026-11-13, orden de Byron: «migra a R2 como te pidió la sesión de servidores»)
+- **Motor (`postpro-321`, commit 2fa1aa0):** `Supabase.subir` sube primero a R2 (`motor/r2.py`, firma S3 v4 sin librerías nuevas, llave `<bucket>/<ruta>`,
+  comprobada con 200). Cubre reels, carruseles, portadas, hojas, kits y ejemplos de estilos. Si R2 no está configurado o falla 3 veces, va a Supabase.
+  - Estudio local (PC de Byron): variables `R2_*` agregadas a `postpro-321/.env.local`, carpeta actualizada a main y estudio reiniciado a las 10:16
+    (estaba «listo»). Prueba real: `ai-generated-ads/pruebas/r2-motor-prueba.txt` subido y servido con 200.
+  - Render de GitHub (`render.yml`): lee `secrets.R2_*`. **Falta crear esos 5 secretos en GitHub (postpro-321 → Settings → Secrets)**; mientras no
+    estén, ese render sigue subiendo a Supabase. Railway (respaldo) tampoco tiene las variables: sube a Supabase.
+- **Cola (`scripts/r2-reescribir-cola.mts`):** 84 filas pendientes/por aprobar y 347 cerradas reescritas a R2 (media_urls, parametros, generacion);
+  antes se copiaron a R2 los 180 archivos que faltaban, cada uno comprobado. Quedan 72 filas cerradas (69 canceladas, 2 error, 1 publicada) con
+  119 direcciones cuyo archivo ya no existe ni en Supabase. La cola activa: 0 direcciones de Supabase.
+- Sigue en Supabase (otras áreas): subidas del CRM a `academy-medios` (ebooks, regalos, landings, sitio) y `ai-generated-ads` en Ads Manager y obras.
+
 ## 0. Publicador de reels: «Reel timeout» (2026-11-11 noche)
 - El reel de noticia «¿Recargo al inquilino que paga el arriendo con tarjeta?» (321, `67eb6de5…`) falló 3 veces con «Reel timeout»: el publicador
   esperaba 2 min a que Meta procesara la subida. El video estaba bien (92 s, H.264, 1080×1920).
