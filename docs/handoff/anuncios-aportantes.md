@@ -6,6 +6,66 @@
 > AGENTE Y CITAS»).
 > Regla: **nada se activa, gasta ni sale a clientes sin el «dale» de Byron.** Todo lo de abajo está en borrador.
 
+## §2 · 2026-11-12 (tarde) — Byron definió la oferta: piezas v2, cuatro recomendadas y cargotectura aparte (LEER antes de activar)
+
+**Palabras de Byron (vía la madre):** «porcentaje, unidades o ambos. hay que negociar» · «zonas: para desarrollo inmobiliario: quito y valles.
+para cargotectura: lugares turísticos, tamaño mínimo: 600m2. lo del terreno con construcción entra a análisis de demolición» · «aportante
+calificado además debe decir el precio deseado por su terreno» · «321 gestiona todo» · «ya la cuenta 321» · «recomendaciones aprobadas todas
+--- tres salidas para dueños siempre fideicomiso».
+
+### 2.1 Qué cambió en las 8 piezas (imagen y texto; ids de anuncio iguales)
+
+- Todas dicen ahora: Quito y valles, desde 600 m², siempre con fideicomiso, y que el dueño recibe unidades terminadas, un porcentaje de las
+  ventas o las dos cosas. **Ninguna cifra:** «se define con el avalúo y con el precio que esperas».
+- **AP-06 (OPCIONES)** se rehízo: antes decía «aporte, permuta o venta» (del sistema); ahora las tres salidas de Byron y el fideicomiso.
+- **AP-05 (CALIFICA)** pasó de tres a cuatro datos: en Quito o los valles · desde 600 m² · escrituras al día · el precio que esperas. Dice
+  que un terreno con construcción también se analiza.
+- **AP-07** dice «diseño, permisos, construcción y venta: 321» (respaldado: «321 gestiona todo»).
+- **AP-01:** la foto se subió un poco para que la etiqueta no cruce a las dos personas.
+- Los 600 m² se aplicaron también a desarrollo inmobiliario (así lo leyó la madre); en la frase de Byron el mínimo viene justo después de
+  cargotectura. Si era solo para cargotectura, se cambia en `creativos.py`.
+- «Valles»: Cumbayá, Tumbaco, Puembo y Conocoto son parroquias de Quito; Sangolquí es otro cantón (Rumiñahui) y la consulta de normativa del
+  sistema es la de Quito. AP-02 ofrece la revisión sin costo «en Quito o en los valles»: para Sangolquí la revisión sería a mano.
+- Archivos: R2, mismos nombres con `-v2` (`…/aportantes/<id>-v2.jpg`); los v1 quedaron en R2 sin uso. Biblioteca: las 8 filas actualizadas.
+- Meta: 8 creativos nuevos (ids en `meta.json → creativos`; los anteriores en `creativos_v1_sin_uso`) puestos en los mismos 8 anuncios en
+  borrador. Sin errores de validación. Nada publicado.
+
+### 2.2 Las cuatro recomendadas para $2 al día
+
+| Pieza | Anuncio en borrador | Por qué |
+|---|---|---|
+| AP-06 ap-opciones · OPCIONES | `120253386779250220` | El argumento que aprobó Byron: tres salidas y siempre fideicomiso |
+| AP-05 ap-califica · CALIFICA | `120253386775380220` | Los cuatro requisitos en la imagen: filtra antes del clic |
+| AP-01 ap-socio · APORTE | `120253386756990220` | La propuesta directa; foto de terreno entera, con zona, mínimo y fideicomiso |
+| AP-03 ap-parado · PARADO | `120253386766940220` | Entra por la situación del dueño (herencia, terreno guardado) |
+
+Fuera por ahora: AP-04 (primera persona, falta visto bueno de Byron), AP-02 (la foto menos cuidada), AP-07 (habla de obra, no de lo que
+gana el dueño) y AP-08 (contraluz con cables sobre el dibujo). Razones completas en `meta.json`.
+
+### 2.3 Conjunto actual: solo Quito y valles
+
+Radio de 35 km desde el centro de Quito, medido: Cumbayá 4,6 km · Tumbaco 8,2 · Puembo 12,2 · Conocoto 12,5 · Pifo 15,6 · Sangolquí 16,8 ·
+Amaguaña 22,2 · Guayllabamba 19,6 · El Quinche 20,8. Quedan fuera Machachi (38) y Cayambe (43,7). No se tocó.
+
+### 2.4 Cargotectura en lugares turísticos (propuesta, nada creado)
+
+- **Otro conjunto y otras piezas.** Ninguna de las 8 sirve tal cual: todas dicen «Quito y valles» y «proyecto inmobiliario».
+- **Zonas:** Byron dijo «lugares turísticos» sin nombrarlos. Falta la lista. Sugerencia de esta sesión (no sale del sistema): empezar por
+  destinos a menos de tres horas de Quito, donde 321 puede visitar el terreno.
+- **Público:** el dueño vive casi siempre en la ciudad, no en el destino. Conviene apuntar a Quito (y las ciudades grandes) y nombrar el
+  destino en la pieza, no poner el radio sobre el pueblo.
+- **Piezas:** la ficha de AP-05 se adapta (zona turística · desde 600 m² · escrituras · precio) y el planteo de AP-06 (tres salidas,
+  fideicomiso) vale igual. Las fotos tienen que ser de cargotectura real: son del área de `scripts/anuncios/321/` (otra subsesión).
+- **Por definir con Byron:** qué destinos, y si en cargotectura el dueño recibe lo mismo (unidades o porcentaje de ventas) o parte de la
+  renta, porque ahí el sitio dice «321 diseña, construye y opera».
+
+### 2.5 Pendiente
+
+1. **Sesión del agente:** palabras, marca de aportante, sin filtro de 50 %, y los cuatro datos (zona, 600 m², escrituras, precio que espera).
+   La madre activa cuando esté listo. Al activar: publicar solo los cuatro de 2.2.
+2. **Byron:** visto bueno al texto de AP-04; lista de destinos para cargotectura; confirmar si los 600 m² aplican también en Quito y valles.
+3. Registrar en `/marketing/anuncios` al publicar; a las 24 h revisar `LeadSubmitted` en `meta_eventos`.
+
 ## §1 · 2026-11-12 — Arranque: oferta leída del sistema, 8 creativos y campaña en borrador (LEER antes de tocar esta pauta)
 
 Encargo de Byron (vía la madre): «abre una subsesión de anuncios para aportantes de terreno». Galería para aprobar:

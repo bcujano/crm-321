@@ -1,19 +1,37 @@
 {
-  "_leeme": "Aportantes de terreno en Meta (sesión «Anuncios 321: aportantes de terreno», 2026-11-12). TODO EN BORRADOR dentro de Ads Manager, sin publicar: nada gasta hasta que Byron dé el «dale». Mejoras automáticas de Meta apagadas (OPT_OUT) en los 8.",
+  "_leeme": "Aportantes de terreno en Meta (sesión «Anuncios 321: aportantes de terreno», 2026-11-12). TODO EN BORRADOR dentro de Ads Manager, sin publicar: nada gasta hasta que Byron dé el «dale» (activa la sesión madre cuando el agente de WhatsApp esté listo). Mejoras automáticas de Meta apagadas (OPT_OUT) en los 8. Segunda versión del mismo día (v2): textos e imágenes con lo que definió Byron (Quito y valles, desde 600 m², tres salidas, siempre fideicomiso, 321 gestiona todo, precio que espera el dueño).",
   "cuenta": "Le Paysage Properties 459024445362530 · página 108060001396487 · Instagram 17841445688986577",
   "campana": {"id": "120253386711390220", "nombre": "321 · Aportantes de terreno · WhatsApp · pauta (BORRADOR, no activar sin el dale de Byron)", "objetivo": "OUTCOME_ENGAGEMENT", "fin": null},
   "conjunto": {"id": "120253386714060220", "presupuesto_diario_usd_propuesto": 2, "optimiza": "CONVERSATIONS (WhatsApp +593 96 397 0078)",
-               "publico": "radio de 35 km alrededor de Quito (-0,1807, -78,4678): Quito y los valles · edad 30–65 como sugerencia (mínimo firme 25) · Advantage+ audiencia · sin intereses"},
+               "publico": "radio de 35 km alrededor de Quito (-0,1807, -78,4678): Quito y los valles · edad 30–65 como sugerencia (mínimo firme 25) · Advantage+ audiencia · sin intereses",
+               "valles_dentro_del_radio_km": {"Cumbayá": 4.6, "Tumbaco": 8.2, "Puembo": 12.2, "Conocoto": 12.5, "Pifo": 15.6, "Sangolquí": 16.8, "Amaguaña": 22.2, "Calderón": 10.1, "San Antonio": 19.2, "Guayllabamba": 19.6, "El Quinche": 20.8},
+               "fuera_del_radio_km": {"Machachi": 38.0, "Cayambe": 43.7},
+               "solo_para": "desarrollo inmobiliario en Quito y valles. Cargotectura en lugares turísticos va en otro conjunto (no creado)."},
   "anuncios": {"ap-socio": "120253386756990220", "ap-potencial": "120253386762730220", "ap-parado": "120253386766940220", "ap-byron": "120253386768760220",
                "ap-califica": "120253386775380220", "ap-opciones": "120253386779250220", "ap-equipo": "120253386780410220", "ap-dibujo": "120253386781840220"},
-  "creativos": {"ap-socio": "1143332501625880", "ap-potencial": "29938797789056419", "ap-parado": "1126152110315310", "ap-byron": "1649097607014021",
-                "ap-califica": "2395553294551066", "ap-opciones": "917857294747830", "ap-equipo": "2225190028378433", "ap-dibujo": "1149075747499549"},
-  "presupuesto": "Propuesta: $2 al día. Origen: Black Friday 321 lleva 23 conversaciones de WhatsApp por $8,42 = $0,37 cada una (lectura de Meta del 12-nov, docs/handoff/anuncios.md). $2 ÷ $0,37 = 5,4 conversaciones al día SI este público costara lo mismo; no hay dato propio de dueños de terreno (0 leads de aportantes en el CRM), así que el costo real se sabe recién al correr. Con $2 Meta no prueba 8 anuncios: encender 3 o 4.",
+  "creativos": {"ap-socio": "1633395901601769", "ap-potencial": "2572386296581466", "ap-parado": "2067474187298307", "ap-byron": "1505105434859095",
+                "ap-califica": "1696548718566757", "ap-opciones": "1814439736522754", "ap-equipo": "2243864249877469", "ap-dibujo": "1452460736404053"},
+  "creativos_v1_sin_uso": {"ap-socio": "1143332501625880", "ap-potencial": "29938797789056419", "ap-parado": "1126152110315310", "ap-byron": "1649097607014021",
+                           "ap-califica": "2395553294551066", "ap-opciones": "917857294747830", "ap-equipo": "2225190028378433", "ap-dibujo": "1149075747499549"},
+  "recomendadas": {
+    "ap-opciones": "AP-06. Lleva lo que Byron aprobó como argumento central: tres salidas y siempre fideicomiso. La imagen lo dice igual que el texto.",
+    "ap-califica": "AP-05. Los cuatro requisitos escritos en la imagen (Quito o valles, 600 m², escrituras, precio que espera): con $2 al día filtra antes del clic.",
+    "ap-socio": "AP-01. La propuesta directa, la más parecida a lo que más anuncian los referentes; foto de terreno entera y limpia, con zona, mínimo y fideicomiso.",
+    "ap-parado": "AP-03. Entra por la situación del dueño (herencia o terreno guardado), no por la oferta; foto amplia de terreno, sin nada cortado."
+  },
+  "no_recomendadas_ahora": {
+    "ap-byron": "AP-04. Texto en primera persona: necesita el visto bueno de Byron.",
+    "ap-potencial": "AP-02. La foto (borde de vía con camión y basura) es la menos cuidada; la revisión sin costo depende de la normativa de Quito.",
+    "ap-equipo": "AP-07. La imagen habla de obra, no de lo que gana el dueño; sirve de reemplazo.",
+    "ap-dibujo": "AP-08. Foto a contraluz con postes y cables cruzando el dibujo: la más débil a la vista."
+  },
+  "presupuesto": "Propuesta: $2 al día. Origen: Black Friday 321 lleva 23 conversaciones de WhatsApp por $8,42 = $0,37 cada una (lectura de Meta del 12-nov, docs/handoff/anuncios.md). $2 ÷ $0,37 = 5,4 conversaciones al día SI este público costara lo mismo; no hay dato propio de dueños de terreno (0 leads de aportantes en el CRM), así que el costo real se sabe recién al correr. Con $2 Meta no prueba 8 anuncios: encender 4.",
   "antes_de_publicar": [
-    "Byron define qué recibe el dueño (porcentaje o unidades), en qué zonas y desde qué tamaño. Hoy los anuncios no lo dicen.",
-    "El agente de WhatsApp no conoce las palabras APORTE, POTENCIAL, PARADO, SOCIO, CALIFICA, OPCIONES, OBRA y PROYECTO, y su filtro pide «50 % de dinero», que a un aportante no le aplica: pedirlo a la sesión «SEGUIMIENTO, AGENTE Y CITAS».",
-    "La palabra sola no clasifica al lead como aportante (la regla pide «aportar… terreno» en la misma frase): que la palabra lo marque.",
-    "Techo de pauta: $6 al día entre las tres marcas; Black Friday 321 usa $3 hasta el 27-nov. Byron decide si estos $2 entran ya o desde el 28-nov.",
-    "Elegir 3 o 4 de los 8 y borrar o dejar en pausa el resto."
+    "El agente de WhatsApp no conoce las palabras APORTE, POTENCIAL, PARADO, SOCIO, CALIFICA, OPCIONES, OBRA y PROYECTO, y su filtro pide «50 % de dinero», que a un aportante no le aplica. Lo lleva la sesión «SEGUIMIENTO, AGENTE Y CITAS»; la madre activa cuando esté listo.",
+    "La palabra sola no marca al lead como aportante (la regla pide «aportar… terreno» en la misma frase): que la palabra lo marque.",
+    "El agente debe pedir al aportante: zona (Quito o valles), tamaño (desde 600 m²), escrituras al día y el precio que espera; y decir tres salidas, siempre con fideicomiso, sin cifras.",
+    "Dejar encendidos solo los cuatro recomendados (AP-01, AP-03, AP-05, AP-06) y los otros cuatro sin publicar.",
+    "AP-04 solo con el visto bueno de Byron a su texto en primera persona.",
+    "Techo de pauta: $6 al día entre las tres marcas; Black Friday 321 usa $3 hasta el 27-nov."
   ]
 }

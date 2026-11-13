@@ -30,10 +30,11 @@ def tarjeta(p: dict) -> str:
     orig = "".join(f"<li>{e(o)}</li>" for o in p["origen"])
     texto = e(p["texto"]).replace("\n", "<br>")
     cod = p["codigo"]
+    rec = '<span class="rec">Recomendada</span>' if p["id"] in M["recomendadas"] else ""
     return f"""<article class="pieza" id="{cod.lower()}">
 <div class="img"><img src="{img(p)}" alt="{e(p["titulo"])}" width="720" height="900"></div>
 <div class="info">
-<div class="cab"><span class="cod">{cod}</span><span class="pal">Escribe {p["palabra"]}</span></div>
+<div class="cab"><span class="cod">{cod}</span><span class="pal">Escribe {p["palabra"]}</span>{rec}</div>
 <h3>{e(p["angulo"])}</h3>
 <p class="dis">{e(p["diseno"])}</p>
 <dl>
@@ -50,6 +51,9 @@ CSS = (AQUI / "galeria.css").read_text(encoding="utf-8")
 c, j = M["campana"], M["conjunto"]
 filas = "".join(f'<tr><td class="n"><a href="#{p["codigo"].lower()}">{p["codigo"]}</a></td><td>{e(p["angulo"])}</td>'
                 f'<td class="n">{p["palabra"]}</td><td>{e(p["referente"]["anunciante"])}</td></tr>' for p in P)
+COD = {p["id"]: p["codigo"] for p in P}
+recs = "".join(f'<li><a href="#{COD[k].lower()}">{e(v)}</a></li>' for k, v in M["recomendadas"].items())
+norecs = "".join(f"<li>{e(v)}</li>" for v in M["no_recomendadas_ahora"].values())
 pend = "".join(f"<li>{e(x)}</li>" for x in M["antes_de_publicar"])
 piezas = "".join(tarjeta(p) for p in P)
 PAGINA = f"""<title>Aportantes de terreno 321</title>
@@ -59,22 +63,26 @@ PAGINA = f"""<title>Aportantes de terreno 321</title>
 <div class="w">
 <header><div class="k">Pauta 321 · para aprobar · 12 de noviembre de 2026</div>
 <h1>Aportantes de terreno</h1>
-<p>Ocho anuncios para dueños de terreno que quieran aportarlo a un proyecto de 321. Cada uno tiene otro ángulo, otro diseño y otra foto real. Ninguno lleva cifras, porque la oferta todavía no las tiene.</p>
+<p>Ocho anuncios para dueños de terreno que quieran aportarlo a un proyecto de 321. Cada uno tiene otro ángulo, otro diseño y otra foto real. Ya llevan lo que definiste el 12 de noviembre: Quito y valles, desde 600 m², tres salidas y siempre fideicomiso. Ninguno lleva cifras: lo que recibe el dueño se define con el avalúo y el precio que espera.</p>
 <div class="estado">Todo en borrador · nada activo en Meta · nada gasta sin tu «dale»</div></header>
 
-<section><h2>Lo que hoy dice el sistema de esta oferta</h2>
-<div class="dos"><div><h3>Definido</h3><ul>
-<li>El terreno entra como aporte; 321 diseña, construye y vende; el dueño participa de lo que produce (sitio y /cargotectura).</li>
-<li>Tres esquemas nombrados: aporte con participación, permuta por unidades o venta.</li>
-<li>Regalo de entrada: revisar sin costo qué se puede construir, con la ubicación o la clave catastral. Solo predios de Quito.</li>
-<li>Datos que se piden: dónde está, de qué tamaño es y escrituras al día a nombre del dueño.</li>
-<li>Seguimiento propio ya activo para este público: días 1, 3, 7 y 14.</li></ul></div>
-<div><h3>Falta</h3><ul>
-<li>Qué recibe el dueño en cifras: porcentaje o unidades.</li>
-<li>En qué zonas y desde qué tamaño. La pieza AP-05 está hecha para llevarlo escrito.</li>
-<li>Página o formulario para ellos: no existe; todo va a WhatsApp.</li>
+<section><h2>Lo que ya está definido</h2>
+<div class="dos"><div><h3>Lo que dijiste el 12 de noviembre</h3><ul>
+<li>Zona para desarrollo inmobiliario: Quito y valles. Cargotectura en lugares turísticos va aparte.</li>
+<li>Tamaño mínimo: 600 m². Un terreno con construcción no se descarta: entra a análisis.</li>
+<li>Tres salidas para el dueño: unidades terminadas, un porcentaje de las ventas o mixto. Siempre con fideicomiso.</li>
+<li>El aportante calificado dice además el precio que espera por su terreno.</li>
+<li>321 gestiona todo, permisos incluidos.</li></ul></div>
+<div><h3>Lo que sigue sin existir</h3><ul>
+<li>Cifras de lo que recibe el dueño: no van en ninguna pieza; se negocian.</li>
+<li>Página o formulario para ellos: todo va a WhatsApp.</li>
 <li>Leads de aportantes en el CRM: 0 de 249. No hay historial propio de este público.</li>
-<li>El agente de WhatsApp no tiene trato para aportantes ni conoce estas palabras.</li></ul></div></div></section>
+<li>El agente de WhatsApp todavía no conoce estas palabras ni tiene trato para aportantes.</li></ul></div></div></section>
+
+<section><h2>Las cuatro que recomiendo encender</h2>
+<p>Con $2 al día caben cuatro. Miré cada imagen: en las cuatro la foto está entera y dice lo mismo que el texto.</p>
+<ul>{recs}</ul>
+<h3 class="sub">Las otras cuatro, por ahora no</h3><ul>{norecs}</ul></section>
 
 <section><h2>Las ocho piezas</h2>
 <div class="tabla"><table><thead><tr><th>Código</th><th>Ángulo</th><th>Palabra</th><th>Referente</th></tr></thead><tbody>{filas}</tbody></table></div></section>
@@ -90,8 +98,8 @@ PAGINA = f"""<title>Aportantes de terreno 321</title>
 <div><h3>Presupuesto propuesto: $2 al día</h3><ul>
 <li>Black Friday 321 lleva 23 conversaciones por $8,42: $0,37 cada una (lectura de Meta del 12 de noviembre).</li>
 <li>$2 ÷ $0,37 = 5,4 conversaciones al día si este público costara lo mismo. No hay dato propio de dueños de terreno: el costo real se sabe al correr.</li>
-<li>Con $2 Meta no prueba ocho anuncios. Conviene encender tres o cuatro.</li>
-<li>El techo es $6 al día entre las tres marcas y Black Friday usa $3 hasta el 27 de noviembre. Tú decides si entra ya o el 28.</li></ul></div></div></section>
+<li>Con $2 Meta no prueba ocho anuncios. Conviene encender cuatro.</li>
+<li>El techo es $6 al día entre las tres marcas y Black Friday usa $3 hasta el 27 de noviembre. Se activa cuando el agente de WhatsApp esté listo.</li></ul></div></div></section>
 
 <section><h2>Lo que muestra la biblioteca de anuncios</h2>
 <p>Leída el 12 de noviembre, solo anuncios activos. La biblioteca dice qué está activo y desde cuándo; no dice qué vende.</p>

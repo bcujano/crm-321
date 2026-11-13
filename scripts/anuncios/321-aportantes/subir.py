@@ -49,7 +49,7 @@ def main() -> None:
     ruta = AQUI / "aportantes.json"
     piezas = json.loads(ruta.read_text(encoding="utf-8"))
     for p in piezas:
-        clave = f"{CARPETA}/{p['id']}.jpg"
+        clave = f"{CARPETA}/{p['id']}-v2.jpg"  # v2 = textos del 12-nov (Quito y valles, 600 m², fideicomiso); nombre nuevo para que Meta no use la copia vieja
         subir(env, clave, (AQUI / p["archivo"]).read_bytes(), "image/jpeg")
         p["urls"] = [f"{env['R2_PUBLIC_URL']}/{clave}"]
         r = httpx.get(p["urls"][0], params={"v": int(time.time())}, timeout=60)

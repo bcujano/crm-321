@@ -3,9 +3,10 @@
 Ocho creativos 4:5 (1080 × 1350), cada uno con otro ángulo, otro diseño y otra foto real del banco de material propio
 (`G:\\My Drive\\Material 321\\_procesado`, copiadas a `fotos/`, que no va al repo).
 
-Reglas: ninguna cifra. Cada promesa repite un texto que ya está en el sistema (sitio 321, /cargotectura y plantillas `crm321_aporte_*`
-de `src/lib/inmo-plantillas-copy.ts`); el origen de cada frase va en `aportantes.json → origen`. Nada de porcentajes, plazos ni zonas:
-Byron no los ha definido. Byron sale entero y sin nada encima.
+Reglas: ninguna cifra de lo que recibe el dueño. Cada promesa repite un texto que ya está en el sistema (sitio 321, /cargotectura y
+plantillas `crm321_aporte_*`) o lo que Byron definió el 2026-11-12 (ORIGEN["byron"]): Quito y valles, desde 600 m², tres salidas (unidades
+terminadas, porcentaje de las ventas o mixto), siempre con fideicomiso, 321 gestiona todo y el dueño dice el precio que espera. Lo que recibe
+se define con el avalúo y ese precio: nunca un porcentaje ni un plazo en la pieza. Byron sale entero y sin nada encima.
 
 Uso: C:\\dev\\postpro-321\\.venv\\Scripts\\python.exe scripts/anuncios/321-aportantes/creativos.py [--solo ap-socio]
 Salida: salida/<id>.jpg y aportantes.json.
@@ -67,6 +68,7 @@ ORIGEN = {
     "datos": "Respuesta del agente a «Te cuento ahora» (scripts/sembrar-recursos-texto.mts): «¿Dónde está el terreno, de qué tamaño es y está a tu nombre con las escrituras al día? Con eso te digo con honestidad si encaja para un desarrollo».",
     "esquemas": "Plantilla crm321_aporte_d14_esquemas: «aporte con participación, permuta por unidades o venta. Cada una conviene según el caso».",
     "metodo": "Ficha de marca 321 y sitio: «primero se vende, después se construye»; método de Byron (src/lib/pagina/base.ts): la obra arranca con el proyecto validado en planos.",
+    "byron": "Byron, 12-nov-2026 (vía la sesión madre): «porcentaje, unidades o ambos. hay que negociar» · «para desarrollo inmobiliario: quito y valles» · «tamaño mínimo: 600 m2» · «lo del terreno con construcción entra a análisis de demolición» · «aportante calificado además debe decir el precio deseado por su terreno» · «321 gestiona todo» · «tres salidas para dueños, siempre fideicomiso».",
     "depende": "Plantilla crm321_aporte_d1_tu_terreno: «Aportarlo a un desarrollo puede darte más que venderlo, pero depende de la zona, el tamaño y el tipo de proyecto».",
 }
 
@@ -120,59 +122,61 @@ def limpiar_retro() -> None:
 # ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 def ap_socio() -> dict:
     cuerpo = f"""<div class="f"></div><div class="v"></div><div class="top">{marca()}</div>
-<div class="b"><div class="k mono">PARA DUEÑOS DE TERRENO</div>
+<div class="b"><div class="k mono">PARA DUEÑOS DE TERRENO · QUITO Y VALLES</div>
 <div class="t serif">Aporta tu terreno.<br><i>Nosotros, el proyecto.</i></div>
-<div class="p sans">321 lo diseña, lo construye y lo vende.<br>Tú participas de lo que produce.</div>{boton("APORTE")}</div>
+<div class="p sans">321 lo diseña, lo construye y lo vende.<br>Terrenos desde 600 m². Siempre con fideicomiso.</div>{boton("APORTE")}</div>
 <div class="rot" style="right:24px;bottom:18px;color:#fff;opacity:.6">foto real · visita a un terreno</div>"""
-    css = f""".f{{position:absolute;inset:0;background:url({foto("valle")}) center 18%/cover}}
+    css = f""".f{{position:absolute;inset:0;background:url({foto("valle")}) center 34%/cover}}
 .v{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.35) 0,rgba(20,18,16,0) 22%,rgba(20,18,16,0) 42%,rgba(20,18,16,.93) 78%)}}
 .top{{position:absolute;left:64px;top:56px}}.b{{position:absolute;left:64px;right:64px;bottom:70px;color:{CREMA}}}
 .k{{font-size:20px;letter-spacing:.14em;color:#e9b48f}}.t{{font-size:112px;line-height:.98;margin-top:12px}}.t i{{color:#e9b48f}}
 .p{{font-size:32px;line-height:1.3;margin:22px 0 30px;opacity:.95}}"""
     return {"html": base(cuerpo, css), "angulo": "Asociación: tú el terreno, nosotros el desarrollo", "diseno": "Foto a sangre con titular serif abajo",
-            "foto": "valle", "ref": "moncap", "palabra": "APORTE", "origen": ["aporte"],
+            "foto": "valle", "ref": "moncap", "palabra": "APORTE", "origen": ["aporte", "byron"],
             "titulo": "Aporta tu terreno a un proyecto de 321",
-            "texto": ("¿Tienes un terreno y no quieres simplemente venderlo? Puede entrar como aporte a un proyecto de 321: nosotros lo diseñamos, "
-                      "lo construimos y lo vendemos; tú participas de lo que produce.\n\nLa forma de participar se define con los números de tu "
-                      "lote. Lo primero es saber qué se puede construir ahí.\n\nEscríbenos APORTE por WhatsApp y cuéntanos dónde está y de qué "
-                      "tamaño es."),
-            "promete": "Que su terreno puede entrar como aporte y que 321 diseña, construye y vende. No promete porcentaje, plazo ni que su terreno será aceptado."}
+            "texto": ("¿Tienes un terreno en Quito o en los valles y no quieres simplemente venderlo? Puede entrar como aporte a un proyecto de 321: "
+                      "nosotros lo diseñamos, lo construimos y lo vendemos, y gestionamos todo, permisos incluidos.\n\nTú puedes recibir unidades terminadas, un porcentaje de las ventas o las dos cosas. "
+                      "Se define con el avalúo y con el precio que esperas por tu terreno, y siempre se hace con fideicomiso.\n\nBuscamos terrenos "
+                      "desde 600 m², con escrituras al día. Escríbenos APORTE por WhatsApp y cuéntanos dónde está y de qué tamaño es."),
+            "promete": "Que su terreno puede entrar como aporte, que 321 diseña, construye, vende y gestiona todo, y que se hace con fideicomiso. No promete porcentaje, plazo ni que su terreno será aceptado."}
 
 
 def ap_potencial() -> dict:
     cuerpo = f"""<div class="f"></div><div class="rot" style="right:24px;top:660px;color:#fff;opacity:.7">foto real</div>
-<div class="b"><div class="chip mono">REVISIÓN SIN COSTO · NORMATIVA DE QUITO</div>
-<div class="t sans">Antes de vender tu terreno, mira qué se puede construir en él.</div>
+<div class="b"><div class="chip mono">REVISIÓN SIN COSTO · QUITO Y VALLES</div>
+<div class="t sans">Antes de vender tu terreno, mira qué se puede construir en él.</div><div class="s sans">Terrenos desde 600 m².</div>
 <div class="fila">{boton("POTENCIAL", TINTA, CREMA)}{marca(TINTA, "icono")}</div></div>"""
     css = f"""body{{background:{CREMA}}}.f{{position:absolute;left:0;top:0;width:1080px;height:700px;background:url({foto("via")}) center 62%/cover}}
 .b{{position:absolute;left:64px;right:64px;top:744px;color:{TINTA}}}.chip{{display:inline-block;background:{MADERA};color:#fff;font-size:20px;letter-spacing:.08em;padding:10px 16px;border-radius:8px}}
 .t{{font-size:74px;font-weight:800;line-height:1.02;letter-spacing:-.02em;margin-top:22px}}
+.s{{font-size:30px;margin-top:20px;opacity:.85}}
 .fila{{position:absolute;left:0;right:0;top:470px;display:flex;justify-content:space-between;align-items:center}}"""
     return {"html": base(cuerpo, css), "angulo": "Antes de vender, conoce el potencial", "diseno": "Foto arriba y bloque claro con titular grueso",
-            "foto": "via", "ref": "u360", "palabra": "POTENCIAL", "origen": ["revision", "depende"],
+            "foto": "via", "ref": "u360", "palabra": "POTENCIAL", "origen": ["revision", "depende", "byron"],
             "titulo": "Antes de vender, mira qué se puede construir",
             "texto": ("Lo que vale un terreno depende de lo que se puede construir en él: usos, alturas y edificabilidad según la normativa.\n\n"
-                      "Si está en Quito, lo revisamos sin costo con la ubicación o la clave catastral. Con eso se ve si te conviene venderlo, "
-                      "permutarlo o aportarlo a un proyecto.\n\nEscríbenos POTENCIAL por WhatsApp y envíanos la ubicación."),
-            "promete": "Una revisión sin costo de qué se puede construir (solo predios de Quito: es donde existe la consulta de normativa). No promete un avalúo ni un precio."}
+                      "Si está en Quito o en los valles y tiene desde 600 m², lo revisamos sin costo con la ubicación o la clave catastral. Con eso se "
+                      "ve si te conviene venderlo o aportarlo a un proyecto de 321, siempre con fideicomiso.\n\nEscríbenos POTENCIAL por WhatsApp y "
+                      "envíanos la ubicación."),
+            "promete": "Una revisión sin costo de qué se puede construir (Quito y valles; la consulta de normativa que existe es la de Quito). No promete un avalúo ni un precio."}
 
 
 def ap_parado() -> dict:
     cuerpo = f"""<div class="f"></div><div class="top">{marca(TINTA, "icono")}</div>
 <div class="t serif">¿Lo heredaste o lo tienes <i>guardado hace años?</i></div>
-<div class="c"><div class="p sans">Ese terreno puede entrar a un proyecto inmobiliario sin que lo vendas. Cuéntanos dónde está y de qué tamaño es, y te decimos con honestidad si encaja.</div>{boton("PARADO", TINTA, CREMA)}</div>
+<div class="c"><div class="p sans">Ese terreno puede entrar a un proyecto inmobiliario sin que lo vendas. En Quito y valles, desde 600 m², siempre con fideicomiso.</div>{boton("PARADO", TINTA, CREMA)}</div>
 <div class="rot" style="right:24px;bottom:16px;color:#fff;opacity:.75">foto real</div>"""
     css = f""".f{{position:absolute;inset:0;background:url({foto("pasto")}) left top/118% auto}}
 .top{{position:absolute;left:64px;top:56px}}.t{{position:absolute;left:64px;right:80px;top:150px;font-size:108px;line-height:.98;color:{TINTA}}}.t i{{color:{MADERA}}}
 .c{{position:absolute;left:44px;right:44px;bottom:60px;background:{CREMA};border-radius:28px;padding:36px 40px 40px;color:{TINTA}}}
 .p{{font-size:31px;line-height:1.3;margin-bottom:26px}}"""
     return {"html": base(cuerpo, css), "angulo": "Terreno heredado o guardado", "diseno": "Titular sobre el cielo y tarjeta clara abajo",
-            "foto": "pasto", "ref": "step_herencia", "palabra": "PARADO", "origen": ["aporte", "datos"],
+            "foto": "pasto", "ref": "step_herencia", "palabra": "PARADO", "origen": ["aporte", "datos", "byron"],
             "titulo": "¿Tienes un terreno guardado hace años?",
             "texto": ("Una herencia, una inversión de hace tiempo o un lote que nunca se usó. Si no quieres venderlo, hay otra salida: que entre "
-                      "como aporte a un proyecto inmobiliario. 321 lo desarrolla y tú participas de lo que produce.\n\nNo todos los terrenos "
-                      "encajan. Con la ubicación, el tamaño y las escrituras te decimos con honestidad si el tuyo sí.\n\nEscríbenos PARADO por "
-                      "WhatsApp."),
+                      "como aporte a un proyecto inmobiliario de 321. Recibes unidades terminadas, un porcentaje de las ventas o las dos cosas, siempre con fideicomiso.\n\nNo todos los terrenos encajan: "
+                      "buscamos en Quito y los valles, desde 600 m² y con escrituras al día. Si tiene una construcción, también lo analizamos.\n\n"
+                      "Escríbenos PARADO por WhatsApp y te decimos con honestidad si el tuyo encaja."),
             "promete": "Una respuesta honesta sobre si el terreno encaja. Dice de frente que no todos encajan."}
 
 
@@ -182,84 +186,86 @@ def ap_byron() -> dict:
     esc = 1080 / 972
     cuerpo = f"""<div class="f"><img src="{foto("byron")}" style="position:absolute;width:{1152 * esc:.0f}px;left:{-180 * esc:.0f}px;top:{-510 * esc:.0f}px"></div>
 <div class="b"><div class="t serif">Primero vendemos.<br><i>Después construimos.</i></div>
-<div class="fila">{boton("SOCIO")}<div class="p sans">Tu terreno entra como aporte.<br>321 diseña, construye y vende.</div></div></div>
+<div class="fila">{boton("SOCIO")}<div class="p sans">Tu terreno entra como aporte,<br>siempre con fideicomiso.</div></div></div>
 <div class="rot" style="right:24px;top:980px;color:#fff;opacity:.8">Byron Cujano, CEO de 321 · foto real</div>"""
     css = f"""body{{background:{TINTA}}}.f{{position:absolute;left:0;top:0;width:1080px;height:1010px;overflow:hidden}}
 .b{{position:absolute;left:64px;right:64px;top:1030px;color:{CREMA}}}.t{{font-size:72px;line-height:.98}}.t i{{color:#e9b48f}}
 .p{{font-size:24px;line-height:1.3;text-align:right;opacity:.9}}.fila{{display:flex;justify-content:space-between;align-items:center;margin-top:22px}}"""
     return {"html": base(cuerpo, css), "angulo": "Byron de frente: el método", "diseno": "Foto de Byron entero arriba, texto en bloque oscuro abajo",
-            "foto": "byron", "ref": "quillay", "palabra": "SOCIO", "origen": ["metodo", "aporte"],
+            "foto": "byron", "ref": "quillay", "palabra": "SOCIO", "origen": ["metodo", "aporte", "byron"],
             "titulo": "Primero vendemos, después construimos",
             "texto": ("Soy Byron Cujano, de 321 Soluciones Inmobiliarias. Desarrollamos proyectos con un método: primero vendemos en planos, "
-                      "después construimos.\n\nSi tienes un terreno, puede entrar como aporte: nosotros diseñamos, construimos y vendemos, y tú "
-                      "participas de lo que produce. La forma de participar se define con los números de tu lote.\n\nEscríbenos SOCIO por "
+                      "después construimos.\n\nSi tienes un terreno en Quito o en los valles, desde 600 m², puede entrar como aporte: nosotros "
+                      "diseñamos, construimos, vendemos y gestionamos todo. Tú recibes unidades terminadas, un porcentaje de las ventas o las dos cosas, siempre con fideicomiso.\n\nEscríbenos SOCIO por "
                       "WhatsApp y cuéntanos dónde está tu terreno."),
             "promete": "El método de 321 (vender en planos antes de construir). El texto está en primera persona: Byron debe aprobarlo como suyo."}
 
 
 def ap_califica() -> dict:
     filas = "".join(f'<div class="fl"><span class="n mono">{n}</span><span class="q sans">{q}</span><span class="cj"></span></div>'
-                    for n, q in [("01", "Dónde está"), ("02", "De qué tamaño es"), ("03", "Escrituras al día y a tu nombre")])
+                    for n, q in [("01", "En Quito o los valles"), ("02", "Desde 600 m²"), ("03", "Escrituras al día y a tu nombre"), ("04", "El precio que esperas por él")])
     cuerpo = f"""<div class="top">{marca(TINTA, "icono")}<div class="mono fx">FICHA · TERRENO PARA DESARROLLO</div></div>
 <div class="t serif">¿Tu terreno<br><i>califica?</i></div><div class="f"></div><div class="rot" style="right:64px;top:548px;color:{TINTA};opacity:.6">foto real</div>
 <div class="l">{filas}</div>
-<div class="p sans">Con esos tres datos te decimos con honestidad si encaja para un desarrollo.</div>
+<div class="p sans">Con esos cuatro datos te decimos con honestidad si encaja. Si tiene una construcción, también lo analizamos.</div>
 <div class="bt">{boton("CALIFICA", TINTA, CREMA)}</div>"""
     css = f"""body{{background:{CREMA};color:{TINTA}}}.top{{position:absolute;left:64px;right:64px;top:56px;display:flex;justify-content:space-between;align-items:center}}
 .fx{{font-size:17px;letter-spacing:.12em;opacity:.7}}.t{{position:absolute;left:64px;top:170px;font-size:138px;line-height:.92}}.t i{{color:{MADERA}}}
 .f{{position:absolute;right:64px;top:170px;width:330px;height:370px;border-radius:18px;background:url({foto("limpio")}) center 70%/cover}}
 .l{{position:absolute;left:64px;right:64px;top:590px;border-top:3px solid {TINTA}}}
-.fl{{display:flex;align-items:center;gap:26px;padding:26px 0;border-bottom:2px solid rgba(20,18,16,.25)}}.n{{font-size:24px;color:{MADERA}}}
-.q{{font-size:46px;font-weight:700;flex:1;letter-spacing:-.01em}}.cj{{width:44px;height:44px;border:3px solid {TINTA};border-radius:8px}}
-.p{{position:absolute;left:64px;right:64px;top:960px;font-size:31px;line-height:1.3}}.bt{{position:absolute;left:64px;bottom:64px}}"""
-    return {"html": base(cuerpo, css), "angulo": "Requisitos claros: tres datos", "diseno": "Ficha técnica en papel claro, con casillas",
-            "foto": "limpio", "ref": "puntodestino", "palabra": "CALIFICA", "origen": ["datos"],
+.fl{{display:flex;align-items:center;gap:26px;padding:20px 0;border-bottom:2px solid rgba(20,18,16,.25)}}.n{{font-size:24px;color:{MADERA}}}
+.q{{font-size:42px;font-weight:700;flex:1;letter-spacing:-.01em}}.cj{{width:44px;height:44px;border:3px solid {TINTA};border-radius:8px}}
+.p{{position:absolute;left:64px;right:64px;top:1024px;font-size:30px;line-height:1.3}}.bt{{position:absolute;left:64px;bottom:64px}}"""
+    return {"html": base(cuerpo, css), "angulo": "Requisitos claros: cuatro datos", "diseno": "Ficha técnica en papel claro, con casillas",
+            "foto": "limpio", "ref": "puntodestino", "palabra": "CALIFICA", "origen": ["datos", "byron"],
             "titulo": "¿Tu terreno califica para un desarrollo?",
-            "texto": ("Para saber si un terreno sirve para un proyecto inmobiliario hacen falta tres datos:\n\n1. Dónde está.\n2. De qué tamaño "
-                      "es.\n3. Si está a tu nombre, con las escrituras al día.\n\nCon eso te decimos con honestidad si encaja para un desarrollo "
-                      "de 321 y cómo podrías participar.\n\nEscríbenos CALIFICA por WhatsApp con esos tres datos."),
-            "promete": "Una respuesta con tres datos. No dice zonas ni tamaño mínimo porque no están definidos en el sistema: cuando Byron los dé, esta pieza los lleva escritos (es lo que hacen los referentes)."}
+            "texto": ("Para saber si un terreno sirve para un proyecto de 321 hacen falta cuatro datos:\n\n1. Dónde está: buscamos en Quito y los "
+                      "valles.\n2. De qué tamaño es: desde 600 m².\n3. Si está a tu nombre, con las escrituras al día.\n4. Cuánto esperas por "
+                      "él.\n\nSi tiene una construcción, también lo analizamos. Con eso te decimos con honestidad si encaja y cómo podrías "
+                      "participar: unidades terminadas, un porcentaje de las ventas o las dos cosas, siempre con fideicomiso.\n\nEscríbenos CALIFICA por WhatsApp con esos cuatro datos."),
+            "promete": "Una respuesta honesta con cuatro datos. Lleva escritos los requisitos que dio Byron: Quito y valles, desde 600 m², escrituras al día y el precio que espera."}
 
 
 def ap_opciones() -> dict:
     ops = "".join(f'<div class="o"><div class="n mono">{n}</div><div class="a sans">{a}</div><div class="s sans">{s}</div></div>'
-                  for n, a, s in [("01", "Aporte", "con participación"), ("02", "Permuta", "por unidades"), ("03", "Venta", "")])
+                  for n, a, s in [("01", "Unidades", "terminadas"), ("02", "Porcentaje", "de las ventas"), ("03", "Mixto", "unidades y porcentaje")])
     cuerpo = f"""<div class="f"></div><div class="rot" style="right:24px;top:392px;color:#fff;opacity:.7">foto real</div>
 <div class="t sans">Vender no es la única salida.</div><div class="os">{ops}</div>
-<div class="p sans">Cada una conviene según el caso. Vemos cuál te conviene a ti.</div>
+<div class="p sans">Siempre con fideicomiso. Cuál y cuánto se define con el avalúo y el precio que esperas.</div>
 <div class="fila">{boton("OPCIONES")}{marca()}</div>"""
     css = f"""body{{background:{TINTA};color:{CREMA}}}.f{{position:absolute;left:0;top:0;width:1080px;height:430px;background:url({foto("estructura")}) center 42%/cover}}
 .t{{position:absolute;left:64px;right:64px;top:476px;font-size:96px;font-weight:800;line-height:.98;letter-spacing:-.025em}}
 .os{{position:absolute;left:64px;right:64px;top:720px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}}
-.o{{border-top:4px solid {MADERA};padding-top:16px}}.n{{font-size:20px;color:#e9b48f}}.a{{font-size:54px;font-weight:700;margin-top:6px}}.s{{font-size:25px;opacity:.8}}
+.o{{border-top:4px solid {MADERA};padding-top:16px}}.n{{font-size:20px;color:#e9b48f}}.a{{font-size:48px;font-weight:700;margin-top:6px}}.s{{font-size:25px;opacity:.8}}
 .p{{position:absolute;left:64px;right:64px;top:960px;font-size:31px;line-height:1.3;opacity:.92}}
 .fila{{position:absolute;left:64px;right:64px;bottom:64px;display:flex;justify-content:space-between;align-items:center}}"""
-    return {"html": base(cuerpo, css), "angulo": "Tres caminos: aporte, permuta o venta", "diseno": "Cartel oscuro tipográfico con franja de foto",
-            "foto": "estructura", "ref": "brocksa", "ref2": "korn", "palabra": "OPCIONES", "origen": ["esquemas"],
-            "titulo": "Tres formas de sacarle valor a tu terreno",
-            "texto": ("Hay más de una forma de sacarle valor a un terreno:\n\n· Aporte con participación en el proyecto.\n· Permuta por unidades.\n"
-                      "· Venta.\n\nCada una conviene según el caso: la zona, el tamaño y lo que se puede construir.\n\nEscríbenos OPCIONES por "
-                      "WhatsApp, cuéntanos dónde está tu terreno y vemos cuál te conviene a ti."),
-            "promete": "Que existen tres esquemas y que se ayuda a elegir. No promete cuál se le ofrecerá ni cuánto recibe en cada uno."}
+    return {"html": base(cuerpo, css), "angulo": "Tres salidas, siempre con fideicomiso", "diseno": "Cartel oscuro tipográfico con franja de foto",
+            "foto": "estructura", "ref": "brocksa", "ref2": "korn", "palabra": "OPCIONES", "origen": ["byron"],
+            "titulo": "Tres salidas para el dueño de un terreno",
+            "texto": ("Si tienes un terreno, venderlo no es la única salida. Al aportarlo a un proyecto de 321 hay tres:\n\n· Unidades terminadas "
+                      "del proyecto.\n· Un porcentaje de las ventas.\n· Mixto: unidades y porcentaje.\n\nCuál y cuánto se define con el avalúo y "
+                      "con el precio que esperas por tu terreno. Siempre se hace con fideicomiso.\n\nBuscamos terrenos en Quito y los valles, "
+                      "desde 600 m². Escríbenos OPCIONES por WhatsApp y cuéntanos dónde está el tuyo."),
+            "promete": "Que hay tres salidas (unidades, porcentaje de las ventas o mixto) y que siempre se hace con fideicomiso. No dice cuánto: se define con el avalúo y el precio que el dueño espera."}
 
 
 def ap_equipo() -> dict:
     cuerpo = f"""<div class="f"></div><div class="v"></div><div class="top">{marca()}</div>
 <div class="rot" style="right:24px;top:960px;color:#fff;opacity:.75">foto real · inicio de obra</div>
 <div class="b"><div class="t sans">Tú pones el terreno.<br>La obra la pone nuestro equipo.</div>
-<div class="fila">{boton("OBRA")}<div class="s sans">Diseño, construcción<br>y venta: 321.</div></div></div>"""
+<div class="fila">{boton("OBRA")}<div class="s sans">Diseño, permisos,<br>construcción y venta: 321.</div></div></div>"""
     css = f""".f{{position:absolute;left:0;top:0;width:1080px;height:1000px;background:url({foto("retro")}) center 55%/cover}}
 .v{{position:absolute;left:0;top:0;width:1080px;height:260px;background:linear-gradient(180deg,rgba(20,18,16,.6),rgba(20,18,16,0))}}
 .top{{position:absolute;left:64px;top:56px}}.b{{position:absolute;left:0;right:0;top:1000px;bottom:0;background:{MADERA};color:#fff;padding:38px 64px 0}}
 .t{{font-size:62px;font-weight:800;line-height:1.04;letter-spacing:-.02em}}.fila{{display:flex;justify-content:space-between;align-items:center;margin-top:26px}}
 .s{{font-size:25px;line-height:1.25;text-align:right;opacity:.95}}"""
     return {"html": base(cuerpo, css), "angulo": "La obra la hace el equipo de 321", "diseno": "Foto de obra con barra inferior de color",
-            "foto": "retro", "ref": "step_aporta", "palabra": "OBRA", "origen": ["aporte"],
+            "foto": "retro", "ref": "step_aporta", "palabra": "OBRA", "origen": ["aporte", "byron"],
             "titulo": "Tú pones el terreno, nosotros la obra",
-            "texto": ("Desarrollar un terreno pide diseño, permisos, construcción y venta. Si tú tienes el terreno, eso lo pone 321.\n\nTu terreno "
-                      "entra al proyecto como aporte y participas de lo que produce. La forma de participar se define con los números de tu "
-                      "lote.\n\nEscríbenos OBRA por WhatsApp y cuéntanos dónde está y de qué tamaño es."),
-            "promete": "Que 321 pone diseño, construcción y venta. «Permisos» aparece solo en el texto: confirmar que 321 los gestiona en un aporte."}
+            "texto": ("Desarrollar un terreno pide diseño, permisos, construcción y venta. Si tú tienes el terreno, todo eso lo gestiona 321.\n\n"
+                      "Tu terreno entra al proyecto como aporte, siempre con fideicomiso, y recibes unidades terminadas, un porcentaje de las ventas o las dos cosas.\n\nBuscamos en Quito y los valles, "
+                      "desde 600 m². Escríbenos OBRA por WhatsApp y cuéntanos dónde está y de qué tamaño es."),
+            "promete": "Que 321 gestiona todo: diseño, permisos, construcción y venta (confirmado por Byron el 12-nov: «321 gestiona todo»)."}
 
 
 def ap_dibujo() -> dict:
@@ -273,7 +279,7 @@ def ap_dibujo() -> dict:
            f'<path d="M150 800h780" stroke-dasharray="14 10" stroke-width="2.5"/></svg>')
     cuerpo = f"""<div class="f"></div><div class="v"></div>{svg}<div class="top">{marca()}</div>
 <div class="t serif">Donde hoy hay un terreno,<br><i>puede haber un proyecto.</i></div>
-<div class="b"><div class="p sans">Revisamos qué se puede construir en el tuyo. Si encaja, entra como aporte y 321 lo desarrolla.</div>{boton("PROYECTO")}</div>
+<div class="b"><div class="p sans">Revisamos qué se puede construir en el tuyo. Si encaja, entra como aporte, con fideicomiso, y 321 lo desarrolla.</div>{boton("PROYECTO")}</div>
 <div class="rot" style="right:24px;bottom:18px;color:#fff;opacity:.7">dibujo sobre foto real · no es un proyecto aprobado</div>"""
     css = f""".f{{position:absolute;inset:0;background:url({foto("huellas")}) center top/cover}}
 .v{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.55) 0,rgba(20,18,16,.05) 30%,rgba(20,18,16,0) 58%,rgba(20,18,16,.92) 82%)}}
@@ -281,11 +287,11 @@ def ap_dibujo() -> dict:
 .t{{position:absolute;left:64px;right:40px;top:132px;font-size:78px;line-height:1;color:#fff}}.t i{{color:#f3c9a8}}
 .b{{position:absolute;left:64px;right:64px;bottom:64px;color:{CREMA}}}.p{{font-size:31px;line-height:1.3;margin-bottom:26px}}"""
     return {"html": base(cuerpo, css), "angulo": "Ver el proyecto donde hoy hay tierra", "diseno": "Foto real con un edificio dibujado en línea encima",
-            "foto": "huellas", "ref": "step_dibujo", "palabra": "PROYECTO", "origen": ["revision", "aporte"],
+            "foto": "huellas", "ref": "step_dibujo", "palabra": "PROYECTO", "origen": ["revision", "aporte", "byron"],
             "titulo": "Donde hoy hay un terreno puede haber un proyecto",
-            "texto": ("Un terreno vacío también es un proyecto que todavía no se ha dibujado.\n\nRevisamos qué se puede construir en el tuyo según "
-                      "la normativa. Si encaja, entra como aporte: 321 lo diseña, lo construye y lo vende, y tú participas de lo que produce.\n\n"
-                      "Escríbenos PROYECTO por WhatsApp y envíanos la ubicación."),
+            "texto": ("Un terreno vacío también es un proyecto que todavía no se ha dibujado.\n\nSi está en Quito o en los valles y tiene desde "
+                      "600 m², revisamos qué se puede construir según la normativa. Si encaja, entra como aporte con fideicomiso: 321 lo diseña, lo "
+                      "construye y lo vende, y tú recibes unidades terminadas, un porcentaje de las ventas o las dos cosas.\n\nEscríbenos PROYECTO por WhatsApp y envíanos la ubicación."),
             "promete": "Revisar qué se puede construir. El edificio es un dibujo y la pieza lo dice; no representa una obra de 321 ni lo que se haría en su lote."}
 
 
