@@ -5,6 +5,11 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-12 (tarde) · Estado: CI en rojo, DNS de n8n intermitente, migración a R2
+- **`gh` listo** (sesión de Byron como `bcujano`). **La revisión automática de `main` está en rojo en las últimas 8 corridas** (desde `828c56c4`, 11-nov). Causa (ADS la leyó del registro): regla «rutas con sesión que usan `getServiceClient()`» en `cron/director` (b1d288b5, Marketing), `cron/metricas` (c1bc0a33, Marketing) y `leads/[id]` (73ebabd3, Seguimiento). Dueños avisados; no son de Infraestructura. Pruebas: 416 pasan.
+- **n8n con DNS intermitente (`EAI_AGAIN`)** desde las 22:26 UTC del 12-nov: Seguimiento V6.1, Motor, Post Pro y Academy fallan en ticks alternos (el siguiente tick sale bien; no se pierde dato, se retrasa). Segunda vez (la primera: 11-nov 04:46–05:32 UTC, 45 min seguidos). Resuelven bien desde la PC; es el resolvedor del contenedor de Railway. Propuesta pendiente de Byron: activar reintento (3 intentos, 5 s) en los nodos HTTP que llaman a crm/academy/postpro de esos 4 workflows, con respaldo previo; y/o abrir caso con Railway.
+- **Migración a R2:** copia re-sincronizada (R2 = Supabase, 0 faltantes; la fábrica sigue creando archivos nuevos en Supabase). Cola: de 137 filas con Supabase se pasó a 74, todas de la fábrica `ia` (41 pendiente, 33 por_aprobar). Black Friday orgánico, anuncios-321/byron/aiuda: ya en R2. Supabase Storage hoy ≈3,8 GB; objetivo <1 GB.
+
 ## 2026-11-11 (noche) · Meta de Byron: volver a los límites del plan gratis (Pro fue solo la salida de emergencia)
 **Corrección:** el 402 NO fue el cambio de plan; fue el bloqueo por pasar los límites gratis. Byron pasó a Pro para destrabar. Meta: bajar consumo
 hasta caber otra vez en el plan gratis y volver a él (el ciclo Pro termina el 11-dic).
