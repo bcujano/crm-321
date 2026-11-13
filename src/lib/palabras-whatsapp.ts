@@ -6,7 +6,9 @@ import redes from '@/data/black-friday-palabras.json'
 import mercado from '@/data/mercado-percentiles.json'
 
 /** `precios`: códigos de la lista única de precios (lib/precios) que la pieza promete; se leen en vivo, nunca se escriben aquí. */
-export interface PalabraWhatsApp { palabra: string; black_friday: boolean; promesa: string; entrega: string; datos?: string[]; precios?: string[] }
+/** `familia`: la pieza es de otro público (aporte_terreno = dueños que aportan su terreno, pauta de aportantes del 2026-11-12): el agente
+ *  aplica su filtro propio y el lead se clasifica en esa familia. */
+export interface PalabraWhatsApp { palabra: string; black_friday: boolean; promesa: string; entrega: string; datos?: string[]; precios?: string[]; familia?: 'aporte_terreno' }
 
 const PALABRAS: PalabraWhatsApp[] = [
   ...(propias.palabras as PalabraWhatsApp[]),
@@ -52,7 +54,9 @@ export function bloquePalabra(p: PalabraWhatsApp, ahora = Date.now(), precios: {
   return [
     `PALABRA CLAVE DE CAMPAÑA: el cliente escribió «${p.palabra}» desde una pieza de 321 que le prometió: ${p.promesa}.`,
     `En tu respuesta CUMPLE esa promesa: ${p.entrega}`,
-    'Usa solo cifras del CATÁLOGO y de los datos de este bloque; si falta un dato, pídelo en una sola pregunta.',
+    p.familia === 'aporte_terreno'
+      ? 'Este cliente es un APORTANTE DE TERRENO: no le pidas dinero, 50 % ni fecha de arranque. Nunca des cifras, porcentajes ni avalúos. En datos_lead.servicio escribe «aporte de terreno» seguido del precio que espera si ya lo dijo.'
+      : 'Usa solo cifras del CATÁLOGO y de los datos de este bloque; si falta un dato, pídelo en una sola pregunta.',
     p.black_friday ? (bf ? 'Esta pieza es de Black Friday: aplica lo que dice el bloque de la oferta vigente.' : 'Esta pieza era de Black Friday y ya terminó: da el precio normal y no menciones descuentos.') : 'Esta pieza no es de Black Friday: no menciones descuentos.',
     ...lineasPrecio,
     ...((p.datos || []).includes('airroi') ? ['', datosAirroi()] : []),

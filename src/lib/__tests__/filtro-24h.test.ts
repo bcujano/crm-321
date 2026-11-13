@@ -33,3 +33,16 @@ describe('textos', () => {
     expect(textoPaso(3, base)).toMatch(/^Hola María, este es mi último mensaje/)
   })
 })
+
+describe('aportantes de terreno (2026-11-12)', () => {
+  const ap = { id: 'x', nombre: 'Rosa', telefono: '0999999999', stage: 'nuevo', ultimo_inbound_at: null, familia: 'aporte_terreno' }
+  it('no le pide dinero ni fecha: terreno y precio', () => {
+    expect(faltantes({ ...ap, ubicacion_proyecto: 'Cumbayá', tiene_terreno: true, metros_cuadrados: 900 })).toEqual(['el precio que esperas por él'])
+    expect(faltantes({ ...ap, ubicacion_proyecto: 'Cumbayá', tiene_terreno: true, metros_cuadrados: 900, servicio_detalle: 'aporte de terreno, pide $250.000' })).toEqual([])
+  })
+  it('el ultimátum no habla del 50 %', () => {
+    const t = textoPaso(3, ap)
+    expect(t).not.toContain('50 %')
+    expect(t).toContain('600 m²')
+  })
+})

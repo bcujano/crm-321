@@ -97,6 +97,62 @@
       "precios": [
         "INFORME_LOTE"
       ]
+    },
+    {
+      "palabra": "APORTE",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "que su terreno puede entrar como aporte a un proyecto de 321 (321 diseña, construye y vende; el dueño participa de lo que produce) y que la forma de participar se define con los números de su lote",
+      "entrega": "Confirma en una línea que su terreno puede entrar como aporte y que la forma de participar se define con los números de su lote. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "POTENCIAL",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "una revisión sin costo de qué se puede construir en su terreno (usos, alturas y edificabilidad), solo para terrenos de Quito, para ver si le conviene venderlo, permutarlo o aportarlo",
+      "entrega": "Dile que en Quito revisamos sin costo qué se puede construir con la ubicación o la clave catastral, y que esa revisión la hace un especialista de 321 cuando tenga sus datos. Fuera de Quito no ofrezcas la revisión. No des avalúos ni precios. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "PARADO",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "una respuesta honesta sobre si su terreno heredado o guardado encaja como aporte a un proyecto inmobiliario; no todos encajan",
+      "entrega": "Dile con honestidad que no todos los terrenos encajan y que con sus datos le decimos si el suyo sí. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "SOCIO",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "el método de 321 para desarrollar con su terreno como aporte: primero se vende en planos, después se construye",
+      "entrega": "Explica en una línea el método: primero se vende en planos y después se construye; su terreno entra como aporte y participa de lo que produce. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "CALIFICA",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "saber si su terreno califica para un proyecto de 321 con tres datos: dónde está, de qué tamaño es y si tiene escrituras al día a su nombre",
+      "entrega": "Dile que con sus datos le respondes con honestidad si su terreno califica. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "OPCIONES",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "que hay más de una forma de sacarle valor a su terreno (aporte con participación, permuta por unidades o venta) y que se le ayuda a ver cuál le conviene",
+      "entrega": "Dile que cuál le conviene depende de la zona, el tamaño y lo que se puede construir, y que eso lo define el especialista con sus datos. No digas qué recibiría en cada forma. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "OBRA",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "que si él pone el terreno, 321 pone el diseño, los permisos, la construcción y la venta, y él participa de lo que produce",
+      "entrega": "Confirma que 321 gestiona todo (diseño, permisos, construcción y venta) y que la forma de participar se define con los números de su lote. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "PROYECTO",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "revisar qué se puede construir en su terreno según la normativa y, si encaja, que entre como aporte a un proyecto que 321 diseña, construye y vende",
+      "entrega": "Dile que revisamos qué se puede construir en su terreno y, si encaja, puede entrar como aporte. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
     }
   ]
 }

@@ -32,3 +32,17 @@ describe('palabras clave por WhatsApp', () => {
     expect(bloquePalabra(detectarPalabra('INFORME')!, Date.now(), [])).toContain('sin precio cargado')
   })
 })
+
+describe('palabras de aportantes de terreno', () => {
+  it('las 8 se reconocen y llevan la familia', () => {
+    for (const w of ['APORTE', 'POTENCIAL', 'PARADO', 'SOCIO', 'CALIFICA', 'OPCIONES', 'OBRA', 'PROYECTO']) {
+      const p = detectarPalabra(`Hola, ${w.toLowerCase()}`)
+      expect(p?.familia).toBe('aporte_terreno')
+      expect(bloquePalabra(p!)).toContain('APORTANTE DE TERRENO')
+      expect(bloquePalabra(p!)).not.toContain('CATÁLOGO')
+    }
+  })
+  it('una frase con la palabra no dispara', () => {
+    expect(detectarPalabra('tengo una obra parada en Cumbayá')).toBeNull()
+  })
+})

@@ -12,6 +12,7 @@ import { leerOfertaYBonos, yaMencionada } from '@/lib/oferta-agente-servidor'
 import { bloqueBonos, bloqueCondiciones } from '@/lib/bonos-agente'
 import { bloquePalabra, detectarPalabra } from '@/lib/palabras-whatsapp'
 import { listaDePrecios } from '@/lib/precios/servidor'
+import { SERVICIO_DE_FAMILIA } from '@/lib/clasificacion'
 
 function secretoValido(request: NextRequest) {
   const s = request.headers.get('x-webhook-secret') || ''
@@ -38,6 +39,11 @@ ${oferta}`
       ctx.instrucciones += `
 
 ${bloquePalabra(palabra, Date.now(), precios)}`
+      // Pieza de otro público (aportantes de terreno): el lead queda en esa familia desde ya, aunque el agente aún no haya resumido su interés.
+      if (palabra.familia && hist?.lead_id) {
+        await getServiceClient().from('leads').update({ familia: palabra.familia, service_type: SERVICIO_DE_FAMILIA[palabra.familia] })
+          .eq('id', hist.lead_id).in('familia', ['sin_clasificar', palabra.familia]).then(() => undefined, () => undefined)
+      }
     }
     return NextResponse.json(hist ? { ...ctx, historial_seguimiento: hist.texto, lead: { id: hist.lead_id, nombre: hist.nombre, etapa: hist.etapa, proyecto: hist.proyecto, no_contactar: hist.no_contactar } } : ctx)
   } catch (e) {

@@ -27,8 +27,11 @@ const PAGINA_COTIZA = 'https://cotiza.321archlab.com'
 type LeadFiltro = {
   id: string; nombre: string | null; telefono: string | null; stage: string; tags?: string[] | null; familia?: string | null; es_prueba?: boolean | null
   ultimo_inbound_at: string | null; ubicacion_proyecto?: string | null; tiene_terreno?: boolean | null; presupuesto_estimado?: number | null
-  service_type?: string | null; servicio_detalle?: string | null; plazo_inicio?: string | null
+  service_type?: string | null; servicio_detalle?: string | null; plazo_inicio?: string | null; metros_cuadrados?: number | null
 }
+
+/** Dueño que aporta su terreno (pauta de aportantes, 2026-11-12): su filtro no es dinero ni fecha sino el terreno y su precio. */
+export const esAportante = (l: LeadFiltro) => l.familia === 'aporte_terreno'
 
 /** Hora de Quito (UTC-5 todo el año) en minutos desde la medianoche. */
 const minQuito = (t: number) => { const d = new Date(t - 5 * H); return d.getUTCHours() * 60 + d.getUTCMinutes() }
@@ -53,6 +56,13 @@ export function horario(T: number) {
 /** Lo que le falta para calificar, en palabras del cliente. */
 export function faltantes(l: LeadFiltro): string[] {
   const f: string[] = []
+  if (esAportante(l)) {
+    if (!l.ubicacion_proyecto) f.push('la ubicación exacta de tu terreno (el pin de Google Maps sirve)')
+    if (!l.metros_cuadrados) f.push('el tamaño del terreno en m²')
+    if (l.tiene_terreno !== true) f.push('si tiene escrituras a tu nombre')
+    if (!/\$\s?\d|precio|\d\s?(mil|usd|d[oó]lares)/i.test(String(l.servicio_detalle || ''))) f.push('el precio que esperas por él')
+    return f
+  }
   if (!l.ubicacion_proyecto) f.push('en qué ciudad sería')
   if (l.tiene_terreno !== true) f.push('si tienes terreno propio con escrituras')
   if (!l.presupuesto_estimado) f.push('con cuánto cuentas para arrancar')
@@ -66,6 +76,11 @@ export function textoPaso(paso: 1 | 2 | 3, l: LeadFiltro): string {
   const n = primerNombre(l.nombre)
   const hola = n === 'buen día' ? 'Hola' : `Hola ${n}`
   const falta = lista(faltantes(l))
+  if (esAportante(l)) {
+    if (paso === 1) return `${hola}, ¿pudiste ver mi mensaje? Para revisar si tu terreno encaja en un proyecto de 321 me falta saber ${falta}. Con eso te respondo enseguida.`
+    if (paso === 2) return `${hola}, te escribo otra vez para no dejar tu consulta a medias. Respóndeme ${falta} y te digo si tu terreno encaja.`
+    return `${hola}, este es mi último mensaje. Buscamos terrenos desde 600 m², con escrituras a nombre del dueño, en Quito y sus valles (o en zonas turísticas, para cargotectura). Si tu terreno encaja, respóndeme hoy con ${falta} y un especialista de 321 lo revisa contigo. Si no, cierro tu solicitud; cuando quieras, escríbenos.`
+  }
   if (paso === 1) return `${hola}, ¿pudiste ver mi mensaje? Para darte el precio exacto de tu proyecto me falta saber ${falta}. Con eso te respondo enseguida.`
   if (paso === 2) return `${hola}, te escribo otra vez para no dejar tu consulta a medias. Respóndeme ${falta} y hoy mismo te digo si tu proyecto aplica y cuánto costaría.`
   const pagina = esCargotectura(l) === true ? PAGINA_CARGO : PAGINA_COTIZA
@@ -80,7 +95,7 @@ export async function filtro24h(opts: { simular?: boolean; ahora?: number } = {}
   const db = getServiceClient()
   // 48 h: el cierre puede caer de noche y la vigilancia no corre de madrugada; con 30 h el lead se salía antes de cerrarlo (MSS, 2026-11-11).
   const desde = new Date(ahora - 48 * H).toISOString()
-  const campos = 'id,nombre,telefono,stage,tags,familia,es_prueba,ultimo_inbound_at,ubicacion_proyecto,tiene_terreno,presupuesto_estimado,service_type,servicio_detalle,no_contactar,pausa_hasta'
+  const campos = 'id,nombre,telefono,stage,tags,familia,es_prueba,ultimo_inbound_at,ubicacion_proyecto,tiene_terreno,presupuesto_estimado,service_type,servicio_detalle,metros_cuadrados,no_contactar,pausa_hasta'
   const { data: leads, error } = await db.from('leads').select(campos).in('stage', ['nuevo', 'contactado'])
     .gte('ultimo_inbound_at', desde).or('no_contactar.is.null,no_contactar.eq.false').limit(200)
   if (error) throw new Error(error.message)
