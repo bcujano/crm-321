@@ -72,6 +72,24 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-14 · LA PAUTA ESTÁ PARADA (leído con el conector de anuncios; 13-nov completo, 14-nov parcial)** · La cuenta Le Paysage
+  `459024445362530` sigue `UNSETTLED` (saldo sin pagar): Meta dejó de entregar el 13-nov. Gasto por día: 13-nov **$0,24** (esperar
+  $0,22 · 41 impresiones; obra $0,02 · 2) y 14-nov **$0** en los 6 anuncios. Campaña acumulada 10→14-nov: **$11,32**. Techo de $6/día:
+  sin pasarse. Byron: ninguna campaña con gasto en el periodo. AiUDA: 4 campañas en pausa, $0. Ningún anuncio rechazado.
+  - Estado: o3-esperar y o3-obra ACTIVE (sin entregar por la cuenta); tachado, reloj, byron y modelos PAUSED. El turno 2 no se aplicó.
+  - Acumulado 10→14-nov (gasto · impresiones · alcance · frecuencia · clics al enlace · costo por clic al enlace · conversaciones ·
+    costo por conversación): tachado $4,97 · 1.488 · 1.182 · 1,26 · 48 · $0,10 · **13** · $0,38 | reloj $2,04 · 386 · 321 · 1,20 · 8 ·
+    $0,26 · **8** · $0,26 | esperar $3,78 · 521 · 420 · 1,24 · 6 · $0,63 · 4 · **$0,95** | obra $0,48 · 87 · 74 · 1,18 · 2 · $0,24 · 2 ·
+    $0,24 | byron $0,05 · 6 · 0 conversaciones | modelos $0 · 0. (Esta vez son clics al enlace, no todos los clics como en días anteriores.)
+  - CRM desde el 10-nov: 32 leads; **20 con `ctwa_clid`** (9 del 10, 6 del 11, 5 del 12; **ninguno el 13 ni el 14**). Por anuncio:
+    tachado 12 (5 contactado, 6 cerrado perdido, **1 calificado**), esperar 4 (**los 4 cerrado perdido**), reloj 3 (1 contactado, 2
+    cerrado perdido), obra 1 (cerrado perdido). `meta_eventos`: 20 LeadSubmitted y 1 QualifiedLead enviados, 0 fallidos, 0 Purchase.
+    Cobros de esos leads: ninguno.
+  - **Propuesta (espera el «dale»):** 1) Byron paga el saldo de Le Paysage; sin eso nada corre. 2) Al reanudar, no volver al turno 2
+    tal cual: apagar esperar ($0,95 por conversación, más del doble de reloj y tachado; sus 4 leads cerrados perdidos) y encender
+    tachado + o3-tradicional junto a obra, $3/día. 3) Con 3–4 días perdidos, el corte del 18-nov no tendrá datos de byron ni modelos:
+    o se corre su turno al reanudar o se descartan. CI de `main` en verde al subir esta línea.
+
 - **2026-11-13 · CORTE DE 72 H (leído 13:18 Ecuador; 10, 11 y 12-nov completos, 13-nov parcial)** · El conector de anuncios dio error
   en 5 intentos; las cifras se leyeron directo de la API de Meta (Graph v22, solo lectura, la misma llave del CRM). Gasto por día
   (todo 321): 10-nov $4,48 · 11-nov $2,89 · **12-nov $3,70** · 13-nov $0,21 hasta la lectura. Techo de $6/día: sin pasarse. Byron y
