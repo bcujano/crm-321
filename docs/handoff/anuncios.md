@@ -5,6 +5,18 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## Rotación BF cargotectura · turno 2 NO aplicado: cuenta con saldo pendiente (2026-11-14, tarea programada)
+- **Bloqueo:** Meta rechazó pausar o3-esperar y o3-obra: «Ad account status is ineligible to manage ads» (código 200, subcódigo
+  2490592). La cuenta Le Paysage `459024445362530` figura `UNSETTLED` (saldo sin pagar; mismo estado en Eccentric, Artelocuencia y
+  SIP MEDICAL de 321). No se activó o3-byron ni o3-modelos: no se tocó nada. **Byron:** pagar el saldo en Facebook → Facturación
+  ([ayuda](https://www.facebook.com/business/help/422289316306981)) y luego correr el turno 2 a mano o pedírselo a esta sesión.
+- **Turno 1, cifras de Meta (11 al 13 nov, por anuncio):** o3-esperar · PRECIO: $3,56 · 480 impresiones · 34 clics · 4 conversaciones ·
+  o3-obra · TERRENO: $0,39 · 55 · 2 · 1 · o3-tachado · TERRENO: $2,89 · 903 · 92 · 7 · o3-byron · CEO, o3-modelos · PRECIO y
+  o3-reloj · PRECIO: $0 · 0 · 0 · sin conversaciones.
+- **Estado al cerrar (releído de Meta después del intento):** o3-esperar ACTIVE y o3-obra ACTIVE, ambos con 0 impresiones y $0 hoy
+  14-nov (la cuenta no está entregando); o3-byron, o3-modelos, o3-tachado y o3-reloj PAUSED. o3-modelos no se pudo probar (seguía con
+  0 impresiones el 10 y 11).
+
 ## Aportantes de terreno: definiciones de Byron y cómo se maneja el aporte (2026-11-12)
 Byron, textual: «1. porcentaje, unidades o ambos. hay que negociar. pero investiga como deberiamos manejar eso, que opciones existen, como
 lo hacen los desarrolladores exitosos. --- 2. zonas: para desarrollo inmobiliario: quito y valles. para cargotectura: lugares turisticos,
