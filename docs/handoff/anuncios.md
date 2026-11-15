@@ -72,6 +72,18 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-15 · TERCER DÍA PARADA (leído con el conector de anuncios; 14-nov completo, 15-nov parcial)** · Le Paysage
+  `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto: 13-nov $0,24 · **14-nov $0** ·
+  15-nov $0 en los 6 anuncios. Campaña acumulada 10→15-nov: **$11,32** (sin cambio). Techo de $6/día: sin pasarse. Byron: ninguna
+  campaña con gasto. AiUDA: 4 campañas en pausa, $0. Ningún anuncio rechazado. Estado igual: esperar y obra ACTIVE sin entregar; los
+  otros cuatro PAUSED. El acumulado por anuncio es el mismo del 14-nov (no hubo entrega).
+  - CRM desde el 10-nov: 32 leads, **20 con `ctwa_clid`** (ninguno nuevo desde el 12-nov; 1 lead en total desde el 13-nov, sin clic de
+    anuncio). Etapas de los 20: 13 cerrado perdido · 5 contactado · 1 calificado · **1 videollamada** (nuevo: ayer eran 0).
+    `meta_eventos`: 20 LeadSubmitted y **2 QualifiedLead** enviados (ayer 1), 0 fallidos, 0 Purchase. Cobros de esos leads: ninguno.
+  - **Propuesta (espera el «dale»):** sin cambio: 1) Byron paga el saldo de Le Paysage. 2) Al reanudar: apagar esperar, encender
+    tachado + o3-tradicional junto a obra, $3/día. 3) byron y modelos: correr su turno al reanudar o descartarlos (quedan 12 días de BF).
+    CI de `main` en verde al subir esta línea.
+
 - **2026-11-14 · LA PAUTA ESTÁ PARADA (leído con el conector de anuncios; 13-nov completo, 14-nov parcial)** · La cuenta Le Paysage
   `459024445362530` sigue `UNSETTLED` (saldo sin pagar): Meta dejó de entregar el 13-nov. Gasto por día: 13-nov **$0,24** (esperar
   $0,22 · 41 impresiones; obra $0,02 · 2) y 14-nov **$0** en los 6 anuncios. Campaña acumulada 10→14-nov: **$11,32**. Techo de $6/día:
