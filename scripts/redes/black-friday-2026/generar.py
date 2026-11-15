@@ -509,11 +509,11 @@ def parametros_base(crm: CRM, d: Datos, extra: dict, palabra: str = "PRECIO") ->
     base = {
         "campana": CAMPANA, "origen": extra.pop("origen", "tema"), "motor": "manual", "linea": "inmobiliaria",
         "marca_id": crm.marca["id"], "cuenta_ig": mc["redes"]["ig_id"], "pagina_id": mc["redes"]["pagina_id"],
-        "cuenta_nombre": "321 Negocios Inmobiliario", "etiquetas": ["organico"],
-        "marca_agua": {"modo": "texto", "texto": "@tresdosuno.inmo", "marca": "321 Negocios Inmobiliario", "cada": 5, "opacidad": 0.55, "logo_url": ""},
+        "cuenta_nombre": crm.marca["nombre"], "etiquetas": ["organico"],
+        "marca_agua": {"modo": "texto", "texto": "@tresdosuno.inmo", "marca": crm.marca["nombre"], "cada": 5, "opacidad": 0.55, "logo_url": ""},
         # Palabra, promesa y entrega documentadas en src/data/black-friday-palabras.json; el agente lee estos parametros de la pieza.
         "palabra_clave": palabra, "segmento": pal["segmento"], "promesa": pal["promesa"], "servicio": "cargotectura",
-        "entregable": {"id": "whatsapp", "url": f"https://wa.me/{wa}", "tipo": "whatsapp", "nombre": "Conversación con 321 Negocios Inmobiliario por WhatsApp"},
+        "entregable": {"id": "whatsapp", "url": f"https://wa.me/{wa}", "tipo": "whatsapp", "nombre": f"Conversación con {crm.marca['nombre']} por WhatsApp"},
         # El privado cumple la promesa (precios o datos, llenados desde el catálogo) y la cita se propone ahí mismo: el agente agenda.
         # WhatsApp queda como alternativa. {calculadora} lo cambia el agente por /cargotectura con pieza y persona.
         "mensaje_dm": f"Hola, gracias por comentar {palabra}. " + d.llenar(pal["dm"], dt.date.today(), palabra)

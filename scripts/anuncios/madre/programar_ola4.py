@@ -18,6 +18,7 @@ C = httpx.Client(timeout=90, headers={"apikey": K, "Authorization": f"Bearer {K}
 EC = timezone(timedelta(hours=-5))
 EMPRESA = "00000000-0000-0000-0000-000000000321"
 T = "publicaciones_programadas"
+MARCA_321 = "408e9218-163c-4845-9b30-d9fbf337d841"   # la ficha se busca por id: el nombre de la marca puede cambiar (2026-11-15)
 # código de galería → (día, hora) Ecuador. Huecos libres de la cola de 321 revisados el 11-nov.
 TURNOS = {"321-45": (12, "13:30"), "321-39": (12, "16:30"), "321-41": (12, "18:15"), "321-35": (13, "09:15"), "321-44": (13, "13:15"),
           "321-40": (13, "18:30"), "321-42": (14, "09:30"), "321-38": (14, "16:30"), "321-36": (15, "09:30"), "321-37": (15, "16:30"),
@@ -28,7 +29,7 @@ TURNOS = {"321-45": (12, "13:30"), "321-39": (12, "16:30"), "321-41": (12, "18:1
 def main():
     aplicar = "--aplicar" in sys.argv
     piezas = json.loads((RAIZ / "321" / "ola4" / "ola4.json").read_text(encoding="utf-8"))
-    f = next(m for m in C.get(f"{URL}/rest/v1/estudio_biblioteca", params={"select": "id,nombre,contenido", "tipo": "eq.marca", "nombre": "eq.321 Negocios Inmobiliario"}).json())
+    f = next(m for m in C.get(f"{URL}/rest/v1/estudio_biblioteca", params={"select": "id,nombre,contenido", "tipo": "eq.marca", "id": f"eq.{MARCA_321}"}).json())
     red, wa = f["contenido"]["redes"], f["contenido"]["identidad"]["whatsapp"]
     ya = {x["c"] for x in C.get(f"{URL}/rest/v1/{T}", params={"select": "c:parametros->>codigo_pieza", "parametros->>fuente": "eq.anuncios-321"}).json()}
     ahora = datetime.now(timezone.utc).isoformat()

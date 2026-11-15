@@ -10,7 +10,7 @@ const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPAB
 
 const usadas = await ideasRadarUsadas(db)
 console.log('Ideas del Radar ya usadas:', usadas.size)
-for (const marca of ['321 Negocios Inmobiliario', 'Byron Cujano', 'AiUDA Academy']) {
+for (const marca of ['321 Soluciones Inmobiliarias', 'Byron Cujano', 'AiUDA Academy']) {
   const ideas = await ideasRadarDeMarca(db, marca)
   const reel = siguienteIdeaRadar(ideas, 'reel', usadas), car = siguienteIdeaRadar(ideas, 'carrusel', usadas)
   console.log(`\n## ${marca}: ${ideas.length} ideas (${ideas.filter((i) => i.comprobada).length} comprobadas, ${ideas.filter((i) => i.origen === 'manual' && i.tipo !== 'tema').length} de referentes agregados a mano)`)

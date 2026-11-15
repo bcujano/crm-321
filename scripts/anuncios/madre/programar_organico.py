@@ -83,8 +83,8 @@ def ordenar(lst, clave, ola):
 def main():
     aplicar = "--aplicar" in sys.argv
     marcas = [m for m in get("estudio_biblioteca", select="id,nombre,contenido", tipo="eq.marca") if (m["contenido"].get("redes") or {}).get("ig_id")]
-    por_nombre = {m["nombre"]: m for m in marcas}
-    f321, fby, fai = por_nombre["321 Negocios Inmobiliario"], por_nombre["Byron Cujano"], por_nombre["AiUDA Academy"]
+    por_cuenta = {m["contenido"].get("cuenta"): m for m in marcas}   # por la cuenta de Instagram, no por el nombre (el de 321 cambió el 2026-11-15)
+    f321, fby, fai = por_cuenta["@tresdosuno.inmo"], por_cuenta["@soybyroncujano"], por_cuenta["@aiuda.ia"]
 
     def ig(f): return f["contenido"]["redes"]["ig_id"]
     def pag(f): return f["contenido"]["redes"]["pagina_id"]

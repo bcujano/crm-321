@@ -4,7 +4,7 @@ import { acusacionDeObra, esReferente, filtrar, filtrarReferente, mensajesRefere
 // Casos reales de la publicación de 321 con fotos de Hawkay (2026-11-07) y lo que pidió Byron: a quien acusa en un referente, sarcasmo;
 // a quien habla como dueño de la obra, una persona.
 const m321: MarcaRedes = {
-  id: '321', nombre: '321 Negocios Inmobiliario', empresa_id: 'e1',
+  id: '321', nombre: '321 Soluciones Inmobiliarias', empresa_id: 'e1',
   redes: { activo: true, pagina_id: 'P', ig_id: 'I', quien_habla: 'Eres del equipo de 321.', que_hace: 'Desarrollo inmobiliario de lujo.', tono: 'Directo.',
     cierre: 'WhatsApp wa.me/593963970078', enlaces: ['wa.me/593963970078'], prohibido: [],
     referente: { activo: true, tono: 'Sarcasmo y humor negro.', ejemplos: ['¿Robado? 😂 Para robar habría que decir que es nuestro, y eso no aparece por ningún lado: es un referente. Primero se lee, después se acusa.'] } },

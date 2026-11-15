@@ -3,7 +3,7 @@ import { entregablesDeFicha, mencionesProhibidas, puedeSalirPor, type FichaMarca
 import type { Entregable } from '../entregables'
 
 const ficha = (nombre: string, ig: string, identidad: FichaMarca['contenido']['identidad']): FichaMarca => ({ id: nombre, nombre, contenido: { cuenta: '@x', redes: { ig_id: ig }, identidad } })
-const M321 = ficha('321 Negocios Inmobiliario', '1', { lineas: ['inmobiliaria'], whatsapp: '593963970078', no_nombra: ['aiuda', 'iacademy', 'cursos', 'el curso', 'taller de'] })
+const M321 = ficha('321 Soluciones Inmobiliarias', '1', { lineas: ['inmobiliaria'], whatsapp: '593963970078', no_nombra: ['aiuda', 'iacademy', 'cursos', 'el curso', 'taller de'] })
 const AIUDA = ficha('AiUDA Academy', '2', { lineas: ['ia'], whatsapp: '593985663057', no_nombra: ['321', 'tres dos uno'] })
 const BYRON = ficha('Byron Cujano', '3', { lineas: ['inmobiliaria', 'ia'], whatsapp: '593985663057', no_nombra: ['te paso el curso'], no_ofrece: ['curso'] })
 const LISTA: Entregable[] = [
@@ -52,6 +52,13 @@ describe('cambiar una pieza hecha de cuenta', () => {
   })
   it('no deja pasar a AiUDA una pieza que dice 321, aunque no tenga marca de agua', () => {
     expect(puedeSalirPor({ caption: 'En 321 el agente responde a las 2 a. m.', parametros: {} }, AIUDA)).toMatch(/321/)
+  })
+  it('una pieza hecha antes de que la marca cambiara de nombre sigue siendo suya (por la ficha o por el nombre anterior)', () => {
+    const vieja = { marca_agua: { marca: '321 Negocios Inmobiliario' } }
+    expect(puedeSalirPor({ caption: 'ok', parametros: { ...vieja, marca_id: M321.id } }, M321)).toBeNull()
+    expect(puedeSalirPor({ caption: 'ok', parametros: vieja }, M321)).toMatch(/marca de agua/)
+    expect(puedeSalirPor({ caption: 'ok', parametros: vieja }, { ...M321, contenido: { ...M321.contenido, nombres_anteriores: ['321 Negocios Inmobiliario'] } })).toBeNull()
+    expect(puedeSalirPor({ caption: 'ok', parametros: { ...vieja, marca_id: M321.id } }, BYRON)).toMatch(/marca de agua/)
   })
   it('no deja a Byron prometer un curso', () => {
     expect(puedeSalirPor({ caption: 'ok', parametros: { entregable: { id: 'curso:x', tipo: 'curso' } } }, BYRON)).toMatch(/curso/)

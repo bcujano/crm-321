@@ -6,7 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { actualizarCuenta, leerCuenta, MULTIPLO_PEGA } from '../src/lib/radar'
 
 const EMPRESA = '00000000-0000-0000-0000-000000000321'
-const M321 = '321 Negocios Inmobiliario', BYRON = 'Byron Cujano', AIUDA = 'AiUDA Academy'
+const M321 = '321 Soluciones Inmobiliarias', BYRON = 'Byron Cujano', AIUDA = 'AiUDA Academy'
 const CANDIDATOS: [string, string, string][] = [   // usuario · marca · de dónde sale
   // Guardados de Byron: arquitectura, construcción, vivienda
   ['lalo.construye', M321, 'guardados'], ['primerhogar_rd', M321, 'guardados'], ['urbania3d', M321, 'guardados'], ['arquilogica', M321, 'guardados'],

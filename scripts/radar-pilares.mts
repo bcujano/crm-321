@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 const P = (nombre: string, palabras: string, cruza: string[] = []) => ({ id: nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
   nombre, palabras: palabras.split(',').map((w) => w.trim()).filter(Boolean), cruza })
 const PILARES: Record<string, ReturnType<typeof P>[]> = {
-  '321 Negocios Inmobiliario': [
+  '321 Soluciones Inmobiliarias': [
     P('Construcción', 'construcción, construccion, obra, hormigón, losa, cimentación, columna, maestro de obra, albañil, acabados, remodelación, constructora, mampostería, estructura, construction'),
     P('Cargotectura', 'contenedor, container, cargotectura, casa contenedor, container house, modular, prefabricada, tiny house, glamping, cabaña, shipping container'),
     P('Desarrollo inmobiliario', 'desarrollo inmobiliario, proyecto inmobiliario, preventa, en planos, desarrolladora, edificio, torre, lotización, terreno, factibilidad, inversión inmobiliaria, real estate development', ['Byron Cujano']),
@@ -13,9 +13,9 @@ const PILARES: Record<string, ReturnType<typeof P>[]> = {
     P('Arquitectura y distribución', 'arquitectura, arquitecto, planta, plano, distribución, diseño interior, interiorismo, dormitorio, cocina, baño, metros cuadrados, floor plan, architecture, interior design'),
   ],
   'Byron Cujano': [
-    P('IA aplicada a inmobiliaria', 'ia inmobiliaria, inteligencia artificial inmobiliaria, real estate ai, proptech, agente de ia, chatbot inmobiliario, automatización inmobiliaria, crm inmobiliario, leads', ['321 Negocios Inmobiliario']),
+    P('IA aplicada a inmobiliaria', 'ia inmobiliaria, inteligencia artificial inmobiliaria, real estate ai, proptech, agente de ia, chatbot inmobiliario, automatización inmobiliaria, crm inmobiliario, leads', ['321 Soluciones Inmobiliarias']),
     P('IA para empresas', 'ia para empresas, inteligencia artificial, ia, ai, automatización, agentes de ia, procesos, productividad, chatgpt, claude, n8n, negocio, empresa, emprendedor, startup, saas'),
-    P('Desarrollo inmobiliario', 'desarrollo inmobiliario, desarrollador, preventa, proyecto inmobiliario, inversión inmobiliaria, real estate, developer, broker, ceo inmobiliario', ['321 Negocios Inmobiliario']),
+    P('Desarrollo inmobiliario', 'desarrollo inmobiliario, desarrollador, preventa, proyecto inmobiliario, inversión inmobiliaria, real estate, developer, broker, ceo inmobiliario', ['321 Soluciones Inmobiliarias']),
     P('Capacitaciones y conferencias', 'conferencia, speaker, charla, capacitación, taller, masterclass, mentoría, formación, keynote, coach, coaching, evento'),
     P('Metodología y sistemas', 'metodología, sistema, proceso, framework, método, escalar, operaciones, liderazgo, equipo, ventas, cerrar ventas'),
   ],

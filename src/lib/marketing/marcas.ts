@@ -11,7 +11,7 @@ export type Linea = 'inmobiliaria' | 'ia'
 export interface IdentidadMarca { rol?: string; lineas: Linea[]; whatsapp?: string; nombra?: string[]; no_nombra?: string[]; no_ofrece?: string[] }
 export interface FichaMarca {
   id: string; nombre: string; empresa_id?: string
-  contenido: { cuenta?: string; logo_url?: string; identidad?: IdentidadMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[] }; produccion?: unknown }
+  contenido: { cuenta?: string; logo_url?: string; nombres_anteriores?: string[]; identidad?: IdentidadMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[] }; produccion?: unknown }
 }
 /** Lo que viaja con cada pieza y lee la revisión del motor (`parametros.reglas_marca`). */
 export interface ReglasMarca { marca: string; lineas: Linea[]; linea?: Linea; whatsapp?: string; nombra: string[]; no_nombra: string[]; no_ofrece: string[] }
@@ -93,8 +93,12 @@ export async function aplicarMarca(db: Db, p: Record<string, unknown>, op: { mar
 /** ¿Puede esta pieza ya hecha salir por esa cuenta? (cambio de cuenta y último control del publicador) */
 export function puedeSalirPor(pieza: { caption?: string | null; parametros?: Record<string, any> | null; generacion?: Record<string, any> | null }, m: FichaMarca): string | null {
   const p = pieza.parametros || {}
+  // La marca de la pieza se reconoce por su ficha (`marca_id`), no por el nombre: una marca puede cambiar de nombre (2026-11-15, 321 pasó de
+  // «Negocios Inmobiliario» a «Soluciones Inmobiliarias») y sus piezas ya hechas siguen siendo suyas. Las de antes de `marca_id` se reconocen
+  // por el nombre actual o por los anteriores que guarda la ficha (`contenido.nombres_anteriores`).
   const ma = p.marca_agua?.marca
-  if (ma && ma !== m.nombre) return `La marca de agua de esta pieza es de ${ma}: no puede salir por la cuenta de ${m.nombre}. Rehazla en esa cuenta.`
+  const esSuya = p.marca_id ? p.marca_id === m.id : [m.nombre, ...(m.contenido.nombres_anteriores || [])].includes(ma)
+  if (ma && !esSuya) return `La marca de agua de esta pieza es de ${ma}: no puede salir por la cuenta de ${m.nombre}. Rehazla en esa cuenta.`
   const g = pieza.generacion?.estudio?.guion
   const guion = typeof g === 'string' ? g : ((g?.escenas || []) as { voz?: string; titulo?: string }[]).map((e) => e.voz || e.titulo || '').join(' ')
   const texto = [pieza.caption || '', guion, ...((p.alt_textos || []) as string[]), p.respuesta_comentario || '', p.mensaje_dm || ''].join(' ')
