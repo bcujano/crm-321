@@ -169,6 +169,17 @@ describe('control fijo antes de enviar', () => {
     // Caso real 2026-11-05 (321, DM): «Algo asi» tras «Hola en la playa» tampoco es cortesía
     expect(filtrar(ia, choch, '', 500, 'Algo asi').texto).toBe(ia)
   })
+  // Caso real 2026-11-15 (Byron Cujano, IG DM «Jaja»): una risa es cortesía, no un tema; salió «Me alegra… aplicamos inteligencia
+  // artificial… escribirme al WhatsApp… ¡Seguimos en contacto!» (4 frases de venta a una risa)
+  it('en un DM, una risa es cortesía: una frase y sin venta', () => {
+    const ia = '😄 Me alegra que te haya gustado el mensaje. Si tienes alguna consulta, aquí estoy para ayudarte. Recuerda que puedes escribirme al WhatsApp wa.me/593111111111. ¡Seguimos en contacto!'
+    expect(filtrar(ia, choch, '', 500, 'Jaja').texto).toBe('😄 Me alegra que te haya gustado el mensaje.')
+    expect(filtrar(ia, choch, '', 500, 'jajaja 😂').texto).toBe('😄 Me alegra que te haya gustado el mensaje.')
+    expect(filtrar(ia, choch, '', 500, 'JSJSJS').texto).toBe('😄 Me alegra que te haya gustado el mensaje.')
+    // Risa con algo más sigue siendo un tema
+    const tema = 'Sí, hacemos casas de contenedor. ¿Para dónde la buscas?'
+    expect(filtrar(tema, choch, '', 500, 'jaja y hacen casas?').texto).toBe(tema)
+  })
   it('«el costo varía según…» es lo mismo que «depende»: no sale (caso 321, 2026-11-05)', () => {
     const ia = 'El costo varía según el proyecto y el tipo de propiedad que te interese. Para darte una cifra exacta, escríbeme por WhatsApp wa.me/593111111111.'
     const r = filtrar(ia, choch, '', 500, 'Cuál es el costo')
