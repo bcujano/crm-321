@@ -17,6 +17,14 @@
   14-nov (la cuenta no está entregando); o3-byron, o3-modelos, o3-tachado y o3-reloj PAUSED. o3-modelos no se pudo probar (seguía con
   0 impresiones el 10 y 11).
 
+## BLOQUEO (2026-11-15): la cuenta Le Paysage no deja cambiar anuncios
+- Meta rechaza toda escritura en `459024445362530`: «Ad account status is ineligible to manage ads» (subcódigo 2490592). La tarea del
+  turno 2 (14-nov 00:05) lo registró como saldo pendiente («UNSETTLED»). Comprobado de nuevo el 15-nov al intentar encender o3-byron.
+- **La rotación no se aplicó:** siguen encendidos o3-esperar y o3-obra (turno 1); byron, modelos, tachado y reloj en pausa. Gasto de los
+  últimos 3 días: $3,95 (esperar $3,56 · obra $0,39), muy por debajo de $3/día.
+- Solo Byron puede resolverlo (pago o estado de la cuenta en Meta). Hasta entonces no entra el turno 3 (16-nov) ni la pauta de aportantes.
+- Aportantes v2 completa y por aprobar en el CRM (6 carteles, reel PROYECTO, carrusel POTENCIAL corregido); pendiente la elección de Byron.
+
 ## Aportantes de terreno: definiciones de Byron y cómo se maneja el aporte (2026-11-12)
 Byron, textual: «1. porcentaje, unidades o ambos. hay que negociar. pero investiga como deberiamos manejar eso, que opciones existen, como
 lo hacen los desarrolladores exitosos. --- 2. zonas: para desarrollo inmobiliario: quito y valles. para cargotectura: lugares turisticos,
