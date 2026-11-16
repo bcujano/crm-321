@@ -12,7 +12,7 @@ import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
 import { atenderPrivado } from '@/lib/setter-redes-servidor'
 import { evaluarFreno, PAUSA_BOT_MS } from '@/lib/freno-bots'
-import { acusacionDeObra, CANALES, cuentasPropias, destino, esDM, esReferente, filtrar, filtrarReferente, marcaDeCuenta, marcasRedes, mensajesIA, mensajesReferente, noResponder, whatsappAjeno, type Canal } from '@/lib/redes-respuestas'
+import { acusacionDeObra, CANALES, cuentasPropias, destino, esDM, esReferente, filtrar, filtrarReferente, marcaDeCuenta, marcasRedes, mensajesIA, mensajesReferente, noResponder, sinProhibidas, whatsappAjeno, type Canal } from '@/lib/redes-respuestas'
 
 export const maxDuration = 60
 const MODELO = () => process.env.REDES_MODELO || 'gpt-4.1-mini'
@@ -121,6 +121,8 @@ export async function POST(request: NextRequest) {
       await traza(db, marca, 'fallo', { canal, texto, error: `Setter: ${(e as Error).message}` })
       return null
     })
+    // El setter no pasa por `filtrar`: sus frases prohibidas se quitan aquí (caso 2026-11-16, «¡Gracias por tu interés!» desde 321)
+    if (s) { const l = sinProhibidas(s.respuesta, marca); if (l.quitado.length) { s.respuesta = l.texto; s.motivos = [...s.motivos, ...l.quitado] } }
     // Nunca el WhatsApp de otra marca: si el setter lo trae (pieza de otra marca), no sale y se avisa a Byron
     const ajeno = s && whatsappAjeno(s.respuesta, marca)
     if (s && ajeno) {

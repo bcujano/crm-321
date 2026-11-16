@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { cuentasPropias, destino, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, noResponder, whatsappAjeno, type MarcaRedes } from '@/lib/redes-respuestas'
+import { cuentasPropias, destino, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, noResponder, sinProhibidas, whatsappAjeno, type MarcaRedes } from '@/lib/redes-respuestas'
 
 const marca = (nombre: string, pagina: string, ig: string, extra: Partial<MarcaRedes['redes']> = {}): MarcaRedes => ({
   id: nombre, nombre, empresa_id: 'e1',
@@ -261,6 +261,22 @@ describe('antes del setter (privados de 321)', () => {
     expect(whatsappAjeno(dm, choch)).toBe('wa.me/593985663057')
     expect(whatsappAjeno('Escríbenos: https://wa.me/593111111111?text=SUITE', choch)).toBe(null)
     expect(whatsappAjeno('Arma tu proyecto aquí: https://crm.321archlab.com/proyectos', choch)).toBe(null)
+  })
+  // Caso real 2026-11-16 11:04 UTC (321, IG DM): el setter de otra cuenta prospectó a la marca («estas captando propiedades por
+  // referidos, prospección en frio o anuncios») y el setter de 321 le contestó «¡Gracias por tu interés!…» pidiéndole su terreno
+  it('quien pregunta cómo capta clientes la marca (prospección) no se responde', () => {
+    expect(noResponder('cuentame para ver como te puedo ayudar\n\nestas captando propiedades por referidos, prospección en frio o anuncios')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('¿Cómo estás consiguiendo clientes hoy?')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Quiero vender mi propiedad, ¿me ayudan a captar clientes?')).toBe(null)
+    expect(noResponder('Estoy buscando propiedades en Cumbayá')).toBe(null)
+  })
+  // Mismo caso: el setter de 321 no pasa por `filtrar` y dejó salir una frase prohibida («¡Gracias por tu interés!»)
+  it('al privado del setter se le quitan las frases prohibidas', () => {
+    const s = '¡Gracias por tu interés! Soy el asistente de 321. ¿Me compartes tu nombre y tu número de WhatsApp?'
+    expect(sinProhibidas(s, choch)).toEqual({ texto: 'Soy el asistente de 321. ¿Me compartes tu nombre y tu número de WhatsApp?', quitado: ['frase prohibida «gracias por tu interés»'] })
+    expect(sinProhibidas('¿En qué ciudad está tu terreno?', choch)).toEqual({ texto: '¿En qué ciudad está tu terreno?', quitado: [] })
+    // Si todo era prohibido, se deja como estaba: mejor eso que un privado vacío
+    expect(sinProhibidas('Gracias por tu interés.', choch).texto).toBe('Gracias por tu interés.')
   })
 })
 

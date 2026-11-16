@@ -91,7 +91,9 @@ const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|a
 // Flujo automático de otra cuenta (la marca comentó en su video y su bot manda la guía): no es un cliente y contestarle arma un ida y
 // vuelta entre bots (caso Byron Cujano, 2026-11-03). También el setter de otra cuenta que le pregunta a la marca por SU nicho o lo
 // que vende para ofrecerle su servicio: un cliente habla de su caso, no del nicho de la marca
-const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“']|(sobre|cu[aá]l es) tu nicho|qu[eé] (tipo de )?contenido est[aá]s (creando|haciendo|subiendo)|qu[eé] est[aá]s vendiendo (con|por|en) (ig|instagram)\b|(de )?qu[eé] rubro es tu (negocio|empresa|marca))/i
+// Y el que le pregunta a la marca cómo capta sus clientes («estás captando propiedades por referidos, prospección en frío o anuncios?»,
+// 321, 2026-11-16): prospecta para venderle su servicio
+const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“']|(sobre|cu[aá]l es) tu nicho|qu[eé] (tipo de )?contenido est[aá]s (creando|haciendo|subiendo)|qu[eé] est[aá]s vendiendo (con|por|en) (ig|instagram)\b|(de )?qu[eé] rubro es tu (negocio|empresa|marca)|est[aá]s (captando|consiguiendo|generando|buscando) (propiedades|clientes|leads|prospectos)\b[^.?!]{0,40}\b(referidos|anuncios|fr[ií]o|org[aá]nico)|c[oó]mo est[aá]s (captando|consiguiendo|generando) (propiedades|clientes|leads|prospectos)|prospecci[oó]n en fr[ií]o)/i
 // Reclamo de quien sale en una publicación (pide quitar su nombre, fotos o el post, o dice que no dio permiso): solo una persona del
 // equipo puede hacerlo, así que el agente no promete nada (caso Stelar Suites en 321, 2026-11-04: «procedemos a retirar las imágenes»)
 // También «fotografía», «no/ni autorizamos su uso» y «que la(s) eliminen/retiren» con pronombre (caso Hawkay Ecostays en 321, 2026-11-07)
@@ -207,6 +209,24 @@ export function noResponder(entrante: string): string | null {
   if (SPAM.test(entrante)) return 'spam de promoción'
   if (BOT_AJENO.test(entrante) || AUTO_NEGOCIO.test(entrante)) return 'mensaje automático de otra cuenta'
   return null
+}
+
+/**
+ * El privado del setter de 321 no pasa por `filtrar` (lo redacta su propio agente): aquí se le quitan las frases prohibidas de la ficha y
+ * las comunes (caso 2026-11-16: salió «¡Gracias por tu interés!»). Si todo era prohibido se deja como estaba: un privado vacío es peor.
+ */
+export function sinProhibidas(texto: string, m: MarcaRedes): { texto: string; quitado: string[] } {
+  const quitado: string[] = []
+  const lista = [...PROHIBIDAS, ...m.redes.prohibido.map((x) => x.toLowerCase())].filter(Boolean)
+  let limpio = texto
+  for (const s of frases(texto)) {
+    const mala = lista.find((p) => s.toLowerCase().includes(p))
+    if (mala) { quitado.push(`frase prohibida «${mala}»`); limpio = limpio.replace(s, '') }
+  }
+  // Se quita solo la frase: los saltos de línea del privado (enlaces en su renglón) se conservan
+  limpio = limpio.replace(/[ \t]{2,}/g, ' ').replace(/^[ \t]+/gm, '').replace(/\n{3,}/g, '\n\n').trim()
+  if (!limpio || !quitado.length) return { texto, quitado: [] }
+  return { texto: limpio, quitado }
 }
 
 /** WhatsApp que no es de la ficha de esta marca (caso 2026-11-05: el privado de 321 salió con el WhatsApp de Byron Cujano). */
