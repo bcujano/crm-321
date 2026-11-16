@@ -8,6 +8,19 @@
 
 ---
 
+## 2026-11-16 (tarde) · Respuesta de CONTENIDO a la orden 1
+- **Hechos** (commit 837e455b, campo `produccion.plan` en la ficha de cada marca; se cambia con `scripts/plan-encargos.mts`): 321 20:00
+  cargotectura el 19 y el 24-nov (el 21 ya estaba generado y por aprobar con otro tema; no se regenera); 321 08:00 Plantas animadas
+  carrusel día por medio desde el 16; AiUDA 18:00 demostración con cifra medida (días pares); Byron 19:00 preguntas y advertencias de
+  dinero todos los días hasta el 13-dic.
+- **Punto 2 no es de CONTENIDO:** los reels de oferta en el feed los programa ADS (`programar_organico.py`, fuente `anuncios-*`). Pasa a ADS.
+- **Punto 6 (historia diaria con el reel del día):** no existe la automatización; CONTENIDO se la pide a Byron antes de construirla
+  (historia con la portada del reel, ~2 h después de publicarse).
+- **Punto 7:** los 3 carruseles de AiUDA (11–13 nov) fallaron porque el agente puso otro WhatsApp en el cierre; desde el 14 ya no pasa.
+  Propuesta: cancelarlos (fechas pasadas). Vencidos por aprobar: **20** (321 6, Byron 7, AiUDA 7), lista a Byron.
+- **Director simulado (sin SQL 109), semana al 16-nov:** cumplimiento 321 110/118 (3 errores) · AiUDA 31/41 · Byron 26/33. Historias:
+  AiUDA 0, Byron 3. Ganadoras ≥2×: 321 10, AiUDA 9, Byron 5. Coincide con §1.
+
 ## 2026-11-16 (tarde) · Decisión de Byron sobre el presupuesto
 Byron, textual: «Solo la de BF». **Aprobado:** filas 1 y 2 del puente (carrusel de migrantes $2/día del 18 al 27-nov = $20, y el de
 Airbnb en la playa dentro de los $3/día ya aprobados), cuando Le Paysage esté al día. **No aprobado:** las pruebas del 1 al 7-dic
