@@ -3,6 +3,14 @@
 > Fotos y videos reales de Byron → fábricas de reels, carruseles y anuncios. Lo más nuevo arriba. Doc completo:
 > [`docs/49-banco-material-propio.md`](../49-banco-material-propio.md).
 
+## 2026-11-16 — Clip solo de Live Photos
+
+- **Byron:** «solo quiero que se use las fotos live». Se quitaron los 191 clips de 3 s hechos de fotos (fichas y archivos; ninguna pieza los
+  usaba). Quedan 7 con clip, todos de Live Photo. postpro `706c60f`.
+- **Hallazgo:** la app de Drive del iPhone sube solo la foto fija. «Material 321» no recibió nada después del 11-nov (133 archivos: 112
+  HEIC sin MOV, 4 videos sueltos). Para el movimiento: bajar las Live Photos con iCloud (HEIC + MOV) a «Material 321», o «Guardar como
+  video» en el iPhone. Si llega el MOV de una foto que ya está en el banco, se pega a su ficha (probado con una foto real; prueba deshecha).
+
 ## 2026-11-15 — Fotos originales (nada difuminado) y un clip por foto
 
 - **Orden de Byron:** «no quiero que blurrees nada. dejalas originales. tal cual las subi» y «necesito que heic se use para clips».

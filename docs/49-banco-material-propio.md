@@ -50,11 +50,18 @@ Un video descartado no se convierte (si se recupera, queda sin MP4 hasta reproce
 originales; si aparecen clientes, desconocidos, niños o placas, la tarjeta solo lo avisa. Un **video** con eso queda «espera permiso» y
 ninguna fábrica lo usa hasta que Byron pulse «Tengo su permiso».
 
-### Clip de cada foto (2026-11-15)
-Byron: «necesito que heic se use para clips». Toda foto lista trae su clip (`contenido.url_clip`, `clip_de`): una Live Photo usa su MOV;
-una foto sola, un MP4 de 3 s en su orientación con un movimiento lento y suave (acercar, alejar o desplazar, según la huella), calculado
-cuadro a cuadro sobre la foto en alta. La fábrica recibe la foto y el clip (`assets/biblioteca/NN-archivo-clip.mp4`) con la indicación de
-usarlo como toma de 2–4 s; la tarjeta de la Biblioteca lo reproduce al pasar el cursor.
+### Clip de Live Photo (2026-11-15, corregido el 16)
+Byron: «necesito que heic se use para clips» y luego «solo quiero que se use las fotos live». Solo una **Live Photo** trae clip
+(`contenido.url_clip`, `clip_de = "live_photo"`): su movimiento real. Una foto sola no lleva clip inventado (los 191 de 3 s hechos el 15-nov
+se quitaron). La fábrica recibe la foto y el clip (`assets/biblioteca/NN-archivo-clip.mp4`) para usarlo como toma de 2–4 s; la tarjeta de
+la Biblioteca lo reproduce al pasar el cursor.
+
+**La app de Google Drive del iPhone sube solo la foto fija** (el movimiento de la Live Photo se pierde: la tanda del 11-nov llegó así,
+112 HEIC sin ningún MOV). Para que llegue el movimiento, la Live Photo tiene que entrar como **HEIC + MOV del mismo nombre**:
+- **iCloud para Windows / icloud.com en la PC**: al bajar una Live Photo baja los dos archivos; se sueltan juntos en «Material 321».
+- **En el iPhone**: Fotos → Live Photo → Compartir → «Guardar como video» y subir ese video a «Material 321» (entra como video corto).
+Si la foto ya estaba en el banco (subida antes sin movimiento), el procesador reconoce la misma foto (misma huella, o mismo nombre y misma
+hora de toma) y le agrega el clip a su ficha, sin duplicarla.
 
 ### Puntaje de materia prima viral
 Patrones en `src/data/patrones-virales.json`, sacados de la tabla de guardados medida el 2026-11-09 (`docs/handoff/anuncios.md`):
