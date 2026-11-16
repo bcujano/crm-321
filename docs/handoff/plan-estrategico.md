@@ -8,6 +8,11 @@
 
 ---
 
+## 2026-11-16 (tarde) · Decisión de Byron sobre el presupuesto
+Byron, textual: «Solo la de BF». **Aprobado:** filas 1 y 2 del puente (carrusel de migrantes $2/día del 18 al 27-nov = $20, y el de
+Airbnb en la playa dentro de los $3/día ya aprobados), cuando Le Paysage esté al día. **No aprobado:** las pruebas del 1 al 7-dic
+(filas 4, 5 y 6, $42): se vuelven a proponer con los datos del corte de Black Friday.
+
 ## 2026-11-16 · Plan de las 4 semanas (16-nov → 13-dic) · LEER antes de producir o pautar
 
 ### 0. Fuente de los números
