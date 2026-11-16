@@ -95,6 +95,19 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-16 · CUARTO DÍA PARADA (leído con el conector de anuncios; 15-nov completo, 16-nov parcial)** · Le Paysage
+  `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto: **15-nov $0 · 16-nov $0** en los 6
+  anuncios, sin impresiones ni clics. Campaña acumulada 10→16-nov: **$11,32** (sin cambio desde el 13-nov). Techo de $6/día: sin
+  pasarse. Byron: ninguna campaña. AiUDA: 4 campañas en pausa, $0. Ningún anuncio rechazado. Estado: esperar y obra ACTIVE sin
+  entregar; tachado, reloj, byron y modelos PAUSED. Meta atribuye 1 conversación a tachado el 15-nov (clic anterior, ventana de 7 días).
+  - CRM desde el 10-nov: 33 leads, **20 con `ctwa_clid`** (ninguno nuevo desde el 12-nov; 1 lead el 16-nov sin clic de anuncio). Etapas
+    de los 20: **15 contactado** · 3 cerrado perdido · 1 calificado · 1 videollamada. Ayer eran 5 contactado y 13 cerrado perdido: 10
+    volvieron a contactado, coincide con el cambio «Filtro 24 h: quien no responde queda dormido, no perdido» subido a `main` el 16-nov.
+    `meta_eventos`: 20 LeadSubmitted y 2 QualifiedLead enviados, 0 sin enviar, 0 Purchase. Cobros de esos leads: ninguno.
+  - **Propuesta (espera el «dale»):** sin cambio: 1) Byron paga el saldo de Le Paysage. 2) Al reanudar: apagar esperar, encender
+    tachado + o3-tradicional junto a obra, $3/día. 3) El corte del 18-nov solo tendrá datos del turno 1; byron y modelos siguen sin
+    prueba. Quedan 11 días de BF. CI de `main` en verde al subir esta línea.
+
 - **2026-11-15 · TERCER DÍA PARADA (leído con el conector de anuncios; 14-nov completo, 15-nov parcial)** · Le Paysage
   `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto: 13-nov $0,24 · **14-nov $0** ·
   15-nov $0 en los 6 anuncios. Campaña acumulada 10→15-nov: **$11,32** (sin cambio). Techo de $6/día: sin pasarse. Byron: ninguna
