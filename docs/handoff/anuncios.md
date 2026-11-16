@@ -5,6 +5,21 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## Rotación BF cargotectura · turno 3 NO aplicado: la cuenta sigue con saldo pendiente (2026-11-16, tarea programada)
+- **Bloqueo igual:** Le Paysage `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Un solo intento
+  de encender o3-tachado: Meta lo rechazó («Ad account status is ineligible to manage ads», código 200, subcódigo 2490592). No se
+  intentó nada más: o3-byron y o3-modelos ya estaban en PAUSED y o3-reloj no se tocó. **No se cambió nada.**
+- **Turno 2 (14 y 15 nov), cifras de Meta por anuncio:** los 6 con **$0** de gasto y sin impresiones ni clics (Meta no entregó). Meta
+  registra **1 conversación** atribuida a o3-tachado en ese rango (viene de clics anteriores; ventana de 7 días). Los otros 5: sin
+  conversaciones. El turno 2 nunca corrió (no se pudo aplicar el 14-nov).
+- **Estado de los 6, leído de Meta hoy:** o3-esperar ACTIVE · o3-obra ACTIVE (los dos sin entregar) · o3-tachado, o3-reloj, o3-byron y
+  o3-modelos PAUSED. No es el estado que pedía el turno 3 (solo tachado y reloj encendidos).
+- **Corte: 18 de noviembre.** Ese día se le presentan a Byron las cifras de los tres turnos y él decide qué queda hasta el 27-nov.
+  Datos reales: turno 1 sí (11–13 nov); turno 2 y turno 3, $0 por el saldo pendiente. byron y modelos siguen sin prueba.
+  **Byron:** pagar el saldo en Facebook → Facturación ([ayuda](https://www.facebook.com/business/help/422289316306981)); después,
+  correr a mano la rotación (apagar esperar y obra, encender tachado y reloj) o pedírselo a esta sesión.
+- La revisión automática de `main` está en rojo porque GitHub no arranca el trabajo (pago fallido de la cuenta de GitHub), no por código.
+
 ## Rotación BF cargotectura · turno 2 NO aplicado: cuenta con saldo pendiente (2026-11-14, tarea programada)
 - **Bloqueo:** Meta rechazó pausar o3-esperar y o3-obra: «Ad account status is ineligible to manage ads» (código 200, subcódigo
   2490592). La cuenta Le Paysage `459024445362530` figura `UNSETTLED` (saldo sin pagar; mismo estado en Eccentric, Artelocuencia y
