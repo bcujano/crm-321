@@ -5,14 +5,14 @@
 //   paso 1 ≈ T+2 h  → recordatorio con lo que le falta (texto fijo, sin IA).
 //   paso 2 ≈ T+8 h  → segundo recordatorio.
 //   paso 3 ≈ T+20 h → ultimátum: requisitos + página de opciones. Siempre antes de que cierre la ventana (T+24 h).
-//   cierre ≈ T+24 h sin respuesta → baja definitiva y «perdido». Si escribe después, el agente le contesta igual.
+//   fin ≈ T+24 h sin respuesta → queda dormido (no perdido, Byron 2026-11-16): sigue con las secuencias de siempre.
 // Si el cliente responde, T cambia y la cuenta se reinicia con el mensaje nuevo. Nada sale de noche (21:30–07:00 Quito) salvo que el
 // ultimátum no tenga otro hueco antes del cierre de la ventana. Lo corre la vigilancia cada ~10 min.
 import { getServiceClient } from '@/lib/supabase'
 import { enviarNativo } from '@/lib/whatsapp-nativo'
 import { enviarPorChatwoot } from '@/lib/chatwoot-envio'
 import { conversacionChatwoot } from '@/lib/freno-bots-servidor'
-import { aplicarBaja } from '@/lib/cadencia'
+import { autoActivateSequence } from '@/lib/leads-service'
 import { esTelefonoDireccion } from '@/lib/notificar'
 import { esCargotectura } from '@/lib/enlace-proyectos'
 import { primerNombre } from '@/lib/inmo-plantillas-copy'
@@ -132,16 +132,20 @@ export async function filtro24h(opts: { simular?: boolean; ahora?: number } = {}
     if (pasosPrevios.has(3)) continue
     for (const p of pasosPrevios) pasos.add(p)
 
-    // Cierre: ultimátum enviado y sin respuesta.
+    // Ya quedó dormido en este ciclo: el filtro terminó con él.
+    if (pasos.has(4)) continue
+    // Fin del filtro: último aviso enviado y sin respuesta. Byron, 2026-11-16: el silencio NO es «perdido»: el lead queda dormido
+    // (sigue en su etapa, sin «no contactar») y lo siguen las secuencias de siempre con plantillas. Perdido solo con un motivo real.
     if (pasos.has(3)) {
-      // Se cierra 3 h después de que salió el ultimátum (no de la hora planeada) y nunca antes de que se cierre su ventana.
+      // Se cuenta 3 h después de que salió el ultimátum (no de la hora planeada) y nunca antes de que se cierre su ventana.
       const enviadoU = enviados.find((e) => e.paso === 3)!.at
       if (ahora >= Math.max(enviadoU + 3 * H, T + 24 * H)) {
-        salida.push({ lead: l.id, nombre: l.nombre, accion: 'cerrar' })
+        salida.push({ lead: l.id, nombre: l.nombre, accion: 'dormido' })
         if (!opts.simular) {
-          await aplicarBaja(l.id, 'No respondió al filtro en 24 h (recordatorios y último aviso).', true)
-          await db.from('leads').update({ stage: 'cerrado_perdido' }).eq('id', l.id)
-          await traza('lead', l.id, 'filtro_24h_cerrado', { T: new Date(T).toISOString() }, 'sistema')
+          const { data: pend } = await db.from('scheduled_follow_ups').select('id').eq('lead_id', l.id).eq('status', 'pending').limit(1)
+          if (!pend?.length) await autoActivateSequence(l.id, l.stage).catch(() => false)
+          await db.from('lead_activities').insert({ lead_id: l.id, type: 'seguimiento_auto', description: 'No respondió al filtro en 24 h: queda dormido (no perdido). Lo siguen las secuencias de siempre.', metadata: { origen: ORIGEN, paso: 4, T: new Date(T).toISOString() } })
+          await traza('lead', l.id, 'filtro_24h_dormido', { T: new Date(T).toISOString() }, 'sistema')
         }
       }
       continue
