@@ -17,7 +17,7 @@ import { MaterialPropio } from './MaterialPropio'
 import { Muestra } from './Muestra'
 
 // urls: las láminas de un carrusel · referente: obra de otra empresa (los archivos de «Referencias» lo son salvo los marcados como propios, 2026-11-07)
-export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[]; referente?: Referente | null }
+export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[]; clip?: string; referente?: Referente | null }
 type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'material' | 'sonido'
 const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Referencias'], ['material', 'Material propio'], ['sonido', 'Música con licencia']]
 interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null; vid?: string | null }

@@ -20,6 +20,7 @@ interface Fila {
     marcas?: string[]; puntaje?: number | null; puntaje_detalle?: { nombre: string; ejemplos: string[]; fuerza: number | null } | null
     tiene_voz?: boolean; transcripcion?: string | null; duracion_s?: number; orientacion?: string; motivo_descarte?: string | null
     privacidad?: { requiere?: boolean; bloqueado?: boolean; autorizado?: boolean; motivo?: string | null; difuminado?: number } | null
+    clip_de?: 'live_photo' | 'foto'; clip_s?: number
     usado_en?: { marca?: string; pieza_id?: string; fecha?: string }[]; obra?: string | null; propia?: boolean; personas?: string[]
     nombre_original?: string; error?: string; original?: { ruta?: string; origen?: string }; procesado_at?: string
   }
@@ -84,8 +85,9 @@ export function MaterialPropio({ adjuntos, alternar }: { adjuntos: Adjunto[]; al
   const grabar = (estado?.que_grabar || []).filter((g) => !marca || g.marca === marca)
   const adjunto = (id: string) => adjuntos.some((a) => a.clave === id)
   const aAdjunto = (it: Fila): Adjunto => ({
-    clave: it.id, tipo: 'archivo', nombre: it.nombre, url: it.contenido.url || it.preview_url || undefined,
-    texto: [`Material propio de Byron (foto o video real suyo): úsalo antes que cualquier imagen de IA.`, it.descripcion, it.contenido.tiene_voz && it.contenido.transcripcion ? `Lo que dice: «${it.contenido.transcripcion.slice(0, 1200)}»` : ''].filter(Boolean).join('\n'),
+    clave: it.id, tipo: 'archivo', nombre: it.nombre, url: it.contenido.url || it.preview_url || undefined, ...(it.contenido.url_clip ? { clip: it.contenido.url_clip } : {}),
+    texto: [`Material propio de Byron (foto o video real suyo): úsalo antes que cualquier imagen de IA.`, it.descripcion, it.contenido.tiene_voz && it.contenido.transcripcion ? `Lo que dice: «${it.contenido.transcripcion.slice(0, 1200)}»` : '',
+      it.contenido.url_clip ? 'Trae además su clip de video: en un reel úsalo como toma de 2 a 4 segundos.' : ''].filter(Boolean).join('\n'),
     referente: referenteDeArchivo({ tipo: 'archivo', nombre: it.nombre, tags: it.tags, contenido: it.contenido as Record<string, unknown> }),
   })
 
@@ -149,10 +151,13 @@ export function MaterialPropio({ adjuntos, alternar }: { adjuntos: Adjunto[]; al
                   <div key={it.id} className={`flex flex-col overflow-hidden rounded-lg border bg-white ${adjunto(it.id) ? 'border-accent ring-2 ring-accent/30' : 'border-border'}`}>
                     <div className="relative aspect-[4/5] bg-black">
                       {c.clase === 'video' && c.url ? <video src={c.url} poster={it.preview_url || undefined} muted playsInline controls preload="none" className="h-full w-full object-cover" />
+                        : c.url_clip ? <video src={c.url_clip} poster={it.preview_url || undefined} muted loop playsInline preload="none" title="Pasa el cursor para ver el clip"
+                          onMouseEnter={(e) => { void e.currentTarget.play().catch(() => {}) }} onMouseLeave={(e) => { e.currentTarget.pause() }} className="h-full w-full object-cover" />
                         : it.preview_url ? <img src={it.preview_url} alt={it.nombre} loading="lazy" className="h-full w-full object-cover" />
                           : <div className="flex h-full items-center justify-center p-2 text-center text-[10px] text-white/70">{enCola ? (c.estado === 'error' ? `Error: ${c.error}` : 'En cola de tu PC') : it.nombre}</div>}
                       {c.puntaje != null && <span className="absolute left-1 top-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">{c.puntaje}</span>}
                       {c.tiene_voz && <span className="absolute right-1 top-1 rounded-md bg-black/70 p-1 text-white"><Mic size={11} /></span>}
+                      {c.clase !== 'video' && c.url_clip && <span className="absolute bottom-1 right-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] text-white">Clip {c.clip_de === 'live_photo' ? 'Live Photo' : `${String(c.clip_s || 3).replace('.', ',')} s`} <Ayuda termino="clip_de_foto" /></span>}
                     </div>
                     <div className="grid gap-1 p-2 text-[10px]">
                       <p className="text-[11px] font-medium leading-tight">{ESCENAS[c.escena || ''] || (enCola ? c.nombre_original : 'Sin clasificar')}{c.duracion_s ? ` · ${String(c.duracion_s).replace('.', ',')} s` : ''}</p>
@@ -160,7 +165,7 @@ export function MaterialPropio({ adjuntos, alternar }: { adjuntos: Adjunto[]; al
                       {c.puntaje_detalle && <p className="leading-snug text-text-muted">Patrón: {c.puntaje_detalle.nombre} ({c.puntaje_detalle.ejemplos.join(', ')}) <Ayuda termino="puntaje_viral" /></p>}
                       {c.tiene_voz && c.transcripcion && <p className="line-clamp-2 italic leading-snug">«{c.transcripcion}»</p>}
                       {c.estado === 'descartado' && <p className="text-red-700">Descartado: {c.motivo_descarte}</p>}
-                      {c.privacidad?.requiere && <p className={bloqueado ? 'text-amber-700' : 'text-text-muted'}><ShieldAlert size={10} className="inline" /> {c.privacidad.motivo}{c.privacidad.difuminado ? ` · ${c.privacidad.difuminado} zona(s) difuminada(s)` : ''}{c.privacidad.autorizado ? ' · con tu permiso' : ''}</p>}
+                      {c.privacidad?.requiere && <p className={bloqueado ? 'text-amber-700' : 'text-text-muted'}><ShieldAlert size={10} className="inline" /> {c.privacidad.motivo}{c.clase === 'video' ? '' : ' · foto original, sin difuminar'}{c.privacidad.autorizado ? ' · con tu permiso' : ''}</p>}
                       {!!c.usado_en?.length && <p className="text-text-muted">Usado en {c.usado_en.length} pieza(s): {[...new Set(c.usado_en.map((u) => MARCAS.find(([k]) => k === u.marca)?.[1] || u.marca))].join(', ')} <Ayuda termino="usado_en_material" /></p>}
                       {!enCola && <>
                         <div className="flex flex-wrap gap-1">

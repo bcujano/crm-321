@@ -632,9 +632,16 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   privacidad_material: {
     titulo: 'Privacidad del material',
-    que_es: 'Caras de clientes, desconocidos o niños y placas de autos no salen en redes sin permiso.',
-    de_donde: 'Las detecta el etiquetado de cada archivo. En las fotos se difuminan solas; un video con eso queda en espera.',
-    efecto: 'Un video en espera no lo usa ninguna fábrica hasta que pulses «Tengo su permiso». Si no lo tienes, déjalo así.',
+    que_es: 'Aviso de que en el archivo aparecen clientes, desconocidos, niños o placas de autos.',
+    de_donde: 'Lo detecta el etiquetado de cada archivo. Las fotos quedan tal cual las subiste, sin difuminar nada; un video con eso queda en espera.',
+    efecto: 'Un video en espera no lo usa ninguna fábrica hasta que pulses «Tengo su permiso». Las fotos se usan como están: si una no debe salir, descártala.',
+  },
+  clip_de_foto: {
+    titulo: 'Clip de la foto',
+    que_es: 'Un video corto hecho de la foto, para usarla como toma de un reel.',
+    de_donde: 'Si la foto es una Live Photo, es su movimiento real. Si no, tu PC hace 3 segundos con un movimiento lento de cámara (acercar, alejar o desplazar) sobre la foto.',
+    efecto: 'Las fábricas de reels reciben la foto y su clip; con eso un reel puede armarse con tus fotos, una toma de 2 a 4 segundos cada una.',
+    ejemplo: 'Una foto de la losa de la obra → 3 s acercándose a los obreros.',
   },
   subida_por_partes: {
     titulo: 'Subida por partes',
