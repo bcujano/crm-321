@@ -30,6 +30,19 @@ export interface ProduccionMarca {
   fechas?: FechaDelAnio[]                 // fechas del año de esta marca (Byron aprobó, 2026-11-11): entran al encargo antes de cada fecha
   ganchos_archivados?: GanchoPrueba[]     // formas de gancho que el director sacó de la rotación por rendir poco (se pueden devolver)
   director?: ReglasDirector              // mandato del director de marketing automático (lib/marketing/director.ts)
+  plan?: EncargoPlan[]                    // encargos del plan estratégico (docs/handoff/plan-estrategico.md): qué entra en ciertos turnos y fechas
+}
+/** Encargo del plan estratégico (2026-11-16). Vale entre `desde` y `hasta` (YYYY-MM-DD de Quito), en los turnos de esa `hora`/`tipo` (sin el
+ *  campo, todos). `fechas`: solo esos días; si no, 1 de cada `cada` días contados desde `desde` (1 = todos). `estilo`: ese estilo aprobado
+ *  en vez del de la rotación. `texto`: lo que la pieza tiene que hacer; manda sobre el tema libre. */
+export interface EncargoPlan { desde: string; hasta: string; hora?: string; tipo?: 'reel' | 'carrusel'; fechas?: string[]; cada?: number; estilo?: string; texto?: string; orden?: string }
+/** El encargo del plan que le toca a un turno de un día, o null. */
+export function encargoDelPlan(plan: EncargoPlan[] | undefined, dia: string, t: Pick<TurnoProduccion, 'hora' | 'tipo'>): EncargoPlan | null {
+  for (const e of plan || []) {
+    if (dia < e.desde || dia > e.hasta || (e.hora && e.hora !== t.hora) || (e.tipo && e.tipo !== t.tipo)) continue
+    if (e.fechas?.length ? e.fechas.includes(dia) : Math.round((Date.parse(dia) - Date.parse(e.desde)) / 86400e3) % Math.max(1, e.cada || 1) === 0) return e
+  }
+  return null
 }
 /** Reglas del director (datos en la ficha de la marca). Sin el campo, valen las de REGLAS_DIRECTOR. */
 export interface ReglasDirector { activo?: boolean; nucleo_desde?: number; archivo_bajo?: number; retirar_nucleo_bajo?: number; gancho_gana_desde?: number; gancho_pierde_bajo?: number; ganador_desde?: number }
@@ -151,10 +164,13 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         if (!lista.length) { omitidos.push(`${m.nombre} ${t.hora} ${t.tipo}: ningún estilo de este turno está aprobado todavía`); continue }
         const giro = Math.floor(cuando.getTime() / 86400e3)
         const kTurno = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
+        // Encargo del plan estratégico para este turno (si su estilo está aprobado y libre ese día, manda sobre la rotación y la prueba)
+        const encargo = encargoDelPlan(pr.plan, diaQuito(cuando.getTime()), t)
+        const estiloPlan = encargo?.estilo && aprobados.has(encargo.estilo) && !usados.has(encargo.estilo) ? encargo.estilo : undefined
         // 1 de cada 3 turnos: el estilo en prueba aprobado con menos piezas que todavía no completa sus pruebas
-        const deturno = kTurno % 3 === 2 ? (t.prueba || []).filter((e) => aprobados.has(e) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
+        const deturno = !estiloPlan && kTurno % 3 === 2 ? (t.prueba || []).filter((e) => aprobados.has(e) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
           .sort((a, b) => (pruebas.get(a) || 0) - (pruebas.get(b) || 0))[0] : undefined
-        const estilo = deturno || [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
+        const estilo = estiloPlan || deturno || [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
         if (!estilo) { omitidos.push(`${m.nombre} ${dia.toISOString().slice(0, 10)} ${t.hora}: todos sus estilos ya salen ese día`); continue }
         if (deturno) pruebas.set(deturno, (pruebas.get(deturno) || 0) + 1)
         const uso = usos.get(estilo), usoMarca = uso?.marcas?.[m.id]
@@ -168,6 +184,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const tema = [pr.direccion_creativa
           ? `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú el tema, la forma y el ángulo con libertad creativa (lee la DIRECCIÓN CREATIVA de abajo): lo que más gente de este público querría ver hasta el final, guardar o mandarle a alguien.`
           : `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú un tema nuevo y concreto dentro de sus pilares, el que más le sirva a su público hoy.`,
+          encargo?.texto ? `ENCARGO DEL PLAN ESTRATÉGICO PARA ESTA PIEZA (lo aprobó dirección; manda sobre el tema libre, con la voz del estilo): ${encargo.texto}` : '',
           prueba ? `FORMA DE GANCHO A PROBAR EN ESTA PIEZA (prueba medida; úsala, con la voz del estilo): ${prueba.texto}. Escribe en salida/viral.json "tipo_gancho": "${prueba.id}".` : '',
           // Ficha de uso del estilo aprobada por Byron (qué es, qué entrega, para qué en esta marca y qué mejorar en su v2)
           uso ? `FICHA DE USO DEL ESTILO (aprobada por Byron; síguela con la voz del estilo): ${[uso.que_es && `es ${uso.que_es}`, uso.entrega && `entrega ${uso.entrega}`,
@@ -175,7 +192,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           ((fc) => fc ? `FECHA DEL AÑO CERCANA: ${fc.f.nombre} (${fc.f.fecha}, ${fc.faltan === 0 ? 'es hoy' : fc.faltan === 1 ? 'es mañana' : `faltan ${fc.faltan} días`}).${fc.f.enfoque ? ` ${fc.f.enfoque}` : ''} Úsala como ángulo si encaja con el público; si la marca tiene una campaña de esa fecha, alinéate con ella y no inventes ofertas.` : '')(fechaCercana(pr.fechas, diaQuito(cuando.getTime()), kTurno)),
           deturno ? `PIEZA DE PRUEBA DEL ESTILO (${(pruebas.get(deturno) || 1)} de ${PRUEBAS_POR_ESTILO}): se mide para decidir si el estilo se queda, se optimiza o se archiva. Hazla con todo.` : '',
           contextoMarca(m, linea, temasHechos)].filter(Boolean).join('\n')
-        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}), ...(deturno ? { prueba_estilo: true } : {}) }
+        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}) }
         // Guardados de Instagram (Byron, 2026-11-08): si hay uno sin usar que le sirve a esta cuenta, la pieza lo recrea con su estilo y su voz
         const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
         // Radar con el mismo peso (Byron, 2026-11-11): un turno toma primero un guardado y el siguiente primero una idea del Radar; si una
@@ -189,7 +206,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         // Tema y dibujo alineados (Byron, 2026-11-11: «si el tema y el estilo se alinean con mis marcas, ¿lo vuelves a diluir?»): si ya hay un
         // estilo aprobado sacado de la cuenta del guardado, la pieza usa ESE estilo, no el de la rotación.
         const estiloRef = g && g.tema !== 'otro' ? estiloDeCuenta.get(g.cuenta.toLowerCase()) : undefined
-        if (estiloRef && estiloRef !== estilo) Object.assign(p, { estilo: estiloRef, ...(pr.personajes?.[estiloRef]?.length ? { personajes: pr.personajes[estiloRef].slice(0, 3) } : {}),
+        if (estiloRef && estiloRef !== estilo && !estiloPlan) Object.assign(p, { estilo: estiloRef, ...(pr.personajes?.[estiloRef]?.length ? { personajes: pr.personajes[estiloRef].slice(0, 3) } : {}),
           tema: `${p.tema}\nESTILO DEL REFERENTE: esta pieza usa el estilo sacado de @${g!.cuenta} (el mismo dibujo del original que Byron guardó), con su tema hecho nuestro.` })
         if (idea) { Object.assign(p, { tema: `${p.tema}\n${textoIdeaRadar(idea)}`, radar_pub: idea.id, radar_cuenta: idea.usuario }); radarUsadas.add(idea.id) }
         const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea })
