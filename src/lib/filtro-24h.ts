@@ -123,6 +123,14 @@ export async function filtro24h(opts: { simular?: boolean; ahora?: number } = {}
       .map((a) => ({ paso: Number((a.metadata as { paso?: number }).paso), at: new Date(a.created_at).getTime() }))
     const pasos = new Set(enviados.map((e) => e.paso))
     const h = horario(T)
+    // Cada paso sale UNA sola vez por lead, aunque responda y la cuenta se reinicie (Diego Ramos, 2026-11-13: recibió el
+    // recordatorio 4 veces y el último aviso 3, y terminó pidiendo «Cierra»). Si ya recibió el último aviso y después respondió,
+    // el filtro no le escribe más: lo llevan el agente y las secuencias, sin cierre automático.
+    const { data: previas } = await db.from('lead_activities').select('metadata').eq('lead_id', l.id).eq('type', 'seguimiento_auto')
+      .gte('created_at', new Date(T - 14 * 24 * H).toISOString()).lt('created_at', new Date(T).toISOString())
+    const pasosPrevios = new Set((previas || []).filter((a) => (a.metadata as { origen?: string } | null)?.origen === ORIGEN).map((a) => Number((a.metadata as { paso?: number }).paso)))
+    if (pasosPrevios.has(3)) continue
+    for (const p of pasosPrevios) pasos.add(p)
 
     // Cierre: ultimátum enviado y sin respuesta.
     if (pasos.has(3)) {
