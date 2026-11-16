@@ -639,9 +639,9 @@ export const GLOSARIO: Record<string, Termino> = {
   clip_de_foto: {
     titulo: 'Clip de la foto',
     que_es: 'Un video corto hecho de la foto, para usarla como toma de un reel.',
-    de_donde: 'Si la foto es una Live Photo, es su movimiento real. Si no, tu PC hace 3 segundos con un movimiento lento de cámara (acercar, alejar o desplazar) sobre la foto.',
-    efecto: 'Las fábricas de reels reciben la foto y su clip; con eso un reel puede armarse con tus fotos, una toma de 2 a 4 segundos cada una.',
-    ejemplo: 'Una foto de la losa de la obra → 3 s acercándose a los obreros.',
+    de_donde: 'Es el movimiento real de una Live Photo. La app de Drive del iPhone sube solo la foto fija: para que llegue el movimiento, baja tus Live Photos con iCloud en la PC (salen la foto y su video) y suéltalas juntas en «Material 321».',
+    efecto: 'Las fábricas de reels reciben la foto y su clip; con eso un reel puede armarse con tus fotos, una toma de 2 a 4 segundos cada una. Una foto sin movimiento no lleva clip.',
+    ejemplo: 'Live Photo de la losa de la obra → sus 3 s reales con los obreros moviéndose.',
   },
   subida_por_partes: {
     titulo: 'Subida por partes',
