@@ -117,7 +117,10 @@ dentro de la campaña de su marca. Lo que trae conversaciones a menor costo en p
 5. Metas propuestas de §2 (sí / otra cifra).
 
 ### 7. Órdenes enviadas el 2026-11-16
-Texto completo en «Órdenes» abajo. Estado de entrega: ver la línea de cada una.
+Entrega (16-nov): **Orden 1 entregada** a la sesión «CONTENIDO» (`local_da0fa639…`; el id `local_8ffdb1f2…` del encargo no existe).
+**Orden 2 NO entregada** a «ADS» (`local_d50b4b1f…`: no arrancó en 20 s, puede tomarla después); no se reenvía: Byron la pega.
+Revisión de los lunes: el sistema de permisos rechazó crear la tarea programada «plan-estrategico-lunes» (lunes 9:30); hasta que Byron
+la autorice, la revisión se hace pidiéndola en esta sesión.
 
 #### Orden 1 → estrategia-contenido (orgánico)
 1. 321 · 20:00: hasta el 27-nov, 1 de cada 3 reels de Plantas animadas / Planta con personitas sobre cargotectura de lujo (casa o suite
