@@ -23,6 +23,7 @@
 | Material propio | [`handoff/marketing-material-propio.md`](handoff/marketing-material-propio.md) | Banco de fotos y videos reales de Byron (carpeta «Material 321» de Drive → PC → Biblioteca): clasificación, puntaje viral, privacidad, uso en las fábricas y «qué grabar» (doc 49) |
 | Anuncios 321 · aportantes | [`handoff/anuncios-aportantes.md`](handoff/anuncios-aportantes.md) | Pauta de Meta de 321 para dueños de terreno que lo aportan a un proyecto: oferta, referencias, creativos AP-01 a AP-08 y campaña en borrador |
 | Anuncios 321 | [`handoff/anuncios-321.md`](handoff/anuncios-321.md) | Pauta pagada de 321 en Meta: públicos, creativos, campañas por línea, Black Friday en equipo con el orgánico |
+| Plan estratégico | [`handoff/plan-estrategico.md`](handoff/plan-estrategico.md) | Plan de orgánico + anuncios de las tres marcas: objetivos, mezcla, calendario, puente orgánico → pauta y órdenes semanales a estrategia-contenido y ADS (no ejecuta) |
 | Infraestructura | [`handoff/infraestructura.md`](handoff/infraestructura.md) | Supabase, n8n, Railway, Vercel, Git y dominios: estado, fallos, cuotas, limpieza. **Nadie edita workflows de n8n sin avisar a esta área** |
 | Histórico | [`handoff/historico.md`](handoff/historico.md) | Todo lo anterior al 2026-10-21 (§0.12 y antes: seguimiento real, Academy, pendientes numerados de entonces). Se consulta, no se edita |
 
