@@ -46,8 +46,15 @@ una selfie de Byron vestido **no** es personal), animación/render/pieza ya edit
 Un video descartado no se convierte (si se recupera, queda sin MP4 hasta reprocesarlo: borrar la fila y la PC lo vuelve a tomar).
 
 ### Privacidad
-Caras de clientes, desconocidos o niños y placas: en **fotos** se difuminan solas (la tarjeta dice cuántas zonas); un **video** queda
-«espera permiso» y ninguna fábrica lo usa hasta que Byron pulse «Tengo su permiso». El equipo de obra (casco, herramienta) no se difumina.
+**Nada se difumina** (Byron, 2026-11-15: «no quiero que blurrees nada. dejalas originales. tal cual las subi»). Las **fotos** quedan
+originales; si aparecen clientes, desconocidos, niños o placas, la tarjeta solo lo avisa. Un **video** con eso queda «espera permiso» y
+ninguna fábrica lo usa hasta que Byron pulse «Tengo su permiso».
+
+### Clip de cada foto (2026-11-15)
+Byron: «necesito que heic se use para clips». Toda foto lista trae su clip (`contenido.url_clip`, `clip_de`): una Live Photo usa su MOV;
+una foto sola, un MP4 de 3 s en su orientación con un movimiento lento y suave (acercar, alejar o desplazar, según la huella), calculado
+cuadro a cuadro sobre la foto en alta. La fábrica recibe la foto y el clip (`assets/biblioteca/NN-archivo-clip.mp4`) con la indicación de
+usarlo como toma de 2–4 s; la tarjeta de la Biblioteca lo reproduce al pasar el cursor.
 
 ### Puntaje de materia prima viral
 Patrones en `src/data/patrones-virales.json`, sacados de la tabla de guardados medida el 2026-11-09 (`docs/handoff/anuncios.md`):

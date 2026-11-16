@@ -3,6 +3,20 @@
 > Fotos y videos reales de Byron → fábricas de reels, carruseles y anuncios. Lo más nuevo arriba. Doc completo:
 > [`docs/49-banco-material-propio.md`](../49-banco-material-propio.md).
 
+## 2026-11-15 — Fotos originales (nada difuminado) y un clip por foto
+
+- **Orden de Byron:** «no quiero que blurrees nada. dejalas originales. tal cual las subi» y «necesito que heic se use para clips».
+- **Procesador** (postpro `98939d8`): ya no difumina. Toda foto buena sale con su clip: Live Photo → su MOV; foto sola → 3 s con
+  movimiento lento (`clip_de_foto`). `para_pieza` manda `clip` en el adjunto y `agente._adjuntos` lo deja en `assets/biblioteca/…-clip.mp4`.
+  Los videos con caras ajenas siguen en «espera permiso» (no se tocó).
+- **Lo ya procesado (hecho el 15-nov):** 39 fotos devueltas a su original (0 quedan difuminadas) y 198 de 198 fotos listas con clip (191 de 3 s, el resto de Live Photo). Comando: `python -m motor.material --rehacer --carpeta "<FOTOS BYRON>"` devuelve a su original las fotos difuminadas
+  (mismo nombre de archivo: las piezas que ya las adjuntan reciben el original) y saca el clip de toda foto lista que no lo tenga.
+  El navegador puede mostrar la versión difuminada hasta el día siguiente (caché del enlace firmado): con Ctrl+F5 se refresca.
+- **CRM** (`1118df76`): la tarjeta reproduce el clip al pasar el cursor y dice «Clip 3 s» o «Clip Live Photo»; el aviso de privacidad dice
+  «foto original, sin difuminar»; glosario `clip_de_foto` y `privacidad_material` actualizados.
+- **Ojo:** la revisión automática de GitHub (Actions) no arranca desde el 15-nov: «recent account payments have failed or your spending
+  limit needs to be increased». No es el código; lo arregla Byron en GitHub → Billing. Afecta también al render de cada hora en Actions.
+
 ## 2026-11-11 — Los archivos del banco viven en Drive, no en Supabase (LEER antes de tocar el banco)
 
 **Orden de Byron (vía la sesión de anuncios):** «banco de materiales no debe estar en supa cargado, debería jalar del drive, mientras menos
