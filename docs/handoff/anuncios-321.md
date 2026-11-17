@@ -5,6 +5,18 @@
 > Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
 > Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
 
+## §9 · 2026-11-16 — Piezas de anuncios: NUNCA al feed de 321
+
+- **Orden** (plan estratégico del 16-nov, `docs/handoff/plan-estrategico.md`; Byron vía la madre ADS): no se programa ninguna pieza
+  de anuncios en el feed de 321. Esto incluye los reels de oferta y los carteles que pasaban por el filtro orgánico
+  (`programar_organico.py`, fuente `anuncios-*`).
+- **Por qué:** la semana del 9-nov salieron 11 piezas de oferta en el feed. Sacaron entre 0,1 y 0,5 veces la mediana y bajaron la
+  mediana de la cuenta de 1 198 a 264.
+- **Adónde va ese material:** a historias o a la pauta.
+  - Las 321-46 a 49 (con obra) siguen por aprobar. Si Byron las aprueba, van a pauta o a historias.
+  - Las demás piezas de la ola 4 siguen la misma regla.
+- **La cola:** ADS revisó el 16-nov y no quedaba ninguna fila futura con fuente `anuncios-*`, así que no hubo nada que cancelar.
+
 ## §8 · 2026-11-11 — Ola 4 de Black Friday: 11 creativos en 7 familias, POR APROBAR (nada en Meta ni en la cola)
 
 - **Encargo** (Byron, vía la madre ADS): «quiero más opciones, diseños, posters, ángulos… full enfoque y agresivo Black Friday».
