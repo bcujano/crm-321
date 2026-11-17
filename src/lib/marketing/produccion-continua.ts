@@ -244,7 +244,9 @@ export async function aprobarSolas(db: Db): Promise<{ aprobadas: number }> {
   const { data: marcas } = await db.from('estudio_biblioteca').select('id,nombre,contenido').eq('tipo', 'marca')
   const cuentas = ((marcas || []) as Marca[]).filter((m) => m.contenido?.produccion?.aprobacion === 'automatica' && m.contenido.redes?.ig_id).map((m) => String(m.contenido.redes!.ig_id))
   if (!cuentas.length) return { aprobadas: 0 }
-  const { data: piezas } = await db.from('publicaciones_programadas').select('id').eq('estado', 'por_aprobar').in('parametros->>cuenta_ig', cuentas).limit(50)
+  // Un reel que salió con la plantilla de respaldo (sin el agente: `aviso_motor`) no se aprueba solo (Byron, 2026-11-16: «¿salieron sin Claude?»)
+  const { data: piezas } = await db.from('publicaciones_programadas').select('id').eq('estado', 'por_aprobar').in('parametros->>cuenta_ig', cuentas)
+    .is('generacion->estudio->>aviso_motor', null).limit(50)
   const ids = ((piezas || []) as { id: string }[]).map((p) => p.id)
   if (!ids.length) return { aprobadas: 0 }
   const ahora = new Date().toISOString()
