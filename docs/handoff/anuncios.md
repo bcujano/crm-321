@@ -32,6 +32,19 @@
   14-nov (la cuenta no está entregando); o3-byron, o3-modelos, o3-tachado y o3-reloj PAUSED. o3-modelos no se pudo probar (seguía con
   0 impresiones el 10 y 11).
 
+## Decisión de Byron (2026-11-16, tarde): orgánico primero, pauta solo a ganadores — manda sobre el punto 2 de abajo
+Textual: «ahorita no vamos a mandar anuncios, los creativos los vamos a usar como organico primero y de ahi lanzamos pauta a los
+ganadores.» Dónde salen (su respuesta a la pregunta): «reels carruseles historias». Campaña en curso: «Black Friday sigue».
+- **Reels y carruseles de anuncios → feed. Carteles fijos → historias, nunca al feed.** (Ajusta la orden del plan estratégico, que
+  mandaba todo a historias o pauta; el motivo de aquella orden eran los carteles de oferta en el feed.)
+- **Aportantes v2:** sin pauta por ahora. Subsesión encargada de corregir los reels OBRA y APORTE (nombre viejo de la marca), revisar los
+  cuatro reels nuevos y proponer calendario en `por_aprobar`, una pieza al día, sin chocar con estrategia de contenido.
+- **321-46 a 49** (aprobadas por Byron): salen como historias, no como anuncios. Borrador `120253446988020220` sin publicar.
+- **Black Friday:** la campaña y los dos carruseles aprobados ($2/día migrantes; Airbnb en la rotación) siguen en pie para cuando se
+  pague el saldo de Le Paysage. La cuenta sigue sin dejar escribir.
+- **Ganadores:** reels y carrusel a 72 h contra la mediana de la cuenta por formato y mensajes con la palabra; historias sin mediana
+  comparable (respuestas y mensajes con la palabra).
+
 ## Órdenes del plan estratégico (2026-11-16) e informe del lunes
 Pegadas por Byron en la sesión madre. Detalle: `docs/handoff/plan-estrategico.md`.
 1. **Aprobado por Byron («Solo la de BF»), para cuando Le Paysage esté al día:** (a) carrusel «Construir tu casa en Ecuador viviendo en
