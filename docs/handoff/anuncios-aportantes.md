@@ -6,7 +6,51 @@
 > AGENTE Y CITAS»).
 > Regla: **nada se activa, gasta ni sale a clientes sin el «dale» de Byron.** Todo lo de abajo está en borrador.
 
-## §5 · 2026-11-16 — Cambio de plan (sesión madre, por el plan estratégico): nada de aportantes al feed (LEER PRIMERO)
+## §6 · 2026-11-16 (noche) — Orgánico primero: lo que ya salió y el calendario por aprobar (LEER PRIMERO)
+
+Byron, 16-nov: «ahorita no vamos a mandar anuncios, los creativos los vamos a usar como orgánico primero y de ahí lanzamos pauta a los
+ganadores» · «reels carruseles historias». Reels y carrusel van al feed de 321; los seis carteles, a historias. Esto reemplaza el §5.
+
+**Lo que encontré al mirar la cola (nadie lo había anotado):** Byron aprobó los cinco reels en el CRM la noche del 15-nov y **cuatro salieron el
+lunes 16-nov** en Instagram y Facebook: PROYECTO 06:30, SOCIO 08:00, PARADO 10:22 y OBRA 12:30 (ids en `meta.json` → `organico`). No se cumplió
+«una al día» porque ya estaban publicados. Se miden el jueves 19-nov (72 h).
+- **OBRA salió con fallas**: «321 Negocios Inmobiliario» en el chat del cierre y una conversación inventada («Está en Puembo, tiene 900 m²» /
+  «Recibido. Revisamos su terreno.»). Borrar o dejar esa publicación lo decide Byron; no se tocó.
+- **APORTE** estaba `pendiente` para el martes 17 a las 08:06 con el nombre viejo: se sacó de la salida y se mandó a rehacer con indicaciones
+  (nombre, chat del cierre solo con «APORTE», filtro grande). Vuelve a `por_aprobar`.
+- **OBRA corregido** es una pieza nueva (AP2-11B, `reel-obra-b` en `encargar.py`) para no perder la ficha de la publicación del 16-nov.
+- Los cuatro publicados no llevan `mensaje_dm` ni `codigo_pieza` (y OBRA tampoco `palabra_clave`): quien comente la palabra no recibe privado
+  automático. No se cambió: son piezas en vivo y el texto a clientes necesita el «dale».
+- La ficha de marca en la base sigue llamándose «321 Negocios Inmobiliario» (el código ya reconoce el nombre nuevo). No es de esta área.
+
+**Revisión fotograma por fotograma** (hojas de 24 fotogramas por reel): SOCIO y PARADO bien, filtro grande dos veces, sin nombre viejo.
+OBRA: filtro grande dos veces; fallas de arriba. PROYECTO: el filtro sale solo al cierre y en letra chica; ya está publicado, así que se
+corrige (rehacer con indicaciones) solo si gana y va a pauta.
+
+**Calendario en la cola, todo `por_aprobar`** (`programar.py`; `--ver` lo lista). `parametros.fuente = anuncios-321-aportantes`, palabra y `codigo_pieza`.
+
+| Día | Hora | Dónde | Pieza | Palabra | Código |
+|---|---|---|---|---|---|
+| mar 17-nov | 10:00 | historia | cartel CALIFICA | CALIFICA | AP2-06-H |
+| mié 18-nov | 10:00 | historia | cartel APORTE | APORTE | AP2-04-H |
+| mié 18-nov | 16:30 | feed | reel APORTE (rehecho) | APORTE | AP2-12 |
+| jue 19-nov | 10:00 | historia | cartel SOCIO | SOCIO | AP2-01-H |
+| jue 19-nov | 16:30 | feed | carrusel POTENCIAL | POTENCIAL | AP2-08 |
+| vie 20-nov | 10:00 | historia | cartel PARADO | PARADO | AP2-02-H |
+| vie 20-nov | 16:30 | feed | reel OBRA corregido | OBRA | AP2-11B |
+| sáb 21-nov | 10:00 | historia | cartel OPCIONES | OPCIONES | AP2-05-H |
+| dom 22-nov | 10:00 | historia | cartel OBRA | OBRA | AP2-07-H |
+
+Huecos elegidos mirando la cola real de 321: 16:30 y 10:00 no chocan con 08:00, 08:30, 11:00, 11:30, 12:00, 13:00, 14:30, 19:00, 20:00 ni 20:30.
+Las historias son el cartel 4:5 entero sobre su mismo color (1080 × 1920), en R2. Su privado es el del carrusel POTENCIAL sin «sin costo».
+
+**Medición.** Reels y carrusel: a las 72 h contra la mediana de la cuenta por formato, más mensajes con la palabra. Historias: respuestas y
+mensajes con la palabra; no hay mediana comparable para historias, no se fija umbral. SOCIO, PARADO, APORTE y OBRA son palabra de un reel y
+de una historia: la palabra mide el concepto, no el formato. Los borradores de Meta no se tocaron.
+
+**Pendiente:** mirar APORTE rehecho y AP2-11B cuando la fábrica los entregue (que no digan el nombre viejo ni inventen conversación).
+
+## §5 · 2026-11-16 — Cambio de plan (sesión madre, por el plan estratégico): nada de aportantes al feed (reemplazado por §6)
 
 - En 321 ya no se programan piezas de anuncios en el feed (`docs/handoff/plan-estrategico.md`). Las piezas de aportantes que no entren a la
   pauta **no se publican en el feed**: quedan para historias o esperan turno en la pauta. Corregido en `meta.json` (`plan_de_pauta`), §3.3 y la galería.

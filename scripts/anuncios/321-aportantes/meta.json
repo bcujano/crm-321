@@ -142,7 +142,43 @@
    "estilo": "duo-de-pizarra",
    "palabra": "APORTE",
    "titulo": "¿Y si aporto mi terreno y no me pagan?"
+  },
+  "reel-obra-b": {
+   "codigo": "AP2-11B",
+   "tipo": "reel",
+   "pieza_id": "f39db3fb-d94c-43f9-8072-789e13cad877",
+   "estilo": "presentador-maestro-jose",
+   "palabra": "OBRA",
+   "titulo": "Ese terreno lleva años esperando la máquina (corregido)"
   }
  },
- "plan_de_pauta": "Con $2 al día entran 3 o 4. Propuesta para la pauta: AP2-06 CALIFICA (filtro puro, el formato que más tiempo llevan activo los referentes), AP2-04 APORTE (la objeción del pago, con el fideicomiso), AP2-01 SOCIO (Byron) y AP2-02 PARADO (predial). AP2-05 OPCIONES y AP2-07 OBRA, los cinco reels y el carrusel no se publican en el feed de la cuenta: quedan para historias o esperan turno en la pauta. Aportantes no se activa hasta un nuevo «dale» de Byron."
+ "plan_de_pauta": "Byron, 2026-11-16: «ahorita no vamos a mandar anuncios, los creativos los vamos a usar como orgánico primero y de ahí lanzamos pauta a los ganadores» · «reels carruseles historias». Reels y carrusel al feed de 321; los seis carteles a historias; la pauta de aportantes queda para los ganadores. Ver `organico` y programar.py. Los borradores de Meta se quedan como están.",
+ "organico": {
+  "publicados_2026-11-16": {
+   "nota": "Byron los aprobó en el CRM la noche del 15-nov y salieron los cuatro el mismo día (Instagram y Facebook). Se miden a las 72 h: jueves 19-nov.",
+   "AP2-03 PROYECTO": {
+    "hora_ec": "06:30",
+    "instagram": "18136913602663536",
+    "facebook": "4598438113744339"
+   },
+   "AP2-09 SOCIO": {
+    "hora_ec": "08:00",
+    "instagram": "18062999273546714",
+    "facebook": "1156799793400810"
+   },
+   "AP2-10 PARADO": {
+    "hora_ec": "10:22",
+    "instagram": "17966533881251951",
+    "facebook": "1728420602126273"
+   },
+   "AP2-11 OBRA": {
+    "hora_ec": "12:30",
+    "instagram": "18135613465854344",
+    "facebook": "2609617536209030",
+    "falla": "salió con «321 Negocios Inmobiliario» y una conversación inventada («Está en Puembo, tiene 900 m²») en el chat del cierre"
+   }
+  },
+  "calendario_por_aprobar": "programar.py --ver (feed 16:30, una al día: APORTE 18-nov, POTENCIAL 19-nov, OBRA corregido 20-nov · historias 10:00, una al día del 17 al 22-nov: CALIFICA, APORTE, SOCIO, PARADO, OPCIONES, OBRA)",
+  "medicion": "Reels y carrusel: a las 72 h contra la mediana de la cuenta por formato, más los mensajes con la palabra. Historias: respuestas y mensajes con la palabra; no hay mediana comparable para historias, así que no se fija umbral. SOCIO, PARADO, APORTE y OBRA son palabra de un reel y de una historia a la vez: la palabra mide el concepto, no el formato."
+ }
 }

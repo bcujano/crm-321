@@ -110,6 +110,12 @@ PALABRA CLAVE OBLIGATORIA: APORTE.
 {FILTRO_REEL}
 {COMUN}"""
 
+# OBRA corregido (2026-11-16): el primero se publicó el 16-nov con el nombre viejo de la marca y una conversación inventada en el chat del cierre.
+# Va en una pieza nueva para no perder la ficha de la publicación (con la que se mide).
+REEL_OBRA_B = REEL_OBRA + """
+NOMBRE DE LA EMPRESA: «321 Soluciones Inmobiliarias» (nunca «321 Negocios Inmobiliario»). Si en el cierre se dibuja un chat de WhatsApp, el encabezado dice «321 Soluciones Inmobiliarias» o «321 · WhatsApp».
+CHAT DEL CIERRE: solo el mensaje «OBRA» que escribe el dueño. PROHIBIDO inventar una conversación: nada de «Está en Puembo, tiene 900 m²», ninguna medida, ninguna respuesta de 321 tipo «Recibido. Revisamos su terreno.»."""
+
 PEDIDOS = [
     {"pieza": "anuncios-321-aportantes-v2/ap2-proyecto", "codigo": "AP2-03", "modelo": "hyperframes", "tipo": "reel", "estilo": "planta-con-personitas", "tema": REEL,
      "estrategia": {"objetivo": "captar", "angulo": "dolor", "llamada": "whatsapp",
@@ -128,6 +134,10 @@ PEDIDOS = [
                     "publico": "dueños de un terreno vacío en Quito y los valles, desde 600 m², con escrituras al día",
                     "dolor": "lleva años pagando predial por un terreno vacío que no le da nada"}},
     {"pieza": "anuncios-321-aportantes-v2/reel-obra", "codigo": "AP2-11", "modelo": "hyperframes", "tipo": "reel", "estilo": "presentador-maestro-jose", "tema": REEL_OBRA,
+     "estrategia": {"objetivo": "captar", "angulo": "dolor", "llamada": "whatsapp",
+                    "publico": "dueños de un terreno en Quito y los valles, desde 600 m², con escrituras al día, que «algún día» van a construir",
+                    "dolor": "tiene el terreno pero no los planos, los permisos, la plata de la obra ni quién venda"}},
+    {"pieza": "anuncios-321-aportantes-v2/reel-obra-b", "codigo": "AP2-11B", "modelo": "hyperframes", "tipo": "reel", "estilo": "presentador-maestro-jose", "tema": REEL_OBRA_B,
      "estrategia": {"objetivo": "captar", "angulo": "dolor", "llamada": "whatsapp",
                     "publico": "dueños de un terreno en Quito y los valles, desde 600 m², con escrituras al día, que «algún día» van a construir",
                     "dolor": "tiene el terreno pero no los planos, los permisos, la plata de la obra ni quién venda"}},
@@ -157,9 +167,11 @@ def main() -> None:
         mod = [f for f in c.get(f"{url}/rest/v1/{TABLA}", params={"select": "linea,plataformas,propiedad_source,propiedad_id,propiedad_nombre,empresa_id,parametros",
                                                                  "parametros->>motor_imagen": f"eq.{p['modelo']}", "parametros->>marca_id": "eq.408e9218-163c-4845-9b30-d9fbf337d841",
                                                                  "order": "created_at.desc", "limit": "1"}).json()][0]
-        par = {k: mod["parametros"][k] for k in COPIAR if k in mod["parametros"]}
+        # El nombre de la marca es «321 Soluciones Inmobiliarias» (Byron, 2026-11-13); la pieza modelo puede traer el anterior.
+        par = json.loads(json.dumps({k: mod["parametros"][k] for k in COPIAR if k in mod["parametros"]}, ensure_ascii=False).replace("321 Negocios Inmobiliario", "321 Soluciones Inmobiliarias"))
+        mod["propiedad_nombre"] = "321 Soluciones Inmobiliarias"
         par.update({"tema": p["tema"].strip()[:4000], "estilo": p["estilo"], "motor_imagen": p["modelo"], "estrategia": p["estrategia"], "herramienta": "publicidad",
-                    "pieza_anuncio": p["pieza"], "codigo_anuncio": p["codigo"], "instrucciones": "",
+                    "pieza_anuncio": p["pieza"], "codigo_anuncio": p["codigo"], "codigo_pieza": p["codigo"], "fuente": "anuncios-321-aportantes", "instrucciones": "",
                     "etiquetas_anuncio": ["anuncio", "anuncios-321", "aportantes", "v2"]})
         if p["modelo"] == "carrusel":
             par.update({"solo_local": True, "formato": "4:5", "laminas": "6 a 8"})
