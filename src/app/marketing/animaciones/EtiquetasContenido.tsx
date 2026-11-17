@@ -3,12 +3,15 @@
 // Etiqueta (ads / orgánico) y cuenta a la que pertenece una pieza (2026-10-30). Lo usan el formulario de encargo y la tarjeta de cada reel.
 import Ayuda from '@/components/Ayuda'
 import { ETIQUETAS_CONTENIDO, type EtiquetaContenido } from '@/lib/marketing/etiquetas'
+import { MAX_CUENTAS_EXTRA, alternarCuentaExtra } from '@/lib/marketing/cuentas-extra'
 
 export interface CuentaContenido { ig_id: string; usuario: string; nombre: string; pagina_id: string }
 
-export function EtiquetasContenido({ etiquetas, cuenta, cuentas, alCambiar, deshabilitado }: {
+export function EtiquetasContenido({ etiquetas, cuenta, cuentas, alCambiar, deshabilitado, extras }: {
   etiquetas: string[]; cuenta: string; cuentas: CuentaContenido[]; deshabilitado?: boolean
-  alCambiar: (c: { etiquetas?: EtiquetaContenido[]; cuenta_ig?: string; pagina_id?: string }) => void
+  /** Cuentas adicionales (ids de Instagram) a las que también se sube una copia. Si no se pasa, el selector no aparece. */
+  extras?: string[]
+  alCambiar: (c: { etiquetas?: EtiquetaContenido[]; cuenta_ig?: string; pagina_id?: string; cuentas_extra?: string[] }) => void
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -30,6 +33,31 @@ export function EtiquetasContenido({ etiquetas, cuenta, cuentas, alCambiar, desh
         {cuentas.map((c) => <option key={c.ig_id} value={c.ig_id}>@{c.usuario}</option>)}
       </select>
       <Ayuda termino="cuenta_contenido" />
+      {extras !== undefined && (
+        <>
+          <details className="relative">
+            <summary className={`cursor-pointer select-none rounded-full border border-border bg-white px-2 py-0.5 text-[10px] text-text-muted hover:border-accent ${deshabilitado ? 'pointer-events-none opacity-50' : ''}`}>
+              También subir a{extras.length ? ` (${extras.length})` : ''}
+            </summary>
+            <div className="absolute z-20 mt-1 w-64 space-y-1 rounded-lg border border-border bg-white p-2 text-[11px] shadow-lg">
+              {!cuenta ? <p className="text-text-muted">Elige primero la cuenta principal: da la marca al reel.</p> : (
+                <>
+                  <p className="text-text-muted">Cada cuenta recibe una copia cuando sale la principal, si el reel puede salir por su marca (hasta {MAX_CUENTAS_EXTRA}).</p>
+                  {cuentas.filter((c) => c.ig_id !== cuenta).map((c) => (
+                    <label key={c.ig_id} className="flex items-center gap-1.5">
+                      <input type="checkbox" checked={extras.includes(c.ig_id)} disabled={deshabilitado}
+                        onChange={() => alCambiar({ cuentas_extra: alternarCuentaExtra(extras, c.ig_id, cuenta) })} />
+                      <span>@{c.usuario}</span>
+                    </label>
+                  ))}
+                  {cuentas.filter((c) => c.ig_id !== cuenta).length === 0 && <p className="text-text-muted">No hay otras cuentas conectadas.</p>}
+                </>
+              )}
+            </div>
+          </details>
+          <Ayuda termino="cuentas_extra" />
+        </>
+      )}
     </div>
   )
 }

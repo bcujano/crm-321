@@ -538,6 +538,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Rehacer ya no borra la versión anterior: queda su video o sus láminas en el historial para comparar.',
     ejemplo: '«Pediste rehacerla · 30 oct 14:10 · Byron · "el árbol tapa el titular" · versión anterior: ver video».',
   },
+  cuentas_extra: {
+    titulo: 'Subir también a otras cuentas',
+    que_es: 'Las demás cuentas de Instagram (además de la principal) a las que también se sube el reel.',
+    de_donde: 'Las eliges al encargar el reel o en su tarjeta, de las cuentas conectadas a Meta. La principal es la que da la marca al reel: su voz, su marca de agua y sus reglas.',
+    efecto: 'Cuando el reel sale por la principal, se crea una copia para cada cuenta elegida. Antes se revisa que el reel pueda salir por esa marca: si dice «321» y la cuenta no puede nombrarlo, se omite y se anota el motivo. Los colaboradores de Instagram siguen siendo del post de la principal.',
+    ejemplo: 'Un reel de construcción con la cuenta de 321 como principal y la de Byron como adicional: sale en @tresdosuno.inmo y, justo después, una copia en @soybyroncujano.',
+  },
   cuenta_contenido: {
     titulo: 'Cuenta del contenido',
     que_es: 'La cuenta de Instagram (y su página de Facebook) a la que pertenece la pieza.',

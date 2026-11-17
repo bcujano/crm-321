@@ -67,12 +67,13 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
     setOcupado('')
   }
 
-  async function etiquetar(p: PiezaContenido, c: { etiquetas?: string[]; cuenta_ig?: string; pagina_id?: string }) {
+  async function etiquetar(p: PiezaContenido, c: { etiquetas?: string[]; cuenta_ig?: string; pagina_id?: string; cuentas_extra?: string[] }) {
     setOcupado(p.id + 'etiquetar')
     try {
       await accionContenidoIA('etiquetar', { id: p.id, ...c })
       toast.success(c.etiquetas?.includes('ads') && EN_PROCESO.includes(p.estado) ? 'Marcado «ads»: se publica apenas termine'
-        : c.etiquetas ? (c.etiquetas.length ? 'Etiqueta guardada' : 'Etiqueta quitada') : 'Cuenta guardada')
+        : c.etiquetas ? (c.etiquetas.length ? 'Etiqueta guardada' : 'Etiqueta quitada')
+          : c.cuentas_extra ? (p.estado === 'publicado' ? 'Cuentas guardadas: las copias salen en la próxima vuelta del publicador' : 'Cuentas guardadas: se sube una copia a cada una cuando salga la principal') : 'Cuenta guardada')
       cargar()
     } catch (e) { toast.error((e as Error).message) }
     setOcupado('')
@@ -152,7 +153,16 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
             <div className="flex min-w-0 flex-col gap-1">
               <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
               <EtiquetasContenido etiquetas={(p.parametros as { etiquetas?: string[] } | undefined)?.etiquetas || []} cuenta={p.parametros?.cuenta_ig || ''}
-                cuentas={cuentas} deshabilitado={ocupado === p.id + 'etiquetar'} alCambiar={(c) => etiquetar(p, c)} />
+                cuentas={cuentas} extras={(p.parametros as { cuentas_extra?: string[] } | undefined)?.cuentas_extra || []} deshabilitado={ocupado === p.id + 'etiquetar'} alCambiar={(c) => etiquetar(p, c)} />
+              {(() => {
+                const copias = (p.parametros as { copias?: { ig_id: string; nombre?: string; estado: string; motivo?: string }[] } | undefined)?.copias || []
+                return copias.length ? (
+                  <ul className="text-[10px] text-text-muted">
+                    {copias.map((c) => <li key={c.ig_id} className={c.estado === 'omitida' ? 'text-amber-700' : ''}>
+                      @{cuentas.find((x) => x.ig_id === c.ig_id)?.usuario || c.ig_id}: {c.estado === 'creada' ? 'copia en cola' : `omitida · ${c.motivo || ''}`}</li>)}
+                  </ul>
+                ) : null
+              })()}
               {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} />}
               {(() => { const s = (p.parametros as { serie?: { nombre?: string; parte?: number; total?: number } } | undefined)?.serie; return s?.total && s.total > 1 ? <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">{s.nombre ? `${s.nombre} · ` : ''}Parte {s.parte}/{s.total}</span> : null })()}
               <TemaReel texto={String(p.parametros?.tema || p.propiedad_nombre || '')} />

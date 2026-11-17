@@ -5,6 +5,7 @@ import { prepararReel } from '@/lib/reel'
 import { publicarHistoriaFacebook } from '@/lib/historia-facebook'
 import { registrarEvento } from '@/lib/marketing/eventos'
 import { fichaPorCuenta, fichasDeMarca, puedeSalirPor } from '@/lib/marketing/marcas'
+import { propagarACuentasExtra } from '@/lib/marketing/cuentas-extra'
 import { siguientesPartes } from '@/lib/marketing/series-votacion'
 import { motivoReferentes } from '@/lib/marketing/referentes'
 import { aprobarSolas } from '@/lib/marketing/produccion-continua'
@@ -465,6 +466,8 @@ export async function GET(request: NextRequest) {
       await registrarEvento(db, post.id, 'publicada', { resultado: publishResults, intento: post.intentos + 1 }, { nombre: 'publicador', empresa_id: post.empresa_id })
 
       results.push({ id: post.id, status: 'published', results: publishResults })
+      // Cuentas adicionales: ahora que la principal salió, se crean las copias para las demás (cada una pasa antes por su control de marca)
+      await propagarACuentasExtra(db, post, fichas)
 
       // Cleanup temp video files
       for (const p of tempPaths) {
@@ -485,6 +488,7 @@ export async function GET(request: NextRequest) {
       await registrarEvento(db, post.id, newState === 'publicado' ? 'publicada' : 'error_publicacion',
         { error: String(err.message).slice(0, 500), intento: currentAttempts, reintenta: newState === 'pendiente' }, { nombre: 'publicador', empresa_id: post.empresa_id })
       results.push({ id: post.id, status: 'error', error: err.message, attempts: currentAttempts })
+      if (newState === 'publicado') await propagarACuentasExtra(db, post, fichas)   // salió en una red aunque la otra falló: las copias también se crean
 
       // Cleanup temp files even on error
       for (const p of tempPaths) {

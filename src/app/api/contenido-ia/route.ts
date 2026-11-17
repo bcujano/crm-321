@@ -9,6 +9,7 @@ import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { aplicarMarca, fichaPorCuenta, fichasDeMarca, puedeSalirPor, reglasDe } from '@/lib/marketing/marcas'
+import { limpiarCuentasExtra, propagarACuentasExtra } from '@/lib/marketing/cuentas-extra'
 import { motivoReferentes } from '@/lib/marketing/referentes'
 import { rellenarAgenda } from '@/lib/marketing/produccion-continua'
 import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
@@ -172,6 +173,15 @@ export async function POST(request: NextRequest) {
         // Lo que la fábrica necesita (entregables reales, palabras y dibujos ya usados, marca de agua, estilo aprobado): un solo lugar (lib/marketing/fabrica.ts)
         const errFabrica = await prepararParaFabrica(db, parametros as Record<string, unknown>, { marca_agua: body.marca_agua, sin_marca_agua: !!body.sin_marca_agua })
         if (errFabrica) return NextResponse.json({ error: errFabrica }, { status: 400 })
+        // Cuentas adicionales (Byron, 2026-11-17): la principal da la marca; en las demás se publica una copia cuando la principal sale (lib/marketing/cuentas-extra.ts)
+        const extrasPedidas = limpiarCuentasExtra(body.cuentas_extra, (parametros as { cuenta_ig?: string }).cuenta_ig)
+        if (extrasPedidas.length) {
+          if (!(parametros as { cuenta_ig?: string }).cuenta_ig) return NextResponse.json({ error: 'Elige primero la cuenta principal: da la marca al reel. Las demás reciben una copia.' }, { status: 400 })
+          const fichasExtra = await fichasDeMarca(db)
+          const sinFicha = extrasPedidas.filter((ig) => !fichaPorCuenta(fichasExtra, ig))
+          if (sinFicha.length) return NextResponse.json({ error: 'Una de las cuentas adicionales no tiene su ficha de marca en la Biblioteca: no se puede publicar por ella.' }, { status: 400 })
+          ;(parametros as Record<string, unknown>).cuentas_extra = extrasPedidas
+        }
         if (parametros.origen === 'tema' && (parametros as { motor_imagen?: string }).motor_imagen !== 'carrusel') {   // el carrusel lo hace la PC (plan Max): no gasta API
           // Control de gasto: el reel no se crea si su estimado pasa el tope por reel o el tope del mes.
           const p = parametros as { duracion_s?: number; nivel?: string }
@@ -265,10 +275,17 @@ export async function POST(request: NextRequest) {
         const entregable = idEntregable ? (await listarEntregables(db)).find((e) => e.id === idEntregable) : undefined
         if (palabraPz && !entregable) return NextResponse.json({ error: `Este reel pide comentar «${palabraPz}»: elige qué se le entrega a quien comente (curso, ebook, página o asesor por WhatsApp).` }, { status: 400 })
         const dmBase = (typeof body.mensaje_dm === 'string' && body.mensaje_dm.trim()) || parPz.mensaje_dm || ''
+        const extrasPublicar = limpiarCuentasExtra(body.cuentas_extra, String(cuenta_ig))
+        if (extrasPublicar.length) {
+          const fichasP = await fichasDeMarca(db)
+          if (extrasPublicar.some((ig) => !fichaPorCuenta(fichasP, ig))) return NextResponse.json({ error: 'Una de las cuentas adicionales no tiene su ficha de marca en la Biblioteca.' }, { status: 400 })
+        }
         const { data, error } = await db.from('publicaciones_programadas').update({
           estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, fecha_programada: programada, intentos: 0, updated_at: ahora,
           plataformas: facebook && pagina_id ? ['instagram', 'facebook'] : ['instagram'],
           parametros: { ...(pz.parametros || {}), cuenta_ig: String(cuenta_ig), ...(pagina_id ? { pagina_id: String(pagina_id) } : {}),
+            // Cuentas adicionales elegidas al publicar: salen como copias cuando la principal sale (el publicador las crea y revisa la regla de marca de cada una)
+            ...(Array.isArray(body.cuentas_extra) ? { cuentas_extra: extrasPublicar } : {}),
             // Colaboradores (2026-10-26): hasta 3 cuentas de Instagram invitadas a co-publicar el reel (Meta: parámetro collaborators)
             ...(Array.isArray(body.colaboradores) ? { colaboradores: body.colaboradores.map((x: unknown) => String(x).replace(/^@/, '').trim().toLowerCase()).filter((x: string) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
             // Personas etiquetadas en las láminas de un carrusel (2026-10-30): cuenta, lámina y punto (0–1) donde va la etiqueta (Meta: user_tags).
@@ -388,8 +405,20 @@ export async function POST(request: NextRequest) {
             else delete par.pagina_id
           } else return NextResponse.json({ error: 'Cuenta no válida' }, { status: 400 })
         }
+        // Cuentas adicionales (2026-11-17): se pueden cambiar en cualquier momento; si la pieza ya salió, las copias se crean de una vez
+        let extrasAhora: string[] = []
+        if (body.cuentas_extra !== undefined) {
+          const extras = limpiarCuentasExtra(body.cuentas_extra, par.cuenta_ig as string | undefined)
+          if (extras.length) {
+            const fichasE = await fichasDeMarca(db)
+            if (extras.some((ig) => !fichaPorCuenta(fichasE, ig))) return NextResponse.json({ error: 'Una de las cuentas adicionales no tiene su ficha de marca en la Biblioteca.' }, { status: 400 })
+            par.cuentas_extra = extras
+            extrasAhora = extras
+          } else delete par.cuentas_extra
+        }
         const { data, error } = await db.from('publicaciones_programadas').update({ parametros: par, updated_at: ahora }).eq('id', body.id).select().single()
         if (error) throw error
+        if (extrasAhora.length && String(pz.estado) === 'publicado') await propagarACuentasExtra(db, data, await fichasDeMarca(db), { id: auth.agent.id, nombre: auth.agent.nombre })
         await registrarEvento(db, body.id, 'etiquetada', { etiquetas: par.etiquetas || [], cuenta_ig: par.cuenta_ig || null, aprobada_de_antemano: !!par.publicar_al_terminar }, { id: auth.agent.id })
         return NextResponse.json({ pieza: data })
       }

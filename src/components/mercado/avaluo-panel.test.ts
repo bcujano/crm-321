@@ -1,6 +1,5 @@
 // Humo de la pantalla del avalúo: se dibuja sin errores y trae lo que el marco legal exige mostrar (modo de firma, fotos reales, castigo con fuente).
 import { createElement } from 'react'
-// @ts-expect-error -- el proyecto no instala @types/react-dom; solo se usa para dibujar la pantalla en la prueba
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 

@@ -80,9 +80,10 @@ export default function AnimacionesYReelsPage() {
   // Etiqueta (ads / orgánico) y cuenta del contenido que se encarga (2026-10-30)
   const [etiquetas, setEtiquetas] = useState<string[]>([])
   const [cuenta, setCuenta] = useState<{ ig: string; pagina: string }>({ ig: '', pagina: '' })
+  const [extras, setExtras] = useState<string[]>([])   // cuentas a las que se sube además una copia (Byron, 2026-11-17)
   const [cuentas, setCuentas] = useState<CuentaContenido[]>([])
   useEffect(() => { acaFetch<{ cuentas: CuentaContenido[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch(() => undefined) }, [])
-  const marcas = { etiquetas: etiquetas.length ? etiquetas : undefined, cuenta_ig: cuenta.ig || undefined, pagina_id: cuenta.pagina || undefined }
+  const marcas = { etiquetas: etiquetas.length ? etiquetas : undefined, cuenta_ig: cuenta.ig || undefined, pagina_id: cuenta.pagina || undefined, cuentas_extra: extras.length ? extras : undefined }
 
   // Avisos de combinaciones que dan mal resultado. La configuración del panel SIEMPRE manda; esto solo te dice qué puede pasar y cómo evitarlo.
   const conflictos: string[] = []
@@ -151,8 +152,13 @@ export default function AnimacionesYReelsPage() {
         {agente && (
           <div className="grid gap-1">
             <span className="text-xs font-medium text-text-muted">Etiqueta y cuenta del contenido</span>
-            <EtiquetasContenido etiquetas={etiquetas} cuenta={cuenta.ig} cuentas={cuentas}
-              alCambiar={(c) => { if (c.etiquetas) setEtiquetas(c.etiquetas); if (c.cuenta_ig !== undefined) setCuenta({ ig: c.cuenta_ig, pagina: c.pagina_id || '' }) }} />
+            <EtiquetasContenido etiquetas={etiquetas} cuenta={cuenta.ig} cuentas={cuentas} extras={extras}
+              alCambiar={(c) => {
+                if (c.etiquetas) setEtiquetas(c.etiquetas)
+                if (c.cuenta_ig !== undefined) { setCuenta({ ig: c.cuenta_ig, pagina: c.pagina_id || '' }); setExtras((xs) => xs.filter((x) => x !== c.cuenta_ig)) }   // la principal no puede ser también adicional
+                if (c.cuentas_extra) setExtras(c.cuentas_extra)
+              }} />
+            {extras.length > 0 && <p className="text-[11px] text-text-muted">El reel se hace con la marca de la cuenta principal y, cuando sale, se sube una copia a: {extras.map((id) => `@${cuentas.find((c) => c.ig_id === id)?.usuario || id}`).join(', ')}. Si el reel no puede salir por la marca de alguna, se omite y queda dicho por qué.</p>}
             {etiquetas.includes('ads') && <p className="text-[11px] text-violet-700">«Ads»: se publica apenas tu PC lo termine y pase la revisión, sin pasar por «por aprobar».</p>}
           </div>
         )}
