@@ -1,139 +1,5 @@
 [
   {
-    "slug": "glamping-yambo",
-    "nombre": "Hawkay Glamping",
-    "lugar": "Yambo, Tungurahua",
-    "categoria": "Turismo y hospedaje",
-    "descripcion": "Suites en contenedor apiladas, con deck de madera, luz cálida y vista a la laguna.",
-    "portada": "01",
-    "medios": [
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/glamping-yambo/01.webp",
-        "ancho": 1080,
-        "alto": 1080
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/glamping-yambo/02.webp",
-        "ancho": 1080,
-        "alto": 1080
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/glamping-yambo/03.webp",
-        "ancho": 1080,
-        "alto": 1080
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/glamping-yambo/04.webp",
-        "ancho": 1080,
-        "alto": 1079
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/glamping-yambo/05.webp",
-        "ancho": 1080,
-        "alto": 1080
-      },
-      {
-        "tipo": "video",
-        "archivo": "/proyectos/glamping-yambo/06.mp4",
-        "poster": "/proyectos/glamping-yambo/06-poster.webp",
-        "ancho": 540,
-        "alto": 960
-      },
-      {
-        "tipo": "video",
-        "archivo": "/proyectos/glamping-yambo/07.mp4",
-        "poster": "/proyectos/glamping-yambo/07-poster.webp",
-        "ancho": 540,
-        "alto": 960
-      }
-    ],
-    "operando": true,
-    "credito": "Airbnb / Instagram",
-    "reserva_url": "https://hawkay.sirvoy.me",
-    "reserva_texto": "Reservar"
-  },
-  {
-    "slug": "cabina-chimborazo",
-    "nombre": "Stellar Suite",
-    "lugar": "Chimborazo",
-    "categoria": "Turismo y hospedaje",
-    "descripcion": "Cabina de páramo con fachada de madera, ventanal frente al volcán y cocina-bar integrada.",
-    "portada": "10",
-    "medios": [
-      {
-        "tipo": "video",
-        "archivo": "/proyectos/cabina-chimborazo/01.mp4",
-        "poster": "/proyectos/cabina-chimborazo/01-poster.webp",
-        "ancho": 540,
-        "alto": 960
-      },
-      {
-        "tipo": "video",
-        "archivo": "/proyectos/cabina-chimborazo/02.mp4",
-        "poster": "/proyectos/cabina-chimborazo/02-poster.webp",
-        "ancho": 540,
-        "alto": 960
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/cabina-chimborazo/03.webp",
-        "ancho": 1179,
-        "alto": 1161
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/cabina-chimborazo/04.webp",
-        "ancho": 1400,
-        "alto": 788
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/cabina-chimborazo/05.webp",
-        "ancho": 788,
-        "alto": 1400
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/cabina-chimborazo/06.webp",
-        "ancho": 1400,
-        "alto": 791
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/cabina-chimborazo/07.webp",
-        "ancho": 788,
-        "alto": 1400
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/cabina-chimborazo/08.webp",
-        "ancho": 788,
-        "alto": 1400
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/cabina-chimborazo/09.webp",
-        "ancho": 1400,
-        "alto": 788
-      },
-      {
-        "tipo": "foto",
-        "archivo": "/proyectos/cabina-chimborazo/10.webp",
-        "ancho": 1400,
-        "alto": 788
-      }
-    ],
-    "operando": true,
-    "credito": "Airbnb / Instagram",
-    "reserva_url": "https://www.airbnb.com.co/rooms/1533585079974632753",
-    "reserva_texto": "Ver en Airbnb"
-  },
-  {
     "slug": "cabina-ayangue",
     "nombre": "Cabina Ayangue",
     "lugar": "Ayangue, Santa Elena",
@@ -514,6 +380,7 @@
     "lugar": "Modelo listo para construir",
     "categoria": "Modelos listos",
     "descripcion": "Cabaña tipo Airbnb con jacuzzi exterior, cocina, sala y dormitorio.",
+    "producto": "m30-suite",
     "precio": 23100,
     "portada": "02",
     "medios": [
@@ -610,6 +477,7 @@
     "lugar": "Modelo listo para construir",
     "categoria": "Modelos listos",
     "descripcion": "Casa de campo equipada con terraza cubierta, cocina abierta, estudio y dormitorios.",
+    "producto": "c120-3d",
     "precio": 72400,
     "portada": "01",
     "medios": [

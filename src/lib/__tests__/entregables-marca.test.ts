@@ -13,7 +13,7 @@ describe('cada marca con su WhatsApp', () => {
     expect(ids(entregablesDeMarca(lista, 'AiUDA Academy'))).toEqual([WHATSAPP_ACADEMY, 'curso:taller-prompting'])
   })
   it('321 solo ve el WhatsApp de 321', () => {
-    expect(ids(entregablesDeMarca(lista, '321 Negocios Inmobiliario'))).toEqual(['whatsapp', 'curso:taller-prompting'])
+    expect(ids(entregablesDeMarca(lista, '321 Soluciones Inmobiliarias'))).toEqual(['whatsapp', 'curso:taller-prompting'])
   })
   it('sin marca, lo de siempre (321)', () => {
     expect(ids(entregablesDeMarca(lista, undefined))).toEqual(['whatsapp', 'curso:taller-prompting'])

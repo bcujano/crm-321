@@ -1,0 +1,68 @@
+{
+  "_leeme": "Pauta de AiUDA (noviembre de 2026). Nada se crea activo: todo en pausa hasta el «dale» de Byron. Precios solo del catálogo de AiUDA (catalogo_aiuda). Cada anuncio lleva en su nombre su id (aiu-…) y su palabra, para medir por anuncio.",
+  "cuenta": "AiUDA act_146375004761568 (requiere que Byron le asigne la página AiUDA 835033990167463 e IG @aiuda.ia; hoy solo tiene Fagal y Tu Mapa Viajero)",
+  "pagina": "835033990167463 · Aiuda Academia de Inteligencia Artificial",
+  "instagram": "@aiuda.ia (17841412271290888)",
+  "whatsapp": "593985663057 (WABA de Academy; phone id 1298129666728017; nombre visible RECHAZADO por Meta)",
+  "dataset": "2860985190944909 «AiUDA Academy» (se comparte con la cuenta AiUDA; recibirá las etapas del lead por CAPI que construye la sesión madre)",
+  "objetivo": "OUTCOME_ENGAGEMENT, destino WhatsApp, optimización CONVERSATIONS. Cuando la medición de la sesión madre mande lead calificado a Meta, se pasa a optimizar por ese evento.",
+  "publico": "Ecuador, 25 a 65, Advantage+ audiencia, sin intereses: el creativo segmenta.",
+  "campanas": [
+    {
+      "id": "aiu-empresas",
+      "nombre": "AiUDA · iAgente · empresas · nov-2026",
+      "presupuesto_diario_usd": 10,
+      "anuncios": [
+        {"id": "aiu-a1-numero", "palabra": "DIAGNOSTICO", "imagen": "png/a1-numero.png", "estilo": "suizo editorial: cifra gigante, retícula, un acento naranja",
+         "regalo": "Diagnóstico de tu negocio con IA, gratis", "url_regalo": "https://crm.321archlab.com/byroncujano/diagnostico-online",
+         "texto": "¿Cuántos clientes te escriben fuera de horario y nadie les contesta? Haz el diagnóstico gratis: en 5 minutos sabes cuánto pierdes, con la cuenta de cada cifra.",
+         "titulo": "Diagnóstico gratis de tu negocio"},
+        {"id": "aiu-a2-chat", "palabra": "2AM", "imagen": "png/a2-chat-nocturno.png", "estilo": "interfaz nocturna con degradado del emblema",
+         "regalo": "Curso gratis «Responde en minutos, también a las 2 a. m.»", "url_regalo": "https://academy.321archlab.com/responde-en-minutos-tambien-a-las-2-a-m",
+         "texto": "Un asistente de IA que contesta, cotiza y agenda por WhatsApp mientras duermes. Aprende a armarlo en nuestro curso gratis.",
+         "titulo": "Curso gratis: responde a las 2 a. m."},
+        {"id": "aiu-a3-cuaderno", "palabra": "MENSAJES", "imagen": "png/a3-cuaderno.png", "estilo": "papel y mano: cuaderno rayado, nota adhesiva",
+         "regalo": "12 mensajes de seguimiento por WhatsApp", "url_regalo": "https://crm.321archlab.com/byroncujano/regalo-whatsapp",
+         "texto": "12 mensajes para cada momento de la venta: primer contacto, después de cotizar, cuando te dejan en visto y para reactivar. Gratis, listos para copiar.",
+         "titulo": "12 mensajes que venden por WhatsApp"},
+        {"id": "aiu-a4-bandeja", "palabra": "ASISTENTE", "imagen": "png/a4-antes-despues.png", "estilo": "ilustración plana de bloques, antes y después",
+         "regalo": "Curso gratis «Tu primer asistente de WhatsApp con IA»", "url_regalo": "https://academy.321archlab.com/tu-primer-asistente-de-whatsapp-con-ia",
+         "texto": "Todos tus WhatsApp en una sola bandeja y un asistente que responde, califica y pasa a una persona cuando hace falta. Curso gratis para armar el tuyo.",
+         "titulo": "Tu primer asistente de WhatsApp"},
+        {"id": "aiu-a5-ticket", "palabra": "IAGENTE", "imagen": "png/a5-recibo.png", "estilo": "ticket térmico monoespaciado (precio a la vista: filtra)",
+         "regalo": "Diagnóstico gratis antes de comprar", "url_regalo": "https://crm.321archlab.com/byroncujano/iagente-wa",
+         "texto": "iAgente atiende tu WhatsApp 24/7: responde, califica, transcribe audios, agenda y pasa a tu equipo. $2.500 + $190 al mes, más IVA. Listo en 3 semanas.",
+         "titulo": "iAgente WhatsApp + Chatwoot", "precio_fuente": "catalogo_aiuda IAGENTE_WA"},
+        {"id": "aiu-a6-test", "palabra": "TEST", "imagen": "png/a6-test.png", "estilo": "revista: serifa con itálica, gráfico de dona",
+         "regalo": "Diagnóstico de tu área comercial (12 preguntas)", "url_regalo": "https://crm.321archlab.com/byroncujano/regalo-diagnostico",
+         "texto": "12 preguntas, 3 minutos: sales con tu puntaje en atención, seguimiento, datos y dirección, y qué arreglar primero.",
+         "titulo": "Test gratis de tu área comercial"}
+      ]
+    },
+    {
+      "id": "aiu-inmobiliarias",
+      "nombre": "AiUDA · sistema inmobiliario para colegas (Byron) · nov-2026",
+      "presupuesto_diario_usd": 5,
+      "anuncios": [
+        {"id": "aiu-b1-escenario", "palabra": "KIT", "imagen": "png/b1-byron-escenario.png", "estilo": "cinematográfico: Byron en escenario, serifa Bodoni",
+         "regalo": "Kit de IA inmobiliaria (7 herramientas)", "url_regalo": "https://crm.321archlab.com/byroncujano/regalo-kit",
+         "texto": "No encontré un sistema a la altura de mi operación inmobiliaria, así que lo construí: captación, agente de WhatsApp, seguimiento, avalúos y mercado. Te regalo el Kit de IA inmobiliaria.",
+         "titulo": "Kit de IA inmobiliaria, gratis"},
+        {"id": "aiu-b2-plano", "palabra": "PLANO", "imagen": "png/b2-plano.png", "estilo": "plano técnico azul con rótulo",
+         "regalo": "Diagnóstico de tu área comercial", "url_regalo": "https://crm.321archlab.com/byroncujano/regalo-diagnostico",
+         "texto": "El plano de un área comercial inmobiliaria donde ningún cliente se queda sin respuesta. Regalo: el diagnóstico de tu área comercial, 12 preguntas.",
+         "titulo": "Diagnóstico para inmobiliarias"},
+        {"id": "aiu-b3-clasificado", "palabra": "SINEXCEL", "imagen": "png/b3-clasificado.png", "estilo": "periódico antiguo, avisos clasificados con humor",
+         "regalo": "Curso gratis «Ordena tus clientes sin Excel»", "url_regalo": "https://academy.321archlab.com/ordena-tus-clientes-sin-excel",
+         "texto": "Si tus clientes viven en Excel y notas adhesivas, este curso gratis te enseña a ordenarlos en un pipeline, con su etapa y su siguiente paso.",
+         "titulo": "Curso gratis: ordena tus clientes"}
+      ]
+    }
+  ],
+  "regla_de_corte": [
+    "Anuncio que gasta $15 sin una conversación: se apaga.",
+    "A los 7 días: quedan los anuncios con costo por conversación igual o menor a la mediana del conjunto; los demás se reemplazan por creativos nuevos (otro diseñador, otro concepto).",
+    "Cuando exista el evento de lead calificado: se juzga por costo por lead calificado, no por conversación.",
+    "A los 30 días o $450 gastados sin un diagnóstico agendado: se revisa la oferta, no solo el creativo."
+  ]
+}

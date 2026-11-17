@@ -4,7 +4,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { getMarca } from '@/lib/academy/servidor'
 import { academyUrl } from '@/lib/empresa'
 import { directaDeDrive } from '@/lib/landings/url'
-import { ajustesDe, contenidoDe, textosDe } from './base'
+import { ajustesDe, contenidoDe, pixelDePagina, textosDe } from './base'
 import type { CursoPublico, DatosPublicos, ItemCatalogo, Pagina } from './tipos'
 
 /** Dirección pública de la página (variable de entorno; por defecto la de Byron). */
@@ -86,7 +86,7 @@ export async function datosPublicos(slug: string, vp: string | null, borrador = 
     whatsapp: (a.whatsapp || marca?.whatsapp || '').replace(/\D/g, ''),
     mensajeWhatsapp: a.mensaje_whatsapp,
     demosAbiertas: false, // bloqueado en código hasta terminar el aislamiento entre empresas (doc 35 §5)
-    pixelId: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID || null,
+    pixelId: pixelDePagina(a) || null,
     descuentos: a.descuentos,
   }
 }

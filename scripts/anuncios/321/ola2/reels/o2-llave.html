@@ -1,0 +1,42 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script><style>
+@font-face{font-family:"Instrument Serif";src:url("fuentes/instrument-serif-400-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;src:url("fuentes/inter-400-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;src:url("fuentes/inter-600-latin.woff2") format("woff2")}
+:root{--negro:#0c0b0a;--crema:#f2ece1;--laton:#c8a875;--suave:#d6cfc2}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:var(--negro)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--negro);font-family:"Inter",sans-serif;color:var(--crema)}
+.tit{position:absolute;left:84px;right:84px;top:250px;font-family:"Instrument Serif",serif;font-size:124px;line-height:.98}.tit .w{display:inline-block}
+.nota{position:absolute;left:64px;max-width:952px;top:720px;font-size:38px;line-height:1.3;background:rgba(12,11,10,.72);padding:18px 22px;border-radius:10px}
+#marca{position:absolute;left:84px;top:170px;font-weight:600;font-size:28px;letter-spacing:.3em;text-transform:uppercase;color:var(--laton)}
+#cta{position:absolute;left:0;right:0;bottom:330px;text-align:center}
+#cta .p{display:inline-block;background:var(--crema);color:var(--negro);border-radius:999px;font-weight:600;font-size:50px;padding:30px 56px}
+#cta .f{display:inline-block;margin-top:24px;font-size:34px;color:var(--suave)}
+#rot{position:absolute;right:40px;bottom:120px;font-size:18px;opacity:.5}
+.ff{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+#velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,11,10,.85) 0%,rgba(12,11,10,.35) 30%,rgba(12,11,10,0) 50%,rgba(12,11,10,.85) 100%)}
+#quien{position:absolute;left:84px;bottom:300px;font-weight:600;font-size:30px;letter-spacing:.2em;text-transform:uppercase;color:var(--laton)}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="18" data-width="1080" data-height="1920">
+<img id="f0" class="ff clip" src="medios/obra-losa-montanas.webp" data-start="0.0" data-duration="4"><img id="f1" class="ff clip" src="medios/obra-maestro-planos.webp" data-start="3.4" data-duration="4"><img id="f2" class="ff clip" src="medios/obra-con-el-maestro.webp" data-start="6.8" data-duration="4"><img id="f3" class="ff clip" src="medios/obra-revision.webp" data-start="10.2" data-duration="4"><img id="f4" class="ff clip" src="medios/propiedad-edificio.webp" data-start="13.6" data-duration="4">
+<div id="velo"></div>
+<div id="t1" class="tit clip" data-start="0" data-duration="3.2"><span class="w">El</span> <span class="w">CEO,</span> <span class="w">en</span> <span class="w">la</span> <span class="w">obra.</span></div>
+<div id="t2" class="tit clip" data-start="3.4" data-duration="3.2"><span class="w">Con</span> <span class="w">el</span> <span class="w">maestro</span> <span class="w">y</span> <span class="w">los</span> <span class="w">planos.</span></div>
+<div id="t3" class="tit clip" data-start="6.8" data-duration="3.2"><span class="w">Revisando</span> <span class="w">cada</span> <span class="w">avance.</span></div>
+<div id="t4" class="tit clip" data-start="10.2" data-duration="3.2"><span class="w">Así</span> <span class="w">se</span> <span class="w">construyó</span> <span class="w">Le</span> <span class="w">Paysage.</span></div>
+<div id="t5" class="tit clip" data-start="13.6" data-duration="4.4"><span class="w">Tu</span> <span class="w">casa,</span> <span class="w">llave</span> <span class="w">en</span> <span class="w">mano.</span></div>
+<div id="n5" class="nota clip" data-start="14" data-duration="4">Construcción de lujo desde $1.100 por m² + IVA</div>
+<div id="cta" class="clip" data-start="14.6" data-duration="3.4"><span class="p">Escribe LLAVE</span><br><span class="f">y te mandamos el cotizador de tu casa</span></div>
+<div id="quien" class="clip" data-start="0.4" data-duration="9.6">Byron Cujano · CEO de 321</div>
+<div id="marca">321 Soluciones Inmobiliarias</div>
+</div><script>
+const tl=gsap.timeline({paused:true});
+function entra(s,t){tl.fromTo(s+" .w",{opacity:0,filter:"blur(10px)",y:18},{opacity:1,filter:"blur(0px)",y:0,duration:0.16,ease:"power4.out",stagger:0.08},t);}
+function sale(s,t){tl.to(s+" .w",{opacity:0,filter:"blur(10px)",duration:0.14,ease:"power3.in",stagger:0.03},t);}
+function fijo(s){tl.fromTo(s+" .w",{opacity:1},{opacity:1,duration:0.01},0);}
+function aparece(s,t,f){tl.fromTo(s,{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.3,ease:"power4.out"},t);tl.to(s,{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power3.in"},f);}
+for(let i=0;i<5;i++){ tl.fromTo("#f"+i,{scale:1.0},{scale:1.1,duration:4,ease:"none"},i*3.4); if(i) tl.fromTo("#f"+i,{opacity:0},{opacity:1,duration:0.6,ease:"power2.inOut"},i*3.4); }
+fijo("#t1"); sale("#t1",3.0); entra("#t2",3.4); sale("#t2",6.4); entra("#t3",6.8); sale("#t3",9.8); entra("#t4",10.2); sale("#t4",13.2); entra("#t5",13.6);
+aparece("#quien",0.4,9.8); aparece("#n5",14,18.5);
+tl.fromTo("#cta",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power4.out"},14.6);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+</script></body></html>

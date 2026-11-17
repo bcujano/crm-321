@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cuentasPropias, destino, filtrar, marcaDeCuenta, mensajesIA, type MarcaRedes } from '@/lib/redes-respuestas'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { cuentasPropias, destino, filtrar, marcaDeCuenta, marcasRedes, mensajesIA, noResponder, sinProhibidas, whatsappAjeno, type MarcaRedes } from '@/lib/redes-respuestas'
 
 const marca = (nombre: string, pagina: string, ig: string, extra: Partial<MarcaRedes['redes']> = {}): MarcaRedes => ({
   id: nombre, nombre, empresa_id: 'e1',
@@ -54,6 +55,44 @@ describe('control fijo antes de enviar', () => {
     expect(filtrar('Hola, me interesa la guía.', choch, '', 280, 'Buenas! por aquí Jose. Pulsa el botón y te envio la guía que he creado para vender tu SaaS').texto).toBe('')
     expect(filtrar('Hola', choch, '', 280, 'Hola, te envío la guía gratis para tu negocio').texto).toBe('')
   })
+  it('el bot automático de otra cuenta (la guía pedida en su video) no se responde', () => {
+    // Caso real 2026-11-03, Byron Cujano IG DM: el flujo automático de otra cuenta mandó la guía de su video y el agente le contestó 4 veces
+    for (const bot of [
+      'Hola vi que comentaste en el video de claude-ads que te pase la guia?\n\nSi no ves la opcion escribe: Si por favor',
+      'Por favor, toca una de las siguientes opciones 👇',
+      'Muchas gracias por todo el apoyo aquí te paso la guia: \n\nhttp://www.tododeia.com/community/claude-ads',
+      'Cualquier duda que tengas aqui estoy para ayudarte.',
+    ]) expect(filtrar('Claro, ya tienes la guía.', choch, '', 500, bot).texto).toBe('')
+    // Una persona que pide la guía sí se responde
+    expect(filtrar('Te la paso por aquí.', choch, '', 500, '¿Me pasas la guía por favor?').texto).toBe('Te la paso por aquí.')
+  })
+  it('los bots de otras cuentas que responden a un comentario nuestro tampoco se responden', () => {
+    // Casos reales 2026-11-03: 321 IG DM (dos setters automáticos) y Byron Cujano IG DM (invitación a comentar una palabra)
+    for (const bot of [
+      'como vas? ahi vi tu comentario\n\ncontame asi te guio mejor\n\nque estas vendiendo con ig?',
+      'Como estas? Este es rama bot escribiéndote porque comentaste alguno de mis reels.\n\nDecime que recurso buscás, y aparece Rama (la versión real, no la automatización) y te lo manda!',
+      '¡Hola! Byron Comenta: “SISTEMA” y aprende esta nueva estrategia',
+    ]) expect(filtrar('Claro, cuéntame más.', choch, '', 500, bot).texto).toBe('')
+    // Caso real 2026-11-03, Byron Cujano IG DM: el setter de otra cuenta pregunta por el nicho de la marca para venderle
+    for (const setter of [
+      'Contame un poco más sobre tu nicho y qué tipo de contenido estás creando?',
+      '¿Cuál es tu nicho?',
+      '¿Qué estás vendiendo con IG?',
+    ]) expect(filtrar('Claro, cuéntame en qué área te enfocas.', choch, '', 500, setter).texto).toBe('')
+    // Quien pregunta por su propio nicho o por el contenido de la marca sí se responde
+    expect(filtrar('Sí, sirve para tu caso.', choch, '', 500, '¿Esto me sirve para mi nicho de odontología?').texto).toBe('Sí, sirve para tu caso.')
+    // Quien cuenta lo que comentó sí se responde
+    expect(filtrar('Te cuento por aquí.', choch, '', 500, 'Comenté SUITE en tu reel, ¿cuánto cuesta?').texto).toBe('Te cuento por aquí.')
+  })
+  it('una respuesta que la IA dejó cortada a la mitad pierde la frase incompleta', () => {
+    // Caso real 2026-11-03, Byron Cujano IG DM: «…escríbeme por WhatsApp wa.me/593985663057 y vemos cómo ay»
+    const r = filtrar('Con esta estrategia conecto a inversionistas con oportunidades reales. Si quieres un diagnóstico escríbeme por WhatsApp wa.me/593111111111 y vemos cómo ay', choch, '', 500, '¿Cómo funciona?')
+    expect(r.texto).toBe('Con esta estrategia conecto a inversionistas con oportunidades reales.')
+    expect(r.quitado).toContain('frase cortada a la mitad')
+    // Terminar en un enlace o un emoji no es estar cortada
+    expect(filtrar('Claro. Escríbenos a wa.me/593111111111', choch, '', 500, '¿Info?').texto).toBe('Claro. Escríbenos a wa.me/593111111111')
+    expect(filtrar('Gracias. Te esperamos 😊', choch, '', 500, '¿Info?').texto).toBe('Gracias. Te esperamos 😊')
+  })
   it('a un emoji o una felicitación no se le vende', () => {
     const r = filtrar('¡Gracias por el cariño! Escríbenos a wa.me/593111111111 para tu pedido.', choch, '', 280, '❤️❤️❤️')
     expect(r.texto).toBe('¡Gracias por el cariño!')
@@ -65,8 +104,203 @@ describe('control fijo antes de enviar', () => {
     expect(r.avisar).toBe(true)
     expect(r.texto).toBe('Te escribo por mensaje directo.')
   })
+  it('[AVISAR] en un DM: si la primera frase no dice quién responde, sale que responde una persona (caso Stelar Suites, 2026-11-04)', () => {
+    const r = filtrar('[AVISAR] Gracias por escribirnos. Revisaremos de inmediato la publicación. En breve te respondo por este medio.', choch, '', 500,
+      'Buen dia soy el dueño de Stelar Suites, por favor quitar nuestro nombre de la publicación que acaban de subir, nosotros no hicimos la casa con ustedes. Gracias')
+    expect(r.avisar).toBe(true)
+    expect(r.texto).toBe('Gracias por avisarnos. En un momento te responde una persona del equipo.')
+  })
+  it('pedir que se retire una publicación o fotos es un reclamo: no se promete nada y responde una persona', () => {
+    const r = filtrar('Entendido, procedemos a retirar las imágenes de su casa inmediatamente. Lamentamos cualquier inconveniente.', choch, '', 500,
+      'Adicional las imágenes de nuestra casa por favor las retira.')
+    expect(r.avisar).toBe(true)
+    expect(r.texto).toBe('Gracias por avisarnos. En un momento te responde una persona del equipo.')
+    expect(filtrar('Claro, te paso las fotos.', choch, '', 280, '¿Tienen más fotos de la casa?').avisar).toBe(false)
+    expect(filtrar('Te lo paso por el cierre.', choch, '', 280, '¿Baja el precio de la casa?').avisar).toBe(false)
+  })
+  it('decir que no autorizó que usen su casa es un reclamo (caso Stelar Suites, 2026-11-05)', () => {
+    const r = filtrar('Lamentamos mucho la situación. Vamos a revisar internamente para evitar que esto vuelva a suceder.', choch, '', 500,
+      'De nuevo por favor no usen nuestra casa para promocionar nosotros no los hemos autorizado:')
+    expect(r.avisar).toBe(true)
+    expect(r.texto).toBe('Gracias por avisarnos. En un momento te responde una persona del equipo.')
+    expect(filtrar('Ok.', choch, '', 500, 'No usen nuestra foto sin avisar').avisar).toBe(true)
+    expect(filtrar('Claro.', choch, '', 280, '¿Usan materiales buenos en la casa?').avisar).toBe(false)
+    expect(filtrar('Claro.', choch, '', 280, 'No sé si me autorizan el crédito').avisar).toBe(false)
+  })
+  // Caso real 2026-11-07 (321, comentario y DM de Hawkay Ecostays): «la eliminen» (pronombre), «fotografía» y «ni autorizamos su uso»
+  // no entraban en RECLAMO; salieron «Revisaremos el caso… para tomar acciones» y «Revisaremos de inmediato… tomaremos las acciones».
+  it('«no autorizamos su uso, exigimos que la eliminen» es un reclamo (caso Hawkay Ecostays, 2026-11-07)', () => {
+    const t = 'La fotografía que están usando es de las habitaciones ecológicas de Hawkay Ecostays. No tenemos ninguna relación con ustedes ni autorizamos su uso. Exigimos que la eliminen de inmediato.'
+    const c = filtrar('Entendemos su preocupación. Revisaremos el caso con nuestro equipo para tomar acciones.', choch, '', 280, t)
+    expect(c.avisar).toBe(true)
+    expect(c.texto).toBe('Gracias por avisarnos, te escribo por mensaje directo.')
+    expect(filtrar('Ok.', choch, '', 500, t.replace('La fotografía', 'Las fotografías')).avisar).toBe(true)
+    expect(filtrar('Ok.', choch, '', 500, 'Esa foto es nuestra, no autorizamos su uso').avisar).toBe(true)
+    expect(filtrar('Ok.', choch, '', 500, 'Por favor las retiren hoy mismo').avisar).toBe(true)
+    // Mismo día, comentario de otra persona en la publicación (llegó a n8n): «Publicidad falsa! Fotos robadas de @hawkay_yambo»
+    expect(filtrar('Ok.', choch, '', 280, 'Publicidad falsa! Fotos robadas de @hawkay_yambo').avisar).toBe(true)
+    expect(filtrar('Ok.', choch, '', 280, 'Estas imágenes son plagiadas').avisar).toBe(true)
+    expect(filtrar('Claro.', choch, '', 280, 'Me robaron el corazón esas fotos 😍').avisar).toBe(false)
+    expect(filtrar('Claro.', choch, '', 280, '¿Me pasan la fotografía del plano?').avisar).toBe(false)
+    expect(filtrar('Claro.', choch, '', 280, '¿La cocina la eliminan en la remodelación?').avisar).toBe(false)
+  })
+  // Casos reales 2026-11-07 tarde (321, misma publicación): «No pueden utilizar las fotos de Hawkay sin autorización.» salió con
+  // «trabajamos con contenido propio o autorizado» (afirmación que el agente no puede sostener) y sin aviso; «Esas fotos son de
+  // @hawkay_yambo» no llegó al CRM (caída de Vercel) pero es el mismo reclamo
+  it('«no pueden utilizar las fotos sin autorización» y «esas fotos son de @cuenta» son reclamos (Hawkay, 2026-11-07)', () => {
+    const c = filtrar('Entendemos tu preocupación sobre el uso de imágenes. En 321 Soluciones Inmobiliarias trabajamos con contenido propio o autorizado.', choch, '', 280,
+      'No pueden utilizar las fotos de Hawkay sin autorización.')
+    expect(c.avisar).toBe(true)
+    expect(c.texto).toBe('Gracias por avisarnos, te escribo por mensaje directo.')
+    expect(filtrar('Ok.', choch, '', 280, 'Esas fotos son de @hawkay_yambo').avisar).toBe(true)
+    expect(filtrar('Ok.', choch, '', 280, 'Están usando imágenes de otro proyecto sin permiso').avisar).toBe(true)
+    expect(filtrar('Ok.', choch, '', 500, 'No deben publicar nuestro logo').avisar).toBe(true)
+    expect(filtrar('Claro.', choch, '', 280, '¿Se puede construir sin autorización municipal?').avisar).toBe(false)
+    expect(filtrar('Claro.', choch, '', 280, '¿Puedo usar las fotos para mi proyecto?').avisar).toBe(false)
+    expect(filtrar('Claro.', choch, '', 280, 'Esas fotos son de la casa de Cumbayá?').avisar).toBe(false)
+  })
+  // Caso real 2026-11-05 (321, IG DM «Hola en la playa»): un saludo con tema en un privado es alguien que busca algo; la cortesía lo
+  // dejó en «Bienvenido a 321 Soluciones Inmobiliarias.» sin preguntarle nada
+  it('en un DM, un saludo que trae un tema no es solo cortesía', () => {
+    const ia = 'Bienvenido. ¿Buscas propiedad cerca de la playa? Cuéntame qué tipo te interesa.'
+    expect(filtrar(ia, choch, '', 500, 'Hola en la playa').texto).toBe(ia)
+    expect(filtrar('Gracias a ti. Si quieres, escríbeme.', choch, '', 500, 'Hola, muchas gracias 🙌').texto).toBe('Gracias a ti.')
+    expect(filtrar('Gracias. Si quieres, escríbeme.', choch, '', 280, 'Hermosa casa 😍').texto).toBe('Gracias.')
+    // Caso real 2026-11-05 (321, DM): «Algo asi» tras «Hola en la playa» tampoco es cortesía
+    expect(filtrar(ia, choch, '', 500, 'Algo asi').texto).toBe(ia)
+  })
+  // Caso real 2026-11-15 (Byron Cujano, IG DM «Jaja»): una risa es cortesía, no un tema; salió «Me alegra… aplicamos inteligencia
+  // artificial… escribirme al WhatsApp… ¡Seguimos en contacto!» (4 frases de venta a una risa)
+  it('en un DM, una risa es cortesía: una frase y sin venta', () => {
+    const ia = '😄 Me alegra que te haya gustado el mensaje. Si tienes alguna consulta, aquí estoy para ayudarte. Recuerda que puedes escribirme al WhatsApp wa.me/593111111111. ¡Seguimos en contacto!'
+    expect(filtrar(ia, choch, '', 500, 'Jaja').texto).toBe('😄 Me alegra que te haya gustado el mensaje.')
+    expect(filtrar(ia, choch, '', 500, 'jajaja 😂').texto).toBe('😄 Me alegra que te haya gustado el mensaje.')
+    expect(filtrar(ia, choch, '', 500, 'JSJSJS').texto).toBe('😄 Me alegra que te haya gustado el mensaje.')
+    // Risa con algo más sigue siendo un tema
+    const tema = 'Sí, hacemos casas de contenedor. ¿Para dónde la buscas?'
+    expect(filtrar(tema, choch, '', 500, 'jaja y hacen casas?').texto).toBe(tema)
+  })
+  it('«el costo varía según…» es lo mismo que «depende»: no sale (caso 321, 2026-11-05)', () => {
+    const ia = 'El costo varía según el proyecto y el tipo de propiedad que te interese. Para darte una cifra exacta, escríbeme por WhatsApp wa.me/593111111111.'
+    const r = filtrar(ia, choch, '', 500, 'Cuál es el costo')
+    expect(r.texto).toBe('Para darte una cifra exacta, escríbeme por WhatsApp wa.me/593111111111.')
+    expect(filtrar('Los precios dependen del tamaño. Te paso el detalle por WhatsApp.', choch, '', 500).texto).toBe('Te paso el detalle por WhatsApp.')
+    expect(filtrar('El almuerzo varía cada día. Te paso el menú.', choch, '', 500).texto).toBe('El almuerzo varía cada día. Te paso el menú.')
+  })
+  // Caso real 2026-11-07/08 (321, IG): «😎😎😎» → la cortesía dejó solo «¡Así es!», que no responde a nada y se repitió tres veces
+  it('a un comentario de solo emojis no le queda un «¡Así es!» suelto', () => {
+    const emoji = '😎😎😎'
+    expect(filtrar('¡Así es! El contenedor es tu base segura y el diseño interior queda a tu total gusto. Si quieres saber más, escríbenos por WhatsApp wa.me/593111111111.', choch, '', 280, emoji).texto)
+      .toBe('El contenedor es tu base segura y el diseño interior queda a tu total gusto.')
+    expect(filtrar('¡Así es! Si quieres saber más, escríbenos por WhatsApp wa.me/593111111111.', choch, '', 280, emoji).texto).toBe('¡Gracias por comentar!')
+    expect(filtrar('¡Qué buena energía! Si quieres saber más, escríbenos.', choch, '', 280, emoji).texto).toBe('¡Qué buena energía!')
+    // Con palabras, «¡Así es!» sí responde («Totalmente de acuerdo»)
+    expect(filtrar('¡Así es! Si quieres, escríbenos.', choch, '', 280, 'Totalmente de acuerdo').texto).toBe('¡Así es!')
+  })
+  // Caso real 2026-11-08 (321, IG comentario «Que? No se entiende nada XD, (no es hate)»): salieron 3 frases
+  it('un comentario público lleva máximo 2 frases y conserva el cierre', () => {
+    const ia = 'Es como dice el texto: antes de enamorarte del departamento, calcula si la renta te deja ganancia real después de gastos. Si no, mejor buscar otra opción. Si quieres te explico mejor, escríbeme al WhatsApp wa.me/593111111111.'
+    const r = filtrar(ia, choch, '', 280, 'Que? No se entiende nada XD, (no es hate)', false)
+    expect(r.texto).toBe('Es como dice el texto: antes de enamorarte del departamento, calcula si la renta te deja ganancia real después de gastos. Si quieres te explico mejor, escríbeme al WhatsApp wa.me/593111111111.')
+    expect(filtrar('Uno. Dos. Tres.', choch, '', 280, '¿Y?', false).texto).toBe('Uno. Dos.')
+    // En un privado no aplica
+    expect(filtrar('Uno. Dos. Tres.', choch, '', 500, '¿Y?', true).texto).toBe('Uno. Dos. Tres.')
+  })
+  // Caso real 2026-11-11 (321, FB, anuncio de Black Friday «Escríbenos TERRENO y te mandamos el precio para tu terreno.»): comentaron
+  // «terreno» y la cortesía dejó «Perfecto, te envío la info completa por» (cortado en la palabra «WhatsApp»)
+  describe('comentario con la palabra que pide la publicación', () => {
+    const anuncio = 'Te ahorras $4.081 si reservas antes del viernes 27 de noviembre, 23:59.\nReservas con $600, que se descuentan completos del total. En 2027 el precio sube.\nEscríbenos TERRENO y te mandamos el precio para tu terreno.'
+    const ia = 'Perfecto, te envío la info completa por WhatsApp para tu terreno en Quito o los Valles. Escríbeme al wa.me/593111111111 y te paso el precio con el descuento Black Friday.'
+    it('no es cortesía: sale la respuesta completa con el cierre', () => {
+      const r = filtrar(ia, choch, anuncio, 280, 'terreno', false)
+      expect(r.texto).toBe(ia)
+      expect(r.quitado).toEqual([])
+      expect(filtrar(ia, choch, anuncio, 280, 'Terreno 🙌', false).texto).toBe(ia)
+    })
+    it('otra palabra suelta o un emoji en esa publicación siguen siendo cortesía', () => {
+      expect(filtrar('¡Qué bueno que te gustó! Escríbeme al wa.me/593111111111.', choch, anuncio, 280, 'Hermoso', false).texto).toBe('¡Qué bueno que te gustó!')
+      expect(filtrar('¡Qué bueno que te gustó! Escríbeme al wa.me/593111111111.', choch, anuncio, 280, '😍', false).texto).toBe('¡Qué bueno que te gustó!')
+    })
+    it('una publicación que no pide ninguna palabra en mayúsculas no cambia nada', () => {
+      // «Comenta qué te parece» no es una palabra clave: «Que lindo» sigue siendo cortesía
+      expect(filtrar('¡Gracias! Escríbeme al wa.me/593111111111.', choch, 'Comenta qué te parece esta casa.', 280, 'Que lindo', false).texto).toBe('¡Gracias!')
+    })
+    it('la cortesía nunca deja una frase cortada en «por», «al», «de»…', () => {
+      const r = filtrar(ia, choch, '', 280, '😍', false)
+      expect(r.texto).toBe('Perfecto, te envío la info completa')
+      expect(filtrar('Qué gusto leerte, cuéntanos más al WhatsApp wa.me/593111111111.', choch, '', 280, '😍', false).texto).toBe('Qué gusto leerte, cuéntanos más')
+    })
+  })
   it('recorta al máximo en una frase completa', () => {
     const r = filtrar('Uno dos tres cuatro. Cinco seis siete ocho nueve diez once doce.', choch, '', 30)
     expect(r.texto).toBe('Uno dos tres cuatro.')
+  })
+})
+
+describe('antes del setter (privados de 321)', () => {
+  // Caso real 2026-11-05: el bot de otra cuenta preguntó «¿De que rubro es tu negocio?» y 3 s después «Por favor, toca una de las
+  // siguientes opciones 👇». El setter vio «RUBRO» (palabra de un reel de Byron Cujano) y le entregó ese privado con el WhatsApp de Byron.
+  it('el setter de otra cuenta que pregunta por el rubro de la marca no se responde', () => {
+    expect(noResponder('¿De que rubro es tu negocio?')).toBe('mensaje automático de otra cuenta')
+    expect(filtrar('Somos desarrolladora.', choch, '', 500, '¿De que rubro es tu negocio?').texto).toBe('')
+    expect(noResponder('RUBRO')).toBe(null)
+    expect(noResponder('¿Cuánto cuesta el rubro de pintura?')).toBe(null)
+  })
+  // Casos reales 2026-11-07: la respuesta automática de otro negocio (Hawkay Ecostays mandó su lista de precios a 321; otra cuenta
+  // mandó su mensaje de ausencia a Byron Cujano) se contestó como si fuera un cliente: «Cada estadía incluye desayuno…» desde 321.
+  it('la respuesta automática de otro negocio (precios o ausencia) no se responde', () => {
+    expect(noResponder('gracias por tu interés ✨  Disponemos de 3 opciones de hospedaje, nuestros precios varían dependiendo el tipo de cabañas, la temporada y el numero de personas. Sin embargo aquí te envío nuestros precios base:')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Hola, soybyroncujano. Gracias por tu mensaje. En este momento no podemos responderte, pero pronto nos pondremos en contacto contigo.')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Gracias por escribirnos, te responderemos a la brevedad posible.')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Gracias por tu mensaje, ¿cuánto cuesta la suite?')).toBe(null)
+    expect(noResponder('¿Me envían sus precios?')).toBe(null)
+    expect(noResponder('Gracias por la info, me interesa')).toBe(null)
+  })
+  it('un privado con el WhatsApp de otra marca no sale', () => {
+    const dm = 'Hola, soy CBR. Byron Cujano. Cuéntame por WhatsApp cómo presupuestas hoy:\n\n👉 https://wa.me/593985663057?text=Hola'
+    expect(whatsappAjeno(dm, choch)).toBe('wa.me/593985663057')
+    expect(whatsappAjeno('Escríbenos: https://wa.me/593111111111?text=SUITE', choch)).toBe(null)
+    expect(whatsappAjeno('Arma tu proyecto aquí: https://crm.321archlab.com/proyectos', choch)).toBe(null)
+  })
+  // Caso real 2026-11-16 11:04 UTC (321, IG DM): el setter de otra cuenta prospectó a la marca («estas captando propiedades por
+  // referidos, prospección en frio o anuncios») y el setter de 321 le contestó «¡Gracias por tu interés!…» pidiéndole su terreno
+  it('quien pregunta cómo capta clientes la marca (prospección) no se responde', () => {
+    expect(noResponder('cuentame para ver como te puedo ayudar\n\nestas captando propiedades por referidos, prospección en frio o anuncios')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('¿Cómo estás consiguiendo clientes hoy?')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Quiero vender mi propiedad, ¿me ayudan a captar clientes?')).toBe(null)
+    expect(noResponder('Estoy buscando propiedades en Cumbayá')).toBe(null)
+  })
+  // Mismo caso: el setter de 321 no pasa por `filtrar` y dejó salir una frase prohibida («¡Gracias por tu interés!»)
+  it('al privado del setter se le quitan las frases prohibidas', () => {
+    const s = '¡Gracias por tu interés! Soy el asistente de 321. ¿Me compartes tu nombre y tu número de WhatsApp?'
+    expect(sinProhibidas(s, choch)).toEqual({ texto: 'Soy el asistente de 321. ¿Me compartes tu nombre y tu número de WhatsApp?', quitado: ['frase prohibida «gracias por tu interés»'] })
+    expect(sinProhibidas('¿En qué ciudad está tu terreno?', choch)).toEqual({ texto: '¿En qué ciudad está tu terreno?', quitado: [] })
+    // Si todo era prohibido, se deja como estaba: mejor eso que un privado vacío
+    expect(sinProhibidas('Gracias por tu interés.', choch).texto).toBe('Gracias por tu interés.')
+  })
+})
+
+// Caso real 2026-11-10 23:17 UTC: la base no contestó, el CRM le dijo a n8n que no había cuentas propias (lista vacía) y un comentario
+// de Facebook en 321 se quedó sin atender. Una base que falla no es lo mismo que «no hay marcas»
+describe('lista de marcas cuando la base falla', () => {
+  const fila = { id: 'm1', nombre: 'Chocheria', empresa_id: 'e1', contenido: { redes: choch.redes } }
+  const base = (respuestas: { data: unknown; error: unknown }[]) => {
+    let n = 0
+    const db = { from: () => ({ select: () => ({ eq: () => ({ limit: async () => respuestas[Math.min(n++, respuestas.length - 1)] }) }) }) }
+    return { db: db as unknown as SupabaseClient, veces: () => n }
+  }
+  it('si la primera lectura falla, reintenta y devuelve las marcas', async () => {
+    const b = base([{ data: null, error: { message: 'timeout' } }, { data: [fila], error: null }])
+    expect((await marcasRedes(b.db, 0)).map((m) => m.nombre)).toEqual(['Chocheria'])
+    expect(b.veces()).toBe(2)
+  })
+  it('si sigue fallando, da error: nunca una lista vacía que parezca «sin marcas»', async () => {
+    const b = base([{ data: null, error: { message: 'timeout' } }])
+    await expect(marcasRedes(b.db, 0)).rejects.toThrow(/marcas/)
+  })
+  it('sin error y sin fichas, lista vacía y una sola lectura', async () => {
+    const b = base([{ data: [], error: null }])
+    expect(await marcasRedes(b.db, 0)).toEqual([])
+    expect(b.veces()).toBe(1)
   })
 })

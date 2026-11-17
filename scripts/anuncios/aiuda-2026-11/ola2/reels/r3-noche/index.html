@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<!-- Reel r3 · IAGENTE · 1080×1920 · 15 s · una noche cualquiera (sin rótulo, regla de Byron) en una regla de horas que corre; precio leído de catalogo_aiuda IAGENTE_WA (2026-11-09). -->
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap');
+:root{--fondo:#f2f0ea;--tinta:#14161a;--acento:#c2410c}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--fondo)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--fondo);font-family:'Space Grotesk',sans-serif;color:var(--tinta)}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 960px}
+#regla{position:absolute;left:0;top:560px;width:1080px;height:900px}
+#pista{position:absolute;left:0;top:0;width:4200px;height:900px}
+.hora{position:absolute;top:0;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:44px;color:#9a968c}
+.tic{position:absolute;top:70px;width:4px;height:60px;background:#c9c5ba}
+.ev{position:absolute;top:180px;width:620px;padding:30px 34px;border-radius:22px;background:#fff;border:3px solid var(--tinta);font-size:40px;font-weight:700;line-height:1.2;box-shadow:10px 10px 0 var(--tinta)}
+.ev span{display:block;font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:500;color:var(--acento);margin-bottom:10px}
+#aguja{position:absolute;left:538px;top:625px;width:6px;height:110px;background:var(--acento);border-radius:3px}
+.line{position:absolute;left:90px;width:900px;font-weight:700;font-size:92px;line-height:1.02;letter-spacing:-2px}
+.line em{font-style:normal;color:var(--acento)}
+.arriba{top:200px}
+.w{display:inline-block}
+#precio{position:absolute;left:90px;top:760px;width:900px;font-size:64px;font-weight:700;line-height:1.15}
+#precio small{display:block;font-size:40px;font-weight:500;color:#55524a;margin-top:18px}
+#pal{position:absolute;left:90px;top:1120px;background:var(--tinta);color:#fff;font-weight:700;font-size:50px;padding:26px 44px;border-radius:999px}
+#nota{position:absolute;left:90px;top:1500px;font-family:'JetBrains Mono',monospace;font-size:30px;color:#8a867c}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+ <div id="cam" class="clip" data-start="0" data-duration="15">
+  <div id="regla">
+   <div id="pista">
+    <div class="hora" style="left:470px">22:00</div><div class="tic" style="left:538px"></div>
+    <div class="hora" style="left:1170px">23:00</div><div class="tic" style="left:1238px"></div>
+    <div class="hora" style="left:1870px">01:00</div><div class="tic" style="left:1938px"></div>
+    <div class="hora" style="left:2570px">04:00</div><div class="tic" style="left:2638px"></div>
+    <div class="hora" style="left:3270px">06:30</div><div class="tic" style="left:3338px"></div>
+    <div class="ev" style="left:230px"><span>22:14</span>Responde: «¿Atienden mañana?»</div>
+    <div class="ev" style="left:930px"><span>23:41</span>Escucha un audio y lo contesta por escrito</div>
+    <div class="ev" style="left:1630px"><span>01:05</span>Pregunta lo justo y califica al cliente</div>
+    <div class="ev" style="left:2330px"><span>04:20</span>Lee la foto que le mandaron</div>
+    <div class="ev" style="left:3030px"><span>06:50</span>Agenda la cita y te la pasa a ti</div>
+   </div>
+  </div>
+  <div id="aguja"></div>
+ </div>
+ <div id="l1" class="line arriba clip" data-start="0" data-duration="2.8"><span class="w">Mientras</span> <span class="w">duermes,</span> <span class="w"><em>esto pasa</em></span> <span class="w">en</span> <span class="w">tu</span> <span class="w">WhatsApp.</span></div>
+ <div id="l2" class="line arriba clip" data-start="2.6" data-duration="6.2" style="font-size:76px"><span class="w">Alguien</span> <span class="w">lo</span> <span class="w">atiende.</span> <span class="w">Toda</span> <span class="w"><em>la noche.</em></span></div>
+ <div id="l3" class="line arriba clip" data-start="8.8" data-duration="6.2"><span class="w">Se</span> <span class="w">llama</span> <span class="w"><em>iAgente.</em></span></div>
+ <div id="precio" class="clip" data-start="9.6" data-duration="5.4">$2.500 + $190 al mes, más IVA.<small>Listo en 3 semanas. Tu equipo ve todo en una bandeja compartida.</small></div>
+ <div id="pal" class="clip" data-start="10.6" data-duration="4.4">Escríbenos IAGENTE</div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+gsap.set(".w", { opacity: 0 }); gsap.set("#l1 .w", { opacity: 1 });
+gsap.set(["#precio", "#pal"], { opacity: 0 });
+function entra(sel, t) { tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t); }
+function sale(sel, t) { tl.to(sel + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t); }
+
+// la regla de horas corre bajo la aguja: cada evento se detiene un momento en el centro
+const paradas = [0, -700, -1400, -2100, -2800];
+paradas.forEach((x, i) => { if (i) tl.to("#pista", { x, duration: 0.7, ease: "power2.inOut" }, 0.9 + i * 1.6); });
+sale("#l1", 2.5);
+entra("#l2", 2.7);
+tl.to("#cam", { scale: 1.1, duration: 6, ease: "power1.inOut" }, 1.0);
+sale("#l2", 8.5);
+tl.to("#regla", { opacity: 0, y: 260, duration: 0.6, ease: "power3.in" }, 8.5);
+tl.to("#aguja", { opacity: 0, duration: 0.3, ease: "power3.in" }, 8.5);
+tl.to("#cam", { scale: 1.0, duration: 0.6, ease: "power2.inOut" }, 8.6);
+entra("#l3", 8.9);
+tl.fromTo("#precio", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power4.out" }, 9.7);
+tl.fromTo("#pal", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 10.7);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

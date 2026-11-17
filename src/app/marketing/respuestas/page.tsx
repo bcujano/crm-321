@@ -107,6 +107,13 @@ export default function RespuestasRedesPage() {
             <label className="grid gap-1 text-xs text-text-muted"><span>Cuándo derivar a otra marca <Ayuda termino="redes_derivar" /></span><textarea className={campo} rows={2} value={ficha.derivar || ''} onChange={(e) => set({ derivar: e.target.value })} /></label>
             <label className="grid gap-1 text-xs text-text-muted"><span>Lo que esta marca nunca dice (uno por línea) <Ayuda termino="redes_control_fijo" /></span><textarea className={campo} rows={2} value={lineas(ficha.prohibido)} onChange={(e) => set({ prohibido: aLista(e.target.value) })} /></label>
             <label className="grid gap-1 text-xs text-text-muted">Respuestas buenas de referencia (opcional, una por línea)<textarea className={campo} rows={2} value={lineas(ficha.ejemplos)} onChange={(e) => set({ ejemplos: aLista(e.target.value) })} /></label>
+            <p className="text-sm font-medium">Cuando dicen que un referente no es nuestro <Ayuda termino="redes_referente" /></p>
+            <label className="flex items-center gap-2 text-xs text-text-muted">
+              <input type="checkbox" checked={!!ficha.referente?.activo} onChange={(e) => set({ referente: { tono: '', ejemplos: [], ...ficha.referente, activo: e.target.checked } })} />
+              Responder con este tono (solo en publicaciones marcadas como referente)
+            </label>
+            <label className="grid gap-1 text-xs text-text-muted">Cómo responde<textarea className={campo} rows={3} value={ficha.referente?.tono || ''} onChange={(e) => set({ referente: { activo: false, ejemplos: [], ...ficha.referente, tono: e.target.value } })} /></label>
+            <label className="grid gap-1 text-xs text-text-muted">Respuestas aprobadas (una por línea; la primera sale si la IA se desvía)<textarea className={campo} rows={4} value={lineas(ficha.referente?.ejemplos)} onChange={(e) => set({ referente: { activo: false, tono: '', ...ficha.referente, ejemplos: aLista(e.target.value) } })} /></label>
             <button type="button" disabled={!!ocupado} onClick={() => guardar()}
               className="inline-flex items-center justify-center gap-1.5 justify-self-start rounded-lg bg-primary px-4 py-2 text-sm text-white disabled:opacity-50">
               {ocupado === 'guardar' ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Guardar ficha</button>

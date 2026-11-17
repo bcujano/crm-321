@@ -3,6 +3,443 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+
+## 2026-11-16 — Silencio = dormido, prueba con grupo de control y medición por resultado (LEER si tocas seguimiento o plantillas)
+
+- **Filtro 24 h:** quien no responde ya no queda perdido. Queda dormido, sin «no contactar», y sigue con su secuencia (07545bac). Cada paso del filtro sale una sola vez por lead (4f436456). El último aviso dice «te escribo más adelante» (404907f7). Los 11 cerrados por silencio entre el 10 y el 13-nov se reabrieron con post_contacto.
+- **Medición (Byron pidió fundamento):** de 646 plantillas que llegaron, contestó el 12 % en 72 h. `seguimiento_personalizado_321` (Black Friday): 150 envíos, 3 %. El primer recordatorio del filtro: 47 %. No hay prueba controlada: el público de cada plantilla es distinto.
+- **Prueba con grupo de control** (`src/lib/prueba-seguimiento.ts`, 28f0aea1): desde el 17-nov, el 20 % de los leads nuevos de 321 (al azar, por id) no recibe plantillas de las secuencias. El webhook les cancela los pendientes y deja una nota. Hacen falta 100 leads por grupo para concluir. Se ve en Seguimientos → Rendimiento, con el resultado a 7 días por plantilla: respondió, avanzó, agendó o pidió la baja. Ojo: «avanzó» incluye cambios de etapa automáticos del pipeline; desde octubre hubo reclasificaciones masivas, así que lo anterior al 17-nov es ruidoso.
+- El aviso de Black Friday con la plantilla abierta sale una sola vez por lead.
+- **n8n activo 1ab66dfc** (respaldo 9a6b50c8): con una cita de hoy dice «hoy» y no el día de la semana.
+- **Mafer** (Santo Domingo, glamping de $135.314): secuencia cancelada, pausa de 14 días; la atiende Byron. El PDF de la calculadora solo se genera en el navegador después del formulario: no existe un «generar PDF desde la ficha del lead».
+- Reabiertos por Byron (15-nov): Ronald (Instagram), Roosevelt y Eulalia (pausa hasta el 7 y el 8 de diciembre), y Jaime Andrade (posible aportante en Calacalí; lo contacta Byron).
+
+## 2026-11-12 — Aportantes de terreno, filtro de 24 h sin la pausa de 3 días, GT (LEER si tocas el filtro o la pauta de aportantes)
+
+- **Aportantes** (Byron, 12-nov, vía ADS; «dale» directo): n8n activo **9a6b50c8** (respaldo fe7da3dc), commit 0b85c90d.
+  - Las 8 palabras de la pauta (APORTE, POTENCIAL, PARADO, SOCIO, CALIFICA, OPCIONES, OBRA, PROYECTO) viven en `src/data/palabras-whatsapp-321.json` con `familia: "aporte_terreno"`. El contexto fija la familia del lead si ya existe, y el agente escribe «aporte de terreno» en el servicio (la regla de `clasificacion.ts` ya lo reconoce).
+  - Prompt, sección 4 «APORTANTES DE TERRENO»: sin dinero, 50 % ni arranque. Pide ubicación exacta, m², escrituras, vacío o construido y precio deseado. Busca desde 600 m², en Quito y valles (desarrollo) o zonas turísticas (cargotectura); un terreno con construcción pasa a análisis. Tres salidas siempre con fideicomiso (unidades, porcentaje de ventas o mixto), sin cifras. El calificado sale con `escalar_humano` (n8n le pone la etiqueta «humano»).
+  - `filtro-24h.ts`: el aportante tiene sus propios datos faltantes y textos; el ultimátum no menciona el 50 %.
+- **Filtro 24 h** (55e016b6): la pausa automática de 3 días que pone cada respuesta ya no frena el filtro; busca 48 h para cerrar aunque el cierre caiga de noche; sin recordatorio en el ciclo, primero recordatorio y ultimátum 3 h después.
+- **GT** (fe7fdba8, 780 m² en Amaguasí del Inca): Byron le preguntó para qué son los departamentos, si el terreno está vacío o construido, si le interesa la aportación y la ubicación exacta. Un vigilante temporal en la PC de Byron (`src/zz-vigia-gt-aportacion.mts`, no está en git): si responde abierto a la aportación, pone «humano» y le dice que lo atiende un especialista.
+- Revisión en rojo arreglada (f6b89a76): `leads/[id]` usa `clienteDe(auth)`; los cron director y métricas usan `clienteDeOServicio(null)`.
+
+## 2026-11-11 (09:30) — Revisión: Antonio reabierto, cierres pasivos, cierre del filtro
+
+- n8n activo **5a57b925** (respaldo 40bcee84): con terreno propio y plan concreto a más de 3 meses = `esperar_respuesta`, nunca cerrar; prohíbe «aquí estaré» / «cuando estés listo, me escribes»; no repetir la ciudad si dijo dónde vive. Mismo texto en `agente-prompt.ts` (79ef0ab4).
+- Supervisor: el filtro de cierres pasivos ahora también quita «aquí estaré», «cuando estés listo, me escribes» y «cuando tengas tiempo, me escribes» (caso MJ).
+- Filtro 24 h: el cierre se cuenta desde que salió el ultimátum (+3 h), no desde la hora planeada. Remigio se cerró 34 min después del ultimátum por ese error (su ventana ya vencía).
+- Antonio (Checa, terreno propio, mediados de 2027) estaba cerrado por el agente: reabierto, secuencia post_contacto, pausa hasta 2027-02-09.
+- Primeros resultados del filtro (08:27): respondieron MJ y Cristian; Coco se despidió solo (no le alcanzaba); Andrés calificado (Puerto Quito, 100 m², $30.000).
+
+## 2026-11-11 (mañana) — Filtro de 24 h, Black Friday solo cargotectura, follow-up de fotos apagado
+
+- **Filtro de 24 h** (`src/lib/filtro-24h.ts`, 28ccadc5; corre en `vigilar()` cada ~10 min). Lead nuevo/contactado de 321 cuyo último mensaje en WhatsApp es nuestro y al que le falta ciudad, terreno, dinero o fecha. Con T = su último mensaje: paso 1 ≈ T+2 h, paso 2 ≈ T+8 h, ultimátum ≈ T+20 h (requisitos + /cargotectura o cotiza.321archlab.com), cierre ≈ T+24 h → `aplicarBaja` definitiva + `cerrado_perdido`. Textos fijos (`textoPaso`), piden solo lo que falta. Nada de noche (21:30–07:00) salvo el ultimátum sin otro hueco. Si responde, T cambia y la cuenta se reinicia. Marca: `lead_activities.metadata.origen = filtro_24h`. Lo pendiente de las secuencias antes del cierre se corre para después. Orden de Byron: «la pregunta de 4 datos es el filtro… ultimátum y ahí sí chao».
+- **Black Friday = solo cargotectura:** `clasificacion.ts` manda «black friday» a modular/cargotectura. 4 fichas corregidas (Diego Ramos, Cristian, MENESES, MP).
+- **n8n:** «Generar Followup Mensaje» apagado (siempre `skip_followup`). Versión activa 40bcee84-d5b5-4344-ba51-b785faee0da6; respaldo adcd2321 (archivo en el scratchpad de la sesión).
+- **Carlos (+593962829463):** era proveedor (Mantis Ingeniería, elevadores); se le respondió a mano. La caída de «Memory Arqui» con 3 archivos seguidos sigue sin arreglar (1 caso en la semana).
+
+## 2026-11-11 — Revisión del agente con el filtro nuevo (10 conversaciones)
+
+- Filtro directo funcionando: primera respuesta con la oferta del anuncio + una sola pregunta (ciudad, terreno con escrituras, dinero, plazo). Sin despedidas todavía (nadie mostró no cumplir).
+- **Arreglado (ae26a1e1):** el control de citas tomaba «te confirmo el precio» como cita y cambiaba la respuesta por «¿me confirmas el día y la hora?». 3 casos en noviembre, todos falsos (Coco dos veces, 3b8d5bd3 el 8-nov). Ahora «te confirmo» solo cuenta con cita/videollamada/llamada/reunión/visita.
+- **Pendiente (n8n, pide «dale»):** nodo «Generar Followup Mensaje» (90 s después de enviar fotos) compara con la hora del mensaje que arrancó la ejecución, nunca con uno nuevo: el «¿Pudo ver el material?» sale siempre, aunque el cliente ya escribió (MENESES pidió planos y recibió eso). Además va en «usted».
+- **Pendiente (n8n):** 3 archivos seguidos de Carlos (+593962829463, 10-nov 17:31) rompieron «Memory Arqui» («input values have 3 keys»): sin respuesta y sin ficha. Único error de la semana.
+- MENESES (casa de lujo 60 m² Black Friday) quedó como construcción convencional y el supervisor le quitó la oferta en el 2.º mensaje.
+
+## 2026-11-12 — Reserva solo en Black Friday; fuera de la promo, 60 % de anticipo (LEER si tocas reserva o condiciones)
+
+Byron (vía COMERCIAL): «ESTA METODOLOGIA SOLO POR BLACKFRIDAY, NORMALMENTE ARRANCAMOS CON EL 60% DE ANTICIPO Y SIN DESCUENTOS».
+bf-web (main ac1a0676): `leerReserva()` trae `reservable` (solo con la promo vigente) y `condiciones` (texto del catálogo, tal cual);
+los bonos de la reserva (devolución, precio congelado, se descuenta completa) pasaron a la capa de promoción.
+- `leerOfertaYBonos` devuelve también `reserva: { reservable, condiciones }` y usa `ahoraServidor()` (en desarrollo acepta
+  FECHA_SIMULADA; en producción, la hora real).
+- `bloqueCondiciones` (bonos-agente.ts): sin promo, el agente y el setter reciben «No existe reserva…» + la condición normal tal cual +
+  la videollamada para quien duda. Con promo, nada (sigue la reserva sin asustar).
+- Supervisor: sin promo, `quitarReserva` quita toda oración que ofrezca reserva ($, enlace de black-friday, cupo, congelado,
+  devolución…) a leads que no sean de otro servicio; una pregunta «¿…?» cuenta como oración aparte.
+- `agente-prompt.ts` (sección 4): la forma de pago de cargotectura remite a CONDICIONES DE CARGOTECTURA (antes decía «50–60 %»).
+  Va en el nodo de n8n: lo republica SEGUIMIENTO.
+- Prueba con fecha simulada (FECHA_SIMULADA con tsx, mismas funciones que usan las rutas, datos reales): 28-nov → oferta vencida,
+  reservable false, 10 bonos permanentes sin la etapa «Al reservar», bloque de condiciones con el 60 %, el supervisor quita la reserva y
+  deja la pregunta. 20-nov → vigente, 14 bonos, sin bloque de condiciones y la reserva pasa. Con `next dev` la variable no llegó al
+  servidor (el endpoint marcaba la hora real): esa vía no quedó probada.
+
+## 2026-11-11 (noche) — Bonos en dos capas en el agente, el setter y el supervisor (LEER si tocas bonos)
+
+Byron (vía COMERCIAL; lista de bf-web en main fdc87c38): el agente usa la lista única de bonos de cargotectura, capa permanente
+(para todo cliente y siempre) + la de la promoción vigente (con fecha). Ningún bono escrito a mano.
+- `leerOfertaYBonos` (oferta-agente-servidor.ts): una sola lectura de `leerReserva()` → la oferta y `listaBonos(r.bonos, r.promo)`, la
+  misma lista de `/api/publico/reserva → bonos`. `leerOferta` sigue igual para quien solo necesita la oferta.
+- `src/lib/bonos-agente.ts`: `bloqueBonos` (por etapa, con la duda que quita cada uno, su valor tal cual y la fecha si es de promo)
+  y `quitarBonosAjenos` (el control fijo, ahora con palabras de 4+ letras sin conectores, y el detalle de cada bono, para reconocer
+  «Tu obra en vivo»). El bloque va en `/api/agente/contexto` y en el setter de redes SIEMPRE para cargotectura, haya o no oferta.
+- Supervisor: con oferta vigente el control va en `controlarOferta` (acepta las dos capas); sin oferta, a leads de cargotectura se
+  aplica `quitarBonosAjenos` con la capa permanente. El bloque de la oferta ya no repite bonos: remite a BONOS DE CARGOTECTURA.
+- Los minutos de la videollamada de la reserva salen del bono permanente («Videollamada de 20 minutos con el equipo de 321»).
+- Probado con la ruta real: el contexto trae los 14 bonos (13 + 1 de Black Friday); el supervisor quita «te regalamos los muebles» y
+  deja «tu precio queda congelado» y «tu obra en vivo».
+
+## 2026-11-11 — Reserva sin asustar (LEER si tocas la reserva, el bloque de la oferta o el prompt)
+
+Byron (vía COMERCIAL, «Y SI TEXTO DE RESERVA DALE»): la reserva al cliente listo va como una de dos opciones, nunca como única
+salida: a) reservar con $600 (cupo y precio de Black Friday, se descuenta del total, 10 días para decidir y devolución del 100 % si
+desiste en el plazo) con fecha y enlace; b) si no está seguro, videollamada gratis de 20 minutos con el equipo de 321.
+- `lineaReserva` arma el texto con datos de la oferta: monto, `dias_firma`, el % del texto de reembolso y los minutos del bono de
+  videollamada. Lo que pasa si vence sin firmar ya no va en el mensaje: el agente lo dice con calma solo si aplica o preguntan.
+- Bloque del agente y `agente-prompt.ts` (sección 4) dicen lo mismo. El prompt va en el nodo «Agente Arqui 321» de n8n: lo
+  republica SEGUIMIENTO.
+
+## 2026-11-11 — Factibilidad fuera de los bonos de Black Friday (LEER si tocas los bonos de la oferta)
+
+Byron (vía COMERCIAL): «quita factibilidad de cargotectura». Bonos que quedan: videollamada de 20 min con el CEO, estudio de mercado
+básico, inspección preentrega, 3 meses de administración de Airbnb sin comisión y la suite publicada en las cuentas de 321.
+- El agente, el setter de redes y el supervisor no tienen la factibilidad escrita en ningún texto fijo: los bonos se leen en vivo de
+  `promo.bonos` (bf-web la quita ahí). Las palabras clave (BLACK y las de `src/data/*.json`) tampoco la prometen como bono; LOTE
+  ofrece la factibilidad como servicio pagado con su precio (no es bono) y se queda.
+- Nuevo en `controlarOferta`: un bono que ya no está en la oferta se quita, salvo que el cliente lo pida citando una pieza publicada
+  («en el reel decía…»): se le cumple. El bloque del agente lo dice. Ojo: las imágenes ya publicadas (alt de ECUADOR, AIRBNB, CEO,
+  OFICINA, GLAMPING) dicen «estudio de mercado y factibilidad del proyecto»; las piezas pendientes son de bf-redes.
+
+## 2026-11-10 (noche) — Plazo de inicio guardado en el lead (LEER si tocas la ficha, el webhook de n8n o la reserva)
+
+COMERCIAL con orden de Byron («arregla punto débil crm»): la ficha no guardaba cuándo quiere empezar el cliente. Ahora:
+- **Base (sql/107, la pega Byron):** `leads.plazo_inicio` (sus palabras), `inicio_estimado` (fecha que sale de ellas el día que lo dijo, así
+  no se vuelve vieja) y `plazo_inicio_at`. Sin la 107 nada se rompe: solo no se guarda (aviso en el registro).
+- **Una función, un lugar:** `src/lib/plazo-inicio.ts` (reglas fijas, sin IA: «inmediato», «3 meses», «1-3 meses» → el extremo largo,
+  «enero 2027», «2027»; lo que no es claro queda sin dato) y `plazo-inicio-servidor.ts` (`guardarPlazo` solo escribe si cambia).
+  `mesesHastaInicio` se movió aquí; `oferta-agente.ts` lo reexporta.
+- **Entra por tres lados:** `/api/webhook` (new_lead) acepta `plazo_inicio` (o `timeline`) → `upsertLeadByPhone` → `guardarPlazo`;
+  el supervisor anota lo que el cliente escribe («en enero»); y la ficha lo deja escribir a mano (PATCH `/api/leads/[id]` calcula la fecha).
+- **n8n:** «Preparar CRM Body» de INMO V2 ahora manda `plazo_inicio: parser.lead_timeline || null` (datos_lead.timeline del agente).
+  Lo publicó SEGUIMIENTO: versión activa adcd2321 (la anterior, ce574dfe, sirve para volver atrás; está en el historial de n8n).
+- **Ficha:** fila «Inicio de obra» con `<Ayuda termino="plazo_inicio" />` («en ~2 meses (ene 2027)», o «Sin dato»).
+- **Reserva al calificado:** meses = lo que dice en este mensaje → ficha (`inicio_estimado`) → mensajes anteriores en Chatwoot.
+- **Probado con datos reales (2026-11-11, sql/107 ya pegada):** rutas reales `/api/webhook` y `/api/supervisor/mensaje` contra la base,
+  dos leads de prueba borrados al final. «enero 2027» → ficha 2027-01-10 y, sin que el cliente lo repita, el supervisor ofrece la
+  reserva con el texto aprobado (una vez; el segundo mensaje no la repite). «6 meses» → no la ofrece; si luego dice «en 2 meses», sí
+  y la ficha se corrige. «cuando pueda» no borra una fecha clara. A mano («marzo») → 2027-03-12.
+- **Arreglo de paso:** el aviso «🔥 Lead caliente» le llegó a Byron por WhatsApp con el lead de prueba. Ahora `avisarSiCorresponde`
+  no avisa por leads `es_prueba` (el supervisor ya lee esa columna).
+
+## 2026-11-10 (noche) — El agente filtra directo y despide al que no está listo · purga de leads
+
+LEER si tocas el prompt del agente (`src/lib/agente-prompt.ts` → nodo «Agente Arqui 321» de n8n) o el seguimiento.
+
+Orden de Byron (2026-11-10): «el agente debe ser directo a la filtración y calificación… si el lead se molesta le dice que solo
+trabajamos con personas listas para arrancar… sino lo despide rapidito».
+- **Requisitos** (sección 4 del prompt): terreno propio con papeles en regla, obligatorio para toda construcción llave en mano.
+  Cargotectura: 50–60 % por adelantado y el resto por avance; 321 no da ni gestiona crédito (si el cliente quiere, lo gestiona él).
+  Convencional: al menos 50 % propio; el resto, crédito acompañado o desembolsos por avance. Arranque: ya, máximo 3 meses.
+  Cotización vale máximo 30 días; no se congelan precios. Reserva BF $600 = cupo + precio BF; en 10 días se firma y paga ≥ 50 %.
+- **Una sola pregunta con todos los datos que faltan**, no de a uno. El que no cumple o se molesta: despedida en ese mensaje con
+  la página (`/cargotectura` si es contenedor, `cotiza.321archlab.com` si no), sin escalar.
+- `next_action: "cerrar_descartado"` ahora apaga todo: n8n lo manda en «Preparar CRM Body» y `/api/webhook` (new_lead) aplica
+  `aplicarBaja(definitiva)` + `cerrado_perdido`. Con intención y algo que llegará pronto (compra de terreno, crédito con su 50 %):
+  `esperar_respuesta`, el seguimiento sigue.
+- **Purga**: 67 leads (55 que solo mandaron el texto automático del anuncio hace más de 2 semanas o nada; 12 que respondieron sin
+  intención, incluido jorgematabay7) → `cerrado_perdido` + `no_contactar`. Al ejecutarla, Supabase estaba bloqueado por cuota
+  (egress y almacenamiento del plan gratis). Byron lo reactivó y la purga se aplicó el mismo día: 67 leads, 699 seguimientos
+  pendientes cancelados, 67 actividades; respaldo previo en el scratchpad de la sesión (purga-respaldo.json).
+- n8n INMO V2 activo: adcd2321 (prompt nuevo + next_action + plazo_inicio de la sesión BF). Atrás: ce574dfe, f16ff368.
+
+## 2026-11-10 — Reserva de Black Friday al lead calificado (LEER si tocas la oferta o el supervisor)
+
+**COMERCIAL 321, con el «dale» de Byron (plan de $100.000 de Black Friday):** a quien ya quedó calificado (tiene terreno, tiene
+presupuesto y quiere construir en menos de 3 meses) el agente le ofrece la reserva de $600 con el texto aprobado y la fecha límite; a quien
+no está listo, primero la videollamada de 20 minutos con el CEO.
+- **Control fijo** (supervisor en vivo, `agregarReserva` en `lib/oferta-agente.ts`): lead de cargotectura con `tiene_terreno = true`,
+  `presupuesto_estimado > 0` y plazo de inicio menor a 3 meses → se agrega, una sola vez por lead (Actividad `reserva_ofrecida`), el texto
+  aprobado (`promo.texto_reserva`, tal cual), «Puedes reservar hasta el viernes 27 de noviembre a las 23:59 aquí:» y el enlace
+  `/cargotectura/black-friday` (`promo.pagina` si algún día la trae). Si ya iba la mención de una línea, la reemplaza (una fecha, un enlace).
+  No va en los seguimientos automáticos (tienen su propio texto).
+- **El plazo de inicio no se guarda en la ficha** (n8n lo extrae como `timeline` pero el CRM no lo recibe): `mesesHastaInicio` lo lee de lo
+  que escribió el cliente en Chatwoot, sin IA («en enero», «en 2 meses», «lo antes posible», «el próximo año»…; vale lo más nuevo). Si no
+  lo dijo, no se ofrece la reserva por el control (el agente igual la ofrece si la conversación lo muestra calificado).
+- **Instrucción al agente** (bloque de la oferta): calificado → reserva con su enlace, el texto tal cual y la fecha; no listo → primero la
+  videollamada de 20 minutos con el CEO, gratis.
+- **Se apaga sola** el 28-nov 00:00 con toda la oferta (estado «vencida»).
+- **Probado** con la ruta real del supervisor y la base real (leads inventados, borrados): calificado «enero» → reserva con texto y enlace;
+  segundo mensaje → no se repite; «marzo» (4 meses) → sin reserva. `/cargotectura/black-friday` responde 200 en producción.
+
+## 2026-11-10 — El agente ya sabe de qué anuncio viene el cliente (caída de n8n cubierta)
+
+LEER si el agente responde genérico («¿qué tipo de proyecto tienes?») a quien llega de un anuncio, o si se cae n8n.
+- **Causa 1 (n8n `kdtUTHuszghCNPQ1`):** «Buscar Referral» corría antes de la espera y el `pg_sleep` no servía (la consulta ve los datos
+  de cuando empezó); «Meta Referral Capture» guarda el anuncio ~5 s después. Ahora Buscar/Agregar Referral corren **después** del
+  Debounce (Typing Indicator → Buscar Referral → Agregar Referral → Contexto CRM) y, si la tabla no lo tiene, se usa
+  `content_attributes.referral` del mensaje de Chatwoot. Versión `f16ff368`; vuelta atrás: publicar `05ce36a9`.
+- **Causa 2 (CRM):** la campaña de Black Friday está en otra cuenta publicitaria (459024445362530) y `sincronizarAnuncios` solo lee
+  `cuentasEnUso()`. Ahora `contextoAgente` trae de Meta al vuelo el anuncio que no está en la tabla (`anuncioAlVuelo`) y lo guarda.
+  La sincronización sigue solo con las cuentas en uso (con todas entraban anuncios de clientes ajenos: se probó y se borraron).
+- **Reglas aprendidas:** se apagaron las 18 `ia_auto` (repetidas; pedían preguntar siempre y escalar a humano, contra el prompt).
+  Respaldo en el scratchpad de la sesión (`respaldo-reglas-apagadas.json`). La aprobada por Byron sigue activa.
+- **Caída de n8n 10-nov 07:00–08:17:** los mensajes de esa ventana no llegan solos; se reenvían al webhook
+  `chatwoot-inmobiliaria` con el mismo cuerpo de `message_created` armado desde la API de Chatwoot (solo si no hay respuesta después).
+- Pendiente: un mensaje (Jose Miguel, 09:21) nunca llegó a n8n (el router recibió otro evento con 429 en ese segundo). No hay red de
+  seguridad que detecte «cliente escribió y nadie respondió»; propuesta para Byron.
+
+## 2026-11-09 — «Nuevo» dura máximo un día (pipeline listo para la campaña)
+
+LEER si tocas el pipeline o ves leads «atascados» en Nuevo.
+- Regla fija nueva en `lib/pipeline.ts` (`etapaPorSeñales`, `HORAS_EN_NUEVO = 24`): pasado un día, si ya le respondimos (≥1 mensaje),
+  le llegó un seguimiento (entregado/leído) o salió bien el privado de Instagram/Facebook (`metadata.origen = palabra_clave`), pasa a
+  **contactado** aunque no haya contestado. Lo que nunca le llegó nada se queda en Nuevo. Pruebas: `pipeline-nuevo.test.ts`.
+- `moverPipeline` (vigilancia) reevalúa además los 20 leads más recientes que llevan más de un día en Nuevo.
+- Limpieza del 2026-11-09: de 79 en Nuevo pasaron 76 a contactado (50 a frío: sin respuesta y sin escribir en 60 días). Respaldo en el
+  scratchpad de la sesión (`respaldo-nuevos.json`). Quedan 3 que nunca recibieron nada: Pablo Román Guillén (131049, pausa al 25-nov),
+  Microbiolab (130472, experimento de Meta) y @franandres91 (el privado de Instagram falló: «supera los 1000 caracteres»; el DM de
+  palabra clave se corta a 1100 en `contenido-ia/route.ts` → es del área de redes).
+
+## 2026-11-07 — Seguimientos empujan Black Friday (solo cargotectura)
+
+- Byron: «haz que todos los seguimientos empujen Black Friday solo para cargotectura» (reserva $600, precio 2026 congelado, hasta 10 %).
+- `api/webhook` (`due_follow_ups`): con la oferta vigente (`leerOferta`) y lead de cargotectura (`esCargotectura`), fuera de 24 h se usa la
+  plantilla abierta `seguimiento_personalizado_321` con `textoSeguimientoOferta` (3 textos que rotan por paso; la última semana dice cuántos
+  días quedan); dentro de 24 h se suma `guiaSeguimientoOferta` a la guía del paso. Otros servicios: igual que antes.
+- Supervisor: con `follow_up_id` y cargotectura, la oferta va en cada seguimiento aunque ya se haya mencionado; a otro servicio se le quita.
+- Al terminar la oferta (28-nov 00:00) todo vuelve solo a las plantillas de cada paso. Pruebas: `__tests__/oferta-seguimientos.test.ts`.
+- Mismo día: WhatsApp sin pago (131042) del 1 al 7-nov: flujo n8n V6.1 apagado y reencendido; 73 fallidos devueltos a la cola y la cola
+  reordenada (respaldo en el scratchpad de la sesión). Vercel quedó en 402 (DEPLOYMENT_DISABLED) desde el 7-nov 14:40 UTC: pago pendiente.
+
+## 2026-11-04 (00:40) — Freno de bots en producción: ningún agente nuestro conversa con otro agente (LEER si tocas redes o el supervisor)
+
+**Byron:** «si alguien que escribe también tiene agente, no debe pasar esto. HAZLO».
+- **Regla única** (`lib/freno-bots.ts`, pura, con pruebas): se deja de responder a una persona cuando (1) su mensaje repite una respuesta que
+  una cuenta nuestra envió en las últimas 2 h (eco: dos agentes nuestros), (2) manda un texto largo (25 letras o más) a menos de 8 s de
+  nuestra respuesta dos veces en 10 minutos (rapidez: ninguna persona lee y escribe así; cualquier bot sí) o (3) ya recibió 10 respuestas
+  en 15 minutos (ráfaga). Siempre encendido: es un control de seguridad.
+- **Instagram y Facebook** (`/api/meta/responder`): se aplica a todo privado, setter o voz de la marca. Frenado = pausa de 12 h con esa
+  persona, traza `ignorado` (`freno_bot`) y un aviso a Byron. Las sospechas quedan como traza `sospecha_bot`; las respuestas guardan `reply_id`.
+- **WhatsApp** (`/api/supervisor/mensaje` en vivo, `lib/freno-bots-servidor.ts`): lee la conversación en Chatwoot y, si es un bot, le pone la
+  etiqueta «humano» (el «Filtro Humano» de n8n deja de responder; **n8n no se tocó**), anota en el lead, avisa a Byron y el último mensaje
+  solo dice «Gracias por tu mensaje. Una persona del equipo te escribe por aquí.». Para reactivar a esa persona: quitar la etiqueta.
+- **Probado con datos reales:** el bucle de esta noche (19 mensajes) lo corta al 2.º (eco) o al 3.º mensaje aunque el otro bot fuera ajeno;
+  80 conversaciones reales de WhatsApp (641 mensajes, solo lectura): **0** frenadas por error.
+- **Estado (00:35, Byron: «ENCIÉNDELO Y DÉJALO FUNCIONANDO»):** flujo de redes de n8n publicado otra vez con la misma versión de antes
+  (7ca14ad3, sin cambios desde el 30-oct) y `redes_lead` encendido; WhatsApp y `oferta_agente` encendidos. Prueba en la ruta real con el
+  último mensaje del bucle (cuenta personal de Byron → 321): frenado sin enviar nada a Meta. Eso dejó a la cuenta personal de Byron en pausa
+  de 12 h con 321 (traza `ignorado` con `freno_bot`); para probar antes, usar otra cuenta o borrar esa traza.
+
+## 2026-11-04 (00:10) — PARADO: dos agentes nuestros hablando entre sí por privado (LEER antes de volver a encender redes)
+
+**Byron:** probó con su IG personal y «están hablando el agente de 321 con mi agente de mi IG personal. ¡PÁRALO YA!».
+- **Qué pasó:** comentó PRECIO en el reel de 321; el privado de 321 llegó a su cuenta personal (Byron Cujano, también conectada al mismo
+  flujo), el agente de esa cuenta respondió, el setter de 321 contestó, y así 19 veces entre 05:09 y 05:11 UTC. La lista de cuentas propias
+  de n8n no lo detecta porque en un privado Meta da a cada cuenta un id propio de la otra (418134111139002), no su ig_id.
+- **Parado:** `redes_lead` apagado (05:11) y el flujo de n8n «Redes · Respuestas multimarca» (`pDpaJSzBosjk2Are`) **despublicado**
+  (sin cambios en sus nodos). Última ejecución 05:11:11. Ojo: mientras siga despublicado no se responde ningún comentario ni privado de
+  ninguna marca. El agente de WhatsApp (`oferta_agente`) sigue encendido: es otro canal y no participó.
+- **Arreglo** (`/api/meta/responder`, antes de cualquier respuesta por privado): no se responde un privado que repite una respuesta que una
+  cuenta nuestra envió en las últimas 2 h (eco), ni a quien ya recibió 6 respuestas en 15 minutos (ráfaga); queda la traza y se avisa a
+  Byron una vez. Probado con los 19 mensajes reales del bucle: habría frenado 18 (solo se habría respondido «Precio»).
+- **Para volver a encender (lo decide Byron):** publicar de nuevo el flujo en n8n y poner `redes_lead` en encendido desde el Panel.
+
+## 2026-11-03 (23:30) — ENCENDIDO: agente con la oferta y redes → lead (LEER antes de tocar la oferta o los interruptores)
+
+**Byron (vía bf-web):** «ENCIENDE LOS AGENTES Y DEJA TODO FUNCIONANDO. HOY ARRANCA BF 321».
+- Interruptores creados con el mismo contenido de `sql/101` y `sql/102` y **encendidos** (tabla `automatizaciones`, empresa 321):
+  `oferta_agente` (Agente: oferta vigente) y `redes_lead` (Redes: comentario con palabra clave → lead). Antes no existían (estado previo:
+  sin filas = apagado). **Para apagar:** Panel de Control, o `activa=false` en esas dos filas. Las SQL 101 y 102 ya no hace falta pegarlas
+  (`on conflict do nothing`).
+- n8n no se tocó: el INMO V2 y «Redes · Respuestas multimarca» ya llaman a `/api/agente/contexto`, `/api/supervisor/mensaje`,
+  `/api/meta/palabra-clave` y `/api/meta/responder`.
+- Producción (6f16774 de bf-web + 540ae22 y lo siguiente de esta área): `GET /api/publico/reserva` trae `promo_activa: true` con `descuentos`.
+- Prueba con datos reales (rutas reales, base real, personas inventadas, todo borrado al final): contexto con «OFERTA VIGENTE»; supervisor en
+  vivo a «BLACK» → resumen nuevo con enlace; setter con la pieza publicada `af053751…` (PRECIO, R-V9RP): entrega del privado con códigos,
+  califica, agenda la videollamada de 20 min (cita simulada) y lleva a la reserva con aviso a Byron. Salida: `setter-redes-encendido-2026-11-03.md`.
+- Ajuste al encender: quien ya conoce la oferta y pide reservar recibe el enlace y el aviso, sin el resumen otra vez.
+- No verificado: una conversación real de un cliente (llega cuando escriba alguien) y la llave de producción de n8n (Vercel la guarda como
+  sensible; las rutas se probaron llamando a su código con la base real).
+
+## 2026-11-03 (noche) — Oferta nueva: hasta 10 % de descuento, ahorro en dólares por módulo (LEER si tocas la oferta, el agente o el setter)
+
+**Byron (vía COMERCIAL 321):** el descuento es del 10 % en los módulos de 60 m² o más y del 5 % en los de 30 m², sobre el precio del
+catálogo. El agente da el ahorro **en dólares** para lo que el lead quiere armar. Se quita «$600 vale $1.200» de todos los textos: la
+reserva es de $600, se descuenta completa del total y hay 10 días para firmar. El gancho es «Hasta 10 % de descuento en Black Friday».
+Sigue todo apagado (interruptor «Agente: oferta vigente», SQL 101): lo enciende Byron.
+
+- **Datos** (`armarOferta`, `lib/oferta-agente.ts`): el porcentaje se lee de `promo.descuentos: [{ desde_m2, porcentaje }]`
+  (propuesto a bf-web); si no viene, de `promo.descuento_pct` para todos los módulos. Sin porcentaje la oferta queda «sin dato» y no se
+  menciona. `valor_reserva` ya no se usa.
+- **Ahorro por módulo** (`calcularAhorros`): porcentaje × precio del Catálogo 321 (desde y hasta), redondeado al dólar, para cada módulo
+  de cargotectura con precio oficial (`modulosCatalogo` en `oferta-agente-servidor.ts`). Va al agente como lista («Módulo 60 · 2 suites
+  de 30 (60 m², 10 %): ahorras de $4.194 a $4.370»); con varios módulos suma las líneas.
+- **Precio por zona, igual que los privados de bf-redes** (`generar.py`): precio del catálogo de la zona (`precios_region`) más el flete
+  por contenedor fuera de Quito y los valles (`flete_contenedor` × `contenedores`), + IVA; el porcentaje se aplica sobre ese precio. Zonas:
+  Quito y los valles (sin flete), resto de la Sierra (precio de Sierra + flete), Costa y Amazonía. El agente recibe por módulo y zona
+  «precio final (antes $X, ahorras $Y)». Repasados los 7 privados distintos de las 100 piezas: todas sus cifras cuadran con esta cuenta.
+- **Campos finales de bf-web (eb862cd):** `promo.descuentos: [{ desde_m2: 30, pct: 5 }, { desde_m2: 60, pct: 10 }]` (ya cargado en el catálogo);
+  no hay `descuento_pct` ni `valor_reserva`. Probado con la configuración real: la oferta sale «vigente» con el resumen y los precios por zona.
+  El ahorro se calcula sobre el precio sin redondear (igual que bf-web y bf-redes). **Decidido (COMERCIAL, 2026-11-03):** el ahorro va
+  siempre sin IVA, como las piezas y el catálogo (60 m² en Montañita: «ahorras $4.968»). El control quita la cifra con IVA ($5.713); bf-web
+  cambia la página.
+- **Otros controles nuevos:** «incluye IVA» → «+ IVA»; «Byron Cujano, CEO de 321» y «Byron (CEO)» → nombre completo con CBR.; «CBR.» ya no
+  corta la oración.
+- **Control fijo** (`revisarAhorros`): en una frase con ahorro o precio con descuento, cada cifra en dólares debe salir de la cuenta del
+  sistema (ahorro de un módulo, suma de hasta 4, precio del catálogo, precio con descuento o la reserva, ±$1). Si no, la frase se quita.
+  Cualquier frase de la oferta anterior («la reserva vale $…») se quita siempre. Si el lead ya conoce la oferta y el agente le da su
+  ahorro, no se repite el resumen: solo se agrega el enlace.
+- **Resumen nuevo** (BLACK): «Black Friday: hasta 10 % de descuento en cargotectura (10 % en los módulos de 60 m² o más y 5 % en los de
+  30 m², sobre el precio del catálogo). Reservas con $600, que se descuentan completos del total, y tienes 10 días para firmar. Los cupos
+  son limitados. La reserva cierra el viernes 27 de noviembre a las 23:59. …precio 2027… Arma tu proyecto y reserva aquí: <enlace>».
+- **Setter de redes:** usa el mismo bloque y el mismo control, así que también responde con la oferta nueva. Los textos fijos de los
+  privados de «Comenta X» (`mensaje_dm` de cada pieza) son de bf-redes: se le pidió quitar «vale $1.200» / «Ahorras $600» y dejar el ahorro
+  en dólares para el setter o la calculadora.
+- **Prueba** (conversaciones inventadas, gpt-4.1, catálogo real de solo lectura): `docs/handoff/agente-oferta-descuento-prueba-2026-11-03.md`.
+  Casos nuevos: módulo de 60 (ahorras de $4.194 a $4.370), dos casas de 30 Alto ($2.062 a $2.422) y casa de 90 ($5.586 a $6.291).
+- **Falta:** que bf-web confirme el nombre `descuentos` (o diga el suyo) y lo cargue en la promo; su rama en `main`; el «dale» de Byron.
+
+## 2026-11-03 (madrugada) — Setter de redes en el privado y métrica «comentario → reserva pagada» (LEER si tocas redes, la reserva o la atribución)
+
+**Byron:** el agente de redes no es solo un mensajero; en el mismo privado captura los 5 datos, califica, filtra y agenda la
+videollamada de 20 minutos con el CEO o lleva a la reserva. **El único éxito es la reserva o la compra** (pasar a WhatsApp no cuenta).
+Todo va detrás del mismo interruptor «Redes: comentario con palabra clave → lead» (SQL 102, **apagado; lo enciende Byron**).
+
+- **Setter** (`lib/setter-redes.ts` y `lib/setter-redes-servidor.ts`, llamado desde `/api/meta/responder` antes de la voz de la marca):
+  atiende los privados de 321 de quien tiene un lead de redes **de cargotectura**, o de quien responde una historia con la palabra de
+  una pieza («Responde CEO»: llega como privado; primero recibe lo que prometía la pieza y nace su lead con ese origen). Los demás
+  privados siguen como antes. Modelo gpt-4.1 (`SETTER_REDES_MODELO`), memoria = Actividad del lead (`metadata.origen = 'redes_dm'`).
+  Lo que cuenta queda en la ficha (terreno, presupuesto, ubicación, proyecto, temperatura; etapa «calificado» o «videollamada»).
+  - **Agenda de verdad:** propone dos horarios libres del calendario de Byron (lunes a sábado, 10:00 y 16:00, desde mañana, con
+    `checkAvailability`); cuando la persona elige, el **sistema** crea el evento de 20 min, la cita del CRM y avisa a Byron. El modelo
+    nunca confirma una cita: si lo dice sin evento, esa frase no sale. Si el calendario falla: «Byron te lo confirma» + aviso.
+  - **Reserva:** si pide reservar, el enlace a la calculadora (donde arma su proyecto y paga con tarjeta o transferencia) va en el
+    mismo mensaje, y Byron recibe el aviso. Solo se permiten los enlaces de la calculadora y del WhatsApp de 321 con sus códigos.
+  - **Controles fijos** sobre cada respuesta: los de la oferta (si está encendida) y siempre `reglasDeVoz` (título «CBR. Byron
+    Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias», nunca «IA», solo «cupos limitados», nada de tandas) y
+    `quitarFechasPrometidas` (sin terreno ningún plazo; con terreno solo los de la oferta). Si el setter falla, aviso a Byron.
+- **Primer privado del comentario:** lo prometido por la pieza + la calculadora (solo piezas de cargotectura y solo si todavía no la
+  usó; donde la pieza ponga `{calculadora}`, o al final) + WhatsApp con `(Ref: pieza · persona)`. Las reglas de voz también se aplican a
+  la respuesta pública y al privado.
+- **No perderla al reservar:** la calculadora lleva `utm_content = C-XXXX.IG-XXXXXX`. `/api/publico/cargotectura` ya une ese teléfono al
+  lead de redes; `/api/publico/reserva` es de bf-web: le pedí la misma línea (`unirTelefonoDeRedes`). Hasta que esté, una reserva hecha
+  directo sin pasar por la calculadora puede quedar en otro lead.
+- **Métrica** (`lib/marketing/embudo-palabras.ts`, en `/api/marketing/atribucion` → `palabras`, pantalla Marketing → Resultados →
+  «Qué piezas traen clientes» → «De la palabra clave a la reserva», con su ayuda `embudo_palabra_clave` y su lectura): por palabra y por
+  pieza, comentarios → personas → con teléfono → videollamada → **reservas pagadas** (cobros `tipo=reserva`, `estado=pagado`) → ventas.
+- **Oferta en el agente de WhatsApp (correcciones de Byron):** nunca un número de cupos ni tandas, solo «cupos limitados»; sin informe del
+  predio (lo quita bf-web de `promo.bonos`); un bono sin precio muestra su `etiqueta` («Gratis»); Byron con «CBR.» en todos lados.
+- **Prueba:** `scripts/prueba-setter-redes.mts` (personas inventadas, sin Meta ni calendario, borradas al final):
+  [`setter-redes-prueba-2026-11-03.md`](setter-redes-prueba-2026-11-03.md). 34 + 7 + 4 pruebas unitarias.
+- **Hecho por bf-redes (7632107):** los privados ya no mandan a agendar por WhatsApp («Respóndeme aquí y te propongo dos horarios») y usan
+  `{calculadora}` (CEO no lo trae: la calculadora va al final). **Hecho por bf-web (baac238, en su rama hasta el «dale»):** la reserva une
+  el teléfono al lead de redes y la página pasa todos los utm. `promo.cerrada` (Byron la cierra antes) = no se menciona, nunca «terminó el 27».
+  El público ya no recibe `cupos_quedan` ni `tanda`; el conteo interno se lee con `leerReserva()` en el servidor, nunca para el cliente.
+
+## 2026-11-03 (noche) — Comentario con palabra clave → mensaje privado → lead, sin perder a nadie (LEER si tocas /api/meta/palabra-clave, /api/webhook o las piezas)
+
+**Estado: listo y APAGADO. Lo activa Byron** (pegar `sql/102_redes_comentario_lead.sql` → Panel de Control → «Redes: comentario con
+palabra clave → lead»). Apagado, `/api/meta/palabra-clave` hace exactamente lo de antes. **n8n no se tocó**: el flujo activo «Redes ·
+Respuestas multimarca» (`pDpaJSzBosjk2Are`) ya llama a la ruta por cada comentario.
+
+**Lo que hace encendido** («Comenta X para obtener Y», Byron 2026-11-03):
+1. Encuentra la pieza del comentario: en Instagram por `media_id` y ahora **también en Facebook**, por el id de la publicación (es el
+   comienzo del id del comentario, `POST_COMENTARIO`, y se compara con `resultado[].post_id`).
+2. Responde en público (`respuesta_comentario`) y manda el mensaje privado (`mensaje_dm` + `entregable`), como antes. Cada enlace de
+   WhatsApp conserva su texto («BLACK») y lleva **un solo** `(Ref: C-XXXX · IG-XXXXXX)`: código de la pieza y código personal de la
+   persona (`lib/redes-lead.ts → whatsappConCodigos`). Un entregable que no es WhatsApp (calculadora, página) lleva los utm de la pieza.
+3. **Lead creado o actualizado** con su origen (`lib/redes-lead-servidor.ts`): nombre `@usuario` (o el nombre de Facebook), sin teléfono,
+   `source` instagram/facebook, etiquetas `ig:<id>`/`fb:<id>`, `palabra:X`, `ref:IG-XXXXXX`, `pieza_codigo` + `pieza_via = palabra_clave`,
+   servicio de `parametros.servicio` (o cargotectura si la campaña es black-friday-2026), y en Actividad el comentario y si el mensaje
+   privado salió. La misma persona que comenta dos veces = el mismo lead (por su id de la red, leído de Meta con el id del comentario).
+4. **Cuando escribe por WhatsApp** desde ese enlace, `/api/webhook` lee el código personal y le pone el teléfono al lead de la red
+   **antes** de registrar el mensaje: sigue siendo el mismo lead, con su pieza y su palabra. Si ese teléfono ya era otro lead, no se toca
+   ninguno: los dos quedan anotados como la misma persona para que Byron los una a mano.
+5. **Si algo falla** (respuesta pública, mensaje privado o lead), Byron recibe el aviso en el momento (campana + WhatsApp), una vez por
+   comentario. Lo que ya existía sigue: si la pieza promete algo sin entregable, no se inventa y se avisa.
+- Academy (AiUDA) no crea leads aquí: su gente vive en Academy.
+
+**Dos errores que había en producción (los corrige el interruptor, para no cambiar lo que ven los clientes sin el «dale»):**
+- La búsqueda de la pieza (`.contains('resultado', [{…}])` sobre jsonb) fallaba siempre con «invalid input syntax for type json»: la
+  ruta **nunca encontraba la pieza** y salían los textos por defecto, no los de cada pieza (ni su entregable, ni su código). Se filtra con
+  el JSON como texto.
+- El `mensaje_dm` de las piezas Black Friday (`…wa.me/593963970078?text=BLACK`) salía con dos `?text=` (`…(Ref: C-YHJZ)?text=BLACK`).
+  Con el interruptor sale `?text=BLACK (Ref: C-YHJZ · IG-XXXXXX)`.
+
+**Lugar único de las palabras clave:** `publicaciones_programadas.parametros` de cada pieza (`palabra_clave`, `entregable`,
+`respuesta_comentario`, `mensaje_dm`, `codigo_pieza`, `servicio`, `campana`). Lo llena **bf-redes** (`scripts/redes/black-friday-2026`);
+acuerdo enviado a esa sesión: WhatsApp con `?text=PALABRA` y sin «(Ref:…)» escrito a mano; calculadora como entregable `landing` con
+la URL de /cargotectura.
+
+**Pruebas:** `src/lib/__tests__/redes-lead.test.ts` (7) y `scripts/prueba-redes-lead.mts <pieza>` (ruta real con `probar: true`: sin
+Meta, lead marcado como prueba y borrado al final). Resultado con comentarios inventados en Instagram y Facebook, sin duplicar y uniendo
+el teléfono: [`redes-lead-prueba-2026-11-03.md`](redes-lead-prueba-2026-11-03.md).
+
+**Correcciones de Byron a la oferta en el agente de WhatsApp (misma noche):** un cupo = un cliente; se dice solo «quedan X cupos en
+esta tanda» (sin total, sin mes, sin tandas futuras: el control fijo los quita); Byron se nombra «Byron Cujano, empresario, constructor
+y CEO de 321 Soluciones Inmobiliarias» (gancho: hablas directo con el CEO, gratis; el control cambia «constructor desde 2015» suelto);
+los bonos salen de `promo.bonos` del endpoint (sin crédito; videollamada de 20 min gratis; estudio de mercado). 32 pruebas.
+
+## 2026-11-03 — Black Friday de cargotectura en el agente INMO (LEER si tocas el agente, el supervisor o la reserva)
+
+**Estado: listo y APAGADO. Lo activa Byron** (Panel de Control → «Agente: oferta vigente», después de pegar `sql/101_oferta_agente.sql`).
+Con el interruptor apagado (o sin la fila de la 101) el agente y el supervisor se comportan exactamente como antes: ni siquiera leen Chatwoot.
+
+**Qué hace al encenderlo** (oferta aprobada por Byron y Fagal el 2026-11-03; vigencia hasta el viernes 27-nov 23:59 de Ecuador):
+- `/api/agente/contexto` agrega a DATOS DEL CRM el bloque «OFERTA VIGENTE DE CARGOTECTURA» con el texto para el cliente armado desde los
+  datos en vivo y cuándo usarlo (BLACK → responder ya; lead de contenedor → una vez y sin presionar; sin terreno → sin fechas; pide reservar →
+  enlace + «Le aviso a Byron»). Vencida, sin datos o apagada: no aparece nada. **No hubo que cambiar el prompt ni n8n**: el bloque viaja
+  como dato, igual que «OFRÉCELO SOLO SI» del catálogo.
+- `/api/supervisor/mensaje` (modo vivo) aplica el **control fijo sin IA** `controlarOferta` (`lib/oferta-agente.ts`):
+  «IA» → «sistema propio», «turno» → «cupo»; cupos solo con el número real (sin dato, ningún número); cupos agotados → «se agotó» y nada más (sin segunda tanda);
+  vencida o sin datos → se quita toda mención; si el cliente escribió BLACK/promo/reservar y la respuesta no trae el valor → se antepone el
+  resumen completo con el enlace (y se quita lo repetido); si lo trae pero falta el cierre, el precio 2027 o el enlace → se completan;
+  lead de contenedor que aún no la conoce → una línea antes de la pregunta; ya mencionada y no preguntó → no se repite; sin terreno →
+  se quitan las fechas prometidas. La primera mención queda en Actividad (`metadata.origen = 'oferta_mencionada'`).
+- **Aviso a Byron** (campana + WhatsApp a dirección, `notificar` nivel importante, una vez por lead y motivo): si pide reservar o si es
+  caliente (terreno + presupuesto ≥ $20.000 + caliente/calificado/videollamada/negociación), solo leads de contenedor o sin clasificar.
+- El mensaje del cliente lo lee el supervisor de `mensaje_cliente` si n8n lo manda; si no (hoy no lo manda), del último mensaje en Chatwoot.
+  Mejora opcional en n8n (no hecha): agregar `mensaje_cliente: $('Preparar Mensaje Final').item.json.message_text` al cuerpo de
+  «Supervisor Vivo» → ahorra 3 llamadas a Chatwoot. En n8n hay un **borrador sin publicar de otra sesión** (Viviana, `tiene_terreno: false`,
+  versión `2e7bae95…` sobre la activa `a6c7f527…`): no lo toqué.
+
+**Cambios de Byron (2026-11-03, reemplazan lo anterior):** **8 cupos**, un cupo = un contenedor (30 m² ocupa 1, 60 m² ocupa 2). Se acabó
+la segunda tanda: con `cupos_llenos` el estado es **«agotada»** y el agente se comporta como con la oferta terminada (a quien escribe BLACK:
+«Black Friday se agotó: ya se tomaron todos los cupos.», sin ofrecer nada más). **Bonos:** el bloque lista solo los de `promo.bonos` con
+el precio que trae bf-web del catálogo (`/api/publico/precios`; sin precio, sin valor) y su condición (crédito: solo si lo necesita). Control
+fijo nuevo: una frase que promete algo gratis, de regalo, sin costo o como bono y no corresponde a ningún bono de la oferta se quita.
+**Fechas:** sin terreno, ninguna; con terreno, solo las de la oferta (el mes de los cupos y los `plazos`, que se dicen con su condición
+«si tu terreno está listo»); cualquier otra fecha prometida se quita. Probado: casos 5 y 5b de la prueba y 30 pruebas unitarias.
+
+**Cierre automático (Byron, 2026-11-03: «se borra, y nada de promos ni nada»):** desde el **sábado 28-nov 00:00 de Ecuador** (o en
+cuanto la reserva deje de traer `promo`) el agente no menciona la oferta, aunque el interruptor siga encendido y aunque nadie lo apague:
+`leerOferta` devuelve «vencida» **incluso con el interruptor apagado**, el contexto solo dice «PROMOCIÓN TERMINADA: no la menciones», y el
+control fijo quita cualquier frase de la oferta, segunda tanda, promoción, descuento, precio especial o cupos (también lo que el agente
+recuerde de antes). A quien escribe «BLACK» se le dice en una línea «La promoción Black Friday terminó el viernes 27 de noviembre.» (o «Esa
+promoción ya no está vigente.» si la reserva ya no la trae) y sigue normal, sin ofrecer otra. Se acaban también el aviso a Byron y los
+cambios «IA»/«turno». La vigilancia dura 60 días tras el cierre y después se apaga sola. Quien ya reservó conserva sus condiciones
+($1.200 y 10 días), pero eso lo lleva Byron en persona, no el agente. Probado con fecha simulada: 27-nov 23:59 vigente, 28-nov 00:00
+terminada (casos 9-11 de la prueba y 3 pruebas unitarias). Detalle menor: tras el cierre, la reserva normal del catálogo ($600) sigue
+existiendo y el agente puede ofrecerla; su texto del catálogo dice «turno» y «30 días».
+
+**De dónde salen los datos (nunca escritos en código):** `leerOferta()` → `leerReserva()` (la misma función de `/api/publico/reserva`)
+→ `promo` de la sesión **bf-web** (rama `claude/black-friday-web-16c5cd`, **aún no en `main`**; la oferta ya está cargada en el Catálogo 321 →
+ítem de la reserva → `especificaciones.promo`). Campos que lee `armarOferta`: `termina` (exclusivo, 28-nov 00:00), `empieza`, `monto_reserva`,
+`valor_reserva`, `dias_firma`, `texto_reserva` (reembolso, tal cual), `cupos`, `cupos_quedan` (null → ningún número), `cupos_llenos`,
+`cupos_mes`, `cupos_unidad`, `plazos`, `bonos[]` (`texto`, `precio` del catálogo, `condicion`), `precio_siguiente`. Mientras la rama de bf-web no esté en `main`, `leerReserva()` no trae `promo`
+y el agente **no menciona nada** aunque el interruptor esté encendido. Fuera de fecha `leerReserva()` devuelve `promo: null`: para decir
+«terminó el viernes 27» el agente mira la misma oferta guardada en el catálogo; si alguien la quitó (`--quitar`), dice «ya no está vigente».
+**Orden para encender:** «dale» de Byron → bf-web sube su rama a `main` → Byron pega la SQL 101 → enciende «Agente: oferta vigente».
+
+**Pendiente de otros:** el ítem «Reserva de cargotectura» del catálogo (entra al catálogo del agente) dice «30 días» y «turno»; choca con
+la oferta (10 días, cupos). Lo corrige quien lleva la reserva/el catálogo.
+
+**Pruebas:** `src/lib/__tests__/oferta-agente.test.ts` (30) y `scripts/prueba-oferta-agente.mts`: 12 conversaciones **inventadas** con las
+mismas instrucciones, gpt-4.1 y el catálogo real (solo lectura), más el control fijo. Resultado completo:
+[`agente-oferta-prueba-2026-11-03.md`](agente-oferta-prueba-2026-11-03.md). Ningún mensaje a nadie, nada escrito en la base.
+
+**Lista para Byron:** `docs/privado/bf-leads-cargotectura-2026-11-03.csv` (carpeta ignorada por git: lleva teléfonos; copia también en
+`C:\dev\crm-321\docs\privado\`). 37 leads de contenedor sin «no contactar» ni cerrados: 17 grupo A (caliente con terreno, o videollamada o
+negociación), 10 con terreno, 10 calientes sin terreno confirmado. Columnas: grupo, nombre, teléfono, ciudad, etapa, temperatura, terreno,
+presupuesto, proyecto, último mensaje (100 letras, de Actividad), fecha y enlace a la ficha. Mensaje para que Byron mande desde su WhatsApp:
+- Con terreno: «Hola {nombre}, soy Byron Cujano, de 321. Te escribo yo por tu proyecto en contenedor. Hasta el viernes 27 de noviembre, la
+  reserva de $600 vale $1.200 en tu proyecto y te asegura el precio 2026; en el primer trimestre de 2027 entran los precios nuevos. Tengo
+  8 cupos de fabricación para diciembre (cada contenedor es un cupo). Arma tu proyecto y reserva aquí: crm.321archlab.com/cargotectura. ¿Te llamo esta semana y lo vemos juntos?»
+- Sin terreno confirmado: igual, cambiando la frase de cupos por «La fecha de fabricación la fijamos cuando tengas el terreno listo.»
+- Ojo: Jacobo Steiner (A, Cayambe) escribió «ya me he cansado de buscarles»: va primero y con disculpa. «Kairos» pidió no hablar con el
+  agente. Confirmar el número de cupos el día que se envía.
+
 ## 2026-11-01 — Caso Viviana: lo hecho y lo que sigue abierto (LEER antes del 2-nov 14:00 UTC)
 
 - **Hecho en el CRM** (`lib/cadencia.ts`, `chatwoot-estado`): `detectarCambioDeSituacion` + `aplicarCambioDeSituacion`. Si el cliente escribe «ya vendimos el terreno», «ya compré»…

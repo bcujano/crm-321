@@ -15,7 +15,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     boton_secundario: 'Tu diagnóstico gratis',
     pilares: [
       { titulo: 'Arquitectura y corretaje', credencial: 'Formación en Arquitectura · Corredor profesional de bienes raíces, licencia ACBR-B 280', texto: 'Mi trabajo empieza en el plano: diseño, modelado BIM y normativa municipal. Con la licencia profesional de corredor de bienes raíces gestiono compraventas, tasaciones comerciales, promesas de compraventa y fideicomisos. Antes de recomendar un predio, sé qué se puede construir en él y cuánto vale.', boton: 'Consulta tu predio', destino: '#lote' },
-      { titulo: 'Construcción y desarrollo', credencial: 'Máster en Construcción Civil · 321 Soluciones Inmobiliarias SAS', texto: 'Conduzco cada proyecto desde la adquisición del predio hasta la entrega de llaves: presupuesto por análisis de precios unitarios, cronograma financiero, obra civil y construcción modular. Desarrollo proyectos inmobiliarios residenciales y comerciales, y proyectos turísticos con contenedores habitables.', boton: 'Invierte o aporta tu predio', destino: 'whatsapp' },
+      { titulo: 'Construcción y desarrollo', credencial: 'Maestro en Construcción Civil · 321 Soluciones Inmobiliarias SAS', texto: 'Conduzco cada proyecto desde la adquisición del predio hasta la entrega de llaves: presupuesto por análisis de precios unitarios, cronograma financiero, obra civil y construcción modular. Desarrollo proyectos inmobiliarios residenciales y comerciales, y proyectos turísticos con contenedores habitables.', boton: 'Invierte o aporta tu predio', destino: 'whatsapp' },
       { titulo: 'Sistemas IA · AiUDA', credencial: 'IA inmobiliaria a la medida', texto: 'Agentes de WhatsApp y de voz, CRM, seguimiento comercial y marketing que operan de forma autónoma. Impulsan la operación de 321 Soluciones Inmobiliarias SAS y los implemento en inmobiliarias, constructoras y empresas de servicios.', boton: 'Conoce los sistemas por dentro', destino: '#sistema' },
       { titulo: 'iAcademy', credencial: 'Formación continua', texto: 'Formo a empresarios y equipos para incorporar la inteligencia artificial en su trabajo diario: criterio para usarla bien y automatizaciones que les devuelven tiempo.', boton: 'Ver cursos', destino: '#academy' },
     ],
@@ -51,7 +51,7 @@ export const TEXTOS_BASE: Record<Idioma, Textos> = {
     historia: 'Mi formación comenzó en la arquitectura. Continuó en la obra, en los proyectos de mi padre como desarrollador inmobiliario, y en la comercialización, como corredor profesional de bienes raíces. Hoy integro esas tres disciplinas con inteligencia artificial para desarrollar activos inmobiliarios de alta rentabilidad.',
     trayectoria: [
       { titulo: 'Arquitectura', texto: 'Aprendo a pensar en planos: diseño, normativa municipal y la lógica del espacio.' },
-      { titulo: 'Máster en Construcción Civil', texto: 'Del plano a la obra: estructura, cuadrillas y presupuesto por análisis de precios unitarios.' },
+      { titulo: 'Maestro en Construcción Civil', texto: 'Del plano a la obra: estructura, cuadrillas y presupuesto por análisis de precios unitarios.' },
       { titulo: 'Corredor profesional de bienes raíces', texto: 'Licencia ACBR-B 280: compraventas, tasaciones comerciales, promesas y fideicomisos.' },
       { titulo: '321 Soluciones Inmobiliarias SAS', texto: 'Fundo la empresa para desarrollar de punta a punta: predio, diseño, obra y venta.' },
       { titulo: 'Desarrollo residencial, comercial y turístico', texto: 'Conjuntos en el Valle de Tumbaco y proyectos turísticos con contenedores habitables.' },
@@ -177,6 +177,7 @@ export const AJUSTES_BASE: Ajustes = {
   descuentos: { autoservicio: 15, anual: 10, bienal: 20, trienal: 30, tope: 50 },
   whatsapp: '',
   mensaje_whatsapp: 'Hola Byron, vengo de tu página y quiero mi diagnóstico.',
+  pixel_id: '',
   iva_pct: 15,
   recargo_tarjeta_pct: 0,
   demos_abiertas: false,
@@ -208,6 +209,11 @@ export function ajustesDe(guardado: Partial<Ajustes> | undefined): Ajustes {
     aviso_banco: avisoDe(g.aviso_banco),
     diagnostico: diagnosticoDe(g.diagnostico),
   }
+}
+
+/** Píxel de Meta de la página: el suyo (ajustes) o, si no tiene, el de las landings. Un solo lugar para el navegador y la CAPI. */
+export function pixelDePagina(ajustes: Pick<Ajustes, 'pixel_id'> | undefined | null): string | undefined {
+  return ajustes?.pixel_id || process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID || undefined
 }
 
 export function contenidoDe(guardado: Partial<Contenido> | undefined): Contenido {

@@ -1,0 +1,433 @@
+# HANDOFF · Anuncios (pauta en Meta de las 3 marcas)
+
+> Área nueva (2026-11-08). Sesión madre «ADS» (especialista de anuncios) + tres subsesiones que **no se cruzan**:
+> **Anuncios 321** (`docs/handoff/anuncios-321.md`), **Anuncios Byron Cujano** (`anuncios-byron.md`), **Anuncios AiUDA** (`anuncios-aiuda.md`).
+> La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
+> Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
+
+## Rotación BF cargotectura · turno 3 NO aplicado: la cuenta sigue con saldo pendiente (2026-11-16, tarea programada)
+- **Bloqueo igual:** Le Paysage `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Un solo intento
+  de encender o3-tachado: Meta lo rechazó («Ad account status is ineligible to manage ads», código 200, subcódigo 2490592). No se
+  intentó nada más: o3-byron y o3-modelos ya estaban en PAUSED y o3-reloj no se tocó. **No se cambió nada.**
+- **Turno 2 (14 y 15 nov), cifras de Meta por anuncio:** los 6 con **$0** de gasto y sin impresiones ni clics (Meta no entregó). Meta
+  registra **1 conversación** atribuida a o3-tachado en ese rango (viene de clics anteriores; ventana de 7 días). Los otros 5: sin
+  conversaciones. El turno 2 nunca corrió (no se pudo aplicar el 14-nov).
+- **Estado de los 6, leído de Meta hoy:** o3-esperar ACTIVE · o3-obra ACTIVE (los dos sin entregar) · o3-tachado, o3-reloj, o3-byron y
+  o3-modelos PAUSED. No es el estado que pedía el turno 3 (solo tachado y reloj encendidos).
+- **Corte: 18 de noviembre.** Ese día se le presentan a Byron las cifras de los tres turnos y él decide qué queda hasta el 27-nov.
+  Datos reales: turno 1 sí (11–13 nov); turno 2 y turno 3, $0 por el saldo pendiente. byron y modelos siguen sin prueba.
+  **Byron:** pagar el saldo en Facebook → Facturación ([ayuda](https://www.facebook.com/business/help/422289316306981)); después,
+  correr a mano la rotación (apagar esperar y obra, encender tachado y reloj) o pedírselo a esta sesión.
+- La revisión automática de `main` está en rojo porque GitHub no arranca el trabajo (pago fallido de la cuenta de GitHub), no por código.
+
+## Rotación BF cargotectura · turno 2 NO aplicado: cuenta con saldo pendiente (2026-11-14, tarea programada)
+- **Bloqueo:** Meta rechazó pausar o3-esperar y o3-obra: «Ad account status is ineligible to manage ads» (código 200, subcódigo
+  2490592). La cuenta Le Paysage `459024445362530` figura `UNSETTLED` (saldo sin pagar; mismo estado en Eccentric, Artelocuencia y
+  SIP MEDICAL de 321). No se activó o3-byron ni o3-modelos: no se tocó nada. **Byron:** pagar el saldo en Facebook → Facturación
+  ([ayuda](https://www.facebook.com/business/help/422289316306981)) y luego correr el turno 2 a mano o pedírselo a esta sesión.
+- **Turno 1, cifras de Meta (11 al 13 nov, por anuncio):** o3-esperar · PRECIO: $3,56 · 480 impresiones · 34 clics · 4 conversaciones ·
+  o3-obra · TERRENO: $0,39 · 55 · 2 · 1 · o3-tachado · TERRENO: $2,89 · 903 · 92 · 7 · o3-byron · CEO, o3-modelos · PRECIO y
+  o3-reloj · PRECIO: $0 · 0 · 0 · sin conversaciones.
+- **Estado al cerrar (releído de Meta después del intento):** o3-esperar ACTIVE y o3-obra ACTIVE, ambos con 0 impresiones y $0 hoy
+  14-nov (la cuenta no está entregando); o3-byron, o3-modelos, o3-tachado y o3-reloj PAUSED. o3-modelos no se pudo probar (seguía con
+  0 impresiones el 10 y 11).
+
+## Decisión de Byron (2026-11-16, tarde): orgánico primero, pauta solo a ganadores — manda sobre el punto 2 de abajo
+Textual: «ahorita no vamos a mandar anuncios, los creativos los vamos a usar como organico primero y de ahi lanzamos pauta a los
+ganadores.» Dónde salen (su respuesta a la pregunta): «reels carruseles historias». Campaña en curso: «Black Friday sigue».
+- **Reels y carruseles de anuncios → feed. Carteles fijos → historias, nunca al feed.** (Ajusta la orden del plan estratégico, que
+  mandaba todo a historias o pauta; el motivo de aquella orden eran los carteles de oferta en el feed.)
+- **Aportantes v2:** sin pauta por ahora. Subsesión encargada de corregir los reels OBRA y APORTE (nombre viejo de la marca), revisar los
+  cuatro reels nuevos y proponer calendario en `por_aprobar`, una pieza al día, sin chocar con estrategia de contenido.
+- **321-46 a 49** (aprobadas por Byron): salen como historias, no como anuncios. Borrador `120253446988020220` sin publicar.
+- **Black Friday:** la campaña y los dos carruseles aprobados ($2/día migrantes; Airbnb en la rotación) siguen en pie para cuando se
+  pague el saldo de Le Paysage. La cuenta sigue sin dejar escribir.
+- **Ganadores:** reels y carrusel a 72 h contra la mediana de la cuenta por formato y mensajes con la palabra; historias sin mediana
+  comparable (respuestas y mensajes con la palabra).
+
+## Órdenes del plan estratégico (2026-11-16) e informe del lunes
+Pegadas por Byron en la sesión madre. Detalle: `docs/handoff/plan-estrategico.md`.
+1. **Aprobado por Byron («Solo la de BF»), para cuando Le Paysage esté al día:** (a) carrusel «Construir tu casa en Ecuador viviendo en
+   el exterior» (https://www.instagram.com/p/Dfa2Oi1jDDt/), mensajes a WhatsApp, migrantes en EE. UU. y España, $2/día del 18 al 27-nov;
+   (b) carrusel «Cuánto factura un Airbnb en la playa en Ecuador» (https://www.instagram.com/p/DfVsoiSjHqP/) rotando dentro de los $3/día
+   de BF. Total ≤ $5/día. Va al corte del 18-nov junto con TACHADO y RELOJ. **No aprobado:** las pruebas del 1 al 7-dic; no se arman.
+   **Sin hacer:** la cuenta sigue sin dejar escribir (turnos 2 y 3 de la rotación fallaron el 14 y el 16-nov por saldo pendiente).
+2. **No más piezas de anuncios en el feed de 321** (`programar_organico.py`, `programar_ola4.py`, fuente `anuncios-*`): van a historias o a
+   la pauta. Comprobado el 16-nov: 0 filas futuras con esa fuente en la cola. Avisadas Anuncios 321 y aportantes (su «filtro orgánico» se cae).
+3. **Informe de cada lunes:** lo agrega la tarea `anuncios-lectura-diaria` (paso 7) en este archivo.
+
+### Informe del lunes para el plan estratégico (2026-11-16; del 9 al 16-nov)
+Meta = conector de anuncios, conversaciones iniciadas a 7 días. CRM = `leads.anuncio_id` y `stage`, leads creados desde el 9-nov.
+**321** (Le Paysage, campaña Black Friday; única con gasto):
+
+| Anuncio | Gasto | Conversaciones | Costo por conversación | Leads CRM | Calificados | Videollamada | Perdidos |
+|---|---|---|---|---|---|---|---|
+| o3-tachado | $4,97 | 14 | $0,36 | 12 | 1 | 1 | 1 |
+| o3-esperar | $3,78 | 4 | $0,95 | 4 | 0 | 0 | 1 |
+| o3-reloj | $2,04 | 8 | $0,26 | 4 | 0 | 0 | 1 |
+| o3-obra | $0,48 | 2 | $0,24 | 1 | 0 | 0 | 0 |
+| o3-byron | $0,05 | 0 | sin dato | 0 | 0 | 0 | 0 |
+| o3-modelos | $0 | 0 | sin dato (0 impresiones) | 0 | 0 | 0 | 0 |
+| **Total** | **$11,32** | **28** | **$0,40** | **21** | **1** | **1** | **3** |
+
+Eventos enviados a Meta desde el 9-nov: 20 LeadSubmitted y 2 QualifiedLead. Ventas: 0. Con estos montos las diferencias entre anuncios
+todavía no son firmes (obra y reloj tienen menos de $3 de gasto). **Byron:** sin campañas publicadas. **AiUDA:** 4 campañas en pausa, $0.
+
+## BLOQUEO (2026-11-15): la cuenta Le Paysage no deja cambiar anuncios
+- Meta rechaza toda escritura en `459024445362530`: «Ad account status is ineligible to manage ads» (subcódigo 2490592). La tarea del
+  turno 2 (14-nov 00:05) lo registró como saldo pendiente («UNSETTLED»). Comprobado de nuevo el 15-nov al intentar encender o3-byron.
+- **La rotación no se aplicó:** siguen encendidos o3-esperar y o3-obra (turno 1); byron, modelos, tachado y reloj en pausa. Gasto de los
+  últimos 3 días: $3,95 (esperar $3,56 · obra $0,39), muy por debajo de $3/día.
+- Solo Byron puede resolverlo (pago o estado de la cuenta en Meta). Hasta entonces no entra el turno 3 (16-nov) ni la pauta de aportantes.
+- Aportantes v2 completa y por aprobar en el CRM (6 carteles, reel PROYECTO, carrusel POTENCIAL corregido); pendiente la elección de Byron.
+
+## Aportantes de terreno: definiciones de Byron y cómo se maneja el aporte (2026-11-12)
+Byron, textual: «1. porcentaje, unidades o ambos. hay que negociar. pero investiga como deberiamos manejar eso, que opciones existen, como
+lo hacen los desarrolladores exitosos. --- 2. zonas: para desarrollo inmobiliario: quito y valles. para cargotectura: lugares turisticos,
+tamano minimo: 600m2. lo del terreno ocn contruccion entra a analisis de demolision etc. --- 3. aportante calificado ademas debe decir el
+precio deseado por su terreno. 4. 321 gestiona todo --- 5. ya la cuenta 321».
+- **Queda definido:** lo que recibe el dueño se negocia caso por caso (ni anuncios ni agente dan cifras); Quito y valles (inmobiliario),
+  lugares turísticos (cargotectura); mínimo 600 m²; con construcción entra a análisis, no se descarta; el calificado dice su precio
+  deseado; 321 gestiona todo; la pauta va ya, en la cuenta de 321 (Le Paysage `459024445362530`), $2/día sugeridos.
+- **Enviado** a SEGUIMIENTO (filtro de aportante + 8 palabras) y a la subsesión de aportantes (corregir piezas, elegir 4, separar
+  cargotectura turística). **No se activa** hasta que el agente reconozca las palabras: si no, al aportante se le pediría el 50 % de dinero.
+- **AP-01 a AP-08 rechazadas por Byron (12-nov):** «no me gustan, estan blandas, tibias, a medias, necesito personalidad, debe ser woow,
+  usa todo lo que tengas, la fabrica de reels carruseles… el objetivo es que vendan, filtrar desde el creativo, el copy». Se archivan.
+  Encargada la **v2** a la subsesión con 9 conceptos: titular gigante, situación con algo en juego, franja de filtro en todas («Desde
+  600 m² · Quito y valles · Escrituras al día»), un reel (Estudio de reels) y un carrusel (Fábrica). Ganchos de partida: «No compro tu
+  terreno. Te hago socio.» · «¿Cuántos años llevas pagando predial por un terreno vacío?» · «Tres hermanos. Un terreno. Nadie se pone de
+  acuerdo.» · «¿Y si aporto mi terreno y no me pagan?» · «Te ofrecieron menos de lo que vale. No firmes todavía.» · «Buscamos terrenos en
+  Quito y los valles · +600 m²» · «Tu terreno lleva años esperando esta máquina.» · «Antes de venderlo barato, mira lo que cabe ahí.»
+  La madre revisa cada pieza antes de mostrarla. El filtro del agente (SEGUIMIENTO, commit a999e097) está listo pero no en vivo.
+- **Opciones de aporte (investigación en fuentes públicas; ninguna cifra es de 321):**
+  1. *Canje por unidades o metros terminados:* el dueño entrega el terreno y recibe unidades de la misma obra. España: 20–25 % de la
+     edificabilidad ([Gibobs](https://www.gibobs.com/?p=99090)). Argentina: uso creciente porque el desarrollador pone su dinero en obra y no
+     en tierra ([Cronista](https://www.cronista.com/apertura/real-estate/para-evitar-un-freno-en-la-actividad-crece-el-canje-de-terrenos-para-desarrollos-inmobiliarios)).
+  2. *Porcentaje de las ventas:* el dueño cobra una parte de cada venta hasta un tope o sin tope
+     ([A.CRE](https://www.adventuresincre.com/land-equity-development-strategies/)).
+  3. *Socio del proyecto (participación en la utilidad):* el terreno entra a su valor de avalúo y el dueño comparte utilidad y riesgo
+     ([Brown&Co](https://www.brown-co.com/view-insight/landowner-developer-joint-ventures)).
+  4. *Mixto:* parte en dinero y parte en unidades o porcentaje.
+  5. *Compra a plazo:* precio fijo pagado con las ventas (no es aporte, pero resuelve al dueño que solo quiere vender).
+  - En Ecuador el vehículo es el **fideicomiso mercantil inmobiliario**: el dueño aporta el terreno como constituyente, una fiduciaria lo
+    administra y nada se construye ni se toca el dinero de compradores antes del punto de equilibrio (legal, técnico y financiero); el
+    canje es una modalidad reconocida ([tesis UISEK](https://repositorio.uisek.edu.ec/bitstream/123456789/2125/3/Garc%c3%ada%20Endara%20Johanna%20Pamela.pdf),
+    [tesis UTPL](https://dspace.utpl.edu.ec/bitstream/123456789/971/3/338X1031.pdf)). Riesgo real que el dueño teme: en Quito hubo un
+    proyecto embargado porque la constructora no pagó el terreno ([Primicias](https://www.primicias.ec/quito/alpha-builders-construccion-venta-departamentos-edificios-municipio-amc-118971/)).
+  - **No encontré un porcentaje de referencia para Quito.** Sin dato propio no se publica ninguno (regla C).
+- **Aprobado por Byron (12-nov, textual: «recomendaciones aprobadas todas --- tres salidas para duenios siempre fideicomiso»):** punto
+  de partida = precio deseado del dueño contra avalúo; tres salidas (unidades, porcentaje de ventas, mixto) siempre dentro de un
+  fideicomiso; el agente solo califica y pasa a una persona. Sin cifras en anuncios ni en el agente. Enviado a ambas sesiones.
+  Sigue sin activarse la pauta: falta que el agente reconozca las 8 palabras y que la subsesión entregue las 4 piezas.
+
+## Solicitud de estrategia de contenido (2026-11-11, noche) — para la madre «ADS»
+Byron, textual: «dale. públicos desde el crm --- andromeda debemos explotarla a nuestro favor --- envía lo que corresponda a cada sesión, tú
+encárgate de lo tuyo».
+1. **Públicos desde el CRM** (con «dale» de Byron): la lista de clientes (213 teléfonos, anuncios-321.md:272) con hash, por marca y sin
+   cruzar marcas; públicos de exclusión (clientes y cerrados) y semillas para lookalike. Las campañas siguen necesitando su aprobación.
+2. **Andromeda:** hoy no hay creativo dinámico ni `asset_feed_spec` (solo se lee, `src/lib/anuncios.ts:70`). Los ganadores orgánicos (72 h vs.
+   mediana de la cuenta) entran como creativos variados (ángulo, formato, estilo) a campañas amplias por marca.
+3. **CAPI:** evento de cita agendada (Schedule) cuando el agente agenda; prueba real del CAPI de WhatsApp (SQL 105, §anuncios:153); confirmar
+   el Lead en el píxel de Byron (690860821360424).
+Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar y su Biblioteca de anuncios, director automático
+(`marketing-elenco-estilos.md` §8). Cuando exista la tabla de métricas por pieza, de ahí salen los ganadores para Andromeda.
+
+## Bitácora de pauta (lectura diaria automática, solo lectura; la línea más nueva arriba)
+
+Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
+
+- **2026-11-17 · QUINTO DÍA PARADA (leído con el conector de anuncios; 16-nov completo, 17-nov parcial)** · Le Paysage
+  `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL); hoy el conector ya la marca «no consultable»,
+  aunque la lectura por anuncio sí respondió. Gasto: **16-nov $0 · 17-nov $0**, sin impresiones. Campaña acumulada 10→17-nov:
+  **$11,32** (sin cambio desde el 13-nov). Techo de $6/día: sin pasarse. Byron: ninguna campaña. AiUDA: 4 campañas en pausa, $0.
+  Ningún anuncio rechazado. Estado igual: esperar y obra ACTIVE sin entregar; tachado, reloj, byron y modelos PAUSED. Acumulado por
+  anuncio (gasto · conversaciones · costo por conversación): tachado $4,97 · 14 · $0,36 | reloj $2,04 · 8 · $0,26 | esperar $3,78 ·
+  4 · $0,95 | obra $0,48 · 2 · $0,24 | byron $0,05 · 0 | modelos $0 · 0.
+  - CRM desde el 10-nov: 33 leads, **20 con `ctwa_clid`** (ninguno nuevo desde el 12-nov; ningún lead nuevo el 17-nov). Etapas de los
+    20, sin cambio: 15 contactado · 3 cerrado perdido · 1 calificado · 1 videollamada (los dos de tachado). `meta_eventos`: 20
+    LeadSubmitted y 2 QualifiedLead enviados, 0 sin enviar, 0 Purchase. Cobros de esos leads: ninguno.
+  - **Corte de mañana (18-nov):** solo hay datos del turno 1 (11–13 nov). Ranking por costo por conversación: obra $0,24 (2 conv., poco
+    dato) · reloj $0,26 · tachado $0,36 · esperar $0,95 (más del doble del mejor y ≥ $3: apagar). Tachado es el único con calificado y
+    videollamada. **Propuesta (espera el «dale»):** 1) Byron paga el saldo de Le Paysage. 2) Al reanudar: apagar esperar, dejar tachado
+    + reloj (+ obra si cabe) en $3/día, sumar el carrusel de migrantes $2/día y el de Airbnb dentro de los $3. byron y modelos se
+    descartan (sin prueba y quedan 10 días). CI de `main` en verde al subir esta línea.
+
+- **2026-11-16 · CUARTO DÍA PARADA (leído con el conector de anuncios; 15-nov completo, 16-nov parcial)** · Le Paysage
+  `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto: **15-nov $0 · 16-nov $0** en los 6
+  anuncios, sin impresiones ni clics. Campaña acumulada 10→16-nov: **$11,32** (sin cambio desde el 13-nov). Techo de $6/día: sin
+  pasarse. Byron: ninguna campaña. AiUDA: 4 campañas en pausa, $0. Ningún anuncio rechazado. Estado: esperar y obra ACTIVE sin
+  entregar; tachado, reloj, byron y modelos PAUSED. Meta atribuye 1 conversación a tachado el 15-nov (clic anterior, ventana de 7 días).
+  - CRM desde el 10-nov: 33 leads, **20 con `ctwa_clid`** (ninguno nuevo desde el 12-nov; 1 lead el 16-nov sin clic de anuncio). Etapas
+    de los 20: **15 contactado** · 3 cerrado perdido · 1 calificado · 1 videollamada. Ayer eran 5 contactado y 13 cerrado perdido: 10
+    volvieron a contactado, coincide con el cambio «Filtro 24 h: quien no responde queda dormido, no perdido» subido a `main` el 16-nov.
+    `meta_eventos`: 20 LeadSubmitted y 2 QualifiedLead enviados, 0 sin enviar, 0 Purchase. Cobros de esos leads: ninguno.
+  - **Propuesta (espera el «dale»):** sin cambio: 1) Byron paga el saldo de Le Paysage. 2) Al reanudar: apagar esperar, encender
+    tachado + o3-tradicional junto a obra, $3/día. 3) El corte del 18-nov solo tendrá datos del turno 1; byron y modelos siguen sin
+    prueba. Quedan 11 días de BF. CI de `main` en verde al subir esta línea.
+
+- **2026-11-15 · TERCER DÍA PARADA (leído con el conector de anuncios; 14-nov completo, 15-nov parcial)** · Le Paysage
+  `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto: 13-nov $0,24 · **14-nov $0** ·
+  15-nov $0 en los 6 anuncios. Campaña acumulada 10→15-nov: **$11,32** (sin cambio). Techo de $6/día: sin pasarse. Byron: ninguna
+  campaña con gasto. AiUDA: 4 campañas en pausa, $0. Ningún anuncio rechazado. Estado igual: esperar y obra ACTIVE sin entregar; los
+  otros cuatro PAUSED. El acumulado por anuncio es el mismo del 14-nov (no hubo entrega).
+  - CRM desde el 10-nov: 32 leads, **20 con `ctwa_clid`** (ninguno nuevo desde el 12-nov; 1 lead en total desde el 13-nov, sin clic de
+    anuncio). Etapas de los 20: 13 cerrado perdido · 5 contactado · 1 calificado · **1 videollamada** (nuevo: ayer eran 0).
+    `meta_eventos`: 20 LeadSubmitted y **2 QualifiedLead** enviados (ayer 1), 0 fallidos, 0 Purchase. Cobros de esos leads: ninguno.
+  - **Propuesta (espera el «dale»):** sin cambio: 1) Byron paga el saldo de Le Paysage. 2) Al reanudar: apagar esperar, encender
+    tachado + o3-tradicional junto a obra, $3/día. 3) byron y modelos: correr su turno al reanudar o descartarlos (quedan 12 días de BF).
+    CI de `main` en verde al subir esta línea.
+
+- **2026-11-14 · LA PAUTA ESTÁ PARADA (leído con el conector de anuncios; 13-nov completo, 14-nov parcial)** · La cuenta Le Paysage
+  `459024445362530` sigue `UNSETTLED` (saldo sin pagar): Meta dejó de entregar el 13-nov. Gasto por día: 13-nov **$0,24** (esperar
+  $0,22 · 41 impresiones; obra $0,02 · 2) y 14-nov **$0** en los 6 anuncios. Campaña acumulada 10→14-nov: **$11,32**. Techo de $6/día:
+  sin pasarse. Byron: ninguna campaña con gasto en el periodo. AiUDA: 4 campañas en pausa, $0. Ningún anuncio rechazado.
+  - Estado: o3-esperar y o3-obra ACTIVE (sin entregar por la cuenta); tachado, reloj, byron y modelos PAUSED. El turno 2 no se aplicó.
+  - Acumulado 10→14-nov (gasto · impresiones · alcance · frecuencia · clics al enlace · costo por clic al enlace · conversaciones ·
+    costo por conversación): tachado $4,97 · 1.488 · 1.182 · 1,26 · 48 · $0,10 · **13** · $0,38 | reloj $2,04 · 386 · 321 · 1,20 · 8 ·
+    $0,26 · **8** · $0,26 | esperar $3,78 · 521 · 420 · 1,24 · 6 · $0,63 · 4 · **$0,95** | obra $0,48 · 87 · 74 · 1,18 · 2 · $0,24 · 2 ·
+    $0,24 | byron $0,05 · 6 · 0 conversaciones | modelos $0 · 0. (Esta vez son clics al enlace, no todos los clics como en días anteriores.)
+  - CRM desde el 10-nov: 32 leads; **20 con `ctwa_clid`** (9 del 10, 6 del 11, 5 del 12; **ninguno el 13 ni el 14**). Por anuncio:
+    tachado 12 (5 contactado, 6 cerrado perdido, **1 calificado**), esperar 4 (**los 4 cerrado perdido**), reloj 3 (1 contactado, 2
+    cerrado perdido), obra 1 (cerrado perdido). `meta_eventos`: 20 LeadSubmitted y 1 QualifiedLead enviados, 0 fallidos, 0 Purchase.
+    Cobros de esos leads: ninguno.
+  - **Propuesta (espera el «dale»):** 1) Byron paga el saldo de Le Paysage; sin eso nada corre. 2) Al reanudar, no volver al turno 2
+    tal cual: apagar esperar ($0,95 por conversación, más del doble de reloj y tachado; sus 4 leads cerrados perdidos) y encender
+    tachado + o3-tradicional junto a obra, $3/día. 3) Con 3–4 días perdidos, el corte del 18-nov no tendrá datos de byron ni modelos:
+    o se corre su turno al reanudar o se descartan. CI de `main` en verde al subir esta línea.
+
+- **2026-11-13 · CORTE DE 72 H (leído 13:18 Ecuador; 10, 11 y 12-nov completos, 13-nov parcial)** · El conector de anuncios dio error
+  en 5 intentos; las cifras se leyeron directo de la API de Meta (Graph v22, solo lectura, la misma llave del CRM). Gasto por día
+  (todo 321): 10-nov $4,48 · 11-nov $2,89 · **12-nov $3,70** · 13-nov $0,21 hasta la lectura. Techo de $6/día: sin pasarse. Byron y
+  AiUDA: ninguna campaña activa y $0. Conjunto activo a $3/día; activos o3-esperar y o3-obra, los otros cuatro en pausa; ninguno
+  rechazado ni con observaciones de revisión.
+  - Ranking acumulado 10→13-nov (gasto · impresiones · alcance · frecuencia · clics · costo por clic · conversaciones · costo por
+    conversación · leads con clic en el CRM): 1) o3-tachado $4,97 · 1.488 · 1.182 · 1,26 · 151 · $0,03 · **13** · $0,38 · 12 (6
+    contactado, 5 cerrado perdido, **1 calificado**) | 2) o3-reloj $2,04 · 386 · 321 · 1,20 · 38 · $0,05 · **8** · $0,26 · 3 (1
+    contactado, 2 cerrado perdido); todo del 10-nov | 3) o3-obra $0,47 · 86 · 73 · 1,18 · 4 · $0,12 · 2 · $0,24 · 1 (cerrado: no
+    respondió al filtro) | 4) **o3-esperar $3,75 · 518 · 417 · 1,24 · 33 · $0,11 · 4 · $0,94** · 4 (3 nuevo, 1 despedido por el agente) |
+    5) o3-byron $0,05 · 6 impresiones · 0 | 6) o3-modelos $0 · 0 impresiones.
+  - El 12-nov Meta le dio a esperar $3,33 de $3,70 (90 %): 4 conversaciones a $0,83. **Esperar cumple la regla de apagado:** su costo
+    por conversación ($0,94) es más del doble del de reloj ($0,26) y del de tachado ($0,38). Con 4 conversaciones contra 13 la
+    diferencia ya es clara contra tachado; obra (2 conversaciones, $0,47) todavía no dice nada.
+  - CRM desde el 10-nov: 31 leads; **20 con `ctwa_clid`** (todos canal inmo, ninguno de prueba). `meta_eventos`: **20 LeadSubmitted y 1
+    QualifiedLead enviados, 0 fallidos**, 0 Purchase. Cobros de esos leads: ninguno. Meta ↔ CRM: esperar 4 = 4; tachado 13 vs 12;
+    reloj 8 vs 3; obra 2 vs 1 (la brecha de reloj sigue siendo la del 10-nov).
+  - **Propuesta (espera el «dale»):** apagar o3-esperar; reactivar o3-tachado (el más barato con volumen y el único con calificado) y
+    meter o3-tradicional del banco junto a o3-obra. Presupuesto igual, $3/día.
+
+- **2026-11-12 (leído 13:13 Ecuador; 10 y 11-nov completos, 12-nov parcial)** · Gasto total de las tres cuentas desde el 10-nov:
+  **$8,42** (todo 321; AiUDA con 4 campañas en pausa y $0; Byron sin campañas publicadas). Por día según Meta: 10-nov $4,48 · **11-nov
+  $2,89** · 12-nov $1,05 hasta la lectura. Techo de $6/día: sin pasarse. Black Friday 321 acumulado: 2.059 impresiones, alcance 1.558,
+  frecuencia 1,32, **23 conversaciones de WhatsApp a $0,37**.
+  - Estado: campaña y conjunto activos ($3/día). Turno 1 como se aprobó: o3-esperar y o3-obra activos y aprobados; tachado, reloj,
+    byron y modelos en pausa. Ninguno rechazado ni en revisión.
+  - Por anuncio, acumulado (gasto · impresiones · alcance · frecuencia · clics · costo por clic · conversaciones · costo por
+    conversación): o3-tachado $4,97 · 1.488 · 1.182 · 1,26 · 151 · $0,03 · **13** · $0,38 | o3-reloj $2,04 · 386 · 321 · 1,20 · 38 ·
+    $0,05 · **8** · $0,26 | o3-esperar $1,03 · 119 · 103 · 1,16 · 7 · $0,15 · **0** · — | o3-obra $0,33 · 60 · 55 · 1,09 · 4 · $0,08 ·
+    2 · $0,17 | o3-byron $0,05 · 6 · 4 · 1,5 · 1 · $0,05 · 0 | o3-modelos $0 · 0 impresiones.
+  - **El turno 1 casi no salió el 11:** el cambio fue a las 15:00 y tachado ya había gastado $2,89 ese día (7 conversaciones, $0,41);
+    esperar tuvo 1 impresión y obra 0. El turno 1 empezó de verdad el 12: esperar $0,81 · 77 impresiones · 7 clics · 0 conversaciones;
+    obra $0,24 · 28 impresiones · 1 conversación. Meta le da a esperar el 77 % del gasto del día.
+  - CRM desde el 10-nov: 26 leads (22 WhatsApp, 3 Instagram, 1 Facebook). **16 con `ctwa_clid`** (9 del 10, 6 del 11 y 1 del 12; todos
+    canal inmo, ninguno de prueba) y 1 más con anuncio pero sin clic. Por anuncio: tachado 12 (8 contactado, 3 cerrado perdido,
+    **1 calificado**), reloj 4 (2 contactado, 2 cerrado perdido), obra 1 (contactado). De los 5 cerrados con clic: 4 por no responder al
+    filtro en 24 h y 1 por la purga del 10-nov. `meta_eventos`: **16 LeadSubmitted y 1 QualifiedLead enviados, 0 fallidos**; 0
+    Purchase. Cobros pagados de esos leads: 0.
+  - **Diferencia Meta ↔ CRM:** 23 conversaciones contra 17 leads con anuncio (tachado 13 contra 12, reloj 8 contra 4, obra 2 contra 1).
+    La de reloj sigue siendo la del 10-nov (día del bloqueo de Supabase); no está comprobado dónde quedaron.
+  - Decisión propuesta: no apagar ni meter nada hoy. Nadie llegó a $3 sin conversación y tachado ($0,38) no dobla al mejor con datos
+    (reloj, $0,26); el $0,17 de obra son 2 conversaciones y no significa nada. **A vigilar: o3-esperar** lleva $1,03 y 7 clics sin
+    ninguna conversación; si llega a $3 sin conversación (puede pasar el 13), toca apagarlo y darle su parte del turno a o3-obra o a
+    o3-tradicional. El primer calificado de la pauta salió de tachado.
+  - Aviso: la revisión automática de `main` está en rojo desde el 12-nov 02:03 UTC (`revisar-clientes.mjs`: `cron/director`,
+    `cron/metricas` y `leads/[id]` usan `getServiceClient()`). No es de esta área; avisado a Byron. Esta línea es solo de documentación.
+- **2026-11-11 (leído 08:15 Ecuador; 10-nov completo y 11-nov parcial)** · Gasto total de las tres cuentas desde el 10-nov: **$5,49**
+  (todo 321; AiUDA con 4 campañas en pausa y $0; Byron sin campañas publicadas). Por día según Meta: **10-nov $4,47** y 11-nov $1,02
+  hasta la lectura. El 10 pasó de los $3 del conjunto (Meta puede gastar de más un día y compensar en la semana), sin llegar al techo de
+  $6/día. Black Friday 321 acumulado: 1.328 impresiones, alcance 1.039, frecuencia 1,28, **20 conversaciones de WhatsApp a $0,27**.
+  - Por anuncio, acumulado (gasto · impresiones · alcance · frecuencia · clics · costo por clic · conversaciones · costo por
+    conversación): o3-tachado $3,09 · 863 · 702 · 1,23 · 97 · $0,03 · **11** · $0,28 | o3-reloj $2,04 · 386 · 321 · 1,20 · 38 · $0,05 ·
+    **8** · $0,26 | o3-esperar $0,22 · 41 · 38 · 1,08 · 0 · — · 0 | o3-obra $0,09 · 32 · 31 · 1,03 · 2 · $0,05 · 1 · $0,09 | o3-byron
+    $0,05 · 6 · 4 · 1,5 · 1 · $0,05 · 0 | o3-modelos $0 · 0 impresiones. Los 6 activos y aprobados; ninguno rechazado.
+  - **Meta reparte casi todo en dos anuncios:** tachado y reloj llevan el 93 % del gasto; el 11-nov solo ha salido tachado. Los otros
+    cuatro suman $0,36: con eso no se puede decir si son buenos o malos.
+  - CRM desde el 10-nov: 22 leads (19 WhatsApp, 3 Instagram). **13 con `ctwa_clid`** (9 del 10 y 4 del 11, todos canal inmo, ninguno de
+    prueba) y 1 más con anuncio pero sin clic. Por anuncio: tachado 10 (8 nuevo, 1 contactado, 1 cerrado perdido) y reloj 4 (2 nuevo,
+    1 contactado, 1 cerrado perdido, sin motivo anotado). `meta_eventos`: **13 LeadSubmitted enviados, 0 fallidos**; 0 QualifiedLead;
+    0 Purchase. Cobros pagados de esos leads: 0.
+  - **Diferencia Meta ↔ CRM:** 20 conversaciones contra 14 leads con anuncio. En reloj son 8 contra 4, y reloj solo gastó el 10-nov, el
+    día del bloqueo de Supabase (sin leads entre las 14:04 y las 20:17). No está comprobado que los 6 que faltan se perdieran ahí.
+  - Decisión propuesta: no apagar ni meter nada hoy. Nadie gastó $3 sin conversación; tachado ($0,28) y reloj ($0,26) cuestan lo mismo;
+    el $0,09 de obra es una sola conversación y no significa nada. Lo que sí pesa: 9 de los 13 leads siguen en «nuevo» y ninguno está
+    calificado. Para el corte del 13: con $3/día Meta no va a probar los seis, así que el corte será tachado contra reloj más cuáles
+    de los que no salen se cambian por o3-tradicional y o3-600.
+- **2026-11-10 (leído 08:15 Ecuador, día 1 parcial)** · Gasto total de las tres cuentas: **$0,55** (todo 321; Byron y AiUDA $0, nada
+  activo ahí). Techo de $6/día: sin pasarse. Black Friday 321: 124 impresiones, alcance 103, frecuencia 1,17, **3 conversaciones de
+  WhatsApp** a $0,14 cada una (según Meta).
+  - Por anuncio (gasto · impresiones · clics al enlace · conversaciones): o3-reloj $0,42 · 84 · 3 · **3** | o3-esperar $0,09 · 19 · 0 ·
+    0 | o3-obra $0,04 · 14 · 0 · 0 | o3-tachado $0 · 7 · 1 · 0 | o3-modelos y o3-byron: activos pero todavía «preparándose», 0
+    impresiones. Ninguno rechazado.
+  - CRM: **0 leads con `ctwa_clid`** y **0 filas en `meta_eventos`** (desde el 10-nov y en todo el histórico). Hoy entraron 2 leads por
+    WhatsApp a las 02:11 (Ecuador), etapa «nuevo», sin `anuncio_id` ni clic de anuncio. Cobros pagados: 0.
+  - **Aviso para la madre (medición):** Meta cuenta 3 conversaciones y el CRM no registró ningún clic de anuncio. O las conversaciones
+    no llegaron al CRM o llegaron sin el dato del anuncio (los 2 leads de las 02:11 podrían ser 2 de las 3: no está comprobado). Mientras
+    no se arregle, Meta no recibe LeadSubmitted ni calificados y el corte del 13 solo se puede hacer con las cifras de Meta.
+  - Decisión propuesta: no apagar ni mover nada (ningún anuncio llegó a $3 de gasto; con $0,55 las diferencias todavía no significan
+    nada). Borradores sin publicar, como estaban: banco de rotación y venta rápida en 321, campaña de 7 anuncios en Byron.
+
+
+## 2026-11-11 (tarde) · Ola 4: elección de Byron y filtro orgánico antes de pautar
+
+- **Elegidas (10):** 321-35, 36, 37, 38, 39, 40, 41, 42, 44 y 45. Fuera la 321-43. Galería v1: https://claude.ai/artifact/P4UmxMDU3vu7B4xeSSDsdx
+- **Cambios pedidos por Byron** (encargados a «Anuncios 321», segunda versión pendiente): foto más visible en 35–38; 39 rehecha para frenar el dedo; variedad de fotos con el banco de material («estás usando la misma foto mil veces»); 41 con otra foto del banco; «BLACK FRIDAY» gigante en todas. Además: 44 no debe prometer 10 % a secas (los de 30 m² tienen 5 %) y fuera «Sale» en inglés.
+- **Plan aprobado («Dale, filtro orgánico»):** con $3 al día no se prueban 10 en pauta. Las 10 salen en orgánico en 321 (2–3 por día desde el 12-nov), se miden a 72 h contra la mediana de la cuenta, y solo las 3 mejores pasan a pauta. El 18-nov se cruza con la rotación de la ola 3; del 19 al 27 los $3 van a los 3–4 mejores de las dos olas.
+- **Hecho (11-nov, noche):** v2 recibida (commit 88f845f5), galería actualizada (misma dirección) y las 10 programadas en orgánico en 321 con `scripts/anuncios/madre/programar_ola4.py`: 12-nov 13:30 (45), 16:30 (39), 18:15 (41); 13-nov 09:15 (35), 13:15 (44), 18:30 (40); 14-nov 09:30 (42), 16:30 (38); 15-nov 09:30 (36), 16:30 (37). Filas con `parametros.ola = 4` y `codigo_galeria`.
+- **Ojo:** 321-36 y 321-37 usan fotos reales de interiores que no se ven de lujo (la 37 tiene una guitarra y un televisor encendido) junto a «casa de lujo»; van al final (15-nov) para que Byron alcance a cambiarlas.
+- **v3 (11-nov, noche):** Byron rechazó las fotos de 35, 36, 37, 39, 41 y 44 («elige según lo que dice la pieza»). «Anuncios 321» las rehízo (renders nuevos; 39 sin foto; 41 con el retrato profesional porque ninguna foto en obra sirvió). Byron las aprobó y volvieron a la cola en sus horas originales. Falta una foto buena de Byron en obra.
+- **Opciones con obra (11-nov, noche):** Byron pidió 4 piezas adicionales con fotos suyas en obra, sin cortarlo y sin tocar las 10. Fotos elegidas por la madre mirando las 90 del banco; «Anuncios 321» hizo 321-46 a 49 (commit eb6d5183). Byron: «Las cuatro». Programadas en orgánico: 47 el 13-nov 16:30, 46 el 14-nov 18:30, 49 el 15-nov 13:45 y 48 el 15-nov 18:15. Son 14 piezas en el filtro.
+- **Medición:** a las 72 h de cada una, contra la mediana de la cuenta; corte el 18-nov junto con la rotación de la ola 3.
+
+## 2026-11-11 · Ola 4 de Black Friday: referencias rascadas y encargo a Anuncios 321
+
+Byron: «quiero más opciones, quiero diseños, posters, ángulos… déjame verlos y decidimos para la ola 4. Full enfoque y agresivo Black Friday».
+- **Rascado:** biblioteca de anuncios de Meta, solo activos con imagen, 11-nov: «black friday» en EE. UU., México y Ecuador, más búsquedas de cabañas, modulares, casas pequeñas, lotes y contenedores. 389 anuncios, 144 imágenes revisadas (máximo 2 por anunciante). Inmobiliarias y constructoras en español con Black Friday: casi nada activo.
+- **Tablero para Byron:** https://claude.ai/artifact/F5fuGrjWq9Zv7gbdJdzFRw — 14 referencias en ocho familias: A sello de ahorro en dólares (Vehicentro Camiones EC, Jackery), B precio tachado (Jackery, Omi), C tabla de ahorro por tramo (Magic Home), D foto real sin diseño (SheShed, Studio Français, lotes de Brasil, bodega), E catálogo por modelo (Almost Heaven Saunas), F persona y sello (Vinh Giang), G barra inferior (HackMotion), H cartel popular (INFERTEC EC, Luna&Skin).
+- **Límite:** la biblioteca dice qué está activo y desde cuándo, no cuánto vende.
+- **Encargo:** a «Anuncios 321», 10–12 creativos en A, B, C, E, F, G y H, todo en borrador. La familia D espera la tanda nueva del banco de material.
+- Byron elige familias; nada va a Meta sin su «dale».
+
+## 2026-11-11 · Rotación por turnos de los 6 anuncios de Black Friday 321 (aprobada por Byron)
+
+Byron: «necesito que el presupuesto se reparta en todos los anuncios… no quiero más adsets» · «rotar los anuncios me parece bien».
+Meta ponía el 95 % del gasto en o3-tachado y o3-reloj. Mismo conjunto, mismos $3 al día; solo cambia qué par está encendido.
+
+| Turno | Días | Encendidos |
+|---|---|---|
+| 1 | 11 (desde las 15:00) al 13-nov | o3-esperar `120253340403400220` y o3-obra `120253340403720220` |
+| 2 | 14 y 15-nov | o3-byron `120253340403630220` y o3-modelos `120253340403530220` |
+| 3 | 16 y 17-nov | o3-tachado `120253340402870220` y o3-reloj `120253340403230220` |
+| corte | 18-nov | cifras de los tres turnos a Byron; él decide cuáles quedan hasta el 27 |
+
+- Turno 1 aplicado y comprobado en Meta el 11-nov a las 15:00 (los otros cuatro en pausa).
+- Turnos 2 y 3: tareas programadas `anuncios-321-rotacion-turno-2` (14-nov 00:05) y `anuncios-321-rotacion-turno-3` (16-nov 00:05); corren solo con la app abierta. Si no corrieron, hacer el cambio a mano.
+- Punto de partida (10-nov a 11-nov 13:50): tachado $4,74 · 13 conversaciones; reloj $2,04 · 8; esperar $0,22 · 0; obra $0,09 · 1; byron $0,05 · 0; modelos $0 y 0 impresiones (sin revisar por qué).
+- El corte de 72 h del 13-nov queda reemplazado por el del 18.
+- Leads de la pauta en «nuevo»: el agente les escribió a todos y ninguno respondió; los cierra el filtro de 24 h (dato de la sesión de seguimiento, 11-nov).
+
+## 2026-11-10 (noche) · Supabase bloqueado por límites del plan, y vr-comprador / vr-chat reprogramadas
+
+- **Supabase restringió el proyecto** (error 402: `exceed_egress_quota`, `exceed_cached_egress_quota`, `exceed_storage_size_quota`). Visto a las 18:57 y a las 19:00 (base, inicio de sesión y archivos); a las 23:40 ya respondía. No se sabe la hora exacta de inicio ni de fin. Los límites siguen siendo los del plan: puede repetirse.
+- **La cola del 10 salió completa** pese al bloqueo: todas las piezas de anuncios de las tres cuentas quedaron «publicado».
+- **Leads:** entre las 14:04 y las 20:17 no entró ninguno al CRM; no está comprobado si alguno se perdió en ese tramo. Desde las 20:18, 5 de WhatsApp, todos con el clic del anuncio guardado.
+- **vr-comprador y vr-chat** (Informe del predio, $65 + IVA): la sesión comercial corrigió su aviso (lo retirado era el informe como bono de Black Friday, no la venta rápida) y pasó el «dale» de Byron. Reprogramadas en 321 para el 11-nov a las 09:52 y 17:19. La campaña pagada de venta rápida sigue en borrador.
+- **Pendiente:** creativos de la factibilidad de $59 para cargotectura (orden de Byron vía comercial): sin empezar; falta definir qué recibe el cliente, porque la «Factibilidad del proyecto» actual pide clave catastral de Quito y datos de un proyecto por unidades.
+
+## 2026-11-10 (14:15) · Medición confirmada e Informe del predio en espera
+
+- **La medición sí cierra.** A las 14:10 el CRM tiene 4 leads de WhatsApp con el clic del anuncio guardado (`ctwa_clid`, canal inmo) y los 4 avisos de lead enviados a Meta y recibidos (`meta_eventos`, `events_received: 1`). El aviso de la mañana (0 clics) era anterior al primer lead con anuncio (08:21). Otro lead trae el anuncio pero no el clic, y 4 de hoy entraron sin dato de anuncio.
+- **Informe del predio fuera como gancho** (aviso de la sesión comercial, con el «dale» de Byron: solo hay catastro de Quito; el producto de ticket bajo es la factibilidad de $59, descontable de la reserva hasta el 27-nov). `vr-plano` y `vr-documento` ya habían salido en orgánico (07:30 y 11:01). `vr-comprador` (14:33) y `vr-chat` (18:05) quedaron en «por aprobar» con la hora original en `parametros.nota`; Byron decide si salen, se cambian o se cancelan. La campaña de venta rápida de 321 en Meta sigue en borrador y no se activa.
+- La cola del 10 salió completa hasta las 13:50 tras el reinicio de n8n. Un reel de «Tema libre» de las 10:00 (no es de anuncios) quedó en error «Reel timeout».
+
+## 2026-11-10 · Las 80 piezas de anuncios, programadas en orgánico (10 y 11 de noviembre)
+
+Byron: «quiero que todos los anuncios de todas las olas se publiquen entre hoy y el 11 de noviembre máximo. Prográmalo repartidamente».
+Hecho con `scripts/anuncios/madre/programar_organico.py --aplicar` (simulacro sin la opción):
+
+- 321 (@tresdosuno.inmo): 34 filas nuevas en `publicaciones_programadas` (`parametros.fuente = anuncios-321`), 17 el 10 y 17 el 11.
+- Byron Cujano: las 20 que estaban en 2099 → 10 y 10. AiUDA: las 26 → 13 y 13 (se les puso la página de Facebook de AiUDA: sin ella
+  el publicador caía en la página de 321).
+- Estado «pendiente»: salen solas a su hora. Lo ya programado no se tocó. Cuenta, página y WhatsApp salen de la ficha de marca.
+- Al final del 11 (frase o precio que Byron aún no confirma; se cancelan desde el panel si dice que no): o2-lujo, o2-llave, o2-valor,
+  aiu-b2-plano, aiu3-r3-excel.
+- Confirmado por Byron: la promo de AiUDA termina el 27 de noviembre («es solo Black Friday»).
+- Sin comprobar: que el bot de comentarios responda en @soybyroncujano (las 20 de Byron piden «Comenta PALABRA»).
+
+## 2026-11-09 · Guardados de Instagram → virales a recrear (ola 2 de anuncios)
+Leídos en el navegador integrado con la sesión de @soybyroncujano (Byron: «ahí guardo todo de IA, inmo y demás»): sus **50 últimos
+guardados**, con vistas y me gusta de cada uno y seguidores del autor. **Viral = vistas ≥ 10 × seguidores del autor** (cuenta sobre
+datos de Instagram del 2026-11-09). 22 de los 42 reels pasan; los carruseles no traen vistas. Los medios no se copiaron al CRM (los
+enlaces de Instagram caducan y la ruta `/api/marketing/guardados` pide llave de servidor): cada post se abre con `instagram.com/reel/<código>`.
+
+| Para | Código | Cuenta | Vistas | × seg. | Qué lo hace viral (no se cambia al recrear) |
+|---|---|---|---|---|---|
+| AiUDA | DfGGS-xv2n4 | sunriversolution | 1,2M | 946 | «Una IA encontró un atajo que los científicos creían imposible»: noticia de IA contada como misterio |
+| AiUDA | DfU2WAwAqLg | lalo.construye | 80K | 96 | IA conectada a Revit por MCP modela un edificio en 3 min 24 s: cronómetro + resultado en pantalla |
+| AiUDA | DfSxYyxTjiI | matisenese | 171K | 95 | AutoCAD conectado a Claude por MCP: el programa que el público ya usa, manejado por IA |
+| AiUDA | DfPC3WulFZG | the.invest.room | 523K | 65 | Claude Code lee un plano y dibuja axonometría, cortes y sombras en código |
+| AiUDA | DfQgItrPsW7 | altior.academia | 68K | 120 | obra + IA (cuenta de 562 seguidores) |
+| AiUDA | DfX9OGvh4kt | viajatech | 693K | 22 | IA gratis que hace llamadas por ti: herramienta concreta + «descárgala gratis» |
+| AiUDA/Byron | DfQlMxno3N1 | jaimejjat | 216K | 13,5 | «CEO, CTO, COO… ¿quién hace qué?»: siglas que todos usan y nadie explica |
+| Byron | De_ygNEhQ-d | el.lado.sucio.del.dinero | 4,1M | 60 | «Formas poco éticas de generar dinero, parte 2»: serie + secreto de negocio |
+| Byron | DfLM2tTtcfv | bolsaolavida | 176K | 50 | «¿No es absurdo dar tu vida por los sueños de otro?»: provocación sobre el empleo |
+| Byron | DfCGFIQqI38 | eventos_aprender | 255K | 16 | «¿Por qué falta la mitad de la gente a un evento gratis?»: pregunta curiosa + explicación de conducta |
+| Byron | DfNvfPOxb4I | nextai.pro | 116K | 20 | «La próxima empresa de un billón no venderá software, venderá trabajo hecho» (Sequoia) |
+| Byron | De_7MiHjIqL | bozu | 428K | 300 | lista de problemas cotidianos que todos vivieron + producto que lo resuelve |
+| 321 | DfCRoEnlM5j | stupy.doo | 7,7M | 26 | «Ese tubo que sale de tu boiler NO está de adorno»: detalle de obra que todos ven y nadie entiende, obra desde cero |
+| 321 | DeHUe50R4IO | fiallosinmobiliaria | 110K | 98 | arriendo en Quito (La Carolina) mostrado tal cual; golpe aislado: sus otros reels tienen 14–210 vistas |
+| 321 | DfaAtoMR9yg | theainmobiliaria | 95K | 47 | «Tu casa tiene un precio emocional y un valor de mercado; solo uno la vende» |
+| 321 | DfOBfFREneB | martilleropro | 49K | 18 | «¿El balcón vale lo mismo que el living?»: cada metro pesa distinto |
+| 321 | DfXxIm_BWP7 | antorr.co | 18K | 62 | «¿Cómo va la obra esta semana?»: tablero de avance desde el celular |
+| 321 | DfQ5DyeAdgK | arqalejandroguzman | 34K | 16 | humor de obra: «Estudia para que no andes en el sol, decían…» |
+| 321 | DfNCdDvhwaS | re.arq | 33K | 10,5 | «El pasillo también trabaja. O interrumpe.»: dato de diseño que cambia cómo ves tu espacio |
+
+**Cuentas revisadas (12 últimos reels de cada una)** → las que repiten, al Radar como referentes (`radar_cuentas`, origen guardados):
+stupy.doo, theainmobiliaria, arqalejandroguzman (321) · el.lado.sucio.del.dinero, eventos_aprender, nextai.pro (Byron) ·
+the.invest.room, jaimejjat, viajatech (AiUDA). Golpes aislados (se recrea el post, la cuenta no): sunriversolution, bolsaolavida,
+matisenese, altior.academia, fiallosinmobiliaria, martilleropro, antorr.co, bozu. lalo.construye ya estaba en el Radar.
+
+**Patrón más fuerte:** «IA manejando un programa que el público ya usa (Revit, AutoCAD, planos)»: tres cuentas chicas entre 65 y 96 × sus
+seguidores. Es justo el cliente de AiUDA (arquitectos e inmobiliarios de nivel básico).
+
+## 2026-11-08 (noche) · Presupuesto de arranque y fin de Black Friday
+- **Techo de arranque y prueba: $6/día entre las tres marcas** (Byron: «cuando ya sepamos que funcione le metemos más dinero»). Reparto: 321 Black Friday $3 · Byron Cujano $1,50 · AiUDA $1,50. Un solo conjunto por marca con todos sus creativos dentro (con poco dinero no se reparte en varios conjuntos), optimizado a conversaciones de WhatsApp.
+- **Black Friday termina el 27-nov 23:59 (Ecuador).** Desde el 28 todo vuelve a la normalidad sin romperse: fecha de fin en Meta, el agente responde a palabras de BF que la promo terminó y sigue con la oferta normal, las landings de BF dejan de mostrar la promo vencida y el contenido orgánico vuelve a lo normal.
+- Las tres campañas se arman **en pausa**: antes de encender, Byron ve y aprueba los creativos (memoria «nada a clientes ni Meta sin su dale»).
+- AiUDA: Byron dio el permiso del WhatsApp; el token ya ve la WABA `1884555459580529` y se creó su dataset **`1146299174462628`**. Los eventos de AiUDA ya salen. La página «Aiuda Academia de Inteligencia Artificial» (`835033990167463`) está conectada a @aiuda.ia pero todavía no aparece entre las páginas que la cuenta AiUDA puede promocionar; si Meta rechaza el anuncio, conectarla en Cuentas publicitarias → AiUDA → Conectar activos.
+
+## 2026-11-08 (tarde) · Medición de 321 EN VIVO
+- Migración 105 pegada por Byron y comprobada (`leads.ctwa_*` y `meta_eventos` responden).
+- n8n `kdtUTHuszghCNPQ1` publicado: versión activa `dff4dd5a-aeb2-4df3-9cc0-c9e2ba706b45` (salió también `tiene_terreno` del 1-nov). Volver atrás: publicar `a6c7f527-7cf3-4a12-a87f-cd46f9276fe0`.
+- Píxel 321: coincidencia automática avanzada **encendida** por API (em, ph, fn, ln, ge, db, ct, st, zp, country, external_id).
+- @aiuda.ia ya está en la cuenta publicitaria AiUDA.
+- **Sigue pendiente (AiUDA):** el token del sistema es un token de usuario de Byron para la app «N8N iA 321 Soluciones Inmo» y solo tiene permiso sobre las WABA `1425791645110899`, `869465456066904` (INMO), `499018113304409` y `227464783772042`. La de AiUDA (`ACADEMY_WA_WABA_ID` = `1884555459580529`) no está. Arreglo: Facebook → Configuración y privacidad → Configuración → Integraciones empresariales → «N8N iA 321 Soluciones Inmo» → Ver y editar → marcar la cuenta de WhatsApp de AiUDA → Guardar. Hasta entonces los eventos de AiUDA quedan como fallidos en `meta_eventos` y el cron los reintenta (3 intentos).
+- Siguiente: el primer lead que entre por un anuncio de 321 debe tener `ctwa_clid` y su `LeadSubmitted` enviado en `meta_eventos`.
+
+## 2026-11-08 · Arranque y medición de anuncios a WhatsApp (LEER si vas a pautar o tocar la medición)
+
+### Decisiones de Byron (no reabrir)
+- Una subsesión por marca, ninguna se cruza.
+- **Black Friday 321 = equipo orgánico + pauta**: la dueña del orgánico («Black Friday redes cargotectura (dueña única)») sigue con las piezas; la pauta la lleva Anuncios 321. Una sola medición (`medir.py`, reservas pagadas). Orgánico que gana a las 72 h → pauta; lo que aprende la pauta → orgánico. No perder tiempo: se activa en cuanto la medición esté en vivo.
+- **Socios/inversionistas**: no se levanta capital por redes. Se pauta **obligatoriamente** contenido de valor (educación, proyectos) para ser atractivos como socios.
+- **Sistema inmobiliario para colegas**: lo vende Byron actuando a través de la marca **AiUDA** (lo pauta Anuncios AiUDA).
+- **Split y flipping**: servicio de consultoría y obra de **321**.
+- Anuncios **regalones** (dar valor real para enganchar; intención en docs/35 §29) y **variedad total de creativos**: cada uno como de otro diseñador, nada dice lo mismo; solo se mantiene la identidad de marca.
+- La cuenta «321 Arquitectura» ya no debe (pagado). La pauta de 321 sale por Le Paysage Properties.
+- Borrador de octubre en Le Paysage («321 · WhatsApp · Quito · Oct-2026 · Split+Airbnb+Cabinas», 1 campaña, 3 conjuntos, 1 anuncio) **borrado** el 2026-11-08 por orden de Byron.
+
+### Mapa de cuentas (verificado por API 2026-11-08)
+| Marca | Cuenta publicitaria | Página / IG | Píxel / dataset | WhatsApp |
+|---|---|---|---|---|
+| 321 | Le Paysage Properties `459024445362530` | 321 Negocios Inmobiliario `108060001396487` · @tresdosuno.inmo | Píxel «321 Constructora Inmobiliaria» `698958766431367` (web) · dataset del WhatsApp de 321 `1708446220938385` (creado hoy) | +593 96 397 0078 (WABA `INMO_WA_WABA_ID`) |
+| Byron Cujano | Publicidad Byron Cujano `439553886834260` (nunca gastó) | @soybyroncujano (hoy aparece en Le Paysage) | Hoy usa el píxel de 321 (`/byroncujano`): separar | Comparte +593 98 566 3057 con AiUDA: resolver |
+| AiUDA | AiUDA `146375004761568` | **@aiuda.ia no está conectado** (solo @iadefagal, @tumapaviajero) | «AiUDA Academy» `2860985190944909` | +593 98 566 3057 (WABA `ACADEMY_WA_WABA_ID`) |
+
+El token del sistema (`META_PAGE_ACCESS_TOKEN`) puede enviar eventos al píxel 321 y al dataset de WhatsApp de 321 (probado con eventos de prueba). Con el token actual **no se puede leer el WhatsApp Business de AiUDA** (error de autorización): el dataset de AiUDA se pide solo cuando haya permiso; hasta entonces los eventos de AiUDA quedan registrados como fallidos (no rompe nada).
+
+### Qué se construyó (commits `8e13b38`, `084940a`)
+- **Migración `sql/105_meta_eventos_whatsapp.sql`** (la pega Byron): `leads.ctwa_clid`, `ctwa_at`, `ctwa_canal` y tabla `meta_eventos` (registro único por evento: Meta no elimina duplicados en esta API).
+- **`src/lib/meta-eventos-whatsapp.ts`**: por cada lead con clic de anuncio manda a Meta, una sola vez, `LeadSubmitted` (registrado), `QualifiedLead` (calificado o más) y `Purchase` (cada cobro pagado con su monto, o el monto cerrado si ganó sin cobro). Va al dataset del WhatsApp Business por el que entró (`action_source: business_messaging`, `messaging_channel: whatsapp`, `ctwa_clid`). Ningún evento con fecha anterior al clic. Guía: https://developers.facebook.com/docs/marketing-api/conversions-api/business-messaging
+- **Captura del clic**: `/api/webhook` (n8n de 321, campo `ctwa_clid`) y `/api/academy/agente` (AiUDA, `referral.ctwa_clid` de Chatwoot). Se guarda el clic más reciente (Meta atribuye al último).
+- **Disparo**: al llegar cada mensaje (después de mover la etapa), al confirmarse un cobro (`lib/cobros/servidor.ts`) y en el cron diario `/api/cron/anuncios` (respaldo, últimos 60 días).
+- **n8n «iAgente 321 INMO V2»** (`kdtUTHuszghCNPQ1`): «Preparar CRM Body» ahora manda `ctwa_clid`, `ctwa_at`, `ctwa_canal='inmo'` (solo si el clic es de las últimas 24 h, igual que `anuncio_id`). Guardado como versión nueva, **sin publicar**. Volver atrás: versión `2e7bae95-eed6-4af5-98fc-65a2a78b3a71`; la publicada sigue siendo `a6c7f527-7cf3-4a12-a87f-cd46f9276fe0`. Ojo: al publicar también sale el cambio del 2026-11-01 (`tiene_terreno=false`), que estaba guardado y sin publicar.
+- Prueba: `npx tsx --env-file=<.env.local> scripts/prueba-meta-eventos-whatsapp.ts` → OK.
+
+### Falta para que corra (en este orden)
+1. Byron pega `sql/105_meta_eventos_whatsapp.sql` en el SQL Editor de Supabase.
+2. Publicar la versión nueva del workflow de n8n (Byron o esta sesión con su «dale»).
+3. Prueba real: un clic propio en un anuncio a WhatsApp (o el primer lead real) → el lead tiene `ctwa_clid` → `meta_eventos` con `LeadSubmitted` enviado → visible en el Administrador de eventos (dataset `1708446220938385`).
+4. Con eso, Black Friday se activa optimizando a conversaciones y Meta ya recibe calificados y compras. Pasar la optimización a compra cuando haya volumen.
+
+### Hallazgos
+- El píxel 321 recibe solo eventos del navegador (PageView, ViewContent, Seccion); nunca le había llegado un evento del servidor. El envío por servidor funciona (probado hoy): simplemente no hubo formularios ni cobros que lo dispararan. La coincidencia automática avanzada está apagada (activarla en el Administrador de eventos).
+- Las páginas /cargotectura, /byroncujano y /sitio cargan el píxel 321.
+- CRM al 2026-11-08: 220 leads reales, 213 con teléfono, 113 vinieron de anuncio, 0 con monto cerrado.

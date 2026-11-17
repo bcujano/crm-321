@@ -10,6 +10,7 @@
 //   4. Antes y después que se arrastra.  5. «Arma tu contenedor».  6. Cursor propio y botones imán.
 //   7. «Cómo trabajamos» avanza con el scroll (components/proyectos/ComoTrabajamos) y cierra un llamado final fuerte.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { techoPromesa } from '@/lib/cargotectura-promesa'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
 import { EMPRESA, whatsappRedes } from '@/lib/empresa'
 import datos from '@/data/galeria-proyectos.json'
@@ -19,11 +20,18 @@ import AntesDespues, { type Par } from '@/components/proyectos/AntesDespues'
 import Calculadora from '@/components/proyectos/Calculadora'
 import ReservaCargotectura from '@/components/proyectos/ReservaCargotectura'
 import ComoTrabajamos from '@/components/proyectos/ComoTrabajamos'
+import ResumenPagina from '@/components/proyectos/ResumenPagina'
+import BonosCargotectura from '@/components/proyectos/BonosCargotectura'
+import type { listaBonos } from '@/lib/bonos-cargotectura'
 import Preguntas from '@/components/proyectos/Preguntas'
-import { aplicarPrecios, type PreciosVivos } from '@/lib/calculadora-proyecto'
+import { CintaBlackFriday, FranjaBlackFriday, PortadaBlackFriday, RecordatorioBlackFriday, CONDICIONES_HREF, useOferta } from '@/components/proyectos/BlackFriday'
+import { descuentoMaximo, marcaOferta, pctModulo, ultimoDia, type OfertaPublica } from '@/lib/oferta-reserva'
+import { aplicarPrecios, CIUDADES, PRODUCTOS, precioModulo, type PreciosVivos } from '@/lib/calculadora-proyecto'
 
 type Medio = { tipo: 'foto' | 'video' | string; archivo: string; poster?: string; ancho: number; alto: number }
-type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number; portada?: string; operando?: boolean; medios: Medio[]
+type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; precio?: number
+  /** Modelo listo: el módulo de la calculadora que lo construye (su precio sale en vivo del catálogo, no de `precio`). */
+  producto?: string; portada?: string; operando?: boolean; medios: Medio[]
   /** Autor de las fotos y del diseño, y su enlace: se muestra solo dentro del visor de fotos. */
   credito?: string; credito_url?: string
   /** Enlace al anuncio real (Airbnb, reservas, Instagram): prueba de que el proyecto recibe huéspedes. */
@@ -43,6 +51,33 @@ function IrACotizar({ texto = 'Quiero cotizar mi proyecto', claro = false, class
       {texto} <ArrowRight size={19} />
     </a>
   )
+}
+/** Black Friday sobre la foto final: letra de revista, filetes de latón y mucho aire (Byron, 2026-11-03: el letrero «se ve cheap»).
+ *  `chico`: la versión de celular, que va dentro del bloque de abajo. */
+function BloqueBF({ r, chico = false }: { r: { marca: string; fecha: string; pct: number }; chico?: boolean }) {
+  return (
+    <a href="#black-friday" className={`block text-center ${chico ? '' : 'mx-auto w-fit max-w-[92%]'}`} style={{ color: C.papel }}>
+      <span className={`flex items-center justify-center gap-4 font-normal uppercase tracking-[0.5em] ${chico ? 'text-[10px]' : 'text-[13px]'}`} style={{ color: '#c9a35a' }}>
+        <span className={`h-px ${chico ? 'w-8' : 'w-20'}`} style={{ background: '#c9a35a' }} />{r.marca}<span className={`h-px ${chico ? 'w-8' : 'w-20'}`} style={{ background: '#c9a35a' }} />
+      </span>
+      <span className={`flex items-baseline justify-center leading-none ${chico ? 'mt-2 gap-3' : 'mt-6 gap-6'}`} style={serif}>
+        <span className={`italic opacity-85 ${chico ? 'text-[22px]' : 'text-[44px]'}`}>Hasta</span>
+        <span className={`tracking-[-0.05em] ${chico ? 'text-[min(22vw,15svh)]' : 'text-[170px] xl:text-[210px]'}`} style={{ fontWeight: 200 }}>{r.pct}<span className="text-[0.42em] align-top ml-1" style={{ color: '#e6cf9c' }}>%</span></span>
+      </span>
+      <span className={`block italic leading-none ${chico ? 'text-[24px]' : '-mt-3 text-[48px]'}`} style={serif}>de descuento</span>
+      <span className={`block font-medium uppercase ${chico ? 'mt-3 text-[11px] tracking-[0.22em]' : 'mt-8 text-[14px] tracking-[0.4em]'}`} style={{ color: '#e6cf9c', textShadow: '0 1px 14px rgba(11,10,15,.9)' }}>{r.fecha}</span>
+    </a>
+  )
+}
+
+/** Botones de «Para inversionistas»: mismo alto, mismo ancho y texto centrado. */
+const BOTON_INVERTIR = '!h-[60px] w-full sm:w-[250px] justify-center !px-6 !py-0 !text-[18px]'
+/** «Desde» de un modelo listo: su módulo en acabado de lujo en la ciudad más barata, sin IVA, con el precio vivo del catálogo. */
+function desdeModelo(p: Proyecto): { m2: number; precio: number } | null {
+  const prod = PRODUCTOS.find((x) => x.id === p.producto)
+  if (!prod) return null
+  const precio = Math.min(...CIUDADES.map((c) => precioModulo(prod, 'lujo', c)).filter((v) => v > 0))
+  return Number.isFinite(precio) ? { m2: prod.m2, precio } : null
 }
 const enlaceWa = (texto: string) => `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(texto)}`
 const imagenDe = (m: Medio) => (m.tipo === 'video' ? m.poster || '' : m.archivo)
@@ -140,12 +175,11 @@ const PASOS_ARMADO: [number, string, string][] = [
   [157, 'Listo para rentar', 'En semanas, no en meses, con energía propia y por menos de lo que cuesta construir tradicional.'],
 ]
 const FIN_ARMADO = 176
-// «Lujo a menos de $X por m²»: el mayor precio por m² en Lujo de los módulos de 60 m² en la Sierra y la Costa, redondeado
-// a la centena de arriba; el detalle (Amazonía, módulos de 30) va en letra pequeña en la calculadora. Sale del mismo modelo de precios que la calculadora (regla C).
-const lujoM2 = (zonas: ('sierra' | 'costa' | 'oriente')[]) =>
-  // Solo suites de 30 m² o más (los estudios de 15 cargan baño y cocina en menos metros y su m² sale más caro).
-  Math.max(...linea.productos.filter((p) => p.m2 === 60 && p.m2 / p.unidades >= 30).flatMap((p) => zonas.map((z) => p.precios.lujo[z].precio / p.m2)))
-const techoLujo = () => Math.ceil((lujoM2(['sierra', 'costa']) + 1) / 100) * 100
+/** Cómo entra Black Friday en la portada: 'a' contenedor rotulado, 'b' cierre en grande, 'ab' las dos. */
+const PORTADA_BF: 'a' | 'b' | 'ab' = 'ab'
+// «Lujo a menos de $X por m²»: $X es el tope por m² del cálculo redondeado ($699 → $700). Byron, 2026-11-02: el titular no lleva
+// IVA ni excepciones; el IVA y por qué las unidades pequeñas cuestan más se ven solo en la calculadora y en el PDF.
+const techoLujo = techoPromesa
 let LUJO_M2_TECHO = techoLujo()
 
 const ESTILOS = `
@@ -215,11 +249,19 @@ function Cursor() {
   )
 }
 
-export default function GaleriaProyectos({ precios }: { precios: PreciosVivos }) {
+export default function GaleriaProyectos({ precios, oferta = null, bonos = [] }: { precios: PreciosVivos; oferta?: OfertaPublica | null; bonos?: Parameters<typeof listaBonos>[0] }) {
   // Precio vivo del Catálogo 321 (lo publica el cálculo): la calculadora, el PDF y los textos lo leen desde aquí.
   aplicarPrecios(precios)
   LUJO_M2_TECHO = techoLujo()
   const raiz = useRef<HTMLDivElement>(null)
+  // La oferta tal como la ve el visitante: se apaga sola al vencer (el pie también la deja de nombrar).
+  const { oferta: ofertaViva } = useOferta(oferta)
+  // Black Friday dentro de la animación de la portada (Byron, 2026-11-03), sin cambiar nada más de ella:
+  //  A · el contenedor llega rotulado con la oferta;  B · al final, sobre la foto real, la oferta en grande con su fecha.
+  // Se apagan solas con la oferta. `?bf=a` o `?bf=b` muestra una sola (para comparar).
+  const [variante, setVariante] = useState<'a' | 'b' | 'ab'>(PORTADA_BF)
+  useEffect(() => { const v = new URLSearchParams(location.search).get('bf'); if (v === 'a' || v === 'b' || v === 'ab') setVariante(v) }, [])
+  const rotuloBF = ofertaViva ? { marca: marcaOferta(ofertaViva.nombre), fecha: `Hasta el ${ultimoDia(ofertaViva.termina)}`, pct: descuentoMaximo(ofertaViva) } : null
   const [abierto, setAbierto] = useState<{ p: Proyecto; i: number } | null>(null)
   const [paso, setPaso] = useState(0)
   const [quieto, setQuieto] = useState(false)
@@ -227,10 +269,10 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
   // La foto final de la portada (216 KB) se pide cuando la portada ya se pintó, no antes: así no compite con lo primero que se ve.
   const [fotoFinalLista, setFotoFinalLista] = useState(false)
   useEffect(() => { const t = window.setTimeout(() => setFotoFinalLista(true), 3500); return () => window.clearTimeout(t) }, [])
-  // Mientras la calculadora o la reserva están en pantalla, el botón flotante se esconde: tienen sus propios botones.
+  // Mientras la calculadora, la reserva o la portada de la oferta están en pantalla, el botón flotante se esconde: tienen sus propios botones.
   const [enCalculadora, setEnCalculadora] = useState(false)
   useEffect(() => {
-    const els = ['arma', 'reservar'].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
+    const els = ['arma', 'reservar', 'black-friday'].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
     if (!els.length || !('IntersectionObserver' in window)) return
     const vistos = new Set<Element>()
     const io = new IntersectionObserver((es) => {
@@ -243,8 +285,8 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
   const construidos = useMemo(() => PROYECTOS.filter(p => p.categoria !== MODELOS), [])
   const modelos = PROYECTOS.filter(p => p.categoria === MODELOS)
   const operando = construidos.filter(p => p.operando).length
-  const final = porSlug('glamping-yambo') || construidos[0]
-  const videoMascara = videoDe(porSlug('glamping-yambo')) || videoDe(construidos.find(p => videoDe(p)))
+  const final = construidos[0]
+  const videoMascara = videoDe(construidos.find(p => videoDe(p)))
   // Antes y después: por ahora solo la casa de varios contenedores (ilustración) hasta tener fotos de obra a la altura.
   const pares: Par[] = useMemo(() => [
     { nombre: 'Casa de varios contenedores', antes: '/proyectos/ilustracion/antes.webp', despues: '/proyectos/ilustracion/despues.webp', textoAntes: 'Montaje', textoDespues: 'Terminada', nota: 'Ilustración' },
@@ -397,6 +439,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
           .fromTo('[data-c="texto-final"]', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 4 }, 170)
           .to('[data-c="pasos-armado"]', { opacity: 0, duration: 3 }, 168)
           .to('[data-carga]', { opacity: 0, y: -50, duration: 6, ease: 'power2.in' }, 159)
+          .fromTo('[data-c="bf-final"]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 5, ease: 'power2.out' }, 164)
           .to({}, { duration: 1 }, FIN_ARMADO - 1)
 
         // 2 · Franjas de palabras: corren solas y se aceleran e inclinan con la velocidad del scroll.
@@ -494,6 +537,13 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
     <div ref={raiz} className="p321 arm-ini min-h-screen font-light tracking-[-0.01em]" style={{ background: C.papel, color: C.carbon }}>
       <style>{ESTILOS}</style>
       <Cursor />
+      {/* La página en 20 segundos: a los 4 s, una vez por visitante */}
+      <ResumenPagina operando={operando} oferta={ofertaViva} />
+
+      {/* Black Friday (lib/oferta-reserva.ts): cinta que se desplaza arriba de todo y franja fija que aparece al terminar la animación;
+          las dos se apagan solas al vencer */}
+      <CintaBlackFriday inicial={oferta} />
+      <FranjaBlackFriday inicial={oferta} />
 
       {/* Franja de aviso */}
       <div className="relative z-30 flex items-center justify-center gap-3 px-4 py-2.5 text-[14px] sm:text-[16px] font-normal" style={{ background: C.cielo, color: C.brasa }}>
@@ -508,7 +558,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <div data-a="noche" className="absolute inset-0" style={{ background: '#1c1a25', opacity: 0 }} />
           {/* El dibujo ocupa la parte de abajo y se ve entero en cualquier pantalla (no se recorta). */}
-          <div className="absolute inset-x-0 bottom-0 top-[30%] lg:top-[36%] [@media(orientation:landscape)_and_(max-height:820px)]:top-[50%] 2xl:top-[40%]"><Armado abierta={quieto} /></div>
+          <div className="absolute inset-x-0 bottom-0 top-[30%] lg:top-[36%] [@media(orientation:landscape)_and_(max-height:820px)]:top-[50%] 2xl:top-[40%]"><Armado abierta={quieto} rotulo={variante !== 'b' ? rotuloBF : null} /></div>
 
           <div data-c="sobre-armado" className="absolute inset-0 z-20 pointer-events-none" style={{ color: quieto ? C.papel : C.carbon }}>
             <header data-c="cabecera" className="pointer-events-auto flex items-start justify-between gap-6 px-4 sm:px-8 pt-5">
@@ -516,12 +566,12 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                 <span className="leading-[0.8] tracking-[-0.04em] text-[88px] sm:text-[130px] 2xl:text-[170px] [@media(orientation:landscape)_and_(max-height:820px)]:text-[96px]" style={marcaFuente}>{EMPRESA.marca}</span>
                 <span className="text-[22px] sm:text-[34px] italic tracking-[0.01em] leading-none" style={serif}>cargotectura</span>
               </a>
-              <nav className="relative z-10 hidden md:flex flex-wrap justify-end gap-x-6 gap-y-1 mt-1 rounded-full px-5 py-2 text-[18px] font-normal shadow-[0_2px_12px_rgba(35,33,44,.08)]" style={{ background: 'rgba(253,248,236,.94)', color: C.carbon }}>
-                <a href="#carrusel" className="hover:opacity-60 transition-opacity">Proyectos</a>
-                <a href="#arma" className="hover:opacity-60 transition-opacity">Arma el tuyo</a>
-                {modelos.length > 0 && <a href="#modelos" className="hover:opacity-60 transition-opacity">Modelos listos</a>}
-                <a href="/cargotectura/costos" className="hover:opacity-60 transition-opacity">Costos</a>
-                <a href="#invertir" className="hover:opacity-60 transition-opacity">Invertir</a>
+              <nav className="relative z-10 hidden md:flex flex-wrap justify-end gap-x-5 gap-y-1 mt-2 text-[14px] font-normal opacity-70 hover:opacity-100 transition-opacity" style={{ color: 'inherit' }}>
+                <a href="#carrusel" className="hover:underline underline-offset-4">Proyectos</a>
+                <a href="#arma" className="hover:underline underline-offset-4">Arma el tuyo</a>
+                {modelos.length > 0 && <a href="#modelos" className="hover:underline underline-offset-4">Modelos listos</a>}
+                <a href="/cargotectura/costos" className="hover:underline underline-offset-4">Costos</a>
+                <a href="#invertir" className="hover:underline underline-offset-4">Invertir</a>
               </nav>
             </header>
             <div data-carga className="mt-4 sm:mt-5 px-4 sm:px-8 max-w-[720px] 2xl:max-w-[1000px]">
@@ -530,7 +580,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                 <Letras texto="De contenedor industrial a tu próximo lugar." />
               </p>
               <p className="mt-3 sm:mt-4 text-[20px] sm:text-[26px] 2xl:text-[34px] leading-[1.15]" style={serif}>
-                Lujo en contenedor a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b><span className="hidden sm:inline">: al menos {Math.round(linea.descuento_mercado * 100)} % más barato que construir tradicional, y en semanas</span>.
+                Lujo a menos de <b className="font-normal" style={{ color: quieto ? C.calendula : C.brasa }}>{usd(LUJO_M2_TECHO)} por m²</b>. En semanas.
               </p>
             </div>
             {/* Paso actual de la portada: qué está pasando en el dibujo */}
@@ -538,15 +588,6 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
               <div className="flex gap-1.5 lg:hidden" aria-hidden="true">
                 {PASOS_ARMADO.map((_, k) => <span key={k} className="h-[3px] flex-1 max-w-6 rounded-full transition-all duration-500" style={{ background: 'currentColor', opacity: k <= paso ? 1 : 0.25 }} />)}
               </div>
-              {/* En pantalla grande, la lista de pasos de siempre (una ventana de 5 alrededor del actual): el actual se adelanta y alarga su línea */}
-              <ol className="hidden lg:block [@media(max-height:820px)]:!hidden mb-5 space-y-1 text-[15px] font-normal" aria-hidden="true">
-                {PASOS_ARMADO.map(([, t], k) => Math.abs(k - Math.min(Math.max(paso, 2), PASOS_ARMADO.length - 3)) > 2 ? null : (
-                  <li key={t} className="flex items-center gap-3 transition-all duration-500" style={{ opacity: k === paso ? 1 : 0.35, transform: k === paso ? 'translateX(10px)' : 'none' }}>
-                    <span className="inline-block h-[2px] transition-all duration-500" style={{ width: k === paso ? 36 : 14, background: 'currentColor' }} />
-                    {String(k + 1).padStart(2, '0')} · {t}
-                  </li>
-                ))}
-              </ol>
               <p className="mt-3 lg:mt-0 text-[12px] font-normal uppercase opacity-70">{String(paso + 1).padStart(2, '0')} / {String(PASOS_ARMADO.length).padStart(2, '0')}</p>
               <p key={paso} className="mt-1 text-[22px] sm:text-[28px] leading-[1.05] animate-[p321-sube_.5s_ease-out]" style={serif}>{PASOS_ARMADO[paso][1]}</p>
               <p className="mt-1.5 text-[14px] sm:text-[15px] leading-[1.4] font-normal opacity-80">{PASOS_ARMADO[paso][2]}</p>
@@ -564,19 +605,33 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
               {/* La foto a su tamaño natural como máximo: nunca agrandada */}
               <img src={fotoFinalLista || quieto ? imagenDe(portadaDe(final)) : undefined} alt={fotoFinalLista || quieto ? final.nombre : ''} className="max-h-full max-w-full object-contain" style={{ maxWidth: `min(100%, ${portadaDe(final).ancho}px)`, maxHeight: `min(100%, ${portadaDe(final).alto}px)` }} />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/30" />
-              <div data-c="texto-final" className="absolute left-4 sm:left-8 right-4 bottom-8 sm:bottom-12 z-20 text-white pointer-events-auto" style={quieto ? undefined : { opacity: 0 }}>
-                <p className="text-[13px] font-normal uppercase opacity-80">Así termina un contenedor</p>
-                <p className="mt-2 text-[34px] sm:text-[56px] leading-[1]" style={serif}>{final.nombre}, {final.lugar.split(',')[0]}.</p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <button onClick={() => abrir(final)} data-cursor="Ver" className="boton inline-flex items-center gap-2 rounded-[14px] bg-white px-5 py-3 text-[18px] font-normal" style={{ color: C.carbon }}>Ver sus fotos <ArrowRight size={17} /></button>
-                  <a href="#carrusel" className="boton inline-flex items-center gap-2 rounded-[14px] border border-white px-5 py-3 text-[18px] font-normal">Todos los proyectos <ArrowDown size={17} /></a>
-                  <IrACotizar texto="Quiero cotizar" className="!py-3 !text-[18px]" />
+              {/* B · Black Friday sobre la foto real, en clave editorial (Byron, 2026-11-03: el letrero «se ve cheap»): sin caja, un velo
+                  oscuro desde arriba, letra de revista, filetes de latón y mucho aire. Se apaga sola con la oferta. */}
+              <div data-c="bf-final" className="pointer-events-none absolute inset-0 z-20" style={quieto ? undefined : { opacity: 0 }}>
+                {variante !== 'a' && rotuloBF && (<>
+                  <div className="absolute inset-x-0 top-0 h-[90%]" style={{ background: 'linear-gradient(to bottom, rgba(11,10,15,.94) 0%, rgba(11,10,15,.84) 45%, rgba(11,10,15,.55) 70%, rgba(11,10,15,0) 100%)' }} />
+                  {/* En pantallas anchas flota en la parte de arriba; en celular va dentro del bloque de abajo (no se monta nunca) */}
+                  <div className="pointer-events-auto absolute inset-x-0 top-[21%] hidden sm:block"><BloqueBF r={rotuloBF} /></div>
+                </>)}
+              </div>
+              <div data-c="texto-final" className="absolute left-4 sm:left-8 right-4 bottom-6 sm:bottom-12 z-20 text-white pointer-events-auto" style={quieto ? undefined : { opacity: 0 }}>
+                {variante !== 'a' && rotuloBF && <div className="mb-6 sm:hidden"><BloqueBF r={rotuloBF} chico /></div>}
+                <p className="text-[12px] sm:text-[13px] font-normal uppercase opacity-80">Así termina un contenedor</p>
+                <p className="mt-1.5 sm:mt-2 text-[28px] sm:text-[56px] leading-[1]" style={serif}>{final.nombre}, {final.lugar.split(',')[0]}.</p>
+                <div className="mt-4 sm:mt-6 flex flex-wrap gap-2 sm:gap-3">
+                  <button onClick={() => abrir(final)} data-cursor="Ver" className="boton inline-flex items-center gap-2 rounded-[14px] bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-[15px] sm:text-[18px] font-normal" style={{ color: C.carbon }}>Ver sus fotos <ArrowRight size={16} /></button>
+                  <a href="#carrusel" className="boton inline-flex items-center gap-2 rounded-[14px] border border-white px-4 py-2.5 sm:px-5 sm:py-3 text-[15px] sm:text-[18px] font-normal">Todos los proyectos <ArrowDown size={16} /></a>
+                  {/* En celular el botón flotante «Cotizar mi proyecto» ya aparece aquí: no se repite */}
+                  <IrACotizar texto="Quiero cotizar" className="!hidden sm:!inline-flex sm:!py-3 sm:!text-[18px]" />
                 </div>
               </div>
             </div>
           )}
         </div>
       </section>
+
+      {/* Black Friday: la oferta completa, justo después de la portada */}
+      <PortadaBlackFriday inicial={oferta} />
 
       {/* 2 · Franjas de palabras: papel, filetes finos y letra de revista; corre lento y se inclina apenas con el scroll */}
       <section aria-hidden="true" className="select-none overflow-hidden border-y py-10 sm:py-14" style={{ background: C.papel, color: C.carbon, borderColor: 'rgba(35,33,44,.14)' }}>
@@ -666,6 +721,8 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         <p className="w-full text-[15px] font-normal opacity-70">Arma tu proyecto en la calculadora y recibe el precio al instante, o mira de dónde sale cada número.</p>
       </div>
 
+      <div className="mt-20 sm:mt-28"><RecordatorioBlackFriday inicial={oferta} texto="Arma tu proyecto: el descuento de Black Friday aparece en tu precio." href="#arma" cta="Armar mi proyecto" /></div>
+
       {/* 4 · Antes y después */}
       {pares.length > 0 && (
         <section className="px-4 sm:px-8 pt-28 sm:pt-36">
@@ -707,7 +764,10 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         <Calculadora whatsapp={enlaceWa} onVerParecido={(s) => { const p = porSlug(s); if (p) abrir(p) }} nombreDe={(s) => porSlug(s)?.nombre} />
       </section>
 
-      {/* Reserva con el precio de hoy (monto del Catálogo 321) y, al lado, ver una obra o videollamada con Byron */}
+      {/* Lo que recibes con 321: la lista única de bonos por etapa (capa permanente + la promo vigente) */}
+      <BonosCargotectura permanentes={bonos} oferta={oferta} />
+
+      {/* Reserva con el precio de hoy (monto del Catálogo 321) y, al lado, ver una obra o una videollamada con el equipo */}
       <ReservaCargotectura obrasHref="#carrusel" />
 
       {/* Modelos listos, al estilo «del diario» */}
@@ -721,7 +781,16 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
                   <img src={imagenDe(portadaDe(p))} alt={p.nombre} loading="lazy" className="h-full w-full object-cover" />
                 </button>
                 <div data-entra className="absolute left-4 right-4 bottom-4 sm:right-auto sm:max-w-[360px] rounded-[16px] bg-white p-5">
-                  <p className="text-[13px] font-normal uppercase">{p.precio ? `Desde ${usd(p.precio)} + IVA` : 'Modelo listo'}</p>
+                  {(() => {
+                    // Precio vivo del catálogo (Byron, 2026-11-04) y, en la oferta, el mismo descuento por tamaño de la calculadora (ahorro sin IVA).
+                    const d = desdeModelo(p)
+                    const pc = d && ofertaViva ? pctModulo(ofertaViva.descuentos, d.m2) : 0
+                    if (!d) return <p className="text-[13px] font-normal uppercase">Modelo listo</p>
+                    return <>
+                      <p className={`text-[13px] font-normal uppercase ${pc ? 'line-through opacity-50' : ''}`}>Desde {usd(d.precio)} + IVA</p>
+                      {pc > 0 && <p className="mt-0.5 text-[14px] font-medium"><span className="rounded px-1.5 py-0.5 text-[11px] uppercase tracking-[0.12em]" style={{ background: '#0b0a0f', color: C.calendula }}>Black Friday −{pc} %</span> desde {usd(d.precio - Math.round(d.precio * pc / 100))} + IVA</p>}
+                    </>
+                  })()}
                   <h3 className="mt-2 text-[32px] sm:text-[38px] leading-[1.02]" style={serif}>{p.nombre}</h3>
                   <a href={enlaceWa(`Hola, me interesa el modelo «${p.nombre}».`)} target="_blank" rel="noopener noreferrer" data-iman
                     className="boton mt-4 inline-flex items-center gap-1.5 rounded-[12px] px-4 py-2 text-[15px] font-normal text-white" style={{ background: C.carbon }}>
@@ -735,23 +804,26 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </section>
       )}
 
+      <div className="mt-20 sm:mt-28"><RecordatorioBlackFriday inicial={oferta} /></div>
+
       {/* Invertir: con capital o con un terreno (lo que traía la presentación para inversionistas, sin cifras ni promesas) */}
       <section id="invertir" className="px-4 sm:px-8 pt-28 sm:pt-36 scroll-mt-6">
         <div data-entra className="rounded-[40px] px-6 py-14 sm:px-20 sm:py-24 grid gap-12 lg:grid-cols-12 lg:items-center" style={{ background: C.carbon, color: C.papel }}>
           <div className="lg:col-span-7">
             <p className="text-[13px] font-normal uppercase" style={{ color: C.calendula }}>Para inversionistas</p>
             <h2 data-titulo className="mt-3 text-[36px] sm:text-[52px] leading-[1]" style={serif}><Letras texto="¿Tienes capital o un terreno parado? Hagamos que te genere renta." /></h2>
-            <div className="mt-9 grid gap-6 sm:grid-cols-2">
-              <div>
+            {/* Las dos columnas estiran al mismo alto y el botón va al pie: los dos quedan alineados y del mismo tamaño (Byron, 2026-11-03) */}
+            <div className="mt-9 grid gap-10 sm:gap-6 sm:grid-cols-2">
+              <div className="flex flex-col">
                 <p className="text-[20px]" style={serif}>Con capital</p>
                 <p className="mt-2 text-[16px] leading-[1.45] font-normal opacity-80">Arma el proyecto en la calculadora: precio de lujo, ocupación y tarifa medidas en tu ciudad, y en cuántos años se paga.</p>
-                <div className="mt-5"><IrACotizar texto="Calcular mi renta" /></div>
+                <div className="mt-auto pt-5"><IrACotizar texto="Calcular mi renta" className={BOTON_INVERTIR} /></div>
               </div>
-              <div>
+              <div className="flex flex-col">
                 <p className="text-[20px]" style={serif}>Con un terreno</p>
                 <p className="mt-2 text-[16px] leading-[1.45] font-normal opacity-80">Tu terreno entra al proyecto como aporte: 321 diseña, construye y opera. La forma de participar se define con los números de tu lote.</p>
-                <a href={enlaceWa('Hola 321, tengo un terreno y quiero saber cómo aportarlo a un proyecto de cargotectura. ¿Podemos conversar?')} target="_blank" rel="noopener noreferrer"
-                  className="boton mt-5 inline-flex items-center gap-2 rounded-full border px-6 py-4 text-[18px] font-normal" style={{ borderColor: 'rgba(253,248,236,.4)' }}>Tengo un terreno <ArrowRight size={18} /></a>
+                <div className="mt-auto pt-5"><a href={enlaceWa('Hola 321, tengo un terreno y quiero saber cómo aportarlo a un proyecto de cargotectura. ¿Podemos conversar?')} target="_blank" rel="noopener noreferrer"
+                  className={`boton inline-flex items-center gap-2.5 rounded-full border font-normal ${BOTON_INVERTIR}`} style={{ borderColor: 'rgba(253,248,236,.4)' }}>Tengo un terreno <ArrowRight size={19} /></a></div>
               </div>
             </div>
           </div>
@@ -763,6 +835,8 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
 
       {/* Preguntas frecuentes (dudas de compra + datos estructurados para buscadores) */}
       <Preguntas onCotizar={() => document.getElementById('arma')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+
+      <RecordatorioBlackFriday inicial={oferta} />
 
       {/* Cómo trabajamos: avanza con el scroll */}
       <ComoTrabajamos />
@@ -776,7 +850,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
         </h2>
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
           <p className="lg:col-span-6 max-w-[38ch] text-[22px] sm:text-[28px] leading-[1.2]" style={serif}>
-            Lujo a menos de {usd(LUJO_M2_TECHO)} por m² en nuestros módulos de 60 m² de la Sierra y la Costa, sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
+            Lujo a menos de {usd(LUJO_M2_TECHO)} por m². Sin esperar meses de obra. No vendemos casas baratas: vendemos espacio, luz y orden.
           </p>
           <div className="lg:col-span-6 lg:justify-self-end">
             <IrACotizar texto="Quiero mi cotización" className="!px-8 !py-6 !text-[22px] sm:!text-[28px]" />
@@ -805,6 +879,7 @@ export default function GaleriaProyectos({ precios }: { precios: PreciosVivos })
               <ul className="mt-3 space-y-1">
                 {PROYECTOS.map(p => <li key={p.slug}><button onClick={() => abrir(p)} className="hover:opacity-60 transition-opacity text-left">{p.nombre}</button></li>)}
                 <li className="pt-2"><a href="/cargotectura/costos" className="underline underline-offset-4 hover:opacity-60 transition-opacity">Costos y precios</a></li>
+                {ofertaViva && <li><a href={CONDICIONES_HREF} className="underline underline-offset-4 hover:opacity-60 transition-opacity">Condiciones de Black Friday</a></li>}
               </ul>
             </div>
           </div>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+/* Estilo G · calendario pop: cuadrícula de 30 días en colores planos, tipografía redonda, energía. */
+.lienzo { background: var(--lima); font-family: Bricolage; color: var(--tinta); }
+h1 { position: absolute; left: 56px; top: 56px; right: 56px; font-weight: 800; font-size: 104px; line-height: .9; letter-spacing: -.045em; }
+h1 span { color: var(--lava); }
+.cal { position: absolute; left: 56px; right: 56px; top: 420px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.d { height: 118px; border-radius: 22px; padding: 12px 14px; font-weight: 700; font-size: 26px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+.d small { font-weight: 500; font-size: 16px; line-height: 1.1; }
+.d.n { background: var(--tinta); color: var(--lima); } .d.l { background: var(--lava); color: #fff; } .d.c { background: #f3f6ee; }
+.pie { position: absolute; left: 56px; right: 56px; bottom: 56px; display: flex; justify-content: space-between; align-items: center; }
+.firma { position: static; }
+.firma .c { -webkit-text-stroke: 2px var(--tinta); }
+</style></head><body><div class="lienzo">
+<h1>30 días para lanzar tu proyecto <span>antes de construirlo.</span></h1>
+<div class="cal">
+<div class="d n">1<small>Precio de lanzamiento</small></div><div class="d">2</div><div class="d c">3<small>Reel del lote</small></div><div class="d">4</div><div class="d l">5<small>Landing</small></div><div class="d">6</div>
+<div class="d">7</div><div class="d c">8<small>Render nocturno</small></div><div class="d">9</div><div class="d n">10<small>Primer anuncio</small></div><div class="d">11</div><div class="d c">12</div>
+<div class="d l">13<small>Evento en sala</small></div><div class="d">14</div><div class="d">15</div><div class="d c">16<small>Testimonio</small></div><div class="d">17</div><div class="d n">18<small>Lista de espera</small></div>
+<div class="d">19</div><div class="d c">20</div><div class="d">21<small>Visita al lote</small></div><div class="d">22</div><div class="d l">23<small>Precio sube</small></div><div class="d">24</div>
+<div class="d c">25</div><div class="d">26</div><div class="d n">27<small>Cierre de fase</small></div><div class="d">28</div><div class="d">29</div><div class="d l">30<small>30 % vendido</small></div>
+</div>
+<div class="pie"><span class="regalo">REGALO · PLAN + 30 IDEAS</span><div class="firma"><span class="b">BYRON</span><span class="c">CUJANO</span></div></div>
+</div></body></html>

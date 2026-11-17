@@ -3,12 +3,56 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.40 · 2026-11-08 — Sin Stellar Suite (y Hawkay) en todo (LEER si vas a usar fotos de proyectos)
+
+- **Orden de Byron:** «QUITA STELLAR Y HAWKAY DE TODO». **Stellar Suite / Cabina Chimborazo tampoco se usa**: ni foto, ni video, ni nombre.
+- **Sitio (publicado y borrador):** `scripts/sitio/ajuste-2026-11-08-sin-stellar.mjs` (respaldo en `scripts/sitio/respaldos/`). Fuera la tarjeta
+  «Stellar Suite» de Proyectos; «Tengo un terreno» → `le-paysage/jardin-muro`, frase «Y recién construimos.» → `le-paysage/fachada-dia`,
+  tarjeta Cargotectura → `hd/proyectos__cabana-30m2__06`.
+- **Repo:** borradas `public/proyectos/cabina-chimborazo` y las 3 fotos HD; fuera de `src/data/obras-fotos.json` (Hawkay y Stellar), de la semilla
+  (`semilla.json`, `sql/093`) y de la campaña Black Friday (`fotos.json` −8, `campana.json` y `generar.py`: `chim/NN` → `ayangue/NN`, textos sin Stellar; reel con videos de Ayangue).
+- **Publicaciones (`publicaciones_programadas`):** 10 pendientes con Stellar quedaron `cancelado` («Retirada: …»). **Rehacerlas** con `generar.py`
+  (los textos de la Sierra ahora llevan fotos de Ayangue, que es de costa: Byron puede querer una foto de Sierra propia). Quedan **8 ya publicadas** con Stellar/Hawkay (ids en la respuesta a Byron): retirarlas a mano en Instagram.
+- Se dejaron los nombres en las pruebas y comentarios de `redes-respuestas` (detectan el reclamo de Hawkay; no se publican), en docs históricos y en `docs/maquetas`.
+
+## §0.39 · 2026-11-07 — Sin Hawkay en todo lo público (LEER si vas a usar fotos de proyectos)
+
+- **Por qué:** Hawkay Ecostays / Hawkay Glamping (Yambo, Tungurahua; @hawkay_yambo) reclamó que 321 usa sus fotos sin autorización.
+  Byron: «quitamos Hawkay de todo». **Hawkay no es obra de 321 para mostrar: no se vuelve a usar ninguna foto, video, nombre ni enlace suyo.**
+- **Sitio (`sitio_empresa`, publicado y borrador, una escritura):** `scripts/sitio/ajuste-2026-11-07-sin-hawkay.mjs`. Se quitó la tarjeta
+  de proyecto «Hawkay Glamping» y se cambió cada foto: «Una cabina o un contenedor» → `hd/proyectos__cabina-ayangue__09.webp`;
+  cierre «Tu proyecto empieza aquí.» → `le-paysage/terraza-noche.webp`; rol «Administración de propiedades» →
+  `hd/pagina__byroncujano__propiedad-edificio.webp`; negocio «Cargotectura» → `hd/proyectos__cabina-chimborazo__09.webp`.
+  Respaldo de la fila completa antes del cambio: `scripts/sitio/respaldos/sitio_empresa-ab213050-…-antes-sin-hawkay-*.json`.
+- **Semilla:** `scripts/sitio/semilla.json` y `sql/093_sitio_empresa.sql` sin la tarjeta ni las fotos (una siembra nueva no la devuelve).
+- **/cargotectura:** `glamping-yambo` fuera de `src/data/galeria-proyectos.json`; la foto final de la portada es el primer construido
+  (Cabina Ayangue) y el video de la máscara el primer construido con video; la calculadora («ver uno parecido») manda Airbnb y glamping a La Aldea.
+- **Archivos borrados:** `public/proyectos/glamping-yambo/` (5 fotos, 2 videos, 2 pósters) y `public/sitio/fotos/hd/proyectos__glamping-yambo__01.webp`.
+- **Black Friday:** fotos `yambo/*` fuera de `fotos.json`; `campana.json` con fotos de Stellar Suite, Ayangue y La Aldea (el día del glamping
+  ahora es La Aldea, Olón); `generar.py` sin la carpeta `yambo`; el reel (`reel/index.html`) sin los clips de Yambo. El reel ya renderizado el 3-nov
+  los lleva: no se reutiliza. Las publicaciones programadas ya estaban canceladas (otra sesión).
+- Quedan menciones solo en bitácoras e historia (docs, ajustes viejos del sitio que no se vuelven a correr) y en `lib/redes-respuestas.ts` (el caso del reclamo).
+
+## §0.38 · 2026-11-03 — Aviso de la oferta de cargotectura (Black Friday) en el sitio
+
+- `armarSitio` agrega antes de `</body>` un aviso negro fijo abajo (`lib/sitio/aviso-oferta.ts`) que lleva a /cargotectura#black-friday.
+  Sale de la oferta del Catálogo 321 (`leerReserva().promo`); sin oferta no se pinta nada y se quita solo al vencer. La plantilla no se tocó.
+  Detalle completo: `cargotectura.md` (2026-11-03).
+
 ## §0.37 · 2026-11-02 — Enlaces: cotiza.321 en Todo 321, menú y pie elegibles, legales en el pie (sesión «cotiza.321 y enlaces»)
 
 - Campo nuevo `todo.enlaces[].menu` («También en el menú y el pie», casilla en el panel; se guarda solo marcado): el menú y el pie
   muestran hasta 6 marcados; sin ninguno, los 3 primeros (como antes). Pie: Privacidad · Términos.
 - «Cotiza tu obra» (cotiza.321archlab.com) en el grupo «Construir con 321». Datos: `scripts/sitio/ajuste-2026-11-02c.mjs` (solo `todo`,
   borrador y publicado). Inventario completo de URL y lo que queda para Byron: `docs/handoff/comercial.md` (2026-11-02, cotiza.321).
+
+## §0.37 · 2026-11-07 — Móvil: sin desborde horizontal y sin textos tapados
+
+- **Causa del desborde:** el precio de «Estudio de mercado» (`white-space:nowrap`) ensanchaba la fila de Entregables a 669 px en un celular de 375 (la página se podía arrastrar de lado). Ahora el precio salta de línea y la columna es `minmax(0,1fr)`. Medido a 320/360/390/430 px: ancho del documento = ancho de la pantalla.
+- **No poner `overflow-x` en `html`:** rompe el `position:sticky` de los textos de las escenas (el scroll pasa al `body`).
+- **Cinta de Black Friday (`aviso-oferta.ts`):** en celular se salía de la pantalla («Ver oferta» cortado) y tapaba los textos de portada, escenas y pie. Ahora cabe (texto con puntos suspensivos), los textos de portada y escenas suben por encima y el `body` deja 72 px abajo.
+- **Rótulos del despiece de Le Paysage:** en pantalla angosta se voltean y se mantienen dentro de la pantalla.
+- La palabra gigante de la portada se desvanece 3× más rápido al salir en celular (ya no se encima con el índice).
 
 ## §0.36 · 2026-11-02 — Portada corta (3 escenas), precios por aranceles del CAE, testimonios, vista previa con logo, medición
 

@@ -3,6 +3,111 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-06 — Herramientas nuevas de AiUDA en el Catálogo de AiUDA (propuesta de precios por valor, sin publicar)
+
+Byron: «agrégalos a catálogo / lista de servicios y precios donde corresponda» (desde la sesión de Creator).
+- `sql/103_catalogo_aiuda_herramientas_nuevas.sql` agrega 10 filas de la marca AiUDA: FABRICA_REELS $2.200 + $390/mes, FABRICA_CARRUSELES
+  $1.200 + $190, CAPTACION_REDES $3.500 + $240, LANDINGS $1.400 + $60, EBOOKS (generador propio) $900 + $40, SITIO_WEB $1.800 + $60,
+  COMANDANTE (gerente por WhatsApp) $1.200 + $60, COBROS $900 + $40 (beta), ACADEMY $3.200 + $150 (beta), LICENCIA $3.500 + $250
+  (próximamente). **Ya aplicado en producción con la llave de servicio**; el archivo es el rastro y se puede pegar sin riesgo
+  (`on conflict (codigo) do nothing`).
+- Entran con `visible_pagina = false`: **no aparecen en la página personal** hasta que Byron lo decida, pero sí en la Lista de precios
+  y en `/api/publico/precios?marca=AiUDA`, de donde las lee Creator para proponerlas.
+- Los precios son una **propuesta** (setup de 2 a 3 meses del valor mensual conservador de una pyme de $30.000/mes; hipótesis por validar
+  con casos reales). Byron los edita en el catálogo; Creator los toma en vivo (5 min).
+- Son herramientas PROPIAS del cliente con sus cuentas de API, distintas de las compras sueltas EBOOK_N* y PACK_REELS_5 (esas son hechas
+  para el cliente). Lo inmobiliario (suelo, obra, rentas) no se agregó: es de Byron Cujano y ya tiene sus filas.
+
+## 2026-11-03 (3) — Comparable de construcción tradicional de lujo: $1.100/m² en la Sierra
+
+Byron: «Subir a $1.100». `COMPARABLE_LUJO_SIERRA = 1100` en `scripts/presupuesto/cargotectura.py`; Costa y Amazonía con la misma
+proporción del catastro (896/844) = $1.168/m². Se regeneró `cargotectura-costos.json` (topes y topes_fuente) y docs/45-46. Los precios
+de 321 no cambian; la calculadora, /cargotectura/costos, Preguntas, el PDF y cotiza leen el comparable de ese JSON (nada escrito a mano).
+
+## 2026-11-03 (2) — Calculadora: el flete va dentro del precio de cada módulo; marca «módulo elegido» en una sola tarjeta
+
+Byron: «incluyelo en el costo en este caso seria 22810+1200=24010 . no quiero numero que no cuadre. y eso en todas la unidades».
+- `precioModulo(p, acabado, ciudad)` (lib/calculadora-proyecto.ts) = precio del módulo + flete × contenedores (0 en Quito y valles).
+  `calcular()` usa ese precio en cada línea; el flete ya no se suma aparte (el desglose y el PDF lo muestran «Incluido»).
+  Tarjetas de módulo y de acabado: con IVA = precio + redondeo(precio × 15 %), igual que el total. Suma de tarjetas = subtotal.
+- «Tu obra $/m²» frente a la casa tradicional ahora incluye el flete (es el precio puesto en la obra).
+- Marca «✓ N módulos elegidos»: cada módulo cuenta solo en la tarjeta del uso real (Airbnb, glamping u hotel según suites, o la suya).
+
+## 2026-11-03 — Cargotectura: vuelve el Alto (costo + 20 %); Lujo con techo $699 salvo las pequeñas de Costa y Amazonía (+ 15 %)
+
+Byron (vía COMERCIAL 321): «ajusta ganancia: costo + 20% para alto» · «utilidad amazonia baja a 15% solo en esos items. --- en costa
+777/793/822 baja utilidad a 15%» · «el techo de 699 solo se quita de las unidades que te ordene. lo demas se mantiene» · «Publícalo».
+- `precio_321(m2, acabado, zona, costo, pid)` en `scripts/presupuesto/cargotectura.py`: Alto = costo × 1,20. Lujo = máx(mín(costo × 1,30 ;
+  $699) ; costo × 1,20) como el 2-nov, salvo costo × 1,15 sin techo en la Costa para `PEQUENAS_COSTA` (Oficina 30, Local 30, Módulo 30 ·
+  1 suite, Casa 30, Módulo/Local 60 · 4 de 15) y en la Amazonía para `PEQUENAS_ORIENTE` (esas + Oficina/Local/Módulo 60 · 2 de 30).
+  En /cargotectura/costos (módulos genéricos) 15 y 30 m² de Costa y Amazonía siguen la regla de las pequeñas.
+- El Alto vuelve a publicarse: fila propia por producto en catalogo_321 (`CARGO_<ID>_ALTO`, subcategoría `alto`), elección en la
+  calculadora, chip en /costos, preguntas «(Alto o Lujo)», PDF con el acabado elegido. El vigía ya no avisa por «acabado Alto» y
+  compara Alto y Lujo. `/api/publico/precios`: `productos` sigue solo Lujo (cotiza.321) y se suma `productos_alto`.
+- Titular sin cambios: «Lujo a menos de $700 por m²». Los textos de la calculadora ya no dicen «como mucho $699/m²».
+
+## 2026-11-02 (noche, 8) — Titulares sin IVA ni excepciones (corrige la promesa de noche 7; precios iguales)
+
+Byron: «los titulares no van a comunicar nuestras debilidades. se mantiene lujo a menos de $700. (nada de iva)… nada explicar en
+cuales se cumplen y en cuales no, esa explicacion tambien ya estara en la calculadora y pdf y solo ahi».
+- /cargotectura y /cargotectura/costos (y las preguntas): «Lujo a menos de $700 por m²», sin «+ IVA», sin lista de dónde se cumple
+  y sin `POR_QUE_CHICOS`. Se quitó «+ IVA» / «antes de IVA» de las tarjetas de modelos, la leyenda del gráfico y los textos.
+- `POR_QUE_CHICOS` solo en la calculadora (bajo el desglose, cuando el proyecto lleva un módulo sobre $699/m²) y en el PDF.
+  El IVA se ve solo en la calculadora y en el PDF. `dondeSeCumple` se borró.
+
+## 2026-11-02 (noche, 7) — Cargotectura: techo $699/m² + IVA (reemplaza el $799 de noche 6)
+
+Byron: «la promesa lujo por menos de 700, es mi precio tope a eso le sumo iva… ninguna unidad cueste mas de 700/m2+iva ni me deje
+menos de 20% de utilidad» · «ningun contenedor a 2500 nunca» · «las unidades pequenias cuestan mas explicalo eso en la pagina y por que».
+- `PRECIO_MAX_M2 = 699`: precio/m² = máx(mín(costo/m² × 1,30 ; $699) ; costo/m² × 1,20). Contenedor siempre a $3.000; sin volumen.
+- 22 de 45 combinaciones a $699 o menos (20–30 %); 23 sobre $699 a costo + 20 %: los 30 m² en las tres regiones ($732–868), los
+  4 × 15 en las tres ($798–888) y, en la Amazonía, los de 60 m² con 2 de 30 y la Suite/Casa 60 de 2 dormitorios ($718–760).
+- Promesa: titular «Lujo a menos de $700 por m² + IVA»; dónde se cumple lo arma `lib/cargotectura-promesa.ts` (`dondeSeCumple`)
+  con los precios vivos. `POR_QUE_CHICOS` (mismo archivo) explica por qué las unidades pequeñas cuestan más por m²: va en
+  /cargotectura (bajo los módulos de la calculadora y en la promesa larga), /cargotectura/costos, las preguntas y el PDF.
+
+## 2026-11-02 (noche, 6) — Cargotectura: costo + 30 % con techo $799/m²; sale el precio por volumen (reemplaza noche 5 y anteriores)
+
+Byron: «mi utilidad 30%… nunca menos de 20%» · «necesito que todo sea menos de 800/m2… con ese tope ajusta todos».
+- **Regla** (`precio_321` en `scripts/presupuesto/cargotectura.py`), por producto y región, sin IVA:
+  precio/m² = máx(mín(costo/m² × 1,30 ; $799) ; costo/m² × 1,20). Costo = presupuesto con el contenedor a $3.000 y 12 % de indirectos;
+  flete e IVA aparte. El comparable $1.000 / $1.062 queda solo como referencia («obra tradicional de lujo»).
+- **Resultado (Lujo):** la mayoría a costo × 1,30, bajo $799; en $799 los 30 m² de Sierra y Costa, los 4 × 15 de la Sierra y los de 60 m²
+  con 2 de 30 del Oriente; sobre $800 (costo + 20 %) los 30 m² del Oriente ($852–868) y los 4 × 15 de Costa y Oriente ($822 y $888).
+  Tabla completa con costo y margen: `docs/46-margenes-linea.md` (interno).
+- **Precio por volumen eliminado** de la calculadora, el PDF, la ruta pública, la lista, el vigía y el catálogo
+  (`precios_volumen`/`volumen_desde` quedan en `null`).
+- **Promesa** (/cargotectura, calculada en `techoLujo`/`enPromesa`): «Lujo a menos de $800 por m² + IVA en todos nuestros módulos de la
+  Sierra, en los de la Costa salvo los de unidades de 15 m², y en los de 60 m² o más con unidades de 30 m² o más en la Amazonía».
+- Los porcentajes de margen no se publican (ni en textos ni en el JSON que baja al navegador): el público ve «como mucho $799/m²».
+
+## 2026-11-02 (noche, 5) — Precio por volumen en los chicos; reemplaza el «tope 799» de abajo
+
+Byron: «tope 799 en chicos si son mas de 3-4 unidades… si solo es 1 unidad se mantiene el real… eso solo con modulo 30 1 suite y
+modulo 60 4 suites… no quiero inflar arbitrariamente».
+- **Precio real:** todos los productos vuelven a su precio real (`precio_321`: comparable − 25 % con tope $795, o costo + 20 % si
+  eso no lo cubre).
+- **Precio por volumen** (`VOLUMEN_PRODUCTOS`, `VOLUMEN_DESDE = 3`, `VOLUMEN_TOPE_M2 = 799`): solo el Módulo 30 · 1 suite y el
+  Módulo 60 · 4 de 15, y solo donde una unidad pasa de $799/m². Hoy son tres casos:
+  - Módulo 30 · 1 suite en el Oriente: $26.046 → $23.970 cada una, margen +10,4 %;
+  - Módulo 60 · 4 de 15 en la Costa: $49.335 → $47.940, margen +16,6 %;
+  - Módulo 60 · 4 de 15 en el Oriente: $53.251 → $47.940, margen +8,0 %.
+- **Dónde se guarda:** en el catálogo, `especificaciones.precios_volumen` + `volumen_desde` (lo escribe `publicar-cargotectura.mjs`).
+  La etiqueta de la Lista de precios, el agente, la ruta pública (`precios_volumen`), la calculadora, el PDF («1 unidad · desde 3
+  unidades») y el vigía leen de ahí.
+- **Promesa:** «lujo a menos de $800/m²» en los módulos de 60 m² o más con unidades de 30 m² o más, y en los dos chicos desde 3
+  unidades. Casa, oficina y local de 30 m² en el Oriente ($852–868) y el Local 60 · 4 de 15 ($798–888) cubren su costo y no
+  tienen precio por volumen.
+
+## 2026-11-02 (noche, 4) — Cargotectura publicada: $750 Sierra, $795 Costa/Oriente, $799 en los chicos
+
+Byron: «tope 799 en chicos». Donde costo + 20 % pasa del precio de arriba, se cobra costo + 20 % con techo de $799/m²
+(`TOPE_CHICOS_M2`; `PISO_COSTO` ya no existe). Son los de 30 m² en el Oriente y los de 4 × 15 m² en Costa y Oriente; en la Sierra
+el 4 × 15 queda en $798 (costo + 20 % exacto). Margen de esos: +8,0 % a +16,6 % (detalle en `docs/46-margenes-linea.md`). La
+promesa «lujo a menos de $800/m²» vale para toda la línea (`techoLujo` mira todos los módulos y regiones). Commit d48e3b6,
+catálogo publicado con `publicar-cargotectura.mjs --aplicar` (respaldo en `Documentos\respaldos-crm321\2026-11-03-catalogo-321`).
+La rama `claude/cargotectura-795` ya está fusionada.
+
 ## 2026-11-02 (noche, 3) — Cargotectura a $750/$795 lista SIN PUBLICAR; oferta de velocidad cargada
 
 **Cargotectura (rama `claude/cargotectura-795`, sin publicar):** `scripts/presupuesto/cargotectura.py` usa como comparable de lujo
@@ -167,6 +272,28 @@ Con el «dale»: se cargan en `catalogo_321` con `especificaciones.modalidad` y 
 los toma por código y el vigía deja de marcarlos. Los servicios de la hoja que siguen activos (dirección técnica, llave en mano,
 remodelación, diseño, corretaje, inspección, auditoría…) **tienen precios anteriores al 1-nov y el agente todavía los da**; la Lista de
 precios los marca en ámbar. Si Byron prefiere, se apagan ya hasta tener la lista nueva.
+
+## 2026-11-03 — cotiza.321: cargotectura Alto y Lujo, flete incluido, igual que /cargotectura (sesión «cotiza.321 y enlaces»)
+
+- **De dónde salen los precios:** `GET crm.321archlab.com/api/publico/cotiza` (nuevo, en `src/app/api/publico/cotiza/route.ts`) entrega
+  el precio de cada módulo por ciudad (28, igual que la calculadora) y acabado (Alto y Lujo), con el flete ya sumado, calculado con
+  `precioModulo()` y los precios vivos del Catálogo 321. También devuelve el titular («Lujo a menos de $700 por m²», de `techoPromesa()`)
+  y la explicación de las unidades pequeñas (`POR_QUE_CHICOS`). cotiza.321 no tiene ninguna fórmula de precio: multiplica y suma.
+- **cotiza.321** (`bcujano/cotizador-321`, commit 1257031): eliges acabado, ciudad y cantidad de cada módulo. Cada línea lleva su precio
+  con flete; el transporte sale como «Incluido» (o «Sin costo» en Quito y los valles); la suma da exacto el subtotal; IVA 15 % redondeado
+  al dólar, igual que /cargotectura. El acabado llega a Notas, a la Actividad y a `cotizaciones_online.parametros.acabado`, y también al PDF.
+- **Verificado:** las 840 cifras (28 ciudades × 15 módulos × 2 acabados) del endpoint coinciden con la cuenta independiente hecha desde
+  la API pública. 30 tarjetas de /cargotectura en producción (Quito, Montañita y Tena × Alto y Lujo) coinciden al dólar. En cotiza en
+  vivo hay 18 combinaciones con suma = subtotal. Lead de prueba (Alto, Montañita, mezcla de 3: $107.137 + $16.071 = $123.208) **borrado**.
+  Capturas: `docs/capturas/cotiza-2026-11-03-*`.
+- **Otros servicios (errores reales que corregí):**
+  - Ahora se aplica el `minimo` de cada fila (avalúo, inspección, planificación, presupuesto, condominio).
+  - Flipping y Split no se calculan como «50 % de la venta» o «34,4 %»: dicen «lo armamos con tus números».
+  - El corretaje de arriendo es 1 canon, una sola vez (antes salía «100 % al mes»).
+  - Administración de condominio pregunta por el presupuesto mensual del condominio.
+- **Lo vi en /cargotectura y no lo toqué (otra área):** el acabado Lujo dice «casa inteligente con Alexa», y los extras incluyen «Alexa
+  (parlante inteligente)»; los dos nombran al proveedor. El bloque «Frente a la casa tradicional» muestra «$1.062/m²».
+  `CREDITO_ACOMPANADO` no aparece en el cotizador (no encaja en ningún servicio).
 
 ## 2026-11-02 (noche) — Órdenes de Byron 1–4 (sesión «cotiza.321 y enlaces»)
 

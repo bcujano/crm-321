@@ -5,6 +5,7 @@
 // Cuenta: INMO_WA_WABA_ID (+ INMO_WA_PHONE_ID si se quiere fijar; si no, se toma el primer número de la cuenta). Token: INMO_WA_TOKEN o META_PAGE_ACCESS_TOKEN.
 import type { TipoRecurso } from '@/lib/recursos-seguimiento'
 import { ENVIO_DEMO, esTelefonoDemo } from '@/lib/demo'
+import { sinEnlacesDelProveedor } from '@/lib/enlace-propio'
 
 const V = 'https://graph.facebook.com/v22.0'
 let cacheNumero: { id: string; en: number } | null = null
@@ -40,7 +41,7 @@ export async function enviarNativo(a: { telefono: string; tipo: TipoRecurso; url
   if (to.length < 10) return { ok: false, error: 'Teléfono inválido' }
   const cuerpo: Record<string, unknown> = { messaging_product: 'whatsapp', recipient_type: 'individual', to }
   const esOgg = !!a.url && /\.(ogg|opus)(\?|$)/i.test(a.url)
-  if (a.tipo === 'texto' || !a.url) { if (!a.texto) return { ok: false, error: 'Mensaje vacío' }; cuerpo.type = 'text'; cuerpo.text = { body: a.texto, preview_url: false } }
+  if (a.tipo === 'texto' || !a.url) { if (!a.texto) return { ok: false, error: 'Mensaje vacío' }; cuerpo.type = 'text'; cuerpo.text = { body: sinEnlacesDelProveedor(a.texto), preview_url: false } }
   else if (a.tipo === 'audio') { cuerpo.type = 'audio'; cuerpo.audio = esOgg ? { link: a.url, voice: true } : { link: a.url } }
   else if (a.tipo === 'imagen') { cuerpo.type = 'image'; cuerpo.image = { link: a.url, ...(a.texto ? { caption: a.texto.slice(0, 1000) } : {}) } }
   else if (a.tipo === 'video') { cuerpo.type = 'video'; cuerpo.video = { link: a.url, ...(a.texto ? { caption: a.texto.slice(0, 1000) } : {}) } }

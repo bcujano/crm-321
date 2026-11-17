@@ -1,6 +1,26 @@
 {
   "crons": [
     {
+      "path": "/api/cron/metricas",
+      "schedule": "15 1 * * *"
+    },
+    {
+      "path": "/api/cron/metricas",
+      "schedule": "15 7 * * *"
+    },
+    {
+      "path": "/api/cron/metricas",
+      "schedule": "15 13 * * *"
+    },
+    {
+      "path": "/api/cron/metricas",
+      "schedule": "15 19 * * *"
+    },
+    {
+      "path": "/api/cron/director",
+      "schedule": "0 13 * * 1"
+    },
+    {
       "path": "/api/cron/radar",
       "schedule": "30 12 * * *"
     },
@@ -53,5 +73,6 @@
       "schedule": "0 13 * * *"
     }
   ],
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':!docs' ':!sql' ':!.github' ':!*.md' ':!.claude'"
 }

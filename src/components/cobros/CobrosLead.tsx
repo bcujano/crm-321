@@ -15,7 +15,7 @@ import type { Lead } from '@/types'
 
 type CobroVista = Cobro & { enlace: string }
 type Item = { linea: Linea; codigo: string; nombre: string; precio: number }
-type Reserva = { monto: number; dias: number; reembolso: string | null } | null
+type Reserva = { monto: number; dias: number; reembolso: string | null; promo?: { nombre: string; tanda?: number; reservas_pagadas?: number | null; cupos_quedan?: number | null } | null } | null
 export type PresetCobro = { concepto?: string; monto?: number; cotizacionId?: string; tipo?: TipoCobro }
 
 async function pedir<T>(url: string, cuerpo?: unknown): Promise<T> {
@@ -174,6 +174,12 @@ function FormularioCobro({ lead, preset, cerrar, alCrear }: { lead: Lead; preset
             </select>
           </label>
         </div>
+        {/* Conteo INTERNO de la oferta (solo Byron y su equipo): al público solo se le dice «Cupos limitados». */}
+        {f.tipo === 'reserva' && reserva?.promo && (
+          <p className="rounded-lg bg-surface-alt px-3 py-2 text-xs text-text-muted">
+            {reserva.promo.nombre}: {reserva.promo.reservas_pagadas == null ? 'no se pudieron contar las reservas pagadas' : `${reserva.promo.reservas_pagadas} reservas pagadas · quedan ${reserva.promo.cupos_quedan} en la tanda actual de ${reserva.promo.tanda}`}. Solo lo ves tú.
+          </p>
+        )}
         {f.tipo !== 'reserva' && (
           <label className="block text-xs text-text-muted">Del catálogo (opcional)
             <select value={f.codigo} onChange={(e) => elegir(e.target.value)} className={campo}>

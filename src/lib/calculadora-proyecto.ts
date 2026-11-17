@@ -3,7 +3,7 @@
 //
 // Cada número sale de un dato con su origen (reglas C y F):
 //  · precio de cada módulo por acabado y región → modelo de costos de 321 (src/data/cargotectura-productos.json, que genera
-//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; precio = m² de la construcción tradicional del mismo nivel − 25 %);
+//    scripts/presupuesto/cargotectura.py: cantidades de obra × CAMICON, CYPE, APU públicos y datos de 321; precio = Alto costo + 20 %; Lujo costo + 30 % con techo $699/m² y piso + 20 %, salvo unidades pequeñas de Costa y Amazonía a + 15 %);
 //  · extras → CAMICON o la lista oficial del fabricante o distribuidor (src/data/calculadora-proyecto.json);
 //  · ocupación y tarifa → AirROI por ciudad y por número de dormitorios de cada suite (src/data/mercado-alquiler.json);
 //    la diferencia de una gestión profesional → AirROI (mediana de los mercados que publica);
@@ -34,15 +34,33 @@ export const PRODUCTOS = linea.productos as Producto[]
 export const AMENIDADES = datos.amenidades as Amenidad[]
 export const CIUDADES = mercado.ciudades as Ciudad[]
 export const OTRA: Ciudad = { id: 'otra', label: 'Otra ciudad', zona: '', url: mercado.pais.url, tarifa: mercado.pais.tarifa, ocupacion: mercado.pais.ocupacion, anuncios: null, por_dormitorios: {} }
-/** Precio por región de cada producto publicado en el Catálogo 321 (id del producto → sierra/costa/oriente). */
-export type PreciosVivos = Record<string, Partial<Record<ZonaModelo, number>>>
+/** Precio por acabado y región de cada producto publicado en el Catálogo 321 (id del producto → alto/lujo → sierra/costa/oriente). */
+export type PreciosVivos = Record<string, Partial<Record<AcabadoId, Partial<Record<ZonaModelo, number>>>>>
+/** Precio por unidad de un producto, sin IVA (el mismo con cualquier cantidad). */
+export function precioUnidad(p: Producto, acabado: AcabadoId, zona: ZonaModelo): number {
+  return Math.round((p.precios as Record<string, Record<string, { precio: number }>>)[acabado][zona].precio)
+}
+/** Flete de un contenedor hasta la obra en esa ciudad: 0 en Quito y los valles (en la Costa se compra en Guayaquil, junto al puerto). */
+export function fleteContenedor(c: Ciudad): number {
+  return !datos.flete.sin_flete.includes(c.id) && c.zona !== 'Quito y valles' ? datos.flete.precio : 0
+}
+/** Precio de un módulo puesto en la obra, sin IVA: su precio más el flete de sus contenedores (Byron, 2026-11-03: «incluyelo en el
+ *  costo… no quiero numero que no cuadre»). Así la suma de las tarjetas da el subtotal. */
+export function precioModulo(p: Producto, acabado: AcabadoId, c: Ciudad): number {
+  return precioUnidad(p, acabado, zonaModelo(c)) + fleteContenedor(c) * p.contenedores
+}
 /** Pone los precios vivos del Catálogo 321 sobre los del archivo del repo (que queda como respaldo si la base no responde).
- *  Así cambiar un precio en su fuente se ve en la página, la calculadora y el PDF sin desplegar. Solo Lujo (docs/47 §2b). */
+ *  Así cambiar un precio en su fuente se ve en la página, la calculadora y el PDF sin desplegar. Alto y Lujo (Byron, 2026-11-03). */
 export function aplicarPrecios(vivos: PreciosVivos | null | undefined) {
   if (!vivos) return
   for (const p of PRODUCTOS) {
-    const v = vivos[p.id]
-    if (v) for (const z of ['sierra', 'costa', 'oriente'] as ZonaModelo[]) if (Number(v[z]) > 0) p.precios.lujo[z].precio = Number(v[z])
+    for (const a of ['alto', 'lujo'] as AcabadoId[]) {
+      const v = vivos[p.id]?.[a]
+      if (!v) continue
+      for (const z of ['sierra', 'costa', 'oriente'] as ZonaModelo[]) {
+        if (Number(v[z]) > 0) p.precios[a][z].precio = Number(v[z])
+      }
+    }
   }
 }
 export const ACABADOS = datos.acabados as { id: AcabadoId; nombre: string; incluye: string[]; origen: string }[]
@@ -151,7 +169,7 @@ export function con321(m: Mercado): Mercado {
   return { ...m, tarifa, ocupacion, origen: `${m.origen}, con la diferencia de una gestión profesional (${g.fuente})` }
 }
 
-/** Valor oficial del m² de una casa tradicional del mismo nivel en esa región (catastro municipal): con eso se compara
+/** m² de la construcción tradicional (bloque, cemento, hierro) de lujo en esa región (comparable de cargotectura.py): con eso se compara
  *  el precio por m² de la obra de 321. Sierra: Quito; Costa: Guayaquil; Amazonía: el menor de los dos. */
 export function tradicional(c: Ciudad, acabado: AcabadoId): { m2: number; fuente: string } {
   return { m2: costos.topes[zonaModelo(c)][acabado], fuente: costos.topes_fuente }
@@ -172,19 +190,23 @@ export function semanasObra(modulos: { m2: number; cant: number }[]): number | n
  *  convierte con la misma diferencia medida de una gestión profesional (así la comparación sigue siendo justa). */
 export type Ajuste = { ocupacion: number | null; tarifas: Record<string, number>; con321: boolean }
 export type Suite = { m2: number; dorm: number; producto: string }
-export type LineaInversion = { id: string; nombre: string; cant: number; unitario: number; precio: number }
+/** `unitario`: precio del módulo con su flete; `sinFlete`: el mismo sin el flete (para el precio por m² del módulo). */
+export type LineaInversion = { id: string; nombre: string; cant: number; /** m² de un módulo de la línea. */ m2: number; unitario: number; sinFlete: number; precio: number }
 export type Renta = {
   noches: number; bruto: number; comision: number; limpieza: number; servicios: number; mantenimiento: number; internet: number
   operativo: number; gestion: number; ganancia: number; roi: number; mesInicio: number; mesRecupera: number | null; diezAnios: number
+  /** Lo que se recupera con la renta, con IVA: todo el proyecto o, con tipos mezclados, solo la parte de renta (la base de roi y mesRecupera). */
+  inversion: number
   porTipo: { clave: string; etiqueta: string; cant: number; mercado: Mercado; medido: Mercado; noches: number; bruto: number; ganancia: number }[]
 }
 export type Resultado = {
   lineas: LineaInversion[]; modulos: number; contenedores: number; m2: number; suites: Suite[]
+  /** base: los módulos con su flete; flete: la parte de flete que ya va dentro de base (no se suma otra vez). */
   base: number; flete: number
-  /** Precio por m² de la obra (los módulos, sin flete ni extras), sin IVA: lo que se compara con la casa tradicional. */
+  /** Precio por m² de la obra (los módulos puestos en la obra, sin extras), sin IVA: lo que se compara con la construcción tradicional. */
   obraM2: number
   extras: { id: string; nombre: string; total: number }[]; porCotizar: string[]
-  /** Precio sin IVA: módulos (m² de la construcción tradicional del mismo nivel menos el descuento de 321), flete y extras. */
+  /** Precio sin IVA: módulos con su flete y extras. */
   inversion: number; iva: number; inversionConIva: number
   mensualFijo: number; semanas: number | null; semanaRenta: number | null; renta: Renta | null
 }
@@ -196,16 +218,16 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   const elegidos = PRODUCTOS.map((p) => ({ p, cant: Math.max(0, Math.floor(e.sel[p.id] || 0)) })).filter((x) => x.cant > 0)
   if (!elegidos.length) return null
   const lineas: LineaInversion[] = elegidos.map(({ p, cant }) => {
-    const pr = Math.round(p.precios[e.acabado][zona].precio)
-    return { id: p.id, nombre: p.nombre, cant, unitario: pr, precio: pr * cant }
+    const unitario = precioModulo(p, e.acabado, e.ciudad)
+    return { id: p.id, nombre: p.nombre, cant, m2: p.m2, unitario, sinFlete: precioUnidad(p, e.acabado, zona), precio: unitario * cant }
   })
   const modulos = elegidos.reduce((s, x) => s + x.cant, 0)
   const contenedores = elegidos.reduce((s, x) => s + x.cant * x.p.contenedores, 0)
   const m2 = elegidos.reduce((s, x) => s + x.cant * x.p.m2, 0)
   const suites: Suite[] = elegidos.flatMap(({ p, cant }) => Array.from({ length: cant }, () => p.suites.map((s) => ({ ...s, producto: p.id }))).flat())
   const base = lineas.reduce((s, l) => s + l.precio, 0)
-  // Flete: cada contenedor a la obra fuera de Quito y los valles (en la Costa se compra en Guayaquil, junto al puerto).
-  const flete = !datos.flete.sin_flete.includes(e.ciudad.id) && e.ciudad.zona !== 'Quito y valles' ? datos.flete.precio * contenedores : 0
+  // Flete: ya va dentro del precio de cada módulo (precioModulo); aquí solo se informa cuánto es.
+  const flete = fleteContenedor(e.ciudad) * contenedores
 
   const estados = estadoAmenidades(usosDelProyecto(e.sel, e.uso), e.acabado, e.ciudad.zona)
   const elegidas = estados.filter((s) => s.disponible && !s.incluida && e.extras.includes(s.a.id))
@@ -217,7 +239,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   })
   const porCotizar = elegidas.filter((s) => s.a.precio === null).map((s) => s.a.nombre)
   const sumaExtras = extras.reduce((s, x) => s + x.total, 0)
-  const inversion = base + flete + sumaExtras
+  const inversion = base + sumaExtras
   const iva = Math.round(inversion * linea.iva)
   const inversionConIva = inversion + iva
   const mensualFijo = estados.filter((s) => s.disponible && e.extras.includes(s.a.id)).reduce((s, x) => s + (x.a.mensual || 0), 0)
@@ -228,7 +250,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
   // Con tipos mezclados, la renta solo cuenta las suites de renta y se compara con lo que cuesta esa parte (su proporción de la obra).
   const deRenta = elegidos.filter((x) => categoriaDe(x.p) === 'renta')
   const suitesDeRenta = suites.filter((s) => deRenta.some((x) => x.p.id === s.producto))
-  const baseRenta = deRenta.reduce((t, x) => t + Math.round(x.p.precios[e.acabado][zona].precio) * x.cant, 0)
+  const baseRenta = deRenta.reduce((t, x) => t + precioModulo(x.p, e.acabado, e.ciudad) * x.cant, 0)
   if (usoDe(e.uso).renta && suitesDeRenta.length > 0 && semanaRenta !== null) {
     const op = datos.operacion
     const grupos = new Map<string, { clave: string; etiqueta: string; dorm: number; cant: number }>()
@@ -268,7 +290,7 @@ export function calcular(e: { sel: Seleccion; uso: Uso; acabado: AcabadoId; ciud
       const mesRecupera = ganancia > 0 ? mesInicio - 1 + Math.ceil(total / ganancia) : null
       renta = {
         noches, bruto, comision, limpieza, servicios, mantenimiento, internet: mensualFijo, operativo, gestion, ganancia,
-        roi: total > 0 ? (ganancia * 12) / total * 100 : 0, mesInicio, mesRecupera, diezAnios: ganancia * Math.max(0, 120 - (mesInicio - 1)), porTipo,
+        roi: total > 0 ? (ganancia * 12) / total * 100 : 0, mesInicio, mesRecupera, diezAnios: ganancia * Math.max(0, 120 - (mesInicio - 1)), porTipo, inversion: total,
       }
     }
   }
@@ -332,6 +354,21 @@ export function escenarioRetorno(e: { sel: Seleccion; uso: Uso; acabado: Acabado
     precio: sube > 0 ? { subePct: sube, tope: pct.tarifa?.p90 ?? null } : null,
     llegaAlMaximo: a1 !== null && a1 <= RETORNO_META.maximo,
   }
+}
+
+/** Ejemplo del resumen de /cargotectura (Byron, 2026-11-04: «el ejemplo más rentable en Cumbayá»): de los módulos de renta, uno solo,
+ *  en lujo, administrado por 321 y con el mismo escenario de arranque que muestra la calculadora, el de mayor rentabilidad. La ciudad
+ *  sale de `resumen.ciudad` (datos, no código). null si la ciudad no existe o ningún módulo da renta (regla C). */
+export function ejemploMasRentable(ciudadId = (datos as { resumen?: { ciudad?: string } }).resumen?.ciudad || '') {
+  const ciudad = CIUDADES.find((c) => c.id === ciudadId)
+  if (!ciudad) return null
+  let mejor: { producto: Producto; r: Resultado; ciudad: Ciudad; tradicionalM2: number } | null = null
+  for (const p of PRODUCTOS.filter((x) => categoriaDe(x) === 'renta')) {
+    const e = { sel: { [p.id]: 1 }, uso: 'airbnb' as Uso, acabado: 'lujo' as AcabadoId, ciudad, extras: [] as string[], administra321: true }
+    const r = calcular({ ...e, ajuste: escenarioRetorno(e, percentilesDe(ciudad.id)).ajuste })
+    if (r?.renta && r.renta.ganancia > 0 && (!mejor || r.renta.roi > mejor.r.renta!.roi)) mejor = { producto: p, r, ciudad, tradicionalM2: tradicional(ciudad, 'lujo').m2 }
+  }
+  return mejor
 }
 
 /** Percentiles publicados de la ciudad (tarifa y ocupación); null si la página no los trae. */

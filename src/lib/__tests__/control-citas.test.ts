@@ -16,6 +16,9 @@ describe('oracionQueAfirma', () => {
     expect(oracionQueAfirma('Tu cita quedó cancelada, cuando quieras la retomamos.')).toBeNull()
     expect(oracionQueAfirma('Anoté tu horario; Byron te lo confirma por aquí.')).toBeNull()
     expect(oracionQueAfirma('Gracias a ti, Vanesa. ¡Buen día!')).toBeNull()
+    expect(oracionQueAfirma('Sí, todos nuestros proyectos son en Ecuador. Así te confirmo el precio exacto y la logística para tu zona.')).toBeNull()
+    expect(oracionQueAfirma('Dime en qué sector está tu terreno y te confirmo si aplica el precio.')).toBeNull()
+    expect(oracionQueAfirma('Listo, te confirmo la videollamada del jueves a las 10:00.')).toBeTruthy()
   })
 })
 

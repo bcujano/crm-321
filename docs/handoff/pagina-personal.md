@@ -3,6 +3,23 @@
 > Lo vigente de esta área, lo más nuevo arriba. Una sesión que trabaja aquí escribe aquí (sección nueva arriba, con fecha y
 > «LEER si…»). El detalle completo, sección por sección, está en [`../35-pagina-byron-cujano.md`](../35-pagina-byron-cujano.md) (§26–§46).
 
+## 2026-11-12 — Paso 4 de las demos: prueba con dos empresas (LEER si tocas multiempresa)
+
+- **`scripts/prueba-dos-empresas.mts`:** crea tres empresas de prueba (A, B y una demo) en la base REAL, prueba con `clienteDe` (el mismo
+  cliente de las rutas) que ninguna ve ni toca lo de la otra (leads, reglas del agente, insert falsificado, update y delete cruzados),
+  que la demo rechaza teléfonos y correos reales y marca sus leads como prueba y no contactar (SQL 094 y 095), y que el envío a un 999…
+  se detiene; borra todo al terminar. Con `--informe` escribe `docs/informes/aislamiento-empresas-<fecha>.md`. Lo corre Byron en su PC
+  (necesita las variables de `.env.local`). Aprobado = criterio «prueba con dos empresas» del Nivel 3 (docs/27).
+- **Siguiente:** correrla y, si falla algo, corregir; luego crear la demo desde la página (`demosAbiertas` sigue en false).
+
+## 2026-11-12 — Texto «Maestro» y ritmo del celular (LEER si tocas la trayectoria o el scroll del celular)
+
+- «Máster en Construcción Civil» pasa a **«Maestro en Construcción Civil»** (hito de la trayectoria y credencial de «Construcción y
+  desarrollo»), en el código y en lo guardado (SQL 110). El inglés se dejó como estaba.
+- **Celular, versión nueva (`nueva`):** el scroll pasaba muy rápido. Ahora suaviza (`scrub` 0,7), la escena 3D sigue el avance con
+  inercia (`seguirAvance`), los fundidos son más largos (F 1,5; H 0,05; Q 0,2) y las secciones fijas son más altas (viaje 650vh, Lo que
+  hago 85vh por panel, trayectoria 130vh + 42vh por hito, método 1150vh). Escritorio y la versión anterior no cambian.
+
 ## 2026-11-01 — Demos del Sistema Operativo 321: paso 1, candado de envíos (LEER si tocas envíos de WhatsApp o empresas)
 
 - **SQL 094** (`empresas.es_demo`, `demo_vence`, disparador en `leads`): en una empresa demo la base solo acepta teléfonos que

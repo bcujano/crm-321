@@ -59,12 +59,14 @@ export const SERVICIO_DE_FAMILIA: Record<Familia, ServiceType> = {
 
 /** En orden: gana la primera que coincide. */
 export const REGLAS: { familia: Familia; patron: RegExp; nombre: string }[] = [
+  // Línea AiUDA (Byron, 2026-11-07: «aiuda es todo lo que se refiere a ia»): va primero para que «un agente de IA para mi hotel» no caiga en turístico.
+  { familia: 'servicios_ia', nombre: 'IA para empresas (AiUDA)', patron: /aiuda|sistemas? (con|de) ia\b|agentes? (de )?ia\b|servicios (de )?ia\b|chatbot|automatizar (mi|la) empresa|inteligencia artificial|\bia inmobiliaria|crm (con|de) ia\b/i },
   // Terrenistas: se evalúan primero porque «terreno» aparece también en quien quiere construir su casa.
   { familia: 'venta_terreno', nombre: 'dueño de terreno que quiere vender', patron: /vender (mi|el|un|este|nuestro)?\s*(terreno|lote|predio)|(terreno|lote|predio) (que )?(quiero|queremos|deseo) vender|(mi|el) (terreno|lote|predio).{0,40}(en venta|a la venta|vender)|tengo (un )?(terreno|lote).{0,40}vender|venta de (mi |un )?(terreno|lote)/i },
-  { familia: 'aporte_terreno', nombre: 'aportante de terreno para desarrollo', patron: /permut|aport(ar|e|o|ante|antes)\b.{0,30}(terreno|lote|predio)|(terreno|lote|predio).{0,40}(aport|permut|socio|asociar|desarrollo inmobiliario|desarrollar (un )?(edificio|proyecto))|asociar(me|nos)? .{0,40}(terreno|lote)|(terreno|lote|predio).{0,80}(desarrollador|aportarl[oa])|co-?desarroll|desarrollador(es)? .{0,30}(terreno|lote)/i },
-  { familia: 'modular', nombre: 'container, cabaña, suite o Airbnb', patron: /container|contenedor|cargotect|kaiyowai|caba[ñn]a|cabina|\bsuite|glamping|modular|prefabricad|airbnb|casa de campo|duplex|d[uú]plex|cafeter[ií]a|\b(15|20|32|40|45) ?m2\b/i },
+  { familia: 'aporte_terreno', nombre: 'aportante de terreno para desarrollo', patron: /permut|aport(ar|e|o|ante|antes)\b.{0,30}(terreno|lote|predio)|(terreno|lote|predio).{0,40}(aport|permut|socio|asociar|desarrollo inmobiliario|desarrollar (un )?(edificio|proyecto))|asociar(me|nos)? .{0,40}(terreno|lote)|(terreno|lote|predio).{0,80}(desarrollador|aportarl[oa]\b)|co-?desarroll|desarrollador(es)? .{0,30}(terreno|lote)/i },
+  // Black Friday es solo de cargotectura (Byron, 2026-11-11): «casa de lujo 60 m² Black Friday» es un container, no vivienda convencional.
+  { familia: 'modular', nombre: 'container, cabaña, suite o Airbnb', patron: /black ?friday|container|contenedor|cargotect|kaiyowai|caba[ñn]a|cabina|\bsuite|glamping|modular|prefabricad|airbnb|casa de campo|duplex|d[uú]plex|cafeter[ií]a|\b(15|20|32|40|45) ?m2\b/i },
   { familia: 'turistico', nombre: 'proyecto turístico o de renta corta', patron: /airbnb|renta (corta|vacacional|tur[ií]stica)|tur[ií]stic|hostal|hotel|eco ?lodge|hospedaje|alojamiento|booking/i },
-  { familia: 'servicios_ia', nombre: 'IA para empresas', patron: /aiuda|sistemas? con ia|agentes? (de )?ia|servicios (de )?ia|chatbot para|automatizar (mi|la) empresa/i },
   { familia: 'remodelacion', nombre: 'remodelación', patron: /remodel|showroom|adecuaci[oó]n/i },
   { familia: 'servicios', nombre: 'avalúo, inspección o diseño', patron: /aval[uú]o|inspecci[oó]n|planos|dise[nñ]o arquitect|consultor/i },
   { familia: 'arriendo', nombre: 'arriendo de largo plazo', patron: /arriend|alquil|renta mensual/i },
@@ -138,4 +140,27 @@ export function clasificacionDe(l: EntradaLead & { familia?: string | null; es_p
     es_prueba: l.es_prueba ?? c.es_prueba,
     vino_de_anuncio: l.clasificacion?.vino_de_anuncio ?? c.vino_de_anuncio,
   }
+}
+
+// ───────── Línea de negocio (Byron, 2026-11-07): todos los clientes viven en el mismo CRM y pipeline; la línea solo decide QUÉ agente y QUÉ
+// número los atienden. AiUDA = todo lo de IA (sistemas a medida, IA inmobiliaria, servicios de IA y cursos de Academy); 321 = lo inmobiliario.
+// Regla dura: nunca se cruzan. Un lead de AiUDA nunca recibe nada del agente ni del número de 321, y uno de 321 nunca del de AiUDA.
+
+export type Linea = 'aiuda' | '321'
+export const NOMBRE_LINEA: Record<Linea, string> = { aiuda: 'AiUDA', '321': '321' }
+
+/** La línea de un lead sale de su familia guardada (una sola fuente). */
+export const lineaDeLead = (l: { familia?: string | null } | null | undefined): Linea => (l?.familia === 'servicios_ia' ? 'aiuda' : '321')
+
+/** ¿Puede este canal (agente o número) escribirle a este lead? */
+export const puedeAtender = (canal: Linea, l: { familia?: string | null } | null | undefined) => lineaDeLead(l) === canal
+
+/**
+ * Al reclasificar un lead que ya existe, su línea no cambia sola: un cliente de AiUDA que menciona «hotel» no pasa a 321 ni uno de 321 que
+ * pregunta por un chatbot pasa a AiUDA (eso cruzaría los agentes). Dentro de la misma línea la familia sí se afina. Cambiar de línea = una persona.
+ */
+export function conservarLinea(anterior: string | null | undefined, nueva: Familia): Familia {
+  if (!anterior || anterior === 'sin_clasificar' || !(anterior in NOMBRE_FAMILIA)) return nueva
+  if (lineaDeLead({ familia: anterior }) !== lineaDeLead({ familia: nueva })) return anterior as Familia
+  return nueva
 }

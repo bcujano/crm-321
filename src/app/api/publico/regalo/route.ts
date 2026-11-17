@@ -5,6 +5,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { normalizarTelefono, registrar } from '@/lib/academy/servidor'
 import type { LibroFila, Regalo } from '@/lib/ebook/estudio/tipos'
 import { cargarRegalo } from '@/lib/ebook/estudio/regalos-servidor'
+import { enlacePropio } from '@/lib/enlace-propio'
 
 const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 const intentos = new Map<string, number[]>()
@@ -16,7 +17,7 @@ const limitar = (clave: string, max: number, ventanaMs: number) => {
 const ID = /^[0-9a-f-]{36}$/i
 
 /** Lo que se muestra al público: de un agente solo su nombre, saludo y sugerencias (las instrucciones nunca salen del servidor). */
-const publico = (r: Regalo) => ({ ...r, agente: r.agente ? { nombre: r.agente.nombre, saludo: r.agente.saludo, sugerencias: r.agente.sugerencias, instrucciones: '' } : undefined })
+const publico = (r: Regalo) => ({ ...r, ...(r.url ? { url: enlacePropio(r.url) } : {}), agente: r.agente ? { nombre: r.agente.nombre, saludo: r.agente.saludo, sugerencias: r.agente.sugerencias, instrucciones: '' } : undefined })
 
 export async function GET(request: NextRequest) {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'x'

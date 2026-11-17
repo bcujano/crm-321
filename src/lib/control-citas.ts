@@ -12,7 +12,8 @@ import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
 import { traza } from '@/lib/trazabilidad'
 
-const AFIRMA = /\b(queda(n|r[aá])?|qued[oó]|est[aá]|ha sido|fue)\s+(confirmad|agendad|programad|reservad|registrad|anotad)|\b(he|hemos|ya)\s+(reservado|agendado|programado|confirmado|anotado)|\bconfirmad[ao]s?\s+(para|el|la|hoy|ma[nñ]ana)|\b(te|le)\s+(agend[eé]|reserv[eé]|confirm[oé])\b|\bnos vemos\s+(el|la|hoy|ma[nñ]ana|a las|este|esta|pasado)|\b(cita|videollamada|llamada|reuni[oó]n|visita)\s+(queda|qued[oó]|ser[aá])\s+(para\s+)?(el|la|hoy|ma[nñ]ana|este|esta|pasado)/i
+// «te confirmo» solo cuenta junto a la cita: «te confirmo el precio» no es una cita (2026-11-11: a Coco se le cambió dos veces su respuesta).
+const AFIRMA = /\b(queda(n|r[aá])?|qued[oó]|est[aá]|ha sido|fue)\s+(confirmad|agendad|programad|reservad|registrad|anotad)|\b(he|hemos|ya)\s+(reservado|agendado|programado|confirmado|anotado)|\bconfirmad[ao]s?\s+(para|el|la|hoy|ma[nñ]ana)|\b(te|le)\s+(agend[eé]|reserv[eé])\b|\b(te|le)\s+confirm[oé]\s+(la|tu|su)\s+(cita|videollamada|llamada|reuni[oó]n|visita)\b|\bnos vemos\s+(el|la|hoy|ma[nñ]ana|a las|este|esta|pasado)|\b(cita|videollamada|llamada|reuni[oó]n|visita)\s+(queda|qued[oó]|ser[aá])\s+(para\s+)?(el|la|hoy|ma[nñ]ana|este|esta|pasado)/i
 
 /** La oración donde el agente da por hecha una cita (no una pregunta ni una cancelación), o null. */
 export function oracionQueAfirma(texto: string): string | null {

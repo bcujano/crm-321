@@ -153,7 +153,7 @@ values ('00000000-0000-0000-0000-000000000321', $json${
    {
     "frase": "Después construimos.",
     "estilo": "foto",
-    "foto": "https://crm.321archlab.com/proyectos/cabina-chimborazo/10.webp"
+    "foto": "https://crm.321archlab.com/sitio/fotos/le-paysage/fachada-dia.webp"
    },
    {
     "frase": "Y entregamos la llave.",
@@ -299,18 +299,6 @@ values ('00000000-0000-0000-0000-000000000321', $json${
     "enlace": "https://crm.321archlab.com/proyectos"
    },
    {
-    "nombre": "Cabina Chimborazo",
-    "lugar": "Chimborazo",
-    "foto": "https://crm.321archlab.com/proyectos/cabina-chimborazo/09.webp",
-    "enlace": "https://crm.321archlab.com/proyectos"
-   },
-   {
-    "nombre": "Glamping Yambo",
-    "lugar": "Tungurahua",
-    "foto": "https://crm.321archlab.com/proyectos/glamping-yambo/01.webp",
-    "enlace": "https://crm.321archlab.com/proyectos"
-   },
-   {
     "nombre": "Cabaña 30 m²",
     "lugar": "Cargotectura",
     "foto": "https://crm.321archlab.com/proyectos/cabana-30m2/06.webp",
@@ -410,7 +398,7 @@ values ('00000000-0000-0000-0000-000000000321', $json${
    {
     "titulo": "Tengo un terreno",
     "etiqueta": "Aportación o venta",
-    "foto": "https://crm.321archlab.com/proyectos/cabina-chimborazo/03.webp"
+    "foto": "https://crm.321archlab.com/sitio/fotos/le-paysage/jardin-muro.webp"
    },
    {
     "titulo": "Vender o arrendar mi propiedad",
@@ -430,7 +418,7 @@ values ('00000000-0000-0000-0000-000000000321', $json${
    {
     "titulo": "Una cabina o un contenedor",
     "etiqueta": "Cargotectura",
-    "foto": "https://crm.321archlab.com/proyectos/glamping-yambo/01.webp"
+    "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-ayangue__09.webp"
    }
   ]
  },
@@ -469,7 +457,7 @@ values ('00000000-0000-0000-0000-000000000321', $json${
   "titulo": "Tu proyecto",
   "acento": "empieza aquí.",
   "boton": "Escríbenos por WhatsApp",
-  "foto": "https://crm.321archlab.com/proyectos/glamping-yambo/01.webp"
+  "foto": "https://crm.321archlab.com/sitio/fotos/le-paysage/terraza-noche.webp"
  }
 }$json$::jsonb)
 on conflict (empresa_id) do nothing;

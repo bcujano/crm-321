@@ -1,5 +1,3 @@
-import { whatsappRedes } from '@/lib/empresa'
-
 // Palabra clave de un reel (Byron, 2026-10-26: «no quiero cambiar palabras clave: cualquier palabra que use el reel, el agente debe
 // responderla»). La palabra es METADATO del reel: la escribe el agente que lo hizo (salida/cta.json → parametros.palabra_clave) y, si falta,
 // se lee del propio texto del reel («Comenta CASA…», «Escribe CASA…»). Nunca se edita a mano: tiene que ser la misma que dicen el video y el audio.
@@ -31,11 +29,11 @@ function malEscrita(comentario: string, palabra: string): boolean {
   return letras.filter((l) => c.includes(l)).length / letras.length >= 0.8
 }
 
-/** Textos por defecto si el reel no trae los suyos (el número de WhatsApp sale de la configuración, no del código). */
+/** Textos por defecto si el reel no trae los suyos. Byron, 2026-11-11: el privado ya no manda a WhatsApp («ahí se pierde el lead»): el
+ *  agente de redes lo atiende aquí mismo, así que el primer mensaje abre la conversación pidiendo nombre, WhatsApp y el proyecto. */
 export function textosPorDefecto(palabra: string, tema?: string | null) {
-  const wa = whatsappRedes()
   return {
     respuesta: '¡Listo! Te escribí por mensaje directo 📩',
-    dm: `¡Hola! Gracias por comentar ${palabra}.${tema ? ` Sobre «${tema.slice(0, 80)}»:` : ''} un asesor de 321 te ayuda con tu caso${wa ? `; escríbenos por WhatsApp y te respondemos al momento: wa.me/${wa}` : '. Cuéntame aquí qué necesitas y te respondemos al momento.'}`,
+    dm: `¡Hola! Gracias por comentar ${palabra}.${tema ? ` Sobre «${tema.slice(0, 80)}»:` : ''} Te atiendo por aquí mismo: ¿me compartes tu nombre y tu WhatsApp, y me cuentas qué proyecto tienes en mente, en qué ciudad, si tienes terreno propio y para cuándo lo quieres?`,
   }
 }

@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse, after } from 'next/server'
+import { extraerCodigo } from '@/lib/marketing/atribucion'
+import { extraerRefPersonal } from '@/lib/redes-lead'
+import { unirTelefonoDeRedes } from '@/lib/redes-lead-servidor'
 import { alRecibirMensaje, calificarLead } from '@/lib/pipeline'
 import { limpiarActividad } from '@/lib/notas-lead'
 import { avisarError, resumirError } from '@/lib/errores'
 import { empresaDeSolicitud } from '@/lib/empresa-solicitud'
+import { sincronizarEventosWhatsapp } from '@/lib/meta-eventos-whatsapp'
 import { createLead, updateLead, createActivity, getLeads, upsertLeadByPhone, sanitizeBudget, detectServiceType, autoActivateSequence, shouldActivateSequence, getLeadById } from '@/lib/leads-service'
 import { getServiceClient } from '@/lib/supabase'
 import { secuencias } from '@/lib/sequences'
@@ -12,6 +16,13 @@ import { frasePorProyecto, primerNombre, PLANTILLAS_INMO, plantillaDelPaso } fro
 import { registrarEnvio } from '@/lib/trazabilidad'
 import { appHost } from '@/lib/empresa'
 import { verifyWebhookSecret } from '@/lib/webhook-secreto'
+import { leerOferta } from '@/lib/oferta-agente-servidor'
+import { grupoPrueba } from '@/lib/prueba-seguimiento'
+import { guiaSeguimientoOferta, textoSeguimientoOferta } from '@/lib/oferta-agente'
+import { esCargotectura } from '@/lib/enlace-proyectos'
+import { puedeAtender } from '@/lib/clasificacion'
+import { prepararBienvenida } from '@/lib/aiuda/bienvenida'
+import { aplicarBaja } from '@/lib/cadencia'
 
 /**
  * Get the default agent ID (first superadmin/admin) for auto-assignment.
@@ -62,6 +73,13 @@ export async function POST(request: NextRequest) {
           // Extract activity description before upserting (not a lead column)
           const activityDesc = data.activity_description
           delete data.activity_description
+          // El agente despidió al lead por no cumplir los requisitos (sin terreno, sin el 50 %, sin fecha) o sin intención: chao definitivo.
+          const descartado = data.next_action === 'cerrar_descartado'
+          delete data.next_action
+          // Pieza de contenido: el mensaje del cliente trae «(Ref: R-4F7K)» cuando entró por un enlace nuestro de WhatsApp.
+          if (!data.pieza_codigo) { const c = extraerCodigo(activityDesc) ?? extraerCodigo(data.notas); if (c) { data.pieza_codigo = c; data.pieza_via = 'codigo_whatsapp' } }
+          // Llegó desde el mensaje privado de un comentario («(Ref: … · IG-7KQ2MX)»): su lead de redes recibe el teléfono y sigue siendo el mismo.
+          if (extraerRefPersonal(`${activityDesc} ${data.notas}`)) await unirTelefonoDeRedes(String(data.telefono), `${activityDesc} ${data.notas}`).catch((e) => console.error('[redes→whatsapp]', e))
 
           // Strip fields that don't exist in the leads table
           delete data.agente_asignado
@@ -86,6 +104,10 @@ export async function POST(request: NextRequest) {
 
           data.empresa_id = empresaId
           const { lead, isNew } = await upsertLeadByPhone(data)
+          if (descartado && !(lead as { no_contactar?: boolean | null }).no_contactar && !String(lead.stage).startsWith('cerrado_ganado')) {
+            after(() => aplicarBaja(lead.id, 'El agente lo despidió: no cumple los requisitos para arrancar o no tiene intención real.', true)
+              .then(() => updateLead(lead.id, { stage: 'cerrado_perdido' })).catch((e) => console.error('[descartado]', e)))
+          }
 
           // Auto-log activity if description provided
           if (activityDesc) {
@@ -96,7 +118,9 @@ export async function POST(request: NextRequest) {
             })
           }
           // CRM vivo: mover etapa por señales y calificar con IA, sin demorar la respuesta a n8n.
-          after(() => alRecibirMensaje(lead.id, isNew).then(() => undefined).catch((e) => console.error('[pipeline]', e)))
+          // Después: si vino de un anuncio a WhatsApp, Meta recibe la etapa nueva (lib/meta-eventos-whatsapp.ts).
+          after(() => alRecibirMensaje(lead.id, isNew).then(() => undefined).catch((e) => console.error('[pipeline]', e))
+            .then(() => sincronizarEventosWhatsapp({ leadId: lead.id })).catch((e) => console.error('[meta-eventos]', e)))
 
           return NextResponse.json({
             success: true,
@@ -147,6 +171,11 @@ export async function POST(request: NextRequest) {
 
       case 'log_activity': {
         const activity = await createActivity(data)
+        // CREATOR avisa «Propuesta ACEPTADA»: se prepara la bienvenida de AiUDA con los componentes del paquete (no sale sin aprobación).
+        const md = (data?.metadata || {}) as Record<string, unknown>
+        if (origen === 'creator' && md.estado === 'aceptada' && data?.lead_id) {
+          await prepararBienvenida({ lead_id: String(data.lead_id), componentes: md.componentes, propuesta: (md.numero as string) || null }).catch((e) => console.error('[bienvenida aiuda]', e))
+        }
         return NextResponse.json({ success: true, message: 'Actividad registrada', activity_id: activity.id })
       }
 
@@ -189,6 +218,13 @@ export async function POST(request: NextRequest) {
 
         const supabase = getServiceClient()
 
+        // Idempotente (2026-11-11): si n8n repite la llamada para un seguimiento ya marcado con el mismo estado, no se duplica
+        // la actividad ni el contador.
+        const { data: previo } = await supabase.from('scheduled_follow_ups').select('status,completed_at').eq('id', follow_up_id).maybeSingle()
+        if (previo?.completed_at && previo.status === followUpStatus) {
+          return NextResponse.json({ success: true, ya_marcado: true })
+        }
+
         // Update the follow-up record
         const { data: followUp, error: updateError } = await supabase
           .from('scheduled_follow_ups')
@@ -217,37 +253,49 @@ export async function POST(request: NextRequest) {
           ? `${prefix} ${statusLabel}: "${messageText.substring(0, 300)}${messageText.length > 300 ? '...' : ''}"`
           : `${prefix} ${statusLabel}`
 
-        await createActivity({
-          lead_id: leadId,
-          type: 'seguimiento_auto',
-          description,
-          metadata: {
-            follow_up_id,
-            sequence_id: followUp.sequence_id,
-            step_number: followUp.step_number,
-            status: followUpStatus,
-            message_text: messageText || undefined,
-          },
-        })
-
-        // Update lead.ultimo_contacto and increment seguimientos_enviados
-        const leadUpdates: Record<string, unknown> = {
-          ultimo_contacto: new Date().toISOString(),
-          seguimientos_enviados: currentCount + 1,
+        // El seguimiento ya quedó marcado: si la actividad o el contador fallan (Supabase intermitente, PGRST102), se registra el
+        // error y se responde 200 igual, para que n8n no dé la corrida por fallida (infraestructura, 2026-11-11).
+        try {
+          await createActivity({
+            lead_id: leadId,
+            type: 'seguimiento_auto',
+            description,
+            metadata: {
+              follow_up_id,
+              sequence_id: followUp.sequence_id,
+              step_number: followUp.step_number,
+              status: followUpStatus,
+              message_text: messageText || undefined,
+            },
+          })
+        } catch (e) {
+          console.error('[Webhook] mark_follow_up_done: no se pudo crear la actividad', e)
         }
 
-        // Find the next pending follow-up for this lead
-        const { data: nextFollowUps } = await supabase
-          .from('scheduled_follow_ups')
-          .select('scheduled_at')
-          .eq('lead_id', leadId)
-          .eq('status', 'pending')
-          .order('scheduled_at', { ascending: true })
-          .limit(1)
+        let proximo: string | null = null
+        try {
+          // Update lead.ultimo_contacto and increment seguimientos_enviados
+          const leadUpdates: Record<string, unknown> = {
+            ultimo_contacto: new Date().toISOString(),
+            seguimientos_enviados: currentCount + 1,
+          }
 
-        leadUpdates.proximo_seguimiento = nextFollowUps?.[0]?.scheduled_at ?? null
+          // Find the next pending follow-up for this lead
+          const { data: nextFollowUps } = await supabase
+            .from('scheduled_follow_ups')
+            .select('scheduled_at')
+            .eq('lead_id', leadId)
+            .eq('status', 'pending')
+            .order('scheduled_at', { ascending: true })
+            .limit(1)
 
-        await updateLead(leadId, leadUpdates)
+          proximo = nextFollowUps?.[0]?.scheduled_at ?? null
+          leadUpdates.proximo_seguimiento = proximo
+
+          await updateLead(leadId, leadUpdates)
+        } catch (e) {
+          console.error('[Webhook] mark_follow_up_done: no se pudo actualizar el lead', e)
+        }
 
         // === LOG: tabla follow_up_logs + Google Sheets (best-effort, no bloquea) ===
         const tipo: 'manual' | 'secuencia' = isManual ? 'manual' : 'secuencia'
@@ -299,7 +347,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({
           success: true,
           message: 'Follow-up marked as ' + followUpStatus,
-          next_follow_up: nextFollowUps?.[0]?.scheduled_at ?? null,
+          next_follow_up: proximo,
         })
       }
 
@@ -370,7 +418,8 @@ export async function GET(request: NextRequest) {
               source,
               familia,
               ubicacion_proyecto,
-              metros_cuadrados
+              metros_cuadrados,
+              created_at
             )
           `)
           .eq('status', 'pending')
@@ -386,6 +435,11 @@ export async function GET(request: NextRequest) {
         const seqs = await secuencias()
         const meta = await plantillasInmo()
         const aprobadas = new Set(meta.plantillas.filter((p) => p.estado === 'APPROVED').map((p) => p.nombre))
+        // Oferta vigente (Black Friday, Byron 2026-11-07): todo seguimiento de cargotectura la empuja. Fuera de 24 h, plantilla abierta.
+        const ofertaEstado = await leerOferta(supabase).catch(() => null)
+        const oferta = ofertaEstado?.estado === 'vigente' ? ofertaEstado.oferta : null
+        const ABIERTA = 'seguimiento_personalizado_321'
+        const abierta = meta.plantillas.find((p) => p.nombre === ABIERTA && p.estado === 'APPROVED')
         // Bajas y pausas (SQL 052; si aún no existen las columnas, la consulta falla y se sigue sin ese filtro) y qué plantillas ya recibió cada lead.
         const idsLeads = [...new Set((dueFollowUps ?? []).map((f: Record<string, unknown>) => String(f.lead_id)))]
         const estadoLead = new Map<string, { no_contactar?: boolean; pausa_hasta?: string | null }>()
@@ -405,7 +459,22 @@ export async function GET(request: NextRequest) {
           for (const e of env || []) { const a = yaRecibidas.get(e.lead_id as string) || []; a.push(e.plantilla as string); yaRecibidas.set(e.lead_id as string, a) }
         }
         const ahoraMs = Date.now()
-        const habilitados0 = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => { const e = estadoLead.get(String(f.lead_id)); return !(e?.no_contactar || (e?.pausa_hasta && new Date(e.pausa_hasta).getTime() > ahoraMs)) })
+        // Clientes de la línea IA: su seguimiento sale por el número de AiUDA (lib/aiuda/seguimiento.ts), nunca por el de 321. Lo que les quede aquí se cancela.
+        const deAiuda = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => !puedeAtender('321', f.leads as { familia?: string } | null)).map((f: Record<string, unknown>) => String(f.id))
+        if (deAiuda.length) await supabase.from('scheduled_follow_ups').update({ status: 'cancelled' }).in('id', deAiuda).eq('status', 'pending')
+        // Grupo de control de la prueba (lib/prueba-seguimiento.ts): 1 de cada 5 leads nuevos desde el 17-nov no recibe plantillas de las
+        // secuencias; lo atienden el agente, el filtro de 24 h y las personas. Su pendiente se cancela una vez, con nota en el lead.
+        const deControl = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => !!f.sequence_id && grupoPrueba(String(f.lead_id), (f.leads as { created_at?: string } | null)?.created_at) === 'control')
+        if (deControl.length) {
+          await supabase.from('scheduled_follow_ups').update({ status: 'cancelled' }).in('id', deControl.map((f: Record<string, unknown>) => String(f.id))).eq('status', 'pending')
+          for (const id of [...new Set(deControl.map((f: Record<string, unknown>) => String(f.lead_id)))]) {
+            const { data: yaNota } = await supabase.from('lead_activities').select('id').eq('lead_id', id).eq('type', 'seguimiento_auto').like('description', 'Grupo de control%').limit(1)
+            if (!yaNota?.length) await createActivity({ lead_id: id, type: 'seguimiento_auto', description: 'Grupo de control de la prueba de seguimiento: este lead no recibe plantillas de las secuencias (sí lo atienden el agente, el filtro de 24 h y Byron). Sirve para medir cuánto aporta el seguimiento.', metadata: { origen: 'prueba_seguimiento', grupo: 'control' } }).catch(() => undefined)
+            await supabase.from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('lead_id', id).eq('status', 'pending')
+          }
+        }
+        const idsControl = new Set(deControl.map((f: Record<string, unknown>) => String(f.id)))
+        const habilitados0 = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => { const e = estadoLead.get(String(f.lead_id)); return !deAiuda.includes(String(f.id)) && !idsControl.has(String(f.id)) && !(e?.no_contactar || (e?.pausa_hasta && new Date(e.pausa_hasta).getTime() > ahoraMs)) })
         // «Post videollamada» nunca antes de la videollamada (2026-10-26: Andrea iba a recibir el «resumen de la reunión» un día ANTES de su cita).
         // Si el lead tiene una cita por venir, todo su post-videollamada pendiente se corre para empezar 24 h después de esa cita.
         const conPostVideo = [...new Set(habilitados0.filter((f: Record<string, unknown>) => f.sequence_id === 'post_videollamada').map((f: Record<string, unknown>) => String(f.lead_id)))]
@@ -433,7 +502,16 @@ export async function GET(request: NextRequest) {
           const copia = PLANTILLAS_INMO.find((p) => p.nombre === elegida.nombre)
           const nombre1 = primerNombre(lead?.nombre as string | null)
           const proyecto = frasesLead.get(String(fu.lead_id)) || frasePorProyecto(lead?.servicio_detalle as string | null, lead?.service_type as string | null, lead?.familia as string | null)
-          return {
+          // El aviso de Black Friday con la plantilla abierta: una sola vez por lead (2026-11-16: 150 envíos, 3 % de respuesta; repetirlo no suma).
+          const yaOferta = (yaRecibidas.get(String(fu.lead_id)) || []).includes(ABIERTA)
+          const conOferta = !!oferta && !!fu.sequence_id && esCargotectura(lead as { service_type?: string | null; servicio_detalle?: string | null } | null) === true && (enVentana || !yaOferta)
+          if (conOferta && !enVentana && abierta) {
+            const texto = textoSeguimientoOferta(oferta!, { nombre: nombre1, proyecto, paso: Number(fu.step_number) || 1 })
+            Object.assign(elegida, { nombre: ABIERTA, variante: 'black_friday' })
+            return { ...base(), plantilla_aprobada: true, plantilla_categoria: abierta.categoria || 'MARKETING', plantilla_params: { '1': texto }, plantilla_texto: abierta.texto.replace('{{1}}', texto), plantilla_botones: [] }
+          }
+          return base()
+          function base() { return {
             decision: enVentana ? 'texto_libre' : 'plantilla', en_ventana: enVentana,
             plantilla_nombre: elegida.nombre, plantilla_variante: elegida.variante, plantilla_aprobada: aprobadas.has(elegida.nombre), plantilla_categoria: copia?.categoria ?? 'MARKETING',
             plantilla_params: { '1': nombre1, '2': proyecto },
@@ -447,7 +525,9 @@ export async function GET(request: NextRequest) {
             lead_stage: lead?.stage ?? '',
             lead_temperature: lead?.temperature ?? '',
             sequence_id: fu.sequence_id,
-            message_template: fu.message_template,
+            message_template: conOferta && enVentana ? `${fu.message_template || ''}
+
+${guiaSeguimientoOferta(oferta!)}` : fu.message_template,
             scheduled_at: fu.scheduled_at,
             step_number: fu.step_number,
             // Datos extra para agentes IA
@@ -462,7 +542,7 @@ export async function GET(request: NextRequest) {
             lead_source: lead?.source ?? '',
             lead_ubicacion: lead?.ubicacion_proyecto ?? '',
             lead_metros: lead?.metros_cuadrados ?? null,
-          }
+          } }
         })
 
         return NextResponse.json({ success: true, follow_ups: followUps })

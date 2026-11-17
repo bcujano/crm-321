@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<!-- Ola 3 · o3-r3 · COTIZADOR · recreación de lalo.construye (cronómetro + resultado en el programa que ya usas) y viajatech
+     (herramienta concreta + «gratis»). La hoja que se ve es la de ../../demo-excel/cotizador.xlsx (generada por la IA);
+     0:39 es el tiempo medido (demo-excel/inicio.txt → fin.txt). Los valores de la fila genérica salen de sus fórmulas: 1 × $100 + IVA 15 %. -->
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@700&display=swap');
+:root{--fondo:#eef3ef;--tinta:#14161a;--acento:#107c41}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--fondo)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--fondo);font-family:Inter,sans-serif;color:var(--tinta)}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 1050px}
+#reloj{position:absolute;left:84px;top:180px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:220px;line-height:1;color:var(--acento);letter-spacing:-6px}
+.hoja{position:absolute;left:40px;top:660px;width:1000px;background:#fff;border:2px solid #c9d3cc;box-shadow:0 30px 60px rgba(0,0,0,.12);opacity:0}
+#h1{opacity:1}
+.tabs{display:flex;gap:4px;background:#f3f5f4;border-top:2px solid #c9d3cc;padding:0 10px}
+.tabs span{font-size:30px;padding:12px 22px;color:#55605a}
+.tabs span.on{background:#fff;color:var(--acento);font-weight:700;border-bottom:4px solid var(--acento)}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #dfe5e1;font-size:30px;padding:12px 14px;height:66px;text-align:left;white-space:nowrap}
+th{background:var(--tinta);color:#fff;font-weight:700;font-size:28px}
+.n{text-align:right}
+.tot td{font-weight:800}
+.tot .n{color:#c2410c;font-size:36px}
+.si{background:#fde68a;font-weight:800;text-align:center}
+.drop{display:inline-block;border:2px solid var(--acento);border-radius:8px;padding:0 10px}
+.msg{font-size:30px;line-height:1.35;white-space:normal;height:auto;padding:18px}
+.line{position:absolute;left:84px;width:912px;font-weight:800;font-size:60px;line-height:1.1;letter-spacing:-1px;top:440px}
+.line em{font-style:normal;color:var(--acento)}
+.w{display:inline-block}
+#pal{position:absolute;left:84px;top:1560px;background:var(--acento);color:#fff;font-weight:800;font-size:48px;padding:24px 40px;border-radius:999px}
+#nota{position:absolute;left:84px;top:1690px;font-size:30px;color:#5d6a62;width:912px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+ <div id="cam" class="clip" data-start="0" data-duration="15">
+  <div id="h1" class="hoja">
+   <table>
+    <tr><th>Producto o servicio</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr>
+    <tr><td>Producto</td><td class="n">1</td><td class="n">$100,00</td><td class="n">$100,00</td></tr>
+    <tr><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td>Subtotal</td><td class="n">$100,00</td></tr>
+    <tr><td></td><td></td><td>IVA 15 %</td><td class="n">$15,00</td></tr>
+    <tr class="tot"><td></td><td></td><td>TOTAL</td><td class="n">$115,00</td></tr>
+   </table>
+   <div class="tabs"><span class="on">Cotización</span><span>Clientes</span><span>Seguimiento</span></div>
+  </div>
+  <div id="h2" class="hoja">
+   <table>
+    <tr><th>Cliente</th><th>Etapa</th><th>Cotizado</th></tr>
+    <tr><td>Cliente</td><td><span class="drop">Cotizado ▾</span></td><td class="n">$115,00</td></tr>
+    <tr><td colspan="3" style="color:#55605a;white-space:normal">Etapas de la lista: Nuevo · Cotizado · En negociación · Ganado · Perdido</td></tr>
+    <tr><td></td><td></td><td></td></tr>
+   </table>
+   <div class="tabs"><span>Cotización</span><span class="on">Clientes</span><span>Seguimiento</span></div>
+  </div>
+  <div id="h3" class="hoja">
+   <table>
+    <tr><th>Etapa</th><th>Último contacto</th><th>Próximo</th><th>¿Hoy?</th></tr>
+    <tr><td>Cotizado</td><td>07/11/2026</td><td>09/11/2026</td><td class="si">SÍ</td></tr>
+    <tr><td></td><td></td><td></td><td></td></tr>
+   </table>
+   <div class="tabs"><span>Cotización</span><span>Clientes</span><span class="on">Seguimiento</span></div>
+  </div>
+  <div id="h4" class="hoja">
+   <table>
+    <tr><th>Mensaje para WhatsApp (fórmula)</th></tr>
+    <tr><td class="msg">Hola, te envío tu cotización por $115,00 (IVA incluido), válida hasta el 24/11/2026. ¿Te la confirmo?</td></tr>
+   </table>
+   <div class="tabs"><span class="on">Cotización</span><span>Clientes</span><span>Seguimiento</span></div>
+  </div>
+ </div>
+ <div id="reloj" class="clip" data-start="0" data-duration="15">0:39</div>
+ <div id="l1" class="line clip" data-start="0" data-duration="2.9"><span class="w">Eso</span> <span class="w">tardó</span> <span class="w">una</span> <span class="w">IA</span> <span class="w">en</span> <span class="w">armarme</span> <span class="w">un</span> <span class="w"><em>cotizador en Excel.</em></span></div>
+ <div id="l2" class="line clip" data-start="2.7" data-duration="2.8"><span class="w">Pones</span> <span class="w">cantidad</span> <span class="w">y</span> <span class="w">precio:</span> <span class="w">saca</span> <span class="w">el</span> <span class="w"><em>IVA y el total.</em></span></div>
+ <div id="l3" class="line clip" data-start="5.3" data-duration="2.6"><span class="w">Anota</span> <span class="w">a</span> <span class="w">cada</span> <span class="w">cliente</span> <span class="w">con</span> <span class="w"><em>su etapa…</em></span></div>
+ <div id="l4" class="line clip" data-start="7.7" data-duration="2.6"><span class="w">…y</span> <span class="w">te</span> <span class="w">dice</span> <span class="w">a</span> <span class="w">quién</span> <span class="w"><em>escribirle hoy.</em></span></div>
+ <div id="l5" class="line clip" data-start="10.1" data-duration="4.9"><span class="w">Hasta</span> <span class="w">te</span> <span class="w">arma</span> <span class="w">el</span> <span class="w"><em>mensaje de WhatsApp.</em></span></div>
+ <div id="pal" class="clip" data-start="11.4" data-duration="3.6">Gratis: escríbenos COTIZADOR</div>
+ <div id="nota" class="clip" data-start="11.7" data-duration="3.3">Tiempo medido con el reloj del equipo.</div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+gsap.set(".w", { opacity: 0 }); gsap.set("#l1 .w", { opacity: 1 });
+gsap.set(["#pal", "#nota"], { opacity: 0 });
+function entra(sel, t) { tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t); }
+function sale(sel, t) { tl.to(sel + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t); }
+function cambia(de, a, t) {
+  tl.to(de, { opacity: 0, filter: "blur(12px)", duration: 0.3, ease: "power3.in" }, t);
+  tl.fromTo(a, { opacity: 0, filter: "blur(12px)", y: 30 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.45, ease: "power4.out", immediateRender: false }, t + 0.2);
+}
+tl.to("#cam", { scale: 1.06, duration: 2.6, ease: "power2.inOut" }, 0);
+sale("#l1", 2.6); entra("#l2", 2.8);
+tl.to("#cam", { scale: 1.1, y: 30, duration: 1.4, ease: "power2.inOut" }, 2.8);
+sale("#l2", 5.2); entra("#l3", 5.4);
+cambia("#h1", "#h2", 5.3);
+tl.to("#cam", { scale: 1.0, y: 0, duration: 0.6, ease: "power2.inOut" }, 5.3);
+sale("#l3", 7.6); entra("#l4", 7.8);
+cambia("#h2", "#h3", 7.7);
+tl.to("#cam", { scale: 1.08, duration: 1.6, ease: "power2.inOut" }, 7.9);
+sale("#l4", 10.0); entra("#l5", 10.2);
+cambia("#h3", "#h4", 10.1);
+tl.to("#cam", { scale: 1.0, x: 0, duration: 0.6, ease: "power2.inOut" }, 10.1);
+tl.fromTo("#pal", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 11.5);
+tl.fromTo("#nota", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 11.8);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

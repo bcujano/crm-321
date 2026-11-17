@@ -10,13 +10,16 @@ import { supabase } from '@/lib/supabase'
 import { toast } from '@/lib/toast'
 import catalogo from '@/lib/motores/hyperframes-catalogo.json'
 import { PLANTILLAS_REMOTION, PROMPTS_SISTEMA, type ItemBiblioteca } from '@/lib/motores/biblioteca-semillas'
+import { referenteDeArchivo, type Referente } from '@/lib/marketing/referentes'
 import { Bento } from './Bento'
 import { EstilosBiblioteca, type FilaEstilo } from './EstilosBiblioteca'
+import { MaterialPropio } from './MaterialPropio'
 import { Muestra } from './Muestra'
 
-export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[] }   // urls: las láminas de un carrusel
-type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'sonido'
-const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Referencias'], ['sonido', 'Música con licencia']]
+// urls: las láminas de un carrusel · referente: obra de otra empresa (los archivos de «Referencias» lo son salvo los marcados como propios, 2026-11-07)
+export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[]; clip?: string; referente?: Referente | null }
+type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'material' | 'sonido'
+const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Referencias'], ['material', 'Material propio'], ['sonido', 'Música con licencia']]
 interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null; vid?: string | null }
 const CAT = catalogo as ItemCatalogo[]
 const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-xs'
@@ -24,7 +27,8 @@ const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-
 function aAdjunto(it: ItemBiblioteca): Adjunto {
   const c = it.contenido || {}
   const extra = [c.colores?.length ? `Colores: ${c.colores.join(', ')}` : '', c.fuentes?.length ? `Fuentes: ${c.fuentes.join(', ')}` : ''].filter(Boolean).join(' · ')
-  return { clave: it.id, tipo: it.tipo, nombre: it.nombre, texto: [c.texto, it.descripcion, extra].filter(Boolean).join('\n').slice(0, 4000), url: (c.url as string) || it.preview_url || undefined, ...(Array.isArray(c.urls) ? { urls: c.urls as string[] } : {}) }
+  return { clave: it.id, tipo: it.tipo, nombre: it.nombre, texto: [c.texto, it.descripcion, extra].filter(Boolean).join('\n').slice(0, 4000), url: (c.url as string) || it.preview_url || undefined, ...(Array.isArray(c.urls) ? { urls: c.urls as string[] } : {}),
+    referente: referenteDeArchivo(it) }
 }
 
 function Imagen({ src, alt }: { src?: string | null; alt: string }) {
@@ -108,7 +112,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
 
   const Tarjeta = ({ it }: { it: ItemBiblioteca }) => (
     <div className={`flex h-full flex-col overflow-hidden rounded-lg border bg-white ${adjunto(it.id) ? 'border-accent ring-2 ring-accent/30' : 'border-border'}`}>
-      {(it.preview_url || it.contenido?.vid || ['personaje', 'archivo', 'marca', 'estilo', 'elemento'].includes(it.tipo)) && <div className="aspect-video flex-none bg-black">{it.contenido?.vid ? <Muestra vid={String(it.contenido.vid)} img={it.preview_url} titulo={it.nombre} /> : <Imagen src={it.preview_url} alt={it.nombre} />}</div>}
+      {(it.preview_url || it.contenido?.vid || ['personaje', 'archivo', 'marca', 'estilo', 'elemento'].includes(it.tipo)) && <div className="aspect-video min-h-0 flex-none overflow-hidden bg-black">{it.contenido?.vid ? <Muestra vid={String(it.contenido.vid)} img={it.preview_url} titulo={it.nombre} /> : <Imagen src={it.preview_url} alt={it.nombre} />}</div>}
       <div className="flex min-h-0 flex-1 flex-col gap-1 p-2">
         <p className="text-[11px] font-medium leading-tight">{it.nombre} {it.origen === 'sistema' && <span className="text-text-muted">· del sistema</span>}</p>
         {(it.descripcion || it.contenido?.texto) && <p className="line-clamp-3 text-[10px] leading-snug text-text-muted">{it.descripcion || it.contenido?.texto}</p>}
@@ -141,7 +145,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
         <input className="ml-auto w-48 rounded-lg border border-border px-2 py-1 text-xs" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} />
       </div>
 
-      {sec === 'elemento' ? (
+      {sec === 'material' ? <MaterialPropio adjuntos={adjuntos} alternar={alternar} /> : sec === 'elemento' ? (
         <div className="grid gap-2">
           <p className="text-[11px] text-text-muted">Piezas del catálogo oficial de HyperFrames (456). Adjunta las que quieras que el agente use; también puedes elegirlas en los ajustes de HyperFrames al crear el reel.</p>
           <Bento altoMax={620} info={92} items={CAT.filter((c) => c.t !== 'example' && (!q || `${c.n} ${c.ti} ${c.d} ${c.tags.join(' ')}`.toLowerCase().includes(q))).sort((a, b) => Number(!!b.vid) * 2 + Number(!!b.img) - Number(!!a.vid) * 2 - Number(!!a.img)).slice(0, 160)}

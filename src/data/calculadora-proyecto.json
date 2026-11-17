@@ -9,7 +9,7 @@
       "tumbaco",
       "cumbaya"
     ],
-    "detalle": "Flete de cada contenedor a la obra fuera de Quito y los valles: en la Costa se compra en Guayaquil, junto al puerto, y en Quito y valles en Quito",
+    "detalle": "Transporte, logística y maniobras de instalación de cada contenedor a la obra fuera de Quito y los valles: en la Costa el contenedor sale de Guayaquil, junto al puerto, y en la Sierra y la Amazonía de nuestro centro de acopio en Santa Rosa, Tambillo",
     "fuente": "321 (Byron, 2026-10-30)"
   },
   "operacion": {
@@ -35,6 +35,16 @@
     "url": "https://www.eluniverso.com/noticias/economia/casas-contenedores-una-solucion-inmobiliaria-que-se-abre-paso-en-ecuador-nota/"
   },
   "acabados": [
+    {
+      "id": "alto",
+      "nombre": "Alto",
+      "incluye": [
+        "Ventanal de aluminio con vidrio laminado",
+        "Gypsum resistente a la humedad y piso flotante",
+        "Agua caliente y cocina con muebles altos"
+      ],
+      "origen": "Modelo de costos de 321, acabado Alto (equivale a la categoría D de la tabla de Quito)"
+    },
     {
       "id": "lujo",
       "nombre": "Lujo",
@@ -273,7 +283,12 @@
       "Al avance de obra",
       "A la entrega"
     ],
-    "fuente": "321 (Byron, 2026-11-02): efectivo o transferencia sin recargo; tarjeta de crédito o débito con 6 % de recargo; desembolsos 50-30-10-10"
+    "cuenta": {"banco": "Produbanco", "tipo": "Cuenta corriente", "numero": "27059138411", "titular": "TRES DOS UNO SOLUCIONES INMOBILIARIAS SAS", "ruc": "1793232459001", "fuente": "321 (Byron, 2026-11-03)"},
+    "fuente": "321 (Byron, 2026-11-02): efectivo o transferencia sin recargo; tarjeta de crédito o débito con 6 % de recargo; desembolsos 50-30-10-10 (Byron, 2026-11-11: «50.30.10.10 es lo correcto»). Es la ÚNICA forma de pago de cargotectura: la leen la calculadora, la tarjeta de pago, el PDF y la condición normal de /api/publico/reserva"
+  },
+  "resumen": {
+    "nota": "Resumen de 20 segundos de /cargotectura (Byron, 2026-11-04): ejemplo con el módulo de renta más rentable de esta ciudad.",
+    "ciudad": "cumbaya"
   },
   "garantia": {
     "texto": "Garantía limitada contra defectos de construcción y de materiales, por el plazo y el alcance que quedan por escrito en el contrato de cada obra. No cubre el desgaste normal, el mal uso, la falta de mantenimiento, las modificaciones hechas por terceros ni los daños por eventos de la naturaleza o fuerza mayor.",

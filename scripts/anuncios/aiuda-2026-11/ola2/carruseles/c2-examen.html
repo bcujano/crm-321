@@ -1,0 +1,65 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!-- Carrusel c2 · TEST · 6 láminas 1080×1350. Preguntas tomadas tal cual del diagnóstico real (src/lib/pagina/regalos-propios.ts). -->
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1350px;overflow:hidden;background:#0f2b26;color:#eaf4ef;font-family:'Space Grotesk',sans-serif}
+section{display:none;position:absolute;inset:0;padding:120px 84px}
+section.on{display:block}
+.area{display:inline-block;font-size:30px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#0f2b26;background:#7ee0b5;padding:10px 20px;border-radius:8px}
+h1{font-family:Newsreader,serif;font-weight:500;font-size:112px;line-height:.98;letter-spacing:-1.5px;margin-top:44px}
+h1 em{color:#7ee0b5}
+.q{font-family:Newsreader,serif;font-weight:500;font-size:82px;line-height:1.04;letter-spacing:-.8px;margin-top:60px;max-width:900px}
+.op{display:flex;gap:28px;margin-top:80px}
+.op span{flex:0 0 auto;font-size:40px;font-weight:700;border:3px solid #eaf4ef;border-radius:999px;padding:18px 48px}
+p{font-size:36px;line-height:1.38;color:#c3d9cf;max-width:880px}
+.pie{position:absolute;left:84px;right:84px;bottom:84px;display:flex;justify-content:space-between;align-items:center}
+.pag{font-size:30px;color:#8fb3a4}
+.logo{height:48px;filter:brightness(0) invert(1)}
+.pal{display:inline-block;margin-top:50px;background:#7ee0b5;color:#0f2b26;font-weight:700;font-size:38px;padding:20px 34px;border-radius:999px}
+</style></head><body>
+
+<section data-n="1">
+ <span class="area">examen de 3 minutos</span>
+ <h1>¿Tu negocio pasaría este examen <em>sin ti?</em></h1>
+ <p style="margin-top:50px">Cuatro de las doce preguntas del diagnóstico de tu área comercial. Contesta con honestidad: nadie te está viendo.</p>
+</section>
+
+<section data-n="2">
+ <span class="area">atención</span>
+ <div class="q">¿Respondes los WhatsApp en menos de 5 minutos, también de noche y los fines de semana?</div>
+ <div class="op"><span>Sí</span><span>No</span></div>
+</section>
+
+<section data-n="3">
+ <span class="area">seguimiento</span>
+ <div class="q">¿Cada cliente que no compró recibe un seguimiento programado?</div>
+ <div class="op"><span>Sí</span><span>No</span></div>
+</section>
+
+<section data-n="4">
+ <span class="area">datos</span>
+ <div class="q">¿Sabes de qué red o anuncio llegó cada cliente?</div>
+ <div class="op"><span>Sí</span><span>No</span></div>
+</section>
+
+<section data-n="5">
+ <span class="area">dirección</span>
+ <div class="q">¿El negocio sigue vendiendo si tú te ausentas una semana?</div>
+ <div class="op"><span>Sí</span><span>No</span></div>
+</section>
+
+<section data-n="6">
+ <span class="area">tu puntaje</span>
+ <h1 style="font-size:96px">Faltan ocho preguntas.</h1>
+ <p style="margin-top:44px">Son 12 en total, 3 minutos. Sales con tu puntaje en atención, seguimiento, datos y dirección, y qué arreglar primero. Gratis.</p>
+ <span class="pal">Escríbenos TEST por WhatsApp</span>
+</section>
+
+<div class="pie"><span class="pag" id="pag"></span><img class="logo" src="../../../../../public/pagina/byroncujano/logo-aiuda.png"></div>
+<script>
+const n = +(location.hash.slice(1) || 1), s = document.querySelectorAll('section');
+s.forEach(x => x.classList.toggle('on', +x.dataset.n === n));
+document.getElementById('pag').textContent = n + ' / ' + s.length;
+</script>
+</body></html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<!-- Ola 3 · o3-r2 · DIBUJOS · recreación de matisenese (el programa que el público ya usa, manejado con IA).
+     Versión honesta: la IA no abrió AutoCAD; entregó el archivo DXF y lo que se ve son sus 55 entidades reales
+     (assets/cad.svg sale de ../../demo/plano.dxf con reels/dxf-a-svg.mjs). Se genera index.html metiendo assets/cad.svg en el lugar de <!--CAD--> -->
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;700&family=IBM+Plex+Mono:wght@500&display=swap');
+:root{--fondo:#0e1116;--tinta:#f2f2f2;--acento:#ffd84d}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--fondo)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--fondo);font-family:'IBM Plex Sans',sans-serif;color:var(--tinta)}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 1000px}
+#lienzo{position:absolute;left:10px;top:620px;width:1060px;height:780px;background:#05070a;border:2px solid #2a313b}
+#lienzo svg{width:100%;height:100%}
+#barra{position:absolute;left:10px;top:572px;width:1060px;height:48px;background:#1b2028;border:2px solid #2a313b;border-bottom:0;font-family:'IBM Plex Mono',monospace;font-size:30px;color:#c8d0da;padding:4px 18px}
+#cmd{position:absolute;left:10px;top:1402px;width:1060px;height:56px;background:#1b2028;border:2px solid #2a313b;border-top:0;font-family:'IBM Plex Mono',monospace;font-size:30px;color:#9fb0c3;padding:8px 18px}
+.line{position:absolute;left:84px;width:912px;font-weight:700;font-size:70px;line-height:1.08;letter-spacing:-1px;top:200px}
+.line em{font-style:normal;color:var(--acento)}
+.w{display:inline-block}
+#pal{position:absolute;left:84px;top:1540px;background:var(--acento);color:#0e1116;font-weight:700;font-size:48px;padding:24px 40px;border-radius:999px}
+#nota{position:absolute;left:84px;top:1670px;font-size:30px;color:#8792a0;width:912px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+ <div id="cam" class="clip" data-start="0" data-duration="15">
+  <div id="barra">plano.dxf · MUROS · PUERTAS · TEXTO</div>
+  <div id="lienzo"><!--CAD--></div>
+  <div id="cmd">Comando: ABRIR plano.dxf</div>
+ </div>
+ <div id="l1" class="line clip" data-start="0" data-duration="3.3"><span class="w">Le</span> <span class="w">pedí</span> <span class="w">a</span> <span class="w">una</span> <span class="w">IA</span> <span class="w">un</span> <span class="w">plano</span> <span class="w">para</span> <span class="w"><em>AutoCAD.</em></span></div>
+ <div id="l2" class="line clip" data-start="3.1" data-duration="2.8"><span class="w">No</span> <span class="w">dibujé</span> <span class="w"><em>ni una línea.</em></span></div>
+ <div id="l3" class="line clip" data-start="5.7" data-duration="3.2" style="font-size:62px"><span class="w">41</span> <span class="w">líneas,</span> <span class="w">7</span> <span class="w">puertas</span> <span class="w">y</span> <span class="w">7</span> <span class="w">textos,</span> <span class="w">cada</span> <span class="w">cosa</span> <span class="w">en</span> <span class="w"><em>su capa.</em></span></div>
+ <div id="l4" class="line clip" data-start="8.7" data-duration="2.9"><span class="w">Tú</span> <span class="w">lo</span> <span class="w">abres,</span> <span class="w">lo</span> <span class="w">revisas</span> <span class="w">y</span> <span class="w"><em>lo corriges.</em></span></div>
+ <div id="l5" class="line clip" data-start="11.4" data-duration="3.6" style="font-size:62px"><span class="w">Te</span> <span class="w">regalo</span> <span class="w">el</span> <span class="w">archivo</span> <span class="w">y</span> <span class="w">cómo</span> <span class="w"><em>pedírselo a la IA.</em></span></div>
+ <div id="pal" class="clip" data-start="11.8" data-duration="3.2">Escríbenos DIBUJOS</div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+gsap.set(".w", { opacity: 0 }); gsap.set("#l1 .w", { opacity: 1 });
+gsap.set(["#pal"], { opacity: 0 });
+function entra(sel, t) { tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t); }
+function sale(sel, t) { tl.to(sel + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t); }
+// fotograma 0: el lienzo ya tiene los muros del contorno (gancho visible); el resto aparece entidad por entidad
+const ents = gsap.utils.toArray(".ent");
+gsap.set(ents.slice(8), { opacity: 0 });
+tl.fromTo(ents.slice(8), { opacity: 0 }, { opacity: 1, duration: 0.06, ease: "none", stagger: 0.085 }, 0.4);
+tl.fromTo("#cmd", { opacity: 0.6 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.2);
+tl.to("#cam", { scale: 1.12, duration: 3.0, ease: "power2.inOut" }, 0.2);
+sale("#l1", 3.0); entra("#l2", 3.2);
+tl.to("#cam", { scale: 1.32, x: 120, y: 60, duration: 1.2, ease: "power2.inOut" }, 3.2);
+sale("#l2", 5.6); entra("#l3", 5.8);
+tl.to("#cam", { scale: 1.0, x: 0, y: 0, duration: 0.8, ease: "power2.inOut" }, 5.7);
+sale("#l3", 8.6); entra("#l4", 8.8);
+tl.to("#cam", { scale: 1.18, x: -140, y: 40, duration: 1.4, ease: "power2.inOut" }, 8.8);
+sale("#l4", 11.3); entra("#l5", 11.5);
+tl.to("#cam", { scale: 0.92, x: 0, y: -30, duration: 0.8, ease: "power2.inOut" }, 11.3);
+tl.fromTo("#pal", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 11.9);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

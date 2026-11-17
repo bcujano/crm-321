@@ -9,6 +9,7 @@ import { createActivity } from '@/lib/leads-service'
 import { notificar, enviarWhatsApp } from '@/lib/notificar'
 import { landingsUrl } from '@/lib/empresa'
 import { enviarEventoMeta } from '@/lib/academy/capi'
+import { pixelDePagina } from './base'
 import { capturarOrdenPaypal, crearOrdenPaypal, paypalConfigurado } from './paypal'
 import { generarInformeLote, type DatosInforme } from './informe-lote'
 import { leerCatalogo, leerPagina } from './servidor'
@@ -109,8 +110,9 @@ export async function confirmarCompra(id: string, p: { pasarelaId?: string; resp
   // Meta: la compra se cuenta desde el servidor (el navegador ya está en la pasarela). Mismo Pixel que la página.
   void (async () => {
     const { data: v } = await db().from('pagina_visitantes').select('nombre,telefono,email,pagina_slug').eq('id', c.visitante_id).maybeSingle()
+    const pixelId = pixelDePagina(v?.pagina_slug ? (await leerPagina(v.pagina_slug)).pagina?.ajustes : null)
     await enviarEventoMeta({ evento: 'Purchase', eventId: `compra-${id}`, url: `${landingsUrl()}/${v?.pagina_slug || ''}`, nombre: v?.nombre, telefono: v?.telefono, email: v?.email,
-      valor: Number(c.monto) || 0, contenido: c.codigo, contenidoId: c.codigo, categoria: 'pagina_personal', pixelId: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID })
+      valor: Number(c.monto) || 0, contenido: c.codigo, contenidoId: c.codigo, categoria: 'pagina_personal', pixelId })
   })().catch(() => undefined)
   return entregar(id)
 }

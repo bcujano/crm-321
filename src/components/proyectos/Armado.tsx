@@ -15,6 +15,10 @@ const CUERPO = '#1d2a24'
 const MADERA = '#b98350'
 const MADERA_OSC = '#8f6238'
 const CALENDULA = '#fcbd1c'
+// Rotulado de oferta (Black Friday): negro, crema y latón, como un contenedor real con su marca.
+const NEGRO = '#0b0a0f'
+const CREMA = '#fdf8ec'
+const LATON = '#c9a35a'
 
 // Contenedor en su lugar final: x 400–880, y 420–590 (sobre plintos hasta el suelo, y 600).
 const X0 = 400, Y0 = 420, W = 480, H = 170
@@ -65,7 +69,9 @@ function Unidad({ x, y }: { x: number; y: number }) {
   )
 }
 
-export default function Armado({ abierta = false }: { abierta?: boolean }) {
+/** `rotulo`: el contenedor llega rotulado con la oferta vigente (p. ej. «Black Friday» y «Hasta el 27 de noviembre de 2026»).
+ *  Solo cambia la piel de acero que se ve hasta que se abre a la luz; la animación es la misma. Sin rótulo, el contenedor verde de siempre. */
+export default function Armado({ abierta = false, rotulo = null }: { abierta?: boolean; rotulo?: { marca: string; fecha: string } | null }) {
   const [vista, setVista] = useState(VISTA_ANCHA)
   useEffect(() => {
     const mq = window.matchMedia('(orientation: portrait)')
@@ -204,11 +210,29 @@ export default function Armado({ abierta = false }: { abierta?: boolean }) {
         </g>
         {/* La piel de acero del contenedor que llega: se enrolla hacia arriba y descubre la suite */}
         <g data-a="piel">
-          <rect x={X0} y={Y0} width={W} height={H} rx="3" fill={PINO} stroke={CARBON} strokeWidth="4" />
-          {Array.from({ length: 23 }, (_, i) => <rect key={i} x={X0 + 10 + i * 20} y={Y0 + 10} width="7" height={H - 20} fill={PINO_CLARO} />)}
-          <rect x={X0} y={Y0} width={W} height="10" fill="#004f29" />
-          <rect x={X0} y={Y0 + H - 10} width={W} height="10" fill="#004f29" />
-          {[X0 + W - 70, X0 + W - 40].map((x) => <path key={x} d={`M${x} ${Y0 + 14} V${Y0 + H - 14}`} stroke={CARBON} strokeWidth="4" />)}
+          {rotulo ? (
+            <>
+              {/* Acero negro con su corrugado apenas visible, rieles y esquineros de latón y el rótulo grande en crema */}
+              <rect x={X0} y={Y0} width={W} height={H} rx="3" fill={NEGRO} stroke={CARBON} strokeWidth="4" />
+              {Array.from({ length: 23 }, (_, i) => <rect key={i} x={X0 + 10 + i * 20} y={Y0 + 10} width="7" height={H - 20} fill="#17151d" />)}
+              <rect x={X0} y={Y0} width={W} height="8" fill={LATON} />
+              <rect x={X0} y={Y0 + H - 8} width={W} height="8" fill={LATON} />
+              {[[X0, Y0], [X0 + W - 16, Y0], [X0, Y0 + H - 16], [X0 + W - 16, Y0 + H - 16]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="16" height="16" fill={LATON} stroke={NEGRO} strokeWidth="2" />)}
+              <text x={X0 + W / 2} y={Y0 + 98} textAnchor="middle" fill={CREMA} fontSize="66" textLength={W - 64} lengthAdjust="spacingAndGlyphs"
+                style={{ fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800, letterSpacing: '-0.01em' }}>{rotulo.marca.toUpperCase()}</text>
+              <path d={`M${X0 + 32} ${Y0 + 116} H${X0 + W - 32}`} stroke={LATON} strokeWidth="1.5" />
+              <text x={X0 + W / 2} y={Y0 + 140} textAnchor="middle" fill={LATON} fontSize="17" letterSpacing="4"
+                style={{ fontFamily: 'var(--font-inter), sans-serif', fontWeight: 500 }}>{rotulo.fecha.toUpperCase()}</text>
+            </>
+          ) : (
+            <>
+              <rect x={X0} y={Y0} width={W} height={H} rx="3" fill={PINO} stroke={CARBON} strokeWidth="4" />
+              {Array.from({ length: 23 }, (_, i) => <rect key={i} x={X0 + 10 + i * 20} y={Y0 + 10} width="7" height={H - 20} fill={PINO_CLARO} />)}
+              <rect x={X0} y={Y0} width={W} height="10" fill="#004f29" />
+              <rect x={X0} y={Y0 + H - 10} width={W} height="10" fill="#004f29" />
+              {[X0 + W - 70, X0 + W - 40].map((x) => <path key={x} d={`M${x} ${Y0 + 14} V${Y0 + H - 14}`} stroke={CARBON} strokeWidth="4" />)}
+            </>
+          )}
         </g>
       </g>
 

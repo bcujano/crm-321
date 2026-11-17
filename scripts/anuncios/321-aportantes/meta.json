@@ -1,0 +1,184 @@
+{
+ "_leeme": "Aportantes de terreno en Meta (sesión «Anuncios 321: aportantes de terreno»). TODO EN BORRADOR, sin publicar: nada gasta hasta el «dale» de Byron (activa la sesión madre). 2026-11-12 noche: Byron RECHAZÓ AP-01 a AP-08 («blandas, tibias»); quedan archivadas. Tanda v2: seis carteles (carteles.py) puestos en seis de los mismos anuncios en borrador; el reel PROYECTO y el carrusel POTENCIAL los hacen las fábricas del CRM (encargar.py).",
+ "cuenta": "Le Paysage Properties 459024445362530 · página 108060001396487 · Instagram 17841445688986577",
+ "campana": {
+  "id": "120253386711390220",
+  "nombre": "321 · Aportantes de terreno · WhatsApp · pauta (BORRADOR, no activar sin el dale de Byron)",
+  "objetivo": "OUTCOME_ENGAGEMENT",
+  "fin": null
+ },
+ "conjunto": {
+  "id": "120253386714060220",
+  "presupuesto_diario_usd_propuesto": 2,
+  "optimiza": "CONVERSATIONS (WhatsApp +593 96 397 0078)",
+  "publico": "radio de 35 km alrededor de Quito (-0,1807, -78,4678): Quito y los valles · edad 30–65 como sugerencia (mínimo firme 25) · Advantage+ audiencia · sin intereses",
+  "valles_dentro_del_radio_km": {
+   "Cumbayá": 4.6,
+   "Tumbaco": 8.2,
+   "Puembo": 12.2,
+   "Conocoto": 12.5,
+   "Pifo": 15.6,
+   "Sangolquí": 16.8,
+   "Amaguaña": 22.2,
+   "Calderón": 10.1,
+   "San Antonio": 19.2,
+   "Guayllabamba": 19.6,
+   "El Quinche": 20.8
+  },
+  "fuera_del_radio_km": {
+   "Machachi": 38.0,
+   "Cayambe": 43.7
+  },
+  "solo_para": "desarrollo inmobiliario en Quito y valles. Cargotectura en lugares turísticos va en otro conjunto (no creado)."
+ },
+ "presupuesto": "Propuesta: $2 al día. Origen: Black Friday 321 lleva 23 conversaciones de WhatsApp por $8,42 = $0,37 cada una (lectura de Meta del 12-nov, docs/handoff/anuncios.md). $2 ÷ $0,37 = 5,4 conversaciones al día SI este público costara lo mismo; no hay dato propio de dueños de terreno (0 leads de aportantes en el CRM), así que el costo real se sabe recién al correr. Con $2 Meta no prueba 8 anuncios: encender 4.",
+ "antes_de_publicar": [
+  "Byron aprueba la tanda v2 (Biblioteca, Carruseles y Animaciones y reels). AP2-01 habla en primera persona como Byron.",
+  "Byron confirma la frase legal de AP2-04: «tu terreno no pasa a nombre de 321: entra a un fideicomiso que administra una fiduciaria».",
+  "El agente de WhatsApp conoce las 8 palabras, marca al lead como aportante, no le pide el 50 % de dinero y pide zona, tamaño (desde 600 m²), escrituras y precio que espera.",
+  "Publicar solo los anuncios elegidos de `anuncios_v2`. Los dos de `archivado_v1` no se publican.",
+  "Techo de pauta: $6 al día entre las tres marcas; Black Friday 321 usa $3 hasta el 27-nov."
+ ],
+ "anuncios_v2": {
+  "ap2-socio": "120253386768760220",
+  "ap2-parado": "120253386766940220",
+  "ap2-aporte": "120253386756990220",
+  "ap2-opciones": "120253386779250220",
+  "ap2-califica": "120253386775380220",
+  "ap2-obra": "120253386780410220"
+ },
+ "creativos_v2": {
+  "ap2-socio": "1189356200429930",
+  "ap2-parado": "2930780767304685",
+  "ap2-aporte": "1448902630007232",
+  "ap2-opciones": "2373580906766402",
+  "ap2-califica": "2617999972010334",
+  "ap2-obra": "1564587722063708"
+ },
+ "anuncios_v1": {},
+ "archivado_v1": {
+  "anuncios_que_siguen_con_creativo_v1_NO_PUBLICAR": {
+   "ap-potencial": "120253386762730220",
+   "ap-dibujo": "120253386781840220"
+  },
+  "creativos": {
+   "ap-socio": "1633395901601769",
+   "ap-potencial": "2572386296581466",
+   "ap-parado": "2067474187298307",
+   "ap-byron": "1505105434859095",
+   "ap-califica": "1696548718566757",
+   "ap-opciones": "1814439736522754",
+   "ap-equipo": "2243864249877469",
+   "ap-dibujo": "1452460736404053"
+  },
+  "creativos_primera_version": {
+   "ap-socio": "1143332501625880",
+   "ap-potencial": "29938797789056419",
+   "ap-parado": "1126152110315310",
+   "ap-byron": "1649097607014021",
+   "ap-califica": "2395553294551066",
+   "ap-opciones": "917857294747830",
+   "ap-equipo": "2225190028378433",
+   "ap-dibujo": "1149075747499549"
+  },
+  "recomendadas": {
+   "ap-opciones": "AP-06. Lleva lo que Byron aprobó como argumento central: tres salidas y siempre fideicomiso. La imagen lo dice igual que el texto.",
+   "ap-califica": "AP-05. Los cuatro requisitos escritos en la imagen (Quito o valles, 600 m², escrituras, precio que espera): con $2 al día filtra antes del clic.",
+   "ap-socio": "AP-01. La propuesta directa, la más parecida a lo que más anuncian los referentes; foto de terreno entera y limpia, con zona, mínimo y fideicomiso.",
+   "ap-parado": "AP-03. Entra por la situación del dueño (herencia o terreno guardado), no por la oferta; foto amplia de terreno, sin nada cortado."
+  },
+  "no_recomendadas": {
+   "ap-byron": "AP-04. Texto en primera persona: necesita el visto bueno de Byron.",
+   "ap-potencial": "AP-02. La foto (borde de vía con camión y basura) es la menos cuidada; la revisión sin costo depende de la normativa de Quito.",
+   "ap-equipo": "AP-07. La imagen habla de obra, no de lo que gana el dueño; sirve de reemplazo.",
+   "ap-dibujo": "AP-08. Foto a contraluz con postes y cables cruzando el dibujo: la más débil a la vista."
+  }
+ },
+ "fabricas": {
+  "ap2-proyecto": {
+   "codigo": "AP2-03",
+   "tipo": "reel",
+   "pieza_id": "dc0ebb2d-870b-498d-bd9e-b82e6e407e28",
+   "estilo": "planta-con-personitas",
+   "palabra": "PROYECTO",
+   "titulo": "Tres hermanos. Un terreno. Nadie se pone de acuerdo."
+  },
+  "ap2-potencial": {
+   "codigo": "AP2-08",
+   "tipo": "carrusel",
+   "pieza_id": "9bf6fc8d-fde3-4093-a0de-a8b6e20d5d8a",
+   "estilo": "infografia-de-papel-carrusel",
+   "palabra": "POTENCIAL",
+   "titulo": "Antes de venderlo barato, mira lo que cabe ahí"
+  },
+  "reel-socio": {
+   "codigo": "AP2-09",
+   "tipo": "reel",
+   "pieza_id": "e8af2279-93f7-429b-93f8-0175b4ae5eb1",
+   "estilo": "duo-de-pizarra",
+   "palabra": "SOCIO",
+   "titulo": "No compro tu terreno. Te hago socio."
+  },
+  "reel-parado": {
+   "codigo": "AP2-10",
+   "tipo": "reel",
+   "pieza_id": "fbc0fdbc-45a2-4ec1-b86f-594d315b9ed5",
+   "estilo": "planta-con-personitas",
+   "palabra": "PARADO",
+   "titulo": "¿Cuántos años pagando predial por un terreno vacío?"
+  },
+  "reel-obra": {
+   "codigo": "AP2-11",
+   "tipo": "reel",
+   "pieza_id": "a348856f-9aac-48fc-b2e7-c7c782890236",
+   "estilo": "presentador-maestro-jose",
+   "palabra": "OBRA",
+   "titulo": "Ese terreno lleva años esperando la máquina."
+  },
+  "reel-aporte": {
+   "codigo": "AP2-12",
+   "tipo": "reel",
+   "pieza_id": "a68951ff-9eb7-45f4-87c8-7511c40ff128",
+   "estilo": "duo-de-pizarra",
+   "palabra": "APORTE",
+   "titulo": "¿Y si aporto mi terreno y no me pagan?"
+  },
+  "reel-obra-b": {
+   "codigo": "AP2-11B",
+   "tipo": "reel",
+   "pieza_id": "f39db3fb-d94c-43f9-8072-789e13cad877",
+   "estilo": "presentador-maestro-jose",
+   "palabra": "OBRA",
+   "titulo": "Ese terreno lleva años esperando la máquina (corregido)"
+  }
+ },
+ "plan_de_pauta": "Byron, 2026-11-16: «ahorita no vamos a mandar anuncios, los creativos los vamos a usar como orgánico primero y de ahí lanzamos pauta a los ganadores» · «reels carruseles historias». Reels y carrusel al feed de 321; los seis carteles a historias; la pauta de aportantes queda para los ganadores. Ver `organico` y programar.py. Los borradores de Meta se quedan como están.",
+ "organico": {
+  "publicados_2026-11-16": {
+   "nota": "Byron los aprobó en el CRM la noche del 15-nov y salieron los cuatro el mismo día (Instagram y Facebook). Se miden a las 72 h: jueves 19-nov.",
+   "AP2-03 PROYECTO": {
+    "hora_ec": "06:30",
+    "instagram": "18136913602663536",
+    "facebook": "4598438113744339"
+   },
+   "AP2-09 SOCIO": {
+    "hora_ec": "08:00",
+    "instagram": "18062999273546714",
+    "facebook": "1156799793400810"
+   },
+   "AP2-10 PARADO": {
+    "hora_ec": "10:22",
+    "instagram": "17966533881251951",
+    "facebook": "1728420602126273"
+   },
+   "AP2-11 OBRA": {
+    "hora_ec": "12:30",
+    "instagram": "18135613465854344",
+    "facebook": "2609617536209030",
+    "falla": "salió con «321 Negocios Inmobiliario» y una conversación inventada («Está en Puembo, tiene 900 m²») en el chat del cierre"
+   }
+  },
+  "calendario_por_aprobar": "programar.py --ver (feed 16:30, una al día: APORTE 18-nov, POTENCIAL 19-nov, OBRA corregido 20-nov · historias 10:00, una al día del 17 al 22-nov: CALIFICA, APORTE, SOCIO, PARADO, OPCIONES, OBRA)",
+  "medicion": "Reels y carrusel: a las 72 h contra la mediana de la cuenta por formato, más los mensajes con la palabra. Historias: respuestas y mensajes con la palabra; no hay mediana comparable para historias, así que no se fija umbral. SOCIO, PARADO, APORTE y OBRA son palabra de un reel y de una historia a la vez: la palabra mide el concepto, no el formato."
+ }
+}

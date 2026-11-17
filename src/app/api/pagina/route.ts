@@ -100,6 +100,7 @@ function limpiarAjustes(a: Partial<Ajustes> | undefined): Ajustes {
     },
     whatsapp: txt(x.whatsapp, 20).replace(/\D/g, ''),
     mensaje_whatsapp: txt(x.mensaje_whatsapp, 300),
+    pixel_id: txt(x.pixel_id, 20).replace(/\D/g, ''),
     iva_pct: num(x.iva_pct, 0, 30),
     recargo_tarjeta_pct: num(x.recargo_tarjeta_pct, 0, 20),
     // Las demos no se abren desde el panel hasta terminar el aislamiento entre empresas (doc 35 §5).

@@ -1,0 +1,143 @@
+# HANDOFF · Infraestructura (Supabase, n8n, Railway, Vercel, Git)
+
+> **LEER si** vas a tocar n8n, Railway, Supabase, Vercel, DNS, variables de entorno, workflows programados o el estado de `main`.
+> **Dueño:** la sesión «gerente de servidores». Las demás sesiones **no editan ni publican workflows de n8n** sin avisarle
+> y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
+> Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
+
+## 2026-11-13 · Migración a R2 CERRADA: Storage de Supabase de 3,97 GB a 131 MB
+- **Qué se hizo (con el «Sí, reescribe» de Byron):** (1) Fábrica de reels ya escribe a R2 y su cola quedó con 0 direcciones de Supabase; (2) reescribí las URLs `…supabase.co/storage/v1/object/public/{ai-generated-ads,academy-medios}/` → `${R2_PUBLIC_URL}/<bucket>/` en **459 filas**: `publicaciones_programadas` 73, `publicaciones_eventos` 179, `estudio_biblioteca` 207 (0 fallos; solo cambia el prefijo, la ruta es la misma); (3) borré de Supabase **2.255 archivos / 3.836 MB** de `ai-generated-ads`, cada uno verificado en R2 con el mismo tamaño y sin ninguna referencia (ni URL ni ruta) en las 130 tablas.
+- **Respaldos y reversa:** filas originales en `C:\dev\respaldo-supabase\filas-antes-de-reescribir-a-r2-2026-11-13.json` (tabla, id, columnas antes). Copia íntegra en R2 (2.440 archivos). Guion de reescritura/borrado en el scratchpad de la sesión (se rehace con `scripts/r2-reescribir-cola.mts` como base).
+- **Quedó en Supabase a propósito (131 MB):** `campanas/` (no borrar antes del 16-nov), `anuncios/`, `pruebas/` y todo `academy-medios` (cursos, regalos, ebooks: son públicos y r2.dev tiene tope de tráfico; migrar cuando exista dominio propio para R2).
+- **ABIERTO, dueños de cada área:** ~37 archivos de la app todavía **suben a Supabase Storage** (Academy, landings, página personal, documentos de leads/obras, estudio, sitio, ebooks). Son archivos chicos y el crecimiento será lento, pero cada dueño debería moverlos a R2 (el motor ya tiene `motor/r2.py`; `src/app/descarga/[...ruta]` ya lee de ambos). Vigilar Storage < 1 GB.
+- **Plan gratis:** con 131 MB Storage ya cabe. Falta que Byron baje el plan en Supabase (Billing → Change plan) cuando quiera; antes del 11-dic. Egress y base se leyeron sanos el 11-nov.
+
+## 2026-11-12 (tarde) · Estado: CI en rojo, DNS de n8n intermitente, migración a R2
+- **`gh` listo** (sesión de Byron como `bcujano`). **La revisión automática de `main` está en rojo en las últimas 8 corridas** (desde `828c56c4`, 11-nov). Causa (ADS la leyó del registro): regla «rutas con sesión que usan `getServiceClient()`» en `cron/director` (b1d288b5, Marketing), `cron/metricas` (c1bc0a33, Marketing) y `leads/[id]` (73ebabd3, Seguimiento). Dueños avisados; no son de Infraestructura. Pruebas: 416 pasan.
+- **n8n con DNS intermitente (`EAI_AGAIN`)** desde las 22:26 UTC del 12-nov: Seguimiento V6.1, Motor, Post Pro y Academy fallan en ticks alternos (el siguiente tick sale bien; no se pierde dato, se retrasa). Segunda vez (la primera: 11-nov 04:46–05:32 UTC, 45 min seguidos). Resuelven bien desde la PC; es el resolvedor del contenedor de Railway. Propuesta pendiente de Byron: activar reintento (3 intentos, 5 s) en los nodos HTTP que llaman a crm/academy/postpro de esos 4 workflows, con respaldo previo; y/o abrir caso con Railway.
+- **HECHO 2026-11-12 (con el «activa» de Byron): reintentos ante DNS en n8n** (3 intentos, 5 s entre cada uno), publicados. Respaldo = versión anterior de cada workflow en su historial; **reversa**: `restore_workflow_version` con el id indicado y publicar.
+  - «Seguimiento Automático V6.1» (`xBmNcOiaWP9YxBCP`): reintento en Obtener Seguimientos, Buscar en Chatwoot, Listar Convs Contacto, Registrar Envío CRM y Marcar Enviado CRM. **NO** en «Enviar por Chatwoot» (un reintento tras un error posterior al envío duplicaría el mensaje al cliente). Versión anterior: `f2c14d46-eb13-41a9-bd7d-ad3567710e79`; activa ahora `643c15ff-366a-44a9-91b2-ed40961227a5`.
+  - «iAcademy · Seguimientos» (`X32qzNOZqxwg9t0Q`): reintento en la llamada al cron de Academy. Anterior `033ea83f-eea0-4e38-9282-8477cd44c8b4`; activa `4ef1061c-184f-4f15-8d13-19f05ae78f8f`.
+  - «321 Contenido IA – Motor» (`Kl0fYMqT2vCYB8Kv`): Ejecutar Motor de 2 a 3 intentos. Anterior `7935a516-e71d-4a78-839d-4b6f918bb6ee`; activa `c7e8a6cd-683c-406b-8615-f63e18bfadc1`.
+  - **NO se tocó «Post Pro – Publicar Programadas»** (`EUOjH9vDVTkvaGnl`): su fallo habitual es el «Reel timeout» de 166 s; un reintento repetiría una publicación a medias. Se queda como está hasta que Marketing arregle el timeout.
+  - Por qué un reintento ayuda: el error `EAI_AGAIN` ocurre ANTES de que la petición salga (no se pudo ni resolver el nombre), así que repetirla es seguro; y como el fallo es de unos segundos, el segundo o tercer intento casi siempre pasa. No sirve contra un corte largo (45 min el 11-nov).
+- **Vercel: no compilar cuando solo cambia documentación (2026-11-12).** `vercel.json` ahora tiene `ignoreCommand`: compara con el último despliegue exitoso (`VERCEL_GIT_PREVIOUS_SHA`) y salta la compilación si lo único que cambió está en `docs/`, `sql/`, `.github/`, `.claude/` o son `*.md`. Probado con commits reales: solo-docs → salta; código, o mezcla de código y docs → compila; variable vacía o SHA inexistente → compila (falla hacia lo seguro). Motivo: el gasto de Vercel era casi todo minutos de compilación ($5,91 de $6,32) por subidas de HANDOFF. **Ojo para todas las sesiones:** un cambio solo de `docs/` o `sql/` ya NO genera despliegue; si algo de ahí debe verse en producción (no debería), tocar también un archivo de código. `scripts/revisar-repo.mjs` falla en Windows por comillas (corre bien en el CI de Linux): arreglo pendiente de quien lo mantenga.
+- **CI de `main` en verde otra vez (2026-11-12 ~19:45):** las 3 rutas con `getServiceClient()` fueron corregidas por sus dueños (commit f6b89a76 y anteriores) y las dos últimas corridas pasan.
+- **Reintentos en n8n:** primer resultado: tras publicarlos, en ~30 min solo falló «Post Pro – Publicar Programadas» (el que NO se tocó); Seguimiento, Motor y Academy sin errores.
+- **Cuenta de servicio de Google (para re-compartir la hoja «DATA 321 INMO»):** `crm-321-calendar@agentes-ia-2.iam.gserviceaccount.com` (es un correo, no un secreto). Debe tener «Editor» sobre la hoja; sin eso `appendFollowUpLog` da «The caller does not have permission» (no bloquea el envío).
+- **Migración a R2:** copia re-sincronizada (R2 = Supabase, 0 faltantes; la fábrica sigue creando archivos nuevos en Supabase). Cola: de 137 filas con Supabase se pasó a 74, todas de la fábrica `ia` (41 pendiente, 33 por_aprobar). Black Friday orgánico, anuncios-321/byron/aiuda: ya en R2. Supabase Storage hoy ≈3,8 GB; objetivo <1 GB.
+
+## 2026-11-11 (noche) · Meta de Byron: volver a los límites del plan gratis (Pro fue solo la salida de emergencia)
+**Corrección:** el 402 NO fue el cambio de plan; fue el bloqueo por pasar los límites gratis. Byron pasó a Pro para destrabar. Meta: bajar consumo
+hasta caber otra vez en el plan gratis y volver a él (el ciclo Pro termina el 11-dic).
+
+Límites gratis vs. hoy: base 500 MB (hoy 78 MB, ok) · **Storage 1 GB (hoy ≈4,4 GB)** · **Egress 5 GB + 5 GB en caché al mes (hoy ≈0,6 GB en el primer día
+del ciclo)**. El problema es el Storage y, por reflejo, la salida de datos (los videos se descargan).
+
+Storage por bucket (lectura por API, 2026-11-11): `ai-generated-ads` 4 188 MB · `post-pro-temp` 142 · `academy-medios` 40 · `clientes-documentos` 2.
+Dentro de `ai-generated-ads`: `contenido-ia/` 2 079 MB (1 266 archivos: 1 046 MB de piezas ya publicadas, ~1 020 MB de piezas pendientes/por aprobar/canceladas) ·
+`estudio/estilos` 1 021 (videos de ejemplo de cada estilo) · `estudio/guardados` 469 · `estudio/referencias` 260 · `estudio/originales` 90 · `estudio/archivos` 61 ·
+`estudio/material` 51 (banco de material: su sesión lo está sacando de Supabase hacia Drive) · `campanas` 61 · `reels` 59 · `anuncios` 25.
+
+**Hecho (nivel seguro, sin romper nada):** respaldo local de 131 archivos / 490 MB en `C:\dev\respaldo-supabase\<bucket>\<ruta>` (fuera del repo):
+117 archivos de piezas canceladas o con error (313 MB), 6 de `reels/` y `pruebas/` de más de 30 días (59 MB) y 8 temporales de abril en `post-pro-temp` (142 MB).
+Estado: respaldados Y **borrados de Supabase el 2026-11-11 con el visto bueno de Byron** (131 archivos, 514 MB; antes de borrar se verificó que cada uno existiera en el respaldo con el mismo tamaño). El respaldo está en `C:\dev\respaldo-supabase\` y copiado a Drive: `G:\My Drive\Respaldos 321\supabase-2026-11-11\` (131 archivos, 490 MB, verificado).
+**Cloudflare R2 (2026-11-11):** bucket `crm321-medios` creado (cuenta de Byron, ENAM), S3-compatible, 10 GB gratis y sin cobro por salida. Variables en Vercel (producción) y `.env.local`: `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, `R2_BUCKET` (cliente `@aws-sdk/client-s3`, region `auto`). Prueba de subir/leer/listar/borrar: OK. `CLOUDFLARE_TOKEN` (no sirve para R2) se borró de Vercel.
+- **Copia TERMINADA y VERIFICADA (2026-11-11 noche):** 2359 archivos, 3 806 MB (todo `ai-generated-ads` y `academy-medios`) con la MISMA ruta: clave R2 = `<bucket>/<ruta>`. Verificación independiente (lista de Supabase vs lista de R2): 0 faltantes, 0 con tamaño distinto. Supabase NO se toca hasta que el código apunte a R2. Los archivos que se creen en Supabase después de esta fecha (p. ej. olas nuevas de anuncios) hay que recopiarlos: scripts `copiar-r2.mjs` (idempotente: salta lo que ya está) y `verificar-r2.mjs` en el scratchpad de la sesión de infraestructura.
+- **Banco de material (confirmado 2026-11-11):** `ai-generated-ads/estudio/material/` (195 archivos, 51 MB) ya fue borrado de Supabase por esa sesión con el visto bueno de Byron; sus fichas leen de Drive. Su copia en R2 queda sin uso (se borra al cerrar la migración o si Byron lo pide).
+- **Anuncios 321 ola 4:** 4 JPG nuevos (`o4-obra-*`) ya copiados a R2; esa sesión cambiará sus URLs y avisará para borrarlos de Supabase.
+- **REGLA DE BORRADO FINAL de Supabase Storage (pedida por ADS, 2026-11-11 19:15):** antes de borrar un archivo se cruza contra TODAS las filas no finales de `publicaciones_programadas` (`pendiente`, `por_aprobar`, programadas), y contra las tablas del estudio. Hay 14 publicaciones de 321 (ola 4) programadas hasta el 15-nov 18:15 con `media_urls` a `campanas/anuncios-321/ola4/*.jpg` en Supabase (19 archivos): no tocar `campanas/` antes de que esas filas apunten a R2, y no antes del 16-nov. Las olas 1–3 y venta rápida «pendiente» igual. Los creativos de anuncios ya activos en Meta no dependen de Supabase.
+- **Cruce de la cola (2026-11-11 noche):** de 137 filas no finales de `publicaciones_programadas`, 122 aún tienen URLs de Supabase Storage: fábrica `ia` 76 filas (pendiente 49 / por_aprobar 27; ≈481 archivos de `contenido-ia/`), `black-friday-2026` 44 filas (84 archivos), `anuncios-byron` 1 (7), `anuncios-aiuda` 1 (1). `anuncios-321` ya quedó en R2 (ADS reescribió 12 filas; Anuncios 321 pasó repo y Biblioteca). Dueños avisados con el detalle; nada de eso se borra hasta que cada dueño reescriba sus `media_urls` y avise. Borrados hechos: 4 JPG `o4-obra-*` (cruzados contra cola y Biblioteca antes). `ola2/o2-valor-portada.jpg` no existe en ningún lado (ya estaba rota; de Anuncios 321).
+- **Sesiones avisadas del cambio:** Fábrica de reels/estudio (migrar código de subida/lectura a R2 y reescribir o resolver las URLs viejas guardadas en la base), anuncios-321 (no más archivos pesados a Supabase), banco de material (Drive).
+- **URL pública de R2 ACTIVADA por Byron (2026-11-11)**: `https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev`, guardada como `R2_PUBLIC_URL` (Vercel producción y `.env.local`; no es secreta). Lectura probada sin credenciales: imagen y video con tipo y tamaño correctos. URL de un archivo = `R2_PUBLIC_URL/<bucket>/<ruta>` (p. ej. `…/ai-generated-ads/anuncios/aiuda/ola1/…/a1-numero.png`). `r2.dev` tiene tasa limitada y no es para producción; lo correcto a futuro es un dominio propio (`321archlab.com` hoy tiene DNS en Vercel, no en Cloudflare: pasarlo o delegar un subdominio). Al cambiar a dominio propio solo cambia `R2_PUBLIC_URL`: el código debe leer SIEMPRE esa variable, nunca la URL escrita.
+- **Orden de migración:** (1) copia verificada → (2) Byron activa la URL pública → (3) Marketing/estudio apunta lo nuevo y las lecturas a R2 (código suyo, ya avisado) → (4) se borra de Supabase solo lo verificado en R2 → (5) se mide contra 1 GB. Regla nueva: nada pesado nuevo a Supabase Storage.
+Ese nivel baja de ≈4,4 GB a ≈3,9 GB: **no alcanza**; para llegar a 1 GB hay que sacar lo estructural:
+1. `contenido-ia/` de piezas ya publicadas (≈1 GB): una vez publicadas en Meta/IG ya no se necesita el archivo en Supabase; falta decidir qué ve el CRM en el historial (miniatura chica en lugar del video).
+2. `estudio/estilos`, `guardados`, `referencias`, `originales` (≈1,8 GB): moverlos a disco local/Drive y que el estudio los lea de allí. Es cambio de código del área Marketing/estudio.
+3. Regla nueva para todo lo que se genere: subir a Supabase solo mientras se publica y borrar después (en `post-pro-temp` ya existe esa limpieza); el material pesado nuevo va a Drive.
+Alternativa a evaluar: Storage de Cloudflare R2 (10 GB gratis, sin cobro por salida) mantiene los enlaces públicos sin pagar Pro; decisión de Byron.
+
+**Git limpiado (sin perder nada):** quitados 11 worktrees viejos (limpios y con todos sus commits ya en `origin/main`) y sus ramas: ads-multicuenta, agent-a1b56e7a…, agent-a6702fea…,
+agent-adcb8004…, cobros-clientes, cotiza-sitio, historias-ig-fb, nostalgic-wing, plan-comercial, precio-unico, reverent-carson. Borrados 4 `tmp_pack_*` huérfanos. Quedan 21 worktrees.
+NO tocados: los de sesiones activas, `sitio-321-panel` (133 cambios sin confirmar) y `rev-redes-1105`/`revision-redes-1105` (52 cambios sin confirmar, rama `main`): son de otras sesiones.
+**`gh` instalado** (v2.103.3, `C:\Program Files\GitHub CLI\gh.exe`); falta que Byron haga `gh auth login` una vez.
+
+## 2026-11-11 (tarde) · Supabase leído en el panel (solo lectura)
+Organización «Emprendimientum», proyecto `crm-321` (rama `main`, producción). **Ya NO es plan gratis: está en Pro.** Ciclo de facturación
+11-nov → 11-dic (empieza hoy; sin facturas pasadas), por lo que el 402 de la noche del 10-nov coincide con el paso de gratis a Pro (inferido, no
+confirmado). CLAUDE.md regla H y varias notas aún dicen «plan gratis»: están desactualizadas.
+| Medida | Valor | Límite Pro | Lectura |
+|---|---|---|---|
+| Base de datos | 78 MB (+96 MB WAL, 170 MB sistema) = 0,34 GB | disco 8 GB | holgado (4 %) |
+| Storage (archivos) | 3,76 GB | 100 GB | holgado |
+| Egress | 0,59 GB (0,40 GB en caché) | 250 GB | holgado |
+| Disk IO Balance | 99 % | — | sin presión de IO |
+| CPU / memoria | 6 % / 49 % | compute Micro (1 GB) | memoria a vigilar, no urgente |
+| Compute | Micro, 20 h en el ciclo | $10 de crédito incluido | sin costo extra |
+- **Spend cap ACTIVADO**: si alguna cuota se excediera, el proyecto pasaría a solo lectura / lentitud en vez de cobrar. Con el uso actual no hay riesgo;
+  decisión de Byron si quiere desactivarlo para no tener nunca un corte.
+- No hace falta recortar nada en la base. Las reglas de «escrituras en lote» (H) siguen siendo buena práctica, pero ya no es una emergencia.
+
+## 2026-11-11 · Primera auditoría (solo lectura, nada modificado)
+
+### Piezas y estado
+| Pieza | Estado | Nota |
+|---|---|---|
+| Railway `321` (Primary, Worker, Postgres, Redis, Chatwoot, Valkey, postpro-321) | SUCCESS | `webhook-321inmo` sin despliegue: abandonado, a propósito |
+| n8n (`primary-production-ed243.up.railway.app`) | `/healthz` 200 | 33 workflows |
+| CRM Vercel (`crm.321archlab.com`) | 200 | despliega solo desde `main`, varios despliegues por hora |
+| Academy (`academy.321archlab.com`) | 200 | |
+| Chatwoot | 200 | |
+| `postpro.321archlab.com` | `/` da 404 **a propósito** | ver abajo |
+
+### `postpro.321archlab.com` da 404: NO es una falla
+`postpro-321/main.py` tiene `SoloMotorMiddleware` (hardening): solo deja pasar `/api/motor/*` y `/salud`; todo lo demás devuelve 404 para que nadie gaste OpenAI
+sin autenticación. `/salud` → `{"ok":true}` y `POST /api/motor/procesar` responde 200 a n8n (logs de Railway). Para reactivar las rutas viejas hay
+que poner `POSTPRO_LEGACY=1` en Railway, **no** hacerlo sin necesidad. Para comprobar que está vivo usar `/salud`, no `/`.
+
+### Fallos de n8n del 10–11 nov (129 ejecuciones con error) y su causa
+1. **Supabase `crm-321` respondió `402 Payment Required`** el 10-nov ~19:30 hora local (00:26–00:46 UTC del 11-nov; visto en el Motor de Contenido
+   y «Obtener Seguimientos»). Es el límite del plan gratis (regla H). Hoy responde bien (REST 170–300 ms). **Pendiente:** ver en el panel
+   de Supabase → Settings → Billing/Usage qué cuota se pasó (egress, disco, IO) y decidir plan Pro o recorte. Requiere que Byron inicie sesión en
+   supabase.com (la sesión del navegador no la tiene) o dé un Access Token.
+2. **DNS `EAI_AGAIN`** en el n8n de Railway 04:46–05:32 UTC del 11-nov (~45 min) → fallaron Motor, Academy y Post Pro. Se recuperó solo. Los
+   reintentos del nodo no ayudan en un corte de 45 min.
+3. **«Seguimiento Automático 321 V6.1» (`xBmNcOiaWP9YxBCP`)**: ~11 % de corridas fallan en «Marcar Enviado CRM»: `/api/webhook`
+   `mark_follow_up_done` responde 500 con `PGRST102 Empty or invalid json` (intermitente, PostgREST/Supabase). **El follow-up sí queda marcado
+   `sent`** (verificado con el id `b0d582af…`), por eso no hay doble envío; se puede perder la actividad del lead y el contador. Arreglo = código
+   (idempotente + try/catch aparte) en `src/app/api/webhook/route.ts`: es del área Agente/Seguimiento. **RESUELTO el 2026-11-11** por esa sesión
+   (commit `08b63baa`, verificado en `origin/main`): ahora responde 200 aunque falle Supabase al registrar actividad/lead. Falta comprobar que en
+   las próximas corridas de V6.1 ya no aparezca el error en «Marcar Enviado CRM».
+4. **«Post Pro – Publicar Programadas» (`EUOjH9vDVTkvaGnl`)**: `GET /api/post-pro/schedule` → 500 «Reel timeout». El reel tarda más que el límite.
+   Del área Marketing (avisada).
+5. **Google Sheets**: `appendFollowUpLog: The caller does not have permission` (no bloqueante). La service account perdió permiso sobre la hoja
+   «DATA 321 INMO». Pendiente de Byron: volver a compartir la hoja con la service account (o desactivar ese log).
+
+No se editó ningún workflow: las causas son cuota de Supabase, DNS del proveedor y código de aplicación, no la lógica de los workflows.
+
+### Sesiones avisadas (2026-11-11)
+Seguimiento/Agente/Citas, Fábrica de reels, AiUDA, Redes (revisión continua): reciben los puntos 1–5 y la regla de no tocar n8n sin avisar.
+
+### Orden de la casa (Git)
+- `main` del checkout principal estaba 14 commits atrás de `origin/main` (normal: se trabaja en worktrees).
+- 31 worktrees en `.claude/worktrees/`: varios de ramas viejas (`agent-*`, `ecstatic-wright`, `nostalgic-wing`, `reverent-carson`…). **Limpiar solo con
+  permiso de cada dueño** (regla 3 de CLAUDE.md); no se borró ninguno.
+- `.git` pesa 245 MB; 4 archivos `tmp_pack_*` huérfanos (~4,7 MB) en `.git/objects/pack/`: seguros de borrar cuando ninguna sesión esté
+  haciendo `git fetch/gc`. 2 entradas en la pila de stash (ajenas, no tocar).
+- 52 archivos sin seguir en `docs/capturas/` (PNG/JPG de otras sesiones): ocupan espacio; deciden sus dueñas.
+- CI: `.github/workflows/ci.yml`. No hay `gh` instalado en esta PC: no pude leer el último resultado de Actions (regla 9). Pendiente instalar `gh` o
+  revisar en GitHub → Actions.
+
+### Cómo auditar Supabase hoy (lo que SÍ se puede hacer)
+- Con `SUPABASE_SERVICE_ROLE_KEY` de `.env.local` por REST: conteos exactos y latencia. Conteos al 2026-11-11: `leads` 247, `lead_activities` 4 070,
+  `scheduled_follow_ups` 4 103, `follow_up_logs` 672, `publicaciones_programadas` 475.
+- Lo que NO se puede por REST: tamaño en disco, índices, IO, consultas lentas, cuotas. Necesita el panel (Reports/Usage) o un Access Token de
+  Supabase (Account → Access Tokens) para la API de gestión.
+
+### Pendientes de esta área (en orden)
+1. ~~Leer cuota/uso de Supabase~~ HECHO (tabla de arriba): Pro, todo holgado, el 402 fue el cambio de plan.
+2. Decidir si se desactiva el spend cap (hoy activo) y corregir «plan gratis» en CLAUDE.md (regla H) — CLAUDE.md lo cambia quien tenga permiso de Byron.
+3. Re-compartir hoja «DATA 321 INMO» con la service account.
+4. Instalar `gh` para ver Actions.
+5. Alertas: confirmar que «321 INMO – Alertas de Error» (`8L1IHgJRh8LU7Mfj`) cubre Seguimiento, Motor y Post Pro (hoy cada falla se enteró por revisión manual).
+6. Actualizar el mapa `04-datos-infraestructura-n8n.md` (conteos de septiembre).

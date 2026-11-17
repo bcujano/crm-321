@@ -1,6 +1,6 @@
 {
- "generado": "2026-10-30",
- "descuento_mercado": 0.25,
+ "generado": "2026-11-02",
+ "precio_max_m2": 699.0,
  "flete_contenedor": 1200.0,
  "utilidad_extras": 0.3,
  "indirectos": 0.12,
@@ -41,10 +41,10 @@
       "precio": 22450.84
      },
      "costa": {
-      "precio": 23801.68
+      "precio": 22809.94
      },
      "oriente": {
-      "precio": 26045.9
+      "precio": 24960.66
      }
     }
    }
@@ -96,10 +96,10 @@
       "precio": 47861.6
      },
      "costa": {
-      "precio": 49335.08
+      "precio": 47279.46
      },
      "oriente": {
-      "precio": 53250.98
+      "precio": 51032.19
      }
     }
    }
@@ -140,13 +140,13 @@
     },
     "lujo": {
      "sierra": {
-      "precio": 40204.16
+      "precio": 41940.0
      },
      "costa": {
-      "precio": 41689.51
+      "precio": 41940.0
      },
      "oriente": {
-      "precio": 45602.89
+      "precio": 43702.77
      }
     }
    }
@@ -183,10 +183,10 @@
     },
     "lujo": {
      "sierra": {
-      "precio": 37980.0
+      "precio": 40809.13
      },
      "costa": {
-      "precio": 40320.0
+      "precio": 41940.0
      },
      "oriente": {
       "precio": 43068.7
@@ -218,7 +218,7 @@
       "precio": 32029.07
      },
      "costa": {
-      "precio": 34560.0
+      "precio": 33379.78
      },
      "oriente": {
       "precio": 37270.69
@@ -226,13 +226,13 @@
     },
     "lujo": {
      "sierra": {
-      "precio": 37980.0
+      "precio": 38332.45
      },
      "costa": {
-      "precio": 40320.0
+      "precio": 39948.05
      },
      "oriente": {
-      "precio": 40786.9
+      "precio": 41940.0
      }
     }
    }
@@ -270,10 +270,10 @@
       "precio": 22450.84
      },
      "costa": {
-      "precio": 23801.68
+      "precio": 22809.94
      },
      "oriente": {
-      "precio": 26045.9
+      "precio": 24960.66
      }
     }
    }
@@ -308,10 +308,10 @@
     },
     "lujo": {
      "sierra": {
-      "precio": 37980.0
+      "precio": 40809.13
      },
      "costa": {
-      "precio": 40320.0
+      "precio": 41940.0
      },
      "oriente": {
       "precio": 43068.7
@@ -341,7 +341,7 @@
       "precio": 46727.41
      },
      "costa": {
-      "precio": 51840.0
+      "precio": 48061.63
      },
      "oriente": {
       "precio": 53611.61
@@ -349,13 +349,13 @@
     },
     "lujo": {
      "sierra": {
-      "precio": 56970.0
+      "precio": 55863.53
      },
      "costa": {
-      "precio": 60480.0
+      "precio": 57626.28
      },
      "oriente": {
-      "precio": 60480.0
+      "precio": 62910.0
      }
     }
    }
@@ -379,24 +379,24 @@
    "precios": {
     "alto": {
      "sierra": {
-      "precio": 58500.0
+      "precio": 58034.02
      },
      "costa": {
-      "precio": 69120.0
+      "precio": 59358.73
      },
      "oriente": {
-      "precio": 69120.0
+      "precio": 66566.17
      }
     },
     "lujo": {
      "sierra": {
-      "precio": 75960.0
+      "precio": 69718.35
      },
      "costa": {
-      "precio": 80640.0
+      "precio": 71635.19
      },
      "oriente": {
-      "precio": 80640.0
+      "precio": 79488.38
      }
     }
    }
@@ -434,10 +434,10 @@
       "precio": 21955.13
      },
      "costa": {
-      "precio": 23305.97
+      "precio": 22334.89
      },
      "oriente": {
-      "precio": 25550.2
+      "precio": 24485.6
      }
     }
    }
@@ -476,13 +476,13 @@
     },
     "lujo": {
      "sierra": {
-      "precio": 39212.36
+      "precio": 41940.0
      },
      "costa": {
-      "precio": 40697.71
+      "precio": 41940.0
      },
      "oriente": {
-      "precio": 44611.09
+      "precio": 42752.3
      }
     }
    }
@@ -509,7 +509,7 @@
       "precio": 31533.36
      },
      "costa": {
-      "precio": 34560.0
+      "precio": 32884.07
      },
      "oriente": {
       "precio": 36774.98
@@ -517,13 +517,13 @@
     },
     "lujo": {
      "sierra": {
-      "precio": 37980.0
+      "precio": 37795.43
      },
      "costa": {
-      "precio": 40320.0
+      "precio": 39411.03
      },
      "oriente": {
-      "precio": 40320.0
+      "precio": 41940.0
      }
     }
    }
@@ -561,10 +561,10 @@
       "precio": 21955.13
      },
      "costa": {
-      "precio": 23305.97
+      "precio": 22334.89
      },
      "oriente": {
-      "precio": 25550.2
+      "precio": 24485.6
      }
     }
    }
@@ -603,13 +603,13 @@
     },
     "lujo": {
      "sierra": {
-      "precio": 39212.36
+      "precio": 41940.0
      },
      "costa": {
-      "precio": 40697.71
+      "precio": 41940.0
      },
      "oriente": {
-      "precio": 44611.09
+      "precio": 42752.3
      }
     }
    }
@@ -659,10 +659,10 @@
       "precio": 47861.6
      },
      "costa": {
-      "precio": 49335.08
+      "precio": 47279.46
      },
      "oriente": {
-      "precio": 53250.98
+      "precio": 51032.19
      }
     }
    }

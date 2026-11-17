@@ -1,0 +1,52 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script><style>
+@font-face{font-family:"Instrument Serif";src:url("fuentes/instrument-serif-400-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;src:url("fuentes/inter-400-latin.woff2") format("woff2")}
+@font-face{font-family:"Archivo Black";src:url("fuentes/archivo-black-400-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;src:url("fuentes/inter-600-latin.woff2") format("woff2")}
+:root{--negro:#0c0b0a;--crema:#f2ece1;--laton:#c8a875;--suave:#d6cfc2}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:var(--negro)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--negro);font-family:"Inter",sans-serif;color:var(--crema)}
+.tit{position:absolute;left:84px;right:84px;top:250px;font-family:"Instrument Serif",serif;font-size:124px;line-height:.98}.tit .w{display:inline-block}
+.nota{position:absolute;left:64px;max-width:952px;top:720px;font-size:38px;line-height:1.3;background:rgba(12,11,10,.72);padding:18px 22px;border-radius:10px}
+#marca{position:absolute;left:84px;top:170px;font-weight:600;font-size:28px;letter-spacing:.3em;text-transform:uppercase;color:var(--laton)}
+#cta{position:absolute;left:0;right:0;bottom:330px;text-align:center}
+#cta .p{display:inline-block;background:var(--crema);color:var(--negro);border-radius:999px;font-weight:600;font-size:50px;padding:30px 56px}
+#cta .f{display:inline-block;margin-top:24px;font-size:34px;color:var(--suave)}
+#rot{position:absolute;right:40px;bottom:120px;font-size:18px;opacity:.5}
+#fondo{position:absolute;inset:0;background:#f4efe7}#root{color:#141210}.tit{color:#141210;font-size:104px}
+.nota{background:#141210;color:#f4efe7;top:780px}#casa{position:absolute;inset:0}#casa *{fill:none;stroke:#141210;stroke-width:6;stroke-linejoin:round}
+#casa #balc{fill:rgba(180,88,43,.35);stroke:#b4582b}
+.tag{position:absolute;top:1560px;font-weight:600;font-size:30px;padding:16px 24px;border-radius:999px;letter-spacing:.06em}
+#emo{left:70px;background:#e9b48f;color:#141210}#mer{right:70px;background:#141210;color:#f4efe7}#marca{color:#b4582b}
+#cta .p{background:#141210;color:#f4efe7}#cta .f{color:#5d554c;font-size:30px}#cta{bottom:180px}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="27" data-width="1080" data-height="1920">
+
+<div id="fondo"></div>
+<svg id="casa" viewBox="0 0 1080 1920" width="1080" height="1920"><path d="M290 1500 V1180 L540 990 L790 1180 V1500 Z"/><rect x="490" y="1360" width="100" height="140"/>
+ <rect id="balc" x="790" y="1240" width="170" height="60"/><line x1="790" y1="1240" x2="960" y2="1240"/></svg>
+<div id="emo" class="tag">PRECIO EMOCIONAL</div><div id="mer" class="tag">VALOR DE MERCADO</div>
+<div id="t0" class="tit clip" data-start="0" data-duration="4.2"><span class="w">Tu</span> <span class="w">casa</span> <span class="w">tiene</span> <span class="w">un</span> <span class="w">precio</span> <span class="w">emocional</span> <span class="w">y</span> <span class="w">un</span> <span class="w">valor</span> <span class="w">de</span> <span class="w">mercado.</span> <span class="w">Solo</span> <span class="w">uno</span> <span class="w">la</span> <span class="w">vende.</span></div>
+<div id="t1" class="tit clip" data-start="4.4" data-duration="4"><span class="w">No</span> <span class="w">todos</span> <span class="w">los</span> <span class="w">metros</span> <span class="w">valen</span> <span class="w">igual.</span></div><div id="t1n" class="nota clip" data-start="4.9" data-duration="3.5">La sala cubierta no pesa lo mismo que el balcón o la terraza.</div><div id="t2" class="tit clip" data-start="8.6" data-duration="4"><span class="w">Se</span> <span class="w">compara</span> <span class="w">con</span> <span class="w">lo</span> <span class="w">vendido.</span></div><div id="t2n" class="nota clip" data-start="9.1" data-duration="3.5">Casas parecidas de tu zona que se vendieron, no las que siguen publicadas.</div><div id="t3" class="tit clip" data-start="12.8" data-duration="4"><span class="w">Cuánto</span> <span class="w">costaría</span> <span class="w">hacerla</span> <span class="w">hoy.</span></div><div id="t3n" class="nota clip" data-start="13.3" data-duration="3.5">Terreno + construirla de nuevo − el desgaste por edad y estado.</div><div id="t4" class="tit clip" data-start="17.0" data-duration="4"><span class="w">Y</span> <span class="w">se</span> <span class="w">ajusta</span> <span class="w">al</span> <span class="w">mercado.</span></div><div id="t4n" class="nota clip" data-start="17.5" data-duration="3.5">Demanda de la zona, acceso a crédito y tiempo de venta.</div>
+<div id="t5" class="tit clip" data-start="21.2" data-duration="5.8"><span class="w">Con</span> <span class="w">el</span> <span class="w">precio</span> <span class="w">emocional,</span> <span class="w">la</span> <span class="w">casa</span> <span class="w">pasa</span> <span class="w">meses</span> <span class="w">publicada…</span> <span class="w">y</span> <span class="w">se</span> <span class="w">baja</span> <span class="w">igual.</span></div>
+<div id="cta" class="clip" data-start="23" data-duration="4"><span class="p">Escribe VALOR</span><br><span class="f">estimación $20 + IVA · avalúo 1 % del valor avaluado, mínimo $150 + IVA</span></div>
+<div id="marca">321 Soluciones Inmobiliarias</div>
+</div><script>
+const tl=gsap.timeline({paused:true});
+function entra(s,t){tl.fromTo(s+" .w",{opacity:0,filter:"blur(10px)",y:18},{opacity:1,filter:"blur(0px)",y:0,duration:0.16,ease:"power4.out",stagger:0.08},t);}
+function sale(s,t){tl.to(s+" .w",{opacity:0,filter:"blur(10px)",duration:0.14,ease:"power3.in",stagger:0.03},t);}
+function fijo(s){tl.fromTo(s+" .w",{opacity:1},{opacity:1,duration:0.01},0);}
+function aparece(s,t,f){tl.fromTo(s,{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.3,ease:"power4.out"},t);tl.to(s,{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power3.in"},f);}
+fijo("#t0");
+tl.fromTo("#emo",{opacity:1,scale:1},{opacity:1,scale:1,duration:0.01},0);tl.fromTo("#mer",{opacity:0,y:20},{opacity:1,y:0,duration:0.4,ease:"power4.out"},1.6);
+tl.to("#emo",{opacity:0.25,duration:0.4,ease:"power2.inOut"},3.4);
+sale("#t0",4.0);
+[["#t1",4.4],["#t2",8.6],["#t3",12.8],["#t4",17.0]].forEach(([s,a])=>{entra(s,a);sale(s,a+3.75);aparece(s+"n",a+0.5,a+3.75);});
+tl.fromTo("#balc",{opacity:0.2},{opacity:1,duration:0.4,ease:"power2.out"},5.0);
+tl.to("#balc",{opacity:0.2,duration:0.4,ease:"power2.out"},8.2);
+tl.fromTo("#casa",{y:0},{y:-20,duration:27,ease:"none"},0);
+entra("#t5",21.2);
+tl.to(["#emo","#mer"],{opacity:0,duration:0.4,ease:"power3.in"},22.4);
+tl.fromTo("#cta",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power4.out"},23);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+</script></body></html>

@@ -1,6 +1,9 @@
 // Contacto desde la landing /cargotectura: crea o actualiza el lead (por teléfono), deja en Notas el resumen «Campo: valor» y en
 // Actividad lo que armó en la calculadora y de dónde vino (regla G), y avisa a Meta (API de Conversiones) con el mismo event_id
 // que el Pixel del navegador. Lista blanca de campos, trampa para bots y límite por IP. Devuelve el enlace de WhatsApp con su mensaje.
+import { extraerCodigo } from '@/lib/marketing/atribucion'
+import { extraerRefPersonal } from '@/lib/redes-lead'
+import { unirTelefonoDeRedes } from '@/lib/redes-lead-servidor'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
@@ -37,11 +40,13 @@ export async function POST(request: NextRequest) {
   try {
     const db = getServiceClient()
     const { data: adm } = await db.from('agents').select('id').eq('active', true).in('role', ['superadmin', 'admin']).order('created_at', { ascending: true }).limit(1)
+    // Llegó desde el privado de un comentario («utm_content = C-YHJZ.IG-7KQ2MX»): su lead de redes recibe este teléfono y sigue siendo el mismo.
+    if (extraerRefPersonal(utm.utm_content)) await unirTelefonoDeRedes(telefono, String(utm.utm_content), db).catch(() => null)
     const { lead, isNew } = await upsertLeadByPhone({
       nombre, telefono, email: t(b.email, 120) || null, source, service_type: 'cargotectura',
       servicio_detalle: (t(config.proyecto, 200) || 'Proyecto en contenedor').slice(0, 200),
       presupuesto_estimado: precio, presupuesto_origen: precio ? 'simulador' : null, notas, stage: 'nuevo', temperature: precio ? 'caliente' : 'tibio',
-      agent_id: adm?.[0]?.id ?? undefined, anuncio_id: t(utm.utm_content || utm.ad_id, 25) || undefined,
+      agent_id: adm?.[0]?.id ?? undefined, anuncio_id: t(utm.utm_content || utm.ad_id, 25) || undefined, pieza_codigo: extraerCodigo(utm.utm_content) ?? undefined, pieza_via: 'enlace',
     })
     await createActivity({
       lead_id: lead.id, type: 'nota',

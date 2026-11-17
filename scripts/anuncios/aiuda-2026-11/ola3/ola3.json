@@ -1,0 +1,63 @@
+{
+  "_leeme": "AiUDA · ola 3 (2026-11-09): recreaciones de los virales que guardó Byron (docs/handoff/anuncios.md §2026-11-09). NO está en el Administrador de anuncios: Byron la ve primero. No toca la ola 1 (en pausa en Meta) ni la ola 2. Regla que se cuidó: no se inventa ninguna demostración. Los referentes muestran una IA manejando Revit o AutoCAD; aquí no hay Revit ni AutoCAD, así que se hizo una demostración REAL con lo que sí se puede probar: la IA define un departamento, escribe el DXF que abre AutoCAD y dibuja planta, axonometría, corte y sombras (demo/), y arma un cotizador en Excel con fórmulas (demo-excel/). Los cronómetros son tiempos medidos con el reloj del equipo (inicio.txt → fin.txt), no estimados.",
+  "como_se_hizo": {
+    "demo_planos": "demo/plano.mjs: un solo objeto PLANO (muros, puertas, ambientes) → plano.dxf (R12, capas MUROS/PUERTAS/TEXTO), planta.svg, axonometria.svg, corte.svg, sombras.svg y cuadro.json (áreas calculadas: 70 m², 7 ambientes, 53,4 m de muro, 41 líneas DXF). Tiempo medido: 103 s (08:40:11 → 08:41:54), con una corrección del corte y de las sombras incluida.",
+    "demo_excel": "demo-excel/cotizador.py (openpyxl) → cotizador.xlsx: hojas Cotización (subtotal, descuento, IVA 15 % del SRI, total, mensaje de WhatsApp por fórmula), Clientes (etapa con lista desplegable y colores) y Seguimiento (próximo contacto calculado por etapa y «¿toca hoy?»). Tiempo medido: 39 s (08:42:17 → 08:42:56), con un intento fallido incluido. Las fórmulas no se recalcularon en Excel aquí (no hay Excel ni LibreOffice en el equipo): se recalculan al abrirlo; los valores del reel salen de esas fórmulas a mano (1 × $100 + 15 % = $115).",
+    "reels": "HyperFrames 0.8.188, 1080×1920, 15 s, `check --json` en verde, fotogramas revisados. Con audio (2026-11-09, v2): voz Gemini «Leda» en una sola toma, reloj antiguo real (Sonniss) y golpe final en los de cronómetro, efectos reales con licencia; sin música porque la Biblioteca no tiene pistas con licencia (audio/poner_audio.py); la imagen no se tocó."
+  },
+  "regalos_nuevos": {
+    "DIBUJOS": {"archivos": "regalos/dibujos/ (plano.dxf, planta, axonometría, corte, sombras y COMO-PEDIRLO.md con las instrucciones)", "estado": "NO publicado. Falta: decidir dónde se aloja (p. ej. Storage del CRM o una página de regalo), y agregar la palabra en academy_config · aiuda_palabras_anuncio (sesión de seguimiento de AiUDA)."},
+    "COTIZADOR": {"archivos": "regalos/cotizador.xlsx", "estado": "NO publicado. Mismo pendiente que DIBUJOS."}
+  },
+  "creativos": [
+    {
+      "id": "aiu3-r1-cronometro", "formato": "reel 9:16 · 15 s · con voz Gemini Leda y sonidos reales (audio/poner_audio.py)",
+      "archivo": ["reels/mp4/o3-r1-cronometro.mp4"], "fuente": ["reels/o3-r1-cronometro/index.html", "demo/plano.mjs"],
+      "angulo": "Cronómetro gigante «1:43» + el resultado en pantalla: «Eso tardó una IA en dibujar este departamento», y van pasando planta, corte, sombras y axonometría.",
+      "referente": [
+        {"cuenta": "lalo.construye", "enlace": "https://www.instagram.com/reel/DfU2WAwAqLg/", "cifra": "80K vistas, 96 × sus seguidores", "que_se_conserva": "el cronómetro grande arriba (su «3:24»), el edificio en el centro (el rótulo «proyecto de prueba» del original no se usa: regla de Byron)"},
+        {"cuenta": "the.invest.room", "enlace": "https://www.instagram.com/reel/DfPC3WulFZG/", "cifra": "523K vistas, 65 × sus seguidores, 6,7K comentarios", "que_se_conserva": "la IA lee un plano y dibuja axonometría, corte y sombras; la palabra para recibir las instrucciones y el plano para practicar («comenta DESSINS» → aquí «escríbenos DIBUJOS»)"}
+      ],
+      "por_que": "Es el patrón más fuerte de los guardados (programa conocido manejado por IA, cuentas chicas con 65–96 × sus seguidores) y apunta justo al cliente de AiUDA: arquitectos e inmobiliarios de nivel básico.",
+      "en_negocio": "Regalo DIBUJOS (plano DXF + dibujos + instrucciones) → conversación por WhatsApp → curso o diagnóstico de AiUDA.",
+      "por_que_engancha": "Un número grande en el fotograma 0 que obliga a preguntarse «¿1:43 para qué?», y cada 2,5 s un dibujo nuevo.",
+      "texto": "1 minuto 43 segundos: eso tardó una IA en dibujar este departamento. Le pedí dos dormitorios, sala, cocina y baño, y me entregó la planta, el corte, las sombras, la axonometría y el plano en DXF para abrirlo en AutoCAD. Escríbenos DIBUJOS por WhatsApp y te mandamos el plano y las instrucciones para pedírselo a la IA.",
+      "palabra": "DIBUJOS",
+      "revisa": "Tiempo medido (103 s). El reel dice «una IA» y es cierto: lo hizo Claude en esta sesión. Cifras del cuadro calculadas por demo/plano.mjs. Palabra y regalo nuevos: sin publicar."
+    },
+    {
+      "id": "aiu3-r2-dxf", "formato": "reel 9:16 · 15 s · con voz Gemini Leda y sonidos reales (audio/poner_audio.py)",
+      "archivo": ["reels/mp4/o3-r2-dxf.mp4"], "fuente": ["reels/o3-r2-dxf/index.html", "reels/o3-r2-plantilla.html", "reels/dxf-a-svg.mjs"],
+      "angulo": "«Le pedí a una IA un plano para AutoCAD. No dibujé ni una línea.» El lienzo negro de CAD se llena entidad por entidad.",
+      "referente": [
+        {"cuenta": "matisenese", "enlace": "https://www.instagram.com/reel/DfSxYyxTjiI/", "cifra": "171K vistas, 95 × sus seguidores", "que_se_conserva": "AutoCAD, el programa que el público ya usa, como protagonista; la IA hace el trabajo de dibujo"}
+      ],
+      "por_que": "Los comentarios del referente piden «¿se puede con Revit?», «¿se necesita licencia?», «información»: hay demanda de aprender esto.",
+      "en_negocio": "Regalo DIBUJOS → AiUDA enseña a pedirle a la IA trabajo en los programas que ya usa el cliente.",
+      "por_que_engancha": "El fotograma 0 ya tiene el contorno del plano en el lienzo de CAD; las líneas aparecen solas mientras corre el texto.",
+      "texto": "Le pedí a una IA un plano para AutoCAD y no dibujé ni una línea: 41 líneas, 7 puertas y 7 textos, cada cosa en su capa. Tú lo abres, lo revisas y lo corriges. Te regalamos el archivo y cómo pedírselo a la IA: escríbenos DIBUJOS por WhatsApp.",
+      "palabra": "DIBUJOS",
+      "revisa": "Versión honesta del referente: la IA NO maneja AutoCAD; entrega el DXF que AutoCAD abre (así lo dice el reel). Lo que se ve son las 55 entidades reales del plano.dxf (41 líneas, 7 arcos, 7 textos). La barra imita un programa de CAD sin logo ni marca de Autodesk."
+    },
+    {
+      "id": "aiu3-r3-excel", "formato": "reel 9:16 · 15 s · con voz Gemini Leda y sonidos reales (audio/poner_audio.py)",
+      "archivo": ["reels/mp4/o3-r3-excel.mp4"], "fuente": ["reels/o3-r3-excel/index.html", "demo-excel/cotizador.py"],
+      "angulo": "Cronómetro «0:39» + Excel, el programa que cualquier negocio ya usa: cotización con IVA, clientes con etapa, a quién escribirle hoy y el mensaje de WhatsApp armado. «Gratis: escríbenos COTIZADOR».",
+      "referente": [
+        {"cuenta": "lalo.construye", "enlace": "https://www.instagram.com/reel/DfU2WAwAqLg/", "cifra": "80K vistas, 96 × sus seguidores", "que_se_conserva": "cronómetro + resultado dentro del programa conocido"},
+        {"cuenta": "viajatech", "enlace": "https://www.instagram.com/reel/DfX9OGvh4kt/", "cifra": "693K vistas, 22 × sus seguidores", "que_se_conserva": "herramienta concreta que hace algo por ti + «gratis»"}
+      ],
+      "por_que": "Lleva el patrón de los arquitectos al cliente básico de AiUDA (cualquier negocio que vende por WhatsApp) con un regalo que se usa el mismo día.",
+      "en_negocio": "Regalo COTIZADOR (el Excel) → el que lo usa es candidato al curso «Ordena tus clientes sin Excel» y al CRM.",
+      "por_que_engancha": "El número arriba y la hoja que cambia sola de pestaña: se entiende en silencio; el regalo es exactamente lo que se ve.",
+      "texto": "39 segundos: eso tardó una IA en armarme un cotizador en Excel. Pones cantidad y precio y saca el IVA y el total; anotas a cada cliente con su etapa y te dice a quién escribirle hoy; y hasta te arma el mensaje de WhatsApp. Es gratis: escríbenos COTIZADOR por WhatsApp y te lo mandamos.",
+      "palabra": "COTIZADOR",
+      "revisa": "Tiempo medido (39 s). Fila genérica sin rótulo («Producto», «Cliente», 1 × $100 para mostrar las fórmulas); el mensaje sale «Hola, te envío…» con el nombre en blanco. IVA 15 % = tarifa vigente del SRI. Las fechas (07/11 → 09/11, válida hasta el 24/11) salen de las fórmulas con la fecha de hoy. Palabra y regalo nuevos: sin publicar."
+    }
+  ],
+  "no_recreados": [
+    {"cuenta": "sunriversolution", "enlace": "https://www.instagram.com/reel/DfGGS-xv2n4/", "motivo": "Noticia de IA contada como misterio: necesita una noticia real y comprobable; queda para cuando haya una que AiUDA pueda contar con su fuente."},
+    {"cuenta": "altior.academia", "enlace": "https://www.instagram.com/reel/DfQgItrPsW7/", "motivo": "Obra + IA: es más de 321 que de AiUDA; no se abrió."},
+    {"cuenta": "jaimejjat", "enlace": "https://www.instagram.com/reel/DfQlMxno3N1/", "motivo": "Siglas explicadas simple: encaja mejor en la cuenta de Byron (CEO); no se abrió."}
+  ]
+}

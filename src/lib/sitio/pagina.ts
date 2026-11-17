@@ -6,7 +6,9 @@ import path from 'path'
 import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { listaDePrecios } from '@/lib/precios/servidor'
-import { academyUrl, appUrl } from '@/lib/empresa'
+import { academyUrl, appUrl, proyectosUrl } from '@/lib/empresa'
+import { leerReserva } from '@/lib/cobros/servidor'
+import { avisoOferta } from '@/lib/sitio/aviso-oferta'
 import { limpiarContenido, type Bloque, type Contenido } from '@/lib/sitio/esquema'
 
 let cache: string | null = null
@@ -143,7 +145,9 @@ export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promis
     },
   }
   const datos = await datosCliente(c, o.empresaId)
-  return plantilla().replace(/\{\{(?:([a-z]+):([a-z0-9_]+)|([a-z0-9_.]+))\}\}/gi, (_, tipo: string | undefined, arg: string, ruta: string) => {
+  // Oferta vigente de la reserva de cargotectura (Black Friday y las que vengan): aviso fijo que lleva a /cargotectura.
+  const aviso = avisoOferta((await leerReserva().catch(() => null))?.promo ?? null, proyectosUrl())  // el aviso no usa tandas ni conteos
+  const html = plantilla().replace(/\{\{(?:([a-z]+):([a-z0-9_]+)|([a-z0-9_.]+))\}\}/gi, (_, tipo: string | undefined, arg: string, ruta: string) => {
     if (tipo === 'crudo' && arg === 'explicacion') {
       // El método: lo que va después de «:» sale en color (p. ej. «…nuestro método propio: primero vendemos, después construimos.»).
       const t = txt(c.metodo?.explicacion), i = t.indexOf(':')
@@ -155,6 +159,8 @@ export async function armarSitio(contenido: Contenido, o: OpcionesSitio): Promis
     if (tipo === 'oculto') return visible(c, arg) ? '' : ' hidden'
     return esc(valor(ctx, ruta))
   })
+  return aviso ? html.replace('</body>', `${aviso}
+</body>`) : html
 }
 
 /** Página corta mientras el sitio no se publica (sin indexar). */

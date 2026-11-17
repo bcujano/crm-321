@@ -1,0 +1,37 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="../creativos/base.css">
+<style>
+/* V3 · EQUIPO — recreación de jaimejjat (DfQlMxno3N1, «CEO, CTO, COO… ¿quién hace qué en una startup?»). Se mantiene lo viral:
+   la pregunta de siglas/cargos que todos usan y pocos saben distinguir, un cargo por golpe con su tarea en una línea, y el cierre de
+   «una persona lleva varios sombreros». Versión inmobiliaria: quién hace qué en un proyecto. Cada cargo lleva su sombrero. */
+html, body { height: auto; }
+.l { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: #10162b; color: #eef0f7; font-family: Grotesk; }
+.l .tag { position: absolute; left: 80px; top: 80px; font-family: Mono; font-size: 22px; letter-spacing: .22em; color: #8d97bd; }
+.l svg.hat { position: absolute; left: 80px; top: 200px; width: 300px; height: 200px; }
+.l .rol { position: absolute; left: 80px; right: 80px; top: 470px; font-weight: 700; font-size: 120px; line-height: .95; letter-spacing: -.04em; color: var(--lima); }
+.l .que { position: absolute; left: 80px; right: 120px; top: 760px; font-family: Inter; font-size: 46px; line-height: 1.3; }
+.l .que b { color: #fff; font-weight: 700; }
+.l .firma { right: 80px; bottom: 70px; }
+.port h1 { position: absolute; left: 80px; right: 80px; top: 300px; font-weight: 700; font-size: 104px; line-height: .98; letter-spacing: -.04em; }
+.port h1 span { color: var(--lima); }
+.port .sub { position: absolute; left: 80px; right: 160px; top: 900px; font-family: Inter; font-size: 38px; line-height: 1.35; color: #c3c9e0; }
+.port .fila { position: absolute; left: 80px; top: 1060px; display: flex; gap: 26px; }
+.port .fila svg { width: 120px; height: 80px; }
+.fin { background: var(--lima); color: #10162b; }
+.fin h2 { position: absolute; left: 80px; right: 80px; top: 200px; font-weight: 700; font-size: 82px; line-height: 1; letter-spacing: -.03em; }
+.fin .sub { position: absolute; left: 80px; right: 120px; top: 600px; font-family: Inter; font-size: 38px; line-height: 1.35; }
+.fin .pal { position: absolute; left: 80px; top: 860px; font-family: Mono; font-weight: 800; font-size: 120px; background: #10162b; color: var(--lima); padding: 16px 40px; }
+.fin .firma .c { -webkit-text-stroke: 2px #10162b; }
+</style></head><body>
+<!-- sombrero reutilizable -->
+<svg width="0" height="0" style="position:absolute"><defs>
+  <g id="som"><ellipse cx="150" cy="160" rx="145" ry="30" fill="currentColor" /><path d="M70 160 C70 60 95 30 150 30 C205 30 230 60 230 160 Z" fill="currentColor" /><rect x="70" y="118" width="160" height="22" fill="#ff4a00" /></g>
+  <g id="casco"><path d="M30 160 C30 70 85 30 150 30 C215 30 270 70 270 160 Z" fill="currentColor" /><rect x="10" y="150" width="280" height="26" rx="13" fill="currentColor" /><rect x="138" y="30" width="24" height="120" fill="#10162b" opacity=".25" /></g>
+</defs></svg>
+<section class="l port"><span class="tag">QUIÉN HACE QUÉ</span><h1>Promotor, constructor, fiscalizador… <span>¿quién hace qué en un proyecto?</span></h1><div class="sub">Casi todos creen que el que construye es el dueño del proyecto.</div><div class="fila"><svg viewBox="0 0 300 200" style="color:#d4ff3a"><use href="#som"/></svg><svg viewBox="0 0 300 200" style="color:#ffb31a"><use href="#casco"/></svg><svg viewBox="0 0 300 200" style="color:#8d97bd"><use href="#som"/></svg></div><div class="firma"><span class="b">BYRON</span><span class="c">CUJANO</span></div></section>
+<section class="l"><span class="tag">EL QUE CORRE EL RIESGO</span><svg class="hat" viewBox="0 0 300 200" style="color:#d4ff3a"><use href="#som"/></svg><div class="rol">Promotor</div><div class="que">Consigue el terreno, el dinero y las ventas. <b>Si el proyecto no se vende, pierde él.</b></div><div class="firma"><span class="b">BYRON</span><span class="c">CUJANO</span></div></section>
+<section class="l"><span class="tag">EL QUE EJECUTA</span><svg class="hat" viewBox="0 0 300 200" style="color:#ffb31a"><use href="#casco"/></svg><div class="rol">Constructor</div><div class="que">Hace la obra por <b>un precio y un plazo.</b> Puede ser otra empresa o la misma del promotor.</div><div class="firma"><span class="b">BYRON</span><span class="c">CUJANO</span></div></section>
+<section class="l"><span class="tag">EL QUE REVISA</span><svg class="hat" viewBox="0 0 300 200" style="color:#8d97bd"><use href="#casco"/></svg><div class="rol">Fiscalizador</div><div class="que">Revisa que se construya <b>lo que dice el plano</b>, con los materiales y la calidad del contrato.</div><div class="firma"><span class="b">BYRON</span><span class="c">CUJANO</span></div></section>
+<section class="l"><span class="tag">EL QUE GUARDA EL DINERO</span><svg class="hat" viewBox="0 0 300 200" style="color:#eef0f7"><use href="#som"/></svg><div class="rol">Fiduciaria</div><div class="que">Administra el fideicomiso: guarda el dinero de los compradores y <b>lo libera según el avance.</b></div><div class="firma"><span class="b">BYRON</span><span class="c">CUJANO</span></div></section>
+<section class="l"><span class="tag">EL QUE PRESTA</span><svg class="hat" viewBox="0 0 300 200" style="color:#ffb31a"><use href="#som"/></svg><div class="rol">Banco</div><div class="que">Da el crédito puente para construir. <b>Antes, pide ver preventas.</b></div><div class="firma"><span class="b">BYRON</span><span class="c">CUJANO</span></div></section>
+<section class="l fin"><h2>Al principio, una sola persona lleva varios sombreros. Crecer es ir soltándolos.</h2><div class="sub">Te regalo las 10 láminas con las que presento un proyecto, incluida la del equipo.</div><div class="pal">EQUIPO</div><div class="firma oscura"><span class="b">BYRON</span><span class="c">CUJANO</span></div></section>
+</body></html>

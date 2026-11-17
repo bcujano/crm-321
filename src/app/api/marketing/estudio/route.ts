@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   if (!auth?.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
   const db = await clienteDe(auth)
   const [items, estado] = await Promise.all([
-    db.from('estudio_biblioteca').select('*').order('favorito', { ascending: false }).order('created_at', { ascending: false }).limit(500),
+    db.from('estudio_biblioteca').select('*').not('tags', 'cs', '{material-propio}').order('favorito', { ascending: false }).order('created_at', { ascending: false }).limit(500),
     db.from('estudio_estado').select('*'),
   ])
   const local = (estado.data || []).find((x: { clave: string }) => x.clave === 'estudio_local') as { valor?: Record<string, unknown>; updated_at?: string } | undefined
@@ -247,6 +247,84 @@ export async function POST(request: NextRequest) {
       }
       const media = (a: number[]) => (a.length ? Math.round((a.reduce((s, v) => s + v, 0) / a.length) * 10) / 10 : null)
       return NextResponse.json({ estilos: Object.fromEntries(Object.entries(por).map(([k, v]) => [k, { n: v.n, pps: media(v.pps), frase_media: media(v.frase), con_formula: v.formula }])) })
+    }
+    case 'material': {
+      // Banco de material propio (2026-11-09, doc 49): lo que la PC procesó de la carpeta «Material 321» y de las subidas por partes,
+      // más el estado de la última corrida y la lista de qué grabar (estudio_estado «material_propio», la escribe postpro-321/motor/material.py).
+      const [filas, est] = await Promise.all([
+        db.from('estudio_biblioteca').select('id,nombre,descripcion,preview_url,tags,contenido,created_at').eq('tipo', 'archivo').contains('tags', ['material-propio']).order('created_at', { ascending: false }).limit(2000),
+        db.from('estudio_estado').select('valor,updated_at').eq('clave', 'material_propio').maybeSingle(),
+      ])
+      if (filas.error) return NextResponse.json({ error: filas.error.message }, { status: 400 })
+      const { firmarFilaMaterial } = await import('@/lib/material-firma')   // los archivos están en Drive: enlaces firmados (2026-11-11)
+      return NextResponse.json({ items: (filas.data || []).map((f) => firmarFilaMaterial(f)), estado: est.data ? { ...(est.data.valor as object), updated_at: est.data.updated_at } : null })
+    }
+    case 'material_firmar': {
+      // Subida por partes (videos grandes del iPhone): el plan gratis de Supabase corta cada archivo en 50 MB, así que el navegador parte el
+      // video en trozos de 40 MB; la PC los junta, lo procesa como cualquier archivo de la carpeta y borra los trozos.
+      const mime = String(b.mime || '')
+      if (!/^(image|video)\//.test(mime) && !/\.(heic|heif|mov|mp4|m4v|jpe?g|png)$/i.test(String(b.nombre || ''))) return NextResponse.json({ error: 'Solo fotos y videos' }, { status: 400 })
+      const partes = Math.max(1, Math.min(200, Math.ceil(Number(b.bytes) / (40 * 1024 * 1024))))
+      const lote = `${Date.now()}-${randomBytes(3).toString('hex')}`
+      const firmas = []
+      for (let i = 0; i < partes; i++) {
+        const path = `estudio/material/entrada/${lote}/parte-${String(i).padStart(3, '0')}`
+        const { data, error } = await db.storage.from(BUCKET).createSignedUploadUrl(path)
+        if (error || !data) return NextResponse.json({ error: error?.message || 'No se pudo preparar la subida' }, { status: 500 })
+        firmas.push({ path, token: data.token })
+      }
+      return NextResponse.json({ bucket: BUCKET, partes: firmas, tam_parte: 40 * 1024 * 1024 })
+    }
+    case 'material_registrar': {
+      const partes = (Array.isArray(b.partes) ? b.partes : []).map(String).filter((p: string) => p.startsWith('estudio/material/entrada/'))
+      if (!partes.length) return NextResponse.json({ error: 'Faltan las partes' }, { status: 400 })
+      const nombre = String(b.nombre || 'archivo').slice(0, 140)
+      const { data, error } = await db.from('estudio_biblioteca').insert({
+        tipo: 'archivo', motor: 'ambos', nombre: `${nombre} (en cola de tu PC)`, tags: ['material-propio'], created_by: auth.agent.id,
+        contenido: { propio: true, estado: 'por_procesar', partes, nombre_original: nombre, bytes: Number(b.bytes) || null, mime: String(b.mime || '') },
+      }).select('id').single()
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ id: data.id })
+    }
+    case 'material_ajustar': {
+      // Lo que Byron corrige a mano: de quién es la obra, para qué marcas sirve, autorizar un archivo con caras de clientes o niños, descartar o recuperar.
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('tags,contenido').eq('id', b.id).contains('tags', ['material-propio']).single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
+      const c = { ...(f.contenido as Record<string, unknown>) }
+      let tags = (f.tags || []) as string[]
+      const cambios: Record<string, unknown> = {}
+      if ('obra' in b) {
+        const { obraDelRegistro } = await import('@/lib/marketing/referentes')
+        if (b.obra === 'propia') { c.propia = true; c.obra = String(b.obra_nombre || 'Obra de 321').slice(0, 120); c.cuenta = null }
+        else if (b.obra === null || b.obra === '') { c.propia = true; c.obra = null; c.cuenta = null }
+        else {
+          const reg = obraDelRegistro(String(b.obra))
+          if (!reg) return NextResponse.json({ error: 'Esa obra no está en el registro de obras' }, { status: 400 })
+          c.propia = reg.propia; c.obra = reg.obra; c.cuenta = reg.cuenta
+        }
+        tags = tags.filter((t) => t !== 'obra-propia').concat(c.propia && c.obra ? ['obra-propia'] : [])
+        cambios.obra = c.obra
+      }
+      if (Array.isArray(b.marcas)) {
+        const marcas = b.marcas.map(String).filter((m: string) => ['321', 'byron', 'aiuda'].includes(m))
+        c.marcas = marcas
+        tags = tags.filter((t) => !t.startsWith('marca-')).concat(marcas.map((m: string) => `marca-${m}`))
+        cambios.marcas = marcas
+      }
+      if (typeof b.autorizar === 'boolean') {
+        c.privacidad = { ...((c.privacidad as object) || {}), autorizado: b.autorizar, autorizado_por: b.autorizar ? auth.agent.id : null, autorizado_at: b.autorizar ? ahora : null }
+        cambios.autorizado = b.autorizar
+      }
+      if (typeof b.descartar === 'boolean') {
+        c.estado = b.descartar ? 'descartado' : 'listo'
+        c.motivo_descarte = b.descartar ? String(b.motivo || 'Descartado por Byron').slice(0, 200) : null
+        tags = tags.filter((t) => t !== 'descartado').concat(b.descartar ? ['descartado'] : [])
+        cambios.descartar = b.descartar
+      }
+      c.ajustes = [...((c.ajustes as unknown[]) || []), { por: auth.agent.id, at: ahora, ...cambios }].slice(-20)
+      const { error } = await db.from('estudio_biblioteca').update({ contenido: c, tags: [...new Set(tags)], updated_at: ahora }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ ok: true })
     }
     case 'fotos_drive': {
       // Trae las fotos de Byron desde su carpeta de Drive (compartida con la cuenta de servicio) a la Biblioteca, marcadas «foto-byron»

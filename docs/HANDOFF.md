@@ -15,8 +15,17 @@
 | Obra y presupuestos | [`handoff/obra-y-presupuestos.md`](handoff/obra-y-presupuestos.md) | APU, presupuestos por cantidades, cotizaciones y propuestas |
 | Agente de WhatsApp | [`handoff/agente-whatsapp.md`](handoff/agente-whatsapp.md) | Agente, supervisor, seguimiento perpetuo y citas |
 | Mercado / Avalúos | [`handoff/mercado-avaluos.md`](handoff/mercado-avaluos.md) | Motor de avalúos y opinión de valor: cálculo, tabla de depreciación, informe, aviso legal y casos de contraste |
+| Seguimiento AiUDA | [`handoff/aiuda-seguimiento.md`](handoff/aiuda-seguimiento.md) | Seguimiento, agente de WhatsApp y citas de los clientes de IA de AiUDA por el número de AiUDA |
+| Anuncios Byron | [`handoff/anuncios-byron.md`](handoff/anuncios-byron.md) | Pauta de la marca personal @soybyroncujano: cuenta, píxel propio, públicos, creativos regalones, presupuesto y corte |
 | Página personal | [`handoff/pagina-personal.md`](handoff/pagina-personal.md) | crm.321archlab.com/byroncujano, su link tree, fotos, copy, SEO y precios de promoción de la página |
 | Comercial | [`handoff/comercial.md`](handoff/comercial.md) | Plan comercial, ofertas, precio único, botones de pago, clientes y actas, metas (docs/47) |
+| Anuncios | [`handoff/anuncios.md`](handoff/anuncios.md) | Pauta en Meta de 321, Byron Cujano y AiUDA (una subsesión por marca: `anuncios-321.md`, `anuncios-byron.md`, `anuncios-aiuda.md`), medición de anuncios a WhatsApp (ctwa_clid, CAPI), cuentas y píxeles |
+| Anuncios AiUDA | [`handoff/anuncios-aiuda.md`](handoff/anuncios-aiuda.md) | Pauta de Meta de AiUDA: cuenta, página, creativos, regalos, presupuesto y corte |
+| Material propio | [`handoff/marketing-material-propio.md`](handoff/marketing-material-propio.md) | Banco de fotos y videos reales de Byron (carpeta «Material 321» de Drive → PC → Biblioteca): clasificación, puntaje viral, privacidad, uso en las fábricas y «qué grabar» (doc 49) |
+| Anuncios 321 · aportantes | [`handoff/anuncios-aportantes.md`](handoff/anuncios-aportantes.md) | Pauta de Meta de 321 para dueños de terreno que lo aportan a un proyecto: oferta, referencias, creativos AP-01 a AP-08 y campaña en borrador |
+| Anuncios 321 | [`handoff/anuncios-321.md`](handoff/anuncios-321.md) | Pauta pagada de 321 en Meta: públicos, creativos, campañas por línea, Black Friday en equipo con el orgánico |
+| Plan estratégico | [`handoff/plan-estrategico.md`](handoff/plan-estrategico.md) | Plan de orgánico + anuncios de las tres marcas: objetivos, mezcla, calendario, puente orgánico → pauta y órdenes semanales a estrategia-contenido y ADS (no ejecuta) |
+| Infraestructura | [`handoff/infraestructura.md`](handoff/infraestructura.md) | Supabase, n8n, Railway, Vercel, Git y dominios: estado, fallos, cuotas, limpieza. **Nadie edita workflows de n8n sin avisar a esta área** |
 | Histórico | [`handoff/historico.md`](handoff/historico.md) | Todo lo anterior al 2026-10-21 (§0.12 y antes: seguimiento real, Academy, pendientes numerados de entonces). Se consulta, no se edita |
 
 Un área nueva (Academy, Página personal, Cargotectura…) = archivo nuevo en `docs/handoff/` y una fila aquí.

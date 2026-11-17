@@ -5,17 +5,71 @@
 // Todo sale de datos (marca, estilos aprobados, agenda): otra empresa lo usa cambiando su ficha de marca, no el código.
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { registrarEventos } from '@/lib/marketing/eventos'
+import { adjuntoDeGuardado, marcarGuardadosUsados, siguienteGuardado } from '@/lib/marketing/guardados'
+import { ideasRadarDeMarca, ideasRadarUsadas, siguienteIdeaRadar, textoIdeaRadar } from '@/lib/marketing/radar-produccion'
 import type { Linea } from '@/lib/marketing/marcas'
 
-export interface TurnoProduccion { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[]; lineas?: Linea[] }   // lineas: la marca con dos líneas (Byron) las alterna por día
+// prueba: estilos en prueba en este turno (Byron, 2026-11-11: «probar si funciona cada estilo 3-4 pruebas, se optimiza con base en resultados y
+// si no funciona se archiva»). 1 de cada 3 turnos toma el estilo en prueba con menos piezas hasta que cada uno llega a PRUEBAS_POR_ESTILO.
+export interface TurnoProduccion { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[]; lineas?: Linea[]; prueba?: string[] }
+export const PRUEBAS_POR_ESTILO = 4
+/** Ficha de uso de un estilo (la aprueba Byron; vive en el estilo: contenido.uso). `marcas` va por id de marca. */
+export interface UsoEstilo { que_es?: string; emocion?: string; habla?: string; entrega?: string; para?: string; duracion?: string; v2?: string
+  marcas?: Record<string, { rol: 'nucleo' | 'prueba' | 'archivo'; para?: string }> }   // lineas: la marca con dos líneas (Byron) las alterna por día
 export interface ProduccionMarca {
   activa: boolean; dias?: number; turnos: TurnoProduccion[]
   pilares: string; publico: string
   personajes?: Record<string, string[]>   // por estilo: quién sale (ids del elenco); el primero presenta
   noticias?: NoticiasMarca                // reels y carruseles diarios con las noticias del sector (lib/marketing/noticias-contenido.ts)
+  // Libertad creativa (Byron, 2026-11-08: «¿por qué solo produce explicadores? debería tener libertad en creatividad»). Antes toda pieza iba
+  // con objetivo «educar» fijo y el agente lo leía como orden de Byron. `objetivo`: uno de agente._OBJETIVO del motor, o «libre» (sin objetivo
+  // impuesto: el agente elige forma y ángulo). Sin el campo se mantiene «educar» (lo que ya tenían las cuentas que no lo cambien).
+  objetivo?: string
+  direccion_creativa?: string             // cómo se crea en esta cuenta (oficio, lo que pega en su nicho); va en el encargo de cada pieza
+  ganchos_prueba?: GanchoPrueba[]         // formas de gancho que se prueban en ~3 de cada 10 piezas, para medir cuál funciona
+  fechas?: FechaDelAnio[]                 // fechas del año de esta marca (Byron aprobó, 2026-11-11): entran al encargo antes de cada fecha
+  ganchos_archivados?: GanchoPrueba[]     // formas de gancho que el director sacó de la rotación por rendir poco (se pueden devolver)
+  director?: ReglasDirector              // mandato del director de marketing automático (lib/marketing/director.ts)
+  plan?: EncargoPlan[]                    // encargos del plan estratégico (docs/handoff/plan-estrategico.md): qué entra en ciertos turnos y fechas
+  // Aprobación (Byron, 2026-11-16: «programa el contenido que esté por aprobar, no quiero tener nada retenido» → «sí, sin aprobación»).
+  // 'automatica': lo que el estudio termina para esta cuenta queda programado solo, en su fecha (aprobarSolas, cada hora en el publicador).
+  // Sin el campo o 'manual': espera el «dale» en Por aprobar. Los controles de marca y referentes siguen antes de publicar.
+  aprobacion?: 'automatica' | 'manual'
 }
-export interface NoticiasMarca { activa: boolean; reels: number; carruseles: number; horas_reel?: string[]; horas_carrusel?: string[] }
-export interface Marca { id: string; nombre: string; empresa_id?: string; contenido: { cuenta?: string; produccion?: ProduccionMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[] } } }
+/** Encargo del plan estratégico (2026-11-16). Vale entre `desde` y `hasta` (YYYY-MM-DD de Quito), en los turnos de esa `hora`/`tipo` (sin el
+ *  campo, todos). `fechas`: solo esos días; si no, 1 de cada `cada` días contados desde `desde` (1 = todos). `estilo`: ese estilo aprobado
+ *  en vez del de la rotación. `texto`: lo que la pieza tiene que hacer; manda sobre el tema libre. */
+export interface EncargoPlan { desde: string; hasta: string; hora?: string; tipo?: 'reel' | 'carrusel'; fechas?: string[]; cada?: number; estilo?: string; texto?: string; orden?: string }
+/** El encargo del plan que le toca a un turno de un día, o null. */
+export function encargoDelPlan(plan: EncargoPlan[] | undefined, dia: string, t: Pick<TurnoProduccion, 'hora' | 'tipo'>): EncargoPlan | null {
+  for (const e of plan || []) {
+    if (dia < e.desde || dia > e.hasta || (e.hora && e.hora !== t.hora) || (e.tipo && e.tipo !== t.tipo)) continue
+    if (e.fechas?.length ? e.fechas.includes(dia) : Math.round((Date.parse(dia) - Date.parse(e.desde)) / 86400e3) % Math.max(1, e.cada || 1) === 0) return e
+  }
+  return null
+}
+/** Reglas del director (datos en la ficha de la marca). Sin el campo, valen las de REGLAS_DIRECTOR. */
+export interface ReglasDirector { activo?: boolean; nucleo_desde?: number; archivo_bajo?: number; retirar_nucleo_bajo?: number; gancho_gana_desde?: number; gancho_pierde_bajo?: number; ganador_desde?: number }
+// peso: cuántas veces entra en la rotación (el director le da 2 a la forma que gana; sin el campo, 1)
+export interface GanchoPrueba { id: string; texto: string; peso?: number }
+/** Una fecha del año que pesa para el público de la marca. `antes`: desde cuántos días antes entra (14 si no se dice). */
+export interface FechaDelAnio { fecha: string; nombre: string; antes?: number; enfoque?: string }
+/** La fecha cercana para una pieza: el mismo día y el anterior siempre; antes de eso, 1 de cada 3 turnos (no todo habla de la fecha). */
+export function fechaCercana(fechas: FechaDelAnio[] | undefined, dia: string, kTurno: number): { f: FechaDelAnio; faltan: number } | null {
+  for (const f of [...(fechas || [])].sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+    const faltan = Math.round((Date.parse(f.fecha) - Date.parse(dia)) / 86400e3)
+    if (faltan < 0 || faltan > (f.antes ?? 14)) continue
+    if (faltan <= 1 || kTurno % 3 === 0) return { f, faltan }
+  }
+  return null
+}
+// Cuántas de cada 10 piezas llevan una forma de gancho a prueba (Byron aprobó «3 de cada 10», 2026-11-08)
+const PRUEBA_DE_10 = 3
+// `publicar_al_terminar`: aprobación de antemano por tipo (Byron, 2026-11-10: «cuando se generan reels con noticia del día se deben publicar
+// inmediatamente, no necesitan aprobación»). El motor la publica apenas pasa su revisión, a nombre de `aprobado_por` (quien dio la orden).
+export interface NoticiasMarca { activa: boolean; reels: number; carruseles: number; horas_reel?: string[]; horas_carrusel?: string[]
+  publicar_al_terminar?: { reel?: boolean; carrusel?: boolean; aprobado_por: string; desde?: string } }
+export interface Marca { id: string; nombre: string; empresa_id?: string; contenido: { cuenta?: string; produccion?: ProduccionMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[]; colaboradores?: string[] } } }
 export type Db = { from: (t: string) => any }   // cliente de Supabase (de servicio en el cron, con sesión en el botón)
 
 const QUITO_MS = -5 * 3600e3
@@ -30,7 +84,9 @@ export const diaQuito = (iso: string | number) => new Date(new Date(iso).getTime
 export function contextoMarca(m: Marca, linea: Linea | undefined, temasHechos: string[]) {
   const pr = m.contenido.produccion!, red = m.contenido.redes || {}
   return [linea ? `LÍNEA DE ESTA PIEZA: ${linea === 'ia' ? 'IA (consultoría y sistemas de IA, con AiUDA). Nada de cursos: los vende AiUDA' : 'DESARROLLO INMOBILIARIO (lo que hace con 321 Soluciones Inmobiliarias SAS)'}.` : '',
-    `PILARES: ${pr.pilares}`, `PÚBLICO: ${pr.publico}`, red.que_hace ? `QUÉ HACE LA MARCA (solo esto es verdad; nada inventado): ${red.que_hace}` : '',
+    `PILARES: ${pr.pilares}`, `PÚBLICO: ${pr.publico}`,
+    pr.direccion_creativa ? `DIRECCIÓN CREATIVA DE ESTA CUENTA (la pide Byron; manda sobre los «puntos a tener en cuenta» del caption y la portada):\n${pr.direccion_creativa}` : '',
+    red.que_hace ? `QUÉ HACE LA MARCA (solo esto es verdad; nada inventado): ${red.que_hace}` : '',
     // El tono, el humor y el cierre NO vienen de la marca: los pone el estilo (su VOZ.md, sacada de la referencia). La marca solo dice de qué
     // se habla y qué no se puede decir (Byron, 2026-11-01: «cada estilo es como un influencer: le digo qué comunicar y para quién»).
     'TONO, HUMOR Y CIERRE: los del estilo elegido (su sección «Voz del estilo»); no uses el tono de la marca.',
@@ -43,7 +99,9 @@ export function parametrosBase(m: Marca, tipo: 'reel' | 'carrusel', estilo: stri
   return {
     origen: 'tema', motor: 'estudio', herramienta, motor_imagen: tipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo,
     imagenes: 'codigo', nivel: 'estandar',   // sin duracion_s: la duración la da el estilo (su referencia); el motor usa 30 s solo si el estilo no la tiene etiquetas: ['organico'], cuenta_ig: red.ig_id, ...(red.pagina_id ? { pagina_id: red.pagina_id } : {}),
-    estrategia: { objetivo: 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: 'comentar' },
+    estrategia: { objetivo: pr.objetivo === 'libre' ? '' : pr.objetivo || 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: 'comentar' },
+    // Co-publicación (Byron, 2026-11-08): cuentas de Instagram invitadas a cada pieza de esta marca (hasta 3; cada una acepta en su app)
+    ...(red.colaboradores?.length ? { colaboradores: red.colaboradores.map((x) => x.replace(/^@/, '').trim().toLowerCase()).filter((x) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
     ...(tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8', cuenta_nombre: m.nombre } : {}),
     ...(pr.personajes?.[estilo]?.length ? { personajes: pr.personajes[estilo].slice(0, 3) } : {}),
   }
@@ -64,6 +122,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   if (!marcas.length) return { creadas: [], omitidos: ['Ninguna marca tiene la producción continua activa'] }
   const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>estado', 'aprobado')
   const aprobados = new Set(((est || []) as { contenido: { id_estilo?: string } }[]).map((e) => e.contenido.id_estilo).filter(Boolean))
+  const usos = new Map(((est || []) as { contenido: { id_estilo?: string; uso?: UsoEstilo } }[]).filter((e) => e.contenido.id_estilo && e.contenido.uso).map((e) => [e.contenido.id_estilo!, e.contenido.uso!]))
   const { count: enCola } = await db.from('publicaciones_programadas').select('id', { count: 'exact', head: true }).eq('estado', 'por_generar')
   let cupo = Math.max(0, TOPE_COLA - (enCola || 0))
   if (!cupo) return { creadas: [], omitidos: [`Ya hay ${enCola} piezas esperando en la cola de la PC`] }
@@ -74,12 +133,26 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
     .gte('fecha_programada', new Date(ahora - 86400e3).toISOString()).lte('fecha_programada', new Date(ahora + (horizonte + 1) * 86400e3).toISOString())
   const agenda = (ag || []) as { fecha_programada: string; tipo: string; cuenta: string | null; estilo: string | null }[]
   const cuentaDe = (c: string | null) => c || process.env.META_INSTAGRAM_USER_ID || ''
-  const filas: Record<string, unknown>[] = []
+  const filas: Record<string, unknown>[] = [], usosGuardados: { guardado_id: string; pieza_id: string }[] = []
+  const radarUsadas = await ideasRadarUsadas(db)
+  // Estilo aprobado sacado de cada cuenta referente (para piezas que recrean un guardado de esa cuenta)
+  const estiloDeCuenta = new Map(((est || []) as { contenido: { id_estilo?: string; referencia_cuenta?: string } }[])
+    .filter((e) => e.contenido.id_estilo && e.contenido.referencia_cuenta).map((e) => [e.contenido.referencia_cuenta!.replace(/^@/, '').toLowerCase(), e.contenido.id_estilo!]))
   for (const m of marcas) {
     const pr = m.contenido.produccion!, ig = m.contenido.redes!.ig_id!
+    // Ideas del Radar de esta marca (lo que pegó en las cuentas que sigue), en orden de prioridad
+    const ideasRadar = await ideasRadarDeMarca(db, m.nombre).catch(() => [])
     // Temas ya hechos en esta cuenta: el agente no los repite
     const { data: hechos } = await db.from('publicaciones_programadas').select('tema:parametros->>tema').eq('parametros->>cuenta_ig', ig).neq('estado', 'cancelado').order('created_at', { ascending: false }).limit(60)
     const temasHechos = ((hechos || []) as { tema?: string }[]).map((h) => String(h.tema || '').split('\n')[0].slice(0, 110)).filter((t) => t && !t.startsWith('TEMA LIBRE'))
+    // Piezas que ya lleva cada estilo en prueba en esta cuenta (para repartir las 3-4 pruebas)
+    const enPrueba = [...new Set(pr.turnos.flatMap((t) => t.prueba || []))]
+    const pruebas = new Map<string, number>()
+    if (enPrueba.length) {
+      const { data: pz } = await db.from('publicaciones_programadas').select('estilo:parametros->>estilo').eq('parametros->>cuenta_ig', ig).in('parametros->>estilo', enPrueba)
+        .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicando', 'publicado'])
+      for (const x of (pz || []) as { estilo: string }[]) pruebas.set(x.estilo, (pruebas.get(x.estilo) || 0) + 1)
+    }
     for (let d = 0; d < (pr.dias || 7) && cupo > 0; d++) {
       const dia = new Date(Date.parse(diaQuito(ahora + d * 86400e3)))
       const delDia = agenda.filter((a) => cuentaDe(a.cuenta) === ig && diaQuito(a.fecha_programada) === dia.toISOString().slice(0, 10))
@@ -94,18 +167,57 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const lista = t.estilos.filter((e) => aprobados.has(e))
         if (!lista.length) { omitidos.push(`${m.nombre} ${t.hora} ${t.tipo}: ningún estilo de este turno está aprobado todavía`); continue }
         const giro = Math.floor(cuando.getTime() / 86400e3)
-        const estilo = [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
+        const kTurno = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
+        // Encargo del plan estratégico para este turno (si su estilo está aprobado y libre ese día, manda sobre la rotación y la prueba)
+        const encargo = encargoDelPlan(pr.plan, diaQuito(cuando.getTime()), t)
+        const estiloPlan = encargo?.estilo && aprobados.has(encargo.estilo) && !usados.has(encargo.estilo) ? encargo.estilo : undefined
+        // 1 de cada 3 turnos: el estilo en prueba aprobado con menos piezas que todavía no completa sus pruebas
+        const deturno = !estiloPlan && kTurno % 3 === 2 ? (t.prueba || []).filter((e) => aprobados.has(e) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
+          .sort((a, b) => (pruebas.get(a) || 0) - (pruebas.get(b) || 0))[0] : undefined
+        const estilo = estiloPlan || deturno || [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
         if (!estilo) { omitidos.push(`${m.nombre} ${dia.toISOString().slice(0, 10)} ${t.hora}: todos sus estilos ya salen ese día`); continue }
+        if (deturno) pruebas.set(deturno, (pruebas.get(deturno) || 0) + 1)
+        const uso = usos.get(estilo), usoMarca = uso?.marcas?.[m.id]
         // Línea de esta pieza: la única de la marca, o la que toca hoy en una marca con dos (Byron: desarrollo inmobiliario e IA)
         const lineasT = t.lineas?.length ? t.lineas : undefined
         const linea = lineasT ? lineasT[giro % lineasT.length] : undefined
-        const tema = [`TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú un tema nuevo y concreto dentro de sus pilares, el que más le sirva a su público hoy.`,
-          contextoMarca(m, linea, temasHechos)].join('\n')
-        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema }
+        // Forma de gancho a prueba en ~3 de cada 10 piezas (rotación fija por hora, para que se pueda medir cuál pega)
+        // Contador de turnos de la cuenta (día × turnos + turno): 3 de cada 10 seguidos, y cada prueba usa la forma siguiente
+        const formas = (pr.ganchos_prueba || []).flatMap((g) => Array<GanchoPrueba>(Math.min(3, Math.max(1, Math.round(g.peso || 1)))).fill(g)), k = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
+        const prueba = formas.length && k % 10 < PRUEBA_DE_10 ? formas[(Math.floor(k / 10) * PRUEBA_DE_10 + (k % 10)) % formas.length] : undefined
+        const tema = [pr.direccion_creativa
+          ? `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú el tema, la forma y el ángulo con libertad creativa (lee la DIRECCIÓN CREATIVA de abajo): lo que más gente de este público querría ver hasta el final, guardar o mandarle a alguien.`
+          : `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú un tema nuevo y concreto dentro de sus pilares, el que más le sirva a su público hoy.`,
+          encargo?.texto ? `ENCARGO DEL PLAN ESTRATÉGICO PARA ESTA PIEZA (lo aprobó dirección; manda sobre el tema libre, con la voz del estilo): ${encargo.texto}` : '',
+          prueba ? `FORMA DE GANCHO A PROBAR EN ESTA PIEZA (prueba medida; úsala, con la voz del estilo): ${prueba.texto}. Escribe en salida/viral.json "tipo_gancho": "${prueba.id}".` : '',
+          // Ficha de uso del estilo aprobada por Byron (qué es, qué entrega, para qué en esta marca y qué mejorar en su v2)
+          uso ? `FICHA DE USO DEL ESTILO (aprobada por Byron; síguela con la voz del estilo): ${[uso.que_es && `es ${uso.que_es}`, uso.entrega && `entrega ${uso.entrega}`,
+            usoMarca?.para && `en esta cuenta sirve para ${usoMarca.para}`, uso.duracion && `duración ${uso.duracion}`, uso.v2 && `mejoras de su v2: ${uso.v2}`].filter(Boolean).join('; ')}.` : '',
+          ((fc) => fc ? `FECHA DEL AÑO CERCANA: ${fc.f.nombre} (${fc.f.fecha}, ${fc.faltan === 0 ? 'es hoy' : fc.faltan === 1 ? 'es mañana' : `faltan ${fc.faltan} días`}).${fc.f.enfoque ? ` ${fc.f.enfoque}` : ''} Úsala como ángulo si encaja con el público; si la marca tiene una campaña de esa fecha, alinéate con ella y no inventes ofertas.` : '')(fechaCercana(pr.fechas, diaQuito(cuando.getTime()), kTurno)),
+          deturno ? `PIEZA DE PRUEBA DEL ESTILO (${(pruebas.get(deturno) || 1)} de ${PRUEBAS_POR_ESTILO}): se mide para decidir si el estilo se queda, se optimiza o se archiva. Hazla con todo.` : '',
+          contextoMarca(m, linea, temasHechos)].filter(Boolean).join('\n')
+        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}) }
+        // Guardados de Instagram (Byron, 2026-11-08): si hay uno sin usar que le sirve a esta cuenta, la pieza lo recrea con su estilo y su voz
+        const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
+        // Radar con el mismo peso (Byron, 2026-11-11): un turno toma primero un guardado y el siguiente primero una idea del Radar; si una
+        // fuente no tiene nada, se usa la otra.
+        const buscarGuardado = () => m.contenido.cuenta ? siguienteGuardado(db, { cuentaMarca: m.contenido.cuenta, lineas: linea ? [linea] : lineasMarca, tipo: t.tipo, excluir: usosGuardados.map((u) => u.guardado_id) }) : Promise.resolve(null)
+        const radarPrimero = kTurno % 2 === 1
+        let idea = radarPrimero ? siguienteIdeaRadar(ideasRadar, t.tipo, radarUsadas) : null
+        const g = idea ? null : await buscarGuardado()
+        if (!g && !idea) idea = siguienteIdeaRadar(ideasRadar, t.tipo, radarUsadas)
+        if (g) Object.assign(p, { adjuntos: [adjuntoDeGuardado(g)], recrear_referencia: true, guardado_id: g.id })
+        // Tema y dibujo alineados (Byron, 2026-11-11: «si el tema y el estilo se alinean con mis marcas, ¿lo vuelves a diluir?»): si ya hay un
+        // estilo aprobado sacado de la cuenta del guardado, la pieza usa ESE estilo, no el de la rotación.
+        const estiloRef = g && g.tema !== 'otro' ? estiloDeCuenta.get(g.cuenta.toLowerCase()) : undefined
+        if (estiloRef && estiloRef !== estilo && !estiloPlan) Object.assign(p, { estilo: estiloRef, ...(pr.personajes?.[estiloRef]?.length ? { personajes: pr.personajes[estiloRef].slice(0, 3) } : {}),
+          tema: `${p.tema}\nESTILO DEL REFERENTE: esta pieza usa el estilo sacado de @${g!.cuenta} (el mismo dibujo del original que Byron guardó), con su tema hecho nuestro.` })
+        if (idea) { Object.assign(p, { tema: `${p.tema}\n${textoIdeaRadar(idea)}`, radar_pub: idea.id, radar_cuenta: idea.usuario }); radarUsadas.add(idea.id) }
         const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea })
         if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
         filas.push(filaPieza(m, t.tipo, cuando, p))
-        delDia.push({ fecha_programada: cuando.toISOString(), tipo: t.tipo, cuenta: ig, estilo })
+        if (g) usosGuardados.push({ guardado_id: g.id, pieza_id: '' })
+        delDia.push({ fecha_programada: cuando.toISOString(), tipo: t.tipo, cuenta: ig, estilo: String(p.estilo || estilo) })
         cupo--
       }
     }
@@ -119,6 +231,28 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   if (error) throw error
   const creadas = ((ins || []) as { id: string; tipo: string; fecha_programada: string; propiedad_nombre: string; parametros: { estilo?: string } }[])
     .map((x) => ({ id: x.id, marca: x.propiedad_nombre, fecha: x.fecha_programada, tipo: x.tipo, estilo: x.parametros?.estilo || '' }))
+  // Cada guardado tomado queda marcado con su pieza: no se recrea dos veces
+  await marcarGuardadosUsados(db, ((ins || []) as { id: string; parametros: { guardado_id?: string } }[])
+    .filter((x) => x.parametros?.guardado_id).map((x) => ({ guardado_id: x.parametros.guardado_id!, pieza_id: x.id })))
   await registrarEventos(db, creadas.map((c) => ({ pieza_id: c.id, tipo: 'creada' as const, actor: 'producción continua', detalle: { herramienta: 'continua', marca: c.marca, estilo: c.estilo, tipo: c.tipo } })))
   return { creadas, omitidos }
+}
+
+/** Aprobación automática (2026-11-16): las piezas «por aprobar» de las cuentas con `produccion.aprobacion = 'automatica'` pasan a la cola de
+ *  publicación en su fecha. Corre cada hora en el publicador. Los controles de marca y referentes los hace el publicador antes de Meta. */
+export async function aprobarSolas(db: Db): Promise<{ aprobadas: number }> {
+  const { data: marcas } = await db.from('estudio_biblioteca').select('id,nombre,contenido').eq('tipo', 'marca')
+  const cuentas = ((marcas || []) as Marca[]).filter((m) => m.contenido?.produccion?.aprobacion === 'automatica' && m.contenido.redes?.ig_id).map((m) => String(m.contenido.redes!.ig_id))
+  if (!cuentas.length) return { aprobadas: 0 }
+  // Un reel que salió con la plantilla de respaldo (sin el agente: `aviso_motor`) no se aprueba solo (Byron, 2026-11-16: «¿salieron sin Claude?»)
+  const { data: piezas } = await db.from('publicaciones_programadas').select('id').eq('estado', 'por_aprobar').in('parametros->>cuenta_ig', cuentas)
+    .is('generacion->estudio->>aviso_motor', null).limit(50)
+  const ids = ((piezas || []) as { id: string }[]).map((p) => p.id)
+  if (!ids.length) return { aprobadas: 0 }
+  const ahora = new Date().toISOString()
+  const { data: hechas } = await db.from('publicaciones_programadas').update({ estado: 'pendiente', aprobado_at: ahora, intentos: 0, updated_at: ahora })
+    .in('id', ids).eq('estado', 'por_aprobar').select('id,fecha_programada')
+  const ok = (hechas || []) as { id: string; fecha_programada: string }[]
+  await registrarEventos(db, ok.map((p) => ({ pieza_id: p.id, tipo: 'aprobada' as const, actor: 'aprobación automática', detalle: { automatica: true, fecha_programada: p.fecha_programada } })))
+  return { aprobadas: ok.length }
 }

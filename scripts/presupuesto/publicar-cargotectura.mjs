@@ -1,6 +1,6 @@
-// Publica los precios de la cargotectura (solo Lujo) en el Catálogo 321: la única fuente que leen la página
+// Publica los precios de la cargotectura (Alto y Lujo) en el Catálogo 321: la única fuente que leen la página
 // /cargotectura, la calculadora, el PDF, el agente de WhatsApp, el catálogo público, los anuncios y la Lista de precios.
-// Byron, 2026-11-02: la cargotectura solo hace lujo y todo precio anterior al 1–2 de noviembre es inválido (docs/47 §2b).
+// Byron, 2026-11-02: todo precio anterior al 1–2 de noviembre es inválido (docs/47 §2b). 2026-11-03: el Alto vuelve a venderse.
 //
 //   python3 scripts/presupuesto/cargotectura.py              (recalcula src/data/cargotectura-productos.json)
 //   node scripts/presupuesto/publicar-cargotectura.mjs        (simulacro: dice qué cambiaría)
@@ -25,39 +25,39 @@ const pausa = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const linea = JSON.parse(fs.readFileSync('src/data/cargotectura-productos.json', 'utf8'))
 const ahora = new Date().toISOString()
-const fuente = `Cálculo de 321 (scripts/presupuesto/cargotectura.py, ${String(linea.generado || '').slice(0, 10) || ahora.slice(0, 10)}): m² de la casa tradicional de lujo − ${Math.round(linea.descuento_mercado * 100)} %, mínimo costo + 20 %`
+const fuente = `Cálculo de 321 (scripts/presupuesto/cargotectura.py, ${String(linea.generado || '').slice(0, 10) || ahora.slice(0, 10)}): Alto costo + 20 %; Lujo costo + 30 % con techo de $${linea.precio_max_m2}/m² y piso + 20 %, salvo unidades pequeñas de Costa y Amazonía a + 15 % (Byron, 2026-11-03); sin IVA ni flete`
 
-const filas = await (await fetch(`${U}catalogo_321?select=id,nombre,categoria,subcategoria,especificaciones,activo,precio,precio_desde,precio_hasta&empresa_id=eq.${EMPRESA}&limit=1000`, { headers: H })).json()
+const filas = await (await fetch(`${U}catalogo_321?select=id,nombre,categoria,subcategoria,especificaciones,activo,precio,precio_desde,precio_hasta,precio_fuente&empresa_id=eq.${EMPRESA}&limit=1000`, { headers: H })).json()
 if (!Array.isArray(filas)) throw new Error('No se pudo leer el catálogo: ' + JSON.stringify(filas))
-const porProducto = new Map(filas.filter((f) => f.especificaciones?.origen === 'cargotectura.py').map((f) => [f.especificaciones.producto_id, f]))
+const porProducto = new Map(filas.filter((f) => f.especificaciones?.origen === 'cargotectura.py').map((f) => [`${f.especificaciones.producto_id}|${f.especificaciones.acabado || 'lujo'}`, f]))
 
-// 1. Una fila por producto, solo Lujo.
+// 1. Una fila por producto y acabado (el código del Lujo no cambia; el del Alto termina en _ALTO).
 const nuevos = [], cambios = []
-linea.productos.forEach((p, i) => {
-  const reg = Object.fromEntries(Object.entries(p.precios.lujo).map(([z, v]) => [z, Math.round(v.precio * 100) / 100]))
+for (const a of ['lujo', 'alto']) linea.productos.forEach((p, i) => {
+  const reg = Object.fromEntries(Object.entries(p.precios[a]).map(([z, v]) => [z, Math.round(v.precio * 100) / 100]))
   const vals = Object.values(reg)
   const fila = {
-    nombre: `Cargotectura de lujo · ${p.nombre}`, categoria: 'cargotectura', subcategoria: 'lujo',
-    descripcion_corta: `${p.detalle}. Acabado Lujo. Precio por región, más IVA; flete de $${linea.flete_contenedor.toLocaleString('es-EC')} por contenedor fuera de Quito y los valles.`,
+    nombre: a === 'lujo' ? `Cargotectura de lujo · ${p.nombre}` : `Cargotectura acabado Alto · ${p.nombre}`, categoria: 'cargotectura', subcategoria: a,
+    descripcion_corta: `${p.detalle}. Acabado ${a === 'lujo' ? 'Lujo' : 'Alto'}. Precio por región, más IVA; flete de $${linea.flete_contenedor.toLocaleString('es-EC')} por contenedor fuera de Quito y los valles.`,
     precio: null, precio_desde: Math.min(...vals), precio_hasta: Math.max(...vals), metros_cuadrados: p.m2,
     especificaciones: {
-      origen: 'cargotectura.py', producto_id: p.id, codigo: `CARGO_${p.id.toUpperCase().replace(/-/g, '_')}`, modalidad: 'fijo', acabado: 'lujo',
-      mas_iva: true, precios_region: reg, unidades: p.unidades, contenedores: p.contenedores, usos: p.usos, flete_contenedor: linea.flete_contenedor,
+      origen: 'cargotectura.py', producto_id: p.id, codigo: `CARGO_${p.id.toUpperCase().replace(/-/g, '_')}${a === 'alto' ? '_ALTO' : ''}`, modalidad: 'fijo', acabado: a,
+      mas_iva: true, precios_region: reg, precios_volumen: null, volumen_desde: null, unidades: p.unidades, contenedores: p.contenedores, usos: p.usos, flete_contenedor: linea.flete_contenedor,
     },
-    precio_fuente: fuente, precio_actualizado_at: ahora, activo: true, orden: 100 + i, moneda: 'USD',
+    precio_fuente: fuente, precio_actualizado_at: ahora, activo: true, orden: (a === 'lujo' ? 100 : 200) + i, moneda: 'USD',
   }
-  const ya = porProducto.get(p.id)
+  const ya = porProducto.get(`${p.id}|${a}`)
   if (!ya) nuevos.push({ ...fila, empresa_id: EMPRESA })
-  else if (JSON.stringify(ya.especificaciones?.precios_region) !== JSON.stringify(reg) || !ya.activo || ya.nombre !== fila.nombre) cambios.push({ id: ya.id, fila })
+  else if (JSON.stringify(ya.especificaciones?.precios_region) !== JSON.stringify(reg) || ya.especificaciones?.precios_volumen != null || ya.precio_fuente !== fuente || !ya.activo || ya.nombre !== fila.nombre) cambios.push({ id: ya.id, fila })
 })
 
 // 2. Reserva de $600.
 const reserva = filas.find((f) => f.especificaciones?.codigo === 'RESERVA_CARGOTECTURA')
 if (!reserva) nuevos.push({
   nombre: 'Reserva de cargotectura', categoria: 'cargotectura', subcategoria: 'reserva', empresa_id: EMPRESA,
-  descripcion_corta: 'Separa tu proyecto de cargotectura: congela el precio de tu cotización 30 días, separa tu turno de fabricación y se descuenta al firmar.',
+  descripcion_corta: 'Separa tu proyecto de cargotectura: congela el precio de tu cotización 30 días, separa tu cupo de fabricación y se descuenta al firmar.',
   precio: 600, precio_desde: null, precio_hasta: null, metros_cuadrados: null, moneda: 'USD', activo: true, orden: 99,
-  especificaciones: { codigo: 'RESERVA_CARGOTECTURA', modalidad: 'fijo', mas_iva: false, incluye: 'Congela el precio de la cotización 30 días, separa el turno de fabricación y se descuenta al firmar. Las condiciones de reembolso quedan por escrito en el contrato.' },
+  especificaciones: { codigo: 'RESERVA_CARGOTECTURA', modalidad: 'fijo', mas_iva: false, incluye: 'Congela el precio de la cotización 30 días, separa el cupo de fabricación y se descuenta al firmar. Las condiciones de reembolso quedan por escrito en el contrato.' },
   precio_fuente: 'Decisión de Byron, 2026-11-02 (docs/47 §2b)', precio_actualizado_at: ahora,
 })
 
@@ -65,7 +65,7 @@ if (!reserva) nuevos.push({
 const VIEJAS = new Set(['cabinas_container', 'Container Personalizado', 'Container Prediseñado', 'Proyecto Container full equipo', 'iA Inmobiliaria'])
 const apagar = filas.filter((f) => f.activo && f.especificaciones?.origen !== 'cargotectura.py' && f.especificaciones?.codigo !== 'RESERVA_CARGOTECTURA' && (
   VIEJAS.has(f.categoria) || f.categoria === 'cargotectura' || /contenedor/i.test(f.nombre)))
-  .map((f) => ({ id: f.id, nombre: f.nombre, motivo: f.categoria === 'iA Inmobiliaria' ? 'La IA es de AiUDA (catalogo_aiuda), no de 321' : 'Precio anterior al 1-nov-2026: la cargotectura solo hace lujo y su precio sale del cálculo', especificaciones: f.especificaciones || {} }))
+  .map((f) => ({ id: f.id, nombre: f.nombre, motivo: f.categoria === 'iA Inmobiliaria' ? 'La IA es de AiUDA (catalogo_aiuda), no de 321' : 'Precio anterior al 1-nov-2026: el precio de la cargotectura sale del cálculo', especificaciones: f.especificaciones || {} }))
 
 console.log(`${aplicar ? 'APLICANDO' : 'SIMULACRO'} · empresa ${EMPRESA}`)
 console.log(`  nuevas: ${nuevos.length}`); nuevos.forEach((n) => console.log(`    + ${n.nombre}: ${n.precio ? '$' + n.precio : Object.entries(n.especificaciones.precios_region).map(([z, v]) => `${z} $${v}`).join(' · ')}`))

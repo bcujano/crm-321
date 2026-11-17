@@ -40,6 +40,19 @@ export async function imagenesDeCarpeta(id: string, carpeta = '', profundidad = 
   return salida
 }
 
+/** Banco de material propio (2026-11-11): los archivos procesados viven en Drive (`Material 321/_procesado`), no en Supabase.
+ *  Busca el archivo por su nombre (único: lleva la huella) entre lo que la cuenta de servicio puede leer y lo pide a Drive tal cual,
+ *  con el rango que pida el navegador (los videos se adelantan sin bajarlos enteros). null si no existe o la carpeta no está compartida. */
+export async function flujoPorNombre(nombre: string, rango?: string | null): Promise<Response | null> {
+  const a = auth()
+  const drive = google.drive({ version: 'v3', auth: a })
+  const r = await drive.files.list({ q: `name = '${nombre.replace(/['\\]/g, '')}' and trashed = false`, fields: 'files(id)', pageSize: 1 })
+  const id = r.data.files?.[0]?.id
+  if (!id) return null
+  const { token } = await a.getAccessToken()
+  return fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`, { headers: { Authorization: `Bearer ${token}`, ...(rango ? { Range: rango } : {}) } })
+}
+
 export async function descargar(id: string): Promise<Buffer> {
   const drive = google.drive({ version: 'v3', auth: auth() })
   const r = await drive.files.get({ fileId: id, alt: 'media' }, { responseType: 'arraybuffer' })

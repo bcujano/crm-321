@@ -3,12 +3,18 @@
 //  · paso «datos»: crea o actualiza el lead por teléfono (lib/leads-service: clasificación y marca de prueba incluidas) con su fuente (UTM).
 //  · paso «cotizacion»: guarda la cotización en `cotizaciones_online`, deja en Notas el resumen «Campo: valor» y en Actividad lo cotizado (regla G).
 // Los montos llegan del cotizador, que los calcula con la lista única de precios (docs/47 §3); aquí no se inventa ninguno (regla C).
+//  · GET: la cargotectura tal como la cobra /cargotectura (Byron, 2026-11-03: «no quiero errores»): precio de cada módulo por ciudad y
+//    acabado (Alto y Lujo) con el flete ya sumado (precioModulo), con los precios vivos del Catálogo 321. Así cotiza.321 no repite la fórmula.
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
 import { limitar } from '@/lib/limite-peticiones'
 import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 import { avisarError, resumirError } from '@/lib/errores'
+import { preciosCargotectura } from '@/lib/precios/servidor'
+import { ACABADOS, CIUDADES, OTRA, PRODUCTOS, aplicarPrecios, fleteContenedor, precioModulo, zonaModelo } from '@/lib/calculadora-proyecto'
+import { POR_QUE_CHICOS, techoPromesa } from '@/lib/cargotectura-promesa'
+import linea from '@/data/cargotectura-productos.json'
 
 const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? Math.round(x * 100) / 100 : null }
@@ -21,6 +27,23 @@ function cabeceras(request: NextRequest): Record<string, string> {
   return permitido ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } : { Vary: 'Origin' }
 }
 const responder = (request: NextRequest, cuerpo: unknown, status = 200) => NextResponse.json(cuerpo, { status, headers: cabeceras(request) })
+
+export async function GET(request: NextRequest) {
+  const limite = limitar(request, 'cotiza-get', 60, 60_000)
+  if (limite) return limite
+  aplicarPrecios(await preciosCargotectura())
+  const ciudades = [...CIUDADES, OTRA].map((c) => ({
+    id: c.id, nombre: c.label, zona: c.zona || 'Otra', region: zonaModelo(c), flete_contenedor: fleteContenedor(c),
+    // Precio de cada módulo puesto en la obra, sin IVA, con el flete de sus contenedores (el mismo número de las tarjetas de /cargotectura).
+    modulos: Object.fromEntries(ACABADOS.map((a) => [a.id, Object.fromEntries(PRODUCTOS.map((p) => [p.id, precioModulo(p, a.id, c)]))])),
+  }))
+  return NextResponse.json({
+    actualizado: new Date().toISOString(), iva: linea.iva, titular: `Lujo a menos de $${techoPromesa()} por m²`, por_que_chicos: POR_QUE_CHICOS,
+    acabados: ACABADOS.map((a) => ({ id: a.id, nombre: a.nombre })),
+    productos: PRODUCTOS.map((p) => ({ id: p.id, nombre: p.nombre, detalle: p.detalle, m2: p.m2, contenedores: p.contenedores, usos: p.usos })),
+    ciudades,
+  }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } })
+}
 
 export function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: cabeceras(request) })
@@ -52,7 +75,7 @@ export async function POST(request: NextRequest) {
   const precioTxt = !desde ? 'por confirmar' : `${usd(desde)}${hasta ? ` a ${usd(hasta)}` : ''}${c?.mas_iva ? ` + IVA${total ? ` (total ${usd(total)})` : ''}` : ''}`
   const notas = [
     ['Origen', `Cotizador en línea (cotiza.321archlab.com)${b.paso === 'cotizacion' ? '' : ' · datos'}`],
-    ['Ciudad', t(b.ciudad, 80)], ['Servicio', t(c?.servicio_nombre, 80)], ['Opción', t(c?.opcion, 160)], ['Región', t(c?.region, 30)],
+    ['Ciudad', t(b.ciudad, 80)], ['Servicio', t(c?.servicio_nombre, 80)], ['Acabado', t(c?.acabado, 20)], ['Opción', t(c?.opcion, 300)], ['Región', t(c?.region, 30)],
     ['Cantidad', t(c?.base_texto, 80)], ['Precio cotizado', c ? precioTxt : ''],
     ['Campaña', t(utm.utm_campaign, 80)], ['Llegó desde', t(utm.utm_source, 40)],
   ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n')
@@ -77,8 +100,8 @@ export async function POST(request: NextRequest) {
         cantidad: Number(i.cantidad) || 0, precio_unitario: Number(i.precio_unitario) || 0, subtotal: Number(i.subtotal) || 0,
       })) : []
       const { data, error } = await db.from('cotizaciones_online').insert({
-        lead_id: lead.id, empresa_id: EMPRESA_321, servicio: servicio.slice(0, 30), variante: t(c.opcion, 160) || null, modo: 'rapido',
-        parametros: { codigo: t(c.codigo, 60), region: t(c.region, 30), base: n(c.base), base_texto: t(c.base_texto, 80), desde, hasta, mas_iva: !!c.mas_iva, precios_actualizados: t(c.precios_actualizados, 40), utm },
+        lead_id: lead.id, empresa_id: EMPRESA_321, servicio: servicio.slice(0, 30), variante: t(c.opcion, 300) || null, modo: 'rapido',
+        parametros: { codigo: t(c.codigo, 120), acabado: t(c.acabado, 20), region: t(c.region, 30), base: n(c.base), base_texto: t(c.base_texto, 80), desde, hasta, mas_iva: !!c.mas_iva, precios_actualizados: t(c.precios_actualizados, 40), utm },
         items, subtotal: n(c.subtotal) || 0, iva: n(c.iva) || 0, total: total || 0,
       }).select('id').single()
       if (error) throw error

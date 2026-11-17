@@ -358,7 +358,9 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     // entera. En escritorio las animaciones siguen al scroll con un segundo de suavizado y la escena 3D se acerca a su punto sin saltar;
     // con el dedo (celular, tablet) todo queda como está.
     const ratonEscritorio = window.innerWidth >= 1024 && window.matchMedia('(pointer: fine)').matches
-    const SC: true | number = ratonEscritorio ? 1 : true
+    // En la versión nueva el celular también suaviza el scroll y alarga los fundidos (Byron: «en móvil se pasa todo muy rápido»): un
+    // deslizón con el dedo cubre mucho camino y, sin suavizado, cada escena se iba de golpe.
+    const SC: true | number = ratonEscritorio ? 1 : nueva ? 0.7 : true
     // El CRM pone overflow-x: hidden en html y body; eso convierte al body en contenedor de scroll y las vistas
     // pegadas (sticky) dejan de pegarse. «clip» corta igual sin crear contenedor. Se devuelve al salir.
     const antes = [document.documentElement.style.overflowX, document.body.style.overflowX]
@@ -462,10 +464,10 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         // entre la portada y el viaje; el lote empieza a dibujarse recién cuando se va.
         // En escritorio la portada se queda quieta un tramo antes de irse (Byron: «la transición del hero con mi nombre al quién soy
         // es muy rápida, no deja apreciar»).
-        const H = ratonEscritorio ? 0.08 : 0
+        const H = ratonEscritorio ? 0.08 : nueva ? 0.05 : 0
         // F alarga los fundidos en escritorio: un golpe de rueda ya no se come una transición entera.
-        const F = ratonEscritorio ? 1.6 : 1
-        const Q = ratonEscritorio ? 0.3 : 0.14, base = I + H + Q
+        const F = ratonEscritorio ? 1.6 : nueva ? 1.5 : 1
+        const Q = ratonEscritorio ? 0.3 : nueva ? 0.2 : 0.14, base = I + H + Q
         const q = (p: number) => Math.max(0, (p - base) / (1 - base))
         // La escena arranca un poco antes que los textos: el terreno ya se está dibujando mientras «Quién soy» se va.
         const qEscena = (p: number) => Math.max(0, (p - (base - 0.05)) / (1 - (base - 0.05)))
@@ -473,7 +475,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
         // La capa técnica (lámina de arquitectura) vive en el viaje; fuera de él se apaga para no quedar bajo otros textos.
         ScrollTrigger.create({ trigger: '#viaje', start: 'top bottom', end: 'bottom 40%', onToggle: (x) => escena.current?.tecnico(x.isActive ? 1 : 0) })
         ScrollTrigger.create({ trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: SC,
-          onUpdate: (s) => { if (ratonEscritorio) escena.current?.seguirAvance(qEscena(s.progress)); else escena.current?.ponerAvance(qEscena(s.progress)); const [x, y] = encuadre(qEscena(s.progress)); escena.current?.correr(x, y) },
+          onUpdate: (s) => { if (ratonEscritorio || nueva) escena.current?.seguirAvance(qEscena(s.progress)); else escena.current?.ponerAvance(qEscena(s.progress)); const [x, y] = encuadre(qEscena(s.progress)); escena.current?.correr(x, y) },
           onLeave: () => escena.current?.correr(0) })
         const tl = gsap.timeline({ scrollTrigger: { trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: SC } })
         if (I) tl.to('[data-c="portada"]', { y: -sobra, duration: I, ease: 'none' }, 0)
@@ -816,7 +818,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
   const bloques: Record<string, React.ReactNode> = {
     viaje: (<>
       {/* ── Capítulos 1–3: el viaje. Sección alta con una vista pegada; el scroll mueve la escena. ── */}
-      <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': '430vh', '--alto-d': '520vh' } as React.CSSProperties}>
+      <section id="viaje" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': nueva ? '650vh' : '430vh', '--alto-d': '520vh' } as React.CSSProperties}>
         <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10">
           {nueva && <div data-c="fondo" aria-hidden className="pointer-events-none absolute inset-0"><FondoOpulento /></div>}
           <div data-c="portada" className="relative mx-auto mt-[8vh] w-full max-w-[1280px]">
@@ -1038,7 +1040,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {/* ── Lo que hago: paneles que pasan de lado mientras bajas (scroll horizontal fijado). En la nueva son las diez fases del
           método (Byron: «en toda la sección lo que hago debe ir mi metodología»). ── */}
       {panelesHago.length > 0 && (
-        <section data-claro id="hago" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${panelesHago.length * 60 + 20}vh`, '--alto-d': `${panelesHago.length * 50 + 20}vh`, background: C.caqui } as React.CSSProperties}>
+        <section data-claro id="hago" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${panelesHago.length * (nueva ? 85 : 60) + 20}vh`, '--alto-d': `${panelesHago.length * 50 + 20}vh`, background: C.caqui } as React.CSSProperties}>
           <div className="sticky top-0 h-[100svh] overflow-hidden">
             <div data-pista className="flex h-full" style={{ width: `${panelesHago.length * 100}vw` }}>
               {panelesHago.map((p, i) => {
@@ -1088,7 +1090,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
     obra: (<>
       {/* ── Del lote al edificio: el plano isométrico se arma con el scroll (lote → retiros → árboles → pisos → luz) y al final
            la vista se abre y la pantalla entera se vuelve la ciudad viva alrededor del edificio. ── */}
-      <section data-claro id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': nueva ? '760vh' : '400vh', '--alto-d': nueva ? '960vh' : '560vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
+      <section data-claro id="obra" className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': nueva ? '1150vh' : '400vh', '--alto-d': nueva ? '960vh' : '560vh', background: C.caqui, color: C.tinta } as React.CSSProperties}>
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
             {topo.map((p, i) => <path key={i} d={p} fill="none" stroke={C.caquiLinea} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} />)}
@@ -1269,7 +1271,7 @@ export default function Cinematico({ k }: { k: KitPagina }) {
       {/* ── El giro: de la obra a la IA. La vista queda fija: el edificio se abre piso por piso (despiece) con haces de luz,
            y la frase se enciende palabra por palabra. Por dentro, el edificio son los sistemas. ── */}
       {t.giro && (
-        <section id="giro" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${100 + hitos.length * 30}vh`, '--alto-d': `${90 + hitos.length * 28}vh` } as React.CSSProperties}>
+        <section id="giro" data-escena className="relative h-[var(--alto-m)] lg:h-[var(--alto-d)]" style={{ '--alto-m': `${nueva ? 130 + hitos.length * 42 : 100 + hitos.length * 30}vh`, '--alto-d': `${90 + hitos.length * 28}vh` } as React.CSSProperties}>
           <div className="sticky top-0 h-[100svh] overflow-hidden">
             <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 70% at 30% 45%, rgba(7,9,13,.86), rgba(7,9,13,.45) 60%, rgba(7,9,13,.15))' }} />
             {/* Fase 1: la frase se enciende palabra por palabra mientras el edificio se abre. */}

@@ -48,9 +48,11 @@ export default function CarruselesPage() {
     if (!/instagram\.com\//i.test(enlace)) return toast.error('Pega el enlace de un carrusel o reel de Instagram')
     setOcupado('ref')
     try {
-      const r = await acaFetch<{ item: { id: string; nombre: string; contenido: { url?: string; urls?: string[]; texto?: string } } }>('/api/marketing/estudio', { body: { accion: 'referencia', enlace } })
+      const r = await acaFetch<{ item: { id: string; nombre: string; contenido: { url?: string; urls?: string[]; texto?: string; cuenta?: string } } }>('/api/marketing/estudio', { body: { accion: 'referencia', enlace } })
       const c = r.item.contenido
-      setReferencia({ clave: r.item.id, tipo: 'referencia', nombre: r.item.nombre, url: c.url, urls: c.urls, texto: ['REFERENCIA A RECREAR en nuestro estilo y en español.', c.texto ? `Texto del original: ${c.texto}` : ''].filter(Boolean).join('\n') })
+      // Sus láminas son de otra cuenta: si alguna se usa tal cual, va como referente (2026-11-07)
+      setReferencia({ clave: r.item.id, tipo: 'referencia', nombre: r.item.nombre, url: c.url, urls: c.urls, texto: ['REFERENCIA A RECREAR en nuestro estilo y en español.', c.texto ? `Texto del original: ${c.texto}` : ''].filter(Boolean).join('\n'),
+        referente: { obra: r.item.nombre, cuenta: c.cuenta ? `@${String(c.cuenta).replace(/^@/, '')}` : null } })
       setEnlace(''); toast.success('Referencia lista: revisa el tema y toca «Crear carrusel»')
     } catch (e) { toast.error((e as Error).message) }
     setOcupado('')

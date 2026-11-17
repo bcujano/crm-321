@@ -135,7 +135,7 @@ export async function POST(request: NextRequest) {
             linea: marca ? 'marca_personal' : p.linea,
             tipo: p.origen === 'ugc_ia' ? 'reel' : p.tipo,
             fecha_programada: new Date(`${p.fecha}T${p.hora || '19:00'}:00-05:00`).toISOString(),
-            plataformas: p.tipo === 'story' ? ['instagram'] : ['instagram', 'facebook'],
+            plataformas: ['instagram', 'facebook'],   // las historias también salen en la página de Facebook (lib/historia-facebook.ts, 2026-11-04)
             propiedad_source: marca ? 'marca_personal' : conFuente ? p.fuente_source : 'auto',
             propiedad_id: marca ? 'marca_personal' : conFuente ? String(p.fuente_id) : 'auto',
             propiedad_nombre: marca ? 'Marca personal' : conFuente ? p.fuente_nombre || 'Sin nombre'

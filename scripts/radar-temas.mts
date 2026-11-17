@@ -9,13 +9,13 @@ const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPAB
 const EMPRESA = process.env.EMPRESA_ID_PRINCIPAL || '00000000-0000-0000-0000-000000000321'
 
 const TEMAS: Record<string, string[]> = {
-  '321 Negocios Inmobiliario': ['inmobiliariaquito', 'bienesraicesecuador', 'construccion', 'cargotectura', 'casascontenedor'],
+  '321 Soluciones Inmobiliarias': ['inmobiliariaquito', 'bienesraicesecuador', 'construccion', 'cargotectura', 'casascontenedor'],
   'Byron Cujano': ['inteligenciaartificial', 'iaparanegocios', 'iainmobiliaria', 'ia', 'automatizacion'],
   'AiUDA Academy': ['iaenespanol', 'iaparaemprendedores'],
   '': ['viralecuador', 'emprendimientoecuador'],   // viralidad general: le sirve a todas las marcas
   // (#reelsviral, #chatgpt y #marketingdigital se quitaron el 26-oct: traían sobre todo hindi y portugués y torcían los patrones)
 }
-const CUENTAS: Record<string, string> = { speedy_devv: 'Byron Cujano', 'arq.weber': '321 Negocios Inmobiliario', uribeschwarzkopf: '321 Negocios Inmobiliario', remaxecuador: '321 Negocios Inmobiliario' }
+const CUENTAS: Record<string, string> = { speedy_devv: 'Byron Cujano', 'arq.weber': '321 Soluciones Inmobiliarias', uribeschwarzkopf: '321 Soluciones Inmobiliarias', remaxecuador: '321 Soluciones Inmobiliarias' }
 
 for (const [usuario, marca] of Object.entries(CUENTAS))
   await db.from('radar_cuentas').update({ marca }).eq('usuario', usuario).eq('empresa_id', EMPRESA).is('marca', null)

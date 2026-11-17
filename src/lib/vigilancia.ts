@@ -4,9 +4,10 @@
 import { limpiarCitasRepetidas, sincronizarCitas } from '@/lib/citas-calendario'
 import { createActivity } from '@/lib/leads-service'
 import { sincronizarEstados } from '@/lib/sync-estados'
-import { evaluarEtapa } from '@/lib/pipeline'
+import { evaluarEtapa, HORAS_EN_NUEVO } from '@/lib/pipeline'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar, enviarWhatsApp, esTelefonoDireccion } from '@/lib/notificar'
+import { opcionesDeLinea } from '@/lib/aiuda/canal'
 import { telefonoWa } from '@/lib/whatsapp-nativo'
 import { traza } from '@/lib/trazabilidad'
 import { aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
@@ -61,13 +62,14 @@ export async function recordatoriosCitas() {
   for (const c of citas || []) {
     const { data: ya } = await db.from('trazas').select('id').eq('entidad', 'cita').eq('entidad_id', c.id).eq('evento', 'recordatorio_30').limit(1)
     if (ya?.length) continue
-    const { data: l } = await db.from('leads').select('nombre,telefono,es_prueba').eq('id', c.lead_id).maybeSingle()
+    const { data: l } = await db.from('leads').select('nombre,telefono,es_prueba,familia').eq('id', c.lead_id).maybeSingle()
     if (!l?.telefono || l.es_prueba) continue
     const enlace = String(c.ubicacion || '').match(URL_RE)?.[0] || String(c.notas || '').match(URL_RE)?.[0] || process.env.ENLACE_REUNION || ''   // nunca el enlace de Google Calendar: es la agenda de Byron, no la sala
     const hora = new Date(c.fecha_hora).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil', hour12: false })
     const primer = String(l.nombre || '').split(/\s+/)[0] || ''
     const texto = `Hola${primer ? ' ' + primer : ''}, te recuerdo nuestra reunión de hoy a las ${hora} (hora de Quito).${enlace ? ` Aquí está el enlace para conectarte: ${enlace}` : ' En un momento te envío el enlace.'} Si necesitas cambiarla, respóndeme por aquí.`
-    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto)
+    // Por el número de su línea: un cliente de AiUDA recibe el recordatorio por el de AiUDA, nunca por el de 321 (lib/aiuda/canal.ts).
+    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto, opcionesDeLinea(l, {}, { nombre: 'aiuda_recordatorio_cita', params: [primer || 'hola', `hoy a las ${hora} (hora de Ecuador)`] }))
     await traza('cita', c.id, r.ok ? 'recordatorio_30' : 'recordatorio_fallido', { lead_id: c.lead_id, enlace: !!enlace, error: r.error }, 'sistema')
     if (r.ok) {
       enviados++
@@ -83,11 +85,14 @@ export async function recordatoriosCitas() {
 export async function moverPipeline() {
   const db = getServiceClient()
   const desde = new Date(Date.now() - 20 * 60e3).toISOString()
-  const [{ data: acts }, { data: citas }] = await Promise.all([
+  // También los que llevan más de un día en «nuevo» sin actividad reciente: así la columna no se llena de leads que ya contactamos.
+  const unDia = new Date(Date.now() - HORAS_EN_NUEVO * 3600e3).toISOString()
+  const [{ data: acts }, { data: citas }, { data: viejos }] = await Promise.all([
     db.from('lead_activities').select('lead_id').gte('created_at', desde).limit(300),
     db.from('citas').select('lead_id').gte('created_at', desde).limit(100),
+    db.from('leads').select('lead_id:id').eq('stage', 'nuevo').lte('created_at', unDia).order('created_at', { ascending: false }).limit(20),
   ])
-  const ids = [...new Set([...(acts || []), ...(citas || [])].map((x) => x.lead_id).filter(Boolean))].slice(0, 60) as string[]
+  const ids = [...new Set([...(acts || []), ...(citas || []), ...(viejos || [])].map((x) => x.lead_id).filter(Boolean))].slice(0, 60) as string[]
   let movidos = 0
   for (const id of ids) { try { if (await evaluarEtapa(id, { activarSecuencia: true })) movidos++ } catch { /* un lead con error no frena a los demás */ } }
   return movidos
@@ -105,14 +110,14 @@ export async function recordatoriosDelDia() {
     if (!c.lead_id) continue
     const { data: ya } = await db.from('trazas').select('id').eq('entidad', 'cita').eq('entidad_id', c.id).eq('evento', 'recordatorio_dia').limit(1)
     if (ya?.length) continue
-    const { data: l } = await db.from('leads').select('nombre,telefono,es_prueba,no_contactar').eq('id', c.lead_id).maybeSingle()
+    const { data: l } = await db.from('leads').select('nombre,telefono,es_prueba,no_contactar,familia').eq('id', c.lead_id).maybeSingle()
     if (!l?.telefono || l.es_prueba || l.no_contactar) continue
     const hora = new Date(c.fecha_hora).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil', hour12: false })
     const primer = String(l.nombre || '').split(/\s+/)[0] || ''
     const texto = c.estado === 'confirmada'
       ? `Buenos días${primer ? ' ' + primer : ''}. Te recuerdo nuestra videollamada de hoy a las ${hora} (hora de Quito). Media hora antes te envío el enlace para conectarte.`
       : `Buenos días${primer ? ' ' + primer : ''}. Te recuerdo nuestra videollamada de hoy a las ${hora} (hora de Quito). ¿Me confirmas que te conectas? Si necesitas otra hora, dime y la movemos.`
-    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto, { plantillaPropia: { nombre: 'crm321_cita_recordatorio', params: [primer || 'buen día', hora] } })
+    const r = await enviarWhatsApp(telefonoWa(l.telefono), texto, opcionesDeLinea(l, { plantillaPropia: { nombre: 'crm321_cita_recordatorio', params: [primer || 'buen día', hora] } }, { nombre: 'aiuda_recordatorio_cita', params: [primer || 'hola', `hoy a las ${hora} (hora de Ecuador)`] }))
     await traza('cita', c.id, r.ok ? 'recordatorio_dia' : 'recordatorio_dia_fallido', { lead_id: c.lead_id, error: r.error }, 'sistema')
     if (r.ok) { enviados++; await createActivity({ lead_id: c.lead_id, type: 'cita', description: `Recordatorio del día enviado: «${texto}»`, metadata: { origen: 'recordatorio_dia' } }).catch(() => undefined) }
     await notaEnChatwoot(l.telefono, r.ok ? `📅 Recordatorio del día enviado por WhatsApp: «${texto}»` : `⚠️ No salió el recordatorio del día: ${r.error || 'error de WhatsApp'}`)
@@ -199,5 +204,7 @@ export async function vigilar() {
   // Fallas de entrega y conversaciones trabadas se resuelven solas.
   const h = await tratarFallosEntrega().catch(() => 0)
   const i = await destrabarHumano().catch(() => 0)
-  return { avisos: a, recordatorios: b, pipeline_movidos: c, estados: d, citas_repetidas_borradas: e?.borrados ?? 0, citas: f, recordatorios_dia: g, fallos_tratados: h, humano_destrabadas: i }
+  // Filtro de 24 h (Byron, 2026-11-11): al lead nuevo que no responde la pregunta del filtro, recordatorios y último aviso dentro de la ventana; luego, baja.
+  const j = await import('@/lib/filtro-24h').then((m) => m.filtro24h()).then((r) => r.length).catch((e) => { console.error('[filtro24h]', e); return 0 })
+  return { avisos: a, recordatorios: b, pipeline_movidos: c, estados: d, citas_repetidas_borradas: e?.borrados ?? 0, citas: f, recordatorios_dia: g, fallos_tratados: h, humano_destrabadas: i, filtro_24h: j }
 }

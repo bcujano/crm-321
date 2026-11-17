@@ -11,6 +11,7 @@ import { Phone } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import Link from 'next/link'
+import { lineaDeLead } from '@/lib/clasificacion'
 
 function TemperatureBadge({ temp }: { temp: string }) {
   const config = {
@@ -63,6 +64,11 @@ export function LeadCard({ lead }: { lead: Lead }) {
           <p className="font-semibold text-xs truncate min-w-0 flex-1" title={lead.nombre}>
             {lead.nombre}
           </p>
+          {/* Línea AiUDA: mismo pipeline, pero lo atienden el agente y el número de AiUDA (nunca los de 321). */}
+          {lineaDeLead(lead as Lead & { familia?: string | null }) === 'aiuda' && (
+            <span className="text-[9px] font-bold px-1 rounded shrink-0" style={{ backgroundColor: '#ede9fe', color: '#6d28d9' }}
+              title="Línea AiUDA: cliente de inteligencia artificial. Lo atienden el agente y el WhatsApp de AiUDA, nunca los de 321.">AiUDA</span>
+          )}
         </div>
 
         {/* 2. Qué pide. Siempre una línea, para que todas las tarjetas midan igual. */}
