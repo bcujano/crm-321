@@ -6,6 +6,13 @@
 > AGENTE Y CITAS»).
 > Regla: **nada se activa, gasta ni sale a clientes sin el «dale» de Byron.** Todo lo de abajo está en borrador.
 
+## §5 · 2026-11-16 — Cambio de plan (sesión madre, por el plan estratégico): nada de aportantes al feed (LEER PRIMERO)
+
+- En 321 ya no se programan piezas de anuncios en el feed (`docs/handoff/plan-estrategico.md`). Las piezas de aportantes que no entren a la
+  pauta **no se publican en el feed**: quedan para historias o esperan turno en la pauta. Corregido en `meta.json` (`plan_de_pauta`), §3.3 y la galería.
+- **Aportantes no se activa hasta un nuevo «dale» de Byron**: el 2026-11-16 aprobó solo la pauta de Black Friday, y la cuenta Le Paysage
+  sigue sin dejar escribir (saldo pendiente).
+
 ## §4 · 2026-11-13 — Byron: «me faltan reels». Cuatro reels más: ya son cinco (LEER PRIMERO)
 
 Encargados con `encargar.py` (misma vía que el primero), por aprobar en Marketing → Animaciones y reels. Nada publicado, nada en Meta.
@@ -90,8 +97,8 @@ En todas el agente pide: zona, tamaño (desde 600 m²), escrituras al día y el 
 
 ### 3.3 Plan de pauta ($2 al día)
 
-Pauta: AP2-06 CALIFICA, AP2-04 APORTE, AP2-01 SOCIO y AP2-02 PARADO. AP2-05, AP2-07, el reel y el carrusel pasan primero por el orgánico;
-los que superen la mediana de la cuenta entran a la pauta.
+Pauta: AP2-06 CALIFICA, AP2-04 APORTE, AP2-01 SOCIO y AP2-02 PARADO. AP2-05, AP2-07, los cinco reels y el carrusel **no van al
+feed** (corregido el 2026-11-16, ver §5): quedan para historias o esperan turno en la pauta.
 
 ### 3.4 Pendiente
 
