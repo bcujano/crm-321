@@ -6,6 +6,21 @@
 > Página de decisión (privada de Byron): https://claude.ai/artifact/DRxhkVyT6NKx1oqe3p9seT (decisiones en su base: `decisiones/<estilo>`,
 > `indicadores/propuesta`).
 
+## 0000. Ficha de la referencia (2026-11-17, Byron: «la tarjeta debe abrir la ficha de la referencia, un análisis completo… todas las opciones posibles para usar ese referente; siento que está muy escondido y no lo uso»)
+- **Biblioteca → Referencias:** la tarjeta muestra la pieza entera (1:1 sin recortar, con «Video», «N láminas» o «Analizada») y un clic abre
+  `FichaReferencia.tsx`: la pieza completa (video, todas las láminas o la foto), el texto original, «Por qué se guardó» (clase, tema, para qué
+  sirve), el análisis y los usos: hacer un reel o un carrusel con ella (deja el pedido armado; entre páginas viaja por `sessionStorage`
+  `referencia.pendiente`), crear estilo de reel o de carrusel, adjuntar, e ideas por marca con su botón «Pedir este reel / carrusel».
+- **Análisis:** lo hace la PC (`postpro-321/motor/ficha_referencia.py`, ebdd87d): baja la pieza, hojas de cuadros (1 por segundo + los 3 s del
+  gancho a 6 cps), `medir()` (cortes, sonido, voz) y Claude Code escribe `salida/analisis.json` (gancho, tramo por tramo ojo/oído, guion,
+  recursos de atención, ritmo, sonido, estilo visual, cierre, por qué funciona, qué tomar/no copiar, usos por marca leídos de las marcas
+  en la base). Duración y cortes se pisan con lo medido (regla C). Se guarda en `estudio_biblioteca.contenido.analisis`.
+- **Cola:** acción `analizar_referencia` (botón «Analizar a fondo» en la ficha) → `por_analizar`; el estudio local las toma cuando no hay
+  reels ni estilos; sin pedidas, analiza guardados sin análisis con tope `ESTUDIO_ANALISIS_DIA` (20). Al usar la referencia en un pedido, el
+  agente recibe también un resumen del análisis (`aAdjunto`).
+- También hoy: «Crear estilo de reel» en cualquier referencia con video y «Crear estilo de carrusel» en cualquier carrusel (antes solo motion
+  graphics); las historias de imagen fija muestran su imagen en la lista de Reels; las fotos sueltas (7) aún no tienen estilo propio.
+
 ## 000. Sin aprobación: todo se programa solo (2026-11-16, Byron: «programa el contenido que esté por aprobar, no quiero tener nada retenido» → «sí, sin aprobación»)
 - **Lo que esperaba:** 69 piezas en «por aprobar» quedaron programadas (estado `pendiente`, evento `aprobada` con la nota de la orden).
   Las 24 vencidas (8 por cuenta) se repartieron una extra por cuenta y por día, del 17 al 24-nov, para no salir todas juntas:
