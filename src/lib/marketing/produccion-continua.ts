@@ -31,6 +31,10 @@ export interface ProduccionMarca {
   ganchos_archivados?: GanchoPrueba[]     // formas de gancho que el director sacó de la rotación por rendir poco (se pueden devolver)
   director?: ReglasDirector              // mandato del director de marketing automático (lib/marketing/director.ts)
   plan?: EncargoPlan[]                    // encargos del plan estratégico (docs/handoff/plan-estrategico.md): qué entra en ciertos turnos y fechas
+  // Aprobación (Byron, 2026-11-16: «programa el contenido que esté por aprobar, no quiero tener nada retenido» → «sí, sin aprobación»).
+  // 'automatica': lo que el estudio termina para esta cuenta queda programado solo, en su fecha (aprobarSolas, cada hora en el publicador).
+  // Sin el campo o 'manual': espera el «dale» en Por aprobar. Los controles de marca y referentes siguen antes de publicar.
+  aprobacion?: 'automatica' | 'manual'
 }
 /** Encargo del plan estratégico (2026-11-16). Vale entre `desde` y `hasta` (YYYY-MM-DD de Quito), en los turnos de esa `hora`/`tipo` (sin el
  *  campo, todos). `fechas`: solo esos días; si no, 1 de cada `cada` días contados desde `desde` (1 = todos). `estilo`: ese estilo aprobado
@@ -232,4 +236,21 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
     .filter((x) => x.parametros?.guardado_id).map((x) => ({ guardado_id: x.parametros.guardado_id!, pieza_id: x.id })))
   await registrarEventos(db, creadas.map((c) => ({ pieza_id: c.id, tipo: 'creada' as const, actor: 'producción continua', detalle: { herramienta: 'continua', marca: c.marca, estilo: c.estilo, tipo: c.tipo } })))
   return { creadas, omitidos }
+}
+
+/** Aprobación automática (2026-11-16): las piezas «por aprobar» de las cuentas con `produccion.aprobacion = 'automatica'` pasan a la cola de
+ *  publicación en su fecha. Corre cada hora en el publicador. Los controles de marca y referentes los hace el publicador antes de Meta. */
+export async function aprobarSolas(db: Db): Promise<{ aprobadas: number }> {
+  const { data: marcas } = await db.from('estudio_biblioteca').select('id,nombre,contenido').eq('tipo', 'marca')
+  const cuentas = ((marcas || []) as Marca[]).filter((m) => m.contenido?.produccion?.aprobacion === 'automatica' && m.contenido.redes?.ig_id).map((m) => String(m.contenido.redes!.ig_id))
+  if (!cuentas.length) return { aprobadas: 0 }
+  const { data: piezas } = await db.from('publicaciones_programadas').select('id').eq('estado', 'por_aprobar').in('parametros->>cuenta_ig', cuentas).limit(50)
+  const ids = ((piezas || []) as { id: string }[]).map((p) => p.id)
+  if (!ids.length) return { aprobadas: 0 }
+  const ahora = new Date().toISOString()
+  const { data: hechas } = await db.from('publicaciones_programadas').update({ estado: 'pendiente', aprobado_at: ahora, intentos: 0, updated_at: ahora })
+    .in('id', ids).eq('estado', 'por_aprobar').select('id,fecha_programada')
+  const ok = (hechas || []) as { id: string; fecha_programada: string }[]
+  await registrarEventos(db, ok.map((p) => ({ pieza_id: p.id, tipo: 'aprobada' as const, actor: 'aprobación automática', detalle: { automatica: true, fecha_programada: p.fecha_programada } })))
+  return { aprobadas: ok.length }
 }

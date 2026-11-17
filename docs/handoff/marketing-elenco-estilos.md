@@ -6,6 +6,17 @@
 > Página de decisión (privada de Byron): https://claude.ai/artifact/DRxhkVyT6NKx1oqe3p9seT (decisiones en su base: `decisiones/<estilo>`,
 > `indicadores/propuesta`).
 
+## 000. Sin aprobación: todo se programa solo (2026-11-16, Byron: «programa el contenido que esté por aprobar, no quiero tener nada retenido» → «sí, sin aprobación»)
+- **Lo que esperaba:** 69 piezas en «por aprobar» quedaron programadas (estado `pendiente`, evento `aprobada` con la nota de la orden).
+  Las 24 vencidas (8 por cuenta) se repartieron una extra por cuenta y por día, del 17 al 24-nov, para no salir todas juntas:
+  321 a las 10:30, AiUDA a las 14:00 y Byron a las 16:00 (hora de Quito).
+- **Desde ahora:** `produccion.aprobacion = 'automatica'` en la ficha de las 3 marcas. `aprobarSolas` (`lib/marketing/produccion-continua.ts`)
+  corre en cada pasada del publicador (`/api/post-pro/schedule`) y pasa a `pendiente` lo «por aprobar» de esas cuentas, sin tocar su fecha.
+  Los controles de marca y de referentes siguen antes de Meta. Volver a manual: `npx tsx scripts/aprobacion-automatica.mts --manual --aplicar`.
+- **No cubre:** las piezas en `error_generacion` (3 carruseles de AiUDA del 11 al 13-nov con un número de WhatsApp equivocado) ni las ideas (`propuesta`).
+- **SQL 109 pegado** (radar_busquedas, director_informes). El director del 16-nov no corrió a las 08:00 porque faltaba la tabla; se corrió a mano
+  (`scripts/director-simular.mts --aplicar`) y no mandó el WhatsApp.
+
 ## 00. Contenido nuevo a Cloudflare R2 (2026-11-13, orden de Byron: «migra a R2 como te pidió la sesión de servidores»)
 - **Motor (`postpro-321`, commit 2fa1aa0):** `Supabase.subir` sube primero a R2 (`motor/r2.py`, firma S3 v4 sin librerías nuevas, llave `<bucket>/<ruta>`,
   comprobada con 200). Cubre reels, carruseles, portadas, hojas, kits y ejemplos de estilos. Si R2 no está configurado o falla 3 veces, va a Supabase.
