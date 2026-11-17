@@ -21,6 +21,11 @@
   - Quedó un solo borrador: el anuncio `120253446988020220` (321-46) en el conjunto BF `120253317532430220`. Está en borrador, sin
     publicar y con ese error activo; no gasta.
   - Las 47, 48 y 49 no se crearon.
+- **Causa probable (ADS, 16-nov):** la cuenta `459024445362530` tiene un saldo pendiente de pago. Desde el 14-nov Meta rechaza
+  toda escritura con «Ad account status is ineligible to manage ads» (código 200, subcódigo 2490592). Por eso fallaron los turnos
+  2 y 3 de la rotación y el encendido de o3-byron. El «Permission Error» es casi seguro la misma causa.
+  - **No reintentar** hasta que Byron pague y ADS avise.
+  - Si después del pago el error sigue, entonces sí es el permiso de la página en el Business Manager.
 - **Cuando vuelva el permiso:** crear las 3 que faltan igual que la 46, en el mismo conjunto: imagen, WhatsApp y las mejoras de
   Meta apagadas. Todo queda pausado y en borrador; se publica solo con el «dale» de Byron.
 
