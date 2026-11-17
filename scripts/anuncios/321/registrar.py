@@ -28,6 +28,9 @@ EN_META = {"o3-tachado": "120253340402870220", "o3-reloj": "120253340403230220",
 ROTACION = {"o2-mar": "120253340592800220", "o2-estudio": "120253340593500220", "o2-lujo": "120253340593920220",
             "o2-semanas": "120253340594950220", "o2-valle": "120253340595580220", "o2-horno": "120253340598910220",
             "bf-calculadora": "120253317536610220"}
+# Ola 4 aprobadas por Byron (2026-11-16, «aprobadas»): van a pauta o a historias, nunca al feed (plan estratégico 16-nov).
+# Valor = id del anuncio en Meta si ya hay borrador.
+APROBADAS_O4 = {"o4-obra-byron": "120253446988020220", "o4-obra-sello": None, "o4-obra-barra": None, "o4-obra-cartel": None}
 OLA1_META = json.loads((AQUI / "black-friday" / "meta.json").read_text(encoding="utf-8"))["anuncios"]
 
 
@@ -70,6 +73,8 @@ def fila(p: dict) -> dict:
         estado, meta = "borrador-meta", OLA1_META.get(p["id"])
     elif p["id"] in BORRADOR_VR:
         estado, meta = "borrador-meta", BORRADOR_VR[p["id"]]
+    elif p["id"] in APROBADAS_O4:
+        estado, meta = "aprobado", APROBADAS_O4[p["id"]]   # aprobada: a pauta o historias, nunca al feed
     elif p["ola"] == 4:
         estado, meta = "por-aprobar", None     # ola 4: Byron la ve en la galería; nada en Meta ni en la cola
     else:

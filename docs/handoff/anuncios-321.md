@@ -5,6 +5,25 @@
 > Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
 > Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
 
+## §10 · 2026-11-16 — 321-46 a 49 APROBADAS por Byron; Meta bloqueada por permiso de la página
+
+- Byron (directo, 16-nov): «aprobadas». En la Biblioteca pasan a la etiqueta `aprobado` (`APROBADAS_O4` en `registrar.py`).
+  Destino: pauta o historias, nunca al feed (§9).
+- **En Meta:** subí las 4 imágenes a la cuenta Le Paysage (`459024445362530`). Sus hashes son:
+  - 46: `982fcb595ac52631b2eb66f68fe58128`
+  - 47: `3072e8d8d3fc385f0f7014233a1af1a2`
+  - 48: `08216c62c93005440c25c9125f3b07a0`
+  - 49: `807875c7b4273e857940704e79a6cef0`
+- **Bloqueo:** todo creativo nuevo con la página «321 Negocios Inmobiliario» (`108060001396487`) falla con
+  «Permission Error» (código 100, subcódigo 1487194). Pasa también sin Instagram. La página sí aparece entre las de la cuenta.
+  - Es un permiso de la conexión de Meta sobre la página, que el 10-nov sí funcionaba. Lo tiene que revisar Byron en el Business
+    Manager: el usuario de la conexión necesita el permiso de crear anuncios en esa página.
+  - Quedó un solo borrador: el anuncio `120253446988020220` (321-46) en el conjunto BF `120253317532430220`. Está en borrador, sin
+    publicar y con ese error activo; no gasta.
+  - Las 47, 48 y 49 no se crearon.
+- **Cuando vuelva el permiso:** crear las 3 que faltan igual que la 46, en el mismo conjunto: imagen, WhatsApp y las mejoras de
+  Meta apagadas. Todo queda pausado y en borrador; se publica solo con el «dale» de Byron.
+
 ## §9 · 2026-11-16 — Piezas de anuncios: NUNCA al feed de 321
 
 - **Orden** (plan estratégico del 16-nov, `docs/handoff/plan-estrategico.md`; Byron vía la madre ADS): no se programa ninguna pieza
