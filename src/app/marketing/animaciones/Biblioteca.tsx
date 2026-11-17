@@ -91,10 +91,13 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
     }
     setOcupado(''); if (archivoRef.current) archivoRef.current.value = ''; cargar()
   }
-  async function crearEstiloDesde(it: ItemBiblioteca) {
-    if (!confirm(`Tu PC analiza este reel (su imagen y su voz) y crea un estilo (tarda alrededor de una hora). ¿Crear el estilo desde «${it.nombre}»?`)) return
+  async function crearEstiloDesde(it: ItemBiblioteca, kit: 'reel' | 'carrusel') {
+    const que = kit === 'carrusel' ? 'este carrusel (sus láminas y su texto)' : 'este reel (su imagen y su voz)'
+    if (!confirm(`Tu PC analiza ${que} y crea un estilo de ${kit} (tarda alrededor de una hora). ¿Crear el estilo desde «${it.nombre}»?`)) return
     setOcupado(it.id)
-    try { await acaFetch('/api/marketing/estudio', { body: { accion: 'crear_estilo', referencia_url: String(it.contenido?.url), indicaciones: `Referencia guardada por Byron: ${it.nombre}. ${it.descripcion || ''}`.slice(0, 1400) } }); toast.success('Tu PC empieza a crear el estilo: lo verás en Estilos como «Por aprobar»'); setSec('estilo'); cargar() }
+    const indicaciones = `Referencia guardada por Byron: ${it.nombre}. ${it.descripcion || ''}`.slice(0, 1400)
+    const body = kit === 'carrusel' ? { accion: 'crear_estilo', kit: 'carrusel', referencia_urls: it.contenido?.urls, indicaciones } : { accion: 'crear_estilo', referencia_url: String(it.contenido?.url), indicaciones }
+    try { await acaFetch('/api/marketing/estudio', { body }); toast.success(kit === 'carrusel' ? 'Tu PC empieza a crear el estilo: lo verás en Carruseles → Estilos como «Listo para aprobar»' : 'Tu PC empieza a crear el estilo: lo verás en Estilos como «Por aprobar»'); if (kit === 'reel') setSec('estilo'); cargar() }
     catch (e) { toast.error((e as Error).message) }
     setOcupado('')
   }
@@ -118,8 +121,11 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
         {(it.descripcion || it.contenido?.texto) && <p className="line-clamp-3 text-[10px] leading-snug text-text-muted">{it.descripcion || it.contenido?.texto}</p>}
         <div className="mt-auto flex flex-wrap gap-1 pt-1">
           <button type="button" onClick={() => alternar(aAdjunto(it))} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] ${adjunto(it.id) ? 'border-accent text-accent' : 'border-border'}`}><Paperclip size={11} /> {adjunto(it.id) ? 'Adjuntado' : 'Adjuntar'}</button>
-          {it.tipo === 'archivo' && (it.tags || []).includes('referencia-estilo') && typeof it.contenido?.url === 'string' && (
-            <button type="button" disabled={!!ocupado} onClick={() => crearEstiloDesde(it)} className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[10px] text-white"><Wand2 size={11} /> Crear estilo desde esta referencia <Ayuda termino="crear_estilo" /></button>)}
+          {/* Cualquier referencia con video crea un estilo de reel, y cualquier carrusel uno de carrusel (Byron, 2026-11-17: «debe poder hacer todo») */}
+          {it.tipo === 'archivo' && typeof it.contenido?.url === 'string' && ((it.tags || []).includes('referencia-estilo') || it.contenido?.clase === 'video' || /\.(mp4|mov|webm)(\?|$)/i.test(it.contenido.url)) && (
+            <button type="button" disabled={!!ocupado} onClick={() => crearEstiloDesde(it, 'reel')} className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[10px] text-white"><Wand2 size={11} /> Crear estilo de reel <Ayuda termino="crear_estilo" /></button>)}
+          {it.tipo === 'archivo' && it.contenido?.clase === 'carrusel' && Array.isArray(it.contenido?.urls) && it.contenido.urls.length >= 2 && (
+            <button type="button" disabled={!!ocupado} onClick={() => crearEstiloDesde(it, 'carrusel')} className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[10px] text-white"><Wand2 size={11} /> Crear estilo de carrusel <Ayuda termino="crear_estilo_carrusel" /></button>)}
           {it.tipo === 'prompt' && <button type="button" onClick={() => usarPrompt(String(it.contenido?.texto || ''))} className="rounded-md border border-border px-1.5 py-0.5 text-[10px]">Usar como prompt</button>}
           {recrear && que === 'reel' && typeof it.contenido?.estilo === 'string' && (it.tags || []).some((t) => t.startsWith('original-')) && (
             <button type="button" onClick={() => recrear(aAdjunto(it), String(it.contenido?.tema || it.nombre), String(it.contenido?.estilo))}
