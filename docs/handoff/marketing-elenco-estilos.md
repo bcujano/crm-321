@@ -13,6 +13,10 @@
 - **Desde ahora:** `produccion.aprobacion = 'automatica'` en la ficha de las 3 marcas. `aprobarSolas` (`lib/marketing/produccion-continua.ts`)
   corre en cada pasada del publicador (`/api/post-pro/schedule`) y pasa a `pendiente` lo «por aprobar» de esas cuentas, sin tocar su fecha.
   Los controles de marca y de referentes siguen antes de Meta. Volver a manual: `npx tsx scripts/aprobacion-automatica.mts --manual --aplicar`.
+- **Reels sin Claude (16-nov):** 10 reels salieron con la plantilla de respaldo (`modelos: estudio_reels`, `generacion.estudio.aviso_motor`):
+  el estudio local no estaba disponible, los tomó la nube (GitHub) y ahí no hay Claude Code ni llave de Codex. Más `ccd5589c` (estilo «clasico» inexistente).
+  Arreglo: postpro-321 f4b793c (la nube ya no toma reels de HyperFrames/Remotion salvo `ejecutor: nube`) y `aprobarSolas` no aprueba piezas
+  con `aviso_motor`. Los 11 siguen `pendiente` (el primero sale el 19-nov 10:30): mandarlos a rehacer espera el «sí» de Byron (`_r9`, rehacer con evento).
 - **No cubre:** las piezas en `error_generacion` (3 carruseles de AiUDA del 11 al 13-nov con un número de WhatsApp equivocado) ni las ideas (`propuesta`).
 - **SQL 109 pegado** (radar_busquedas, director_informes). El director del 16-nov no corrió a las 08:00 porque faltaba la tabla; se corrió a mano
   (`scripts/director-simular.mts --aplicar`) y no mandó el WhatsApp.
