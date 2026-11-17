@@ -4,6 +4,16 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-16 — Silencio = dormido, prueba con grupo de control y medición por resultado (LEER si tocas seguimiento o plantillas)
+
+- **Filtro 24 h:** quien no responde ya no queda perdido. Queda dormido, sin «no contactar», y sigue con su secuencia (07545bac). Cada paso del filtro sale una sola vez por lead (4f436456). El último aviso dice «te escribo más adelante» (404907f7). Los 11 cerrados por silencio entre el 10 y el 13-nov se reabrieron con post_contacto.
+- **Medición (Byron pidió fundamento):** de 646 plantillas que llegaron, contestó el 12 % en 72 h. `seguimiento_personalizado_321` (Black Friday): 150 envíos, 3 %. El primer recordatorio del filtro: 47 %. No hay prueba controlada: el público de cada plantilla es distinto.
+- **Prueba con grupo de control** (`src/lib/prueba-seguimiento.ts`, 28f0aea1): desde el 17-nov, el 20 % de los leads nuevos de 321 (al azar, por id) no recibe plantillas de las secuencias. El webhook les cancela los pendientes y deja una nota. Hacen falta 100 leads por grupo para concluir. Se ve en Seguimientos → Rendimiento, con el resultado a 7 días por plantilla: respondió, avanzó, agendó o pidió la baja. Ojo: «avanzó» incluye cambios de etapa automáticos del pipeline; desde octubre hubo reclasificaciones masivas, así que lo anterior al 17-nov es ruidoso.
+- El aviso de Black Friday con la plantilla abierta sale una sola vez por lead.
+- **n8n activo 1ab66dfc** (respaldo 9a6b50c8): con una cita de hoy dice «hoy» y no el día de la semana.
+- **Mafer** (Santo Domingo, glamping de $135.314): secuencia cancelada, pausa de 14 días; la atiende Byron. El PDF de la calculadora solo se genera en el navegador después del formulario: no existe un «generar PDF desde la ficha del lead».
+- Reabiertos por Byron (15-nov): Ronald (Instagram), Roosevelt y Eulalia (pausa hasta el 7 y el 8 de diciembre), y Jaime Andrade (posible aportante en Calacalí; lo contacta Byron).
+
 ## 2026-11-12 — Aportantes de terreno, filtro de 24 h sin la pausa de 3 días, GT (LEER si tocas el filtro o la pauta de aportantes)
 
 - **Aportantes** (Byron, 12-nov, vía ADS; «dale» directo): n8n activo **9a6b50c8** (respaldo fe7da3dc), commit 0b85c90d.
