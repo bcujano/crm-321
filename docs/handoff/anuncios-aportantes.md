@@ -48,7 +48,10 @@ Las historias son el cartel 4:5 entero sobre su mismo color (1080 × 1920), en R
 mensajes con la palabra; no hay mediana comparable para historias, no se fija umbral. SOCIO, PARADO, APORTE y OBRA son palabra de un reel y
 de una historia: la palabra mide el concepto, no el formato. Los borradores de Meta no se tocaron.
 
-**Pendiente:** mirar APORTE rehecho y AP2-11B cuando la fábrica los entregue (que no digan el nombre viejo ni inventen conversación).
+**Revisados el 16-nov en la noche (24 fotogramas cada uno):** APORTE rehecho y OBRA corregido (AP2-11B) dicen «321 Soluciones Inmobiliarias» en el chat del
+cierre, llevan el filtro grande dos veces y no inventan conversación (solo la palabra y «¿Dónde está? ¿Cuánto mide?»). APORTE conserva la
+tarjeta «BYRON · el jefe de 321». Byron ya aprobó en el CRM APORTE (mié 18, 16:30) y el carrusel POTENCIAL (jue 19, 16:30): están `pendiente`.
+AP2-11B y las seis historias siguen `por_aprobar`.
 
 ## §5 · 2026-11-16 — Cambio de plan (sesión madre, por el plan estratégico): nada de aportantes al feed (reemplazado por §6)
 
