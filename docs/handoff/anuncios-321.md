@@ -5,6 +5,30 @@
 > Black Friday (sesión «Black Friday redes», dueña única: se trabaja en equipo, ver §1.3).
 > Regla: **nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.** Lo creado en Meta queda en borrador.
 
+## §11 · 2026-11-16 — 321-46 a 49 como HISTORIAS orgánicas (no como anuncios)
+
+- **Decisión de Byron** (16-nov, vía ADS): «ahorita no vamos a mandar anuncios, los creativos los vamos a usar como orgánico primero y
+  de ahí lanzamos pauta a los ganadores». Los reels y carruseles van al feed y los carteles fijos a historias. Black Friday sigue.
+- **Programadas** en `publicaciones_programadas`, una por día a las **11:30 de Ecuador** (16:30 UTC). Así no chocan con las historias
+  BF de las 08:30, 13:00 y 20:30.
+  - Estado `pendiente`, con la aprobación de Byron registrada.
+  - Llevan `parametros.fuente = anuncios-321`, `clave`, `codigo` y `palabra_clave = TERRENO`.
+
+  | Fecha | Pieza | Id en la cola |
+  |---|---|---|
+  | 17-nov | 321-46 o4-obra-byron | `03f5cc3a-be9b-40bf-8dad-645628d534e6` |
+  | 18-nov | 321-47 o4-obra-sello | `d14fd4eb-4ace-4ea7-baee-9794add65091` |
+  | 19-nov | 321-48 o4-obra-barra | `223e4443-7bba-4ed9-9d8c-d4b122fd42b9` |
+  | 20-nov | 321-49 o4-obra-cartel | `ff6ed2af-b63f-463f-8677-2e7d206d4ccf` |
+
+- **Formato:** versión 9:16 hecha con `ola4/historias.py`. La pieza 4:5 va entera al centro, sobre la misma pieza desenfocada.
+  - Está en R2: `…/anuncios-321/ola4/historia-o4-obra-*.jpg`.
+  - Se programa con `ola4/cola_historias.py` (no duplica; sin `--escribir` solo muestra qué haría).
+- **Nuevo `scripts/anuncios/321/r2.py`:** sube a R2 firmando S3 v4 a mano (sin boto3). Úsalo en lugar de los `subir.py` viejos.
+- El borrador de Meta `120253446988020220` (321-46) queda sin publicar.
+- **Siguiente:** medir las 4 historias (alcance, respuestas y mensajes TERRENO). Las ganadoras pasan a pauta cuando la cuenta pague
+  el saldo y Byron dé su «dale».
+
 ## §10 · 2026-11-16 — 321-46 a 49 APROBADAS por Byron; Meta bloqueada por permiso de la página
 
 - Byron (directo, 16-nov): «aprobadas». En la Biblioteca pasan a la etiqueta `aprobado` (`APROBADAS_O4` en `registrar.py`).
