@@ -68,6 +68,18 @@ export async function POST(request: NextRequest) {
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
       return NextResponse.json({ ok: true })
     }
+    case 'analizar_referencia': {
+      // Ficha de la referencia (Byron, 2026-11-17: «un análisis completo de la pieza… todas las opciones posibles para usar ese referente»):
+      // la pide a tu PC (motor/ficha_referencia.py, Claude Code con el plan Max). Pedida desde la ficha = primera en la cola.
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('contenido').eq('id', b.id).eq('tipo', 'archivo').single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
+      const c = (f.contenido || {}) as { analisis?: { estado?: string } }
+      if (c.analisis?.estado === 'analizando') return NextResponse.json({ ok: true, analisis: c.analisis })
+      const analisis = { ...(c.analisis || {}), estado: 'por_analizar', prioridad: 1, pedido_at: ahora, error: undefined }
+      const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...c, analisis }, updated_at: ahora }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ ok: true, analisis })
+    }
     case 'borrar': {
       const { error } = await db.from('estudio_biblioteca').delete().eq('id', b.id)
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })

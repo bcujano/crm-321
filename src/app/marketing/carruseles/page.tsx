@@ -10,7 +10,7 @@ import Ayuda from '@/components/Ayuda'
 import { accionContenidoIA } from '@/lib/api'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
-import { Biblioteca, type Adjunto } from '../animaciones/Biblioteca'
+import { Biblioteca, tomarReferenciaPendiente, type Adjunto } from '../animaciones/Biblioteca'
 import { EstadoEstudio } from '../animaciones/EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from '../animaciones/MarcaDeAgua'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from '../animaciones/EstrategiaReel'
@@ -35,6 +35,10 @@ export default function CarruselesPage() {
   const [cuenta, setCuenta] = useState<{ ig: string; pagina: string }>({ ig: '', pagina: '' })
   const [cuentas, setCuentas] = useState<CuentaContenido[]>([])
   useEffect(() => { acaFetch<{ cuentas: CuentaContenido[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch(() => undefined) }, [])
+  useEffect(() => {   // referencia que viene de la ficha abierta en Animaciones y Reels: el pedido de carrusel queda armado (2026-11-17)
+    const r = tomarReferenciaPendiente()
+    if (r) { setReferencia({ ...r.a, tipo: 'referencia' }); setTema(`Recrea la referencia en carrusel: ${r.tema}`); toast.success('Pedido armado con la referencia: revisa y toca «Crear carrusel»') }
+  }, [])
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
   const [referencia, setReferencia] = useState<Adjunto | null>(null)
   const [enlace, setEnlace] = useState('')

@@ -19,7 +19,7 @@ import { PanelRemotion } from './PanelRemotion'
 import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remotion-catalogo'
 import { EstilosReel } from './EstilosReel'
 import { ReelsPanel } from './ReelsPanel'
-import { Biblioteca, type Adjunto } from './Biblioteca'
+import { Biblioteca, tomarReferenciaPendiente, type Adjunto } from './Biblioteca'
 import { RecrearReferencia } from './RecrearReferencia'
 import { EstadoEstudio } from './EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
@@ -83,6 +83,10 @@ export default function AnimacionesYReelsPage() {
   const [extras, setExtras] = useState<string[]>([])   // cuentas a las que se sube además una copia (Byron, 2026-11-17)
   const [cuentas, setCuentas] = useState<CuentaContenido[]>([])
   useEffect(() => { acaFetch<{ cuentas: CuentaContenido[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch(() => undefined) }, [])
+  useEffect(() => {   // referencia que viene de la ficha abierta en Carruseles: el pedido de reel queda armado (2026-11-17)
+    const r = tomarReferenciaPendiente()
+    if (r) { setMotorImagen('hyperframes'); setEstilo(''); setReferencia({ ...r.a, tipo: 'referencia' }); setTema(`Recrea la referencia: ${r.tema}`); toast.success('Pedido armado con la referencia: revisa y toca «Crear reel»') }
+  }, [])
   const marcas = { etiquetas: etiquetas.length ? etiquetas : undefined, cuenta_ig: cuenta.ig || undefined, pagina_id: cuenta.pagina || undefined, cuentas_extra: extras.length ? extras : undefined }
 
   // Avisos de combinaciones que dan mal resultado. La configuración del panel SIEMPRE manda; esto solo te dice qué puede pasar y cómo evitarlo.
