@@ -15,7 +15,7 @@ ganadores» · «reels carruseles historias». Reels y carrusel van al feed de 3
 lunes 16-nov** en Instagram y Facebook: PROYECTO 06:30, SOCIO 08:00, PARADO 10:22 y OBRA 12:30 (ids en `meta.json` → `organico`). No se cumplió
 «una al día» porque ya estaban publicados. Se miden el jueves 19-nov (72 h).
 - **OBRA salió con fallas**: «321 Negocios Inmobiliario» en el chat del cierre y una conversación inventada («Está en Puembo, tiene 900 m²» /
-  «Recibido. Revisamos su terreno.»). Borrar o dejar esa publicación lo decide Byron; no se tocó.
+  «Recibido. Revisamos su terreno.»). Byron, 16-nov: «Déjalo». No se borra ni se toca.
 - **APORTE** estaba `pendiente` para el martes 17 a las 08:06 con el nombre viejo: se sacó de la salida y se mandó a rehacer con indicaciones
   (nombre, chat del cierre solo con «APORTE», filtro grande). Vuelve a `por_aprobar`.
 - **OBRA corregido** es una pieza nueva (AP2-11B, `reel-obra-b` en `encargar.py`) para no perder la ficha de la publicación del 16-nov.
