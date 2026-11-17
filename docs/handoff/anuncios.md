@@ -32,6 +32,34 @@
   14-nov (la cuenta no está entregando); o3-byron, o3-modelos, o3-tachado y o3-reloj PAUSED. o3-modelos no se pudo probar (seguía con
   0 impresiones el 10 y 11).
 
+## Órdenes del plan estratégico (2026-11-16) e informe del lunes
+Pegadas por Byron en la sesión madre. Detalle: `docs/handoff/plan-estrategico.md`.
+1. **Aprobado por Byron («Solo la de BF»), para cuando Le Paysage esté al día:** (a) carrusel «Construir tu casa en Ecuador viviendo en
+   el exterior» (https://www.instagram.com/p/Dfa2Oi1jDDt/), mensajes a WhatsApp, migrantes en EE. UU. y España, $2/día del 18 al 27-nov;
+   (b) carrusel «Cuánto factura un Airbnb en la playa en Ecuador» (https://www.instagram.com/p/DfVsoiSjHqP/) rotando dentro de los $3/día
+   de BF. Total ≤ $5/día. Va al corte del 18-nov junto con TACHADO y RELOJ. **No aprobado:** las pruebas del 1 al 7-dic; no se arman.
+   **Sin hacer:** la cuenta sigue sin dejar escribir (turnos 2 y 3 de la rotación fallaron el 14 y el 16-nov por saldo pendiente).
+2. **No más piezas de anuncios en el feed de 321** (`programar_organico.py`, `programar_ola4.py`, fuente `anuncios-*`): van a historias o a
+   la pauta. Comprobado el 16-nov: 0 filas futuras con esa fuente en la cola. Avisadas Anuncios 321 y aportantes (su «filtro orgánico» se cae).
+3. **Informe de cada lunes:** lo agrega la tarea `anuncios-lectura-diaria` (paso 7) en este archivo.
+
+### Informe del lunes para el plan estratégico (2026-11-16; del 9 al 16-nov)
+Meta = conector de anuncios, conversaciones iniciadas a 7 días. CRM = `leads.anuncio_id` y `stage`, leads creados desde el 9-nov.
+**321** (Le Paysage, campaña Black Friday; única con gasto):
+
+| Anuncio | Gasto | Conversaciones | Costo por conversación | Leads CRM | Calificados | Videollamada | Perdidos |
+|---|---|---|---|---|---|---|---|
+| o3-tachado | $4,97 | 14 | $0,36 | 12 | 1 | 1 | 1 |
+| o3-esperar | $3,78 | 4 | $0,95 | 4 | 0 | 0 | 1 |
+| o3-reloj | $2,04 | 8 | $0,26 | 4 | 0 | 0 | 1 |
+| o3-obra | $0,48 | 2 | $0,24 | 1 | 0 | 0 | 0 |
+| o3-byron | $0,05 | 0 | sin dato | 0 | 0 | 0 | 0 |
+| o3-modelos | $0 | 0 | sin dato (0 impresiones) | 0 | 0 | 0 | 0 |
+| **Total** | **$11,32** | **28** | **$0,40** | **21** | **1** | **1** | **3** |
+
+Eventos enviados a Meta desde el 9-nov: 20 LeadSubmitted y 2 QualifiedLead. Ventas: 0. Con estos montos las diferencias entre anuncios
+todavía no son firmes (obra y reloj tienen menos de $3 de gasto). **Byron:** sin campañas publicadas. **AiUDA:** 4 campañas en pausa, $0.
+
 ## BLOQUEO (2026-11-15): la cuenta Le Paysage no deja cambiar anuncios
 - Meta rechaza toda escritura en `459024445362530`: «Ad account status is ineligible to manage ads» (subcódigo 2490592). La tarea del
   turno 2 (14-nov 00:05) lo registró como saldo pendiente («UNSETTLED»). Comprobado de nuevo el 15-nov al intentar encender o3-byron.
