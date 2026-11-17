@@ -112,7 +112,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
 
   const Tarjeta = ({ it }: { it: ItemBiblioteca }) => (
     <div className={`flex h-full flex-col overflow-hidden rounded-lg border bg-white ${adjunto(it.id) ? 'border-accent ring-2 ring-accent/30' : 'border-border'}`}>
-      {(it.preview_url || it.contenido?.vid || ['personaje', 'archivo', 'marca', 'estilo', 'elemento'].includes(it.tipo)) && <div className="aspect-video flex-none bg-black">{it.contenido?.vid ? <Muestra vid={String(it.contenido.vid)} img={it.preview_url} titulo={it.nombre} /> : <Imagen src={it.preview_url} alt={it.nombre} />}</div>}
+      {(it.preview_url || it.contenido?.vid || ['personaje', 'archivo', 'marca', 'estilo', 'elemento'].includes(it.tipo)) && <div className="aspect-video min-h-0 flex-none overflow-hidden bg-black">{it.contenido?.vid ? <Muestra vid={String(it.contenido.vid)} img={it.preview_url} titulo={it.nombre} /> : <Imagen src={it.preview_url} alt={it.nombre} />}</div>}
       <div className="flex min-h-0 flex-1 flex-col gap-1 p-2">
         <p className="text-[11px] font-medium leading-tight">{it.nombre} {it.origen === 'sistema' && <span className="text-text-muted">· del sistema</span>}</p>
         {(it.descripcion || it.contenido?.texto) && <p className="line-clamp-3 text-[10px] leading-snug text-text-muted">{it.descripcion || it.contenido?.texto}</p>}

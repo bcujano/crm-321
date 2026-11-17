@@ -124,11 +124,13 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
               <div className="flex aspect-[9/16] w-full items-center justify-center overflow-hidden rounded-md bg-black">
                 {url && esVideo(url)
                   ? <video src={url} controls playsInline preload="metadata" className="h-full w-full object-contain" />
+                  : url && p.tipo === 'story' ? <img src={url} alt="" loading="lazy" className="h-full w-full object-contain" />   // historia de imagen fija (2026-11-17)
                   : <div className="p-2 text-center text-[10px] text-white/70">{EN_PROCESO.includes(p.estado) ? <><Loader2 className="mx-auto mb-1 animate-spin" size={16} />{p.estado === 'generando' ? 'Dibujando el reel… tarda unos minutos' : 'En cola. Empieza en cuanto el motor lo tome'}</> : 'Sin video todavía'}</div>}
               </div>
               {(() => {   // Portadas del reel (2026-10-26): dos dibujadas desde cero; Byron elige cuál sube con el reel
                 const pq = p as unknown as { id: string; parametros?: { portada_url?: string }; generacion?: { estudio?: { portadas?: { tipo: string; url: string }[] } } }
                 const ps = pq.generacion?.estudio?.portadas || []
+                if (!ps.length && url && p.tipo === 'story' && !esVideo(url)) return <div className="flex aspect-[9/16] w-full items-center justify-center rounded-md bg-surface-alt p-2 text-center text-[10px] text-text-muted">Historia de imagen fija: no lleva portada</div>
                 if (!ps.length) return <div className="flex aspect-[9/16] w-full items-center justify-center rounded-md bg-surface-alt text-center text-[10px] text-text-muted">Sin portada todavía</div>
                 const elegida = pq.parametros?.portada_url
                 const grande = ps.find((x) => x.url === elegida) || ps[0]
