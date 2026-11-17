@@ -4,12 +4,20 @@
 import { getServiceClient } from '@/lib/supabase'
 import { secuencias } from '@/lib/sequences'
 import type { Lectura } from '@/lib/hoy-lectura'
+import { esAvance, etapaDestino, grupoPrueba, INICIO_PRUEBA, MINIMO_POR_GRUPO, PORCENTAJE_CONTROL } from '@/lib/prueba-seguimiento'
 
 export const MINIMO_PARA_CONCLUIR = 30
 
 export interface FilaPaso { clave: string; secuencia: string; paso: number | null; nombre: string; guia: string; enviados: number; responde24: number; responde72: number; suficiente: boolean }
 export interface FilaPlantilla { plantilla: string; variante: string | null; enviados: number; entregados: number; leidos: number; fallidos: number; respondieron: number; botones: Record<string, number>; horasMediaRespuesta: number | null; errores: string[] }
+/** Lo que pasó en los 7 días siguientes a cada plantilla: no basta con «respondió» (también responde quien dice «no me escribas»). */
+export interface FilaResultado { plantilla: string; enviados: number; respondieron: number; avanzaron: number; agendaron: number; bajas: number; suficiente: boolean }
+export interface GrupoResultado { grupo: 'control' | 'seguimiento'; leads: number; escribieron: number; avanzaron: number; agendaron: number }
 export interface Rendimiento {
+  /** Resultado a 7 días por plantilla (solo envíos que llegaron). */
+  resultados: FilaResultado[]
+  /** Prueba con grupo de control (desde INICIO_PRUEBA). */
+  prueba: { inicio: string; porcentajeControl: number; minimo: number; grupos: GrupoResultado[] }
   /** Entrega real por plantilla (desde que está aplicado el SQL 047). `null` = todavía no se mide la entrega. */
   entrega: { total: number; plantillas: FilaPlantilla[] } | null
   pasos: FilaPaso[]
@@ -33,7 +41,7 @@ export async function calcularRendimiento(): Promise<Rendimiento> {
   const [acts, envios, leads, secs] = await Promise.all([
     todo<{ lead_id: string; type: string; created_at: string; description: string; metadata: { to?: string } | null }>((a, b) => db.from('lead_activities').select('lead_id,type,created_at,description,metadata').in('type', ['mensaje', 'cambio_etapa', 'seguimiento_auto']).order('created_at').range(a, b)),
     todo<{ lead_id: string; sequence_id: string | null; step_number: number; status: string; sent_at: string | null; created_at: string }>((a, b) => db.from('scheduled_follow_ups').select('lead_id,sequence_id,step_number,status,sent_at,created_at').range(a, b)),
-    todo<{ id: string; stage: string; source: string | null; secuencia_activa: string | null; no_contactar: boolean | null }>((a, b) => db.from('leads').select('id,stage,source,secuencia_activa,no_contactar').range(a, b)),
+    todo<{ id: string; stage: string; source: string | null; secuencia_activa: string | null; no_contactar: boolean | null; created_at: string; es_prueba: boolean | null; familia: string | null }>((a, b) => db.from('leads').select('id,stage,source,secuencia_activa,no_contactar,created_at,es_prueba,familia').range(a, b)),
     secuencias(),
   ])
   const mensajes: Record<string, number[]> = {}
@@ -80,6 +88,33 @@ export async function calcularRendimiento(): Promise<Rendimiento> {
     entrega = { total: envs.length, plantillas: Object.values(por).map(({ _h, ...f }) => ({ ...f, horasMediaRespuesta: _h.length ? Math.round((_h.reduce((a, b) => a + b, 0) / _h.length) * 10) / 10 : null })).sort((a, b) => b.enviados - a.enviados) }
   }
 
+  // Resultado a 7 días de cada plantilla y prueba con grupo de control: avanzar de etapa, agendar o pedir la baja (cuentas, no opiniones).
+  const avances: Record<string, number[]> = {}, bajas: Record<string, number[]> = {}
+  for (const a of acts) {
+    if (a.type === 'cambio_etapa' && esAvance(etapaDestino(a.description))) (avances[a.lead_id] ||= []).push(new Date(a.created_at).getTime())
+    if (a.type === 'seguimiento_auto' && a.description.startsWith('Pidió no ser contactado')) (bajas[a.lead_id] ||= []).push(new Date(a.created_at).getTime())
+  }
+  const citas: Record<string, number[]> = {}
+  for (const c of await todo<{ lead_id: string; created_at: string }>((a, b) => db.from('citas').select('lead_id,created_at').range(a, b))) (citas[c.lead_id] ||= []).push(new Date(c.created_at).getTime())
+  const en = (xs: number[] | undefined, t0: number, dias: number) => (xs || []).some((t) => t > t0 && t < t0 + dias * 864e5)
+  const { data: envR } = await db.from('seguimiento_envios').select('lead_id,plantilla,estado,enviado_at').neq('estado', 'fallido').not('plantilla', 'is', null).order('enviado_at', { ascending: false }).limit(5000)
+  const porR: Record<string, FilaResultado> = {}
+  for (const e of envR || []) {
+    const t0 = new Date(e.enviado_at).getTime()
+    const f = (porR[e.plantilla] ||= { plantilla: e.plantilla, enviados: 0, respondieron: 0, avanzaron: 0, agendaron: 0, bajas: 0, suficiente: false })
+    f.enviados++
+    if (en(mensajes[e.lead_id], t0, 7)) f.respondieron++
+    if (en(avances[e.lead_id], t0, 7)) f.avanzaron++
+    if (en(citas[e.lead_id], t0, 7)) f.agendaron++
+    if (en(bajas[e.lead_id], t0, 7)) f.bajas++
+  }
+  const resultados = Object.values(porR).map((f) => ({ ...f, suficiente: f.enviados >= MINIMO_PARA_CONCLUIR })).sort((a, b) => b.enviados - a.enviados)
+  const grupos: GrupoResultado[] = (['seguimiento', 'control'] as const).map((g) => {
+    const ls = leads.filter((l) => !l.es_prueba && l.familia !== 'servicios_ia' && grupoPrueba(l.id, l.created_at) === g)
+    return { grupo: g, leads: ls.length, escribieron: ls.filter((l) => (mensajes[l.id] || []).length >= 2).length, avanzaron: ls.filter((l) => avances[l.id]?.length || esAvance(l.stage)).length, agendaron: ls.filter((l) => citas[l.id]?.length).length }
+  })
+  const prueba = { inicio: INICIO_PRUEBA, porcentajeControl: PORCENTAJE_CONTROL, minimo: MINIMO_POR_GRUPO, grupos }
+
   const totales = {
     leads: leads.length, conMensaje: leads.filter((l) => mensajes[l.id]?.length).length,
     seguimientosEnviados: envios.filter((e) => e.status === 'sent').length, fallidos: envios.filter((e) => e.status === 'failed').length, pendientes: envios.filter((e) => e.status === 'pending').length,
@@ -105,5 +140,9 @@ export async function calcularRendimiento(): Promise<Rendimiento> {
     const ent = entrega.plantillas.reduce((t, p) => t + p.entregados, 0)
     lecturas.unshift({ titulo: `${pct(ent, entrega.total)} % de los mensajes llegó${fall ? ` y ${fall} falló` : ''}`, texto: fall ? 'Los que fallaron tienen su motivo anotado abajo: es lo primero que hay que arreglar, porque un cliente al que no le llega nada no puede responder.' : 'La entrega es sana: cuando una plantilla no responde, el problema es el mensaje y no el envío.', fuente: 'Envíos registrados con su estado de entrega', tono: fall ? 'alerta' : 'dato', para: 'Gerencia comercial' })
   }
-  return { entrega, pasos, cobertura, embudo, fuentes, totales, lecturas }
+  const ctrl = grupos.find((g) => g.grupo === 'control')!, seg = grupos.find((g) => g.grupo === 'seguimiento')!
+  lecturas.push(ctrl.leads >= MINIMO_POR_GRUPO && seg.leads >= MINIMO_POR_GRUPO
+    ? { titulo: `Con plantillas avanza el ${pct(seg.avanzaron, seg.leads)} %; sin ellas, el ${pct(ctrl.avanzaron, ctrl.leads)} %`, texto: 'La diferencia entre los dos grupos es lo que aporta de verdad el seguimiento con plantillas: si es chica, el gasto en plantillas no se justifica; si es grande, conviene reforzarlo.', fuente: 'Prueba con grupo de control (leads nuevos desde el 17-nov)', tono: 'dato', para: 'Gerencia comercial' }
+    : { titulo: 'La prueba con grupo de control todavía no alcanza para concluir', texto: `Hay ${seg.leads} leads con plantillas y ${ctrl.leads} sin ellas; hacen falta ${MINIMO_POR_GRUPO} en cada grupo. Hasta entonces, la diferencia puede ser casualidad: no se decide con ella.`, fuente: 'Prueba con grupo de control (leads nuevos desde el 17-nov)', tono: 'dato', para: 'Gerencia comercial' })
+  return { resultados, prueba, entrega, pasos, cobertura, embudo, fuentes, totales, lecturas }
 }

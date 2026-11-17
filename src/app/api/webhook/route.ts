@@ -17,6 +17,7 @@ import { registrarEnvio } from '@/lib/trazabilidad'
 import { appHost } from '@/lib/empresa'
 import { verifyWebhookSecret } from '@/lib/webhook-secreto'
 import { leerOferta } from '@/lib/oferta-agente-servidor'
+import { grupoPrueba } from '@/lib/prueba-seguimiento'
 import { guiaSeguimientoOferta, textoSeguimientoOferta } from '@/lib/oferta-agente'
 import { esCargotectura } from '@/lib/enlace-proyectos'
 import { puedeAtender } from '@/lib/clasificacion'
@@ -417,7 +418,8 @@ export async function GET(request: NextRequest) {
               source,
               familia,
               ubicacion_proyecto,
-              metros_cuadrados
+              metros_cuadrados,
+              created_at
             )
           `)
           .eq('status', 'pending')
@@ -460,7 +462,19 @@ export async function GET(request: NextRequest) {
         // Clientes de la línea IA: su seguimiento sale por el número de AiUDA (lib/aiuda/seguimiento.ts), nunca por el de 321. Lo que les quede aquí se cancela.
         const deAiuda = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => !puedeAtender('321', f.leads as { familia?: string } | null)).map((f: Record<string, unknown>) => String(f.id))
         if (deAiuda.length) await supabase.from('scheduled_follow_ups').update({ status: 'cancelled' }).in('id', deAiuda).eq('status', 'pending')
-        const habilitados0 = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => { const e = estadoLead.get(String(f.lead_id)); return !deAiuda.includes(String(f.id)) && !(e?.no_contactar || (e?.pausa_hasta && new Date(e.pausa_hasta).getTime() > ahoraMs)) })
+        // Grupo de control de la prueba (lib/prueba-seguimiento.ts): 1 de cada 5 leads nuevos desde el 17-nov no recibe plantillas de las
+        // secuencias; lo atienden el agente, el filtro de 24 h y las personas. Su pendiente se cancela una vez, con nota en el lead.
+        const deControl = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => !!f.sequence_id && grupoPrueba(String(f.lead_id), (f.leads as { created_at?: string } | null)?.created_at) === 'control')
+        if (deControl.length) {
+          await supabase.from('scheduled_follow_ups').update({ status: 'cancelled' }).in('id', deControl.map((f: Record<string, unknown>) => String(f.id))).eq('status', 'pending')
+          for (const id of [...new Set(deControl.map((f: Record<string, unknown>) => String(f.lead_id)))]) {
+            const { data: yaNota } = await supabase.from('lead_activities').select('id').eq('lead_id', id).eq('type', 'seguimiento_auto').like('description', 'Grupo de control%').limit(1)
+            if (!yaNota?.length) await createActivity({ lead_id: id, type: 'seguimiento_auto', description: 'Grupo de control de la prueba de seguimiento: este lead no recibe plantillas de las secuencias (sí lo atienden el agente, el filtro de 24 h y Byron). Sirve para medir cuánto aporta el seguimiento.', metadata: { origen: 'prueba_seguimiento', grupo: 'control' } }).catch(() => undefined)
+            await supabase.from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('lead_id', id).eq('status', 'pending')
+          }
+        }
+        const idsControl = new Set(deControl.map((f: Record<string, unknown>) => String(f.id)))
+        const habilitados0 = (dueFollowUps ?? []).filter((f: Record<string, unknown>) => { const e = estadoLead.get(String(f.lead_id)); return !deAiuda.includes(String(f.id)) && !idsControl.has(String(f.id)) && !(e?.no_contactar || (e?.pausa_hasta && new Date(e.pausa_hasta).getTime() > ahoraMs)) })
         // «Post videollamada» nunca antes de la videollamada (2026-10-26: Andrea iba a recibir el «resumen de la reunión» un día ANTES de su cita).
         // Si el lead tiene una cita por venir, todo su post-videollamada pendiente se corre para empezar 24 h después de esa cita.
         const conPostVideo = [...new Set(habilitados0.filter((f: Record<string, unknown>) => f.sequence_id === 'post_videollamada').map((f: Record<string, unknown>) => String(f.lead_id)))]
@@ -488,7 +502,9 @@ export async function GET(request: NextRequest) {
           const copia = PLANTILLAS_INMO.find((p) => p.nombre === elegida.nombre)
           const nombre1 = primerNombre(lead?.nombre as string | null)
           const proyecto = frasesLead.get(String(fu.lead_id)) || frasePorProyecto(lead?.servicio_detalle as string | null, lead?.service_type as string | null, lead?.familia as string | null)
-          const conOferta = !!oferta && !!fu.sequence_id && esCargotectura(lead as { service_type?: string | null; servicio_detalle?: string | null } | null) === true
+          // El aviso de Black Friday con la plantilla abierta: una sola vez por lead (2026-11-16: 150 envíos, 3 % de respuesta; repetirlo no suma).
+          const yaOferta = (yaRecibidas.get(String(fu.lead_id)) || []).includes(ABIERTA)
+          const conOferta = !!oferta && !!fu.sequence_id && esCargotectura(lead as { service_type?: string | null; servicio_detalle?: string | null } | null) === true && (enVentana || !yaOferta)
           if (conOferta && !enVentana && abierta) {
             const texto = textoSeguimientoOferta(oferta!, { nombre: nombre1, proyecto, paso: Number(fu.step_number) || 1 })
             Object.assign(elegida, { nombre: ABIERTA, variante: 'black_friday' })

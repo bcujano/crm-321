@@ -1533,6 +1533,20 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'No cuesta servidor ni IA. Con pocas inscripciones el azar domina: hacen falta unas 100 a 200 para decidir; antes sirve solo como pista.',
     ejemplo: 'Principal «En 3 tardes, tu primera IA bien instruida» y alternativa «Aprende a pedirle a la IA lo que tu negocio necesita»: 14 inscritos con la primera y 9 con la segunda.',
   },
+  grupo_control_seguimiento: {
+    titulo: 'Grupo de control del seguimiento',
+    que_es: 'Uno de cada cinco leads nuevos, elegido al azar, que no recibe las plantillas automáticas de las secuencias. Sí lo atienden el agente, el filtro de las primeras 24 horas y las personas.',
+    de_donde: 'El sistema lo asigna solo, desde el 17 de noviembre de 2026, con una cuenta fija sobre el identificador del lead. Los leads anteriores siguen como siempre.',
+    efecto: 'Comparar los dos grupos dice cuánto aporta de verdad el seguimiento con plantillas, que tiene costo por mensaje. Con menos de 100 leads por grupo la diferencia puede ser casualidad.',
+    ejemplo: '«Con plantillas avanza el 18 %; sin ellas, el 15 %»: el seguimiento aporta 3 puntos; hay que ver si ese aporte paga lo que cuestan los mensajes.',
+  },
+  resultado_seguimiento: {
+    titulo: 'Resultado de una plantilla',
+    que_es: 'Lo que hizo el cliente en los 7 días siguientes a recibir una plantilla: si respondió, si avanzó de etapa (calificado, cotizado, videollamada, negociación o ganado), si agendó una cita o si pidió no ser contactado.',
+    de_donde: 'Se cuenta con los mensajes, cambios de etapa, citas y bajas que ya registra el CRM después de cada envío.',
+    efecto: 'Separa los mensajes que mueven a la gente de los que solo reciben respuesta. Una plantilla con muchas respuestas pero muchas bajas está espantando clientes.',
+    ejemplo: '«70 llegaron · 16 respondieron · 3 avanzaron · 1 agendó · 0 bajas»: respuesta buena y algo de avance.',
+  },
   respuesta_seguimiento: {
     titulo: 'Respuesta a un seguimiento',
     que_es: 'Si, después de enviarle un mensaje de seguimiento, el cliente volvió a escribir (en las 24 o 72 horas siguientes).',
