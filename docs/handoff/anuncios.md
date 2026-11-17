@@ -136,6 +136,22 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-17 · QUINTO DÍA PARADA (leído con el conector de anuncios; 16-nov completo, 17-nov parcial)** · Le Paysage
+  `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL); hoy el conector ya la marca «no consultable»,
+  aunque la lectura por anuncio sí respondió. Gasto: **16-nov $0 · 17-nov $0**, sin impresiones. Campaña acumulada 10→17-nov:
+  **$11,32** (sin cambio desde el 13-nov). Techo de $6/día: sin pasarse. Byron: ninguna campaña. AiUDA: 4 campañas en pausa, $0.
+  Ningún anuncio rechazado. Estado igual: esperar y obra ACTIVE sin entregar; tachado, reloj, byron y modelos PAUSED. Acumulado por
+  anuncio (gasto · conversaciones · costo por conversación): tachado $4,97 · 14 · $0,36 | reloj $2,04 · 8 · $0,26 | esperar $3,78 ·
+  4 · $0,95 | obra $0,48 · 2 · $0,24 | byron $0,05 · 0 | modelos $0 · 0.
+  - CRM desde el 10-nov: 33 leads, **20 con `ctwa_clid`** (ninguno nuevo desde el 12-nov; ningún lead nuevo el 17-nov). Etapas de los
+    20, sin cambio: 15 contactado · 3 cerrado perdido · 1 calificado · 1 videollamada (los dos de tachado). `meta_eventos`: 20
+    LeadSubmitted y 2 QualifiedLead enviados, 0 sin enviar, 0 Purchase. Cobros de esos leads: ninguno.
+  - **Corte de mañana (18-nov):** solo hay datos del turno 1 (11–13 nov). Ranking por costo por conversación: obra $0,24 (2 conv., poco
+    dato) · reloj $0,26 · tachado $0,36 · esperar $0,95 (más del doble del mejor y ≥ $3: apagar). Tachado es el único con calificado y
+    videollamada. **Propuesta (espera el «dale»):** 1) Byron paga el saldo de Le Paysage. 2) Al reanudar: apagar esperar, dejar tachado
+    + reloj (+ obra si cabe) en $3/día, sumar el carrusel de migrantes $2/día y el de Airbnb dentro de los $3. byron y modelos se
+    descartan (sin prueba y quedan 10 días). CI de `main` en verde al subir esta línea.
+
 - **2026-11-16 · CUARTO DÍA PARADA (leído con el conector de anuncios; 15-nov completo, 16-nov parcial)** · Le Paysage
   `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto: **15-nov $0 · 16-nov $0** en los 6
   anuncios, sin impresiones ni clics. Campaña acumulada 10→16-nov: **$11,32** (sin cambio desde el 13-nov). Techo de $6/día: sin
