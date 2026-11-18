@@ -1,0 +1,516 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"cam\"> is a timeline element that contains nested <div id=\"barra\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#cam",
+        "dataAttributes": {},
+        "sourceFile": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola3\\reels\\o3-r2-dxf\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"cam\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 7,
+    "findings": [
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 2.5,
+        "selector": "#barra",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": -28.09,
+          "top": 529.93,
+          "right": 673.67,
+          "bottom": 573.38,
+          "width": 701.76,
+          "height": 43.45
+        },
+        "containerSelector": "#root",
+        "text": "plano.dxf · MUROS · PUERTAS · TEXTO",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 28.09
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -28.09,
+          "y": 529.93,
+          "width": 701.76,
+          "height": 43.45
+        },
+        "firstSeen": 2.5,
+        "lastSeen": 10.833,
+        "occurrences": 4,
+        "heldMs": 0,
+        "times": [
+          2.5,
+          4.167,
+          5.833,
+          10.833
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 2.5,
+        "selector": "#cmd",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": -28.09,
+          "top": 1456.7,
+          "right": 453.12,
+          "bottom": 1500.14,
+          "width": 481.21,
+          "height": 43.44
+        },
+        "containerSelector": "#root",
+        "text": "Comando: ABRIR plano.dxf",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 28.09
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -28.09,
+          "y": 1456.7,
+          "width": 481.21,
+          "height": 43.44
+        },
+        "firstSeen": 2.5,
+        "lastSeen": 10.833,
+        "occurrences": 4,
+        "heldMs": 0,
+        "times": [
+          2.5,
+          4.167,
+          5.833,
+          10.833
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 2.5,
+        "selector": "#lienzo",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": -50.37,
+          "top": 576.72,
+          "right": 1130.37,
+          "bottom": 1445.56,
+          "width": 1180.73,
+          "height": 868.84
+        },
+        "containerSelector": "#root",
+        "text": "Sala y comedor 24.00 m2 Cocina 12.00 m2 Dormitor",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 50.37,
+          "right": 50.37
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -50.37,
+          "y": 576.72,
+          "width": 1180.73,
+          "height": 868.84
+        },
+        "firstSeen": 2.5,
+        "lastSeen": 10.833,
+        "occurrences": 4,
+        "heldMs": 0,
+        "times": [
+          2.5,
+          4.167,
+          5.833,
+          10.833
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 5.833,
+        "selector": "#e53",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 1117.3,
+          "top": 1015.03,
+          "right": 1346.54,
+          "bottom": 1038.63,
+          "width": 229.24,
+          "height": 23.6
+        },
+        "containerSelector": "#root",
+        "text": "Lavandería 2.25 m2",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "right": 266.54
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1117.3,
+          "y": 1015.03,
+          "width": 229.24,
+          "height": 23.6
+        },
+        "firstSeen": 5.833,
+        "lastSeen": 5.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5.833
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 5.833,
+        "selector": "#e54",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 815.83,
+          "top": 773.86,
+          "right": 1185.15,
+          "bottom": 797.45,
+          "width": 369.32,
+          "height": 23.59
+        },
+        "containerSelector": "#root",
+        "text": "Dormitorio principal 10.00 m2",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "right": 105.15
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 815.83,
+          "y": 773.86,
+          "width": 369.32,
+          "height": 23.59
+        },
+        "firstSeen": 5.833,
+        "lastSeen": 5.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5.833
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 10.833,
+        "selector": "#e48",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": -107.62,
+          "top": 1189.15,
+          "right": 154.73,
+          "bottom": 1210.28,
+          "width": 262.35,
+          "height": 21.13
+        },
+        "containerSelector": "#root",
+        "text": "Sala y comedor 24.00 m2",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 107.62
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -107.62,
+          "y": 1189.15,
+          "width": 262.35,
+          "height": 21.13
+        },
+        "firstSeen": 10.833,
+        "lastSeen": 10.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.833
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 10.833,
+        "selector": "#e50",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": -107.62,
+          "top": 811.14,
+          "right": 120.5,
+          "bottom": 832.27,
+          "width": 228.12,
+          "height": 21.13
+        },
+        "containerSelector": "#root",
+        "text": "Dormitorio 1 9.00 m2",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 107.62
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -107.62,
+          "y": 811.14,
+          "width": 228.12,
+          "height": 21.13
+        },
+        "firstSeen": 10.833,
+        "lastSeen": 10.833,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.833
+        ]
+      }
+    ],
+    "duration": 15,
+    "samples": [
+      0.833,
+      2.5,
+      4.167,
+      5.833,
+      7.5,
+      9.167,
+      10.833,
+      12.5,
+      14.167
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 7,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      0.833,
+      4.167,
+      7.5,
+      10.833,
+      14.167
+    ],
+    "checked": 74,
+    "passed": 74
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 7 text elements stay under it for 0.5 s or more, the smallest \"Sala y comedor 24.00 m2\" at 15 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Sala y comedor 24.00 m2",
+        "selector": "#e48",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 80.22,
+          "y": 1196.9,
+          "width": 277.86,
+          "height": 22.39
+        },
+        "time": 3.875,
+        "times": [
+          3.875,
+          4,
+          4,
+          4.125,
+          4.25,
+          4.375,
+          6
+        ],
+        "fontPx": 14.82,
+        "floorPx": 28,
+        "seconds": 11.125,
+        "elements": [
+          {
+            "selector": "#e48",
+            "text": "Sala y comedor 24.00 m2",
+            "fontPx": 14.82,
+            "time": 3.875,
+            "seconds": 11.125
+          },
+          {
+            "selector": "#e49",
+            "text": "Cocina 12.00 m2",
+            "fontPx": 14.82,
+            "time": 4,
+            "seconds": 11
+          },
+          {
+            "selector": "#e50",
+            "text": "Dormitorio 1 9.00 m2",
+            "fontPx": 14.82,
+            "time": 4,
+            "seconds": 11
+          },
+          {
+            "selector": "#e51",
+            "text": "Dormitorio 2 9.00 m2",
+            "fontPx": 14.82,
+            "time": 4.125,
+            "seconds": 10.875
+          },
+          {
+            "selector": "#e52",
+            "text": "Baño 3.75 m2",
+            "fontPx": 14.82,
+            "time": 4.25,
+            "seconds": 10.75
+          },
+          {
+            "selector": "#e54",
+            "text": "Dormitorio principal 10.00 m2",
+            "fontPx": 14.82,
+            "time": 4.375,
+            "seconds": 10.625
+          },
+          {
+            "selector": "#e53",
+            "text": "Lavandería 2.25 m2",
+            "fontPx": 14.82,
+            "time": 6,
+            "seconds": 9
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 120
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "95557065-4c77-498e-9c0b-2cedf44f39ff",
+    "revision": null,
+    "report": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola3\\reels\\o3-r2-dxf\\.hyperframes\\artifacts\\checks\\95557065-4c77-498e-9c0b-2cedf44f39ff.json",
+    "attribution": "unversioned"
+  },
+  "_meta": {
+    "version": "0.8.188",
+    "updateAvailable": false
+  }
+}

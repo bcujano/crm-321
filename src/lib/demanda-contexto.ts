@@ -12,6 +12,8 @@ export const COLUMNAS_DEMANDA =
 
 export async function contextoDemanda(): Promise<{ publicados: number[]; mercado: MercadoVivienda }> {
   const s = getServiceClient()
+  // A propósito incluye precios viejos (fichas apagadas, simulador, anuncios de 2024): sirven para reconocer el presupuesto de un
+  // lead que solo repite un precio que vio publicado. Los precios VIGENTES están en lib/precios (Lista de precios).
   const [{ data: catalogo }, { data: roi }, anuncios, { data: series }] = await Promise.all([
     s.from('catalogo_321').select('precio,precio_desde,precio_hasta'),
     s.from('roi_unit_types').select('precio'),

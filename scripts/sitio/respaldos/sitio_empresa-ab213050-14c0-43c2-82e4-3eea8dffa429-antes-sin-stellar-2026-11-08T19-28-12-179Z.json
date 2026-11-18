@@ -1,0 +1,1089 @@
+{
+ "id": "ab213050-14c0-43c2-82e4-3eea8dffa429",
+ "publicado": true,
+ "contenido": {
+  "obra": {
+   "fotos": [
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-excavacion.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-cimientos.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-varillas.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-encofrado.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-muros.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-losa-montanas.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-contrapicado.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-maestro-planos.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-con-el-maestro.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-equipo-planos.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-revision.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-losa-terminada.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-amanecer.webp"
+    }
+   ]
+  },
+  "todo": {
+   "enlaces": [
+    {
+     "url": "https://wa.me/593963970078?text=Hola%20321%2C%20me%20interesa%3A%20preventas%20en%20planos",
+     "nota": "Primero vendemos · por WhatsApp",
+     "grupo": "Desarrollo inmobiliario",
+     "titulo": "Preventas en planos"
+    },
+    {
+     "url": "https://wa.me/593963970078?text=Hola%20321%2C%20me%20interesa%3A%20aportar%20mi%20terreno%20a%20un%20proyecto",
+     "nota": "Tu terreno entra al proyecto · por WhatsApp",
+     "grupo": "Desarrollo inmobiliario",
+     "titulo": "Terrenos en aportación"
+    },
+    {
+     "url": "https://wa.me/593963970078?text=Hola%20321%2C%20me%20interesa%3A%20invertir%20en%20un%20proyecto",
+     "nota": "Información clara de la primera cifra a la entrega",
+     "grupo": "Desarrollo inmobiliario",
+     "titulo": "Fondos e inversionistas"
+    },
+    {
+     "url": "https://wa.me/593963970078?text=Hola%20321%2C%20me%20interesa%3A%20el%20avance%20de%20obra%20en%20l%C3%ADnea",
+     "nota": "Para propietarios · por WhatsApp",
+     "grupo": "Desarrollo inmobiliario",
+     "titulo": "Avance de obra en línea"
+    },
+    {
+     "url": "https://www.321archlab.com/#real",
+     "nota": "Mira la obra de verdad",
+     "grupo": "Desarrollo inmobiliario",
+     "titulo": "Le Paysage, obra en Quito"
+    },
+    {
+     "url": "https://crm.321archlab.com/cargotectura#carrusel",
+     "menu": true,
+     "grupo": "321 Cargotectura",
+     "titulo": "Proyectos de Cargotectura de lujo"
+    },
+    {
+     "url": "https://crm.321archlab.com/cargotectura#arma",
+     "menu": true,
+     "nota": "Elige y mira cómo se arma",
+     "grupo": "321 Cargotectura",
+     "titulo": "Arma tu contenedor"
+    },
+    {
+     "url": "https://crm.321archlab.com/cargotectura/costos",
+     "menu": true,
+     "nota": "Informe público",
+     "grupo": "321 Cargotectura",
+     "titulo": "Costos de construir con contenedores"
+    },
+    {
+     "url": "https://crm.321archlab.com/calculadora-roi",
+     "menu": true,
+     "nota": "Suite en Airbnb",
+     "grupo": "321 Cargotectura",
+     "titulo": "Calculadora de rentabilidad"
+    },
+    {
+     "url": "https://cotiza.321archlab.com/?utm_source=sitio321&utm_medium=web&utm_campaign=todo321",
+     "menu": true,
+     "nota": "Construcción, diseño o remodelación · PDF al momento",
+     "grupo": "Construir con 321",
+     "titulo": "Cotiza tu obra"
+    },
+    {
+     "url": "https://crm.321archlab.com/catalogo-publico",
+     "menu": true,
+     "nota": "Venta y renta",
+     "grupo": "Comprar o arrendar",
+     "titulo": "Catálogo disponible"
+    }
+   ],
+   "nucleo_texto": "Desarrollamos proyectos propios con un método: primero vendemos en planos, después construimos. Tu terreno entra como aporte, o inviertes con información clara de la primera cifra a la entrega."
+  },
+  "elige": {
+   "opciones": [
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-torres.webp",
+     "titulo": "Invertir en un proyecto",
+     "etiqueta": "Inversionistas"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-chimborazo__03.webp",
+     "titulo": "Tengo un terreno",
+     "etiqueta": "Aportación o venta"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-escalera.webp",
+     "titulo": "Vender o arrendar mi propiedad",
+     "etiqueta": "Corretaje 5 %"
+    },
+    {
+     "url": "https://crm.321archlab.com/catalogo-publico",
+     "foto": "https://crm.321archlab.com/sitio/fotos/le-paysage/interior-atardecer.webp",
+     "titulo": "Comprar o arrendar",
+     "etiqueta": "Catálogo"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__obra-encofrado.webp",
+     "titulo": "Construir con 321",
+     "etiqueta": "Diseño y obra"
+    },
+    {
+     "url": "https://crm.321archlab.com/cargotectura#arma",
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-ayangue__09.webp",
+     "titulo": "Una cabina o un contenedor",
+     "etiqueta": "Cargotectura"
+    }
+   ]
+  },
+  "marca": {
+   "boton": "Hablemos",
+   "ciudad": "Quito · Ecuador",
+   "nombre": "321 Soluciones Inmobiliarias",
+   "dominio": "321archlab.com",
+   "whatsapp": "593963970078",
+   "mensaje_whatsapp": "Hola 321, me interesa:"
+  },
+  "cierre": {
+   "foto": "https://crm.321archlab.com/sitio/fotos/le-paysage/terraza-noche.webp",
+   "boton": "Escríbenos por WhatsApp",
+   "acento": "empieza aquí.",
+   "titulo": "Tu proyecto"
+  },
+  "equipo": {
+   "roles": [
+    {
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-equipo-planos.webp",
+     "grupo": "Cuerpo técnico",
+     "nombre": "Arquitectura y diseño"
+    },
+    {
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-varillas.webp",
+     "grupo": "Cuerpo técnico",
+     "nombre": "Ingeniería"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__obra-maestro-planos.webp",
+     "grupo": "Cuerpo técnico",
+     "nombre": "Presupuestos"
+    },
+    {
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-contrapicado.webp",
+     "grupo": "Cuerpo técnico",
+     "nombre": "Dirección de obra"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__obra-losa-montanas.webp",
+     "grupo": "Cuerpo operativo",
+     "nombre": "Captación de terrenos y propiedades"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-esquina.webp",
+     "grupo": "Cuerpo operativo",
+     "nombre": "Corretaje y ventas"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-torres.webp",
+     "grupo": "Cuerpo operativo",
+     "nombre": "Relación con inversionistas"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-edificio.webp",
+     "grupo": "Cuerpo operativo",
+     "nombre": "Administración de propiedades"
+    }
+   ],
+   "lider_foto": "https://crm.321archlab.com/pagina/byroncujano/retrato-oficina.webp",
+   "lider_cargo": "Fundador y CEO · 321 Soluciones Inmobiliarias SAS",
+   "lider_nombre": "Byron Cujano"
+  },
+  "metodo": {
+   "sello": "Primero vendemos · después construimos",
+   "frases": [
+    {
+     "frase": "Primero, el terreno.",
+     "estilo": "recta"
+    },
+    {
+     "frase": "Después, los números.",
+     "estilo": "cursiva"
+    },
+    {
+     "frase": "Dibujamos lo que se vende.",
+     "estilo": "hueca"
+    },
+    {
+     "frase": "Vendemos en planos.",
+     "estilo": "color"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-chimborazo__10.webp",
+     "frase": "Y recién construimos.",
+     "estilo": "foto"
+    },
+    {
+     "frase": "Entregamos la llave.",
+     "estilo": "cursiva"
+    },
+    {
+     "frase": "Y seguimos contigo.",
+     "estilo": "recta"
+    }
+   ],
+   "explicacion": "Proyectos llave en mano y desarrollo inmobiliario. Nuestro método propio: primero vendemos, después construimos."
+  },
+  "portada": {
+   "frase": "El hormigón más fotogénico de Quito.",
+   "escenas": [
+    {
+     "texto": "Planta libre, losas en voladizo y una celosía que tamiza el sol de la tarde.",
+     "acento": "por piso.",
+     "rotulo": "Le Paysage — despiece",
+     "titulo": "Piso"
+    },
+    {
+     "texto": "Cuatro fachadas y ninguna se repite. Así lo quisimos.",
+     "acento": "la vuelta.",
+     "rotulo": "Le Paysage — mueve el cursor",
+     "titulo": "Dale"
+    },
+    {
+     "texto": "Cada ventana cuenta su propia historia.",
+     "acento": "se enciende.",
+     "rotulo": "Le Paysage — al caer la tarde",
+     "titulo": "Y de noche,"
+    }
+   ],
+   "gigante": "LE PAYSAGE",
+   "presenta": "321 presenta · Edificio Le Paysage · Quito",
+   "foto_real": "https://crm.321archlab.com/sitio/fotos/le-paysage/fachada-dia.webp",
+   "modelo_3d": "https://crm.321archlab.com/sitio/3d/le-paysage.bin",
+   "secuencia": [
+    {
+     "frase": "Del terreno",
+     "acento": "a la llave.",
+     "modelo": "torre",
+     "gigante": "DESARROLLO INMOBILIARIO",
+     "presenta": "321 · Desarrollo inmobiliario de punta a punta"
+    },
+    {
+     "frase": "Una suite de lujo",
+     "acento": "en un contenedor.",
+     "modelo": "cabina",
+     "gigante": "CARGOTECTURA",
+     "presenta": "321 · Arquitectura de lujo en contenedor"
+    },
+    {
+     "antes": "CONSTRUCCIÓN LLAVE EN MANO",
+     "frase": "Obra real,",
+     "acento": "del plano a la llave.",
+     "modelo": "paysage",
+     "gigante": "LE PAYSAGE",
+     "presenta": "321 · Proyectos llave en mano"
+    }
+   ],
+   "frase_acento": "Y lo sabe."
+  },
+  "negocios": {
+   "items": [
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__casa-de-campo-120m2__04.webp",
+     "slug": "flipping",
+     "texto": "Tú inviertes. Nosotros encontramos la propiedad, la transformamos y la vendemos. Recibes el resultado, sin mover un dedo.",
+     "acento": "llave en mano",
+     "titulo": "Flipping",
+     "destino": "landing",
+     "incluye": [
+      "Búsqueda y negociación de la propiedad",
+      "Avalúo y estudio de mercado antes de comprar",
+      "Revisión legal y trámites",
+      "Diseño y presupuesto de la transformación",
+      "Obra con avance en línea, con fotos",
+      "Venta en todos los portales, con corretaje exclusivo",
+      "Informe final de cuentas"
+     ],
+     "landing_acento": "Nosotros hacemos el resto.",
+     "landing_bajada": "Encontramos la propiedad, la transformamos y la vendemos. Tú decides cuánto invertir y recibes el resultado. Sin obra, sin trámites, sin perseguir compradores.",
+     "landing_titular": "Tú inviertes.",
+     "landing_publicada": false
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-torres.webp",
+     "slug": "split",
+     "texto": "Un inmueble o terreno grande vale más en partes. Diseñamos la división, llevamos los permisos y vendemos cada unidad.",
+     "acento": "que multiplica",
+     "titulo": "Split",
+     "landing_publicada": false
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/le-paysage/puente-atardecer.webp",
+     "slug": "desarrollo",
+     "texto": "Tu terreno entra como aporte al proyecto, o inviertes con información clara de la primera cifra a la entrega. Primero vendemos, después construimos.",
+     "acento": "inmobiliario",
+     "titulo": "Desarrollo",
+     "landing_publicada": false
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-esquina.webp",
+     "slug": "corretaje",
+     "texto": "Captamos tu propiedad en venta o renta, en exclusiva, y la publicamos en todos los portales del mercado. Plusvalía incluido. Comisión: 5 %.",
+     "acento": "exclusivo",
+     "titulo": "Corretaje",
+     "landing_publicada": false
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__obra-maestro-planos.webp",
+     "slug": "consultoria",
+     "texto": "Factibilidad, mercado, avalúo e inversión para tu proyecto. Y si lo construimos, diseño y obra por encargo con el avance en línea.",
+     "acento": "para tu proyecto",
+     "titulo": "Consultoría",
+     "landing_publicada": false
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-chimborazo__09.webp",
+     "slug": "cargotectura",
+     "texto": "Arquitectura de lujo con contenedores: cabinas, glampings y locales de renta, diseñados como cualquier obra 321.",
+     "acento": "321",
+     "titulo": "Cargotectura",
+     "destino": "https://crm.321archlab.com/cargotectura#carrusel",
+     "landing_publicada": false
+    }
+   ]
+  },
+  "capitulos": {
+   "obra": {
+    "acento": "Obra real. Experiencia real. Cero fotos de stock.",
+    "rotulo": "Obra de verdad",
+    "titulo": "Obra de verdad.",
+    "visible": true
+   },
+   "todo": {
+    "texto": "Desarrollo inmobiliario, proyectos, Cargotectura de lujo y servicios. Si es de 321, empieza aquí.",
+    "acento": "a un clic.",
+    "rotulo": "Todo 321",
+    "titulo": "Todo lo que hacemos,",
+    "visible": true
+   },
+   "elige": {
+    "texto": "Elige y te escribimos por WhatsApp con lo que necesitas saber. Sin formularios.",
+    "acento": "qué tienes en mente.",
+    "rotulo": "¿Qué quieres hacer?",
+    "titulo": "Cuéntanos",
+    "visible": true
+   },
+   "final": {
+    "acento": "empieza aquí.",
+    "rotulo": "Hablemos",
+    "titulo": "Tu proyecto",
+    "visible": true
+   },
+   "plano": {
+    "acento": "es lo que entregamos.",
+    "rotulo": "Del plano a la obra",
+    "titulo": "Lo que dibujamos",
+    "visible": true
+   },
+   "equipo": {
+    "texto": "Pasa por cada rol para verlo en obra.",
+    "acento": "Cuerpo técnico y operativo.",
+    "rotulo": "Quiénes",
+    "titulo": "Un equipo completo.",
+    "visible": true
+   },
+   "metodo": {
+    "rotulo": "Cómo lo hacemos",
+    "titulo": "Desarrollo inteligente",
+    "visible": true
+   },
+   "paysage": {
+    "rotulo": "Le Paysage",
+    "titulo": "Le Paysage",
+    "visible": true
+   },
+   "negocios": {
+    "acento": "Nosotros hacemos que el negocio exista.",
+    "rotulo": "Lo que nadie hace",
+    "titulo": "Las constructoras construyen.",
+    "visible": true
+   },
+   "proyectos": {
+    "rotulo": "Lo que ya funciona",
+    "titulo": "Proyectos",
+    "visible": true
+   },
+   "entregables": {
+    "texto": "Servicios inmobiliarios concretos, con su informe. Los pides, los recibes y decides con datos.",
+    "acento": "listo para usar.",
+    "rotulo": "Servicios",
+    "titulo": "Lo que te entregamos,",
+    "visible": true
+   }
+  },
+  "proyectos": {
+   "items": [
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-chimborazo__09.webp",
+     "lugar": "Chimborazo",
+     "enlace": "https://crm.321archlab.com/cargotectura#carrusel",
+     "nombre": "Stellar Suite"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabana-30m2__06.webp",
+     "lugar": "Cargotectura",
+     "enlace": "https://crm.321archlab.com/cargotectura#modelos",
+     "nombre": "Cabaña 30 m²"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__casa-de-campo-120m2__05.webp",
+     "lugar": "Diseño",
+     "enlace": "https://crm.321archlab.com/cargotectura#modelos",
+     "nombre": "Casa de campo 120 m²"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-ayangue__09.webp",
+     "lugar": "Santa Elena",
+     "enlace": "https://crm.321archlab.com/cargotectura#carrusel",
+     "nombre": "Cabina Ayangue"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__la-aldea-olon__10.webp",
+     "lugar": "Santa Elena",
+     "enlace": "https://crm.321archlab.com/cargotectura#carrusel",
+     "nombre": "La Aldea"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__gas-plaza-riobamba__02.webp",
+     "lugar": "Riobamba",
+     "enlace": "https://crm.321archlab.com/cargotectura#carrusel",
+     "nombre": "Gas Plaza"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__hamburguseria-riobamba__01.webp",
+     "lugar": "Riobamba",
+     "enlace": "https://crm.321archlab.com/cargotectura#carrusel",
+     "nombre": "Hamburguesería"
+    }
+   ],
+   "todos": "https://crm.321archlab.com/cargotectura#carrusel"
+  },
+  "entregables": {
+   "items": [
+    {
+     "texto": "El valor de tu propiedad con comparables y costo de reposición, en un informe que puedes defender.",
+     "codigo": "AVALUO",
+     "titulo": "Avalúo con informe",
+     "visible": true
+    },
+    {
+     "texto": "Precios, oferta y zonas, leídos con datos oficiales y del propio mercado.",
+     "codigo": "ESTUDIO_MERCADO",
+     "titulo": "Estudio de mercado",
+     "visible": true
+    },
+    {
+     "texto": "Costos, ingresos, rentabilidad y escenarios, con todos los supuestos a la vista.",
+     "codigo": "FACTIBILIDAD",
+     "titulo": "Factibilidad e inversión",
+     "visible": true
+    },
+    {
+     "texto": "Lo que dice el municipio de tu predio y lo que realmente cabe en él.",
+     "codigo": "INFORME_LOTE",
+     "titulo": "Consulta de tu lote",
+     "visible": true
+    },
+    {
+     "texto": "Fases, presupuesto y avance con fotos. El propietario lo sigue en línea.",
+     "codigo": "CONTROL_OBRA",
+     "titulo": "Control de obra",
+     "visible": true
+    },
+    {
+     "texto": "Arriendo y Airbnb: calendario, mantenimiento y reportes al propietario.",
+     "titulo": "Administración de propiedades",
+     "visible": true
+    }
+   ]
+  }
+ },
+ "borrador": {
+  "obra": {
+   "fotos": [
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-excavacion.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-cimientos.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-varillas.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-encofrado.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-muros.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-losa-montanas.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-contrapicado.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-maestro-planos.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-con-el-maestro.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-equipo-planos.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-revision.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-losa-terminada.webp"
+    },
+    {
+     "pie": "Obra 321",
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-amanecer.webp"
+    }
+   ]
+  },
+  "todo": {
+   "enlaces": [
+    {
+     "url": "https://wa.me/593963970078?text=Hola%20321%2C%20me%20interesa%3A%20preventas%20en%20planos",
+     "nota": "Primero vendemos · por WhatsApp",
+     "grupo": "Desarrollo inmobiliario",
+     "titulo": "Preventas en planos"
+    },
+    {
+     "url": "https://wa.me/593963970078?text=Hola%20321%2C%20me%20interesa%3A%20aportar%20mi%20terreno%20a%20un%20proyecto",
+     "nota": "Tu terreno entra al proyecto · por WhatsApp",
+     "grupo": "Desarrollo inmobiliario",
+     "titulo": "Terrenos en aportación"
+    },
+    {
+     "url": "https://wa.me/593963970078?text=Hola%20321%2C%20me%20interesa%3A%20invertir%20en%20un%20proyecto",
+     "nota": "Información clara de la primera cifra a la entrega",
+     "grupo": "Desarrollo inmobiliario",
+     "titulo": "Fondos e inversionistas"
+    },
+    {
+     "url": "https://wa.me/593963970078?text=Hola%20321%2C%20me%20interesa%3A%20el%20avance%20de%20obra%20en%20l%C3%ADnea",
+     "nota": "Para propietarios · por WhatsApp",
+     "grupo": "Desarrollo inmobiliario",
+     "titulo": "Avance de obra en línea"
+    },
+    {
+     "url": "https://www.321archlab.com/#real",
+     "nota": "Mira la obra de verdad",
+     "grupo": "Desarrollo inmobiliario",
+     "titulo": "Le Paysage, obra en Quito"
+    },
+    {
+     "url": "https://crm.321archlab.com/cargotectura#carrusel",
+     "menu": true,
+     "grupo": "321 Cargotectura",
+     "titulo": "Proyectos de Cargotectura de lujo"
+    },
+    {
+     "url": "https://crm.321archlab.com/cargotectura#arma",
+     "menu": true,
+     "nota": "Elige y mira cómo se arma",
+     "grupo": "321 Cargotectura",
+     "titulo": "Arma tu contenedor"
+    },
+    {
+     "url": "https://crm.321archlab.com/cargotectura/costos",
+     "menu": true,
+     "nota": "Informe público",
+     "grupo": "321 Cargotectura",
+     "titulo": "Costos de construir con contenedores"
+    },
+    {
+     "url": "https://crm.321archlab.com/calculadora-roi",
+     "menu": true,
+     "nota": "Suite en Airbnb",
+     "grupo": "321 Cargotectura",
+     "titulo": "Calculadora de rentabilidad"
+    },
+    {
+     "url": "https://cotiza.321archlab.com/?utm_source=sitio321&utm_medium=web&utm_campaign=todo321",
+     "menu": true,
+     "nota": "Construcción, diseño o remodelación · PDF al momento",
+     "grupo": "Construir con 321",
+     "titulo": "Cotiza tu obra"
+    },
+    {
+     "url": "https://crm.321archlab.com/catalogo-publico",
+     "menu": true,
+     "nota": "Venta y renta",
+     "grupo": "Comprar o arrendar",
+     "titulo": "Catálogo disponible"
+    }
+   ],
+   "nucleo_texto": "Desarrollamos proyectos propios con un método: primero vendemos en planos, después construimos. Tu terreno entra como aporte, o inviertes con información clara de la primera cifra a la entrega.",
+   "academy_cursos": []
+  },
+  "elige": {
+   "opciones": [
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-torres.webp",
+     "titulo": "Invertir en un proyecto",
+     "etiqueta": "Inversionistas"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-chimborazo__03.webp",
+     "titulo": "Tengo un terreno",
+     "etiqueta": "Aportación o venta"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-escalera.webp",
+     "titulo": "Vender o arrendar mi propiedad",
+     "etiqueta": "Corretaje 5 %"
+    },
+    {
+     "url": "https://crm.321archlab.com/catalogo-publico",
+     "foto": "https://crm.321archlab.com/sitio/fotos/le-paysage/interior-atardecer.webp",
+     "titulo": "Comprar o arrendar",
+     "etiqueta": "Catálogo"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__obra-encofrado.webp",
+     "titulo": "Construir con 321",
+     "etiqueta": "Diseño y obra"
+    },
+    {
+     "url": "https://crm.321archlab.com/cargotectura#arma",
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-ayangue__09.webp",
+     "titulo": "Una cabina o un contenedor",
+     "etiqueta": "Cargotectura"
+    }
+   ]
+  },
+  "marca": {
+   "boton": "Hablemos",
+   "ciudad": "Quito · Ecuador",
+   "nombre": "321 Soluciones Inmobiliarias",
+   "dominio": "321archlab.com",
+   "whatsapp": "593963970078",
+   "mensaje_whatsapp": "Hola 321, me interesa:"
+  },
+  "cierre": {
+   "foto": "https://crm.321archlab.com/sitio/fotos/le-paysage/terraza-noche.webp",
+   "boton": "Escríbenos por WhatsApp",
+   "acento": "empieza aquí.",
+   "titulo": "Tu proyecto"
+  },
+  "equipo": {
+   "roles": [
+    {
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-equipo-planos.webp",
+     "grupo": "Cuerpo técnico",
+     "nombre": "Arquitectura y diseño"
+    },
+    {
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-varillas.webp",
+     "grupo": "Cuerpo técnico",
+     "nombre": "Ingeniería"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__obra-maestro-planos.webp",
+     "grupo": "Cuerpo técnico",
+     "nombre": "Presupuestos"
+    },
+    {
+     "foto": "https://crm.321archlab.com/pagina/byroncujano/obra-contrapicado.webp",
+     "grupo": "Cuerpo técnico",
+     "nombre": "Dirección de obra"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__obra-losa-montanas.webp",
+     "grupo": "Cuerpo operativo",
+     "nombre": "Captación de terrenos y propiedades"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-esquina.webp",
+     "grupo": "Cuerpo operativo",
+     "nombre": "Corretaje y ventas"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-torres.webp",
+     "grupo": "Cuerpo operativo",
+     "nombre": "Relación con inversionistas"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-edificio.webp",
+     "grupo": "Cuerpo operativo",
+     "nombre": "Administración de propiedades"
+    }
+   ],
+   "lider_foto": "https://crm.321archlab.com/pagina/byroncujano/retrato-oficina.webp",
+   "lider_cargo": "Fundador y CEO · 321 Soluciones Inmobiliarias SAS",
+   "lider_nombre": "Byron Cujano"
+  },
+  "metodo": {
+   "sello": "Primero vendemos · después construimos",
+   "frases": [
+    {
+     "frase": "Primero, el terreno.",
+     "estilo": "recta"
+    },
+    {
+     "frase": "Después, los números.",
+     "estilo": "cursiva"
+    },
+    {
+     "frase": "Dibujamos lo que se vende.",
+     "estilo": "hueca"
+    },
+    {
+     "frase": "Vendemos en planos.",
+     "estilo": "color"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-chimborazo__10.webp",
+     "frase": "Y recién construimos.",
+     "estilo": "foto"
+    },
+    {
+     "frase": "Entregamos la llave.",
+     "estilo": "cursiva"
+    },
+    {
+     "frase": "Y seguimos contigo.",
+     "estilo": "recta"
+    }
+   ],
+   "explicacion": "Proyectos llave en mano y desarrollo inmobiliario. Nuestro método propio: primero vendemos, después construimos."
+  },
+  "portada": {
+   "frase": "El hormigón más fotogénico de Quito.",
+   "escenas": [
+    {
+     "texto": "Planta libre, losas en voladizo y una celosía que tamiza el sol de la tarde.",
+     "acento": "por piso.",
+     "rotulo": "Le Paysage — despiece",
+     "titulo": "Piso"
+    },
+    {
+     "texto": "Cuatro fachadas y ninguna se repite. Así lo quisimos.",
+     "acento": "la vuelta.",
+     "rotulo": "Le Paysage — mueve el cursor",
+     "titulo": "Dale"
+    },
+    {
+     "texto": "Cada ventana cuenta su propia historia.",
+     "acento": "se enciende.",
+     "rotulo": "Le Paysage — al caer la tarde",
+     "titulo": "Y de noche,"
+    }
+   ],
+   "gigante": "LE PAYSAGE",
+   "presenta": "321 presenta · Edificio Le Paysage · Quito",
+   "foto_real": "https://crm.321archlab.com/sitio/fotos/le-paysage/fachada-dia.webp",
+   "modelo_3d": "https://crm.321archlab.com/sitio/3d/le-paysage.bin",
+   "secuencia": [
+    {
+     "frase": "Del terreno",
+     "acento": "a la llave.",
+     "modelo": "torre",
+     "gigante": "DESARROLLO INMOBILIARIO",
+     "presenta": "321 · Desarrollo inmobiliario de punta a punta"
+    },
+    {
+     "frase": "Una suite de lujo",
+     "acento": "en un contenedor.",
+     "modelo": "cabina",
+     "gigante": "CARGOTECTURA",
+     "presenta": "321 · Arquitectura de lujo en contenedor"
+    },
+    {
+     "antes": "CONSTRUCCIÓN LLAVE EN MANO",
+     "frase": "Obra real,",
+     "acento": "del plano a la llave.",
+     "modelo": "paysage",
+     "gigante": "LE PAYSAGE",
+     "presenta": "321 · Proyectos llave en mano"
+    }
+   ],
+   "frase_acento": "Y lo sabe."
+  },
+  "negocios": {
+   "items": [
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__casa-de-campo-120m2__04.webp",
+     "slug": "flipping",
+     "texto": "Tú inviertes. Nosotros encontramos la propiedad, la transformamos y la vendemos. Recibes el resultado, sin mover un dedo.",
+     "acento": "llave en mano",
+     "titulo": "Flipping",
+     "destino": "landing",
+     "incluye": [
+      "Búsqueda y negociación de la propiedad",
+      "Avalúo y estudio de mercado antes de comprar",
+      "Revisión legal y trámites",
+      "Diseño y presupuesto de la transformación",
+      "Obra con avance en línea, con fotos",
+      "Venta en todos los portales, con corretaje exclusivo",
+      "Informe final de cuentas"
+     ],
+     "landing_acento": "Nosotros hacemos el resto.",
+     "landing_bajada": "Encontramos la propiedad, la transformamos y la vendemos. Tú decides cuánto invertir y recibes el resultado. Sin obra, sin trámites, sin perseguir compradores.",
+     "landing_titular": "Tú inviertes.",
+     "landing_publicada": false
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-torres.webp",
+     "slug": "split",
+     "texto": "Un inmueble o terreno grande vale más en partes. Diseñamos la división, llevamos los permisos y vendemos cada unidad.",
+     "acento": "que multiplica",
+     "titulo": "Split",
+     "landing_publicada": false
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/le-paysage/puente-atardecer.webp",
+     "slug": "desarrollo",
+     "texto": "Tu terreno entra como aporte al proyecto, o inviertes con información clara de la primera cifra a la entrega. Primero vendemos, después construimos.",
+     "acento": "inmobiliario",
+     "titulo": "Desarrollo",
+     "landing_publicada": false
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__propiedad-esquina.webp",
+     "slug": "corretaje",
+     "texto": "Captamos tu propiedad en venta o renta, en exclusiva, y la publicamos en todos los portales del mercado. Plusvalía incluido. Comisión: 5 %.",
+     "acento": "exclusivo",
+     "titulo": "Corretaje",
+     "landing_publicada": false
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/pagina__byroncujano__obra-maestro-planos.webp",
+     "slug": "consultoria",
+     "texto": "Factibilidad, mercado, avalúo e inversión para tu proyecto. Y si lo construimos, diseño y obra por encargo con el avance en línea.",
+     "acento": "para tu proyecto",
+     "titulo": "Consultoría",
+     "landing_publicada": false
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-chimborazo__09.webp",
+     "slug": "cargotectura",
+     "texto": "Arquitectura de lujo con contenedores: cabinas, glampings y locales de renta, diseñados como cualquier obra 321.",
+     "acento": "321",
+     "titulo": "Cargotectura",
+     "destino": "https://crm.321archlab.com/cargotectura#carrusel",
+     "landing_publicada": false
+    }
+   ]
+  },
+  "capitulos": {
+   "obra": {
+    "acento": "Obra real. Experiencia real. Cero fotos de stock.",
+    "rotulo": "Obra de verdad",
+    "titulo": "Obra de verdad.",
+    "visible": true
+   },
+   "todo": {
+    "texto": "Desarrollo inmobiliario, proyectos, Cargotectura de lujo y servicios. Si es de 321, empieza aquí.",
+    "acento": "a un clic.",
+    "rotulo": "Todo 321",
+    "titulo": "Todo lo que hacemos,",
+    "visible": true
+   },
+   "elige": {
+    "texto": "Elige y te escribimos por WhatsApp con lo que necesitas saber. Sin formularios.",
+    "acento": "qué tienes en mente.",
+    "rotulo": "¿Qué quieres hacer?",
+    "titulo": "Cuéntanos",
+    "visible": true
+   },
+   "final": {
+    "acento": "empieza aquí.",
+    "rotulo": "Hablemos",
+    "titulo": "Tu proyecto",
+    "visible": true
+   },
+   "plano": {
+    "acento": "es lo que entregamos.",
+    "rotulo": "Del plano a la obra",
+    "titulo": "Lo que dibujamos",
+    "visible": true
+   },
+   "equipo": {
+    "texto": "Pasa por cada rol para verlo en obra.",
+    "acento": "Cuerpo técnico y operativo.",
+    "rotulo": "Quiénes",
+    "titulo": "Un equipo completo.",
+    "visible": true
+   },
+   "metodo": {
+    "rotulo": "Cómo lo hacemos",
+    "titulo": "Desarrollo inteligente",
+    "visible": true
+   },
+   "paysage": {
+    "rotulo": "Le Paysage",
+    "titulo": "Le Paysage",
+    "visible": true
+   },
+   "negocios": {
+    "acento": "Nosotros hacemos que el negocio exista.",
+    "rotulo": "Lo que nadie hace",
+    "titulo": "Las constructoras construyen.",
+    "visible": true
+   },
+   "proyectos": {
+    "rotulo": "Lo que ya funciona",
+    "titulo": "Proyectos",
+    "visible": true
+   },
+   "entregables": {
+    "texto": "Servicios inmobiliarios concretos, con su informe. Los pides, los recibes y decides con datos.",
+    "acento": "listo para usar.",
+    "rotulo": "Servicios",
+    "titulo": "Lo que te entregamos,",
+    "visible": true
+   }
+  },
+  "proyectos": {
+   "items": [
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-chimborazo__09.webp",
+     "lugar": "Chimborazo",
+     "enlace": "https://crm.321archlab.com/cargotectura#carrusel",
+     "nombre": "Stellar Suite"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabana-30m2__06.webp",
+     "lugar": "Cargotectura",
+     "enlace": "https://crm.321archlab.com/cargotectura#modelos",
+     "nombre": "Cabaña 30 m²"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__casa-de-campo-120m2__05.webp",
+     "lugar": "Diseño",
+     "enlace": "https://crm.321archlab.com/cargotectura#modelos",
+     "nombre": "Casa de campo 120 m²"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__cabina-ayangue__09.webp",
+     "lugar": "Santa Elena",
+     "enlace": "https://crm.321archlab.com/cargotectura#carrusel",
+     "nombre": "Cabina Ayangue"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__la-aldea-olon__10.webp",
+     "lugar": "Santa Elena",
+     "enlace": "https://crm.321archlab.com/cargotectura#carrusel",
+     "nombre": "La Aldea"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__gas-plaza-riobamba__02.webp",
+     "lugar": "Riobamba",
+     "enlace": "https://crm.321archlab.com/cargotectura#carrusel",
+     "nombre": "Gas Plaza"
+    },
+    {
+     "foto": "https://crm.321archlab.com/sitio/fotos/hd/proyectos__hamburguseria-riobamba__01.webp",
+     "lugar": "Riobamba",
+     "enlace": "https://crm.321archlab.com/cargotectura#carrusel",
+     "nombre": "Hamburguesería"
+    }
+   ],
+   "todos": "https://crm.321archlab.com/cargotectura#carrusel"
+  },
+  "entregables": {
+   "items": [
+    {
+     "texto": "El valor de tu propiedad con comparables y costo de reposición, en un informe que puedes defender.",
+     "codigo": "AVALUO",
+     "titulo": "Avalúo con informe",
+     "visible": true
+    },
+    {
+     "texto": "Precios, oferta y zonas, leídos con datos oficiales y del propio mercado.",
+     "codigo": "ESTUDIO_MERCADO",
+     "titulo": "Estudio de mercado",
+     "visible": true
+    },
+    {
+     "texto": "Costos, ingresos, rentabilidad y escenarios, con todos los supuestos a la vista.",
+     "codigo": "FACTIBILIDAD",
+     "titulo": "Factibilidad e inversión",
+     "visible": true
+    },
+    {
+     "texto": "Lo que dice el municipio de tu predio y lo que realmente cabe en él.",
+     "codigo": "INFORME_LOTE",
+     "titulo": "Consulta de tu lote",
+     "visible": true
+    },
+    {
+     "texto": "Fases, presupuesto y avance con fotos. El propietario lo sigue en línea.",
+     "codigo": "CONTROL_OBRA",
+     "titulo": "Control de obra",
+     "visible": true
+    },
+    {
+     "texto": "Arriendo y Airbnb: calendario, mantenimiento y reportes al propietario.",
+     "precio": "",
+     "titulo": "Administración de propiedades",
+     "visible": true
+    }
+   ]
+  }
+ },
+ "publicado_at": "2026-11-02T06:51:57.446+00:00",
+ "updated_by": null,
+ "updated_at": "2026-11-07T20:35:33.361+00:00",
+ "created_at": "2026-10-30T21:26:52.860162+00:00",
+ "empresa_id": "00000000-0000-0000-0000-000000000321"
+}

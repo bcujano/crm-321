@@ -1,0 +1,35 @@
+{
+ "ambientes": [
+  {
+   "ambiente": "Sala y comedor",
+   "m2": 24
+  },
+  {
+   "ambiente": "Cocina",
+   "m2": 12
+  },
+  {
+   "ambiente": "Dormitorio 1",
+   "m2": 9
+  },
+  {
+   "ambiente": "Dormitorio 2",
+   "m2": 9
+  },
+  {
+   "ambiente": "Baño",
+   "m2": 3.75
+  },
+  {
+   "ambiente": "Lavandería",
+   "m2": 2.25
+  },
+  {
+   "ambiente": "Dormitorio principal",
+   "m2": 10
+  }
+ ],
+ "lineas_dxf": 41,
+ "total_m2": 70,
+ "muros_ml": 53.4
+}

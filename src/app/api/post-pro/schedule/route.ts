@@ -1,8 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { prepararReel } from '@/lib/reel'
+import { publicarHistoriaFacebook } from '@/lib/historia-facebook'
 import { registrarEvento } from '@/lib/marketing/eventos'
+import { fichaPorCuenta, fichasDeMarca, puedeSalirPor } from '@/lib/marketing/marcas'
+import { propagarACuentasExtra } from '@/lib/marketing/cuentas-extra'
+import { siguientesPartes } from '@/lib/marketing/series-votacion'
+import { motivoReferentes } from '@/lib/marketing/referentes'
+import { aprobarSolas } from '@/lib/marketing/produccion-continua'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage
 async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
@@ -93,6 +99,13 @@ export async function GET(request: NextRequest) {
     .eq('estado', 'publicando')
     .lt('updated_at', new Date(Date.now() - 15 * 60 * 1000).toISOString())
 
+  // Series con votación (2026-11-01): una vez por hora se cuentan los votos de las partes publicadas y se encarga la siguiente.
+  // Va después de responder (no frena la publicación) y nunca rompe el publicador.
+  if (new Date().getUTCMinutes() < 10) after(() => siguientesPartes(db).then((r) => { if (r.creadas.length || r.omitidos.length) console.log('[Series]', JSON.stringify(r)) }).catch((e) => console.error('[Series]', e.message)))
+
+  // Aprobación automática (Byron, 2026-11-16: «no quiero tener nada retenido»): lo «por aprobar» de las cuentas que la tienen pasa a la cola
+  await aprobarSolas(db).then((r) => { if (r.aprobadas) console.log('[Aprobación automática]', r.aprobadas) }).catch((e) => console.error('[Aprobación automática]', e.message))
+
   // Get pending scheduled posts where fecha_programada <= now
   const { data: pending } = await db
     .from('publicaciones_programadas')
@@ -108,7 +121,19 @@ export async function GET(request: NextRequest) {
 
   const results: any[] = []
 
+  const fichas = await fichasDeMarca(db).catch(() => [])
   for (const post of pending) {
+    // Último control antes de Meta (2026-10-31): la pieza tiene que poder salir por su cuenta (marca de agua y lo que dice son de esa marca)
+    const ficha = fichaPorCuenta(fichas, post.parametros?.cuenta_ig || process.env.META_INSTAGRAM_USER_ID)
+    // Referentes (2026-11-07): foto de una obra que no es de 321 sin «referencia local» en la foto, la línea «Referente: …» al final del texto y parametros.referentes → no sale.
+    const motivoRef = motivoReferentes(post)
+    const motivoMarca = (ficha ? puedeSalirPor(post, ficha) : null) || motivoRef
+    if (motivoMarca) {
+      await db.from('publicaciones_programadas').update({ estado: 'error', error_mensaje: `No se publicó: ${motivoMarca}`, updated_at: new Date().toISOString() }).eq('id', post.id).eq('estado', 'pendiente')
+      await registrarEvento(db, post.id, 'error_publicacion', { error: motivoMarca, control: motivoMarca === motivoRef ? 'referentes' : 'marca' }, { nombre: 'publicador', empresa_id: post.empresa_id })
+      results.push({ id: post.id, status: 'bloqueada', error: motivoMarca })
+      continue
+    }
     // Toma atómica: si otra ejecución (n8n o el cron de Vercel) ya la tomó, se salta.
     const { data: tomada } = await db.from('publicaciones_programadas')
       .update({ estado: 'publicando', intentos: post.intentos + 1, updated_at: new Date().toISOString() })
@@ -261,6 +286,28 @@ export async function GET(request: NextRequest) {
             const videoUrl = mediaUrls[0]
             console.log(`[Schedule] Reel resumable upload from: ${videoUrl}`)
 
+            // Contenedor de un intento anterior (2026-11-11, reel del recargo con tarjeta: 3 intentos cortados en «Reel timeout»).
+            // Meta a veces tarda más de 2 min en procesar un reel: el contenedor se guarda y la siguiente vuelta lo retoma en vez de subir otra vez.
+            const previo = post.parametros?.ig_contenedor_reel as { id?: string; at?: string; via?: string } | undefined
+            let containerId = '', via = previo?.via
+            if (previo?.id && previo.at && Date.now() - new Date(previo.at).getTime() < 20 * 3600 * 1000) {
+              const st = await fetch(`https://graph.facebook.com/v22.0/${previo.id}?fields=status_code&access_token=${META_TOKEN}`).then((r) => r.json()).catch(() => null)
+              // Plan B (2026-11-11, mismo reel: el video subido se quedó «procesando» más de 15 min dentro de Meta). Si la subida lleva más de 8 min
+              // trabada, se pide a Meta que descargue el video desde su enlace público (video_url): esa misma noche salió así en 2 min.
+              const trabado = st?.status_code === 'IN_PROGRESS' && via !== 'url' && Date.now() - new Date(previo.at).getTime() > 8 * 60 * 1000
+                && /^https:\/\//.test(videoUrl) && !/drive\.google\.com|lh3\.googleusercontent\.com/.test(videoUrl)
+              if (trabado) {
+                const b = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ media_type: 'REELS', video_url: videoUrl, caption: post.caption, access_token: META_TOKEN,
+                    ...(portadaDe(post) ? { cover_url: portadaDe(post) } : {}),
+                    ...(Array.isArray(post.parametros?.colaboradores) && post.parametros.colaboradores.length ? { collaborators: post.parametros.colaboradores.slice(0, 3) } : {}) }) }).then((r) => r.json())
+                if (b.error) throw new Error(`Reel container (plan B): ${b.error.message}`)
+                containerId = b.id; via = 'url'
+                console.log(`[Schedule] Reel: subida trabada en ${previo.id}; plan B por enlace → ${b.id}`)
+              } else if (st?.status_code === 'FINISHED' || st?.status_code === 'IN_PROGRESS') { containerId = previo.id; console.log(`[Schedule] Reel: retoma el contenedor ${previo.id} (${st.status_code})`) }
+            }
+            if (!containerId) {
+            via = undefined
             // Step 1: Create resumable container
             const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
               method: 'POST',
@@ -274,7 +321,7 @@ export async function GET(request: NextRequest) {
             })
             const createData = await createRes.json()
             if (createData.error) throw new Error(`Reel container: ${createData.error.message}`)
-            const containerId = createData.id
+            containerId = createData.id
 
             // Step 2: Download video
             let videoBuffer: Buffer
@@ -306,6 +353,7 @@ export async function GET(request: NextRequest) {
             })
             const upData = await upRes.json()
             if (upData.error) throw new Error(`Reel upload: ${upData.error.message}`)
+            }
 
             // Step 4: Poll
             let reelReady = false
@@ -316,7 +364,12 @@ export async function GET(request: NextRequest) {
               if (sd.status_code === 'ERROR') throw new Error(`Reel processing: ${sd.status}`)
               await new Promise(r => setTimeout(r, 2000))
             }
-            if (!reelReady) throw new Error('Reel timeout')
+            if (!reelReady) {
+              const parametros = { ...(post.parametros || {}), ig_contenedor_reel: { id: containerId, at: previo?.id === containerId ? previo.at : new Date().toISOString(), ...(via ? { via } : {}) } }
+              await db.from('publicaciones_programadas').update({ parametros }).eq('id', post.id)
+              post.parametros = parametros
+              throw new Error('Reel timeout')
+            }
 
             // Step 5: Publish
             const pubRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media_publish`, {
@@ -330,7 +383,13 @@ export async function GET(request: NextRequest) {
           }
         }
 
-        // Las historias de Facebook no se publican por esta API: la historia sale solo en Instagram.
+        // Historia de la página de Facebook (foto o video 9:16): /photo_stories y /video_stories (lib/historia-facebook.ts).
+        if (platform === 'facebook' && PAGE_ID && post.tipo === 'story') {
+          const FB_TOKEN = await tokenDePagina(PAGE_ID, META_TOKEN)
+          const esVideo = /\.(mp4|mov)(\?|$)/i.test(mediaUrls[0] || '')
+          result = await publicarHistoriaFacebook({ pageId: PAGE_ID, token: FB_TOKEN, url: mediaUrls[0], esVideo, generadaConIA: !!post.parametros?.generada_con_ia })
+        }
+
         if (platform === 'facebook' && PAGE_ID && post.tipo !== 'story') {
           const FB_TOKEN = await tokenDePagina(PAGE_ID, META_TOKEN) // la página exige su propio token, no el de usuario
           const isVideo = post.tipo === 'reel' || /\.(mp4|mov|avi)$/i.test(mediaUrls[0] || '')
@@ -379,7 +438,7 @@ export async function GET(request: NextRequest) {
 
         // Una plataforma que debía salir y no produjo resultado (formato no soportado, carrusel de 1 imagen…) es un error,
         // no un "publicado".
-        const debiaSalir = (platform === 'instagram' && IG_USER_ID) || (platform === 'facebook' && PAGE_ID && post.tipo !== 'story')
+        const debiaSalir = (platform === 'instagram' && IG_USER_ID) || (platform === 'facebook' && PAGE_ID)
         if (!result && debiaSalir) throw new Error(`Formato '${post.tipo}' con ${mediaUrls.length} archivo(s) no se puede publicar en ${platform}`)
         if (result) {
           publishResults.push(result)
@@ -407,6 +466,8 @@ export async function GET(request: NextRequest) {
       await registrarEvento(db, post.id, 'publicada', { resultado: publishResults, intento: post.intentos + 1 }, { nombre: 'publicador', empresa_id: post.empresa_id })
 
       results.push({ id: post.id, status: 'published', results: publishResults })
+      // Cuentas adicionales: ahora que la principal salió, se crean las copias para las demás (cada una pasa antes por su control de marca)
+      await propagarACuentasExtra(db, post, fichas)
 
       // Cleanup temp video files
       for (const p of tempPaths) {
@@ -418,13 +479,16 @@ export async function GET(request: NextRequest) {
       const currentAttempts = post.intentos + 1
       // Si una red ya publicó y la otra agotó sus intentos, la pieza SÍ salió: se marca publicada y el fallo queda como aviso, no como error.
       const algunaSalio = ((post.resultado as unknown[]) || []).length > 0 || (await db.from('publicaciones_programadas').select('resultado').eq('id', post.id).single()).data?.resultado?.length > 0
-      const newState = currentAttempts >= 3 ? (algunaSalio ? 'publicado' : 'error') : 'pendiente'
+      // «Reel timeout» no es un fallo del video: Meta sigue procesando y la siguiente vuelta retoma el contenedor guardado, por eso tiene más intentos.
+      const limite = err.message === 'Reel timeout' ? 6 : 3
+      const newState = currentAttempts >= limite ? (algunaSalio ? 'publicado' : 'error') : 'pendiente'
       await db.from('publicaciones_programadas')
         .update({ estado: newState, error_mensaje: newState === 'publicado' ? `Aviso: ${err.message}` : err.message, intentos: currentAttempts })
         .eq('id', post.id)
       await registrarEvento(db, post.id, newState === 'publicado' ? 'publicada' : 'error_publicacion',
         { error: String(err.message).slice(0, 500), intento: currentAttempts, reintenta: newState === 'pendiente' }, { nombre: 'publicador', empresa_id: post.empresa_id })
       results.push({ id: post.id, status: 'error', error: err.message, attempts: currentAttempts })
+      if (newState === 'publicado') await propagarACuentasExtra(db, post, fichas)   // salió en una red aunque la otra falló: las copias también se crean
 
       // Cleanup temp files even on error
       for (const p of tempPaths) {

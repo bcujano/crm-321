@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galería · 321 (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--hueso:#ece6dc;--negro:#0b0a09;--bronce:#b08a5b;--gris:#8b857c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--negro);color:var(--hueso);font-family:'Inter Tight',system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:0}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;transition:opacity .2s linear}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:24px 5vw;mix-blend-mode:difference}
+header b{font-weight:700;font-size:20px;letter-spacing:-.02em}
+header nav{display:flex;gap:28px}
+
+/* intro: lanzamiento */
+.intro{position:relative;z-index:2;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 5vw}
+.intro .pre{color:var(--gris);margin-bottom:28px}
+.intro h1{font-weight:600;font-size:clamp(46px,8.6vw,150px);line-height:.92;letter-spacing:-.045em}
+.intro h1 .serif{font-size:1.06em;color:var(--bronce)}
+.intro p{margin-top:30px;max-width:520px;font-size:clamp(17px,1.4vw,20px);line-height:1.5;color:#b9b2a7;font-weight:300}
+.baja{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);color:var(--gris);display:flex;flex-direction:column;align-items:center;gap:12px}
+.baja i{width:1px;height:46px;background:linear-gradient(var(--hueso),transparent);animation:baja 2.4s infinite cubic-bezier(.6,0,.3,1);transform-origin:top}
+@keyframes baja{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.linea{display:block;overflow:hidden}
+.linea>span{display:block;transform:translateY(105%);transition:transform 1.4s cubic-bezier(.16,1,.3,1)}
+.on .linea>span{transform:none}
+.on .linea:nth-child(2)>span{transition-delay:.12s}
+.on .linea:nth-child(3)>span{transition-delay:.24s}
+
+/* proyectos: cada uno ocupa un tramo de la galería */
+.proy{position:relative;z-index:2;height:130vh;display:flex;align-items:flex-end;padding:0 5vw 14vh;pointer-events:none}
+.proy.der{justify-content:flex-end;text-align:right}
+.ficha{max-width:640px;opacity:0;transform:translateY(30px);transition:opacity 1.2s,transform 1.4s cubic-bezier(.16,1,.3,1)}
+.proy.on .ficha{opacity:1;transform:none}
+.ficha .n{color:var(--bronce);display:flex;gap:14px;align-items:center}
+.proy.der .ficha .n{justify-content:flex-end}
+.ficha .n::after{content:'';width:60px;height:1px;background:currentColor}
+.proy.der .ficha .n::after{order:-1}
+.ficha h2{margin:14px 0 12px;font-weight:600;font-size:clamp(40px,6vw,104px);line-height:.9;letter-spacing:-.045em}
+.ficha p{color:#b9b2a7;font-weight:300;font-size:clamp(16px,1.3vw,19px);line-height:1.5}
+
+/* del plano a la obra: sección clara, como la presentación de un producto */
+.plano{position:relative;z-index:3;height:260vh;background:var(--hueso);color:var(--negro)}
+.plano .fijo{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);align-items:center;gap:4vw;padding:0 5vw}
+.plano h2{font-weight:600;font-size:clamp(40px,5.6vw,96px);line-height:.92;letter-spacing:-.045em}
+.plano h2 .serif{color:var(--bronce)}
+.plano p{margin-top:24px;max-width:420px;font-size:18px;line-height:1.5;color:#4d4740;font-weight:300}
+.marco{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;box-shadow:0 40px 80px -30px rgba(40,30,20,.35)}
+.marco img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.marco .foto{clip-path:inset(0 100% 0 0)}
+.marco .corte{position:absolute;top:0;bottom:0;width:1px;background:var(--bronce);left:0}
+.marco .corte span{position:absolute;top:50%;transform:translate(-50%,-50%);background:var(--bronce);color:#fff;padding:8px 12px;white-space:nowrap}
+.marco .et{position:absolute;bottom:14px;color:var(--negro);background:rgba(236,230,220,.85);padding:6px 10px}
+.marco .et.a{left:14px;color:#fff;background:rgba(11,10,9,.6)}.marco .et.b{right:14px}
+
+/* puertas */
+.puertas{position:relative;z-index:3;background:var(--negro);padding:18vh 5vw 12vh}
+.puertas .pre{color:var(--gris);margin-bottom:40px}
+.fila{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:30px 0;border-top:1px solid rgba(236,230,220,.16);transition:padding .6s cubic-bezier(.16,1,.3,1),color .4s}
+.fila:last-child{border-bottom:1px solid rgba(236,230,220,.16)}
+.fila b{font-weight:500;font-size:clamp(32px,5vw,84px);letter-spacing:-.04em;line-height:1}
+.fila .mono{color:var(--gris);transition:color .4s}
+.fila:hover{padding-left:2vw}.fila:hover .mono{color:var(--bronce)}
+.lista:hover .fila:not(:hover){color:#4a4640}
+#ver{position:fixed;left:0;top:0;z-index:4;width:300px;aspect-ratio:4/5;pointer-events:none;overflow:hidden;clip-path:inset(50% 0 50% 0);transition:clip-path .6s cubic-bezier(.16,1,.3,1)}
+#ver.on{clip-path:inset(0 0 0 0)}
+#ver img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform .9s cubic-bezier(.16,1,.3,1)}
+#ver.on img{transform:scale(1)}
+footer{position:relative;z-index:3;background:var(--negro);padding:6vh 5vw 5vh;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;color:var(--gris)}
+.firma{position:relative;z-index:3;background:var(--negro);font-weight:700;font-size:38vw;line-height:.75;letter-spacing:-.07em;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(236,230,220,.18);overflow:hidden;padding-top:4vh}
+
+@media (max-width:800px){
+  header nav{display:none}
+  .plano .fijo{grid-template-columns:1fr;align-content:center;gap:28px}
+  .plano p{display:none}
+  #ver{display:none}
+  .proy{padding-bottom:10vh}
+}
+@media (prefers-reduced-motion:reduce){.linea>span,.ficha{transition:none!important;transform:none!important;opacity:1!important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header><b>321</b><nav class="mono"><a href="#p1">Proyectos</a><a href="#plano">Del plano a la llave</a><a href="#puertas">Contacto</a></nav></header>
+
+<main>
+  <section class="intro" id="intro">
+    <div class="mono pre">321 Soluciones Inmobiliarias presenta</div>
+    <h1><span class="linea"><span>Arquitectura</span></span><span class="linea"><span>que se <span class="serif">enciende.</span></span></span></h1>
+    <p>Diseñamos, construimos y entregamos lugares para vivir, invertir y quedarse. Entra a la galería.</p>
+    <div class="baja mono"><i></i>Baja despacio</div>
+  </section>
+  <div id="salas"></div>
+  <section class="plano" id="plano">
+    <div class="fijo">
+      <div>
+        <div class="mono" style="color:var(--bronce);margin-bottom:22px">Del plano a la llave</div>
+        <h2>Lo que dibujamos <span class="serif">es</span> lo que entregamos.</h2>
+        <p>Cada línea del plano termina siendo una pared, una ventana, una vista. Mismo equipo de principio a fin.</p>
+      </div>
+      <div class="marco" id="marco">
+        <img src="img/plano-chimborazo.webp" alt="Dibujo de la cabina Chimborazo">
+        <img class="foto" id="mfoto" src="../../public/proyectos/cabina-chimborazo/09.webp" alt="Cabina Chimborazo terminada">
+        <div class="et a mono">Entregado</div><div class="et b mono">Plano</div>
+        <div class="corte" id="corte"><span class="mono">Cabina Chimborazo</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="puertas" id="puertas">
+    <div class="mono pre">¿Qué buscas?</div>
+    <div class="lista">
+      <a class="fila" href="#" data-img="../../public/proyectos/casa-de-campo-120m2/05.webp"><b>Comprar o arrendar</b><span class="mono">WhatsApp →</span></a>
+      <a class="fila" href="#" data-img="../../public/proyectos/cabina-chimborazo/09.webp"><b>Invertir</b><span class="mono">WhatsApp →</span></a>
+      <a class="fila" href="#" data-img="../../public/proyectos/cabina-chimborazo/07.webp"><b>Tengo un terreno</b><span class="mono">Consulta tu lote →</span></a>
+      <a class="fila" href="#" data-img="../../public/proyectos/cabana-30m2/06.webp"><b>Diseñar y construir</b><span class="mono">WhatsApp →</span></a>
+    </div>
+  </section>
+</main>
+<div class="firma">321</div>
+<footer class="mono"><span>321 Soluciones Inmobiliarias · Ecuador</span><span>Maqueta — fotos reales de proyectos 321; textos de ejemplo</span></footer>
+<div id="ver"><img alt=""></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const sstep=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+
+/* los proyectos salen de las carpetas reales; en el sitio vendrán del CRM */
+const P='../../public/proyectos/';
+const PROY=[
+  {n:'Cabina Chimborazo',t:'Acero corten y vidrio frente al volcán.',img:P+'cabina-chimborazo/07.webp'},
+  {n:'Stellar Suite',t:'Suite en contenedor frente al Chimborazo.',img:P+'cabina-chimborazo/09.webp'},
+  {n:'Cabaña 30 m²',t:'Treinta metros con jacuzzi, deck y vista abierta.',img:P+'cabana-30m2/06.webp'},
+  {n:'Casa de campo 120 m²',t:'Madera, luz cálida y espacios que se abren al jardín.',img:P+'casa-de-campo-120m2/05.webp'},
+  {n:'Cabina Ayangue',t:'Sobre pilotes, mirando el mar.',img:P+'cabina-ayangue/09.webp'},
+  {n:'La Aldea · Olón',t:'Un conjunto entre árboles, a minutos de la playa.',img:P+'la-aldea-olon/10.webp'}];
+const salas=document.getElementById('salas');
+PROY.forEach((p,i)=>{const s=document.createElement('section');s.className='proy'+(i%2?' der':'');   /* el texto va del lado contrario al cuadro */s.id='p'+(i+1);
+  s.innerHTML=`<div class="ficha"><div class="n mono">${String(i+1).padStart(2,'0')} / ${String(PROY.length).padStart(2,'0')}</div><h2>${p.n}</h2><p>${p.t}</p></div>`;salas.appendChild(s)});
+
+/* ---------- escena: una galería oscura; cada proyecto es una obra iluminada ---------- */
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b0a09);scene.fog=new THREE.Fog(0x0b0a09,10,46);
+const camera=new THREE.PerspectiveCamera(38,1,.1,200);
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.45,.7,.72);composer.addPass(bloom);composer.addPass(new OutputPass());
+
+/* piso de piedra pulida: oscuro, deja ver el reflejo de cada obra y un charco de luz bajo la que está encendida */
+const floorU={uPool:{value:new THREE.Vector2()},uLit:{value:0}};
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShaderMaterial({uniforms:floorU,transparent:true,depthWrite:false,
+  vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform vec2 uPool;uniform float uLit;varying vec3 vW;void main(){vec2 d=(vW.xz-uPool)*vec2(.45,.7);float p=exp(-dot(d,d)*1.4)*uLit;
+    float dz=length(vW.xz-vec2(0.,2.));float fade=smoothstep(24.,4.,dz);   /* se funde con la oscuridad: sin línea de horizonte */
+    gl_FragColor=vec4(vec3(1.,.82,.6)*p*.2+vec3(.012,.011,.01),mix(.0,.9,fade));}`}));
+floor.rotation.x=-Math.PI/2;floor.renderOrder=2;scene.add(floor);
+
+const GAP=15,loader=new THREE.TextureLoader();let loaded=0;
+const frames=PROY.map((p,i)=>{
+  const g=new THREE.Group(),side=i%2?-1:1;scene.add(g);
+  const u={uMap:{value:null},uLit:{value:0},uTime:{value:0}};
+  const mat=new THREE.ShaderMaterial({uniforms:u,
+    vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform sampler2D uMap;uniform float uLit,uTime;varying vec2 vU;
+      void main(){vec2 c=vU-.5;float z=1.-.04*uLit;vec3 t=texture2D(uMap,c*z+.5).rgb;
+        float spot=smoothstep(1.1,.15,length((vU-vec2(.5,1.05))*vec2(.9,1.)));          /* la luz cae desde arriba */
+        float g=dot(t,vec3(.299,.587,.114));vec3 bn=vec3(g)*.9;
+        vec3 col=mix(bn*.05,t*(.6+.55*spot),uLit);gl_FragColor=vec4(col,1.);}`});
+  const pic=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat);pic.position.y=2.4;g.add(pic);
+  const ref=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat);g.add(ref);   /* reflejo bajo el piso */
+  const marco=new THREE.Mesh(new THREE.BoxGeometry(1,1,.06),new THREE.MeshStandardMaterial({color:0x2a2520,roughness:.4,metalness:.6}));marco.position.set(0,2.4,-.04);g.add(marco);
+  /* cono de luz y lámpara */
+  const cu={uLit:{value:0}};
+  const cone=new THREE.Mesh(new THREE.CylinderGeometry(.15,2.4,6,48,1,true),new THREE.ShaderMaterial({uniforms:cu,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+    vertexShader:`varying vec2 vU;varying vec3 vN,vV;void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform float uLit;varying vec2 vU;varying vec3 vN,vV;void main(){float e=pow(abs(dot(vN,vV)),1.6);gl_FragColor=vec4(vec3(1.,.86,.66),uLit*.11*pow(vU.y,1.4)*e);}`}));
+  cone.position.set(0,5.2,.9);cone.rotation.x=-.18;g.add(cone);
+  const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.05,24),new THREE.MeshBasicMaterial({color:0x000000,toneMapped:false}));lamp.position.set(0,8.15,1.45);g.add(lamp);
+  loader.load(p.img,tex=>{tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;u.uMap.value=tex;const a=tex.image.width/tex.image.height,h=a<1?4.2:3,w=h*a;
+    pic.scale.set(w,h,1);pic.position.y=h/2+.9;marco.scale.set(w+.12,h+.12,1);marco.position.y=pic.position.y;ref.scale.set(w,-h,1);ref.position.y=-pic.position.y;loaded++});
+  return{g,u,cu,lamp,side}});
+
+/* polvo suspendido en el aire de la sala: lento, casi invisible */
+const MN=140,mp=new Float32Array(MN*3),ms=[];for(let i=0;i<MN;i++){const y=1+Math.random()*6.5,r=(y/8)*2.2;mp.set([(Math.random()-.5)*2*r,y,.6+(Math.random()-.5)*2],i*3);ms.push(Math.random()*6.28)}
+const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.BufferAttribute(mp,3));
+const motes=new THREE.Points(mg,new THREE.PointsMaterial({color:0xffe2b8,size:.018,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(motes);
+/* ---------- tamaño ---------- */
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;camera.fov=w<800?58:38;camera.updateProjectionMatrix();}
+addEventListener('resize',size);size();
+
+/* ---------- aparición de textos ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.35});
+document.querySelectorAll('.intro,.proy').forEach(el=>io.observe(el));
+
+/* ---------- del plano a la obra: el corte avanza con el scroll ---------- */
+const plano=document.getElementById('plano'),mfoto=document.getElementById('mfoto'),corte=document.getElementById('corte');
+
+/* ---------- puertas: la foto sigue al cursor ---------- */
+const ver=document.getElementById('ver'),verI=ver.querySelector('img');let vx=0,vy=0,tx=0,ty=0;
+document.querySelectorAll('.fila').forEach(f=>{f.addEventListener('pointerenter',()=>{verI.src=f.dataset.img;ver.classList.add('on')});f.addEventListener('pointerleave',()=>ver.classList.remove('on'))});
+
+let mx=0,my=0,cmx=0,cmy=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;tx=e.clientX;ty=e.clientY});
+
+/* ---------- bucle ---------- */
+history.scrollRestoration='manual';scrollTo(0,0);
+const clock=new THREE.Clock();let prev=0,camZ=8,camX=0,ps=0;
+function tick(){const time=clock.getElapsedTime(),dt=Math.min(.1,time-prev);prev=time;const k=a=>RM?1:1-Math.pow(1-a,dt*60);
+  /* recorrido: del inicio al último cuadro mientras duran las salas */
+  /* fp = 0 cuando la sala del primer proyecto está centrada en pantalla, 1 la segunda, etc. */
+  const sh=salas.firstElementChild.offsetHeight,fp=clamp((scrollY-salas.offsetTop+innerHeight*.5)/sh-.5,-.7,frames.length-.7);ps+=(fp-ps)*k(.06);
+  /* cámara quieta, como en una sala; las obras entran y salen de la luz */
+  const mob=innerWidth<800;cmx=lerp(cmx,mx,k(.04));cmy=lerp(cmy,my,k(.04));
+  camera.position.set(cmx*.6,2.9-cmy*.3,mob?9.6:9);camera.lookAt(0,mob?1.4:2.7,0);
+  frames.forEach((f,i)=>{const rel=ps-i,a=Math.abs(rel);f.g.visible=a<1.3;if(!f.g.visible)return;
+    const bx=mob?0:f.side*2.1;
+    /* la que se va gira y retrocede hacia un lado; la que llega viene del otro, a oscuras */
+    f.g.position.set(bx-rel*7.5,0,-a*a*5);f.g.rotation.y=rel*.75-(mob?0:f.side*.12);
+    const on=sstep(.55,.08,a);f.u.uLit.value=lerp(f.u.uLit.value,on,k(.07));f.cu.uLit.value=f.u.uLit.value;f.lamp.material.color.setScalar(f.u.uLit.value*6)});
+  /* la luz del piso y el polvo siguen a la obra encendida */
+  {const act=frames[clamp(Math.round(ps),0,frames.length-1)];floorU.uPool.value.set(act.g.position.x,act.g.position.z+.8);floorU.uLit.value=act.u.uLit.value;
+   motes.position.copy(act.g.position);motes.rotation.y=act.g.rotation.y;motes.material.opacity=act.u.uLit.value*.45}
+  const pa=mg.attributes.position.array;for(let i=0;i<MN;i++){pa[i*3+1]+=Math.sin(time*.3+ms[i])*.0015;pa[i*3]+=Math.cos(time*.2+ms[i])*.001}mg.attributes.position.needsUpdate=true;
+  /* la galería se apaga al llegar a la sección clara */
+  const pr=plano.getBoundingClientRect();canvas.style.opacity=clamp(pr.top/innerHeight*1.4);
+  if(pr.top<innerHeight&&pr.bottom>0){const q=sstep(0,1,clamp(-pr.top/(pr.height-innerHeight)*1.15));mfoto.style.clipPath=`inset(0 ${(100-q*100).toFixed(2)}% 0 0)`;corte.style.left=(q*100)+'%';corte.style.opacity=q>.01&&q<.99?1:0}
+  if(canvas.style.opacity>0)composer.render();
+  vx=lerp(vx,tx-150,k(.12));vy=lerp(vy,ty-190,k(.12));ver.style.transform=`translate(${vx}px,${vy}px)`;
+  requestAnimationFrame(tick)}
+tick();
+</script>
+</body>
+</html>

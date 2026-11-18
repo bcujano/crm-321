@@ -18,7 +18,7 @@ import { montoLink } from './economia'
 import { objetivoDe, siguientePaso } from './objetivos'
 import { getTransferencia, textoTransferencia, transferenciaLista } from './plantillas'
 import type { Curso, LeadAcademy, PreguntaWizard } from './tipos'
-import { EMPRESA, academyUrl, telefonoDireccion } from '@/lib/empresa'
+import { academyUrl, telefonoDireccion } from '@/lib/empresa'
 
 const db = () => getServiceClient()
 const MODELO = process.env.ACADEMY_AGENTE_MODELO || 'gpt-4.1-mini'
@@ -137,7 +137,8 @@ const cursoPorReferencia = (ref: string, publicados: Curso[]) => {
   return null
 }
 
-export interface RespuestaAgente { respuesta: string; necesita_humano: boolean; motivo?: string; lead_id: string }
+/** `servicios`: la persona busca un sistema o servicio de IA para su empresa, no un curso → lo atiende el setter de AiUDA (lib/aiuda/agente.ts). */
+export interface RespuestaAgente { respuesta: string; necesita_humano: boolean; motivo?: string; lead_id: string; servicios?: boolean }
 
 export async function turnoAcademy(p: { telefono: string; nombre?: string; texto: string; slug?: string; referral?: ReferenciaAnuncio | null }): Promise<RespuestaAgente> {
   const tel = normalizarTelefono(p.telefono), ult9 = tel.slice(-9)
@@ -224,24 +225,24 @@ SOLO cuando ya tengas todas las respuestas que corresponden (${preguntasDiag.fil
     referencia: `La persona viene del botón de la página de «${curso?.titulo}»: habla de ese curso.`,
     anuncio: curso ? `La persona llegó desde un anuncio de «${curso.titulo}» (dice: «${anuncio}»): habla de ese curso.` : `La persona llegó desde un anuncio que dice: «${anuncio}». Si coincide con un curso del catálogo, preséntalo; si no, pregunta qué busca.`,
     anterior: `Antes se interesó en «${anterior?.titulo}», pero NO asumas que escribe por eso: salúdala, pregunta en qué la puedes ayudar y, si retoma ese curso, continúa con él.`,
-    ninguno: 'No sabemos por qué escribe: preséntate como el asistente de la academia, pregunta qué busca y, si aplica, muestra el catálogo.',
+    ninguno: `No sabemos por qué escribe: preséntate como el asistente de ${marca.nombre}, pregunta qué busca y, si aplica, muestra los cursos.`,
   }[origen]
 
-  const sistema = `Eres el asistente de WhatsApp de ${marca.nombre}, una academia de inteligencia artificial para negocios en Ecuador. Atiendes TODO lo de la academia: cursos, fechas, precios, inscripciones, pagos y dudas. Hablas español de Ecuador, cálido, directo y breve (máximo 4 frases, sin listas largas, salvo para mostrar opciones). Estás hablando con ${lead.nombre}.
+  const sistema = `Eres el asistente de WhatsApp de ${marca.nombre} (inteligencia artificial para negocios en Ecuador). En esta conversación atiendes la parte de cursos de ${marca.nombre} (Academy): cursos, fechas, precios, inscripciones, pagos y dudas. La marca es ${marca.nombre}; «Academy» es solo el nombre de su área de cursos. Hablas español de Ecuador, cálido, directo y breve (máximo 4 frases, sin listas largas, salvo para mostrar opciones). Estás hablando con ${lead.nombre}.
 DE DÓNDE VIENE: ${origenTexto}
 OBJETIVO: entender qué busca, recomendar el curso que le sirve y cerrar la inscripción (diagnóstico y luego el link de pago EXACTO). ${curso ? objetivoDe(curso.objetivo_negocio).agente : ''}
-REGLAS: (1) Usa SOLO los datos del contexto: precios, fechas, lugar, malla, links y cuentas. Si algo no está, di que lo confirma el equipo. (2) Nunca inventes descuentos, cupos, garantías ni resultados económicos. (3) Nunca digas que no hay cupo o que el curso está lleno. (4) Pega los links tal cual. (5) Si pregunta por descuentos, garantía, devolución, reembolso, factura, cuotas o una política que no esté en el contexto, NO afirmes ni niegues: di que una persona del equipo se lo confirma y marca necesita_humano. Lo mismo si pide hablar con una persona o está molesta. (6) Si escribe por algo que no es de la academia (por ejemplo, construir o comprar una casa), dile con amabilidad que este WhatsApp es de la academia y que para eso puede escribir a ${EMPRESA.nombre}; no lo conviertas en un curso. ${REGLAS_IDENTIDAD}
+REGLAS: (1) Usa SOLO los datos del contexto: precios, fechas, lugar, malla, links y cuentas. Si algo no está, di que lo confirma el equipo. (2) Nunca inventes descuentos, cupos, garantías ni resultados económicos. (3) Nunca digas que no hay cupo o que el curso está lleno. (4) Pega los links tal cual. (5) Si pregunta por descuentos, garantía, devolución, reembolso, factura, cuotas o una política que no esté en el contexto, NO afirmes ni niegues: di que una persona del equipo se lo confirma y marca necesita_humano. Lo mismo si pide hablar con una persona o está molesta. (6) Si busca un sistema, agente, CRM, automatización o servicio de IA para su empresa (no un curso para aprender), pon "servicios": true y en "respuesta" una frase corta: el asesor de sistemas lo atiende. Si escribe por algo que no es de inteligencia artificial (por ejemplo, construir o comprar una casa), dile con amabilidad que por aquí atendemos soluciones de inteligencia artificial y cursos; no nombres otras empresas ni lo conviertas en un curso. ${REGLAS_IDENTIDAD}
 ${lead.etapa === 'pagado' || lead.etapa === 'asistio' ? 'ESTA PERSONA YA PAGÓ ese curso: no se lo vendas; resuelve sus dudas de logística.' : ''}
 ${diag?.[0] ? `DIAGNÓSTICO DE SU NEGOCIO (calculado por el sistema): madurez en IA ${diag[0].resultado.madurez}/100; principal brecha: ${diag[0].resultado.brecha?.titulo}. Respuestas: ${JSON.stringify(diag[0].respuestas).slice(0, 700)}` : ''}
 ${bloqueDiagnostico}
 LA ACADEMIA: ${infoPublica || `${marca.nombre}, academia de inteligencia artificial aplicada a negocios.`}${equipo ? ` Facilitadores: ${equipo}.` : ''}
 ${foco ? foco.texto : ''}
 CATÁLOGO DE LA ACADEMIA:\n${catalogo.map((o) => o.texto).join('\n') || (foco ? '(solo el curso en conversación)' : 'No hay cursos publicados ahora. Ofrece avisarle cuando abra el próximo.')}
-Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":"","diagnostico":null}`
+Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":"","diagnostico":null,"servicios":false}`
 
   if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) return await escalar(lead, p.texto, 'Tope mensual de IA alcanzado')
 
-  let r: { respuesta?: string; necesita_humano?: boolean; motivo?: string; diagnostico?: Record<string, unknown> | null }
+  let r: { respuesta?: string; necesita_humano?: boolean; motivo?: string; diagnostico?: Record<string, unknown> | null; servicios?: boolean }
   try {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
@@ -257,6 +258,8 @@ Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":"","diag
     return await escalar(lead, p.texto, `Falló la IA: ${e instanceof Error ? e.message : 'error'}`)
   }
 
+  // Busca un sistema de IA, no un curso: lo atiende el setter de AiUDA (sin registrar aquí una respuesta que no se envía).
+  if (r.servicios === true) { await registrar(lead.id, 'sistema', 'Busca un sistema o servicio de IA: lo atiende el setter de AiUDA'); return { respuesta: '', necesita_humano: false, lead_id: lead.id, servicios: true } }
   let respuesta = String(r.respuesta || '').trim()
   // Freno: ningún link, monto ni número de cuenta que no esté en el contexto. Se revisa lo que escribió la IA (antes de añadir lo del sistema).
   const permitidos = new Set(ofertas.flatMap((o) => o.links))

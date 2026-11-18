@@ -109,11 +109,14 @@ export function FichaPieza({ id, cerrar }: { id: string; cerrar: () => void }) {
                 <Fila k="Dolor">{par.estrategia?.dolor}</Fila>
                 <Fila k="Llamada">{par.estrategia?.llamada === 'whatsapp' ? 'Escribir por WhatsApp' : par.estrategia?.llamada === 'enlace' ? 'Ir al enlace' : par.estrategia?.llamada === 'comentar' ? 'Comentar una palabra' : null}</Fila>
                 <Fila k="Aprobada de antemano">{par.publicar_al_terminar?.aprobado_por ? `Sí, por ${quien(par.publicar_al_terminar.aprobado_por)}: sale apenas pase la revisión` : null}</Fila>
-                <Fila k="Serie">{par.serie?.total > 1 ? `${par.serie.nombre || ''} · parte ${par.serie.parte} de ${par.serie.total}` : null}</Fila>
+                <Fila k="Serie">{par.serie?.total > 1 ? `${par.serie.nombre || ''} · parte ${par.serie.parte} de ${par.serie.total}${par.serie.votacion ? ' · el público decide' : ''}` : null}</Fila>
+                <Fila k="Lo que votó el público">{par.serie?.voto ? <>Opción {par.serie.voto.ganadora}{par.serie.voto.texto ? ` («${par.serie.voto.texto}»)` : ''} · A {par.serie.voto.conteo?.A} – B {par.serie.voto.conteo?.B} en la parte {par.serie.voto.de_parte} · {par.serie.voto.motivo} <Ayuda termino="serie_votacion" /></> : null}</Fila>
+                <Fila k="Opciones para votar">{p.generacion?.estudio?.votacion?.A ? `A: ${p.generacion.estudio.votacion.A} · B: ${p.generacion.estudio.votacion.B || ''}` : null}</Fila>
                 <Fila k={p.tipo === 'carrusel' ? 'Su reel' : 'Su carrusel'}>
                   {f.madre ? <button type="button" className="text-accent underline" onClick={() => setActual(f.madre!.id)}>Abrir el reel</button> : null}
                   {f.hijos.map((h) => <button key={h.id} type="button" className="mr-2 text-accent underline" onClick={() => setActual(h.id)}>Abrir el {h.tipo}</button>)}
                 </Fila>
+                <Fila k="Referentes">{Array.isArray(par.referentes) && par.referentes.length ? <>{par.referentes.map((r: Json) => `${r.obra}${r.cuenta ? ` (${r.cuenta})` : ''}`).join('; ')} <Ayuda termino="referente" /></> : null}</Fila>
                 <Fila k="Adjuntos">{(par.adjuntos || []).length ? <ul className="list-disc pl-4">{par.adjuntos.map((a: Json, i: number) => <li key={i}>{a.url ? <a href={a.url} target="_blank" rel="noreferrer" className="text-accent underline">{a.nombre || a.tipo}</a> : a.nombre || a.tipo}</li>)}</ul> : null}</Fila>
               </dl>
               <details className="mt-2 text-xs"><summary className="cursor-pointer text-text-muted">Ver el pedido completo</summary><p className="mt-1 whitespace-pre-line rounded-lg bg-surface p-2">{par.tema}{par.indicaciones_agente ? `\n\n${par.indicaciones_agente}` : ''}</p></details>

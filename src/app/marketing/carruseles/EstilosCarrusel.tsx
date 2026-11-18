@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Link2, Loader2, RotateCcw, Upload } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
+import { MiniVistaEstilo } from '@/components/VistaEstilo'
 import { acaFetch } from '@/lib/academy/cliente'
 import { supabase } from '@/lib/supabase'
 import { toast } from '@/lib/toast'
@@ -74,6 +75,7 @@ export function EstilosCarrusel({ estilo, alCambiar }: { estilo: string; alCambi
           <option value="">Sin estilo: el agente diseña con el gusto de la marca</option>
           {aprobados.map((f) => <option key={f.id} value={f.contenido.id_estilo}>{f.nombre}{f.contenido.corta ? ` — ${f.contenido.corta}` : ''}</option>)}
         </select></label>
+      {(() => { const e = aprobados.find((f) => f.contenido.id_estilo === estilo)?.contenido; return e ? <MiniVistaEstilo medios={{ referencia: e.referencia_urls?.[0], ejemplo: e.ejemplo_urls?.[0] }} /> : null })()}
       <details className="rounded-lg border border-border bg-surface/40 p-3">
         <summary className="cursor-pointer text-xs font-medium">Crear un estilo desde un carrusel que te guste · {otros.length ? `${otros.length} en proceso o por aprobar` : 'sube sus láminas o pega su enlace'} <Ayuda termino="crear_estilo_carrusel" /></summary>
         <div className="mt-3 grid gap-2">

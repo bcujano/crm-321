@@ -9,7 +9,7 @@
       "tumbaco",
       "cumbaya"
     ],
-    "detalle": "Flete de cada contenedor a la obra fuera de Quito y los valles: en la Costa se compra en Guayaquil, junto al puerto, y en Quito y valles en Quito",
+    "detalle": "Transporte, logística y maniobras de instalación de cada contenedor a la obra fuera de Quito y los valles: en la Costa el contenedor sale de Guayaquil, junto al puerto, y en la Sierra y la Amazonía de nuestro centro de acopio en Santa Rosa, Tambillo",
     "fuente": "321 (Byron, 2026-10-30)"
   },
   "operacion": {
@@ -112,7 +112,7 @@
     {
       "id": "chimenea",
       "nombre": "Chimenea a leña",
-      "precio": null,
+      "precio": 500,
       "por": "unidad",
       "usos": [
         "airbnb",
@@ -126,8 +126,9 @@
         "Galápagos"
       ],
       "motivo_zona": "En clima cálido no se usa",
-      "fuente": "Las empresas formales (Ecocalor, Kunuk) no publican precio: se cotiza",
-      "url": "https://www.ecocalor.ec/estufas"
+      "fuente": "321 (Byron, 2026-10-31): chimenea a leña instalada, $500 por suite (precio al cliente)",
+      "url": "",
+      "precio_cliente": true
     },
     {
       "id": "solar",
@@ -257,5 +258,40 @@
     "url": "https://www.airroi.com/blog/airbnb-professionalization-institutional-operators-2026"
   },
   "rinde_poco_pct": 10,
-  "sugerir_min_anuncios": 30
+  "sugerir_min_anuncios": 30,
+  "suites_por_uso": {
+    "glamping": 5,
+    "hotel": 8,
+    "fuente": "321 (Byron, 2026-11-01): hasta 4 suites es Airbnb, de 5 a 7 es glamping y desde 8 es hotel"
+  },
+  "pago": {
+    "medios": [
+      "Efectivo",
+      "Transferencia",
+      "Tarjeta de crédito o débito"
+    ],
+    "recargo_tarjeta_pct": 6,
+    "desembolsos": [
+      50,
+      30,
+      10,
+      10
+    ],
+    "hitos": [
+      "Al firmar el contrato e iniciar",
+      "Al avance de obra",
+      "Al avance de obra",
+      "A la entrega"
+    ],
+    "cuenta": {"banco": "Produbanco", "tipo": "Cuenta corriente", "numero": "27059138411", "titular": "TRES DOS UNO SOLUCIONES INMOBILIARIAS SAS", "ruc": "1793232459001", "fuente": "321 (Byron, 2026-11-03)"},
+    "fuente": "321 (Byron, 2026-11-02): efectivo o transferencia sin recargo; tarjeta de crédito o débito con 6 % de recargo; desembolsos 50-30-10-10 (Byron, 2026-11-11: «50.30.10.10 es lo correcto»). Es la ÚNICA forma de pago de cargotectura: la leen la calculadora, la tarjeta de pago, el PDF y la condición normal de /api/publico/reserva"
+  },
+  "resumen": {
+    "nota": "Resumen de 20 segundos de /cargotectura (Byron, 2026-11-04): ejemplo con el módulo de renta más rentable de esta ciudad.",
+    "ciudad": "cumbaya"
+  },
+  "garantia": {
+    "texto": "Garantía limitada contra defectos de construcción y de materiales, por el plazo y el alcance que quedan por escrito en el contrato de cada obra. No cubre el desgaste normal, el mal uso, la falta de mantenimiento, las modificaciones hechas por terceros ni los daños por eventos de la naturaleza o fuerza mayor.",
+    "fuente": "321 (Byron, 2026-11-02)"
+  }
 }

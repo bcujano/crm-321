@@ -4,6 +4,7 @@
 // El modelo solo ORDENA lo que está en los avisos publicados (con su enlace): nunca estima un precio ni una superficie.
 // Costo aproximado por búsqueda: $0,03 (búsqueda web $0,02 + extracción con gpt-4.1-mini).
 import { buscarWeb } from '@/lib/busqueda-web'
+import { hoyQuito } from '@/lib/avaluo-legal'
 
 export class ErrorComparables extends Error { constructor(m: string, public estado = 400) { super(m) } }
 
@@ -49,9 +50,9 @@ y el enlace del aviso. Si un dato no está publicado, escribe "no publicado". No
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: `Extraes avisos inmobiliarios de un texto de búsqueda a JSON. Devuelve {"comparables":[...]}.
-Cada elemento: {"ubicacion":"sector o urbanización","descripcion":"corta","metros":number,"precio":number,"edad":number|null,"estado":1|2|3|4|5,"dormitorios":number|null,"operacion":"venta"|"arriendo","fuente":"nombre del portal","url":"enlace"}.
+Cada elemento: {"ubicacion":"sector o urbanización","descripcion":"corta","metros":number,"precio":number,"edad":number|null,"estado":1|1.5|2|2.5|3|3.5|4|4.5|null,"dormitorios":number|null,"operacion":"venta"|"arriendo","fuente":"nombre del portal","url":"enlace"}.
 Reglas duras: SOLO avisos que estén literalmente en el texto. Si el precio o los m² no aparecen, NO incluyas ese aviso.
-Nunca estimes, promedies ni completes un dato faltante. estado: 1 nuevo, 2 muy bueno, 3 bueno, 4 regular, 5 malo; si no se dice, usa 3.
+Nunca estimes, promedies ni completes un dato faltante. estado: 1 nuevo o como nuevo, 1.5 muy bueno, 2 bueno, 2.5 intermedio, 3 regular con reparaciones simples, 3.5 deficiente, 4 malo con reparaciones importantes, 4.5 muy malo; si el aviso no lo dice, null (nunca lo supongas).
 edad en años (si dan el año de construcción, resta del año actual ${new Date().getFullYear()}); si no aparece, null.` },
           { role: 'user', content: fuente.slice(0, 30000) },
         ],
@@ -82,16 +83,21 @@ edad en años (si dan el año de construcción, resta del año actual ${new Date
       descripcion: String(c.descripcion || '').slice(0, 200),
       metros: Number(c.metros) || 0,
       precio: Number(c.precio) || 0,
-      edad: Number.isFinite(Number(c.edad)) ? Number(c.edad) : undefined,
-      estado: [1, 2, 3, 4, 5].includes(Number(c.estado)) ? Number(c.estado) : 3,
+      // Sin dato es sin dato: Number(null) es 0 y convertía un aviso sin edad en «nuevo»; el estado se fijaba en 3 sin decirlo.
+      edad: c.edad !== null && c.edad !== undefined && String(c.edad).trim() !== '' && Number.isFinite(Number(c.edad)) && Number(c.edad) >= 0 ? Number(c.edad) : undefined,
+      estado: c.estado !== null && c.estado !== undefined && [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].includes(Number(c.estado)) ? Number(c.estado) : undefined,
       dormitorios: Number(c.dormitorios) || undefined,
+      operacion: String(c.operacion || '').toLowerCase(),
+      // Los avisos se leen «publicados hoy»: la fecha de observación es la de la búsqueda.
+      fecha_observacion: hoyQuito(),
       es_oferta: true, factor_ubicacion: 1, factor_otros: 1,
     }))
     .filter((c) => {
-      // Dos avisos distintos suelen compartir el enlace del listado del portal: lo que los distingue
-      // es la superficie y el precio. Deduplicar solo por URL borraba comparables buenos.
-      const clave = `${c.url}|${c.metros}|${c.precio}`.toLowerCase()
+      // El mismo aviso se publica en varios portales con enlaces distintos, y dos avisos distintos pueden compartir el enlace del listado:
+      // lo que identifica un aviso es su superficie y su precio, no la URL.
+      const clave = `${Math.round(c.metros)}|${Math.round(c.precio)}`
       if (vistos.has(clave)) return false
+      if (c.operacion && c.operacion !== operacion) { descartados.push(`${c.ubicacion}: es un aviso de ${c.operacion} y se busca ${operacion}`); vistos.add(clave); return false }
       if (!(c.metros > 10) || !(c.precio > 1000)) { descartados.push(`${c.ubicacion}: sin precio o sin superficie`); vistos.add(clave); return false }
       const pm2 = c.precio / c.metros
       if (operacion === 'venta' && (pm2 < 150 || pm2 > 5000)) { descartados.push(`${c.ubicacion}: $${Math.round(pm2)}/m² fuera de rango creíble`); vistos.add(clave); return false }
@@ -111,15 +117,19 @@ edad en años (si dan el año de construcción, resta del año actual ${new Date
     if (lista.length < 5) return lista
     const pm2 = lista.map((c) => c.precio / c.metros).sort((a, b) => a - b)
     const mediana = pm2.length % 2 ? pm2[(pm2.length - 1) / 2] : (pm2[pm2.length / 2 - 1] + pm2[pm2.length / 2]) / 2
+    const motivos: string[] = []
     const dentro = lista.filter((c) => {
       const desvio = Math.abs(c.precio / c.metros - mediana) / mediana
       if (desvio > 0.35) {
-        descartados.push(`${c.ubicacion}: $${Math.round(c.precio / c.metros)}/m² se aparta ${Math.round(desvio * 100)} % de la mediana del sector ($${Math.round(mediana)}/m²)`)
+        motivos.push(`${c.ubicacion}: $${Math.round(c.precio / c.metros)}/m² se aparta ${Math.round(desvio * 100)} % de la mediana del sector ($${Math.round(mediana)}/m²)`)
         return false
       }
       return true
     })
-    return dentro.length >= 3 ? dentro : lista
+    // Solo se dice «descartado» lo que de verdad se descartó: si quedarían menos de 3 se conservan todos y se avisa.
+    if (dentro.length >= 3) { descartados.push(...motivos); return dentro }
+    if (motivos.length) descartados.push(`Se detectaron ${motivos.length} avisos atípicos pero NO se apartaron para no quedar con menos de 3 comparables: revísalos (${motivos.join(' · ')})`)
+    return lista
   }
 
   let comparables = quitarAtipicos(limpiar())

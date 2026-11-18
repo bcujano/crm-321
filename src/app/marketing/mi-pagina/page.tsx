@@ -44,6 +44,8 @@ export default function MiPagina() {
   const [d, setD] = useState<Datos | null>(null)
   const [error, setError] = useState('')
   const [pestana, setPestana] = useState<Pestana>('pagina')
+  // La Lista de precios enlaza aquí con ?pestana=precios (el único lugar donde se editan los precios de AiUDA).
+  useEffect(() => { const p = new URLSearchParams(window.location.search).get('pestana'); if (p && ['precios', 'compras', 'registros', 'resultados'].includes(p)) setPestana(p as Pestana) }, [])
   const [subiendo, setSubiendo] = useState('')
   /** Sube una foto a Storage con URL firmada (el servidor firma; el navegador nunca toca las tablas). Devuelve su enlace público. */
   const subirFoto = async (archivo: File | undefined, campoFoto: string) => {
@@ -405,6 +407,10 @@ export default function MiPagina() {
               <label className="text-xs text-text-muted">Número (vacío = el de Academy)<input className={`${campo} mt-1`} value={ajustes.whatsapp} placeholder="593…" onChange={(e) => cambiarA({ ...ajustes, whatsapp: e.target.value })} /></label>
               <label className="text-xs text-text-muted">Mensaje con el que se abre<input className={`${campo} mt-1`} value={ajustes.mensaje_whatsapp} onChange={(e) => cambiarA({ ...ajustes, mensaje_whatsapp: e.target.value })} /></label>
             </div>
+          </div>
+          <div className={tarjeta}>
+            <p className="text-sm font-medium">Píxel de Meta de tu página <Ayuda termino="pixel_pagina" /></p>
+            <label className="mt-3 block text-xs text-text-muted">Número del píxel (vacío = el de las landings)<input className={`${campo} mt-1`} inputMode="numeric" value={ajustes.pixel_id || ''} placeholder="Ej. 690860821360424" onChange={(e) => cambiarA({ ...ajustes, pixel_id: e.target.value.replace(/\D/g, '') })} /></label>
           </div>
           <div className={tarjeta}>
             <p className="text-sm font-medium">Secciones: cuáles se ven y en qué orden</p>

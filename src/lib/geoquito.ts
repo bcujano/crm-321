@@ -7,8 +7,10 @@
 // lote y frente mínimos, uso principal, tratamiento urbanístico, riesgos y el valor del suelo
 // que el propio Municipio asigna a la zona (AIVA del bienio vigente).
 //
-// LOPDP: de la capa catastral NUNCA se devuelven datos del propietario (nombre, cédula, tipo de
-// propietario). Solo se usan superficies, clave catastral y avalúo municipal, que son datos del bien.
+// LOPDP: la capa catastral es de acceso público (LOPDP Art. 7.7), así que la ficha trae el NOMBRE del titular, pero la CÉDULA de una
+// persona natural nunca sale del servidor (de una compañía sí: el RUC es público). Ver `fichaCatastral`. Si el producto se vende a terceros,
+// decidir si el nombre de personas naturales debe mostrarse (decisión pendiente de Byron).
+
 
 const BASE = 'https://geoquito.quito.gob.ec/server/rest/services'
 const CAPAS = {
@@ -22,7 +24,8 @@ const CAPAS = {
   riesgo_volcan: `${BASE}/web_reference_dmot/plan_de_uso_y_gestion_del_suelo_2024/MapServer/22`,
 } as const
 
-const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : null }
+// Un campo vacío es «sin dato» (null), nunca 0: Number(null) es 0 y producía «0 pisos» o «0 m» donde el Municipio no publicó nada.
+const n = (v: unknown) => { if (v === null || v === undefined || String(v).trim() === '') return null; const x = Number(v); return Number.isFinite(x) ? x : null }
 const txt = (v: unknown) => { const s = String(v ?? '').trim(); return s && s !== 'N/D' && s !== 'N/A' && s !== 'No aplica' ? s : null }
 
 /**
@@ -99,8 +102,9 @@ export function leerRetiros(codigo: unknown) {
  * el predio EXACTO cuando se buscó por clave o por número: el centro de un lote irregular a veces
  * cae dentro del vecino, y entonces la consulta por punto trae la ficha equivocada.
  */
-export function fichaCatastral(pre: Record<string, unknown> | null) {
+export function fichaCatastral(pre: Record<string, unknown> | null, opciones: { verTitularNatural?: boolean } = {}) {
   if (!pre) return null
+  const esNatural = String(pre.tippropietario ?? '').toUpperCase() === 'NATURAL'
   return {
     clave_catastral: txt(pre.clavcatastral),
     numero_predio: n(pre.predio),
@@ -114,10 +118,12 @@ export function fichaCatastral(pre: Record<string, unknown> | null) {
     // nombre puede mostrarse: es lo primero que necesita saber un consultor frente a un lote.
     // La **cédula de una persona natural NUNCA sale del servidor**; de una compañía sí, porque el RUC
     // es público y es lo que encadena con el SRI.
+    // El nombre de una persona NATURAL solo sale para quien tiene permiso (el dueño del sistema); las empresas que lo usan no lo reciben.
     propietario: txt(pre.denominacion) ? {
-      nombre: txt(pre.denominacion),
-      tipo: String(pre.tippropietario ?? '').toUpperCase() === 'NATURAL' ? 'natural' as const : 'juridica' as const,
-      identificacion: String(pre.tippropietario ?? '').toUpperCase() === 'NATURAL' ? null : txt(pre.identificacion),
+      nombre: esNatural && !opciones.verTitularNatural ? null : txt(pre.denominacion),
+      oculto: esNatural && !opciones.verTitularNatural,
+      tipo: esNatural ? 'natural' as const : 'juridica' as const,
+      identificacion: esNatural ? null : txt(pre.identificacion),
       total_propietarios: n(pre.numtotalpropietarios),
     } : null,
     area_construccion_m2: n(pre.arconstruccion),
@@ -126,7 +132,8 @@ export function fichaCatastral(pre: Record<string, unknown> | null) {
     destino_economico: txt(pre.desteconomico),
     // "Derechos y acciones": el predio está en copropiedad sin división material.
     derechos_y_acciones: String(pre.deraccion ?? '').toUpperCase() === 'SI',
-    regimen_propiedad_horizontal: String(pre.propiedad ?? '').toUpperCase() !== 'UNI',
+    // null = el catastro no trae el dato (antes se afirmaba propiedad horizontal si el campo faltaba).
+    regimen_propiedad_horizontal: String(pre.propiedad ?? '').trim() === '' ? null : String(pre.propiedad).trim().toUpperCase() !== 'UNI',
     avaluo_municipal: {
       terreno: n(pre.valterreno), construccion: n(pre.valconstruccion),
       adicionales: n(pre.valadicionales), total: n(pre.valtotal),
@@ -143,7 +150,7 @@ export type NormativaPredio = Awaited<ReturnType<typeof normativaPredio>>
  * Trae toda la normativa y los datos municipales del predio en una sola llamada.
  * Costo: $0 (API abierta del DMQ). Si una capa falla, las demás igual responden.
  */
-export async function normativaPredio(lat: number, lon: number) {
+export async function normativaPredio(lat: number, lon: number, opciones: { verTitularNatural?: boolean } = {}) {
   // El servidor del Municipio a veces corta una consulta cuando llegan varias a la vez.
   // Un reintento evita que el informe salga sin AIVA o sin catastro por un fallo pasajero.
   const pedir = async (capa: string) => {
@@ -210,7 +217,7 @@ export async function normativaPredio(lat: number, lon: number) {
       bienio: '2026-2027',
     } : null,
     // Ficha catastral del bien. Sin ningún dato del propietario (LOPDP).
-    catastro: fichaCatastral(pre),
+    catastro: fichaCatastral(pre, opciones),
     // El Municipio publica el GRADO de cada amenaza; se reporta el grado, no una frase genérica.
     riesgos: [
       rMasa ? `Susceptibilidad a movimientos en masa: nivel ${txt(rMasa.nvl_dazmm) || 'registrado'}` : null,

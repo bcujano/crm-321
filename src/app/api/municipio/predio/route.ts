@@ -8,12 +8,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { consultarPredio } from '@/lib/predio-consulta'
+import { puedeVerTitularNatural } from '@/lib/titular-catastro'
 
 export const maxDuration = 60
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const { status, body } = await consultarPredio(new URL(request.url).searchParams)
+  const { status, body } = await consultarPredio(new URL(request.url).searchParams, { verTitularNatural: puedeVerTitularNatural(auth) })
   return NextResponse.json(body, { status })
 }

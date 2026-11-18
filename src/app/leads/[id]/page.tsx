@@ -1,6 +1,8 @@
 'use client'
 
+import Ayuda from '@/components/Ayuda'
 import { textoActividad } from '@/lib/notas-lead'
+import { plazoTexto } from '@/lib/plazo-inicio'
 import { use, useState, useEffect } from 'react'
 import {
   STAGE_CONFIG,
@@ -42,6 +44,9 @@ import { Calendar } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { CotizacionFicha } from '@/components/CotizacionFicha'
+import { CobrosLead } from '@/components/cobros/CobrosLead'
+import { DocumentosCliente } from '@/components/cobros/DocumentosCliente'
+import { BienvenidaAiuda } from '@/components/aiuda/BienvenidaAiuda'
 
 function normalizePhoneForWhatsApp(phone: string): string {
   let cleaned = phone.replace(/[\s\-\(\)\+]/g, '')
@@ -108,6 +113,13 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
     }
   }, [id, isAdmin])
 
+  // Un pago confirmado cambia la venta y la etapa del lead: se vuelve a leer la ficha.
+  useEffect(() => {
+    const recargar = () => fetchLead(id).then(({ lead, activities }) => { setLead(lead); setActivities(activities) }).catch(() => {})
+    window.addEventListener('lead:recargar', recargar)
+    return () => window.removeEventListener('lead:recargar', recargar)
+  }, [id])
+
   // Poll call status while a call is active
   useEffect(() => {
     if (!activeCallId) return
@@ -164,7 +176,7 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
       const keys: (keyof Lead)[] = [
         'nombre', 'telefono', 'email', 'ubicacion_proyecto', 'servicio_detalle',
         'source', 'service_type', 'presupuesto_estimado', 'metros_cuadrados',
-        'tiene_terreno', 'tiene_financiamiento', 'necesidad_score', 'urgencia_score',
+        'tiene_terreno', 'plazo_inicio', 'tiene_financiamiento', 'necesidad_score', 'urgencia_score',
         'cotizacion_numero', 'cotizacion_monto', 'notas', 'agente_asignado',
         'cedula_ruc', 'tipo_proyecto', 'monto_cerrado', 'motivo_perdida', 'agent_id',
       ]
@@ -376,6 +388,15 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
           {/* Cotización formal (la última versión guardada) */}
           <CotizacionFicha lead={lead} />
 
+          {/* Cobros: botón «Cobrar» y la venta que se registra sola al pagarse */}
+          <CobrosLead lead={lead} />
+
+          {/* Cliente ganado: sus documentos (acta, autorización, métricas…) en almacenamiento privado */}
+          {lead.stage === 'cerrado_ganado' && <DocumentosCliente leadId={lead.id} />}
+
+          {/* Cliente ganado de AiUDA: su mensaje de bienvenida (componentes, aprobación y estado) */}
+          {lead.stage === 'cerrado_ganado' && (lead as { familia?: string | null }).familia === 'servicios_ia' && <BienvenidaAiuda leadId={lead.id} />}
+
           {/* Stage progression */}
           <div className="bg-white rounded-xl p-6 border border-border">
             <h3 className="font-semibold mb-4">Progreso</h3>
@@ -542,6 +563,12 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                   <span>{SOURCE_LABELS[lead.source]}</span>
                 )}
               </div>
+              {(lead as Lead & { pieza_codigo?: string | null }).pieza_codigo && (
+                <div className="flex justify-between items-center">
+                  <span className="text-text-muted inline-flex items-center gap-1">Pieza de origen <Ayuda termino="codigo_pieza" /></span>
+                  <span className="font-mono text-xs">{(lead as Lead & { pieza_codigo?: string }).pieza_codigo}</span>
+                </div>
+              )}
               <div className="flex justify-between items-center">
                 <span className="text-text-muted">Servicio</span>
                 {editing ? (
@@ -594,6 +621,25 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
                   </button>
                 ) : (
                   <span>{lead.tiene_terreno ? 'Sí' : 'No'}</span>
+                )}
+              </div>
+              <div className="flex justify-between items-center gap-3">
+                <span className="text-text-muted inline-flex items-center gap-1 shrink-0">Inicio de obra <Ayuda termino="plazo_inicio" /></span>
+                {editing ? (
+                  <input
+                    type="text"
+                    value={d.plazo_inicio ?? ''}
+                    onChange={(e) => setField('plazo_inicio', e.target.value)}
+                    placeholder="en enero, en 2 meses…"
+                    className={inputClass}
+                    style={{ width: '160px', textAlign: 'right' }}
+                  />
+                ) : lead.plazo_inicio || lead.inicio_estimado ? (
+                  <span className="text-right" title={lead.plazo_inicio ? `Dijo: «${lead.plazo_inicio}»` : undefined}>
+                    {plazoTexto(lead.inicio_estimado) ?? `«${lead.plazo_inicio}»`}
+                  </span>
+                ) : (
+                  <span className="text-text-muted">Sin dato</span>
                 )}
               </div>
               <div className="flex justify-between items-center">

@@ -19,7 +19,7 @@ import { PanelRemotion } from './PanelRemotion'
 import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remotion-catalogo'
 import { EstilosReel } from './EstilosReel'
 import { ReelsPanel } from './ReelsPanel'
-import { Biblioteca, type Adjunto } from './Biblioteca'
+import { Biblioteca, tomarReferenciaPendiente, type Adjunto } from './Biblioteca'
 import { RecrearReferencia } from './RecrearReferencia'
 import { EstadoEstudio } from './EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
@@ -56,6 +56,7 @@ export default function AnimacionesYReelsPage() {
   const [referencia, setReferencia] = useState<Adjunto | null>(null)   // el reel a recrear (enlace de Instagram o MP4), 2026-10-27
   const [estrategia, setEstrategia] = useState<Estrategia>(ESTRATEGIA_INICIAL)
   const [partes, setPartes] = useState(1)   // serie o historia en varias partes (2026-10-26)
+  const [votacion, setVotacion] = useState(false)   // la parte siguiente sale de lo que vota el público (2026-11-01)
   const [serieNombre, setSerieNombre] = useState('')
   const [marcaAgua, setMarcaAgua] = useState<ConfigMarcaAgua>({ marca_id: '', modo: 'texto', cada: 5 })   // MarcaDeAgua pone la última usada o la favorita
   const agente = ['hyperframes', 'remotion'].includes(motorImagen)   // HyperFrames y Remotion los arma un agente con la skill completa
@@ -79,9 +80,14 @@ export default function AnimacionesYReelsPage() {
   // Etiqueta (ads / orgánico) y cuenta del contenido que se encarga (2026-10-30)
   const [etiquetas, setEtiquetas] = useState<string[]>([])
   const [cuenta, setCuenta] = useState<{ ig: string; pagina: string }>({ ig: '', pagina: '' })
+  const [extras, setExtras] = useState<string[]>([])   // cuentas a las que se sube además una copia (Byron, 2026-11-17)
   const [cuentas, setCuentas] = useState<CuentaContenido[]>([])
   useEffect(() => { acaFetch<{ cuentas: CuentaContenido[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch(() => undefined) }, [])
-  const marcas = { etiquetas: etiquetas.length ? etiquetas : undefined, cuenta_ig: cuenta.ig || undefined, pagina_id: cuenta.pagina || undefined }
+  useEffect(() => {   // referencia que viene de la ficha abierta en Carruseles: el pedido de reel queda armado (2026-11-17)
+    const r = tomarReferenciaPendiente()
+    if (r) { setMotorImagen('hyperframes'); setEstilo(''); setReferencia({ ...r.a, tipo: 'referencia' }); setTema(`Recrea la referencia: ${r.tema}`); toast.success('Pedido armado con la referencia: revisa y toca «Crear reel»') }
+  }, [])
+  const marcas = { etiquetas: etiquetas.length ? etiquetas : undefined, cuenta_ig: cuenta.ig || undefined, pagina_id: cuenta.pagina || undefined, cuentas_extra: extras.length ? extras : undefined }
 
   // Avisos de combinaciones que dan mal resultado. La configuración del panel SIEMPRE manda; esto solo te dice qué puede pasar y cómo evitarlo.
   const conflictos: string[] = []
@@ -92,11 +98,11 @@ export default function AnimacionesYReelsPage() {
   if (agente && tema.trim().length > 0 && tema.trim().length < 40) conflictos.push('El agente trabaja mejor con un prompt detallado: qué historia, para quién, qué estilo, qué debe sentir el espectador.')
 
   async function crearReel() {
-    const r = await accionContenidoIA<{ aviso_render?: string; partes?: number; pieza?: { id: string } }>('crear_pieza', {
+    const r = await accionContenidoIA<{ aviso_render?: string; partes?: number; votacion?: boolean; total?: number; pieza?: { id: string } }>('crear_pieza', {
       origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave: _c, ...a }) => a), recrear_referencia: referencia ? true : undefined, formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, personajes: estilo && personajes.length ? personajes : undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
       estrategia: agente ? estrategia : undefined,
-      partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined,
+      partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined, votacion: agente && partes > 1 && votacion ? true : undefined,
       ahora: true, requiere_aprobacion: true, plataformas: ['instagram', 'facebook'], fecha_programada: new Date().toISOString(), ...marcas,
     })
     // Su carrusel: mismo tema, estrategia, adjuntos y marca; espera a que el reel esté hecho y toma su guion (motor/carrusel.py)
@@ -123,7 +129,7 @@ export default function AnimacionesYReelsPage() {
       requestAnimationFrame(() => document.getElementById('lista-reels')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     }
     try {
-      if (que !== 'animacion') { const r = await crearReel(); const n = (r?.partes ?? 1) > 1 ? `Serie de ${r?.partes} partes en cola (se hacen en orden)` : 'Reel en cola'; toast.success(r?.aviso_render ? `${n}. ${r.aviso_render}` : `${n}: aparece abajo y se refresca solo`) }
+      if (que !== 'animacion') { const r = await crearReel(); const n = r?.votacion ? `Parte 1 de ${r.total} en cola; cada parte siguiente sale de lo que vote el público` : (r?.partes ?? 1) > 1 ? `Serie de ${r?.partes} partes en cola (se hacen en orden)` : 'Reel en cola'; toast.success(r?.aviso_render ? `${n}. ${r.aviso_render}` : `${n}: aparece abajo y se refresca solo`) }
       if (que !== 'reel') { setDisparo((x) => x + 1) }
       setPestana(que === 'animacion' ? 'animaciones' : 'reels')
     } catch (e) { toast.error((e as Error).message) }
@@ -138,6 +144,7 @@ export default function AnimacionesYReelsPage() {
   return (
     <div>
       <PageHeader eyebrow="Marketing IA" title="Animaciones y Reels" subtitle="Pide el reel con tus palabras. HyperFrames y Remotion los arma un agente con la skill completa (en tu PC con Claude Code, o en la nube de respaldo), con voz, música y arte." />
+      <p className="mb-3 text-xs text-text-muted">La planificación de cada cuenta (turnos, estilos y qué publica) está en <a href="/marketing/contenido?pestana=programaciones" className="text-accent hover:underline">Contenido → Programaciones</a>.</p>
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
         <div className="flex flex-wrap gap-1.5">{IDEAS.map((i) => <button key={i} onClick={() => setTema(i)} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-text-muted hover:border-accent hover:text-text">{i}</button>)}</div>
         <EstadoEstudio />
@@ -149,8 +156,13 @@ export default function AnimacionesYReelsPage() {
         {agente && (
           <div className="grid gap-1">
             <span className="text-xs font-medium text-text-muted">Etiqueta y cuenta del contenido</span>
-            <EtiquetasContenido etiquetas={etiquetas} cuenta={cuenta.ig} cuentas={cuentas}
-              alCambiar={(c) => { if (c.etiquetas) setEtiquetas(c.etiquetas); if (c.cuenta_ig !== undefined) setCuenta({ ig: c.cuenta_ig, pagina: c.pagina_id || '' }) }} />
+            <EtiquetasContenido etiquetas={etiquetas} cuenta={cuenta.ig} cuentas={cuentas} extras={extras}
+              alCambiar={(c) => {
+                if (c.etiquetas) setEtiquetas(c.etiquetas)
+                if (c.cuenta_ig !== undefined) { setCuenta({ ig: c.cuenta_ig, pagina: c.pagina_id || '' }); setExtras((xs) => xs.filter((x) => x !== c.cuenta_ig)) }   // la principal no puede ser también adicional
+                if (c.cuentas_extra) setExtras(c.cuentas_extra)
+              }} />
+            {extras.length > 0 && <p className="text-[11px] text-text-muted">El reel se hace con la marca de la cuenta principal y, cuando sale, se sube una copia a: {extras.map((id) => `@${cuentas.find((c) => c.ig_id === id)?.usuario || id}`).join(', ')}. Si el reel no puede salir por la marca de alguna, se omite y queda dicho por qué.</p>}
             {etiquetas.includes('ads') && <p className="text-[11px] text-violet-700">«Ads»: se publica apenas tu PC lo termine y pase la revisión, sin pasar por «por aprobar».</p>}
           </div>
         )}
@@ -172,6 +184,8 @@ export default function AnimacionesYReelsPage() {
             </select></label>}
           {agente && partes > 1 && <label className="block sm:col-span-2"><span className="mb-1 block text-xs font-medium text-text-muted">Nombre de la serie <Ayuda termino="serie_reel" /></span>
             <input className={campo} value={serieNombre} onChange={(e) => setSerieNombre(e.target.value)} maxLength={80} placeholder="Ej.: La casa de Ana" /></label>}
+          {agente && partes > 1 && <label className="flex items-start gap-2 text-xs sm:col-span-2"><input type="checkbox" className="mt-0.5" checked={votacion} onChange={(e) => setVotacion(e.target.checked)} />
+            <span><b>El público decide</b> <Ayuda termino="serie_votacion" /> — cada parte cierra con «comenta A o B» y la siguiente se hace con la opción que más votos tuvo. Se encarga solo la parte 1; las demás, una por día.</span></label>}
           {!agente && <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Nivel de producción <Ayuda termino="nivel_produccion" /></span>
             <select className={campo} value={nivel} onChange={(e) => setNivel(e.target.value)}>
               <option value="basico">1 · Básico — texto, iconos y un narrador</option>

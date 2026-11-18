@@ -43,6 +43,43 @@ Estudio de reels». Se mide en **guardados, envíos y llegada a la última lámi
    **La llegada a la última lámina Instagram no la entrega por su API**: no se muestra ni se estima. Lecturas en
    `lib/lecturas-carrusel.ts` (el que más se guardó, qué forma se guarda más, cuáles rinden por debajo).
 
+## Referentes: obras de otras empresas (2026-11-07, Byron: «que se etiquete a los proyectos referentes como tal, para que cumpla»)
+
+Origen: el 7-nov Hawkay Glamping reclamó que 321 usaba sus fotos («Tu casa en Ecuador, aunque vivas lejos» sobre su foto, sin decir
+que era un referente). Regla para **todo** lo que crea piezas de redes:
+
+1. **De quién es cada obra: un solo lugar**, `src/data/obras-fotos.json` (obra, alias, `propia`, `cuenta`, carpetas). Propias: solo lo
+   documentado (Edificio Le Paysage, fotos de Byron). Todo lo demás, y lo que no se sabe, es **referente**. En la Biblioteca, la sección
+   «Referencias» es referente salvo `contenido.propia = true` o etiqueta `obra-propia` / `foto-byron` (`referenteDeArchivo`). Los bancos
+   de fotos (p. ej. `scripts/redes/black-friday-2026/fotos.json`) llevan `propia` y `cuenta` por foto.
+2. **En la imagen** (Byron, 2.ª vuelta: «en la foto abajo, lo más abajo y pequeño… "referencia local"; que sea casi imperceptible»):
+   solo el texto `referencia local`, pegado al borde inferior de la foto, 13 px, opacidad 0,38 (se lee con zoom; a simple vista casi no
+   se ve, a propósito). `<p class="referente">referencia local</p>`. La obra y su cuenta ya no van en la imagen.
+3. **En el texto** de la publicación, la **última línea** (después de los hashtags): `Referente: <obra> (@cuenta). No es una obra de 321.`
+   (varias: `Referente: A; B. No son obras de 321.`). «Referente» va tal cual: el agente de respuestas la reconoce (`esReferente`).
+4. **En la base**: `publicaciones_programadas.parametros.referentes = [{obra, cuenta, etiqueta_visible}]` (vacío si todo es propio).
+5. **Controles fijos** (una pieza que no cumple no sale):
+   - Fábrica (`postpro-321/motor/revision_carrusel.py → referentes`): si una lámina usa el archivo de un adjunto referente
+     (`.estudio_carrusel → referentes`, por el prefijo `biblioteca/NN-`), esa lámina tiene que tener «referencia local» (medida en el navegador:
+     sin tapar, letra ≥ 11 px; no cuenta para zona segura ni contraste), el caption su línea y `carrusel.json → referentes` la obra. `entregar` guarda `parametros.referentes`.
+     Prueba: `python -m motor.prueba_referentes [foto]`.
+   - CRM (`lib/marketing/referentes.ts → motivoReferentes`): al **aprobar**, al **publicar/programar** desde la tarjeta y en el
+     **publicador** (`api/post-pro/schedule`, junto al control de marca). Rechaza la pieza si sus textos alternativos o su nombre
+     nombran una obra ajena del registro no declarada, si falta `etiqueta_visible`, la línea del caption, una obra en esa línea o si la línea no es la última.
+     En el publicador queda `estado = error` con el motivo. Pruebas: `src/lib/marketing/referentes.test.ts`.
+   - Black Friday (`scripts/redes/black-friday-2026/generar.py`): dibuja la etiqueta, la comprueba en el navegador antes de guardar el
+     JPG (si no se ve, no hay pieza), agrega la línea al caption (historias y anuncios incluidos) y `parametros.referentes`.
+6. **Calculadora** (Byron: «en historias, reels y carruseles incluir enlace a /cargotectura calculadora»): `https://crm.321archlab.com/cargotectura#arma`.
+   Lo que permite la API de Instagram (Graph API, publicación de contenido): el texto de carruseles y reels **no tiene enlaces tocables**
+   y la publicación de historias **no admite el sticker de enlace** (ni en Instagram ni en las historias de la página de Facebook). Por eso:
+   carrusel y reel llevan la línea «Arma tu proyecto en la calculadora: https://…#arma» (se lee, no se toca) y el privado de la palabra
+   clave lleva el enlace (tocable en el DM: en Black Friday el agente llena `{calculadora}` con pieza y persona; CEO, que no la traía, lleva la
+   dirección fija); la historia muestra «Calculadora: crm.321archlab.com/cargotectura» legible en la imagen. **El sticker de enlace
+   tocable en historias solo se puede poner a mano en la app.**
+7. **Sin cubrir todavía**: reels del estudio (el agente recibe la orden con cada adjunto referente, pero no hay medición fija en
+   `motor/revision.py`), el motor clásico (`motor.py`/`piezas.py`: usa fotos de fichas de propiedades, Airbnb y catálogo, no del
+   registro) y Post-Pro manual (`api/post-pro/publish`). Las fotos de propiedades que 321 vende o administra no son referentes.
+
 ## Carrusel del reel (2026-10-28, Byron: «con cada reel se genera también un carrusel del mismo tema… y poder elegir»)
 
 - En Animaciones y Reels, casilla **«Crear también su carrusel»** (el navegador la recuerda). Al crear el reel se crea su carrusel con

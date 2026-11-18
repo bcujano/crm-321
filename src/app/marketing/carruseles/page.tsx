@@ -10,7 +10,7 @@ import Ayuda from '@/components/Ayuda'
 import { accionContenidoIA } from '@/lib/api'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
-import { Biblioteca, type Adjunto } from '../animaciones/Biblioteca'
+import { Biblioteca, tomarReferenciaPendiente, type Adjunto } from '../animaciones/Biblioteca'
 import { EstadoEstudio } from '../animaciones/EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from '../animaciones/MarcaDeAgua'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from '../animaciones/EstrategiaReel'
@@ -35,6 +35,10 @@ export default function CarruselesPage() {
   const [cuenta, setCuenta] = useState<{ ig: string; pagina: string }>({ ig: '', pagina: '' })
   const [cuentas, setCuentas] = useState<CuentaContenido[]>([])
   useEffect(() => { acaFetch<{ cuentas: CuentaContenido[] }>('/api/marketing/cuentas-ig').then((d) => setCuentas(d.cuentas)).catch(() => undefined) }, [])
+  useEffect(() => {   // referencia que viene de la ficha abierta en Animaciones y Reels: el pedido de carrusel queda armado (2026-11-17)
+    const r = tomarReferenciaPendiente()
+    if (r) { setReferencia({ ...r.a, tipo: 'referencia' }); setTema(`Recrea la referencia en carrusel: ${r.tema}`); toast.success('Pedido armado con la referencia: revisa y toca «Crear carrusel»') }
+  }, [])
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([])
   const [referencia, setReferencia] = useState<Adjunto | null>(null)
   const [enlace, setEnlace] = useState('')
@@ -48,9 +52,11 @@ export default function CarruselesPage() {
     if (!/instagram\.com\//i.test(enlace)) return toast.error('Pega el enlace de un carrusel o reel de Instagram')
     setOcupado('ref')
     try {
-      const r = await acaFetch<{ item: { id: string; nombre: string; contenido: { url?: string; urls?: string[]; texto?: string } } }>('/api/marketing/estudio', { body: { accion: 'referencia', enlace } })
+      const r = await acaFetch<{ item: { id: string; nombre: string; contenido: { url?: string; urls?: string[]; texto?: string; cuenta?: string } } }>('/api/marketing/estudio', { body: { accion: 'referencia', enlace } })
       const c = r.item.contenido
-      setReferencia({ clave: r.item.id, tipo: 'referencia', nombre: r.item.nombre, url: c.url, urls: c.urls, texto: ['REFERENCIA A RECREAR en nuestro estilo y en español.', c.texto ? `Texto del original: ${c.texto}` : ''].filter(Boolean).join('\n') })
+      // Sus láminas son de otra cuenta: si alguna se usa tal cual, va como referente (2026-11-07)
+      setReferencia({ clave: r.item.id, tipo: 'referencia', nombre: r.item.nombre, url: c.url, urls: c.urls, texto: ['REFERENCIA A RECREAR en nuestro estilo y en español.', c.texto ? `Texto del original: ${c.texto}` : ''].filter(Boolean).join('\n'),
+        referente: { obra: r.item.nombre, cuenta: c.cuenta ? `@${String(c.cuenta).replace(/^@/, '')}` : null } })
       setEnlace(''); toast.success('Referencia lista: revisa el tema y toca «Crear carrusel»')
     } catch (e) { toast.error((e as Error).message) }
     setOcupado('')

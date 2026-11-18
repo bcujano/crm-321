@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { AlertTriangle, Check, Loader2, RefreshCw, Trash2, X } from 'lucide-react'
+import { AlertTriangle, Check, Loader2, RefreshCw, Send, Trash2, X } from 'lucide-react'
 import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import type { PiezaContenido } from '@/types'
@@ -146,6 +146,16 @@ export function DetallePieza({ pieza, onClose, onCambio }: Props) {
                 <button onClick={() => ejecutar('aprobar', {}, 'Aprobada: se publicará en la fecha programada')} disabled={!!ocupado}
                   className="flex items-center gap-1.5 rounded-lg bg-emerald-600 text-white px-4 py-2 text-sm font-medium hover:bg-emerald-700 disabled:opacity-50">
                   {ocupado === 'aprobar' ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Aprobar
+                </button>
+              )}
+              {['pendiente', 'por_aprobar'].includes(pieza.estado) && media.length > 0 && (
+                <button disabled={!!ocupado}
+                  onClick={() => confirm('¿Publicar esta pieza ahora mismo en redes?') && ejecutar('publicar', {
+                    cuenta_ig: pieza.parametros?.cuenta_ig, pagina_id: pieza.parametros?.pagina_id,
+                    facebook: (pieza.plataformas || []).includes('facebook'), cuando: 'ahora',
+                  }, 'Enviada a publicar: sale en un momento')}
+                  className="flex items-center gap-1.5 rounded-lg bg-primary text-white px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50">
+                  {ocupado === 'publicar' ? <Loader2 size={16} className="animate-spin" /> : <Send size={15} />} Publicar ahora
                 </button>
               )}
               {huboCambios && (

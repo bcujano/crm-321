@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<!-- Ola 3 · o3-r2 · DIBUJOS · recreación de matisenese (el programa que el público ya usa, manejado con IA).
+     Versión honesta: la IA no abrió AutoCAD; entregó el archivo DXF y lo que se ve son sus 55 entidades reales
+     (assets/cad.svg sale de ../../demo/plano.dxf con reels/dxf-a-svg.mjs). Se genera index.html con: node armar.mjs -->
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;700&family=IBM+Plex+Mono:wght@500&display=swap');
+:root{--fondo:#0e1116;--tinta:#f2f2f2;--acento:#ffd84d}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--fondo)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--fondo);font-family:'IBM Plex Sans',sans-serif;color:var(--tinta)}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 1000px}
+#lienzo{position:absolute;left:10px;top:620px;width:1060px;height:780px;background:#05070a;border:2px solid #2a313b}
+#lienzo svg{width:100%;height:100%}
+#barra{position:absolute;left:10px;top:572px;width:1060px;height:48px;background:#1b2028;border:2px solid #2a313b;border-bottom:0;font-family:'IBM Plex Mono',monospace;font-size:30px;color:#c8d0da;padding:4px 18px}
+#cmd{position:absolute;left:10px;top:1402px;width:1060px;height:56px;background:#1b2028;border:2px solid #2a313b;border-top:0;font-family:'IBM Plex Mono',monospace;font-size:30px;color:#9fb0c3;padding:8px 18px}
+.line{position:absolute;left:84px;width:912px;font-weight:700;font-size:70px;line-height:1.08;letter-spacing:-1px;top:200px}
+.line em{font-style:normal;color:var(--acento)}
+.w{display:inline-block}
+#pal{position:absolute;left:84px;top:1540px;background:var(--acento);color:#0e1116;font-weight:700;font-size:48px;padding:24px 40px;border-radius:999px}
+#nota{position:absolute;left:84px;top:1670px;font-size:30px;color:#8792a0;width:912px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+ <div id="cam" class="clip" data-start="0" data-duration="15">
+  <div id="barra">plano.dxf · MUROS · PUERTAS · TEXTO</div>
+  <div id="lienzo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 780" width="1060" height="780"><line class="ent" id="e0" x1="70" y1="710.9" x2="456.40000000000003" y2="710.9" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e1" x1="70" y1="697.1" x2="456.40000000000003" y2="697.1" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e2" x1="548.4000000000001" y1="710.9" x2="990" y2="710.9" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e3" x1="548.4000000000001" y1="697.1" x2="990" y2="697.1" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e4" x1="983.1" y1="704" x2="983.1" y2="60" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e5" x1="996.9" y1="704" x2="996.9" y2="60" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e6" x1="70" y1="66.90000000000002" x2="990" y2="66.90000000000002" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e7" x1="70" y1="53.09999999999998" x2="990" y2="53.09999999999998" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e8" x1="63.1" y1="704" x2="63.1" y2="60" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e9" x1="76.9" y1="704" x2="76.9" y2="60" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e10" x1="70" y1="342.90000000000003" x2="162" y2="342.90000000000003" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e11" x1="70" y1="329.09999999999997" x2="162" y2="329.09999999999997" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e12" x1="244.79999999999998" y1="342.90000000000003" x2="438" y2="342.90000000000003" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e13" x1="244.79999999999998" y1="329.09999999999997" x2="438" y2="329.09999999999997" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e14" x1="520.8" y1="342.90000000000003" x2="622" y2="342.90000000000003" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e15" x1="520.8" y1="329.09999999999997" x2="622" y2="329.09999999999997" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e16" x1="615.1" y1="704" x2="615.1" y2="593.6" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e17" x1="628.9" y1="704" x2="628.9" y2="593.6" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e18" x1="615.1" y1="510.8" x2="615.1" y2="60" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e19" x1="628.9" y1="510.8" x2="628.9" y2="60" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e20" x1="339.09999999999997" y1="336" x2="339.09999999999997" y2="60" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e21" x1="352.90000000000003" y1="336" x2="352.90000000000003" y2="60" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e22" x1="622" y1="434.90000000000003" x2="677.1999999999999" y2="434.90000000000003" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e23" x1="622" y1="421.09999999999997" x2="677.1999999999999" y2="421.09999999999997" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e24" x1="750.8" y1="434.90000000000003" x2="879.6" y2="434.90000000000003" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e25" x1="750.8" y1="421.09999999999997" x2="879.6" y2="421.09999999999997" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e26" x1="944" y1="434.90000000000003" x2="990" y2="434.90000000000003" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e27" x1="944" y1="421.09999999999997" x2="990" y2="421.09999999999997" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e28" x1="622" y1="296.9" x2="677.1999999999999" y2="296.9" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e29" x1="622" y1="283.1" x2="677.1999999999999" y2="283.1" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e30" x1="760" y1="296.9" x2="990" y2="296.9" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e31" x1="760" y1="283.1" x2="990" y2="283.1" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e32" x1="845.1" y1="428" x2="845.1" y2="290" stroke="#f2f2f2" stroke-width="3"/><line class="ent" id="e33" x1="858.9" y1="428" x2="858.9" y2="290" stroke="#f2f2f2" stroke-width="3"/><path class="ent" id="e34" d="M244.8 336 A82.8 82.8 0 0 0 162 253.2" fill="none" stroke="#ff4d4d" stroke-width="2.5"/><line class="ent" id="e35" x1="162" y1="336" x2="162" y2="253.19999999999996" stroke="#ff4d4d" stroke-width="3"/><path class="ent" id="e36" d="M520.8 336 A82.8 82.8 0 0 0 438 253.2" fill="none" stroke="#ff4d4d" stroke-width="2.5"/><line class="ent" id="e37" x1="438" y1="336" x2="438" y2="253.19999999999996" stroke="#ff4d4d" stroke-width="3"/><path class="ent" id="e38" d="M704.8 593.6 A82.8 82.8 0 0 0 622 510.8" fill="none" stroke="#ff4d4d" stroke-width="2.5"/><line class="ent" id="e39" x1="622" y1="593.6" x2="704.8000000000001" y2="593.6" stroke="#ff4d4d" stroke-width="3"/><path class="ent" id="e40" d="M750.8 428 A73.60000000000001 73.60000000000001 0 0 0 677.1999999999999 354.4" fill="none" stroke="#ff4d4d" stroke-width="2.5"/><line class="ent" id="e41" x1="677.1999999999999" y1="428" x2="677.1999999999999" y2="354.40000000000003" stroke="#ff4d4d" stroke-width="3"/><path class="ent" id="e42" d="M759.9999999999999 290 A82.8 82.8 0 0 0 677.1999999999999 207.2" fill="none" stroke="#ff4d4d" stroke-width="2.5"/><line class="ent" id="e43" x1="677.1999999999999" y1="290" x2="677.1999999999999" y2="207.19999999999996" stroke="#ff4d4d" stroke-width="3"/><path class="ent" id="e44" d="M944 428 A64.39999999999999 64.39999999999999 0 0 0 879.6 363.6" fill="none" stroke="#ff4d4d" stroke-width="2.5"/><line class="ent" id="e45" x1="879.6" y1="428" x2="879.6" y2="363.59999999999997" stroke="#ff4d4d" stroke-width="3"/><path class="ent" id="e46" d="M548.4000000000001 704 A92 92 0 0 0 456.40000000000003 612" fill="none" stroke="#ff4d4d" stroke-width="2.5"/><line class="ent" id="e47" x1="456.40000000000003" y1="704" x2="456.40000000000003" y2="612" stroke="#ff4d4d" stroke-width="3"/><text class="ent" id="e48" x="97.6" y="520" fill="#ffd84d" font-family="monospace" font-size="16.192">Sala y comedor 24.00 m2</text><text class="ent" id="e49" x="649.6" y="566" fill="#ffd84d" font-family="monospace" font-size="16.192">Cocina 12.00 m2</text><text class="ent" id="e50" x="97.6" y="198" fill="#ffd84d" font-family="monospace" font-size="16.192">Dormitorio 1 9.00 m2</text><text class="ent" id="e51" x="373.59999999999997" y="198" fill="#ffd84d" font-family="monospace" font-size="16.192">Dormitorio 2 9.00 m2</text><text class="ent" id="e52" x="649.6" y="359" fill="#ffd84d" font-family="monospace" font-size="16.192">Baño 3.75 m2</text><text class="ent" id="e53" x="879.6" y="359" fill="#ffd84d" font-family="monospace" font-size="16.192">Lavandería 2.25 m2</text><text class="ent" id="e54" x="649.6" y="175" fill="#ffd84d" font-family="monospace" font-size="16.192">Dormitorio principal 10.00 m2</text></svg></div>
+  <div id="cmd">Comando: ABRIR plano.dxf</div>
+ </div>
+ <div id="l1" class="line clip" data-start="0" data-duration="3.3"><span class="w">Le</span> <span class="w">pedí</span> <span class="w">a</span> <span class="w">una</span> <span class="w">IA</span> <span class="w">un</span> <span class="w">plano</span> <span class="w">para</span> <span class="w"><em>AutoCAD.</em></span></div>
+ <div id="l2" class="line clip" data-start="3.1" data-duration="2.8"><span class="w">No</span> <span class="w">dibujé</span> <span class="w"><em>ni una línea.</em></span></div>
+ <div id="l3" class="line clip" data-start="5.7" data-duration="3.2" style="font-size:62px"><span class="w">41</span> <span class="w">líneas,</span> <span class="w">7</span> <span class="w">puertas</span> <span class="w">y</span> <span class="w">7</span> <span class="w">textos,</span> <span class="w">cada</span> <span class="w">cosa</span> <span class="w">en</span> <span class="w"><em>su capa.</em></span></div>
+ <div id="l4" class="line clip" data-start="8.7" data-duration="2.9"><span class="w">Tú</span> <span class="w">lo</span> <span class="w">abres,</span> <span class="w">lo</span> <span class="w">revisas</span> <span class="w">y</span> <span class="w"><em>lo corriges.</em></span></div>
+ <div id="l5" class="line clip" data-start="11.4" data-duration="3.6" style="font-size:62px"><span class="w">Te</span> <span class="w">regalo</span> <span class="w">el</span> <span class="w">archivo</span> <span class="w">y</span> <span class="w">cómo</span> <span class="w"><em>pedírselo a la IA.</em></span></div>
+ <div id="pal" class="clip" data-start="11.8" data-duration="3.2">Escríbenos DIBUJOS</div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+gsap.set(".w", { opacity: 0 }); gsap.set("#l1 .w", { opacity: 1 });
+gsap.set(["#pal"], { opacity: 0 });
+function entra(sel, t) { tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t); }
+function sale(sel, t) { tl.to(sel + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t); }
+// fotograma 0: el lienzo ya tiene los muros del contorno (gancho visible); el resto aparece entidad por entidad
+const ents = gsap.utils.toArray(".ent");
+gsap.set(ents.slice(8), { opacity: 0 });
+tl.fromTo(ents.slice(8), { opacity: 0 }, { opacity: 1, duration: 0.06, ease: "none", stagger: 0.085 }, 0.4);
+tl.fromTo("#cmd", { opacity: 0.6 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.2);
+tl.to("#cam", { scale: 1.12, duration: 3.0, ease: "power2.inOut" }, 0.2);
+sale("#l1", 3.0); entra("#l2", 3.2);
+tl.to("#cam", { scale: 1.32, x: 120, y: 60, duration: 1.2, ease: "power2.inOut" }, 3.2);
+sale("#l2", 5.6); entra("#l3", 5.8);
+tl.to("#cam", { scale: 1.0, x: 0, y: 0, duration: 0.8, ease: "power2.inOut" }, 5.7);
+sale("#l3", 8.6); entra("#l4", 8.8);
+tl.to("#cam", { scale: 1.18, x: -140, y: 40, duration: 1.4, ease: "power2.inOut" }, 8.8);
+sale("#l4", 11.3); entra("#l5", 11.5);
+tl.to("#cam", { scale: 0.92, x: 0, y: -30, duration: 0.8, ease: "power2.inOut" }, 11.3);
+tl.fromTo("#pal", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 11.9);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

@@ -1,7 +1,6 @@
 // Panel «Aprendizaje»: informes diarios con sus propuestas y las reglas del agente. Aprobar una propuesta de regla la activa; las reglas se pueden apagar.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
 import { analizarYGuardar } from '@/lib/aprendizaje'
 import { clienteDe } from '@/lib/cliente-empresa'
 
@@ -9,8 +8,9 @@ export const maxDuration = 120
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
 
 export async function GET(request: NextRequest) {
-  if (!(await verifyAuth(request))) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const db = getServiceClient()
+  const auth = await verifyAuth(request)
+  if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  const db = await clienteDe(auth)
   const [a, b] = await Promise.all([db.from('mejoras_diarias').select('*').order('fecha', { ascending: false }).limit(30), db.from('agente_reglas').select('*').order('created_at', { ascending: false }).limit(60)])
   return NextResponse.json({ sin_tabla: SIN_TABLA(a.error) || SIN_TABLA(b.error), informes: a.data || [], reglas: b.data || [] })
 }

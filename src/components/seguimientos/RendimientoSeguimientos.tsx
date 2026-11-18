@@ -25,6 +25,46 @@ export default function RendimientoSeguimientos() {
         ))}
       </div>
 
+      <div className="rounded-xl border border-border bg-white p-5 overflow-x-auto">
+        <h3 className="font-semibold text-sm inline-flex items-center gap-2">Prueba con grupo de control <Ayuda termino="grupo_control_seguimiento" /></h3>
+        <p className="mt-1 text-xs text-text-muted">Leads nuevos desde el {new Date(d.prueba.inicio).toLocaleDateString('es-EC', { day: 'numeric', month: 'long' })}: {d.prueba.porcentajeControl} % al azar no recibe plantillas. Hacen falta {d.prueba.minimo} leads en cada grupo para concluir.</p>
+        <table className="mt-3 w-full text-xs">
+          <thead><tr className="text-left text-text-muted"><th className="py-1.5 pr-3 font-medium">Grupo</th><th className="pr-3 text-right font-medium">Leads</th><th className="pr-3 text-right font-medium">Conversaron</th><th className="pr-3 text-right font-medium">Avanzaron de etapa</th><th className="pr-3 text-right font-medium">Agendaron</th><th className="font-medium">¿Alcanza el dato?</th></tr></thead>
+          <tbody>
+            {d.prueba.grupos.map((g) => (
+              <tr key={g.grupo} className="border-t border-border">
+                <td className="py-2 pr-3">{g.grupo === 'control' ? 'Sin plantillas (control)' : 'Con plantillas'}</td><td className="pr-3 text-right tabular-nums">{g.leads}</td>
+                <td className="pr-3 text-right tabular-nums">{g.escribieron} <span className="text-text-muted">({p(g.escribieron, g.leads)})</span></td>
+                <td className="pr-3 text-right tabular-nums">{g.avanzaron} <span className="text-text-muted">({p(g.avanzaron, g.leads)})</span></td>
+                <td className="pr-3 text-right tabular-nums">{g.agendaron} <span className="text-text-muted">({p(g.agendaron, g.leads)})</span></td>
+                <td>{g.leads >= d.prueba.minimo ? <span className="text-emerald-700">Sí</span> : <span className="text-amber-700">Todavía no (faltan {d.prueba.minimo - g.leads})</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="rounded-xl border border-border bg-white p-5 overflow-x-auto">
+        <h3 className="font-semibold text-sm inline-flex items-center gap-2">Por plantilla: qué pasó en los 7 días siguientes <Ayuda termino="resultado_seguimiento" /></h3>
+        <p className="mt-1 text-xs text-text-muted">Solo envíos que llegaron. «Respondieron» incluye a quien dijo que no; lo que importa es avanzar o agendar.</p>
+        <table className="mt-3 w-full text-xs">
+          <thead><tr className="text-left text-text-muted"><th className="py-1.5 pr-3 font-medium">Plantilla</th><th className="pr-3 text-right font-medium">Llegaron</th><th className="pr-3 text-right font-medium">Respondieron</th><th className="pr-3 text-right font-medium">Avanzaron</th><th className="pr-3 text-right font-medium">Agendaron</th><th className="pr-3 text-right font-medium">Pidieron la baja</th><th className="font-medium">¿Alcanza el dato?</th></tr></thead>
+          <tbody>
+            {d.resultados.map((x) => (
+              <tr key={x.plantilla} className="border-t border-border">
+                <td className="py-2 pr-3 break-all">{x.plantilla}</td><td className="pr-3 text-right tabular-nums">{x.enviados}</td>
+                <td className="pr-3 text-right tabular-nums">{x.respondieron} <span className="text-text-muted">({p(x.respondieron, x.enviados)})</span></td>
+                <td className="pr-3 text-right tabular-nums">{x.avanzaron} <span className="text-text-muted">({p(x.avanzaron, x.enviados)})</span></td>
+                <td className="pr-3 text-right tabular-nums">{x.agendaron} <span className="text-text-muted">({p(x.agendaron, x.enviados)})</span></td>
+                <td className="pr-3 text-right tabular-nums">{x.bajas} <span className="text-text-muted">({p(x.bajas, x.enviados)})</span></td>
+                <td>{x.suficiente ? <span className="text-emerald-700">Sí</span> : <span className="text-amber-700">Todavía no</span>}</td>
+              </tr>
+            ))}
+            {!d.resultados.length && <tr><td colSpan={7} className="py-4 text-center text-text-muted">Todavía no hay envíos registrados.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
       {d.entrega && (
         <div className="rounded-xl border border-border bg-white p-5 overflow-x-auto">
           <h3 className="font-semibold text-sm">Por plantilla: entrega y respuesta</h3>

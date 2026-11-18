@@ -3,6 +3,8 @@
 // `marca`, `contenido.redes`), nunca en n8n ni en el código. n8n solo recibe el evento de Meta y lo manda a `/api/meta/responder`.
 // Ver docs/43-respuestas-redes-multimarca.md.
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { palabraDelTexto, trae } from '@/lib/palabra-clave'
+import { sinEnlacesDelProveedor } from '@/lib/enlace-propio'
 
 export type Canal = 'FB_CMT' | 'IG_CMT' | 'FB_DM' | 'IG_DM'
 export const CANALES: Canal[] = ['FB_CMT', 'IG_CMT', 'FB_DM', 'IG_DM']
@@ -21,13 +23,26 @@ export interface FichaRedes {
   derivar?: string             // cuándo y a qué otra marca se manda a la persona
   prohibido: string[]          // frases o temas que esta marca nunca dice
   ejemplos?: string[]          // respuestas buenas de referencia
+  referente?: RespuestaReferente
+}
+
+/** Cuando acusan a la marca de que la obra de una publicación de REFERENTE no es suya (Byron, 2026-11-07: «sarcasmo y humor negro,
+ *  que primero aprendan a leer»). Solo en comentarios públicos y solo en publicaciones marcadas como referente. */
+export interface RespuestaReferente {
+  activo: boolean
+  tono: string                 // cómo responde (lo escribe Byron)
+  ejemplos: string[]           // respuestas aprobadas; la primera sale si la IA no dice que es un referente
 }
 
 export interface MarcaRedes { id: string; nombre: string; empresa_id: string | null; redes: FichaRedes }
 
-/** Las marcas con ficha de redes (activas o no). */
-export async function marcasRedes(db: SupabaseClient): Promise<MarcaRedes[]> {
-  const { data } = await db.from('estudio_biblioteca').select('id,nombre,empresa_id,contenido').eq('tipo', 'marca').limit(100)
+/** Las marcas con ficha de redes (activas o no). Si la base no contesta se reintenta una vez y, si sigue sin contestar, da error: una
+ *  lista vacía haría creer que no hay marcas (caso 2026-11-10: n8n recibió «sin cuentas propias» y un comentario quedó sin atender). */
+export async function marcasRedes(db: SupabaseClient, pausaMs = 500): Promise<MarcaRedes[]> {
+  const leer = () => db.from('estudio_biblioteca').select('id,nombre,empresa_id,contenido').eq('tipo', 'marca').limit(100)
+  let { data, error } = await leer()
+  if (error) { await new Promise((r) => setTimeout(r, pausaMs)); ({ data, error } = await leer()) }
+  if (error) throw new Error(`No se pudieron leer las marcas de Respuestas en redes: ${error.message}`)
   return (data || []).filter((m) => (m.contenido as { redes?: FichaRedes })?.redes?.pagina_id)
     .map((m) => ({ id: m.id, nombre: m.nombre, empresa_id: m.empresa_id ?? null, redes: (m.contenido as { redes: FichaRedes }).redes }))
 }
@@ -72,21 +87,167 @@ export function mensajesIA(m: MarcaRedes, e: { canal: Canal; texto: string; nomb
 const APERTURAS = /^\s*(¡\s*)?(hola|buen(os|as) (d[ií]as|tardes|noches))[\s!,.]*(\p{L}+[!,.]\s*)?/iu
 const PROHIBIDAS = ['gracias por tu interés', 'gracias por tu interes', 'no dudes en contactarnos', 'estamos aquí para ayudarte', 'estamos aqui para ayudarte', 'será un placer atenderte', 'sera un placer atenderte', 'será un gusto atenderte', 'sera un gusto atenderte', 'quedo atento', 'quedamos atentos', 'el precio depende', 'el costo depende', 'depende de varios factores']
 // Spam típico de cuentas que venden promoción (en inglés casi siempre): no se responde aunque la IA conteste
-const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes))/i
+const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes)|pulsa (el )?bot[oó]n|te (env[ií]o|mando|comparto) (la|el|mi) (gu[ií]a|ebook|training|masterclass)|(gu[ií]a|ebook) (gratis|gratuita))/i
+// Flujo automático de otra cuenta (la marca comentó en su video y su bot manda la guía): no es un cliente y contestarle arma un ida y
+// vuelta entre bots (caso Byron Cujano, 2026-11-03). También el setter de otra cuenta que le pregunta a la marca por SU nicho o lo
+// que vende para ofrecerle su servicio: un cliente habla de su caso, no del nicho de la marca
+// Y el que le pregunta a la marca cómo capta sus clientes («estás captando propiedades por referidos, prospección en frío o anuncios?»,
+// 321, 2026-11-16): prospecta para venderle su servicio
+const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“']|(sobre|cu[aá]l es) tu nicho|qu[eé] (tipo de )?contenido est[aá]s (creando|haciendo|subiendo)|qu[eé] est[aá]s vendiendo (con|por|en) (ig|instagram)\b|(de )?qu[eé] rubro es tu (negocio|empresa|marca)|est[aá]s (captando|consiguiendo|generando|buscando) (propiedades|clientes|leads|prospectos)\b[^.?!]{0,40}\b(referidos|anuncios|fr[ií]o|org[aá]nico)|c[oó]mo est[aá]s (captando|consiguiendo|generando) (propiedades|clientes|leads|prospectos)|prospecci[oó]n en fr[ií]o)/i
+// Reclamo de quien sale en una publicación (pide quitar su nombre, fotos o el post, o dice que no dio permiso): solo una persona del
+// equipo puede hacerlo, así que el agente no promete nada (caso Stelar Suites en 321, 2026-11-04: «procedemos a retirar las imágenes»)
+// También «fotografía», «no/ni autorizamos su uso» y «que la(s) eliminen/retiren» con pronombre (caso Hawkay Ecostays en 321, 2026-11-07)
+const RECLAMO = /(\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b[^.?!]{0,60}\b(publicaci[oó]n|post|foto(graf[ií]a)?s?|im[aá]gen(es)?|videos?|nombre|logo|contenido)|\b(publicaci[oó]n|foto(graf[ií]a)?s?|im[aá]gen(es)?|nombre|logo)\b[^.?!]{0,40}\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b|sin (nuestro|mi|su) (permiso|autorizaci[oó]n|consentimiento)|derechos de autor|\bno (nos |los |les |lo |la )?(hemos|he|han|hab[ií]amos) (autorizado|dado (el )?permiso)|\bno (usen|use|utilicen|publiquen|suban) (nuestr[ao]s?|mis?) (casa|propiedad|foto(graf[ií]a)?s?|im[aá]gen(es)?|videos?|nombre|logo|marca)|\b(no|ni) (autorizamos|autoric[eé]|autorizo) (su|el) uso|\b(las?|los?) (quiten|retiren|borren|eliminen)\b|\b(foto(graf[ií]a)?s?|im[aá]gen(es)?|videos?|publicidad|contenido)\b[^.?!]{0,20}\b(robad[ao]s?|plagiad[ao]s?|falsa|falso)\b|\b(foto(graf[ií]a)?s?|im[aá]gen(es)?|videos?|contenido)\b[^.?!]{0,40}\bsin (permiso|autorizaci[oó]n|consentimiento)\b|\bno (pueden|puedes|puede|deben|debes|debe) (usar|utilizar|publicar|subir)\b[^.?!]{0,30}\b(foto(graf[ií]a)?s?|im[aá]gen(es)?|videos?|contenido|casa|propiedad|nombre|logo|marca)\b|\b(foto(graf[ií]a)?s?|im[aá]gen(es)?|videos?)\s+(son|es)\s+(de|del)\s+@[\w.]+)/i
+// «… sin autorización», «no pueden utilizar las fotos» y «esas fotos son de @cuenta»: mismo reclamo (Hawkay en 321, 2026-11-07 tarde)
+// Respuesta automática de otro negocio (su lista de precios o su mensaje de ausencia): un cliente no le dice a la marca «gracias por tu
+// interés» ni «te envío nuestros precios». Contestarle es hablar con otro bot y en su voz (casos 321/Hawkay Ecostays y Byron Cujano, 2026-11-07)
+const AUTO_NEGOCIO = /(gracias por (tu|su) inter[eé]s|(en este momento|ahora mismo|por el momento|por ahora) no (podemos|puedo) (responder|atender|contestar)|(nos pondremos|me pondr[eé]) en contacto contigo|te (responderemos|contestaremos|atenderemos) (a la brevedad|pronto|en breve)|te (env[ií]o|paso|dejo|compartimos|enviamos) nuestr[ao]s (precios|tarifas|cat[aá]logo|men[uú]))/i
+// En un privado, un saludo que trae algo más («Hola en la playa») es alguien que busca algo, no cortesía (caso 321, 2026-11-05)
+// Una risa («jaja», «jsjs», «xd») tampoco es un tema (caso Byron Cujano, 2026-11-15: «Jaja» → 4 frases de venta)
+const SALUDO = /(?<!\p{L})((ja|je|ji|js|ha|he)+[jash]?|xd+|lol|hola|holi|buen[oa]s?|d[ií]as|tardes|noches|saludos|muchas|mil|gracias|ok|okey|listo|perfecto|genial|bendiciones|igualmente|a ti|a usted|amig[oa]s?|equipo)(?!\p{L})/giu
+const traeTema = (t: string) => /\p{L}{2,}/u.test(t.replace(/@[\w.]+/g, '').replace(SALUDO, ''))
 // Comentario sin pregunta ni intención: solo emojis, etiquetas o un saludo corto
 export const soloCortesia = (t: string) => !/[?¿]/.test(t) && t.replace(/@[\w.]+/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\s!.,]/gu, '').length <= 30 &&
   !/(info|precio|costo|cuánto|cuanto|pedido|quiero|necesito|ayuda|interesa)/i.test(t)
+// La publicación pide escribir una palabra («Escríbenos TERRENO y te mandamos el precio») y el comentario la trae: es alguien que pide lo
+// prometido, no cortesía (caso 321, 2026-11-11: «terreno» en un anuncio salió recortado como si fuera un saludo). La palabra tiene que
+// estar en MAYÚSCULAS en la publicación: «Comenta qué te parece» no pide ninguna
+const sinTildes = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '')
+export function pideLaPalabra(entrante: string, publicacion: string): boolean {
+  const p = palabraDelTexto(publicacion)
+  return !!p && new RegExp(`(^|[^\\p{L}\\d])${p}([^\\p{L}\\d]|$)`, 'u').test(sinTildes(publicacion)) && trae(entrante, p)
+}
+// Palabras que no pueden cerrar una frase: si el corte de la cortesía termina en una, se quita («…la info completa por»)
+const COLGADA = /[\s,;:]+(por|al?|del?|en|con|para|sin|sobre|y|e|o|u|que|si|el|la|los|las|un|una|unos|unas|mi|tu|su|nuestr[oa]s?|te|me|se|lo|le|nos)$/i
 // Una frase termina en . ! ? seguido de espacio (así «wa.me/…» o «4.50» no se parten)
 const frases = (t: string) => t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean)
+
+// «Ese no es su proyecto», «ustedes no hicieron ese trabajo», «robado», «engaño», «fake», «esas fotos son de @cuenta» (caso Hawkay en
+// 321, 2026-11-07): acusan a la marca de mostrar como suya una obra ajena
+const ACUSA_AJENO = /(\bno (es|son) (su|sus|tu|tus|vuestr[oa]s?|suy[oa]s?|tuy[oa]s?|de ustedes|de 321)\b|\b(ustedes|uds\.?|321) no (hicieron|construyeron|dise[ñn]aron|lo hicieron)\b|\bno (hicieron|construyeron|dise[ñn]aron) (ese|esa|eso|esto|este|esta|esas|esos)\b|\b(robad[ao]s?|plagiad[ao]s?|copiad[ao]s?)\b|\b(enga[ñn]o|enga[ñn]os[ao]s?|estafa|estafadores|mentirosos|ladrones|fake|falso|falsa|mentira)\b|\b(es|son) de @[\w.]+|\beso es de\b|\b(pidieron|piden|pidi[oó]|tienen|tiene|tienes|tuvieron|hay|con) (la |el |su )?(autorizaci[oó]n|permiso)\b|\bfalta de [eé]tica\b|\baprovech\w* del trabajo\b)/i
+// «¿Pidieron autorización para ocupar esas fotos?» no entraba: el agente contestó que estaban autorizadas, falso (321/Hawkay, 2026-11-07)
+// Quien habla como dueño de la obra (pide retirarla, no autorizó, menciona abogados): eso siempre lo atiende una persona, nunca el sarcasmo
+const DUENO = /(\bexig\w+|derechos de autor|\b(no|ni) (nos |les )?(hemos |he )?(autorizad\w*|autorizamos|autoric\w*|dimos permiso)|\bnuestr[ao]s (foto\w*|im[aá]gen\w*|casas?|proyectos?|obras?|propiedad\w*|caba[ñn]as?|habitaci\w*)|\bnuestr[ao] (foto\w*|im[aá]gen|casa|proyecto|obra|propiedad|caba[ñn]a|habitaci[oó]n)\b|\bsin nuestro (permiso|consentimiento|autorizaci[oó]n)|\bsomos (los )?(due[ñn]os|propietarios)|abogad|demanda|denuncia|\b(la|las|lo|los) (quiten|retiren|borren|eliminen)\b)/i
+
+/** Acusación sobre la obra de la publicación: 'persona' si habla como dueño (siempre lo atiende alguien del equipo), 'acusa' si es un
+ *  tercero que dice que no es de la marca, null si no es nada de eso. */
+export function acusacionDeObra(entrante: string): 'persona' | 'acusa' | null {
+  if (!ACUSA_AJENO.test(entrante) && !RECLAMO.test(entrante)) return null
+  return DUENO.test(entrante) ? 'persona' : 'acusa'
+}
+
+/** La publicación es un referente si así lo dice su texto o si al crearla se guardaron sus referentes (parametros.referentes). */
+export const esReferente = (publicacion: string, referentes?: unknown) =>
+  (Array.isArray(referentes) && referentes.length > 0) || /\breferentes?\b/i.test(publicacion)
+
+const REGLAS_REFERENTE = [
+  'La publicación muestra un REFERENTE: obra de otra empresa, y la publicación lo dice. La marca nunca dijo que fuera suya.',
+  'Respondes con sarcasmo y humor negro, con seguridad y risa: desarmas la acusación, no a la persona.',
+  'Siempre dices que es un referente y que nadie dijo que fuera de la marca. Nunca dices ni das a entender que esa obra es de la marca.',
+  'Sin groserías ni insultos (nada de idiota, estúpido, ignorante, burro…) y sin burlas por apariencia, origen, género, edad ni nada personal. La gracia está en el argumento: primero se lee, después se acusa.',
+  'Máximo 2 frases. Sin enlaces, sin números, sin vender ni invitar a escribir. Máximo 1 emoji.',
+]
+
+// Quien habla como dueño de la obra también recibe respuesta (Byron, 2026-11-07: «con respeto, pero le respondes; no quiero encargarme de
+// esas pateticadas con mi tiempo»): firme y sin sarcasmo, sin prometer nada que el agente no puede cumplir
+const REGLAS_DUENO = [
+  'La publicación muestra un REFERENTE: obra de otra empresa. Quien escribe habla como dueño de esa obra.',
+  'Respondes con respeto y firmeza, sin sarcasmo, sin burla y sin emojis.',
+  'Dices que la publicación la muestra como referente y que la marca nunca dijo que fuera suya ni se la atribuyó.',
+  'No te rebajas ni pides disculpas de más. No prometes retirar, borrar ni contactar: solo aclaras. Sin enlaces ni números.',
+  'Máximo 2 frases.',
+]
+
+export function mensajesReferente(m: MarcaRedes, e: { texto: string; nombre?: string; publicacion?: string }, dueno = false) {
+  const r = m.redes.referente
+  const sistema = `${m.redes.quien_habla}\n\nLA MARCA: ${m.redes.que_hace}\n` + (dueno ? `\nREGLAS:\n${REGLAS_DUENO.map((x, i) => `${i + 1}. ${x}`).join('\n')}`
+    : `CÓMO RESPONDES AQUÍ: ${r?.tono || ''}\n\nREGLAS:\n${REGLAS_REFERENTE.map((x, i) => `${i + 1}. ${x}`).join('\n')}` +
+      (r?.ejemplos.length ? `\n\nRESPUESTAS APROBADAS (inspírate, no las copies igual):\n${r.ejemplos.map((x) => `- ${x}`).join('\n')}` : ''))
+  const usuario = `${e.nombre ? `Quien escribe: ${e.nombre}. ` : ''}${e.publicacion ? `TEXTO DE LA PUBLICACIÓN: «${e.publicacion.slice(0, 600)}». ` : ''}Comentario público: «${e.texto.slice(0, 600)}». Responde en máximo 280 caracteres, completa.`
+  return { max: 280, mensajes: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }
+}
+
+const INSULTOS = /\b(idiota|est[uú]pid|imb[eé]cil|burr[oa]|tont[oa]|ignorante|brut[oa]|pendej|huev[oó]n|maric|mierda|put[oa]|cabr[oó]n|retrasad)\w*/i
+const SE_ADJUDICA = /(\blo (construimos|dise[ñn]amos|hicimos) nosotros|(?<!\bno )\b(es|son) (una )?obras? (de 321|nuestras?)|(?<!\bno )\bnosotros (lo )?(construimos|hicimos|dise[ñn]amos) (ese|esa|eso|este|esta|esto))\b/i
+const REFERENTE_FIJO = 'Nadie dijo que fuera nuestro: es un referente, y la publicación lo dice clarito 😉 Primero se lee, después se acusa.'
+const DUENO_FIJO = 'La mostramos como referente: en ningún momento dijimos que la obra fuera nuestra ni nos la atribuimos. Nos pareció interesante mostrarla, con respeto por su trabajo.'
+// Nunca afirmar permisos, autorizaciones ni legalidad: el agente no lo sabe (caso 2026-11-07: «están autorizadas… cumplen con todos los
+// permisos legales», falso, y la dueña lo desmintió en el mismo hilo)
+export const AFIRMA_PERMISO = /\b(autorizad[ao]s?|autorizaci[oó]n|permisos?|legal(es|mente)?|licencia(s|das?)?|derechos)\b/i
+const PROMESA = /\b(retir|elimin|borr|baj)(a|amos|aremos|ar[eé]|o)\b|\b(te|le|les) (escribimos|escribiremos|contactamos|contactaremos)\b/i
+
+/** Control fijo de la respuesta a una acusación en un referente: sin insultos, sin adjudicarse la obra, sin enlaces ni números, máximo 2
+ *  frases y siempre diciendo que es un referente (si no, sale la respuesta aprobada). Al dueño de la obra: además sin emojis ni promesas. */
+export function filtrarReferente(crudo: string, m: MarcaRedes, dueno = false): { texto: string; quitado: string[] } {
+  const quitado: string[] = []
+  const limpio = (crudo || '').trim().replace(/^["«]|["»]$/g, '').trim()
+  // Al dueño, sin emojis: el emoji suele cerrar una frase, así que se cambia por un punto
+  const sinEmojis = (t: string) => t.replace(/\s*[\p{Extended_Pictographic}‍️]+\s*/gu, '. ').replace(/([.!?:;,])\.\s/g, '$1 ').replace(/\s{2,}/g, ' ').trim()
+  const buenas = frases(dueno ? sinEmojis(limpio) : limpio).filter((s) => {
+    const insulto = s.match(INSULTOS)
+    if (insulto) { quitado.push(`insulto «${insulto[0]}»`); return false }
+    if (SE_ADJUDICA.test(s)) { quitado.push('se adjudica la obra'); return false }
+    if (AFIRMA_PERMISO.test(s)) { quitado.push('habla de permisos o legalidad'); return false }
+    if (dueno && PROMESA.test(s)) { quitado.push('promete algo que el agente no puede cumplir'); return false }
+    if (/(https?:\/\/|wa\.me|www\.|\d{4,})/i.test(s)) { quitado.push('enlace o número'); return false }
+    const mala = m.redes.prohibido.find((p) => p && s.toLowerCase().includes(p.toLowerCase()))
+    if (mala) { quitado.push(`frase prohibida «${mala}»`); return false }
+    return true
+  })
+  if (buenas.length > 2) quitado.push('más de 2 frases')
+  let t = buenas.slice(0, 2).join(' ').trim()
+  if (!/\breferente\b/i.test(t)) {
+    quitado.push('no dijo que es un referente: sale la respuesta aprobada')
+    t = dueno ? DUENO_FIJO : m.redes.referente?.ejemplos.find((x) => /\breferente\b/i.test(x)) || REFERENTE_FIJO
+  }
+  if (t.length > 280) { t = frases(t)[0] || (dueno ? DUENO_FIJO : REFERENTE_FIJO); quitado.push('recortado al máximo de caracteres') }
+  return { texto: t, quitado }
+}
+
+/** Spam o mensaje automático de otra cuenta: no se responde por ningún camino (ni la voz de la marca ni el setter de 321). */
+export function noResponder(entrante: string): string | null {
+  if (SPAM.test(entrante)) return 'spam de promoción'
+  if (BOT_AJENO.test(entrante) || AUTO_NEGOCIO.test(entrante)) return 'mensaje automático de otra cuenta'
+  return null
+}
+
+/**
+ * El privado del setter de 321 no pasa por `filtrar` (lo redacta su propio agente): aquí se le quitan las frases prohibidas de la ficha y
+ * las comunes (caso 2026-11-16: salió «¡Gracias por tu interés!»). Si todo era prohibido se deja como estaba: un privado vacío es peor.
+ */
+export function sinProhibidas(texto: string, m: MarcaRedes): { texto: string; quitado: string[] } {
+  const quitado: string[] = []
+  const lista = [...PROHIBIDAS, ...m.redes.prohibido.map((x) => x.toLowerCase())].filter(Boolean)
+  let limpio = texto
+  for (const s of frases(texto)) {
+    const mala = lista.find((p) => s.toLowerCase().includes(p))
+    if (mala) { quitado.push(`frase prohibida «${mala}»`); limpio = limpio.replace(s, '') }
+  }
+  // Se quita solo la frase: los saltos de línea del privado (enlaces en su renglón) se conservan
+  limpio = limpio.replace(/[ \t]{2,}/g, ' ').replace(/^[ \t]+/gm, '').replace(/\n{3,}/g, '\n\n').trim()
+  if (!limpio || !quitado.length) return { texto, quitado: [] }
+  return { texto: limpio, quitado }
+}
+
+/** WhatsApp que no es de la ficha de esta marca (caso 2026-11-05: el privado de 321 salió con el WhatsApp de Byron Cujano). */
+export function whatsappAjeno(texto: string, m: MarcaRedes): string | null {
+  const propios = m.redes.enlaces.map((x) => x.replace(/\D/g, '')).filter(Boolean)
+  for (const [, n] of texto.matchAll(/wa\.me\/(\d+)/gi)) if (!propios.some((p) => p.includes(n))) return `wa.me/${n}`
+  return null
+}
 
 /**
  * Control fijo, sin IA, antes de enviar (regla C y «el agente cumple siempre»). Devuelve el texto listo o '' si no se debe enviar, con
  * lo que quitó y por qué.
  */
-export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: number, entrante = ''): { texto: string; quitado: string[]; avisar: boolean } {
+export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: number, entrante = '', dm = max > 280): { texto: string; quitado: string[]; avisar: boolean } {
   const quitado: string[] = []
-  if (SPAM.test(entrante)) return { texto: '', quitado: ['IGNORAR', 'spam de promoción'], avisar: false }
-  const cortesia = !!entrante && soloCortesia(entrante)
+  const no = noResponder(entrante)
+  if (no) return { texto: '', quitado: ['IGNORAR', no], avisar: false }
+  const pase = (inicio: string) => dm ? `${inicio} En un momento te responde una persona del equipo.` : `${inicio.replace(/\.$/, ',')} te escribo por mensaje directo.`
+  // Reclamo o acusación de que la obra no es de la marca (fuera del modo referente): lo atiende una persona, sin promesas
+  if (acusacionDeObra(entrante)) return { texto: pase('Gracias por avisarnos.'), quitado: ['reclamo: lo atiende una persona'], avisar: true }
+  const cortesia = !!entrante && soloCortesia(entrante) && !(dm && traeTema(entrante)) && !pideLaPalabra(entrante, publicacion)
   let t = (crudo || '').trim().replace(/^["«]|["»]$/g, '').trim()
   // [AVISAR]: la persona pidió que la contacten; la respuesta sale y además se avisa a una persona del equipo
   const avisar = /^\[avisar\]/i.test(t)
@@ -100,6 +261,10 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     const baja = s.toLowerCase()
     const mala = [...PROHIBIDAS, ...m.redes.prohibido.map((x) => x.toLowerCase())].find((p) => p && baja.includes(p))
     if (mala) { quitado.push(`frase prohibida «${mala}»`); return false }
+    if (AFIRMA_PERMISO.test(s)) { quitado.push('habla de permisos o legalidad'); return false }
+    // «El costo varía según el proyecto» dice lo mismo que «depende» sin dar nada (caso 321, 2026-11-05): se lleva al cierre
+    const depende = s.match(/\b(precios?|costos?|valor(es)?|tarifas?|inversi[oó]n)\b[^.?!]{0,20}\b(depende|dependen|var[ií]a|var[ií]an)\b/i)
+    if (depende) { quitado.push(`frase prohibida «${depende[0]}»`); return false }
     const enlaces = s.match(/(https?:\/\/\S+|wa\.me\/\S+|www\.\S+|\b[\w-]+\.(com|ec|net|org|io|ai)(\/\S*)?)/gi) || []
     const ajeno = enlaces.find((u) => !permitidos.some((p) => u.toLowerCase().replace(/[).,]+$/, '').includes(p.replace(/^https?:\/\//, ''))))
     if (ajeno) { quitado.push(`enlace fuera de la ficha «${ajeno}»`); return false }
@@ -111,17 +276,38 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     if (inventada) { quitado.push(`precio que no está en la publicación «${inventada}»`); return false }
     return true
   })
-  // Si pidió que lo contacten, solo va el «te escribo»: nada de vender encima
-  if (avisar && buenas.length > 1) { quitado.push('pidió que lo contacten: solo la primera frase'); buenas.splice(1) }
+  // Si pidió que lo contacten, solo va el «te escribo» (en un DM, que responde una persona): nada de vender encima. Si la IA no lo dijo
+  // en la primera frase, sale el pase fijo
+  if (avisar && (buenas.length > 1 || !buenas.length)) {
+    const dice = dm ? /(una persona|te (respond|contest|escrib))/i : /(mensaje directo|te escrib)/i
+    quitado.push('pidió que lo contacten: solo el pase a una persona')
+    buenas.splice(0, buenas.length, buenas[0] && dice.test(buenas[0]) ? buenas[0] : pase('Gracias por escribir.'))
+  }
   // A un emoji o una felicitación se le agradece, no se le vende
   if (cortesia && !avisar) {
     const VENTA = /(si quieres|cuando quieras|wa\.me|https?:|whatsapp|escr[ií]b|mensaje directo|pedido|diagn[oó]stico)/i
-    let sinVenta = buenas.filter((s) => !VENTA.test(s)).slice(0, 1)
+    // A un comentario sin palabras (solo emojis), un «¡Así es!» suelto no responde a nada (caso 321, 2026-11-07/08: «😎😎😎» → «¡Así es!»
+    // tres veces): se usa la frase siguiente sin venta y, si no hay, un agradecimiento
+    const sinPalabras = !/\p{L}/u.test(entrante.replace(/@[\w.]+/g, ''))
+    const SOLO_SI = /^[¡!\s]*(as[ií] es|exacto|claro|totalmente|correcto|eso es|tal cual|s[ií])[\s!.]*$/i
+    let sinVenta = buenas.filter((s) => !VENTA.test(s) && !(sinPalabras && SOLO_SI.test(s))).slice(0, 1)
     // Frase única que agradece y vende sin punto en medio: se corta donde empieza la venta
-    if (!sinVenta.length && buenas[0]) { const corte = buenas[0].split(VENTA)[0].trim().replace(/[,;:]$/, ''); if (corte.length >= 10) sinVenta = [corte] }
+    if (!sinVenta.length && buenas[0]) { let corte = buenas[0].split(VENTA)[0].trim().replace(/[,;:]$/, ''); while (COLGADA.test(corte)) corte = corte.replace(COLGADA, ''); if (corte.length >= 10 && !(sinPalabras && SOLO_SI.test(corte))) sinVenta = [corte] }
+    if (!sinVenta.length && sinPalabras && buenas.some((s) => SOLO_SI.test(s))) sinVenta = ['¡Gracias por comentar!']
     if (sinVenta.length && (sinVenta.length < buenas.length || sinVenta[0] !== buenas[0])) { quitado.push('cortesía: una frase y sin venta'); buenas.splice(0, buenas.length, ...sinVenta) }
   }
+  // Comentario público: máximo 2 frases (caso 321, 2026-11-08: «Que? No se entiende nada XD» → 3 frases). Queda la primera y, si la IA
+  // lo puso, el cierre con el enlace de la ficha
+  if (!dm && buenas.length > 2) {
+    const cierre = buenas.slice(1).find((s) => /(wa\.me\/|https?:\/\/|www\.)/i.test(s))
+    buenas.splice(0, buenas.length, buenas[0], cierre || buenas[1])
+    quitado.push('comentario: máximo 2 frases')
+  }
   t = buenas.join(' ').replace(/\s{2,}/g, ' ').trim()
+  // La IA se quedó sin espacio a mitad de frase: esa frase no sale (nada cortado a la mitad)
+  if (frases(t).length > 1 && !/([.!?…)»"]|\p{Extended_Pictographic}|wa\.me\/\S+|https?:\/\/\S+)\s*$/u.test(t)) {
+    quitado.push('frase cortada a la mitad'); t = frases(t).slice(0, -1).join(' ')
+  }
   if (t.length > max) {
     const corte = t.slice(0, max), fin = Math.max(corte.lastIndexOf('. '), corte.lastIndexOf('! '), corte.lastIndexOf('? '))
     t = (fin > max * 0.5 ? corte.slice(0, fin + 1) : corte).trim()
@@ -131,7 +317,8 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
 }
 
 /** Dónde se publica la respuesta según el canal (Graph API de Meta). */
-export function destino(canal: Canal, m: MarcaRedes, replyId: string, texto: string) {
+export function destino(canal: Canal, m: MarcaRedes, replyId: string, textoOriginal: string) {
+  const texto = sinEnlacesDelProveedor(textoOriginal)   // regalos desde nuestro dominio (Byron, 2026-11-11)
   const G = 'https://graph.facebook.com/v22.0/'
   if (canal === 'FB_CMT') return { url: `${G}${replyId}/comments`, body: { message: texto } }
   if (canal === 'IG_CMT') return { url: `${G}${replyId}/replies`, body: { message: texto } }

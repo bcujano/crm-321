@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   if (!auth?.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
   const db = await clienteDe(auth)
   const [items, estado] = await Promise.all([
-    db.from('estudio_biblioteca').select('*').order('favorito', { ascending: false }).order('created_at', { ascending: false }).limit(500),
+    db.from('estudio_biblioteca').select('*').not('tags', 'cs', '{material-propio}').order('favorito', { ascending: false }).order('created_at', { ascending: false }).limit(500),
     db.from('estudio_estado').select('*'),
   ])
   const local = (estado.data || []).find((x: { clave: string }) => x.clave === 'estudio_local') as { valor?: Record<string, unknown>; updated_at?: string } | undefined
@@ -67,6 +67,18 @@ export async function POST(request: NextRequest) {
       const { error } = await db.from('estudio_biblioteca').update({ favorito: !!b.favorito, updated_at: ahora }).eq('id', b.id)
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
       return NextResponse.json({ ok: true })
+    }
+    case 'analizar_referencia': {
+      // Ficha de la referencia (Byron, 2026-11-17: «un análisis completo de la pieza… todas las opciones posibles para usar ese referente»):
+      // la pide a tu PC (motor/ficha_referencia.py, Claude Code con el plan Max). Pedida desde la ficha = primera en la cola.
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('contenido').eq('id', b.id).eq('tipo', 'archivo').single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
+      const c = (f.contenido || {}) as { analisis?: { estado?: string } }
+      if (c.analisis?.estado === 'analizando') return NextResponse.json({ ok: true, analisis: c.analisis })
+      const analisis = { ...(c.analisis || {}), estado: 'por_analizar', prioridad: 1, pedido_at: ahora, error: undefined }
+      const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...c, analisis }, updated_at: ahora }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ ok: true, analisis })
     }
     case 'borrar': {
       const { error } = await db.from('estudio_biblioteca').delete().eq('id', b.id)
@@ -181,6 +193,148 @@ export async function POST(request: NextRequest) {
       if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
       const estado = b.accion === 'aprobar_estilo' ? 'aprobado' : 'por_crear'
       const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(f.contenido as object), estado, error: undefined }, updated_at: ahora }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      // Versión «Mona Lisa» (2026-11-01): al aprobarla reemplaza al estilo viejo: este se retira y sus turnos y piezas en cola pasan a la nueva
+      const c = f.contenido as { reemplaza_a?: string; id_estilo?: string }
+      if (b.accion === 'aprobar_estilo' && c.reemplaza_a && c.id_estilo && c.reemplaza_a !== c.id_estilo) {
+        const viejo = c.reemplaza_a, nuevo = c.id_estilo
+        const { data: v } = await db.from('estudio_biblioteca').select('id,contenido').eq('tipo', 'estilo').eq('contenido->>id_estilo', viejo).maybeSingle()
+        if (v) await db.from('estudio_biblioteca').update({ contenido: { ...(v.contenido as object), estado: 'retirado', estado_antes: (v.contenido as { estado?: string }).estado, unido_a: nuevo }, updated_at: ahora }).eq('id', v.id)
+        const { data: marcas } = await db.from('estudio_biblioteca').select('id,contenido').eq('tipo', 'marca')
+        for (const m of (marcas || []) as { id: string; contenido: { produccion?: { turnos?: { estilos: string[] }[] } } }[]) {
+          const turnos = m.contenido.produccion?.turnos
+          if (!turnos?.some((t) => t.estilos.includes(viejo))) continue
+          const nuevos = turnos.map((t) => ({ ...t, estilos: [...new Set(t.estilos.map((e) => (e === viejo ? nuevo : e)))] }))
+          await db.from('estudio_biblioteca').update({ contenido: { ...m.contenido, produccion: { ...m.contenido.produccion, turnos: nuevos } } }).eq('id', m.id)
+        }
+        const { data: cola } = await db.from('publicaciones_programadas').select('id,parametros').eq('estado', 'por_generar').eq('parametros->>estilo', viejo)
+        for (const p of (cola || []) as { id: string; parametros: Record<string, unknown> }[]) {
+          await db.from('publicaciones_programadas').update({ parametros: { ...p.parametros, estilo: nuevo } }).eq('id', p.id)
+        }
+        return NextResponse.json({ ok: true, reemplazo: { viejo, nuevo } })
+      }
+      return NextResponse.json({ ok: true })
+    }
+    case 'retirar_estilo':
+    case 'reactivar_estilo': {
+      // Retirar (2026-11-01): el estilo deja de ofrecerse y de entrar en la producción continua, sin borrar su kit ni su referencia.
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('contenido').eq('id', b.id).eq('tipo', 'estilo').single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
+      const c = f.contenido as { estado?: string; estado_antes?: string }
+      const estado = b.accion === 'retirar_estilo' ? 'retirado' : (c.estado_antes && c.estado_antes !== 'retirado' ? c.estado_antes : 'aprobado')
+      const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...c, estado, ...(b.accion === 'retirar_estilo' ? { estado_antes: c.estado } : {}) }, updated_at: ahora }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ ok: true, estado })
+    }
+    case 'ajustar_voz_estilo': {
+      // Ajustes de Byron sobre la voz del estilo (2026-11-01): voz de narración, tono al pedirla y duración. El estudio los lee en cada reel
+      // (motor/estilos.py: ajustes_de) por encima de lo que trae el kit; no hace falta rehacer el estilo.
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('contenido').eq('id', b.id).eq('tipo', 'estilo').single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
+      const c = f.contenido as { voz?: Record<string, unknown> }
+      const VOCES = ['Kore', 'Leda', 'Aoede', 'Zephyr', 'Sulafat', 'Achernar', 'Callirrhoe', 'Vindemiatrix', 'Puck', 'Charon', 'Fenrir', 'Orus', 'Gacrux', 'Algenib', 'Umbriel', 'Enceladus']
+      const dur = Math.round(Number(b.duracion_s))
+      const ajustes = { ...(typeof (c.voz || {}).ajustes === 'object' ? (c.voz as { ajustes: object }).ajustes : {}),
+        ...(VOCES.includes(String(b.voz)) ? { voz: String(b.voz) } : {}), ...(String(b.tono || '').trim() ? { tono: String(b.tono).trim().slice(0, 200) } : {}),
+        ...(dur >= 15 && dur <= 150 ? { duracion_s: dur } : {}) }
+      const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...c, voz: { ...(c.voz || {}), ajustes } }, updated_at: ahora }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ ok: true, ajustes })
+    }
+    case 'voz_estilos': {
+      // Cómo suenan de verdad los últimos reels de cada estilo (regla C: cuentas sobre lo hecho, con su origen): palabras por segundo, palabras por
+      // frase y cuántos cierran con la fórmula de la marca. Se compara en pantalla con las medidas de la referencia.
+      const { data } = await db.from('publicaciones_programadas').select('estilo:parametros->>estilo,generacion,created_at')
+        .eq('tipo', 'reel').in('estado', ['por_aprobar', 'pendiente', 'publicando', 'publicado']).not('parametros->>estilo', 'is', null).order('created_at', { ascending: false }).limit(300)
+      const FORMULAS = /(un asesor de (321|aiuda)|te ayuda a revisarlo|te mando el curso|te enviamos el enlace del curso)/i
+      const por: Record<string, { n: number; pps: number[]; frase: number[]; formula: number }> = {}
+      for (const x of (data || []) as { estilo: string; generacion: { estudio?: { guion?: string; segundos?: number } } | null }[]) {
+        const g = x.generacion?.estudio?.guion, seg = Number(x.generacion?.estudio?.segundos)
+        if (!g || !seg) continue
+        const e = (por[x.estilo] ||= { n: 0, pps: [], frase: [], formula: 0 })
+        if (e.n >= 10) continue
+        const palabras = g.split(/\s+/).filter(Boolean), frases = g.split(/[.!?…]+/).filter((s) => s.trim()).length || 1
+        e.n++; e.pps.push(palabras.length / seg); e.frase.push(palabras.length / frases)
+        if (FORMULAS.test(palabras.slice(-16).join(' '))) e.formula++
+      }
+      const media = (a: number[]) => (a.length ? Math.round((a.reduce((s, v) => s + v, 0) / a.length) * 10) / 10 : null)
+      return NextResponse.json({ estilos: Object.fromEntries(Object.entries(por).map(([k, v]) => [k, { n: v.n, pps: media(v.pps), frase_media: media(v.frase), con_formula: v.formula }])) })
+    }
+    case 'material': {
+      // Banco de material propio (2026-11-09, doc 49): lo que la PC procesó de la carpeta «Material 321» y de las subidas por partes,
+      // más el estado de la última corrida y la lista de qué grabar (estudio_estado «material_propio», la escribe postpro-321/motor/material.py).
+      const [filas, est] = await Promise.all([
+        db.from('estudio_biblioteca').select('id,nombre,descripcion,preview_url,tags,contenido,created_at').eq('tipo', 'archivo').contains('tags', ['material-propio']).order('created_at', { ascending: false }).limit(2000),
+        db.from('estudio_estado').select('valor,updated_at').eq('clave', 'material_propio').maybeSingle(),
+      ])
+      if (filas.error) return NextResponse.json({ error: filas.error.message }, { status: 400 })
+      const { firmarFilaMaterial } = await import('@/lib/material-firma')   // los archivos están en Drive: enlaces firmados (2026-11-11)
+      return NextResponse.json({ items: (filas.data || []).map((f) => firmarFilaMaterial(f)), estado: est.data ? { ...(est.data.valor as object), updated_at: est.data.updated_at } : null })
+    }
+    case 'material_firmar': {
+      // Subida por partes (videos grandes del iPhone): el plan gratis de Supabase corta cada archivo en 50 MB, así que el navegador parte el
+      // video en trozos de 40 MB; la PC los junta, lo procesa como cualquier archivo de la carpeta y borra los trozos.
+      const mime = String(b.mime || '')
+      if (!/^(image|video)\//.test(mime) && !/\.(heic|heif|mov|mp4|m4v|jpe?g|png)$/i.test(String(b.nombre || ''))) return NextResponse.json({ error: 'Solo fotos y videos' }, { status: 400 })
+      const partes = Math.max(1, Math.min(200, Math.ceil(Number(b.bytes) / (40 * 1024 * 1024))))
+      const lote = `${Date.now()}-${randomBytes(3).toString('hex')}`
+      const firmas = []
+      for (let i = 0; i < partes; i++) {
+        const path = `estudio/material/entrada/${lote}/parte-${String(i).padStart(3, '0')}`
+        const { data, error } = await db.storage.from(BUCKET).createSignedUploadUrl(path)
+        if (error || !data) return NextResponse.json({ error: error?.message || 'No se pudo preparar la subida' }, { status: 500 })
+        firmas.push({ path, token: data.token })
+      }
+      return NextResponse.json({ bucket: BUCKET, partes: firmas, tam_parte: 40 * 1024 * 1024 })
+    }
+    case 'material_registrar': {
+      const partes = (Array.isArray(b.partes) ? b.partes : []).map(String).filter((p: string) => p.startsWith('estudio/material/entrada/'))
+      if (!partes.length) return NextResponse.json({ error: 'Faltan las partes' }, { status: 400 })
+      const nombre = String(b.nombre || 'archivo').slice(0, 140)
+      const { data, error } = await db.from('estudio_biblioteca').insert({
+        tipo: 'archivo', motor: 'ambos', nombre: `${nombre} (en cola de tu PC)`, tags: ['material-propio'], created_by: auth.agent.id,
+        contenido: { propio: true, estado: 'por_procesar', partes, nombre_original: nombre, bytes: Number(b.bytes) || null, mime: String(b.mime || '') },
+      }).select('id').single()
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ id: data.id })
+    }
+    case 'material_ajustar': {
+      // Lo que Byron corrige a mano: de quién es la obra, para qué marcas sirve, autorizar un archivo con caras de clientes o niños, descartar o recuperar.
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('tags,contenido').eq('id', b.id).contains('tags', ['material-propio']).single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
+      const c = { ...(f.contenido as Record<string, unknown>) }
+      let tags = (f.tags || []) as string[]
+      const cambios: Record<string, unknown> = {}
+      if ('obra' in b) {
+        const { obraDelRegistro } = await import('@/lib/marketing/referentes')
+        if (b.obra === 'propia') { c.propia = true; c.obra = String(b.obra_nombre || 'Obra de 321').slice(0, 120); c.cuenta = null }
+        else if (b.obra === null || b.obra === '') { c.propia = true; c.obra = null; c.cuenta = null }
+        else {
+          const reg = obraDelRegistro(String(b.obra))
+          if (!reg) return NextResponse.json({ error: 'Esa obra no está en el registro de obras' }, { status: 400 })
+          c.propia = reg.propia; c.obra = reg.obra; c.cuenta = reg.cuenta
+        }
+        tags = tags.filter((t) => t !== 'obra-propia').concat(c.propia && c.obra ? ['obra-propia'] : [])
+        cambios.obra = c.obra
+      }
+      if (Array.isArray(b.marcas)) {
+        const marcas = b.marcas.map(String).filter((m: string) => ['321', 'byron', 'aiuda'].includes(m))
+        c.marcas = marcas
+        tags = tags.filter((t) => !t.startsWith('marca-')).concat(marcas.map((m: string) => `marca-${m}`))
+        cambios.marcas = marcas
+      }
+      if (typeof b.autorizar === 'boolean') {
+        c.privacidad = { ...((c.privacidad as object) || {}), autorizado: b.autorizar, autorizado_por: b.autorizar ? auth.agent.id : null, autorizado_at: b.autorizar ? ahora : null }
+        cambios.autorizado = b.autorizar
+      }
+      if (typeof b.descartar === 'boolean') {
+        c.estado = b.descartar ? 'descartado' : 'listo'
+        c.motivo_descarte = b.descartar ? String(b.motivo || 'Descartado por Byron').slice(0, 200) : null
+        tags = tags.filter((t) => t !== 'descartado').concat(b.descartar ? ['descartado'] : [])
+        cambios.descartar = b.descartar
+      }
+      c.ajustes = [...((c.ajustes as unknown[]) || []), { por: auth.agent.id, at: ahora, ...cambios }].slice(-20)
+      const { error } = await db.from('estudio_biblioteca').update({ contenido: c, tags: [...new Set(tags)], updated_at: ahora }).eq('id', b.id)
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
       return NextResponse.json({ ok: true })
     }

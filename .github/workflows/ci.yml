@@ -1,12 +1,21 @@
 name: CI
+# Ahorro de minutos de GitHub (2026-11-16): al subir a main no corre por cambios solo de texto, una sola corrida por rama
+# (la anterior se cancela) y la compilación completa solo en solicitudes de revisión (Vercel ya compila al subir a main).
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', '.claude/**', 'orquesta/**']
   pull_request:
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verificar:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
@@ -18,6 +27,8 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm test
+      - name: Sin choques entre sesiones (migraciones repetidas, archivos vacíos, marcas de conflicto)
+        run: node scripts/revisar-repo.mjs
       - name: Rutas con sesión usan el cliente por empresa
         run: node scripts/revisar-clientes.mjs
       - name: Que no se cuelen claves en el código
@@ -25,7 +36,9 @@ jobs:
           if git grep -nE 'eyJhbGciOi[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.' -- . ':!*.md'; then
             echo "Hay un JWT/clave escrito en el código"; exit 1
           fi
-      - run: npx next build
+      - name: Compilación completa (solo en solicitudes de revisión)
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        run: npx next build
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://ejemplo.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci

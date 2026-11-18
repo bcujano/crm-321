@@ -18,7 +18,7 @@ export const ciudadDe = (v: string | null) => { try { return v ? decodeURICompon
 export interface EventoSesion { s: number; e: string; d?: string }
 
 /** Lo que llega del navegador, limpio: eventos conocidos, detalle corto, máximo 40 por latido. */
-const EVENTOS = new Set(['seccion', 'clic', 'clic_whatsapp', 'clic_registro', 'registro', 'clic_link', 'clic_academy', 'clic_regalo', 'lo_quiero', 'pedido', 'compra', 'idioma', 'menu', 'producto', 'salida', 'regalo'])
+const EVENTOS = new Set(['seccion', 'clic', 'clic_whatsapp', 'clic_registro', 'registro', 'clic_link', 'clic_academy', 'clic_regalo', 'lo_quiero', 'pedido', 'compra', 'idioma', 'menu', 'producto', 'salida', 'regalo', 'descarga_cotizacion'])
 export function limpiarEventos(v: unknown): EventoSesion[] {
   if (!Array.isArray(v)) return []
   return v.slice(0, 40).map((x) => ({ s: Math.max(0, Math.min(86400, Math.round(Number(x?.s) || 0))), e: String(x?.e || ''), d: x?.d == null ? undefined : String(x.d).slice(0, 80) }))

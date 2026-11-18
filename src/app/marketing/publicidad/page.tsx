@@ -14,6 +14,7 @@ import { AdsBoomPanel } from '@/app/marketing-ia/AdsBoomPanel'
 import { AdsBoomIAPanel } from '@/app/marketing-ia/AdsBoomIAPanel'
 import { AdsManagerPanel } from '@/app/marketing-ia/AdsManagerPanel'
 import { LandingsAcademyPanel } from '@/app/marketing-ia/LandingsAcademyPanel'
+import { CuentaMetaProvider, SelectorCuentaMeta } from '@/components/SelectorCuentaMeta'
 
 type Sub = 'administrador' | 'ia' | 'campanas' | 'academy'
 
@@ -29,11 +30,12 @@ export default function PublicidadPage() {
   const actual = SUBS.find((s) => s.id === sub)!
 
   return (
+    <CuentaMetaProvider>
     <div className="space-y-5">
       <PageHeader
         eyebrow="Marketing"
         title="Publicidad iA"
-        subtitle="Anuncios de Meta: crear con IA, administrar lo que está al aire y medir lo que devuelve cada dólar."
+        subtitle="Anuncios de Meta en la cuenta que elijas: crear con IA, administrar lo que está al aire y medir lo que devuelve cada dólar."
       />
       <Atajos items={[{ href: '/marketing/anuncios', label: 'Producto y precio de cada anuncio' }, { href: '/marketing/resultados', label: 'Resultados de marketing' }]} />
 
@@ -46,6 +48,8 @@ export default function PublicidadPage() {
           manual</b> cuando ya tienes decidido el público y el presupuesto. Ninguna campaña se publica sola.
         </p>
       </div>
+
+      {sub !== 'academy' && <SelectorCuentaMeta />}
 
       <div className="flex gap-1 border-b border-border overflow-x-auto">
         {SUBS.map((p) => (
@@ -64,5 +68,6 @@ export default function PublicidadPage() {
         : sub === 'academy' ? <LandingsAcademyPanel />
         : <Suspense fallback={<Loader2 className="animate-spin text-text-muted mx-auto" />}><AdsBoomPanel /></Suspense>}
     </div>
+    </CuentaMetaProvider>
   )
 }

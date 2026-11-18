@@ -8,6 +8,7 @@ import { permitir, ipDe } from '@/lib/limite-peticiones'
 import { leerPase } from '@/lib/pagina/acceso'
 import { faltaSql, leerPagina, redDe } from '@/lib/pagina/servidor'
 import { ciudadDe, conversiones, leerAgente, limpiarEventos } from '@/lib/pagina/medicion'
+import { PAGINAS_MEDIDAS } from '@/lib/cargotectura-embudo'
 
 const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 const UUID = /^[0-9a-f-]{36}$/i
@@ -23,8 +24,11 @@ export async function POST(request: NextRequest) {
   if (b.accion === 'inicio') {
     if (!permitir(`pag-ses|${ipDe(request)}`, 30, 10 * 60_000)) return NextResponse.json({ ok: false })
     const slug = t(b.slug, 60).toLowerCase()
-    const { pagina } = await leerPagina(slug)
-    if (!pagina?.publicada) return NextResponse.json({ ok: false, motivo: 'no_publicada' })
+    // Se mide la página personal publicada y las landings propias de la lista (cargotectura).
+    if (!PAGINAS_MEDIDAS.includes(slug)) {
+      const { pagina } = await leerPagina(slug)
+      if (!pagina?.publicada) return NextResponse.json({ ok: false, motivo: 'no_publicada' })
+    }
     const utm = (b.utm && typeof b.utm === 'object' ? b.utm : {}) as Record<string, unknown>
     const limpio = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].filter((k) => utm[k]).map((k) => [k, t(utm[k], 120)]))
     const referer = t(b.referer, 300)

@@ -55,6 +55,8 @@ import { PenTool, PiggyBank, UserRound,
   GalleryHorizontalEnd,
   Radar,
   MessagesSquare,
+  Globe2,
+  Tags,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -129,6 +131,7 @@ const navSections: NavSection[] = [
     title: 'Operación',
     items: [
       { href: '/properties', label: 'Propiedades', icon: Home },
+      { href: '/precios', label: 'Lista de precios', icon: Tags },
       { href: '/catalogo-321', label: 'Catálogo 321', icon: Package },
       { href: '/admin-airbnb', label: 'Admin Airbnb', icon: Building2 },
       { href: '/obras', label: 'Obras', icon: HardHat, ia: true },
@@ -145,6 +148,7 @@ const navSections: NavSection[] = [
       { href: '/marketing/landings', label: 'Landings', icon: LayoutTemplate, ia: true },
       { href: '/marketing/radar', label: 'Radar de referentes', icon: Radar },
       { href: '/marketing/respuestas', label: 'Respuestas en redes', icon: MessagesSquare, ia: true },
+      { href: '/marketing/sitio-web', label: 'Sitio web', icon: Globe2, soloAdmin: true },
       { href: '/marketing/mi-pagina', label: 'Mi página', icon: UserRound, soloSuperadmin: true },
       { href: '/marketing/resultados', label: 'Resultados', icon: LineChart },
     ],

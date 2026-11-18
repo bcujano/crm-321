@@ -1,0 +1,73 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!-- Carrusel c1 · ASISTENTE · 5 láminas 1080×1350. Se dibuja una lámina por ancla: c1-primer-mensaje.html#1 … #5 -->
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1350px;overflow:hidden;background:#f3efe6;color:#17171a;font-family:Inter,sans-serif}
+section{display:none;position:absolute;inset:0;padding:110px 84px}
+section.on{display:block}
+.tag{font-family:'JetBrains Mono',monospace;font-size:30px;color:#6b5f4b;letter-spacing:.5px}
+h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:118px;line-height:.96;letter-spacing:-1.5px;margin-top:40px}
+h1 em{color:#c2410c}
+h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:84px;line-height:1;letter-spacing:-1px}
+p{font-size:36px;line-height:1.38;color:#36363c;max-width:880px}
+.caja{margin-top:54px;background:#fff;border:2px solid #17171a;border-radius:28px;padding:44px 46px;box-shadow:10px 10px 0 #17171a}
+.caja .mono{font-family:'JetBrains Mono',monospace;font-size:31px;line-height:1.5;color:#17171a}
+.hueco{background:#fde68a;padding:0 8px;border-radius:6px}
+.chat{margin-top:60px;display:flex;flex-direction:column;gap:22px}
+.b{max-width:780px;padding:26px 30px;border-radius:26px;font-size:34px;line-height:1.35}
+.in{background:#fff;border:2px solid #d8d1c2;align-self:flex-start;border-top-left-radius:8px}
+.out{background:#17171a;color:#f3efe6;align-self:flex-end;border-top-right-radius:8px}
+.lbl{font-family:"JetBrains Mono",monospace;font-size:30px;color:#8a8270;margin-bottom:-8px}
+.lbl.r{align-self:flex-end}
+.pie{position:absolute;left:84px;right:84px;bottom:84px;display:flex;justify-content:space-between;align-items:center}
+.pie .pag{font-family:'JetBrains Mono',monospace;font-size:30px;color:#8a8270}
+.logo{height:48px}
+.pal{display:inline-block;margin-top:46px;background:#c2410c;color:#fff;font-weight:600;font-size:38px;padding:20px 34px;border-radius:999px}
+.flecha{font-size:34px;color:#c2410c;font-weight:600;margin-top:46px}
+</style></head><body>
+
+<section data-n="1">
+ <div class="tag">para quien nunca ha usado IA en su negocio</div>
+ <h1>Copia este mensaje y pégalo en ChatGPT <em>esta noche.</em></h1>
+ <p style="margin-top:46px">Es el primer paso para que la IA te ayude a contestar tu WhatsApp. No necesitas saber programar.</p>
+ <div class="flecha">Desliza →</div>
+</section>
+
+<section data-n="2">
+ <div class="tag">paso 1 · lo que pegas</div>
+ <div class="caja"><div class="mono">Eres la persona que atiende el WhatsApp de mi <span class="hueco">[tipo de negocio]</span>. Atendemos <span class="hueco">[días y horas]</span>. Estos son mis productos y precios: <span class="hueco">[lista]</span>. Responde corto y amable, no inventes nada que no esté aquí y termina siempre con una pregunta.</div></div>
+ <p style="margin-top:50px">Llena lo amarillo con tus datos reales. Eso es todo.</p>
+</section>
+
+<section data-n="3">
+ <div class="tag">paso 2 · pégale un mensaje real</div>
+ <h2 style="margin-top:40px">Busca el último WhatsApp que no alcanzaste a contestar.</h2>
+ <div class="chat">
+  <div class="lbl">tu cliente</div>
+  <div class="b in">Buenas, ¿cuánto cuesta y hacen entregas el sábado?</div>
+  <div class="lbl r">borrador de la IA</div>
+  <div class="b out">¡Hola! Te paso el precio de la lista y sí entregamos los sábados por la mañana. ¿A qué sector sería?</div>
+ </div>
+</section>
+
+<section data-n="4">
+ <div class="tag">lo importante</div>
+ <h2 style="margin-top:40px">Lo que te devuelve es un borrador. Tú lo lees, lo corriges y lo mandas.</h2>
+ <p style="margin-top:46px">Así aprendes qué contesta bien y qué no, sin arriesgar a ningún cliente. Cuando ya confíes en sus respuestas, das el siguiente paso.</p>
+</section>
+
+<section data-n="5">
+ <div class="tag">el siguiente paso</div>
+ <h1 style="font-size:96px">Que conteste solo, en tu WhatsApp y con tu información.</h1>
+ <p style="margin-top:40px">Eso enseñamos en el curso gratis «Tu primer asistente de WhatsApp con IA».</p>
+ <span class="pal">Escríbenos ASISTENTE por WhatsApp</span>
+</section>
+
+<div class="pie"><span class="pag" id="pag"></span><img class="logo" src="../../../../../public/pagina/byroncujano/logo-aiuda.png"></div>
+<script>
+const n = +(location.hash.slice(1) || 1), s = document.querySelectorAll('section');
+s.forEach(x => x.classList.toggle('on', +x.dataset.n === n));
+document.getElementById('pag').textContent = n + ' / ' + s.length;
+</script>
+</body></html>

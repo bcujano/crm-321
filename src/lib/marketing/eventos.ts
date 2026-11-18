@@ -3,7 +3,7 @@
 // Nunca rompe la acción que lo llama: si la tabla aún no existe o la base no responde, el paso se omite.
 export type TipoEvento =
   | 'creada' | 'generando' | 'entregada' | 'error' | 'rehacer' | 'aprobada' | 'programada' | 'publicando' | 'publicada'
-  | 'error_publicacion' | 'cancelada' | 'etiquetada' | 'editada' | 'portada' | 'anuncio'
+  | 'error_publicacion' | 'cancelada' | 'etiquetada' | 'editada' | 'portada' | 'anuncio' | 'copia'
 
 interface Insertable { from: (t: string) => { insert: (f: unknown) => PromiseLike<{ error: unknown }> } }
 
@@ -27,5 +27,5 @@ export async function registrarEventos(db: unknown, filas: { pieza_id: string; t
 export const NOMBRE_EVENTO: Record<TipoEvento, string> = {
   creada: 'Encargada', generando: 'Empezó a hacerse', entregada: 'Lista (pasó la revisión)', error: 'Falló al hacerse', rehacer: 'Pediste rehacerla',
   aprobada: 'Aprobada', programada: 'Programada', publicando: 'Subiéndose', publicada: 'Publicada', error_publicacion: 'Falló al publicar',
-  cancelada: 'Cancelada', etiquetada: 'Etiqueta o cuenta', editada: 'Texto o fecha editados', portada: 'Portada elegida', anuncio: 'Pasó a anuncio',
+  cancelada: 'Cancelada', etiquetada: 'Etiqueta o cuenta', editada: 'Texto o fecha editados', portada: 'Portada elegida', anuncio: 'Pasó a anuncio', copia: 'Copia en otra cuenta',
 }

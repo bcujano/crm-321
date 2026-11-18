@@ -1,729 +1,607 @@
 [
- {
-  "slug": "glamping-yambo",
-  "nombre": "Hawkay Glamping",
-  "lugar": "Yambo, Tungurahua",
-  "categoria": "Turismo y hospedaje",
-  "descripcion": "Suites en contenedor apiladas, con deck de madera, luz cálida y vista a la laguna.",
-  "portada": "01",
-  "medios": [
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/glamping-yambo/01.webp",
-    "ancho": 1080,
-    "alto": 1080
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/glamping-yambo/02.webp",
-    "ancho": 1080,
-    "alto": 1080
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/glamping-yambo/03.webp",
-    "ancho": 1080,
-    "alto": 1080
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/glamping-yambo/04.webp",
-    "ancho": 1080,
-    "alto": 1079
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/glamping-yambo/05.webp",
-    "ancho": 1080,
-    "alto": 1080
-   },
-   {
-    "tipo": "video",
-    "archivo": "/proyectos/glamping-yambo/06.mp4",
-    "poster": "/proyectos/glamping-yambo/06-poster.webp",
-    "ancho": 540,
-    "alto": 960
-   },
-   {
-    "tipo": "video",
-    "archivo": "/proyectos/glamping-yambo/07.mp4",
-    "poster": "/proyectos/glamping-yambo/07-poster.webp",
-    "ancho": 540,
-    "alto": 960
-   }
-  ],
-  "operando": true
- },
- {
-  "slug": "cabina-chimborazo",
-  "nombre": "Stellar Suite",
-  "lugar": "Chimborazo",
-  "categoria": "Turismo y hospedaje",
-  "descripcion": "Cabina de páramo con fachada de madera, ventanal frente al volcán y cocina-bar integrada.",
-  "portada": "10",
-  "medios": [
-   {
-    "tipo": "video",
-    "archivo": "/proyectos/cabina-chimborazo/01.mp4",
-    "poster": "/proyectos/cabina-chimborazo/01-poster.webp",
-    "ancho": 540,
-    "alto": 960
-   },
-   {
-    "tipo": "video",
-    "archivo": "/proyectos/cabina-chimborazo/02.mp4",
-    "poster": "/proyectos/cabina-chimborazo/02-poster.webp",
-    "ancho": 540,
-    "alto": 960
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-chimborazo/03.webp",
-    "ancho": 1179,
-    "alto": 1161
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-chimborazo/04.webp",
-    "ancho": 1400,
-    "alto": 788
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-chimborazo/05.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-chimborazo/06.webp",
-    "ancho": 1400,
-    "alto": 791
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-chimborazo/07.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-chimborazo/08.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-chimborazo/09.webp",
-    "ancho": 1400,
-    "alto": 788
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-chimborazo/10.webp",
-    "ancho": 1400,
-    "alto": 788
-   }
-  ],
-  "operando": true
- },
- {
-  "slug": "cabina-ayangue",
-  "nombre": "Cabina Ayangue",
-  "lugar": "Ayangue, Santa Elena",
-  "categoria": "Vivienda",
-  "descripcion": "Casa en contenedor frente al mar, con terraza en la cubierta, baño completo y ventanales corredizos.",
-  "portada": "06",
-  "medios": [
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-ayangue/01.webp",
-    "ancho": 720,
-    "alto": 720
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-ayangue/02.webp",
-    "ancho": 1050,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-ayangue/03.webp",
-    "ancho": 1050,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-ayangue/04.webp",
-    "ancho": 1050,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-ayangue/05.webp",
-    "ancho": 1050,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-ayangue/06.webp",
-    "ancho": 1050,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-ayangue/07.webp",
-    "ancho": 1050,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-ayangue/08.webp",
-    "ancho": 1050,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabina-ayangue/09.webp",
-    "ancho": 1050,
-    "alto": 1400
-   },
-   {
-    "tipo": "video",
-    "archivo": "/proyectos/cabina-ayangue/10.mp4",
-    "poster": "/proyectos/cabina-ayangue/10-poster.webp",
-    "ancho": 540,
-    "alto": 960
-   },
-   {
-    "tipo": "video",
-    "archivo": "/proyectos/cabina-ayangue/11.mp4",
-    "poster": "/proyectos/cabina-ayangue/11-poster.webp",
-    "ancho": 540,
-    "alto": 960
-   }
-  ]
- },
- {
-  "slug": "la-aldea-olon",
-  "nombre": "La Aldea",
-  "lugar": "Olón, Santa Elena",
-  "categoria": "Turismo y hospedaje",
-  "descripcion": "Cabañas en contenedor junto a la playa: del montaje con grúa a la primera noche encendida.",
-  "portada": "10",
-  "medios": [
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/01.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/02.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/03.webp",
-    "ancho": 571,
-    "alto": 1023
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/04.webp",
-    "ancho": 567,
-    "alto": 1017
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/05.webp",
-    "ancho": 571,
-    "alto": 1021
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/06.webp",
-    "ancho": 575,
-    "alto": 506
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/07.webp",
-    "ancho": 570,
-    "alto": 1023
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/08.webp",
-    "ancho": 571,
-    "alto": 1022
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/09.webp",
-    "ancho": 571,
-    "alto": 1020
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/10.webp",
-    "ancho": 933,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/11.webp",
-    "ancho": 613,
-    "alto": 1003
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/la-aldea-olon/12.webp",
-    "ancho": 584,
-    "alto": 998
-   }
-  ],
-  "operando": true
- },
- {
-  "slug": "gas-plaza-riobamba",
-  "nombre": "Gas Plaza",
-  "lugar": "Riobamba",
-  "categoria": "Comercial",
-  "descripcion": "Plaza gastronómica de contenedores con pasaje adoquinado, locales y terraza.",
-  "portada": "02",
-  "medios": [
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/01.webp",
-    "ancho": 1054,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/02.webp",
-    "ancho": 1054,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/03.webp",
-    "ancho": 1050,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/04.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/05.webp",
-    "ancho": 1054,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/06.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/07.webp",
-    "ancho": 1054,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/08.webp",
-    "ancho": 1400,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/09.webp",
-    "ancho": 1054,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/10.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/11.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/12.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/13.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/gas-plaza-riobamba/14.webp",
-    "ancho": 1400,
-    "alto": 1054
-   }
-  ]
- },
- {
-  "slug": "hamburguseria-riobamba",
-  "nombre": "Hamburguesería",
-  "lugar": "Riobamba",
-  "categoria": "Comercial",
-  "descripcion": "Restaurante en contenedor con cocina industrial, comedor interior y patio para eventos.",
-  "portada": "05",
-  "medios": [
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/hamburguseria-riobamba/01.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/hamburguseria-riobamba/02.webp",
-    "ancho": 933,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/hamburguseria-riobamba/03.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/hamburguseria-riobamba/04.webp",
-    "ancho": 1054,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/hamburguseria-riobamba/05.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/hamburguseria-riobamba/06.webp",
-    "ancho": 1054,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/hamburguseria-riobamba/07.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/hamburguseria-riobamba/08.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/hamburguseria-riobamba/09.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/hamburguseria-riobamba/10.webp",
-    "ancho": 1400,
-    "alto": 1054
-   }
-  ]
- },
- {
-  "slug": "oficina-gasolinera-riobamba",
-  "nombre": "Oficina de gasolinera",
-  "lugar": "Riobamba",
-  "categoria": "Comercial",
-  "descripcion": "Oficina en contenedor en voladizo sobre estructura de acero, encima de la tienda de la estación.",
-  "portada": "03",
-  "medios": [
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/oficina-gasolinera-riobamba/01.webp",
-    "ancho": 1050,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/oficina-gasolinera-riobamba/02.webp",
-    "ancho": 1400,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/oficina-gasolinera-riobamba/03.webp",
-    "ancho": 1400,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/oficina-gasolinera-riobamba/04.webp",
-    "ancho": 1400,
-    "alto": 1054
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/oficina-gasolinera-riobamba/05.webp",
-    "ancho": 933,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/oficina-gasolinera-riobamba/06.webp",
-    "ancho": 1050,
-    "alto": 1400
-   }
-  ]
- },
- {
-  "slug": "cabana-30m2",
-  "nombre": "Cabaña 30 m²",
-  "lugar": "Modelo listo para construir",
-  "categoria": "Modelos listos",
-  "descripcion": "Cabaña tipo Airbnb con jacuzzi exterior, cocina, sala y dormitorio.",
-  "precio": 23000,
-  "portada": "02",
-  "medios": [
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/01.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/02.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/03.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/04.webp",
-    "ancho": 780,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/05.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/06.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/07.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/08.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/09.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/10.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/11.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/12.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/cabana-30m2/13.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "video",
-    "archivo": "/proyectos/cabana-30m2/14.mp4",
-    "poster": "/proyectos/cabana-30m2/14-poster.webp",
-    "ancho": 540,
-    "alto": 960
-   }
-  ]
- },
- {
-  "slug": "casa-de-campo-120m2",
-  "nombre": "Casa de campo 120 m²",
-  "lugar": "Modelo listo para construir",
-  "categoria": "Modelos listos",
-  "descripcion": "Casa de campo equipada con terraza cubierta, cocina abierta, estudio y dormitorios.",
-  "precio": 60000,
-  "portada": "01",
-  "medios": [
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/01.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/02.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/03.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/04.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/05.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/06.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/07.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/08.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/09.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/10.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/11.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/12.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/13.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/14.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/15.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/16.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/17.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/18.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "foto",
-    "archivo": "/proyectos/casa-de-campo-120m2/19.webp",
-    "ancho": 788,
-    "alto": 1400
-   },
-   {
-    "tipo": "video",
-    "archivo": "/proyectos/casa-de-campo-120m2/20.mp4",
-    "poster": "/proyectos/casa-de-campo-120m2/20-poster.webp",
-    "ancho": 540,
-    "alto": 960
-   }
-  ]
- }
+  {
+    "slug": "cabina-ayangue",
+    "nombre": "Cabina Ayangue",
+    "lugar": "Ayangue, Santa Elena",
+    "categoria": "Vivienda",
+    "descripcion": "Casa en contenedor frente al mar, con terraza en la cubierta, baño completo y ventanales corredizos.",
+    "portada": "09",
+    "medios": [
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabina-ayangue/01.webp",
+        "ancho": 720,
+        "alto": 720
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabina-ayangue/02.webp",
+        "ancho": 1050,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabina-ayangue/03.webp",
+        "ancho": 1050,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabina-ayangue/04.webp",
+        "ancho": 1050,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabina-ayangue/05.webp",
+        "ancho": 1050,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabina-ayangue/06.webp",
+        "ancho": 1050,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabina-ayangue/07.webp",
+        "ancho": 1050,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabina-ayangue/08.webp",
+        "ancho": 1050,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabina-ayangue/09.webp",
+        "ancho": 1050,
+        "alto": 1400
+      },
+      {
+        "tipo": "video",
+        "archivo": "/proyectos/cabina-ayangue/10.mp4",
+        "poster": "/proyectos/cabina-ayangue/10-poster.webp",
+        "ancho": 540,
+        "alto": 960
+      },
+      {
+        "tipo": "video",
+        "archivo": "/proyectos/cabina-ayangue/11.mp4",
+        "poster": "/proyectos/cabina-ayangue/11-poster.webp",
+        "ancho": 540,
+        "alto": 960
+      }
+    ]
+  },
+  {
+    "slug": "la-aldea-olon",
+    "nombre": "La Aldea",
+    "lugar": "Olón, Santa Elena",
+    "categoria": "Turismo y hospedaje",
+    "descripcion": "Cabañas en contenedor junto a la playa: del montaje con grúa a la primera noche encendida.",
+    "portada": "10",
+    "medios": [
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/01.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/02.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/03.webp",
+        "ancho": 571,
+        "alto": 1023
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/04.webp",
+        "ancho": 567,
+        "alto": 1017
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/05.webp",
+        "ancho": 571,
+        "alto": 1021
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/06.webp",
+        "ancho": 575,
+        "alto": 506
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/07.webp",
+        "ancho": 570,
+        "alto": 1023
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/08.webp",
+        "ancho": 571,
+        "alto": 1022
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/09.webp",
+        "ancho": 571,
+        "alto": 1020
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/10.webp",
+        "ancho": 933,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/11.webp",
+        "ancho": 613,
+        "alto": 1003
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/la-aldea-olon/12.webp",
+        "ancho": 584,
+        "alto": 998
+      }
+    ],
+    "operando": true,
+    "credito": "Airbnb / Instagram",
+    "reserva_url": "https://www.instagram.com/la.aldea.olon/",
+    "reserva_texto": "Ver en Instagram"
+  },
+  {
+    "slug": "gas-plaza-riobamba",
+    "nombre": "Gas Plaza",
+    "lugar": "Riobamba",
+    "categoria": "Comercial",
+    "descripcion": "Plaza gastronómica de contenedores con pasaje adoquinado, locales y terraza.",
+    "portada": "02",
+    "medios": [
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/01.webp",
+        "ancho": 1054,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/02.webp",
+        "ancho": 1054,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/03.webp",
+        "ancho": 1050,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/04.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/05.webp",
+        "ancho": 1054,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/06.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/07.webp",
+        "ancho": 1054,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/08.webp",
+        "ancho": 1400,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/09.webp",
+        "ancho": 1054,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/10.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/11.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/12.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/13.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/gas-plaza-riobamba/14.webp",
+        "ancho": 1400,
+        "alto": 1054
+      }
+    ],
+    "credito": "Airbnb / Instagram"
+  },
+  {
+    "slug": "hamburguseria-riobamba",
+    "nombre": "Hamburguesería",
+    "lugar": "Riobamba",
+    "categoria": "Comercial",
+    "descripcion": "Restaurante en contenedor con cocina industrial, comedor interior y patio para eventos.",
+    "portada": "05",
+    "medios": [
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/hamburguseria-riobamba/01.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/hamburguseria-riobamba/02.webp",
+        "ancho": 933,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/hamburguseria-riobamba/03.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/hamburguseria-riobamba/04.webp",
+        "ancho": 1054,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/hamburguseria-riobamba/05.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/hamburguseria-riobamba/06.webp",
+        "ancho": 1054,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/hamburguseria-riobamba/07.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/hamburguseria-riobamba/08.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/hamburguseria-riobamba/09.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/hamburguseria-riobamba/10.webp",
+        "ancho": 1400,
+        "alto": 1054
+      }
+    ]
+  },
+  {
+    "slug": "oficina-gasolinera-riobamba",
+    "nombre": "Oficina de gasolinera",
+    "lugar": "Riobamba",
+    "categoria": "Comercial",
+    "descripcion": "Oficina en contenedor en voladizo sobre estructura de acero, encima de la tienda de la estación.",
+    "portada": "03",
+    "medios": [
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/oficina-gasolinera-riobamba/01.webp",
+        "ancho": 1050,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/oficina-gasolinera-riobamba/02.webp",
+        "ancho": 1400,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/oficina-gasolinera-riobamba/03.webp",
+        "ancho": 1400,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/oficina-gasolinera-riobamba/04.webp",
+        "ancho": 1400,
+        "alto": 1054
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/oficina-gasolinera-riobamba/05.webp",
+        "ancho": 933,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/oficina-gasolinera-riobamba/06.webp",
+        "ancho": 1050,
+        "alto": 1400
+      }
+    ]
+  },
+  {
+    "slug": "cabana-30m2",
+    "nombre": "Cabaña 30 m²",
+    "lugar": "Modelo listo para construir",
+    "categoria": "Modelos listos",
+    "descripcion": "Cabaña tipo Airbnb con jacuzzi exterior, cocina, sala y dormitorio.",
+    "producto": "m30-suite",
+    "precio": 23100,
+    "portada": "02",
+    "medios": [
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/01.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/02.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/03.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/04.webp",
+        "ancho": 780,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/05.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/06.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/07.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/08.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/09.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/10.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/11.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/12.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/cabana-30m2/13.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "video",
+        "archivo": "/proyectos/cabana-30m2/14.mp4",
+        "poster": "/proyectos/cabana-30m2/14-poster.webp",
+        "ancho": 540,
+        "alto": 960
+      }
+    ]
+  },
+  {
+    "slug": "casa-de-campo-120m2",
+    "nombre": "Casa de campo 120 m²",
+    "lugar": "Modelo listo para construir",
+    "categoria": "Modelos listos",
+    "descripcion": "Casa de campo equipada con terraza cubierta, cocina abierta, estudio y dormitorios.",
+    "producto": "c120-3d",
+    "precio": 72400,
+    "portada": "01",
+    "medios": [
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/01.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/02.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/03.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/04.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/05.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/06.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/07.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/08.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/09.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/10.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/11.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/12.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/13.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/14.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/15.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/16.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/17.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/18.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "foto",
+        "archivo": "/proyectos/casa-de-campo-120m2/19.webp",
+        "ancho": 788,
+        "alto": 1400
+      },
+      {
+        "tipo": "video",
+        "archivo": "/proyectos/casa-de-campo-120m2/20.mp4",
+        "poster": "/proyectos/casa-de-campo-120m2/20-poster.webp",
+        "ancho": 540,
+        "alto": 960
+      }
+    ]
+  }
 ]

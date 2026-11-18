@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { cuentaValida } from '@/lib/meta-cuentas'
 
-// Administrador de anuncios de AdsBoom: lee en vivo la cuenta publicitaria de Meta (no guarda nada).
+// Administrador de anuncios de AdsBoom: lee en vivo la cuenta publicitaria elegida en el CRM (?cuenta=act_…; sin ella, la predeterminada). No guarda nada.
 const GRAPH = 'https://graph.facebook.com/v22.0'
 const RANGOS = ['today', 'yesterday', 'last_7d', 'last_30d', 'last_90d', 'this_month', 'last_month', 'maximum']
 const NIVELES = ['campaign', 'adset', 'ad']
@@ -14,8 +15,7 @@ const RESULTADOS = [
 ]
 
 function env() {
-  const cuenta = process.env.META_AD_ACCOUNT_ID || ''
-  return { token: process.env.META_PAGE_ACCESS_TOKEN || '', cuenta: cuenta.startsWith('act_') ? cuenta : `act_${cuenta}` }
+  return { token: process.env.META_PAGE_ACCESS_TOKEN || '' }
 }
 
 async function graph(ruta: string, params: Record<string, string>, token: string) {
@@ -57,10 +57,12 @@ function resumir(fila: any) {
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const { token, cuenta } = env()
+  const { token } = env()
+  const sp = new URL(request.url).searchParams
+  let cuenta: string
+  try { cuenta = await cuentaValida(sp.get('cuenta')) } catch (e: any) { return NextResponse.json({ error: e.message }, { status: 400 }) }
   if (!token || cuenta === 'act_') return NextResponse.json({ error: 'Meta Ads no configurado (token o cuenta publicitaria)' }, { status: 400 })
 
-  const sp = new URL(request.url).searchParams
   const rango = RANGOS.includes(sp.get('rango') || '') ? sp.get('rango')! : 'last_30d'
   const nivel = NIVELES.includes(sp.get('nivel') || '') ? sp.get('nivel')! : 'campaign'
   const padre = sp.get('padre') // id de campaña (para conjuntos) o de conjunto (para anuncios)
@@ -96,7 +98,7 @@ export async function GET(request: NextRequest) {
     })).sort((a: any, b: any) => b.metricas.gasto - a.metricas.gasto || a.nombre.localeCompare(b.nombre))
 
     return NextResponse.json({
-      cuenta: { nombre: cuentaInfo.name, moneda: cuentaInfo.currency, estado: cuentaInfo.account_status,
+      cuenta: { id: cuenta, nombre: cuentaInfo.name, moneda: cuentaInfo.currency, estado: cuentaInfo.account_status,
         gastado_historico: num(cuentaInfo.amount_spent) / 100 },
       rango, nivel,
       total: total ? resumir(total.data?.[0] || {}) : null,

@@ -171,7 +171,9 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
       {ficha && <FichaPieza id={ficha} cerrar={() => setFicha('')} />}
       <Lecturas items={lecturas} titulo="¿Qué carruseles funcionan?" />
       {!piezas.length && !enviando.length && <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-muted">Aún no hay carruseles. Escribe el tema arriba y toca «Crear carrusel».</p>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Galería (Byron, 2026-11-02: «lo mismo con carruseles»): las láminas grandes arriba; debajo estado, cuenta y tema;
+          el resto en «Detalles y publicar», sin quitar nada */}
+      <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         {enviando.map((t, k) => (
           <div key={`envio-${k}`} className="overflow-hidden rounded-xl border border-accent/40 bg-white">
             <div className="flex aspect-[4/5] items-center justify-center bg-black p-6 text-center text-xs text-white/70"><span><Loader2 className="mx-auto mb-2 animate-spin" size={20} />Entrando a la cola…</span></div>
@@ -189,7 +191,7 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
                 <div className="flex aspect-[4/5] items-center justify-center bg-black p-6 text-center text-xs text-white/70">
                   {EN_PROCESO.includes(p.estado) ? <span><Loader2 className="mx-auto mb-2 animate-spin" size={20} />{p.estado === 'generando' ? `Ahora: ${e.progreso || 'armando las láminas'}` : pr.reel_de ? 'Espera a que su reel esté listo: se arma con su misma historia' : 'En cola en tu PC: empieza cuando termine lo que se está haciendo'}</span> : 'Sin láminas todavía'}
                 </div>)}
-              <div className="flex flex-1 flex-col gap-2 p-3">
+              <div className="flex flex-1 flex-col gap-1.5 p-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${estado.chip}`}>{estado.label}</span>
                 </div>
@@ -202,10 +204,14 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
                   {s.laminas ? <span className="text-[10px] text-text-muted">{s.laminas} láminas · {pr.formato || '4:5'}</span> : null}
                 </div>
                 {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} de="carruseles" />}
-                <p className="line-clamp-4 text-sm font-medium leading-snug">{pr.tema}</p>
+                <p className="line-clamp-3 text-xs font-medium leading-snug">{pr.tema}</p>
                 <button type="button" onClick={() => setFicha(p.id)} className="w-fit text-[11px] font-medium text-accent hover:underline">Ver ficha completa →</button>
                 {pr.rehacer_indicaciones && EN_PROCESO.includes(p.estado) && <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">Rehaciéndose con: «{pr.rehacer_indicaciones}»</p>}
                 {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
+                {p.caption && <p className="line-clamp-2 whitespace-pre-line text-[11px] text-text-muted">{p.caption}</p>}
+                <details className="rounded-md border border-border px-2 py-1 text-[11px]">
+                  <summary className="cursor-pointer font-medium text-text-muted">{listo ? 'Detalles y publicar' : 'Detalles'}</summary>
+                  <div className="grid gap-1.5 pt-1.5">
                 {s.por_que && <p className="text-[11px] text-text-muted">Por qué esta forma: {s.por_que}</p>}
                 {urls.length > 0 && (
                   <details className="rounded-md border border-border text-[11px]">
@@ -244,14 +250,16 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
                       </details>)}
                     <button onClick={() => aprobar(p)} disabled={!!ocupado} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white disabled:opacity-50">{ocupado === p.id + 'publicar' ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} {p.estado === 'pendiente' ? 'Cambiar cuenta o fecha' : 'Aprobar'}</button>
                   </div>
-                ) : p.caption ? <p className="line-clamp-3 whitespace-pre-line text-xs text-text-muted">{p.caption}</p> : null}
+                ) : p.caption ? <p className="whitespace-pre-line text-xs text-text-muted">{p.caption}</p> : null}
                 {['por_aprobar', 'error_generacion', 'pendiente'].includes(p.estado) && (
                   <div className="grid gap-1.5">
                     <textarea className={campo} rows={2} value={rehacer[p.id] || ''} onChange={(x) => setRehacer((r) => ({ ...r, [p.id]: x.target.value }))} placeholder="Para rehacer: qué cambiar (ej.: la portada no se entiende, menos texto en la 3, otro remate)" />
                   </div>)}
-                <div className="mt-auto flex flex-wrap gap-2 pt-1 text-xs">
-                  {['por_aprobar', 'error_generacion', 'pendiente'].includes(p.estado) && <button onClick={() => accion(p, 'regenerar')} disabled={!!ocupado} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 hover:border-accent disabled:opacity-50"><RotateCcw size={13} /> Rehacer</button>}
-                  {s.hoja && <a href={s.hoja} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 hover:border-accent"><Download size={13} /> Todas las láminas</a>}
+                  </div>
+                </details>
+                <div className="mt-auto flex flex-wrap gap-1.5 pt-0.5 text-[11px]">
+                  {['por_aprobar', 'error_generacion', 'pendiente'].includes(p.estado) && <button onClick={() => accion(p, 'regenerar')} disabled={!!ocupado} className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 hover:border-accent disabled:opacity-50"><RotateCcw size={13} /> Rehacer</button>}
+                  {s.hoja && <a href={s.hoja} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 hover:border-accent"><Download size={13} /> Todas las láminas</a>}
                   {['por_generar', 'por_aprobar', 'error_generacion', 'pendiente'].includes(p.estado) && <button onClick={() => accion(p, 'cancelar')} disabled={!!ocupado} className="ml-auto inline-flex items-center gap-1 text-red-600 disabled:opacity-50" aria-label="Cancelar"><XCircle size={14} /> Cancelar</button>}
                 </div>
               </div>

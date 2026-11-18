@@ -1,0 +1,132 @@
+{
+  "_leeme": "AiUDA · venta rápida (orden de Byron del 2026-11-10 vía sesión madre: «algo de venta rápida para no perder flujo de caja»). Cobro hoy con enlace de pago en la landing del producto (PayPhone, PayPal o transferencia; IVA incluido; recargo con tarjeta 0 %). Precios SOLO de catalogo_aiuda (precio_promo): nada inventado. Todo en pausa: Byron lo ve antes de activar.",
+  "recomendacion": {
+    "producto": "PACK_REELS_5 · Pack de 5 reels: $9,99 (normal $50, registrado $45). Segundo: EBOOK_N2 · Ebook nivel Estándar: $2,99 (normal $9).",
+    "por_que": [
+      "Es lo único de AiUDA con ticket bajo, precio de promoción real ya publicado y cobro en línea hoy: la landing /byroncujano/pack-reels-5 cobra $9,99 y /byroncujano/ebook-n2 cobra $2,99 (comprobado en vivo el 2026-11-10).",
+      "iAgente ($2.500 + $190/mes) y los cursos no son venta rápida: el único curso pagado (Taller de Prompting, $65 de $120) tuvo su precio de lanzamiento hasta el 2026-10-22 y hoy no tiene etapa vigente.",
+      "El pack de reels tiene el mayor salto de valor (de $50 a $9,99) y le sirve al mismo público de AiUDA (dueños de negocio que venden por WhatsApp e Instagram); el ebook a $2,99 es la compra por impulso.",
+      "Entrega: el pack sale en 7 días hábiles y el ebook en 5 (encargo al estudio, lib/pagina/pedidos.ts): se cobra hoy, se entrega después."
+    ],
+    "ventas_anteriores": "Ninguna registrada: pagina_compras 0 filas, academy_pagos 0, cobros solo una prueba de $1 de AiUDA (no es venta). No hay historial para comparar; la primera semana sirve de línea base."
+  },
+  "decide_byron": [
+    "Fecha límite: v1 dice «Hasta el 27 de noviembre» (mismo cierre que Black Friday de 321). Hoy el precio de promoción NO vence en el sistema: si dice que sí, se vuelve al precio normal el 28-nov (catalogo_aiuda.precio_promo) y se pone fecha de fin en Meta; si no, se quita la línea del creativo.",
+    "Palabras REELS y EBOOK en el agente de AiUDA (tipo producto, con su landing de pago): pedidas a la sesión del agente; sin ellas el anuncio no puede encenderse."
+  ],
+  "meta": {
+    "campana": "120249118803950186 «AiUDA · WhatsApp · arranque · nov-2026» · CBO $1,50/día · PAUSED (la existente)",
+    "conjunto": "120249139666840186 «AiUDA · venta rápida (reels $9,99 · ebook $2,99) · WhatsApp» · CONVERSATIONS · Ecuador 25-65 Advantage+ · PAUSED; comparte los $1,50 (CBO) de la campaña: Byron decide qué conjunto enciende.",
+    "destino": "WhatsApp con mensaje precargado (la palabra); el agente responde con el enlace de pago de la landing"
+  },
+  "referentes": [
+    {
+      "id": "R1",
+      "anunciante": "Autor.ia",
+      "anuncio": "«Tu libro completo desde US$ 9.99» y «2 minutos de tu tiempo · Tu libro desde US$ 9.99» (3 versiones activas)",
+      "senal": "producto personalizado de ticket bajo con el precio en el titular; varias versiones del mismo gancho",
+      "enlace": "https://www.facebook.com/ads/library/?id=1140304765185697"
+    },
+    {
+      "id": "R2",
+      "anunciante": "BE2UP (Brasil)",
+      "anuncio": "«Black November Be2Up 2026 | 50% OFF» · mentoría y curso de anuncios inmobiliarios · «Oferta limitada»",
+      "senal": "Black November para servicios de marketing, con fecha y oferta limitada",
+      "enlace": "https://www.facebook.com/ads/library/?id=1443912831258239"
+    },
+    {
+      "id": "R3",
+      "anunciante": "FT Education (Brasil)",
+      "anuncio": "«Black November: até 40% de desconto» (3 versiones)",
+      "senal": "el ahorro como titular, repetido en varias piezas",
+      "enlace": "https://www.facebook.com/ads/library/?id=1799130991197673"
+    },
+    {
+      "id": "R4",
+      "anunciante": "Vid-Ai 2.0",
+      "anuncio": "«Crea reels animados con IA»",
+      "senal": "reels como producto para negocios",
+      "enlace": "https://www.facebook.com/ads/library/?id=29048528754814251"
+    },
+    {
+      "id": "R5",
+      "anunciante": "Fran - Make the brand (España)",
+      "anuncio": "«Make The Brand – Marketing digital para todos» (varias versiones)",
+      "senal": "marketing de contenido accesible para pequeños negocios",
+      "enlace": "https://www.facebook.com/ads/library/?id=1676280530576368"
+    }
+  ],
+  "creativos": [
+    {
+      "id": "aiu-vr1-tachado",
+      "formato": "imagen 1080×1350",
+      "archivo": "png/v1-tachado.png",
+      "palabra": "REELS",
+      "catalogo": "PACK_REELS_5",
+      "angulo": "Ahorro con fecha: $50 tachado → $9,99, Black November.",
+      "referente": [
+        "R2",
+        "R3"
+      ],
+      "texto": "5 reels listos para publicar, sobre el tema que elijas, con guion, textos en pantalla y tu llamada a la acción. Antes $50, hoy $9,99 con IVA incluido. Te llegan en 7 días hábiles. Escríbenos REELS por WhatsApp y te mandamos el enlace de pago.",
+      "titulo": "5 reels por $9,99",
+      "revisa": "La línea «Hasta el 27 de noviembre» espera el sí de Byron (ver decide_byron).",
+      "meta_ad_id": "120249139685500186",
+      "image_hash": "0fd241838611a684ac48b49367edfd5c",
+      "estado_meta": "PAUSED"
+    },
+    {
+      "id": "aiu-vr2-cuenta",
+      "formato": "imagen 1080×1350",
+      "archivo": "png/v2-cuenta.png",
+      "palabra": "REELS",
+      "catalogo": "PACK_REELS_5",
+      "angulo": "La cuenta por unidad: $9,99 ÷ 5 = $2 por reel.",
+      "referente": [
+        "R1"
+      ],
+      "texto": "Cada reel te sale en $2: el pack de 5 cuesta $9,99 (precio normal $50), con IVA incluido. Sobre el tema que elijas y con tu llamada a la acción. Escríbenos REELS por WhatsApp.",
+      "titulo": "$2 por reel",
+      "revisa": "$2 = 9,99 / 5 = 1,998, redondeado.",
+      "meta_ad_id": "120249139687040186",
+      "image_hash": "cc54f2637cd9630f16171e1aa8a2d9cd",
+      "estado_meta": "PAUSED"
+    },
+    {
+      "id": "aiu-vr3-ebook",
+      "formato": "imagen 1080×1350",
+      "archivo": "png/v3-ebook.png",
+      "palabra": "EBOOK",
+      "catalogo": "EBOOK_N2",
+      "angulo": "Tu libro con tu nombre, por menos que un café.",
+      "referente": [
+        "R1"
+      ],
+      "texto": "Tu propio ebook, con tu nombre en la portada, sobre el tema que elijas: lo escribe y lo diseña nuestro estudio. PDF listo para regalar o vender. $2,99 (antes $9), IVA incluido. Escríbenos EBOOK por WhatsApp.",
+      "titulo": "Tu ebook por $2,99",
+      "revisa": "El título del libro de la portada es decorativo; características tal cual el catálogo.",
+      "meta_ad_id": "120249139688690186",
+      "image_hash": "14b87dc6e6b0465a4e30e5520708fa81",
+      "estado_meta": "PAUSED"
+    },
+    {
+      "id": "aiu-vr4-panaderia",
+      "formato": "imagen 1080×1350 (foto IA, fotos/generar.py)",
+      "archivo": "png/v4-panaderia.png",
+      "palabra": "REELS",
+      "catalogo": "PACK_REELS_5",
+      "angulo": "Situación con conflicto: la dueña del negocio no tiene tiempo de grabar.",
+      "referente": [
+        "R4",
+        "R5"
+      ],
+      "texto": "Haces el pan, atiendes, cobras… y encima hay que grabar reels. Nosotros te hacemos 5 por $9,99, sobre tu negocio y con tu llamada a la acción. IVA incluido. Escríbenos REELS por WhatsApp.",
+      "titulo": "5 reels por $9,99",
+      "revisa": "Foto generada con IA: no es una clienta real ni se dice que lo sea.",
+      "meta_ad_id": "120249139690830186",
+      "image_hash": "d44ee7d522be2492fa5c78aee7feeaff",
+      "estado_meta": "PAUSED"
+    }
+  ],
+  "regalos_y_palabras": "REELS y EBOOK (tipo producto, enlace a la landing de pago) pedidas a la sesión del agente de AiUDA el 2026-11-10."
+}

@@ -1,0 +1,33 @@
+{
+  "_leeme": "Lo creado en Meta para la pauta de Black Friday de 321 (sesión «Anuncios 321», 2026-11-08). Cuenta Le Paysage Properties. Todo en BORRADOR o sin gasto: nada se activa sin el «dale» de Byron.",
+  "cuenta": "459024445362530",
+  "pagina": "108060001396487",
+  "instagram": "17841445688986577",
+  "pixel": "698958766431367",
+  "dataset_mensajes": { "id": "1708446220938385", "eventos": ["LeadSubmitted", "QualifiedLead", "Purchase"], "estado": "en vivo desde 2026-11-08 (madre); 0 eventos hasta activar anuncios" },
+  "campana": { "id": "120253315270090220", "nombre": "321 · Black Friday cargotectura 2026 · WhatsApp · pauta", "objetivo": "OUTCOME_ENGAGEMENT", "fin": "2026-11-27T23:59:00-05:00", "estado": "borrador; espera el «dale» de Byron" },
+  "conjunto": { "id": "120253317532430220", "presupuesto_diario_usd": 3, "fin": "2026-11-27T23:59:00-05:00", "optimiza": "CONVERSATIONS (WhatsApp)", "publico": "Ecuador 25–65, Advantage+ con los 4 públicos tibios como sugerencia" },
+  "anuncios": {
+    "bf-ticket": "120253317533690220", "bf-plano": "120253317534350220", "bf-ceo": "120253317534760220",
+    "bf-fecha": "120253317535360220", "bf-perfil": "120253317535890220", "bf-costos": "120253317536240220",
+    "bf-calculadora": "120253317536610220", "bf-glamping": "120253317536770220", "bf-cronograma": "120253317537140220"
+  },
+  "publicos": {
+    "ig_interacciones_365": "120253315068320220",
+    "pagina_interacciones_365": "120253315070790220",
+    "web_todos_180": "120253315074970220",
+    "web_cargotectura_180": "120253315077610220",
+    "lista_crm": "sin crear: falta el sí de Byron para subir los teléfonos (cifrados) a Meta"
+  },
+  "creativos": {
+    "bf-ticket": "1157149700302993",
+    "bf-plano": "1813452946585768",
+    "bf-ceo": "1589768653179490",
+    "bf-fecha": "1500774941983251",
+    "bf-perfil": "2265285577528823",
+    "bf-costos": "3335936169924929",
+    "bf-calculadora": "29623631033900872",
+    "bf-glamping": "1611900736860578",
+    "bf-cronograma": "1472877934969913"
+  }
+}

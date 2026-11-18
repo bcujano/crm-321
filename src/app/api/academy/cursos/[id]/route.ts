@@ -5,6 +5,7 @@ import { completar } from '@/lib/academy/servidor'
 import { payphoneConfigurado } from '@/lib/academy/payphone'
 import { verificarPublicacion } from '@/lib/academy/servidor'
 import type { Curso } from '@/lib/academy/tipos'
+import { refrescarPrecios } from '@/lib/precios/servidor'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -57,6 +58,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
     const borrar = (actuales || []).map((a) => a.id).filter((x) => !conservar.includes(x))
     if (borrar.length) await db.from('academy_precios').delete().in('id', borrar)
     if (filas.length) { const { error: e2 } = await db.from('academy_precios').upsert(filas); if (e2) return NextResponse.json({ error: e2.message }, { status: 500 }) }
+    refrescarPrecios()
   }
   if (Array.isArray(b.fechas)) {
     const filas = b.fechas.filter((f: Record<string, unknown>) => f.inicio).map((f: Record<string, unknown>) => ({

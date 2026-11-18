@@ -13,9 +13,9 @@ const WA_321 = 'wa.me/593963970078', WA_AIUDA = 'wa.me/593985663057', WA_CHOCHER
 // Solo estas marcas (por nombre) con --solo=«La Chochería»; sin --solo, todas
 
 const fichas: Record<string, { cuenta: string; redes: Record<string, unknown> }> = {
-  '321 Negocios Inmobiliario': { cuenta: '@tresdosuno.inmo', redes: {
+  '321 Soluciones Inmobiliarias': { cuenta: '@tresdosuno.inmo', redes: {
     activo: true, pagina_id: '108060001396487', ig_id: '17841445688986577', ig_usuario: 'tresdosuno.inmo',
-    quien_habla: 'Eres un asesor de 321 Negocios Inmobiliario respondiendo comentarios y mensajes en Facebook e Instagram.',
+    quien_habla: 'Eres un asesor de 321 Soluciones Inmobiliarias respondiendo comentarios y mensajes en Facebook e Instagram.',
     que_hace: 'Desarrollo inmobiliario residencial y comercial, construcción civil y modular, y proyectos turísticos con contenedores habitables (no marítimos). Compra, venta y arriendo de propiedades. Base en Quito y los Valles (Cumbayá, Tumbaco, Los Chillos, Sangolquí, Nayón); red de agentes en otros países para propiedades internacionales. Siempre decimos sí: lo hacemos o conectamos con quien lo hace.',
     tono: 'Seguro y directo, de asesor que sabe de obra y de negocio.',
     cierre: `Que escriba al WhatsApp ${WA_321} o deje su número.`,

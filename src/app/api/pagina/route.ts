@@ -13,6 +13,7 @@ import { avisoDe } from '@/lib/pagina/aviso-banco'
 import { diagnosticoDe } from '@/lib/pagina/diagnostico'
 import { confirmarCompra, enlaceArchivo, entregar, entregarAprobado } from '@/lib/pagina/compras'
 import { SECCIONES, TEMAS, type Ajustes, type Contenido, type FotoGaleria, type Logo, type Textos } from '@/lib/pagina/tipos'
+import { refrescarPrecios } from '@/lib/precios/servidor'
 
 const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
 const num = (v: unknown, min: number, max: number) => Math.min(max, Math.max(min, Number(v) || 0))
@@ -99,6 +100,7 @@ function limpiarAjustes(a: Partial<Ajustes> | undefined): Ajustes {
     },
     whatsapp: txt(x.whatsapp, 20).replace(/\D/g, ''),
     mensaje_whatsapp: txt(x.mensaje_whatsapp, 300),
+    pixel_id: txt(x.pixel_id, 20).replace(/\D/g, ''),
     iva_pct: num(x.iva_pct, 0, 30),
     recargo_tarjeta_pct: num(x.recargo_tarjeta_pct, 0, 20),
     // Las demos no se abren desde el panel hasta terminar el aislamiento entre empresas (doc 35 §5).
@@ -173,6 +175,7 @@ export async function POST(request: NextRequest) {
     if (!Object.keys(cambios).length) return NextResponse.json({ error: 'Nada que cambiar' }, { status: 400 })
     const { data, error } = await r.db.from('catalogo_aiuda').update(cambios).eq('id', id).select('*').maybeSingle()
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    refrescarPrecios()
     return NextResponse.json({ ok: true, item: data })
   }
 

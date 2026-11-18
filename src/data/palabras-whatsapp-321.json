@@ -1,0 +1,158 @@
+{
+  "_leeme": "Palabras clave que las piezas de 321 piden escribir por WhatsApp (+593 96 397 0078), orgánico de @tresdosuno.inmo y anuncios a WhatsApp (ola 2, scripts/anuncios/321/ola2/ola2.json). Cuando el cliente escribe solo la palabra (con o sin saludo), el agente de 321 recibe la promesa de la pieza y cómo cumplirla (lib/palabras-whatsapp.ts → /api/agente/contexto). Las cifras NO van aquí: «precios» son códigos de la lista única de precios (lib/precios), que se leen en vivo; salen del CATÁLOGO 321 que el agente ya recibe y de los datos que se adjuntan (AirROI). black_friday = la pieza habla del Black Friday; terminado el 28-nov el agente da el precio normal. Las 7 palabras de redes (src/data/black-friday-palabras.json) también se reconocen.",
+  "palabras": [
+    {
+      "palabra": "MAR",
+      "black_friday": true,
+      "promesa": "cuánto factura de verdad un alojamiento en su playa y el precio de la suite de lujo de 60 m² en la Costa",
+      "entrega": "Pregunta en qué playa piensa construir. Con esa playa da la mediana y el 25 % que más factura del ingreso mensual (DATOS DE MERCADO de abajo, con «dato del mercado, no garantía»). Da el precio de lujo Costa de la «Suite 60 · 1 dormitorio amplio» del CATÁLOGO + IVA, más el transporte por contenedor fuera de Quito que dice el catálogo, y el descuento de Black Friday si sigue vigente.",
+      "datos": [
+        "airroi"
+      ]
+    },
+    {
+      "palabra": "CERCA",
+      "black_friday": false,
+      "promesa": "si su patio da para una suite de 30 m² y cuánto cuesta",
+      "entrega": "Explica que una suite de 30 m² (Módulo 30 · 1 suite) ocupa un contenedor de 40 pies y pregunta las medidas aproximadas del patio y si un camión puede llegar. Da el precio de lujo Sierra del «Módulo 30 · 1 suite» del CATÁLOGO + IVA, a precio normal (esta pieza no es de Black Friday)."
+    },
+    {
+      "palabra": "ESTUDIO",
+      "black_friday": true,
+      "promesa": "el precio de la oficina de lujo de 30 m² con baño para su patio en la Sierra",
+      "entrega": "Da el precio de lujo Sierra de la «Oficina 30» del CATÁLOGO + IVA y, si el Black Friday sigue vigente, el 5 % de descuento de los módulos de 30 m². Pregunta para qué la usaría (estudio, consultorio, oficina) y si el camión llega a su patio."
+    },
+    {
+      "palabra": "LUJO",
+      "black_friday": false,
+      "promesa": "el cotizador de construcción de lujo llave en mano",
+      "entrega": "Da el precio del CATÁLOGO de «Construcción llave en mano de lujo (Sierra)» por m² + IVA y aclara lo que el catálogo dice (sin terreno, el precio final sale por presupuesto). Pregunta ciudad y metros aproximados para preparar su cotización y ofrece la videollamada con Byron."
+    },
+    {
+      "palabra": "TOTAL",
+      "black_friday": true,
+      "promesa": "la cuenta línea por línea para su zona: catálogo + flete − Black Friday",
+      "entrega": "Pregunta qué módulo quiere y en qué ciudad. Arma la cuenta en líneas separadas solo con cifras del CATÁLOGO: precio del módulo en su región + IVA; transporte, logística y maniobras por contenedor si es fuera de Quito y los valles; y el descuento de Black Friday si sigue vigente. Cada línea con su cifra; no redondees."
+    },
+    {
+      "palabra": "PLAYA",
+      "black_friday": false,
+      "promesa": "los datos de AirROI de su playa",
+      "entrega": "Pregunta en qué playa o ciudad. Da la tarifa por noche, la ocupación y el ingreso mensual (mediana y 25 % que más factura) de esa ciudad de los DATOS DE MERCADO de abajo, con la fuente y «dato del mercado, no garantía». Si su playa no está en la lista, dilo y ofrece la más cercana que sí esté."
+    },
+    {
+      "palabra": "LOTE",
+      "black_friday": false,
+      "promesa": "qué revisar en su lote antes de construir",
+      "entrega": "Dale la lista de lo que hay que revisar: acceso para el camión y la grúa, lo que permite el municipio en ese predio, servicios (agua, luz, alcantarillado) y la pendiente. Ofrece la factibilidad completa con el precio de PRECIOS DE ESTA PIEZA. Pregunta dónde está el lote.",
+      "precios": [
+        "FACTIBILIDAD"
+      ]
+    },
+    {
+      "palabra": "SEMANAS",
+      "black_friday": true,
+      "promesa": "el cronograma de su suite: semanas de fábrica e instalación con el terreno listo",
+      "entrega": "Explica el cronograma de la pieza: 4 semanas de fábrica y 1 de instalación, contadas desde que el terreno está listo y el diseño aprobado. Si el cliente no tiene terreno, no le prometas fechas. Da el precio de lujo Sierra de la «Suite 60 · 1 dormitorio amplio» del CATÁLOGO + IVA con el descuento de Black Friday si sigue vigente."
+    },
+    {
+      "palabra": "VALLE",
+      "black_friday": false,
+      "promesa": "el precio de la casa de 60 m² y 2 dormitorios para su terreno en la Sierra",
+      "entrega": "Da el precio de lujo Sierra de la «Casa 60 · 2 dormitorios» del CATÁLOGO + IVA, a precio normal. Pregunta en qué valle o ciudad está su terreno y si el camión llega."
+    },
+    {
+      "palabra": "LLAVE",
+      "black_friday": false,
+      "promesa": "el cotizador de su casa llave en mano",
+      "entrega": "Da el precio del CATÁLOGO de «Construcción llave en mano de lujo (Sierra)» por m² + IVA con su aclaración. Pregunta ciudad, metros y si tiene terreno para preparar su cotización, y ofrece la videollamada con Byron."
+    },
+    {
+      "palabra": "HORNO",
+      "black_friday": false,
+      "promesa": "cómo hacemos la casa contenedor en la Costa para que no sea un horno",
+      "entrega": "Explica en pocas líneas cómo se hace en la Costa: techo frío con una segunda cubierta ventilada encima del contenedor, espuma aislante pegada a la chapa, base elevada 0,60 m del suelo y ventanas altas para que salga el aire caliente. Luego pregunta en qué playa o ciudad y para qué la quiere."
+    },
+    {
+      "palabra": "VALOR",
+      "black_friday": false,
+      "promesa": "la estimación de valor o el avalúo de su propiedad",
+      "entrega": "Pregunta qué propiedad es y dónde. Ofrece las dos opciones con los precios de PRECIOS DE ESTA PIEZA: la estimación de valor (rápida) y el avalúo comercial (completo).",
+      "precios": [
+        "ESTIMACION_VALOR",
+        "AVALUO"
+      ]
+    },
+    {
+      "palabra": "SOL",
+      "black_friday": false,
+      "promesa": "el cotizador de su casa",
+      "entrega": "Pregunta qué casa quiere (metros y dormitorios), dónde y si tiene terreno. Con eso da el precio de la casa de cargotectura de lujo de su región del CATÁLOGO + IVA, o el de «Construcción llave en mano de lujo (Sierra)» por m² si es construcción tradicional."
+    },
+    {
+      "palabra": "INFORME",
+      "black_friday": false,
+      "promesa": "el Informe del predio de su terreno en Quito, que le llega hoy",
+      "entrega": "Pide la dirección o la clave catastral de su terreno y confirma que está en el Distrito Metropolitano de Quito (si no, dile con amabilidad que el informe solo sirve para Quito). Da el precio de PRECIOS DE ESTA PIEZA. Explica que es un PDF con propietario, catastro, normativa (zonificación, COS, pisos, retiros), capacidad edificatoria, valor del suelo municipal, avalúo municipal y riesgos que publica el Municipio, sacado de los datos abiertos del Municipio de Quito y del SRI; que no reemplaza el IRM oficial ni un avalúo firmado; y que le llega hoy una vez pagado. El pago es con el enlace que le envía el equipo: no inventes enlaces.",
+      "precios": [
+        "INFORME_LOTE"
+      ]
+    },
+    {
+      "palabra": "APORTE",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "que su terreno puede entrar como aporte a un proyecto de 321 (321 diseña, construye y vende; el dueño participa de lo que produce) y que la forma de participar se define con los números de su lote",
+      "entrega": "Confirma en una línea que su terreno puede entrar como aporte y que la forma de participar se define con los números de su lote. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "POTENCIAL",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "una revisión sin costo de qué se puede construir en su terreno (usos, alturas y edificabilidad), solo para terrenos de Quito, para ver si le conviene venderlo, permutarlo o aportarlo",
+      "entrega": "Dile que en Quito revisamos sin costo qué se puede construir con la ubicación o la clave catastral, y que esa revisión la hace un especialista de 321 cuando tenga sus datos. Fuera de Quito no ofrezcas la revisión. No des avalúos ni precios. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "PARADO",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "una respuesta honesta sobre si su terreno heredado o guardado encaja como aporte a un proyecto inmobiliario; no todos encajan",
+      "entrega": "Dile con honestidad que no todos los terrenos encajan y que con sus datos le decimos si el suyo sí. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "SOCIO",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "el método de 321 para desarrollar con su terreno como aporte: primero se vende en planos, después se construye",
+      "entrega": "Explica en una línea el método: primero se vende en planos y después se construye; su terreno entra como aporte y participa de lo que produce. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "CALIFICA",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "saber si su terreno califica para un proyecto de 321 con tres datos: dónde está, de qué tamaño es y si tiene escrituras al día a su nombre",
+      "entrega": "Dile que con sus datos le respondes con honestidad si su terreno califica. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "OPCIONES",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "que hay más de una forma de sacarle valor a su terreno (aporte con participación, permuta por unidades o venta) y que se le ayuda a ver cuál le conviene",
+      "entrega": "Dile que cuál le conviene depende de la zona, el tamaño y lo que se puede construir, y que eso lo define el especialista con sus datos. No digas qué recibiría en cada forma. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "OBRA",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "que si él pone el terreno, 321 pone el diseño, los permisos, la construcción y la venta, y él participa de lo que produce",
+      "entrega": "Confirma que 321 gestiona todo (diseño, permisos, construcción y venta) y que la forma de participar se define con los números de su lote. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    },
+    {
+      "palabra": "PROYECTO",
+      "black_friday": false,
+      "familia": "aporte_terreno",
+      "promesa": "revisar qué se puede construir en su terreno según la normativa y, si encaja, que entre como aporte a un proyecto que 321 diseña, construye y vende",
+      "entrega": "Dile que revisamos qué se puede construir en su terreno y, si encaja, puede entrar como aporte. Es un dueño de terreno (APORTANTE): aplica «Aportantes de terreno» de la sección 4. Pide juntos, en una sola pregunta, lo que falte: ubicación exacta (pin de Google Maps o dirección), tamaño en m², si tiene escrituras a su nombre, si está vacío o con construcción y el precio que espera por su terreno."
+    }
+  ]
+}

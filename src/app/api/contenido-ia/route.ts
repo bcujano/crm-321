@@ -4,10 +4,15 @@ import { clienteDe } from '@/lib/cliente-empresa'
 import { config } from '@/lib/automatizaciones'
 import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
 import { palabraDelTexto } from '@/lib/palabra-clave'
-import { dmConEnlace, entregablesDeMarca, listarEntregables } from '@/lib/entregables'
+import { dmConEnlace, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
+import { aplicarMarca, fichaPorCuenta, fichasDeMarca, puedeSalirPor, reglasDe } from '@/lib/marketing/marcas'
+import { limpiarCuentasExtra, propagarACuentasExtra } from '@/lib/marketing/cuentas-extra'
+import { motivoReferentes } from '@/lib/marketing/referentes'
+import { rellenarAgenda } from '@/lib/marketing/produccion-continua'
+import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
 import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
@@ -64,11 +69,14 @@ function parametrosDe(body: any) {
         publico: String(body.estrategia.publico || '').trim().slice(0, 200), dolor: String(body.estrategia.dolor || '').trim().slice(0, 200),
         llamada: ['comentar', 'whatsapp', 'enlace'].includes(body.estrategia.llamada) ? body.estrategia.llamada : 'comentar' } } : {}),
       // Lo adjuntado desde la Biblioteca del Estudio, ya resuelto (texto y enlaces), para que el agente no dependa de consultas extra
-      ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown; urls?: unknown }) => ({
+      ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown; urls?: unknown; referente?: { obra?: unknown; cuenta?: unknown } | null }) => ({
         tipo: String(a.tipo || 'elemento').slice(0, 20), nombre: String(a.nombre || '').slice(0, 140), texto: String(a.texto || '').slice(0, 4000),
         url: typeof a.url === 'string' && /^https:\/\//.test(a.url) ? a.url.slice(0, 800) : undefined,
         // las láminas de un carrusel de referencia (2026-10-28)
-        ...(Array.isArray(a.urls) ? { urls: a.urls.map(String).filter((u: string) => /^https:\/\//.test(u)).slice(0, 20).map((u: string) => u.slice(0, 800)) } : {}) })) } : {}),
+        ...(Array.isArray(a.urls) ? { urls: a.urls.map(String).filter((u: string) => /^https:\/\//.test(u)).slice(0, 20).map((u: string) => u.slice(0, 800)) } : {}),
+        // obra de otra empresa (2026-11-07): el motor exige «referencia local» en la lámina que la use, la línea del caption y parametros.referentes
+        ...(a.referente && typeof a.referente.obra === 'string' && a.referente.obra.trim()
+          ? { referente: { obra: a.referente.obra.trim().slice(0, 120), cuenta: String(a.referente.cuenta || '').trim().slice(0, 40) || null } } : {}) })) } : {}),
       // Controles de cada motor: solo listas de nombres cortos (el motor ignora lo que no conoce)
       ...(body.hf_config && typeof body.hf_config === 'object' ? { hf_config: {
         ejemplo: String(body.hf_config.ejemplo || '').slice(0, 60), subtitulos: String(body.hf_config.subtitulos || 'motor').slice(0, 60),
@@ -165,6 +173,15 @@ export async function POST(request: NextRequest) {
         // Lo que la fábrica necesita (entregables reales, palabras y dibujos ya usados, marca de agua, estilo aprobado): un solo lugar (lib/marketing/fabrica.ts)
         const errFabrica = await prepararParaFabrica(db, parametros as Record<string, unknown>, { marca_agua: body.marca_agua, sin_marca_agua: !!body.sin_marca_agua })
         if (errFabrica) return NextResponse.json({ error: errFabrica }, { status: 400 })
+        // Cuentas adicionales (Byron, 2026-11-17): la principal da la marca; en las demás se publica una copia cuando la principal sale (lib/marketing/cuentas-extra.ts)
+        const extrasPedidas = limpiarCuentasExtra(body.cuentas_extra, (parametros as { cuenta_ig?: string }).cuenta_ig)
+        if (extrasPedidas.length) {
+          if (!(parametros as { cuenta_ig?: string }).cuenta_ig) return NextResponse.json({ error: 'Elige primero la cuenta principal: da la marca al reel. Las demás reciben una copia.' }, { status: 400 })
+          const fichasExtra = await fichasDeMarca(db)
+          const sinFicha = extrasPedidas.filter((ig) => !fichaPorCuenta(fichasExtra, ig))
+          if (sinFicha.length) return NextResponse.json({ error: 'Una de las cuentas adicionales no tiene su ficha de marca en la Biblioteca: no se puede publicar por ella.' }, { status: 400 })
+          ;(parametros as Record<string, unknown>).cuentas_extra = extrasPedidas
+        }
         if (parametros.origen === 'tema' && (parametros as { motor_imagen?: string }).motor_imagen !== 'carrusel') {   // el carrusel lo hace la PC (plan Max): no gasta API
           // Control de gasto: el reel no se crea si su estimado pasa el tope por reel o el tope del mes.
           const p = parametros as { duracion_s?: number; nivel?: string }
@@ -182,9 +199,12 @@ export async function POST(request: NextRequest) {
           (parametros as Record<string, unknown>).publicar_al_terminar = { aprobado_por: auth.agent.id, cuando: new Date().toISOString() }
         }
         const partes = ['hyperframes', 'remotion'].includes(String((parametros as { motor_imagen?: string }).motor_imagen)) ? Math.min(6, Math.max(1, Number(body.partes) || 1)) : 1
-        const serie = partes > 1 ? { id: crypto.randomUUID(), nombre: String(body.serie_nombre || '').trim().slice(0, 80) || String((parametros as { tema?: string }).tema || '').slice(0, 60), total: partes } : null
+        // Con votación (2026-11-01) solo se encarga la parte 1: cada parte siguiente sale de lo que vota el público (lib/marketing/series-votacion.ts)
+        const votacion = partes > 1 && body.votacion === true
+        const serie = partes > 1 ? { id: crypto.randomUUID(), nombre: String(body.serie_nombre || '').trim().slice(0, 80) || String((parametros as { tema?: string }).tema || '').slice(0, 60), total: partes,
+          ...(votacion ? { votacion: true } : {}) } : null
         const base = Date.now()
-        const filas = Array.from({ length: partes }, (_, k) => ({
+        const filas = Array.from({ length: votacion ? 1 : partes }, (_, k) => ({
           origen: 'ia',
           estado: 'por_generar',
           linea,
@@ -228,7 +248,7 @@ export async function POST(request: NextRequest) {
             } catch { aviso_render = 'No se pudo avisar a GitHub: empezará en la próxima corrida horaria.' }
           }
         }
-        return NextResponse.json({ pieza: data, partes: creadas?.length || 1, aviso_render })
+        return NextResponse.json({ pieza: data, partes: creadas?.length || 1, aviso_render, ...(votacion ? { votacion: true, total: partes } : {}) })
       }
 
       case 'estudio_topes': {
@@ -243,8 +263,11 @@ export async function POST(request: NextRequest) {
         if (!id || !/^\d{8,25}$/.test(String(cuenta_ig || ''))) return NextResponse.json({ error: 'Elige la cuenta de Instagram' }, { status: 400 })
         const programada = !cuando || cuando === 'ahora' ? ahora : new Date(cuando).toISOString()
         if (programada === 'Invalid Date' || Number.isNaN(Date.parse(programada))) return NextResponse.json({ error: 'Fecha inválida' }, { status: 400 })
-        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption,propiedad_nombre').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
         if (!pz) return NextResponse.json({ error: 'La pieza ya no está lista para publicar' }, { status: 409 })
+        // Referentes (2026-11-07): con fotos de una obra que no es de 321 y sin su etiqueta, su línea o parametros.referentes, no se programa
+        const motivoRef = motivoReferentes(pz)
+        if (motivoRef) return NextResponse.json({ error: motivoRef }, { status: 400 })
         // Si el reel pide comentar una palabra, tiene que entregar algo REAL (Byron, 2026-10-26): sin entregable no se publica
         const parPz = (pz.parametros || {}) as { palabra_clave?: string; mensaje_dm?: string; entregable?: { id: string } }
         const palabraPz = parPz.palabra_clave || palabraDelTexto(pz.caption)
@@ -252,10 +275,17 @@ export async function POST(request: NextRequest) {
         const entregable = idEntregable ? (await listarEntregables(db)).find((e) => e.id === idEntregable) : undefined
         if (palabraPz && !entregable) return NextResponse.json({ error: `Este reel pide comentar «${palabraPz}»: elige qué se le entrega a quien comente (curso, ebook, página o asesor por WhatsApp).` }, { status: 400 })
         const dmBase = (typeof body.mensaje_dm === 'string' && body.mensaje_dm.trim()) || parPz.mensaje_dm || ''
+        const extrasPublicar = limpiarCuentasExtra(body.cuentas_extra, String(cuenta_ig))
+        if (extrasPublicar.length) {
+          const fichasP = await fichasDeMarca(db)
+          if (extrasPublicar.some((ig) => !fichaPorCuenta(fichasP, ig))) return NextResponse.json({ error: 'Una de las cuentas adicionales no tiene su ficha de marca en la Biblioteca.' }, { status: 400 })
+        }
         const { data, error } = await db.from('publicaciones_programadas').update({
           estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, fecha_programada: programada, intentos: 0, updated_at: ahora,
           plataformas: facebook && pagina_id ? ['instagram', 'facebook'] : ['instagram'],
           parametros: { ...(pz.parametros || {}), cuenta_ig: String(cuenta_ig), ...(pagina_id ? { pagina_id: String(pagina_id) } : {}),
+            // Cuentas adicionales elegidas al publicar: salen como copias cuando la principal sale (el publicador las crea y revisa la regla de marca de cada una)
+            ...(Array.isArray(body.cuentas_extra) ? { cuentas_extra: extrasPublicar } : {}),
             // Colaboradores (2026-10-26): hasta 3 cuentas de Instagram invitadas a co-publicar el reel (Meta: parámetro collaborators)
             ...(Array.isArray(body.colaboradores) ? { colaboradores: body.colaboradores.map((x: unknown) => String(x).replace(/^@/, '').trim().toLowerCase()).filter((x: string) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
             // Personas etiquetadas en las láminas de un carrusel (2026-10-30): cuenta, lámina y punto (0–1) donde va la etiqueta (Meta: user_tags).
@@ -283,6 +313,9 @@ export async function POST(request: NextRequest) {
       }
 
       case 'aprobar': {
+        const { data: rev } = await db.from('publicaciones_programadas').select('caption,propiedad_nombre,parametros').eq('id', body.id).maybeSingle()
+        const motivoRef = rev ? motivoReferentes(rev) : null
+        if (motivoRef) return NextResponse.json({ error: motivoRef }, { status: 400 })
         const { data, error } = await db.from('publicaciones_programadas')
           .update({ estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, intentos: 0, updated_at: ahora })
           .eq('id', body.id).eq('estado', 'por_aprobar').select()
@@ -337,9 +370,26 @@ export async function POST(request: NextRequest) {
         // Etiqueta (ads / orgánico) y cuenta de la pieza, en cualquier estado (también publicada: sirve para medir). Marcar «ads» una pieza que
         // aún se está haciendo la deja aprobada de antemano: sale apenas el estudio la termina. Solo un administrador.
         if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede etiquetar contenido' }, { status: 403 })
-        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado').eq('id', body.id).maybeSingle()
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption,generacion').eq('id', body.id).maybeSingle()
         if (!pz) return NextResponse.json({ error: 'No encontré esa pieza' }, { status: 404 })
         const par = { ...((pz.parametros as Record<string, unknown>) || {}) }
+        // Cambio de cuenta (2026-10-31): solo si la pieza puede salir por la nueva (su marca de agua y lo que dice el video son de esa marca)
+        if (body.cuenta_ig !== undefined && body.cuenta_ig !== '' && body.cuenta_ig !== par.cuenta_ig) {
+          const nueva = fichaPorCuenta(await fichasDeMarca(db), String(body.cuenta_ig))
+          if (!nueva) return NextResponse.json({ error: 'Esa cuenta no tiene su ficha de marca en la Biblioteca' }, { status: 400 })
+          const hecha = ['por_aprobar', 'pendiente', 'publicado', 'error'].includes(String(pz.estado))
+          const motivo = hecha ? puedeSalirPor(pz as never, nueva) : null
+          if (motivo) return NextResponse.json({ error: motivo }, { status: 409 })
+          par.marca_id = nueva.id
+          par.reglas_marca = reglasDe(nueva)
+          if (!hecha) {   // si aún no se hizo, sale con la marca de agua y los entregables de la cuenta nueva
+            par.cuenta_ig = nueva.contenido.redes!.ig_id
+            delete par.marca_agua
+            const e = await aplicarMarca(db, par, { marca_id: nueva.id })
+            if (e) return NextResponse.json({ error: e }, { status: 400 })
+          }
+        }
+        if (body.cuenta_ig === '') return NextResponse.json({ error: 'Cada pieza sale por la cuenta de su marca: elige una, no se puede dejar sin cuenta' }, { status: 400 })
         if (Array.isArray(body.etiquetas)) {
           const et = limpiarEtiquetas(body.etiquetas)
           if (et.length) par.etiquetas = et
@@ -355,8 +405,20 @@ export async function POST(request: NextRequest) {
             else delete par.pagina_id
           } else return NextResponse.json({ error: 'Cuenta no válida' }, { status: 400 })
         }
+        // Cuentas adicionales (2026-11-17): se pueden cambiar en cualquier momento; si la pieza ya salió, las copias se crean de una vez
+        let extrasAhora: string[] = []
+        if (body.cuentas_extra !== undefined) {
+          const extras = limpiarCuentasExtra(body.cuentas_extra, par.cuenta_ig as string | undefined)
+          if (extras.length) {
+            const fichasE = await fichasDeMarca(db)
+            if (extras.some((ig) => !fichaPorCuenta(fichasE, ig))) return NextResponse.json({ error: 'Una de las cuentas adicionales no tiene su ficha de marca en la Biblioteca.' }, { status: 400 })
+            par.cuentas_extra = extras
+            extrasAhora = extras
+          } else delete par.cuentas_extra
+        }
         const { data, error } = await db.from('publicaciones_programadas').update({ parametros: par, updated_at: ahora }).eq('id', body.id).select().single()
         if (error) throw error
+        if (extrasAhora.length && String(pz.estado) === 'publicado') await propagarACuentasExtra(db, data, await fichasDeMarca(db), { id: auth.agent.id, nombre: auth.agent.nombre })
         await registrarEvento(db, body.id, 'etiquetada', { etiquetas: par.etiquetas || [], cuenta_ig: par.cuenta_ig || null, aprobada_de_antemano: !!par.publicar_al_terminar }, { id: auth.agent.id })
         return NextResponse.json({ pieza: data })
       }
@@ -436,6 +498,72 @@ export async function POST(request: NextRequest) {
         const { error } = await db.from('contenido_reglas').delete().eq('id', body.id)
         if (error) throw error
         return NextResponse.json({ ok: true })
+      }
+
+      case 'produccion_continua': {
+        // Producción continua (2026-10-31): los turnos de cada marca y cuántos de los próximos días tienen cada turno cubierto
+        const { data: marcas } = await db.from('estudio_biblioteca').select('id,nombre,contenido').eq('tipo', 'marca')
+        const { data: ag } = await db.from('publicaciones_programadas').select('fecha_programada,tipo,estado,cuenta:parametros->>cuenta_ig')
+          .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicando', 'publicado']).gte('fecha_programada', ahora).lte('fecha_programada', new Date(Date.now() + 8 * 86400e3).toISOString())
+        const { data: est } = await db.from('estudio_biblioteca').select('nombre,contenido').eq('tipo', 'estilo')
+        return NextResponse.json({
+          principal: process.env.META_INSTAGRAM_USER_ID || '',   // la cuenta por la que sale una pieza sin cuenta
+          marcas: ((marcas || []) as { id: string; nombre: string; contenido: { cuenta?: string; produccion?: unknown; redes?: { ig_id?: string }; identidad?: { lineas?: string[] } } }[])
+            .filter((m) => m.contenido?.redes?.ig_id).map((m) => ({ id: m.id, nombre: m.nombre, cuenta: m.contenido.cuenta, ig: m.contenido.redes!.ig_id, lineas: m.contenido.identidad?.lineas || [], produccion: m.contenido.produccion || null })),
+          agenda: ((ag || []) as { fecha_programada: string; tipo: string; estado: string; cuenta: string | null }[]).map((x) => ({ ...x, cuenta: x.cuenta || process.env.META_INSTAGRAM_USER_ID || '' })),
+          estilos: ((est || []) as { nombre: string; contenido: { id_estilo?: string; estado?: string; kit?: string; referencia_url?: string; ejemplo_url?: string; referencia_urls?: string[]; ejemplo_urls?: string[] } }[]).filter((e) => e.contenido.id_estilo)
+            .map((e) => ({ id: e.contenido.id_estilo!, nombre: e.nombre, estado: e.contenido.estado, kit: e.contenido.kit === 'carrusel' ? 'carrusel' : 'reel',
+              // mini vista previa al pasar el mouse (2026-11-02): la referencia que copia y cómo sale
+              medios: { referencia: e.contenido.referencia_url || e.contenido.referencia_urls?.[0] || null, ejemplo: e.contenido.ejemplo_url || e.contenido.ejemplo_urls?.[0] || null } })),
+        })
+      }
+
+      case 'produccion_guardar': {
+        // Activar o ajustar la producción continua de una marca (solo un administrador)
+        if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador cambia la producción continua' }, { status: 403 })
+        const { data: m } = await db.from('estudio_biblioteca').select('contenido').eq('id', String(body.marca_id || '')).eq('tipo', 'marca').maybeSingle()
+        if (!m) return NextResponse.json({ error: 'No encontré esa marca' }, { status: 404 })
+        const actual = ((m.contenido as { produccion?: Record<string, unknown> }).produccion || {}) as Record<string, unknown>
+        const nueva: Record<string, unknown> = { ...actual, ...(typeof body.activa === 'boolean' ? { activa: body.activa } : {}), ...(Number(body.dias) >= 1 ? { dias: Math.min(14, Math.floor(Number(body.dias))) } : {}) }
+        // Turnos editables (2026-10-31, Contenido → Programaciones): se validan aquí para que nunca se guarde algo que la producción no pueda usar
+        if (Array.isArray(body.turnos)) {
+          const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
+          const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo')
+          const kitDe = new Map(((est || []) as { contenido: { id_estilo?: string; kit?: string } }[]).filter((e) => e.contenido.id_estilo).map((e) => [e.contenido.id_estilo!, e.contenido.kit === 'carrusel' ? 'carrusel' : 'reel']))
+          const turnos = []
+          for (const t of body.turnos.slice(0, 8) as { hora?: unknown; tipo?: unknown; estilos?: unknown; lineas?: unknown }[]) {
+            const hora = String(t.hora || ''), tipo = t.tipo === 'carrusel' ? 'carrusel' : 'reel'
+            if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) return NextResponse.json({ error: `Hora no válida: «${hora}»` }, { status: 400 })
+            const estilos = (Array.isArray(t.estilos) ? t.estilos : []).map(String).filter((e) => kitDe.get(e) === tipo)
+            if (!estilos.length) return NextResponse.json({ error: `El turno de las ${hora} necesita al menos un estilo de ${tipo}` }, { status: 400 })
+            const lineas = (Array.isArray(t.lineas) ? t.lineas : []).map(String).filter((l) => lineasMarca.includes(l))
+            turnos.push({ hora, tipo, estilos, ...(lineas.length ? { lineas } : {}) })
+          }
+          if (new Set(turnos.map((t) => t.hora + t.tipo)).size !== turnos.length) return NextResponse.json({ error: 'Hay dos turnos iguales (misma hora y tipo)' }, { status: 400 })
+          nueva.turnos = turnos
+        }
+        // Noticias del día (reels y carruseles con las noticias del sector): cuántas de cada una y a qué horas
+        if (body.noticias && typeof body.noticias === 'object') {
+          const nb = body.noticias as { activa?: unknown; reels?: unknown; carruseles?: unknown; horas_reel?: unknown; horas_carrusel?: unknown }
+          const horas = (x: unknown) => (Array.isArray(x) ? x.map(String).filter((h) => /^([01]\d|2[0-3]):[0-5]\d$/.test(h)).slice(0, 4) : undefined)
+          const n = (x: unknown) => Math.max(0, Math.min(4, Math.floor(Number(x) || 0)))
+          const hr = horas(nb.horas_reel), hc = horas(nb.horas_carrusel)
+          nueva.noticias = { activa: !!nb.activa, reels: n(nb.reels), carruseles: n(nb.carruseles), ...(hr?.length ? { horas_reel: hr } : {}), ...(hc?.length ? { horas_carrusel: hc } : {}) }
+        }
+        if (typeof body.pilares === 'string' && body.pilares.trim()) nueva.pilares = body.pilares.trim().slice(0, 2000)
+        if (typeof body.publico === 'string' && body.publico.trim()) nueva.publico = body.publico.trim().slice(0, 400)
+        const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(m.contenido as object), produccion: nueva } }).eq('id', String(body.marca_id))
+        if (error) throw error
+        return NextResponse.json({ ok: true, produccion: nueva })
+      }
+
+      case 'rellenar_agenda': {
+        // «Llenar ahora»: lo mismo que hace el cron cada mañana, para una marca o para todas
+        if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador encarga en lote' }, { status: 403 })
+        const solo = body.marca_id ? String(body.marca_id) : undefined
+        const r = await rellenarAgenda(db, { soloMarca: solo })
+        const n = await noticiasAContenido(db, { soloMarca: solo })   // y las noticias del día, si la cuenta las tiene activas
+        return NextResponse.json({ creadas: [...r.creadas, ...n.creadas], omitidos: [...r.omitidos, ...n.omitidos] })
       }
 
       case 'ficha': {

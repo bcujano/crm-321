@@ -10,12 +10,17 @@ import { supabase } from '@/lib/supabase'
 import { toast } from '@/lib/toast'
 import catalogo from '@/lib/motores/hyperframes-catalogo.json'
 import { PLANTILLAS_REMOTION, PROMPTS_SISTEMA, type ItemBiblioteca } from '@/lib/motores/biblioteca-semillas'
+import { referenteDeArchivo, type Referente } from '@/lib/marketing/referentes'
 import { Bento } from './Bento'
+import { EstilosBiblioteca, type FilaEstilo } from './EstilosBiblioteca'
+import { MaterialPropio } from './MaterialPropio'
 import { Muestra } from './Muestra'
+import { FichaReferencia, type AnalisisReferencia } from './FichaReferencia'
 
-export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[] }   // urls: las láminas de un carrusel
-type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'sonido'
-const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos y plantillas'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Mis archivos'], ['sonido', 'Música con licencia']]
+// urls: las láminas de un carrusel · referente: obra de otra empresa (los archivos de «Referencias» lo son salvo los marcados como propios, 2026-11-07)
+export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[]; clip?: string; referente?: Referente | null }
+type Seccion = 'prompt' | 'estilo' | 'elemento' | 'personaje' | 'marca' | 'archivo' | 'material' | 'sonido'
+const SECCIONES: [Seccion, string][] = [['prompt', 'Prompts'], ['estilo', 'Estilos'], ['elemento', 'Elementos'], ['personaje', 'Personajes'], ['marca', 'Marca'], ['archivo', 'Referencias'], ['material', 'Material propio'], ['sonido', 'Música con licencia']]
 interface ItemCatalogo { n: string; t: string; ti: string; d: string; tags: string[]; w?: number; h?: number; img?: string | null; vid?: string | null }
 const CAT = catalogo as ItemCatalogo[]
 const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-xs'
@@ -23,13 +28,27 @@ const campo = 'w-full rounded-lg border border-border bg-white px-2 py-1.5 text-
 function aAdjunto(it: ItemBiblioteca): Adjunto {
   const c = it.contenido || {}
   const extra = [c.colores?.length ? `Colores: ${c.colores.join(', ')}` : '', c.fuentes?.length ? `Fuentes: ${c.fuentes.join(', ')}` : ''].filter(Boolean).join(' · ')
-  return { clave: it.id, tipo: it.tipo, nombre: it.nombre, texto: [c.texto, it.descripcion, extra].filter(Boolean).join('\n').slice(0, 4000), url: (c.url as string) || it.preview_url || undefined, ...(Array.isArray(c.urls) ? { urls: c.urls as string[] } : {}) }
+  const an = c.analisis as AnalisisReferencia | undefined   // con la ficha analizada, el agente recibe también el análisis (2026-11-17)
+  const analisis = an?.estado === 'listo' ? ['ANÁLISIS DE LA REFERENCIA:', an.resumen, an.gancho?.por_que && `Gancho: ${an.gancho.por_que}`, an.ritmo?.descripcion && `Ritmo: ${an.ritmo.descripcion}`,
+    an.por_que_funciona?.length && `Por qué funciona: ${an.por_que_funciona.join('; ')}`, an.que_tomar?.length && `Tomar: ${an.que_tomar.join('; ')}`, an.que_no_copiar?.length && `No copiar: ${an.que_no_copiar.join('; ')}`].filter(Boolean).join('\n') : ''
+  return { clave: it.id, tipo: it.tipo, nombre: it.nombre, texto: [c.texto, it.descripcion, extra, analisis].filter(Boolean).join('\n').slice(0, 6000), url: (c.url as string) || it.preview_url || undefined, ...(Array.isArray(c.urls) ? { urls: c.urls as string[] } : {}),
+    referente: referenteDeArchivo(it) }
 }
 
-function Imagen({ src, alt }: { src?: string | null; alt: string }) {
+function Imagen({ src, alt, contener }: { src?: string | null; alt: string; contener?: boolean }) {
   const [mal, setMal] = useState(false)
   if (!src || mal) return <div className="flex h-full w-full items-center justify-center bg-surface-alt p-2 text-center text-[10px] text-text-muted">{alt}</div>
-  return <img src={src} alt={alt} loading="lazy" onError={() => setMal(true)} className="h-full w-full object-cover" />
+  return <img src={src} alt={alt} loading="lazy" onError={() => setMal(true)} className={`h-full w-full ${contener ? 'object-contain' : 'object-cover'}`} />
+}
+
+/** Lleva una referencia a la otra página (reel ↔ carrusel) con el pedido armado: se guarda en la pestaña y la otra página la toma al abrir. */
+export function pasarReferencia(destino: '/marketing/animaciones' | '/marketing/carruseles', a: Adjunto, tema: string) {
+  try { sessionStorage.setItem('referencia.pendiente', JSON.stringify({ a, tema })) } catch { /* sin almacenamiento: se abre igual */ }
+  window.location.href = destino
+}
+/** La referencia que dejó la otra página (una sola vez). */
+export function tomarReferenciaPendiente(): { a: Adjunto; tema: string } | null {
+  try { const x = sessionStorage.getItem('referencia.pendiente'); sessionStorage.removeItem('referencia.pendiente'); return x ? JSON.parse(x) : null } catch { return null }
 }
 
 export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'reel' }: {
@@ -42,6 +61,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
   const [faltaSql, setFaltaSql] = useState(false)
   const [busca, setBusca] = useState('')
   const [ocupado, setOcupado] = useState('')
+  const [ficha, setFicha] = useState('')   // id de la referencia con la ficha abierta
   const [nuevo, setNuevo] = useState({ nombre: '', texto: '', colores: '', fuentes: '' })
   const [musica, setMusica] = useState({ animo: 'alegre', licencia: '' })   // pistas reales con licencia para los reels (2026-10-27)
   const archivoRef = useRef<HTMLInputElement>(null)
@@ -86,6 +106,16 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
     }
     setOcupado(''); if (archivoRef.current) archivoRef.current.value = ''; cargar()
   }
+  async function crearEstiloDesde(it: ItemBiblioteca, kit: 'reel' | 'carrusel') {
+    const que = kit === 'carrusel' ? 'este carrusel (sus láminas y su texto)' : 'este reel (su imagen y su voz)'
+    if (!confirm(`Tu PC analiza ${que} y crea un estilo de ${kit} (tarda alrededor de una hora). ¿Crear el estilo desde «${it.nombre}»?`)) return
+    setOcupado(it.id)
+    const indicaciones = `Referencia guardada por Byron: ${it.nombre}. ${it.descripcion || ''}`.slice(0, 1400)
+    const body = kit === 'carrusel' ? { accion: 'crear_estilo', kit: 'carrusel', referencia_urls: it.contenido?.urls, indicaciones } : { accion: 'crear_estilo', referencia_url: String(it.contenido?.url), indicaciones }
+    try { await acaFetch('/api/marketing/estudio', { body }); toast.success(kit === 'carrusel' ? 'Tu PC empieza a crear el estilo: lo verás en Carruseles → Estilos como «Listo para aprobar»' : 'Tu PC empieza a crear el estilo: lo verás en Estilos como «Por aprobar»'); if (kit === 'reel') setSec('estilo'); cargar() }
+    catch (e) { toast.error((e as Error).message) }
+    setOcupado('')
+  }
   async function accion(it: ItemBiblioteca, a: 'favorito' | 'borrar') {
     if (a === 'borrar' && !confirm(`¿Borrar «${it.nombre}» de la biblioteca?`)) return
     try { await acaFetch('/api/marketing/estudio', { body: { accion: a, id: it.id, favorito: !it.favorito } }); cargar() } catch (e) { toast.error((e as Error).message) }
@@ -100,12 +130,25 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
 
   const Tarjeta = ({ it }: { it: ItemBiblioteca }) => (
     <div className={`flex h-full flex-col overflow-hidden rounded-lg border bg-white ${adjunto(it.id) ? 'border-accent ring-2 ring-accent/30' : 'border-border'}`}>
-      {(it.preview_url || it.contenido?.vid || ['personaje', 'archivo', 'marca', 'estilo', 'elemento'].includes(it.tipo)) && <div className="aspect-video flex-none bg-black">{it.contenido?.vid ? <Muestra vid={String(it.contenido.vid)} img={it.preview_url} titulo={it.nombre} /> : <Imagen src={it.preview_url} alt={it.nombre} />}</div>}
+      {it.tipo === 'archivo' ? (
+        // Referencia: la pieza entera (cuadro 1:1 sin recortar) y un clic abre su ficha (Byron, 2026-11-17)
+        <button type="button" onClick={() => setFicha(it.id)} className="relative aspect-square min-h-0 w-full flex-none overflow-hidden bg-black" title="Abrir la ficha de la referencia">
+          <Imagen src={it.preview_url || (it.contenido?.clase === 'imagen' ? String(it.contenido?.url || '') : '')} alt={it.nombre} contener />
+          {(it.contenido?.analisis as AnalisisReferencia | undefined)?.estado === 'listo' && <span className="absolute left-1 top-1 rounded-full bg-green-600 px-1.5 py-0.5 text-[9px] text-white">Analizada</span>}
+          {Array.isArray(it.contenido?.urls) && <span className="absolute right-1 top-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[9px] text-white">{(it.contenido.urls as string[]).length} láminas</span>}
+          {it.contenido?.clase === 'video' && <span className="absolute right-1 top-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[9px] text-white">Video</span>}
+        </button>
+      ) : (it.preview_url || it.contenido?.vid || ['personaje', 'marca', 'estilo', 'elemento'].includes(it.tipo)) && <div className="aspect-video min-h-0 flex-none overflow-hidden bg-black">{it.contenido?.vid ? <Muestra vid={String(it.contenido.vid)} img={it.preview_url} titulo={it.nombre} /> : <Imagen src={it.preview_url} alt={it.nombre} />}</div>}
       <div className="flex min-h-0 flex-1 flex-col gap-1 p-2">
-        <p className="text-[11px] font-medium leading-tight">{it.nombre} {it.origen === 'sistema' && <span className="text-text-muted">· del sistema</span>}</p>
+        <p className="text-[11px] font-medium leading-tight">{it.tipo === 'archivo' ? <button type="button" onClick={() => setFicha(it.id)} className="text-left hover:text-accent hover:underline">{it.nombre}</button> : it.nombre} {it.origen === 'sistema' && <span className="text-text-muted">· del sistema</span>}</p>
         {(it.descripcion || it.contenido?.texto) && <p className="line-clamp-3 text-[10px] leading-snug text-text-muted">{it.descripcion || it.contenido?.texto}</p>}
         <div className="mt-auto flex flex-wrap gap-1 pt-1">
           <button type="button" onClick={() => alternar(aAdjunto(it))} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] ${adjunto(it.id) ? 'border-accent text-accent' : 'border-border'}`}><Paperclip size={11} /> {adjunto(it.id) ? 'Adjuntado' : 'Adjuntar'}</button>
+          {/* Cualquier referencia con video crea un estilo de reel, y cualquier carrusel uno de carrusel (Byron, 2026-11-17: «debe poder hacer todo») */}
+          {it.tipo === 'archivo' && typeof it.contenido?.url === 'string' && ((it.tags || []).includes('referencia-estilo') || it.contenido?.clase === 'video' || /\.(mp4|mov|webm)(\?|$)/i.test(it.contenido.url)) && (
+            <button type="button" disabled={!!ocupado} onClick={() => crearEstiloDesde(it, 'reel')} className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[10px] text-white"><Wand2 size={11} /> Crear estilo de reel <Ayuda termino="crear_estilo" /></button>)}
+          {it.tipo === 'archivo' && it.contenido?.clase === 'carrusel' && Array.isArray(it.contenido?.urls) && it.contenido.urls.length >= 2 && (
+            <button type="button" disabled={!!ocupado} onClick={() => crearEstiloDesde(it, 'carrusel')} className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[10px] text-white"><Wand2 size={11} /> Crear estilo de carrusel <Ayuda termino="crear_estilo_carrusel" /></button>)}
           {it.tipo === 'prompt' && <button type="button" onClick={() => usarPrompt(String(it.contenido?.texto || ''))} className="rounded-md border border-border px-1.5 py-0.5 text-[10px]">Usar como prompt</button>}
           {recrear && que === 'reel' && typeof it.contenido?.estilo === 'string' && (it.tags || []).some((t) => t.startsWith('original-')) && (
             <button type="button" onClick={() => recrear(aAdjunto(it), String(it.contenido?.tema || it.nombre), String(it.contenido?.estilo))}
@@ -131,7 +174,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
         <input className="ml-auto w-48 rounded-lg border border-border px-2 py-1 text-xs" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} />
       </div>
 
-      {sec === 'elemento' ? (
+      {sec === 'material' ? <MaterialPropio adjuntos={adjuntos} alternar={alternar} /> : sec === 'elemento' ? (
         <div className="grid gap-2">
           <p className="text-[11px] text-text-muted">Piezas del catálogo oficial de HyperFrames (456). Adjunta las que quieras que el agente use; también puedes elegirlas en los ajustes de HyperFrames al crear el reel.</p>
           <Bento altoMax={620} info={92} items={CAT.filter((c) => c.t !== 'example' && (!q || `${c.n} ${c.ti} ${c.d} ${c.tags.join(' ')}`.toLowerCase().includes(q))).sort((a, b) => Number(!!b.vid) * 2 + Number(!!b.img) - Number(!!a.vid) * 2 - Number(!!a.img)).slice(0, 160)}
@@ -174,10 +217,27 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
           )}
           {sec === 'sonido' && <p className="text-[11px] text-text-muted">Pistas reales con licencia para redes. Cada reel toma una del ánimo que pide su estilo, la recorta con fundido y anota la licencia; si no hay ninguna, usa la música generada. <Ayuda termino="musica_licencia" /></p>}
           {sec === 'personaje' && <p className="text-[11px] text-text-muted">Los personajes son una referencia OPCIONAL: solo aparecen en un reel si los adjuntas. Sin adjuntar, el agente crea los personajes que la historia necesite.</p>}
-          {lista.length ? <Bento altoMax={620} info={92} items={lista.map((x) => ({ ...x, w: 16, h: x.preview_url || ['personaje', 'archivo', 'marca', 'estilo'].includes(x.tipo) ? 15 : 7 }))} hijo={(x) => <Tarjeta it={x} />} />
+          {sec === 'archivo' && <p className="text-[11px] text-text-muted">Reels de otras cuentas que guardaste de Instagram y tus propios archivos. Sirven para dos cosas: <b>crear un estilo</b> desde una referencia o <b>adjuntarlos</b> a un reel que vas a pedir.</p>}
+          {sec === 'estilo' ? (
+            <>
+              <EstilosBiblioteca items={items as unknown as FilaEstilo[]} busca={busca} recargar={cargar} />
+              {lista.length > 0 && (
+                <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-xs font-semibold">Plantillas del sistema (HyperFrames y Remotion) · {lista.length}</summary>
+                  <div className="mt-2"><Bento altoMax={620} info={92} items={lista.filter((x) => x.tipo !== 'estilo' || x.origen === 'sistema').map((x) => ({ ...x, w: 16, h: x.preview_url ? 15 : 7 }))} hijo={(x) => <Tarjeta it={x} />} /></div></details>)}
+            </>
+          ) : lista.length ? <Bento altoMax={sec === 'archivo' ? 900 : 620} info={sec === 'archivo' ? 150 : 92} items={lista.map((x) => ({ ...x, w: 16, h: x.tipo === 'archivo' ? 16 : x.preview_url || ['personaje', 'marca', 'estilo'].includes(x.tipo) ? 15 : 7 }))} hijo={(x) => <Tarjeta it={x} />} />
             : <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-text-muted">Aún no hay nada aquí.</p>}
         </>
       )}
+      {(() => {
+        const f = ficha ? items.find((i) => i.id === ficha) : undefined
+        if (!f) return null
+        const a = aAdjunto(f)
+        const reel = (t: string) => { setFicha(''); if (que === 'reel' && recrear) recrear(a, t, '') ; else pasarReferencia('/marketing/animaciones', a, t) }
+        const carrusel = (t: string) => { setFicha(''); if (que === 'carrusel' && recrear) recrear(a, t, ''); else pasarReferencia('/marketing/carruseles', a, t) }
+        return <FichaReferencia it={f} onCerrar={() => { setFicha(''); cargar() }} adjuntado={adjunto(f.id)} alternar={() => alternar(a)} ocupado={!!ocupado}
+          recrearReel={reel} recrearCarrusel={carrusel} crearEstilo={(k) => { setFicha(''); crearEstiloDesde(f, k) }} />
+      })()}
     </div>
   )
 }

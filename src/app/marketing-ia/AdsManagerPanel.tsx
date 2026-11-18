@@ -6,6 +6,7 @@ import { AlertTriangle, ChevronRight, Loader2, Pause, Play, RefreshCw } from 'lu
 import { cambiarEstadoMeta, fetchAdsMetricas } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { Pills } from '@/components/ui'
+import { useCuentaMeta } from '@/components/SelectorCuentaMeta'
 
 // Administrador de anuncios de AdsBoom: métricas de Meta Ads en vivo, con diagnóstico según la skill de anuncios.
 const RANGOS = [
@@ -51,12 +52,15 @@ export function AdsManagerPanel() {
   const [error, setError] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState<string | null>(null)
   const actual = migas[migas.length - 1]
+  const { cuenta } = useCuentaMeta()
+  // Otra cuenta = otras campañas: se vuelve a la lista de campañas.
+  useEffect(() => { setMigas([{ nivel: 'campaign', nombre: 'Todas las campañas' }]) }, [cuenta])
 
   const cargar = useCallback(async () => {
     setCargando(true); setError(null)
-    try { setDatos(await fetchAdsMetricas(rango, actual.nivel, actual.padre)) } catch (e: any) { setError(e.message) }
+    try { setDatos(await fetchAdsMetricas(rango, actual.nivel, actual.padre, cuenta)) } catch (e: any) { setError(e.message) }
     setCargando(false)
-  }, [rango, actual.nivel, actual.padre])
+  }, [rango, actual.nivel, actual.padre, cuenta])
 
   useEffect(() => { cargar() }, [cargar])
 

@@ -1,0 +1,862 @@
+{
+ "_leeme": "Fotos de la campaña Black Friday: TODAS las que puede usar generar.py. «usar»: false la saca de todas las piezas (Byron decide). «foco»: punto focal (CSS background-position) para que el recorte no corte cabezas. «segmentos»: a qué piezas puede ir cuando el generador elige solo la foto del cierre y de las historias (siempre la menos usada). El conteo de usos sale en la página de revisión. «propia»: true solo si la obra es de 321 o es una foto de Byron (src/data/obras-fotos.json); si falta o es false, es REFERENTE y la pieza lleva «Referente · <obra>» en la imagen, la línea «Referente: …» en el texto y parametros.referentes. «cuenta»: @ de Instagram de la obra si se conoce.",
+ "fotos": [
+  {
+   "id": "ayangue/01",
+   "archivo": "public/proyectos/cabina-ayangue/01.webp",
+   "obra": "Cabina Ayangue, Santa Elena",
+   "segmentos": [
+    "costa",
+    "migrante",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "obrero dentro del contenedor, oscuro",
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "ayangue/02",
+   "archivo": "public/proyectos/cabina-ayangue/02.webp",
+   "obra": "Cabina Ayangue, Santa Elena",
+   "segmentos": [
+    "costa",
+    "migrante",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "ayangue/03",
+   "archivo": "public/proyectos/cabina-ayangue/03.webp",
+   "obra": "Cabina Ayangue, Santa Elena",
+   "segmentos": [
+    "costa",
+    "migrante",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "ayangue/04",
+   "archivo": "public/proyectos/cabina-ayangue/04.webp",
+   "obra": "Cabina Ayangue, Santa Elena",
+   "segmentos": [
+    "costa",
+    "migrante",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "persona en la puerta",
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "ayangue/05",
+   "archivo": "public/proyectos/cabina-ayangue/05.webp",
+   "obra": "Cabina Ayangue, Santa Elena",
+   "segmentos": [
+    "costa",
+    "migrante",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "ayangue/06",
+   "archivo": "public/proyectos/cabina-ayangue/06.webp",
+   "obra": "Cabina Ayangue, Santa Elena",
+   "segmentos": [
+    "costa",
+    "migrante",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "ayangue/07",
+   "archivo": "public/proyectos/cabina-ayangue/07.webp",
+   "obra": "Cabina Ayangue, Santa Elena",
+   "segmentos": [
+    "costa",
+    "migrante",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "ayangue/08",
+   "archivo": "public/proyectos/cabina-ayangue/08.webp",
+   "obra": "Cabina Ayangue, Santa Elena",
+   "segmentos": [
+    "costa",
+    "migrante",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "ayangue/09",
+   "archivo": "public/proyectos/cabina-ayangue/09.webp",
+   "obra": "Cabina Ayangue, Santa Elena",
+   "segmentos": [
+    "costa",
+    "migrante",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "aldea/01",
+   "archivo": "public/proyectos/la-aldea-olon/01.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/02",
+   "archivo": "public/proyectos/la-aldea-olon/02.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/03",
+   "archivo": "public/proyectos/la-aldea-olon/03.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "persona parada sobre el contenedor",
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/04",
+   "archivo": "public/proyectos/la-aldea-olon/04.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/05",
+   "archivo": "public/proyectos/la-aldea-olon/05.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/06",
+   "archivo": "public/proyectos/la-aldea-olon/06.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/07",
+   "archivo": "public/proyectos/la-aldea-olon/07.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/08",
+   "archivo": "public/proyectos/la-aldea-olon/08.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "obrero cargando madera, sin equipo",
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/09",
+   "archivo": "public/proyectos/la-aldea-olon/09.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "persona con manguera",
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/10",
+   "archivo": "public/proyectos/la-aldea-olon/10.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/11",
+   "archivo": "public/proyectos/la-aldea-olon/11.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "aldea/12",
+   "archivo": "public/proyectos/la-aldea-olon/12.webp",
+   "obra": "La Aldea, Olón",
+   "segmentos": [
+    "costa",
+    "amazonia",
+    "general"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": "@la.aldea.olon"
+  },
+  {
+   "id": "gasol/01",
+   "archivo": "public/proyectos/oficina-gasolinera-riobamba/01.webp",
+   "obra": "Oficina en contenedor en una gasolinera, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "surtidor de gasolina en primer plano",
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasol/02",
+   "archivo": "public/proyectos/oficina-gasolinera-riobamba/02.webp",
+   "obra": "Oficina en contenedor en una gasolinera, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasol/03",
+   "archivo": "public/proyectos/oficina-gasolinera-riobamba/03.webp",
+   "obra": "Oficina en contenedor en una gasolinera, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasol/04",
+   "archivo": "public/proyectos/oficina-gasolinera-riobamba/04.webp",
+   "obra": "Oficina en contenedor en una gasolinera, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "persona caminando",
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasol/05",
+   "archivo": "public/proyectos/oficina-gasolinera-riobamba/05.webp",
+   "obra": "Oficina en contenedor en una gasolinera, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasol/06",
+   "archivo": "public/proyectos/oficina-gasolinera-riobamba/06.webp",
+   "obra": "Oficina en contenedor en una gasolinera, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/01",
+   "archivo": "public/proyectos/gas-plaza-riobamba/01.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/02",
+   "archivo": "public/proyectos/gas-plaza-riobamba/02.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/03",
+   "archivo": "public/proyectos/gas-plaza-riobamba/03.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/04",
+   "archivo": "public/proyectos/gas-plaza-riobamba/04.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/05",
+   "archivo": "public/proyectos/gas-plaza-riobamba/05.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/06",
+   "archivo": "public/proyectos/gas-plaza-riobamba/06.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/07",
+   "archivo": "public/proyectos/gas-plaza-riobamba/07.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/08",
+   "archivo": "public/proyectos/gas-plaza-riobamba/08.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/09",
+   "archivo": "public/proyectos/gas-plaza-riobamba/09.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/10",
+   "archivo": "public/proyectos/gas-plaza-riobamba/10.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/11",
+   "archivo": "public/proyectos/gas-plaza-riobamba/11.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/12",
+   "archivo": "public/proyectos/gas-plaza-riobamba/12.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/13",
+   "archivo": "public/proyectos/gas-plaza-riobamba/13.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "gasplaza/14",
+   "archivo": "public/proyectos/gas-plaza-riobamba/14.webp",
+   "obra": "Gas Plaza, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "hambur/01",
+   "archivo": "public/proyectos/hamburguseria-riobamba/01.webp",
+   "obra": "Restaurante en contenedor, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "persona en cocina",
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "hambur/02",
+   "archivo": "public/proyectos/hamburguseria-riobamba/02.webp",
+   "obra": "Restaurante en contenedor, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "hambur/03",
+   "archivo": "public/proyectos/hamburguseria-riobamba/03.webp",
+   "obra": "Restaurante en contenedor, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "hambur/04",
+   "archivo": "public/proyectos/hamburguseria-riobamba/04.webp",
+   "obra": "Restaurante en contenedor, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "clientes comiendo",
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "hambur/05",
+   "archivo": "public/proyectos/hamburguseria-riobamba/05.webp",
+   "obra": "Restaurante en contenedor, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "hambur/06",
+   "archivo": "public/proyectos/hamburguseria-riobamba/06.webp",
+   "obra": "Restaurante en contenedor, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "equipo de sonido",
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "hambur/07",
+   "archivo": "public/proyectos/hamburguseria-riobamba/07.webp",
+   "obra": "Restaurante en contenedor, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "clientes comiendo",
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "hambur/08",
+   "archivo": "public/proyectos/hamburguseria-riobamba/08.webp",
+   "obra": "Restaurante en contenedor, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "hambur/09",
+   "archivo": "public/proyectos/hamburguseria-riobamba/09.webp",
+   "obra": "Restaurante en contenedor, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": false,
+   "motivo_no": "cocina",
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "hambur/10",
+   "archivo": "public/proyectos/hamburguseria-riobamba/10.webp",
+   "obra": "Restaurante en contenedor, Riobamba",
+   "segmentos": [
+    "comercial"
+   ],
+   "personas": false,
+   "foco": "center center",
+   "usar": true,
+   "propia": false,
+   "cuenta": null
+  },
+  {
+   "id": "byron/retrato",
+   "archivo": "public/pagina/byroncujano/retrato.webp",
+   "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias (retrato en terraza)",
+   "segmentos": [
+    "ceo",
+    "migrante"
+   ],
+   "personas": true,
+   "foco": "center 0%",
+   "usar": true,
+   "propia": true,
+   "cuenta": null
+  },
+  {
+   "id": "byron/retrato-oficina",
+   "archivo": "public/pagina/byroncujano/retrato-oficina.webp",
+   "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias (en su oficina)",
+   "segmentos": [
+    "ceo",
+    "migrante"
+   ],
+   "personas": true,
+   "foco": "center 12%",
+   "usar": true,
+   "propia": true,
+   "cuenta": null
+  },
+  {
+   "id": "byron/retrato-silla",
+   "archivo": "public/pagina/byroncujano/retrato-silla.webp",
+   "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias (retrato sentado)",
+   "segmentos": [
+    "ceo",
+    "migrante"
+   ],
+   "personas": true,
+   "foco": "center 8%",
+   "usar": true,
+   "propia": true,
+   "cuenta": null
+  },
+  {
+   "id": "byron/retrato-calle",
+   "archivo": "public/pagina/byroncujano/retrato-calle.webp",
+   "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias (retrato de noche)",
+   "segmentos": [
+    "ceo",
+    "migrante"
+   ],
+   "personas": true,
+   "foco": "center 10%",
+   "usar": true,
+   "propia": true,
+   "cuenta": null
+  },
+  {
+   "id": "byron/obra-con-el-maestro",
+   "archivo": "public/pagina/byroncujano/obra-con-el-maestro.webp",
+   "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias (en obra con el maestro)",
+   "segmentos": [
+    "ceo",
+    "migrante"
+   ],
+   "personas": true,
+   "foco": "center 6%",
+   "usar": true,
+   "propia": true,
+   "cuenta": null
+  },
+  {
+   "id": "byron/obra-revision",
+   "archivo": "public/pagina/byroncujano/obra-revision.webp",
+   "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias (revisando obra)",
+   "segmentos": [
+    "ceo",
+    "migrante"
+   ],
+   "personas": true,
+   "foco": "center 36%",
+   "usar": true,
+   "propia": true,
+   "cuenta": null
+  },
+  {
+   "id": "byron/obra-equipo-planos",
+   "archivo": "public/pagina/byroncujano/obra-equipo-planos.webp",
+   "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias (en obra con el equipo y los planos)",
+   "segmentos": [
+    "ceo",
+    "migrante"
+   ],
+   "personas": true,
+   "foco": "center 72%",
+   "usar": true,
+   "propia": true,
+   "cuenta": null
+  },
+  {
+   "id": "byron/obra-maestro-planos",
+   "archivo": "public/pagina/byroncujano/obra-maestro-planos.webp",
+   "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias (revisando planos con el maestro)",
+   "segmentos": [
+    "ceo",
+    "migrante"
+   ],
+   "personas": true,
+   "foco": "center 22%",
+   "usar": true,
+   "propia": true,
+   "cuenta": null
+  },
+  {
+   "id": "byron/taller-pizarra",
+   "archivo": "public/pagina/byroncujano/taller-pizarra.webp",
+   "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias (explicando en la pizarra)",
+   "segmentos": [
+    "ceo",
+    "migrante"
+   ],
+   "personas": true,
+   "foco": "center 6%",
+   "usar": true,
+   "propia": true,
+   "cuenta": null
+  },
+  {
+   "id": "byron/reunion-cliente",
+   "archivo": "public/pagina/byroncujano/reunion-cliente.webp",
+   "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias (reunión con clientes)",
+   "segmentos": [
+    "ceo",
+    "migrante"
+   ],
+   "personas": true,
+   "foco": "center 18%",
+   "usar": true,
+   "propia": true,
+   "cuenta": null
+  }
+ ]
+}

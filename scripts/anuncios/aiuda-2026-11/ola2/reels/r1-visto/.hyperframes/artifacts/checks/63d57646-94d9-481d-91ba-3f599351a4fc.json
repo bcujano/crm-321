@@ -1,0 +1,213 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"cam\"> is a timeline element that contains nested <div id=\"tel\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#cam",
+        "dataAttributes": {},
+        "sourceFile": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola2\\reels\\r1-visto\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"cam\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 14,
+    "samples": [
+      0.778,
+      2.333,
+      3.889,
+      5.444,
+      7,
+      8.556,
+      10.111,
+      11.667,
+      13.222
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.55:1; WCAG AA requires 3:1.",
+        "text": "Escribe un mensaje",
+        "fg": "rgb(134,150,160)",
+        "bg": "rgb(239,234,227)",
+        "ratio": 2.55,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(122,137,146)",
+        "large": true,
+        "selector": "#cursor",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 341.6000061035156,
+          "y": 1788.280029296875,
+          "width": 171.74002075195312,
+          "height": 22.320068359375
+        },
+        "time": 10.111,
+        "times": [
+          10.111
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      0.778,
+      3.889,
+      7,
+      10.111,
+      13.222
+    ],
+    "checked": 79,
+    "passed": 78
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 7 text elements stay under it for 0.5 s or more, the smallest \"lun 10:12 ✓✓\" at 17 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "lun 10:12 ✓✓",
+        "selector": "#m1 > small:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 698.93,
+          "y": 1141.97,
+          "width": 157.33,
+          "height": 32.78
+        },
+        "time": 8.875,
+        "times": [
+          8.875,
+          8.875,
+          9,
+          9,
+          9,
+          9,
+          9.125
+        ],
+        "fontPx": 17.36,
+        "floorPx": 28,
+        "seconds": 1.125,
+        "elements": [
+          {
+            "selector": "#m1 > small:nth-of-type(1)",
+            "text": "lun 10:12 ✓✓",
+            "fontPx": 17.36,
+            "time": 8.875,
+            "seconds": 1.125
+          },
+          {
+            "selector": "#m2 > small:nth-of-type(1)",
+            "text": "jue 9:30",
+            "fontPx": 17.36,
+            "time": 8.875,
+            "seconds": 1.125
+          },
+          {
+            "selector": "#visto",
+            "text": "visto · sin respuesta",
+            "fontPx": 18.6,
+            "time": 9,
+            "seconds": 1
+          },
+          {
+            "selector": "#cursor",
+            "text": "Escribe un mensaje",
+            "fontPx": 18.6,
+            "time": 9,
+            "seconds": 1
+          },
+          {
+            "selector": "#m1",
+            "text": "Te envío la cotización que me pediste.",
+            "fontPx": 20.46,
+            "time": 9,
+            "seconds": 1
+          },
+          {
+            "selector": "#m2",
+            "text": "Hola, ¿pudiste revisar la cotización? Si algo no te cuadra, la ajusto a lo que necesitas.",
+            "fontPx": 20.46,
+            "time": 9,
+            "seconds": 1
+          },
+          {
+            "selector": "#barra",
+            "text": "Cliente",
+            "fontPx": 23.56,
+            "time": 9.125,
+            "seconds": 0.875
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 112
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

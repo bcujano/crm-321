@@ -1,5 +1,5 @@
 // Supervisor de mensajes salientes (entrega 3). Seguimiento V6 (n8n) lo consulta ANTES de enviar cada WhatsApp.
-// Entrada: { follow_up_id, lead_id | telefono, texto, manual, modo } con cabecera x-webhook-secret.
+// Entrada: { follow_up_id, lead_id | telefono, texto, manual, modo, mensaje_cliente? } con cabecera x-webhook-secret.
 //   modo 'vivo' = respuesta del agente de WhatsApp en tiempo real: no se pospone nunca y no pasa por IA (2026-10-27);
 //   solo filtros fijos: citas que no existen (control-citas), enlaces de la agenda interna y cierres pasivos.
 // Salida: { decision: aprobar | reescribir | posponer | bloquear, texto_final, texto_template, motivo }.
@@ -10,8 +10,15 @@ import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
 import { EMPRESA } from '@/lib/empresa'
+import { puedeAtender } from '@/lib/clasificacion'
 import { ajustarEnlacesProyectos, esCargotectura } from '@/lib/enlace-proyectos'
 import { controlarCitaVivo } from '@/lib/control-citas'
+import { agregarReserva, calificadoReserva, controlarOferta, mesesHastaInicio } from '@/lib/oferta-agente'
+import { mesesHastaFecha } from '@/lib/plazo-inicio'
+import { guardarPlazo, leerPlazo } from '@/lib/plazo-inicio-servidor'
+import { conversacionChatwoot, frenarBotWhatsapp } from '@/lib/freno-bots-servidor'
+import { anotarMencion, anotarReservaOfrecida, avisarSiCorresponde, leerOfertaYBonos, ultimoMensajeCliente, yaMencionada, yaOfrecidaReserva } from '@/lib/oferta-agente-servidor'
+import { quitarBonosAjenos, quitarReserva } from '@/lib/bonos-agente'
 
 export const maxDuration = 30
 const H = 3600e3
@@ -21,6 +28,17 @@ function secretoValido(request: NextRequest) {
   return [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].some((v) =>
     !!v && v.length === s.length && timingSafeEqual(Buffer.from(v), Buffer.from(s)))
 }
+/** El lead (por id o teléfono) si es de la línea AiUDA; null si es de 321 o no existe. */
+async function clienteDeOtraLinea(leadId?: string, telefono?: string) {
+  const s = getServiceClient()
+  let l: { id: string; nombre: string; familia: string | null } | null = null
+  if (leadId) l = (await s.from('leads').select('id,nombre,familia').eq('id', leadId).maybeSingle()).data
+  if (!l && telefono) {
+    const t = String(telefono).replace(/\D/g, '').slice(-9)
+    if (t.length === 9) l = (await s.from('leads').select('id,nombre,familia').like('telefono', `%${t}`).order('updated_at', { ascending: false }).limit(1).maybeSingle()).data
+  }
+  return l && !puedeAtender('321', l) ? l : null
+}
 const plano = (t: string) => t.replace(/[\n\r\t]+/g, ' ').replace(/ {2,}/g, ' ').trim()
 
 export async function POST(request: NextRequest) {
@@ -28,13 +46,24 @@ export async function POST(request: NextRequest) {
   const b = await request.json().catch(() => ({}))
   const original = String(b.texto || '').trim()
   let texto = original
+  // Regla dura de líneas (Byron, 2026-11-07: «nunca los agentes se cruzan»): el agente y el número de 321 nunca le escriben a un cliente de
+  // AiUDA. Va antes del interruptor del supervisor: es un control fijo, no se apaga. Lo escrito a mano por una persona sí sale.
+  if (!b.manual) {
+    const cruce = await clienteDeOtraLinea(b.lead_id, b.telefono).catch(() => null)
+    if (cruce) {
+      await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cruce-321-aiuda-${cruce.id}-${new Date().toISOString().slice(0, 10)}`, titulo: `Cliente de AiUDA escribió al número de 321: ${cruce.nombre}`, detalle: `El agente de 321 no le responde (es cliente de AiUDA). Atiéndelo tú o pídele que escriba al WhatsApp de AiUDA.${b.mensaje_cliente ? ` Escribió: «${String(b.mensaje_cliente).slice(0, 200)}»` : ''}`, enlace: `/leads/${cruce.id}` }).catch(() => undefined)
+      if (b.modo !== 'vivo') return NextResponse.json({ decision: 'bloquear', motivo: 'Cliente de AiUDA: el número de 321 no le escribe', texto_final: '', texto_template: '' })
+      const aviso = 'Gracias por tu mensaje. Una persona del equipo te escribe por aquí.'
+      return NextResponse.json({ decision: 'reescribir', motivo: 'Cliente de AiUDA: el agente de 321 no le responde', texto_final: aviso, texto_template: aviso })
+    }
+  }
   // Si el supervisor está apagado en el Panel de Control, el mensaje sale tal cual.
   if (!(await activa('supervisor'))) return NextResponse.json({ decision: 'aprobar', motivo: 'Supervisor apagado', texto_final: texto, texto_template: plano(texto) })
   const vivo = b.modo === 'vivo'
   // Texto de emergencia en vivo: no promete nada que no se cumpla. Cuando se usa, dirección recibe el aviso para escribirle (ver decidir).
   const SEGURA = 'Gracias por tu mensaje. Cuéntame, ¿qué proyecto tienes en mente y en qué zona sería?'
   const s = getServiceClient()
-  const campos = 'id,nombre,stage,temperature,service_type,servicio_detalle,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,ultimo_inbound_at'
+  const campos = 'id,nombre,stage,temperature,service_type,servicio_detalle,presupuesto_estimado,cotizacion_monto,ubicacion_proyecto,ultimo_inbound_at,tiene_terreno,es_prueba'
   let lead: any = null
   if (b.lead_id) ({ data: lead } = await s.from('leads').select(campos).eq('id', b.lead_id).single())
   if (!lead && b.telefono) {
@@ -46,8 +75,62 @@ export async function POST(request: NextRequest) {
   const enlaces = b.manual ? { texto, motivo: null } : ajustarEnlacesProyectos(texto, esCargotectura(lead))
   texto = enlaces.texto
 
+  // Freno de bots (Byron, 2026-11-04): si quien escribe es un bot (responde textos largos en segundos, repite lo nuestro o ráfaga), su
+  // conversación queda con la etiqueta «humano» y n8n deja de responderla; este último mensaje solo dice que lo atiende una persona.
+  // Siempre encendido: es un control de seguridad, no una función.
+  if (vivo && !b.manual && b.telefono) {
+    const bot = await frenarBotWhatsapp({ telefono: String(b.telefono), lead }).catch(() => null)
+    if (bot) {
+      if (lead) await s.from('lead_activities').insert({ lead_id: lead.id, type: 'nota', description: `🛡️ Supervisor: conversación con un bot frenada — ${bot}`.slice(0, 900), metadata: { origen: 'supervisor', decision: 'bot', original } })
+      const aviso = 'Gracias por tu mensaje. Una persona del equipo te escribe por aquí.'
+      return NextResponse.json({ decision: 'reescribir', motivo: `Bot detectado: ${bot}`, texto_final: aviso, texto_template: aviso })
+    }
+  }
+
+  // Oferta vigente (Black Friday de cargotectura, Byron 2026-11-03): control fijo sin IA y aviso a Byron. Apagado en el Panel de
+  // Control, no hace nada (ni lee Chatwoot). Ver lib/oferta-agente.ts.
+  let motivoOferta: string | null = null
+  if (vivo && !b.manual) {
+    const { oferta, bonos, reserva } = await leerOfertaYBonos(s).catch(() => ({ oferta: { estado: 'apagada' as const }, bonos: [], reserva: { reservable: true, condiciones: null } }))
+    if (oferta.estado !== 'apagada') {
+      const mensajeCliente = String(b.mensaje_cliente || '') || await ultimoMensajeCliente(String(b.telefono || '')).catch(() => '')
+      const c = controlarOferta({ texto, mensajeCliente, estado: oferta, lead: lead ? { ...lead, cargotectura: esCargotectura(lead) } : null, yaMencionada: await yaMencionada(s, lead?.id).catch(() => false), seguimiento: !!b.follow_up_id })
+      texto = c.texto
+      if (c.motivos.length) motivoOferta = c.motivos.join('; ')
+      if (oferta.estado === 'vigente') {
+        if (c.mencionada && lead?.id) await anotarMencion(s, lead.id, oferta.oferta.nombre).catch(() => undefined)
+        if (esCargotectura(lead) !== false) await avisarSiCorresponde({ lead, telefono: String(b.telefono || ''), mensajeCliente, ofertaNombre: oferta.oferta.nombre })
+        // Reserva al calificado (COMERCIAL, 2026-11-10): terreno, presupuesto e inicio en menos de 3 meses → enlace de reserva con el texto
+        // aprobado y la fecha límite, una sola vez. El plazo: lo que el cliente dice en este mensaje; si no, la ficha del lead (sql/107,
+        // la llena n8n con el plazo que anotó el agente); si tampoco, lo que escribió antes en Chatwoot. Reglas fijas, sin IA.
+        if (lead?.id && esCargotectura(lead) === true && !b.follow_up_id && !(await yaOfrecidaReserva(s, lead.id).catch(() => true))) {
+          const meses = await mesesDelLead(s, lead.id, mensajeCliente, String(b.telefono || ''))
+          if (calificadoReserva(lead, meses)) {
+            const r = agregarReserva(texto, oferta.oferta)
+            texto = r.texto
+            await anotarReservaOfrecida(s, lead.id).catch(() => undefined)
+            if (r.agregada) motivoOferta = [motivoOferta, 'Calificado (terreno, presupuesto, menos de 3 meses): se ofreció la reserva'].filter(Boolean).join('; ')
+          }
+        }
+      }
+    }
+    // Bonos de cargotectura sin oferta vigente (Byron, 2026-11-11): la capa permanente sigue; un bono que no está en la lista se quita
+    // (con oferta vigente ya lo hizo controlarOferta). Solo a leads de cargotectura: los otros servicios no tienen estos bonos.
+    if (oferta.estado !== 'vigente' && bonos.length && esCargotectura(lead) === true) {
+      const mensajeCliente = String(b.mensaje_cliente || '')
+      const q = quitarBonosAjenos(texto, mensajeCliente, bonos.map((x) => [x.texto, x.detalle].filter(Boolean).join(' ')))
+      if (q.quitado) { texto = q.texto; motivoOferta = [motivoOferta, 'Bono que no está en la lista de bonos: quitado'].filter(Boolean).join('; ') }
+    }
+    // Reserva solo en promoción (Byron, 2026-11-11): fuera de ella, ninguna oferta de reserva sale (a nadie que no sea de otro servicio).
+    if (!reserva.reservable && esCargotectura(lead) !== false) {
+      const q = quitarReserva(texto, reserva)
+      if (q.quitado) { texto = q.texto; motivoOferta = [motivoOferta, 'Sin promoción no hay reserva: se quitó la oferta de reserva'].filter(Boolean).join('; ') }
+    }
+  }
+
   const decidir = async (decision: string, motivo: string, textoFinal = texto) => {
     if (decision === 'aprobar' && enlaces.motivo) { decision = 'reescribir'; motivo = `${enlaces.motivo}. ${motivo}` }
+    if (decision === 'aprobar' && motivoOferta) { decision = 'reescribir'; motivo = `${motivoOferta}. ${motivo}` }
     if (b.follow_up_id && decision === 'posponer') {
       await s.from('scheduled_follow_ups').update({ scheduled_at: new Date(Date.now() + 24 * H).toISOString() }).eq('id', b.follow_up_id)
     }
@@ -91,7 +174,7 @@ export async function POST(request: NextRequest) {
 
   // Cierres pasivos prohibidos (Byron, 2026-10-25): «Quedo atento», «cuando tenga claridad me escribe». Se quitan sin IA.
   if (vivo) {
-    const PASIVO = /[^.!?\n]*\b(quedo atent[oa]s?|quedamos atent[oa]s|cuando (tenga|tengas|tenga usted) (m[aá]s )?claridad|escr[ií]b[ae]me cuando (tenga|tengas)|me escribe cuando (tenga|pueda))[^.!?\n]*[.!?]?/gi
+    const PASIVO = /[^.!?\n]*\b(quedo atent[oa]s?|quedamos atent[oa]s|cuando (tenga|tengas|tenga usted) (m[aá]s )?claridad|escr[ií]b[ae]me cuando (tenga|tengas)|me escribe cuando (tenga|pueda)|aqu[ií] estar[eé]|(cuando|apenas) (est[eé]s|est[eé]) list[oa]s?,? (me|nos) escribw*|(cuando|apenas) (tengas|tenga) tiempo,? (me|nos) escribw*)[^.!?\n]*[.!?]?/gi
     if (PASIVO.test(texto)) {
       const limpio = texto.replace(PASIVO, '').replace(/\s{2,}/g, ' ').replace(/\s+([.!?,])/g, '$1').trim()
       const primer = lead?.nombre ? String(lead.nombre).split(' ')[0] : ''
@@ -138,4 +221,36 @@ Devuelve JSON: {"decision":"aprobar|reescribir|bloquear","texto":"texto final (i
     // En vivo no se puede dejar al cliente sin respuesta: se envía el texto original (el agente ya tiene sus propias reglas).
     return decidir(vivo ? 'aprobar' : 'posponer', `Supervisor no disponible: ${String(e.message).slice(0, 100)}`)
   }
+}
+
+/**
+ * Meses hasta que el cliente quiere empezar. Orden: lo que dice en este mensaje (y se anota en su ficha) → la ficha del lead → lo que
+ * escribió antes en Chatwoot (también se anota). null: nunca lo dijo; entonces el sistema no ofrece la reserva por su cuenta.
+ */
+async function mesesDelLead(s: ReturnType<typeof getServiceClient>, leadId: string, mensajeCliente: string, telefono: string): Promise<number | null> {
+  const ahora = new Date()
+  const enEste = mesesHastaInicio([mensajeCliente], ahora)
+  if (enEste !== null) {
+    await guardarPlazo(s, leadId, recortePlazo(mensajeCliente), ahora).catch(() => null)
+    return enEste
+  }
+  const ficha = await leerPlazo(s, leadId).catch(() => null)
+  const deFicha = mesesHastaFecha(ficha?.inicio_estimado, ahora)
+  if (deFicha !== null) return deFicha
+  const conv = await conversacionChatwoot(telefono).catch(() => null)
+  const previos = [...(conv?.msgs || [])].reverse().filter((m) => m.entrante).map((m) => m.texto).filter(Boolean)
+  for (const t of previos) {
+    const m = mesesHastaInicio([t], ahora)
+    if (m === null) continue
+    // Lo dijo en un mensaje anterior que no quedó en la ficha: se anota contando desde hoy (no se sabe qué día lo escribió).
+    await guardarPlazo(s, leadId, recortePlazo(t), ahora).catch(() => null)
+    return m
+  }
+  return null
+}
+
+/** La frase del cliente que dice el plazo (para la ficha): la oración donde aparece, máximo 120 letras. */
+function recortePlazo(texto: string) {
+  const frases = texto.split(/(?<=[.!?\n])\s*/).map((f) => f.trim()).filter(Boolean)
+  return (frases.find((f) => mesesHastaInicio([f]) !== null) || texto).slice(0, 120)
 }

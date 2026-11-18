@@ -15,11 +15,9 @@ export const postproUrl = () => sinBarra(process.env.POSTPRO_SERVICE_URL || proc
 /** Dirección de las landings; por defecto la misma del CRM. */
 export const landingsUrl = () => sinBarra(process.env.LANDINGS_URL || appUrl())
 
-/** Página para inversionistas (capital o terreno). Vacía = no se enlaza. */
-export const inversionUrl = () => sinBarra(process.env.NEXT_PUBLIC_INVERSION_URL ?? 'https://cargotectura.321archlab.com')
 
 /** Página pública de proyectos (fotos, modelos y «Arma el tuyo»): lo que se le envía al cliente en vez de carpetas de Drive. */
-export const proyectosUrl = () => sinBarra(process.env.PROYECTOS_URL || `${appUrl()}/proyectos`)
+export const proyectosUrl = () => sinBarra(process.env.PROYECTOS_URL || `${appUrl()}/cargotectura`)
 
 /** Solo el dominio, para mostrarlo en mensajes («crm.ejemplo.com/ruta»). */
 export const appHost = () => { try { return new URL(appUrl()).host } catch { return appUrl().replace(/^https?:\/\//, '') } }
@@ -38,6 +36,13 @@ export const EMPRESA = {
   /** Como se muestra impreso. */
   telefonoVisible: process.env.NEXT_PUBLIC_EMPRESA_TELEFONO_VISIBLE || '+593 963 987 124',
   sitio: process.env.NEXT_PUBLIC_EMPRESA_SITIO || 'www.321archlab.com',
+  /** Quien atiende al cliente y cómo se le nombra en todos lados (Byron, 2026-11-03: nunca solo «constructor desde 2015»). */
+  director: process.env.NEXT_PUBLIC_EMPRESA_DIRECTOR || 'CBR. Byron Cujano',
+  /** Solo el nombre, sin título ni cargo (para frases simples: «agenda una videollamada con Byron Cujano»). */
+  directorNombre: process.env.NEXT_PUBLIC_EMPRESA_DIRECTOR_NOMBRE || 'Byron Cujano',
+  directorCargo: process.env.NEXT_PUBLIC_EMPRESA_DIRECTOR_CARGO || 'empresario, constructor y CEO de 321 Soluciones Inmobiliarias',
+  /** Dato de apoyo (experiencia y licencia), nunca el titular. */
+  directorApoyo: process.env.NEXT_PUBLIC_EMPRESA_DIRECTOR_APOYO || 'Construye desde 2015 y es corredor profesional de bienes raíces con licencia ACBR-B 280.',
 }
 
 /** WhatsApp de ventas que se da en redes (comentarios, DMs, palabra clave de los reels). Nunca el personal del dueño. */

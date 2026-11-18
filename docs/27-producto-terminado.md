@@ -22,7 +22,7 @@ Una inmobiliaria puede tener su sistema propio, instalado por ti en 1–2 días.
 ## Nivel 3 · Suscripción (SaaS) autoservicio — ≈ 35 %
 Una empresa nueva se registra, paga y usa el sistema sin que tú intervengas.
 - [x] `empresa_id` en todas las tablas, cliente por empresa en las rutas con sesión, clave única por empresa.
-- [ ] Las 14 rutas pendientes aisladas (`scripts/revisar-clientes.mjs` en 0).
+- [x] Las rutas pendientes aisladas (`scripts/revisar-clientes.mjs` en 0, 2026-11-01).
 - [ ] Clave de empresa conectada en todos los webhooks, rutas públicas y tareas programadas.
 - [ ] RLS por empresa dentro de la base (defensa en profundidad), probado con dos empresas de prueba.
 - [ ] Claves únicas por empresa (el mismo teléfono puede ser lead de dos empresas).

@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "historyId": "f1767202-3f83-4248-9ab9-bda38071bd44",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/cad.svg": {
+      "hash": "481eb25b7d9a62f8751423c55df598e0281e42adad9d5f33e9c1c253fffa93db",
+      "content": "C:\\Users\\Byron David\\.cache\\hyperframes\\history\\f1767202-3f83-4248-9ab9-bda38071bd44\\blobs\\48\\481eb25b7d9a62f8751423c55df598e0281e42adad9d5f33e9c1c253fffa93db"
+    },
+    "index.html": {
+      "hash": "880b3b98d9b7e4181f04db6ea9be5684fc108ee57fe86dae177019b661a424b4",
+      "content": "C:\\Users\\Byron David\\.cache\\hyperframes\\history\\f1767202-3f83-4248-9ab9-bda38071bd44\\blobs\\88\\880b3b98d9b7e4181f04db6ea9be5684fc108ee57fe86dae177019b661a424b4"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "95557065-4c77-498e-9c0b-2cedf44f39ff"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "95557065-4c77-498e-9c0b-2cedf44f39ff",
+        "scope": "project",
+        "report": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola3\\reels\\o3-r2-dxf\\.hyperframes\\artifacts\\checks\\95557065-4c77-498e-9c0b-2cedf44f39ff.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 3000,
+            "contrast": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto"
+          }
+        },
+        "createdAt": 1794254962325,
+        "contentHash": "de1979bc2704187cbc5ff061c7c17607a938fcb1e6f22864b069bafbddfc9035",
+        "revision": null,
+        "inputFingerprint": "6906ba5e1b55481e86c050ec52e4841829967d36483ba9878c78aecbb42caf62",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "62d662ef-dfe0-4f68-9a1b-c59cd944e683",
+      "completedAt": 1794254995024,
+      "output": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\audio\\o3-r2-dxf\\sin-audio.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

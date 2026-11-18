@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* R3 · IDEAS — una sola toma: una ruleta de ideas reales (guía «lanzamiento») gira por una ventana lima;
+         la cámara se inclina y empuja; al final se abre la foto real de Byron en escenario. */
+      @font-face { font-family: Grotesk; src: url(assets/space-grotesk-latin-wght-normal.woff2); font-weight: 300 700; }
+      @font-face { font-family: Mono; src: url(assets/jetbrains-mono-latin-wght-normal.woff2); font-weight: 100 900; }
+      @font-face { font-family: Anton; src: url(assets/anton-latin-400-normal.woff2); }
+      :root { --lava:#ff4a00; --lima:#d4ff3a; --tinta:#15170f; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:var(--lima); }
+      #root { position:absolute; inset:0; overflow:hidden; background:var(--lima); font-family:Grotesk; color:var(--tinta); }
+      #cam { position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:540px 960px; }
+      #ventana { position:absolute; left:60px; right:60px; top:560px; height:900px; overflow:hidden; border-radius:40px; background:var(--tinta); }
+      #lista { position:absolute; left:0; right:0; top:0; }
+      .idea { height:180px; display:flex; align-items:center; padding:0 56px; font-weight:600; font-size:54px; line-height:1.08; letter-spacing:-.02em; color:#f1f1e6; border-bottom:2px solid rgba(212,255,58,.15); }
+      #banda { position:absolute; left:60px; right:60px; top:920px; height:180px; border:6px solid var(--lava); border-radius:24px; }
+      #sombraA { position:absolute; left:60px; right:60px; top:560px; height:260px; border-radius:40px 40px 0 0; background:linear-gradient(180deg, var(--tinta), rgba(21,23,15,0)); }
+      #sombraB { position:absolute; left:60px; right:60px; top:1200px; height:260px; border-radius:0 0 40px 40px; background:linear-gradient(0deg, var(--tinta), rgba(21,23,15,0)); }
+      #gancho { position:absolute; left:80px; right:80px; top:190px; font-weight:700; font-size:104px; line-height:.96; letter-spacing:-.04em; }
+      #gancho em { font-style:normal; color:#c23400; }
+      #cont { position:absolute; left:80px; top:1500px; font-family:Mono; font-weight:700; font-size:40px; letter-spacing:.08em; }
+      .w { display:inline-block; }
+      #foto { position:absolute; left:0; top:0; width:1080px; height:1920px; background:url(assets/speaker-escenario.webp) 50% 30% / cover; clip-path: inset(560px 60px 460px 60px round 40px); }
+      #cierre { position:absolute; left:80px; right:80px; top:190px; font-weight:700; font-size:88px; line-height:.98; letter-spacing:-.035em; }
+      #pal { position:absolute; left:80px; top:1500px; font-family:Mono; font-weight:800; font-size:132px; background:var(--tinta); color:var(--lima); padding:14px 36px; }
+      #firma { position:absolute; left:80px; top:1730px; font-family:Anton; font-size:72px; }
+      #firma .b { color:#c23400; } #firma .c { color:rgba(21,23,15,.1); -webkit-text-stroke:3px var(--tinta); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1080" data-height="1920">
+      <div id="cam" class="clip" data-start="0" data-duration="16">
+        <div id="ventana"><div id="lista">
+          <div class="idea">Así se ve la zona a las 7 a. m. y a las 7 p. m.</div>
+          <div class="idea">Por qué elegimos este terreno.</div>
+          <div class="idea">Antes y después: del terreno vacío al render.</div>
+          <div class="idea">3 preguntas antes de comprar en planos.</div>
+          <div class="idea">Quién está detrás del proyecto.</div>
+          <div class="idea">El avance de esta semana en 30 segundos.</div>
+          <div class="idea">Materiales y acabados: qué incluye.</div>
+          <div class="idea">La duda más frecuente de la semana.</div>
+          <div class="idea">Lo que hay a 5 minutos caminando.</div>
+          <div class="idea">Mitos sobre comprar en planos.</div>
+          <div class="idea">Cómo te protege el fideicomiso.</div>
+          <div class="idea">Detrás de cámaras con el equipo de obra.</div>
+          <div class="idea">Lo que aprendimos del último proyecto.</div>
+          <div class="idea">Preguntas y respuestas en vivo.</div>
+          <div class="idea">Gracias a los que ya separaron.</div>
+        </div></div>
+        <div id="sombraA"></div><div id="sombraB"></div><div id="banda"></div>
+        <div id="foto"></div>
+      </div>
+      <div id="gancho" class="clip" data-start="0" data-duration="10.6"><span class="w">¿No</span> <span class="w">sabes</span> <span class="w">qué</span> <span class="w">publicar</span> <span class="w">de</span> <span class="w">tu</span> <span class="w"><em>preventa?</em></span></div>
+      <div id="cont" class="clip" data-start="0" data-duration="10.6">IDEAS PARA PUBLICAR · 30 EN LA GUÍA</div>
+      <div id="cierre" class="clip" data-start="10.8" data-duration="5.2"><span class="w">Te</span> <span class="w">regalo</span> <span class="w">las</span> <span class="w">30</span> <span class="w">ideas</span> <span class="w">y</span> <span class="w">el</span> <span class="w">plan</span> <span class="w">de</span> <span class="w">lanzamiento</span> <span class="w">día</span> <span class="w">por</span> <span class="w">día.</span></div>
+      <div id="pal" class="clip" data-start="10.8" data-duration="5.2">IDEAS</div>
+      <div id="firma" class="clip" data-start="10.8" data-duration="5.2"><span class="b">BYRON</span> <span class="c">CUJANO</span></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      gsap.set(".w", { opacity: 0 });
+      gsap.set("#gancho .w", { opacity: 1 });
+      gsap.set(["#pal", "#firma"], { opacity: 0 });
+      gsap.set("#foto", { opacity: 0 });
+      gsap.set("#lista", { y: 360 });
+
+      const entra = (s, t) => tl.fromTo(s + " .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.06 }, t);
+      const sale = (s, t) => tl.to(s + " .w", { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power3.in", stagger: 0.03 }, t);
+
+      // La ruleta: arranca rápido, frena en cada tramo para que se lea una idea, y vuelve a girar.
+      const paradas = [360, -180, -720, -1260, -1800, -2160];
+      paradas.slice(1).forEach((y, i) => tl.to("#lista", { y, duration: 0.9, ease: "power3.inOut" }, 0.9 + i * 1.9));
+      tl.to("#cam", { rotation: -2.5, scale: 1.04, duration: 4, ease: "power2.inOut" }, 0.4);
+      tl.to("#cam", { rotation: 1.5, scale: 1.08, duration: 4, ease: "power2.inOut" }, 4.4);
+      tl.to("#cam", { rotation: 0, scale: 1.0, duration: 2, ease: "power2.inOut" }, 8.4);
+      tl.to("#cont", { opacity: 0, duration: 0.3, ease: "power2.in" }, 10.4);
+      sale("#gancho", 10.4);
+      // Se abre la foto real de Byron en la misma ventana.
+      tl.fromTo("#foto", { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.8, ease: "power2.out" }, 10.5);
+      tl.to("#banda", { opacity: 0, duration: 0.3 }, 10.5);
+      tl.to("#ventana", { opacity: 0, duration: 0.3 }, 10.5);
+      entra("#cierre", 10.9);
+      tl.fromTo("#pal", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 11.6);
+      tl.fromTo("#firma", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 11.8);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

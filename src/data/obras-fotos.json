@@ -1,0 +1,58 @@
+{
+  "_leeme": "De quién es cada obra cuyas fotos o videos pueden salir en piezas de redes (regla de referentes, Byron 2026-11-07: «que se etiquete a los proyectos referentes como tal»). propia = true SOLO si está documentado que la obra es de 321 (docs/40-sitio-web-321.md: Edificio Le Paysage) o son fotos de Byron. Todo lo demás es REFERENTE: obra de otra empresa que se muestra como ejemplo, y va con la etiqueta visible «Referente · <obra>», la línea del caption y parametros.referentes. Si no se sabe de quién es, es referente. cuenta = @ de Instagram de la obra solo si se conoce. alias = otras formas en que la nombran los textos alternativos (para reconocer piezas viejas). Lo leen lib/marketing/referentes.ts (control del publicador) y scripts/redes/*/generar.py.",
+  "caption": {
+    "prefijo": "Referente",
+    "cierre": ""
+  },
+  "obras": [
+    {
+      "obra": "Cabina Ayangue, Santa Elena",
+      "alias": ["Cabina Ayangue", "casa en contenedor frente al mar en Santa Elena"],
+      "propia": false,
+      "cuenta": null,
+      "carpetas": ["public/proyectos/cabina-ayangue"]
+    },
+    {
+      "obra": "La Aldea, Olón",
+      "alias": ["La Aldea", "cabañas en contenedor en Olón"],
+      "propia": false,
+      "cuenta": "@la.aldea.olon",
+      "carpetas": ["public/proyectos/la-aldea-olon"]
+    },
+    {
+      "obra": "Gas Plaza, Riobamba",
+      "alias": ["Gas Plaza", "plaza gastronómica de contenedores en Riobamba"],
+      "propia": false,
+      "cuenta": null,
+      "carpetas": ["public/proyectos/gas-plaza-riobamba"]
+    },
+    {
+      "obra": "Restaurante en contenedor, Riobamba",
+      "alias": ["Hamburguesería", "restaurante en contenedor en Riobamba"],
+      "propia": false,
+      "cuenta": null,
+      "carpetas": ["public/proyectos/hamburguseria-riobamba"]
+    },
+    {
+      "obra": "Oficina en contenedor en una gasolinera, Riobamba",
+      "alias": ["Oficina de gasolinera", "oficina en contenedor en voladizo sobre una gasolinera"],
+      "propia": false,
+      "cuenta": null,
+      "carpetas": ["public/proyectos/oficina-gasolinera-riobamba"]
+    },
+    {
+      "obra": "Edificio Le Paysage",
+      "alias": ["Le Paysage"],
+      "propia": true,
+      "cuenta": null,
+      "carpetas": []
+    },
+    {
+      "obra": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias",
+      "alias": [],
+      "propia": true,
+      "cuenta": null,
+      "carpetas": ["public/pagina/byroncujano"]
+    }
+  ]
+}

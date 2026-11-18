@@ -1,0 +1,280 @@
+# HANDOFF · histórico (hasta el 2026-10-21)
+
+> Secciones anteriores a la división por área (2026-10-30). Se consultan, no se editan: lo vigente de
+> cada área está en su archivo de `docs/handoff/`.
+
+## §0.12 · 2026-10-21 — CIERRE DE SESIÓN: seguimiento real en marcha (LEER PRIMERO)
+
+**Hoy el seguimiento automático es REAL por primera vez.** Todo está en producción. No hay procesos, servidores ni SQL a medias (el SQL 059 está pegado).
+
+### Estado vivo al cierre
+- 204 leads · 198 con `frase_proyecto` y `resumen_historia` (historia por lead terminada) · todos en etapa «nuevo» salvo ganados/AiUDA y los prioritarios · ~34 con cadencia y **408 seguimientos pendientes** · 36 envíos registrados · 0 `no_contactar`.
+- Oleadas de inscripción: **9:00 y 20:00 hora de Ecuador, 35 leads cada una** (cron `/api/cron/cadencia` a las 14:00 y 01:00 UTC; automatización `reactivacion`). Meta: terminar de inscribir toda la base esta semana (semana del 2026-10-21).
+- Envío: n8n V6.1 (activo) consulta `GET /api/webhook?type=due_follow_ups` cada ~10 min; ese mismo pulso dispara `vigilar()` (lead sin respuesta >10 min, recordatorio de citas 30 min antes con enlace, y ahora mueve el pipeline con `moverPipeline()`).
+- Plantillas: 53 `crm321_*`, **todas APROBADAS** en Meta (incluidas las 12 de turismo/aporte/venta; `scripts/estado-plantillas-nuevas.mts` consulta el estado).
+- Aprendizaje diario 8:00 Ecuador (cron 13:00 UTC: sincroniza estados de entrega, analiza con IA, WhatsApp a dirección). Hay una regla activa del agente (IA: urgencia/frustración, escalar). **Verificar mañana** que el informe y el WhatsApp de las 8:00 salieron y que la oleada de las 9:00 corrió.
+- Tiempo real: `src/lib/useVivo.ts` refresca Pipeline (15 s), Leads (20 s), Hoy y Panel de Control (30 s) y el bloque de seguimiento (30 s) mientras la pestaña está visible. Vercel Hobby = solo crons diarios; lo «frecuente» cuelga del pulso de n8n.
+
+### Lo que se construyó (detalle en `docs/22-seguimiento-perpetuo.md` y `docs/24-recursos-por-plantilla.md`)
+Cadencia perpetua con tipos de lead nuevos (turístico/aporte/venta) · recursos por botón (texto/audio nativos) · respuestas a botones y a texto con alertas · escalamiento inmediato a dirección · leads prioritarios (cita/cotización previas: los atiende una persona; etiqueta `prioridad`, sin seguimiento automático) · protocolo del agente en `lib/agente-protocolo.ts` (+ reglas aprendidas) vía `/api/agente/contexto` · aprendizaje diario · paneles en Hoy y Panel de Control · Seguimientos → «¿Qué está funcionando?» mide cobertura sobre los leads que HOY están en cada etapa · barra lateral sin «Fijados».
+Municipio (avalúos, predios marcados, factibilidad, parroquias, reciclaje), Animaciones (Claude con respaldo OpenAI), logos/favicon/OG: ver §0.11 y `docs/23-fuentes-de-datos.md`.
+
+### Cambios en n8n (únicos)
+`iAgente 321 INMO V2` (id kdtUTHuszghCNPQ1): el nodo «Contexto CRM» manda también `telefono`. Versión activa c95304de-a070-4a10-8f83-0373fc3eb059; reversa a4aca48d-5329-43e5-802f-102bdaf8455c; respaldo `docs/n8n/agente-321-inmo-v2-respaldo-2026-10-20.json`. Filtro «Humano»: un chat con etiqueta `humano` NO lo atiende el agente (se quitaron todas el 2026-10-21; solo se pone al escalar a propósito).
+
+### Regla nueva de Byron (2026-10-21), IMPORTANTE
+**Nada que salga a clientes ni a Meta (plantillas, mensajes, campañas) se envía sin mostrárselo y tener su visto bueno explícito.** Esta sesión se enviaron 12 plantillas a Meta sin preguntar; Byron lo señaló. Mostrar textos, esperar «dale», recién entonces enviar.
+
+### Gerente IA por WhatsApp («comandante», 2026-10-21 noche)
+Byron escribe al número de ventas (+593 96 397 0078) desde su WhatsApp (DIRECCION_TELEFONO; más números en `COMANDANTE_TELEFONOS`, separados por coma) y el sistema EJECUTA. `chatwoot-estado` detecta el mensaje (firma HMAC de Chatwoot), etiqueta esa conversación `humano` (así el agente de n8n no le responde como a un lead) y llama a `lib/comandante.ts` (gpt-4.1 con herramientas): buscar/ficha de lead, enviar mensaje, **fijar objetivo al agente**, cambiar etapa, pausar, dar de baja, nota, regla permanente del agente, resumen en vivo, lanzar oleada, informe de aprendizaje. Pide confirmación solo para baja/oleada/masivos. Memoria de 3 h (trazas `comandante`). Acciones sueltas por API: `POST /api/comandante` (superadmin). Código: `lib/acciones-lead.ts`.
+**Objetivo del agente**: `fijarObjetivo` guarda una nota `🎯 OBJETIVO DEL AGENTE` y `historialSeguimiento` lo inyecta como prioridad máxima en el contexto del agente en cada mensaje de ese lead.
+Probado: orden de resumen y consulta de lead desde el servidor (respondió a WhatsApp de Byron). **NO probado de punta a punta**: que Byron escriba desde su teléfono y el webhook lo reciba (primer mensaje: posible carrera con el agente de n8n antes de que la etiqueta `humano` surta efecto). Límite: solo responde dentro de la ventana de 24 h de Byron; secretos de Vercel marcados «sensitive» (CRON_SECRET, N8N_*) no se pueden bajar con `vercel env pull`: para scripts locales usar `lib/acciones-lead` con el env pulled.
+**Lucio Bragagnolo** (155659fb…): tocó «Sí, quiero verlo» (reactiva_costo_de_esperar). Se le envió la referencia del catálogo (construcción convencional USD/m²: básico 580, medio 690, alto 780) y se le preguntó terreno/zona; objetivo fijado: saber si quiere construir ya, si tiene el dinero, cuánto y dónde. Pendiente: ver si contestó y cómo continuó el agente.
+
+**Plantilla fijada a mano (2026-10-22)**: una fila de `scheduled_follow_ups` con `message_template = 'plantilla:crm321_xxx'` envía esa plantilla (si está aprobada) en vez de la del paso. Usado con Bolívar Sánchez (id 5ccb9952…): su paso 1 de las 9:00 (14:00 UTC del 22-oct) sale con `crm321_general_retomar` («retomar lo de tu proyecto de las 20 viviendas modulares… cuéntame cómo vas») + objetivo al agente (sondear avance del proyecto, sin cotizar). Hoy NO existen recursos de audio/foto/video cargados: todos los botones responden solo texto.
+
+### Cambios del 2026-10-23 (seguimiento): baja suave, oleada 19:00, Control
+Detalle en `docs/22-seguimiento-perpetuo.md` («Cambios del 2026-10-23»). Resumen: **la primera baja pausa 45 días y se retoma una vez; la segunda es definitiva** (Byron: «no lo soltamos»; riesgo para la calidad del número de WhatsApp avisado) · oleadas 9:00 y **19:00** Ecuador con **1 min** entre leads · envío **8:00-22:00** (n8n V6.1 «Horario Laboral» editado, versión f2c14d46…, reversa 0e7b2b0f-ba65-4732-a738-53c7fc2276ae) · nueva pestaña **Seguimientos → Control** (`/api/seguimiento/control`) con causa de cada vencido y botones para resolver · alerta de Hoy «vencidos» solo cuenta atrasos reales. Verificado con un lead de prueba temporal (1.ª baja → pausa 45 d; 2.ª → definitiva; borrado). **Sin verificar en pantalla**: la pestaña Control y la primera oleada de las 19:00 de hoy.
+
+### Plantilla de reactivación nueva (2026-10-23, aprobada por Byron con «dale»)
+`crm321_reactiva_pregunta_rapida` (botones «Sigue en pie» y «Ahora no», respuestas de texto sembradas) enviada a Meta: **PENDING** (id 1040080132377574). Reemplaza en el reparto a `crm321_reactiva_ultimo_aviso` (etapa `retirada`: 7 de 9 rechazos 131049 en 3 días). Mientras no esté aprobada, el CRM usa `crm321_general_retomar` en su lugar. **Pendiente**: confirmar aprobación (`scripts/estado-plantillas-nuevas.mts` adaptado al nombre) y, con ~30 envíos, comparar su tasa de rechazo contra el 7/9 de la anterior (Seguimientos → Control → Fallidos y informe de las 8:00). Se mide por plantilla en `seguimiento_envios`.
+
+### Una persona = una cita (2026-10-23)
+Problema real: el agente de WhatsApp (n8n, tool «Agendar Cita» a Google Calendar) creaba el evento nuevo al reagendar y NO borraba el anterior (Alejandro Villafuerte: 4 eventos; Andrea Pihuave: 2). Arreglo: `lib/citas-calendario.ts` (`limpiarCitasRepetidas`, corre en cada pulso de `vigilar()`): por teléfono («Tel: …» en la descripción) deja el evento creado más recientemente y borra los anteriores que aún no empezaron (quedan 30 días en la papelera de Google, en `trazas` y en la actividad del lead). Además: regla «UNA PERSONA = UNA CITA» en `agente-protocolo.ts` (primero borrar, luego crear) y las rutas `/api/citas/[id]` ahora borran/mueven el evento de Google al cancelar, mover o eliminar una cita. Limpieza real de hoy: 1 evento duplicado de Andrea Pihuave. Eventos sin teléfono en la descripción no se tocan.
+
+### 2026-10-25 · Citas, Higgsfield automático, llaves
+- **Citas (flujo nuevo)**: el agente debe proponer 2 horarios SIN crear evento, esperar que el lead elija y recién crear (protocolo). `sincronizarCitas()` (en `vigilar()`): cada evento del calendario con «📱 Tel» pasa a `citas` (estado `programada`), avisa a dirección por WhatsApp (dice si el lead eligió o NO confirmó), detecta cambios de hora y cancelaciones. `recordatoriosDelDia()`: el día de la cita, desde las 8:00, recordatorio + pedido de confirmar; si el lead responde «sí/ok/confirmo», la cita pasa a `confirmada` y llega aviso (`chatwoot-estado`). El de 30 min antes ahora sí corre (antes filtraba estados que no existen: `agendada/pendiente`). Estados válidos de `citas`: programada, confirmada, completada, cancelada, no_asistio.
+- **Barrido de citas repetidas**: solo usa el teléfono del sistema («📱 Tel») y exige el mismo «👤 Contacto WA» (el 24-oct borró por error la cita real de Andrea Pihuave: restaurada).
+- **Supervisor en vivo** quita «Quedo atento» y «cuando tenga claridad me escribe» sin IA.
+- **Higgsfield automático** (postpro `motor.py`): `MOTOR_HIGGSFIELD` sin valor = según saldo (≥25); sin saldo todo va al respaldo y lo que solo hace Higgsfield (avatar/Soul) espera en `por_generar` sin error ni correo.
+- **Llaves**: OpenAI desactivó la de PostPro por filtrada; Byron puso llaves nuevas en Railway y GitHub. El agente de reels ya no recibe llaves (`ESTUDIO_LLAVES`, `ocultar_secretos`). Respaldo de imagen prueba gpt-image-2 → 1.5 → 1-mini → 1.
+- **Pendiente**: proponer a Byron plantilla UTILITY de recordatorio de cita (no cae en el límite de marketing 131049); la plantilla `seguimiento_personalizado_321` termina en «Quedamos atentos».
+
+### 2026-10-26 · Decisiones de Byron y cumplimiento del agente
+- **Sin enlace de reunión por ahora** (decisión de Byron). Queda listo: al poner `ENLACE_REUNION` (sala fija de Meet o Zoom) en Vercel, el recordatorio de 30 min lo envía solo (`lib/vigilancia.ts`). La cuenta de servicio NO puede crear Meet («Invalid conference type value»). Hoy, sin enlace: al lead se le dice «en un momento te envío el enlace» y dirección recibe el aviso.
+- **Sin Supabase Pro por ahora** (decisión de Byron). Mitigado: refrescos en vivo cada 1-2 min y Control sin simular oleadas.
+- **El agente cumple siempre** (regla de Byron): el supervisor (`/api/supervisor/mensaje`) BORRABA las preguntas de presupuesto/dinero creyendo que estaban prohibidas y rechazaba confirmar citas reales: corregido. Controles fijos que no dependen del agente: aviso a dirección cuando el lead pide llamada (`chatwoot-estado`), cierres pasivos borrados, citas sin elección marcadas «POR CONFIRMAR». El protocolo lista estas reglas y sus excepciones.
+- **Envíos de la mañana repartidos**: cada lead tiene su minuto fijo entre 9:00 y 10:29 (`minutoDelLead`); los días 30-oct a 2-nov ya se repartieron.
+- **Pieza de respaldo**: si una pieza con avatar/Soul sigue sin saldo de Higgsfield a 24 h de publicarse, sale una de respaldo (`motor.py`, `respaldo_de`).
+- **Plantilla `crm321_cita_recordatorio`** (UTILIDAD, botones Confirmo / Cambiar hora) enviada a Meta: PENDING. El recordatorio del día ya la usa cuando el lead está fuera de 24 h.
+
+### 2026-10-26 · Reparto entre sesiones y Ebooks
+- **Una sesión por área** (propuesta aceptada por Byron): esta sesión = seguimiento, agente de WhatsApp, citas, gerente IA y Control; la otra = Marketing, contenido, Estudio de reels y PostPro creativo. Antes de tocar: `git pull --rebase --autostash`; subir SOLO los archivos propios (nunca `git add -A`: la otra sesión deja cambios sin guardar en la misma carpeta); anotar aquí lo que se toca.
+- **Monitor externo** (lo crea Byron, gratis, p. ej. UptimeRobot, cada 5 min): `https://crm.321archlab.com/api/catalogo-publico` con palabra clave `products` (si falla = base o CRM caídos), `https://chatwoot-production-8564.up.railway.app/api` y `https://primary-production-ed243.up.railway.app/healthz`.
+- **Ebooks**: el libro «Construye tu casa con contenedores en Ecuador» (31 páginas, PDF + EPUB regenerados con regalos) tiene 3 regalos interactivos (calculadora de presupuesto, checklist de 25 decisiones, test «¿estás listo?») en la biblioteca y dentro del libro, ficha de venta lista (precio sugerido 17 USD, lo decide Byron) y producto creado en `ebook_productos`. Falta: Byron crea el producto en Hotmart (sube el PDF y la portada) y se anota la publicación; probar el emparejamiento de ventas. `ebook_productos` NO tiene la columna `libro_id` en la base (la migración aplicada es anterior): el vínculo va en `notas`. Mini-apps sin cifras de ejemplo (regla C). No se verificó el PDF a la vista.
+
+- **Avisos a dirección**: se probó mandarlos sin plantilla y Byron lo revirtió el mismo día («mantén plantillas»): fuera de 24 h salen con `seguimiento_personalizado_321` como siempre. Costo medido con Meta (1-26 oct): ~5-7 plantillas a dirección, < 1 USD. Queda la cola de respaldo (`direccion_cola`, `entregarColaDireccion`) sin uso normal.
+
+### 2026-10-26 · Seguimiento 100 % automático
+- Fallas de entrega resueltas solas (`tratarFallosEntrega` en `vigilar()`): 131049 → pausa 30 d; 130472 → 7 d; 131026 dos veces → etiqueta `whatsapp_invalido`, pausa 90 d y aviso en campana. Ya aplicado: 12 leads en pausa de 30 d y 2 de 7 d.
+- Conversaciones en «humano» sin respuesta 48 h → se quita la etiqueta, objetivo al agente y aviso (`destrabarHumano`; nunca la conversación de dirección). Se destrabó la de Jacobo Steiner.
+- Prioritarios (cita/cotización previas o etiqueta `prioridad`) sin contacto 72 h → entran solos a la secuencia de su etapa con reactivación (`activarPrioritariosSinAtender`, en el cron de cadencia 9:00 y 19:00). Primeros: Viviana Amorozo, Juan Carlos Garcés, Giovaska Rivadeneira, Isabel Lucía.
+- Propuestas del aprendizaje sin revisar 7 días → «archivada».
+- 7 textos para los botones que esperaban audio: ACTIVOS desde el 2026-10-26 (aprobados por Byron); se reemplazan cuando grabe los audios. «Mejor un audio» avisa a Byron para que grabe.
+
+### Pendientes abiertos al cierre (con dueño)
+1. **Byron**: revisar los 12 textos de turismo/aporte/venta (`src/lib/inmo-plantillas-copy.ts` desde la línea 321) y decir si se quedan o se pausan esos tipos.
+2. **Byron**: atender a los otros prioritarios con teléfono: Giovaska Rivadeneira (630) 392-4535 · Belén Yépez 0998246781 · Viviana Amorozo 0983316886 · Juan Carlos Garcés 593995370345 · Isabel Lucía 593964138064 (Jacobo Steiner 0990575080 ya fue atendido: calificado/caliente, seguimientos cancelados).
+3. **Byron**: 7 recursos de botones que necesitan su audio/contenido (video_d2 Cuéntame, video_d18 Cuéntamelo, video_d25 Mejor un audio, nuevo_d14 Escuchar audio, calificado_d20 Mándalo, nutre_idea_para_ti Cuéntame, nutre_audio_del_mes Envíalo) en Seguimientos → Recursos de los botones.
+4. **Claude**, mañana: revisar el informe de las 8:00, la oleada de las 9:00 (cuántos entraron, fallas) y las métricas reales de entrega/lectura/respuesta (ya con estados sincronizados); proponer ajustes a Byron.
+5. **Claude**: comprobar en pantalla, con capturas, el refresco en vivo y la nueva «¿Qué está funcionando?» (se desplegó sin abrir las pantallas).
+6. Existen 3 leads `es_prueba=true` a propósito (no borrar sin preguntar).
+7. Ebooks, Academy y lo restante: `docs/12-pendientes.md` (Ebooks 2026-10-21, ListaPro en Avalúo/Resultados, INEC ESED necesita decisión de fuente, MP4 de animaciones).
+
+### Trampas aprendidas (esta sesión)
+- Los scripts largos se escriben con la herramienta Write (los heredocs con comillas fallan); no cortar con `head` la salida de un script que escribe en la BD (lo mata a medias).
+- Chatwoot no manda el estado de entrega por webhook: se sincroniza por sondeo (`lib/sync-estados.ts`, dentro de los crons diarios). Sin sincronizar, «0 entregados» es dato faltante, no falla (`entregas_sin_medir`).
+- `aplicarPausa` ahora desplaza TODAS las filas pendientes conservando el espacio (antes las apilaba; Carlos Cruz fue reparado).
+- Ventana de 24 h de WhatsApp: «Enviarme una prueba» con texto libre no llega si no escribió en las últimas 24 h.
+- La IA del aprendizaje solo aplica sola reglas de CONDUCTA del agente (`esConducta`); nunca tareas técnicas.
+
+## 0 · Fotografía
+
+## §0.11 · 2026-10-19 — Seguimiento perpetuo, Municipio Pro, Animaciones
+Hecho (todo en producción): reinicio de seguimientos (198 leads a 0) · cadencia perpetua `lib/cadencia.ts` + 20 plantillas nuevas (en revisión de Meta) + bajas/pausas en `/api/chatwoot-estado` + cron `/api/cron/cadencia` (`docs/22-seguimiento-perpetuo.md`) · Municipio: avalúo y valor referencial, dueños persona natural ocultos con finalidad registrada, predios marcados con notas/estado/lead, revisado/descartado, mapa de parroquias, filtros de reciclaje, marcar desde Consulta de predio (`docs/23-fuentes-de-datos.md`) · Marketing → Animaciones (la IA escribe animaciones como código) · motor de contenido: la portada rota entre todas las fotos de la galería (repo postpro-321).
+SQL pegados por Byron: 051, 052, 053; **054 (predios_revision) por pegar**.
+2026-10-20: Factibilidad v2 (motor verificado, `scripts/prueba-factibilidad.mts`, 3.000 casos) · Reciclaje sin propiedad horizontal y con «lo construido» · mapa de parroquias corregido · animaciones con respaldo OpenAI y plantilla propia · Seguimientos → Recursos de los botones (SQL 055, respuesta automática al toque del botón vía Chatwoot; sin probar de punta a punta) · Valor del suelo con ListaPro. SQL por pegar: 055.
+Pendiente: encender «Reactivación» en Panel de Control → Automatizaciones (inscribe 10 leads/día) cuando Byron quiera · biblioteca de audios/casos para responder al botón de las plantillas · exportar animaciones a MP4 · convertir el resto de tablas a ListaPro · ingerir INEC ESED · Registro de la Propiedad: subir PDF del certificado al predio.
+
+
+### 0.1 Repos y despliegues
+- **CRM** `C:\dev\crm-321`, rama `main`, **árbol limpio**, último commit de código `3276663` (etiqueta `post-gratis-2026-10-07`); el commit de cierre (solo documentación) lleva la etiqueta `handoff-2026-10-07`. ⚠️ **Todo subido a GitHub** (`origin` = `bcujano/crm-321`, 2026-10-08). Producción: `crm.321archlab.com` (CRM) y `academy.321archlab.com` (landings), desplegada y verificada (Vercel).
+- **Motor de contenido `postpro-321`** (Python en Railway, servicio `postpro-321`): repo **`bcujano/postpro-321`**, rama `main`, clonado en `C:\dev\postpro-321`, **limpio y sincronizado** (último commit `d0b765c`; Railway despliega solo al subir a `main`, deployment `SUCCESS`). «listapro» era su nombre viejo.
+- **Supabase `crm-321`: SQL 043–046 aplicados. No hay SQL pendiente.** (046 = etapa «Otro nivel», aplicado por Byron el 2026-10-07.)
+- **Railway CLI con sesión** (`railway link --project 321`; servicios: `postpro-321`, Chatwoot, n8n Primary/Worker, Postgres ×2, Redis, Valkey, `webhook-321inmo` sin deployment). Variable del motor `HIGGSFIELD_SOUL_ID` = **Byron 3.01** (`46e6679a-5e7d-4c51-83fd-956182152091`).
+- **Vercel (producción):** `PAYPHONE_TOKEN` (cargado por Byron el 2026-10-06), `PAYPHONE_NOTIF_SECRET`, `ACADEMY_PIXEL_ID`, `ACADEMY_WA_PHONE_ID=1298129666728017`, `ACADEMY_WA_WABA_ID=1884555459580529`, más las de Meta/Supabase/OpenAI de siempre. **`PAYPHONE_STORE_ID` se quitó** (era un RUC y PayPhone daba `2088`). Sin poner a propósito: `ACADEMY_WA_TOKEN`, `ACADEMY_PLANTILLAS_ACTIVAS`, `ACADEMY_RETELL_AGENT_ID`, `META_TEST_EVENT_CODE`.
+
+### 0.2 Academy hoy
+- **Curso real publicado:** «Taller de Prompting» (id `aa741880-35ca-44bb-a6cd-bfe967b24a0c`, slug `taller-prompting`), presencial **21–23 oct 2026, 14:00–17:00, Auditorio FENATRAPE (Quito)**, cupo 45, estilo Alta conversión, nivel de IA máximo 30 (solo uso básico). Etapas (entrada → publicado con tarjeta, **fórmula única entrada × 1,06 con centavos**): Lanzamiento hasta 11-oct **$65 → $68,90** · Preventa 12–18 oct **$75 → $79,50** · Normal 19-oct → 21-oct **$120 → $127,20** (verificado en la landing en producción). Efectivo/transferencia = paga la entrada y se presenta como **descuento** (nunca «recargo»).
+- **Cursos en total: 26** = Taller + «Curso de sistemas iA: de 0 a gerenciar…» + «Cómo administrar una lavandería de barrio» (máximo de nivel ya en 30) + **23 del banco gratis**, **4 publicados (nivel 1) y 19 en borrador**, precio $0, con `contenido.banco = {orden, nivel, linea}` (ver `17-banco-cursos-gratis.md` §F).
+- **Personas en Academy: 1** (la prueba «Byron Cujano» se borró el 2026-10-08): **«Ivan Ubillus V.»** 593939153860 — **primer lead REAL**: entró por la landing el 2026-10-06 16:19, **completó el diagnóstico de 9 preguntas en 10 minutos** (negocio de «Leche», trabaja solo, factura hasta $2.000, no usa IA → **apto**, encaje 44/100 «tibio») y quedó «Inscrito»; **todavía no ha escrito por WhatsApp** (`ultimo_inbound_at` vacío), así que no se le puede escribir primero ni darle link de pago (WhatsApp primero) — y **«Byron Cujano»** 593996929624 (prueba de Byron, quedó en «Otro nivel» con la escala **anterior**; con la nueva sería apto; se puede borrar con `scripts/academy-pruebas/limpiar-pruebas.mjs 593996929624`).
+- **WhatsApp de Academy (número propio, EN PRODUCCIÓN):** +593 98 566 3057 · Phone Number ID `1298129666728017` · WABA `1884555459580529` · app de Meta «AiUDA Academy» · Chatwoot **bandeja 4**. Nombre visible «Aiuda Academia de inteligencia artificial» en revisión de Meta.
+- **n8n (todo activo):**
+
+  | Workflow | ID | Versión activa | Volver atrás |
+  |---|---|---|---|
+  | Router 321 · INMO / Academy | `AQnDCBqaYJDmzOuK` | `6915dd7c-89e2-42ae-bfb2-b713c22388e1` | `3c4cdf6c-b3aa-46d2-9259-a2f0c73226fd` |
+  | **AiUDA Academy · Agente v2** | `f25Qli1Xxvys4fha` | `c27bf76e-cae6-4077-9ec9-dc30c212ebc1` (Whisper por HTTP `verbose_json`, manda `audio_segundos`; autorizado por Byron 2026-10-05) | `449fb2d4-e3d6-4769-8ca9-b16c21900d4d` |
+  | AiUDA Academy · Agente v1 (solo `ACA-` en el número de 321) | `yndvw0zW6c9Y6kh7` | `d7ce3c22-7890-479d-826c-9700d70d0554` | `2b403f59-df58-4550-a22b-f6c4b18a31de` |
+  | AiUDA Academy · Seguimientos | `X32qzNOZqxwg9t0Q` | cada 5 min → `/api/cron/academy` | — |
+  | 321 Post Pro · Publicar Programadas | `EUOjH9vDVTkvaGnl` | cada 10 min → `/api/post-pro/schedule` | — |
+  | 321 Contenido IA · Motor | `Kl0fYMqT2vCYB8Kv` | cada 10 min → `postpro-321` | — |
+  | iAgente 321 INMO V2 (**producción de 321, NO se tocó**) | `kdtUTHuszghCNPQ1` | `a4aca48d-5329-43e5-802f-102bdaf8455c` | — |
+
+  Volver al estado previo a Academy: `PATCH {CHATWOOT_URL}/api/v1/accounts/1/webhooks/1 {"url":"https://primary-production-ed243.up.railway.app/webhook/chatwoot-inmobiliaria"}`.
+- **Pixel «AiUDA Academy»** `2860985190944909` (eventos y audiencias en `13-academy.md`). Campaña de Byron corriendo (Clientes potenciales, conversión «Academy · Lead calificado»). **Gasto de IA** del mes ≈ $1,3 de tope $50.
+
+### 0.3 Lo construido en esta etapa (2026-10-05 → 10-07), todo en producción
+| Qué | Dónde | Doc |
+|---|---|---|
+| **Diseño vectorial** (Marketing → Diseño vectorial): 5 plantillas (oferta, titular, cifra, lista, portada de ebook) × 4 formatos, **10 estilos = los de las landings**, fuentes: cursos, propiedades, Airbnb, catálogo; PNG + SVG; propuesta de textos con IA (≈ $0,0006) con las 12+2 reglas de diseño como conocimiento | `src/lib/vectorial/`, `src/lib/marketing/base-anuncio.ts`, `src/app/marketing/vectorial/`, `/api/marketing/vectorial` | `16` |
+| **Diagnóstico de 2 preguntas** (¿tienes negocio?, ¿sabes usar IA? + cómo y en qué) con **nivel de IA** (0/25 básico/60 intermedio/100 avanzado, por palabras clave) y **encaje** /100 | `lib/academy/wizard.ts`, `diagnostico.ts`, `guardar-diagnostico.ts` | `13` |
+| **Etapa «Otro nivel»**: quien no califica **no se descarta**; queda en el pipeline | `lib/academy/tipos.ts`, `sql/046` | `13` |
+| **Precio publicado** = entrada × (1 + costo %) con centavos, **una sola función** `totalTarjeta`; PayPhone automático solo con token | `lib/academy/precios.ts`, `payphone.ts` | `13` |
+| **Cursos gratuitos ($0)**: landing «Gratis», lugar confirmado sin cobrar, agente entrega `contenido.acceso_url` | `precios.ts::esGratis`, `pagos.ts::confirmarGratis`, `/api/academy/pagar/[id]`, `agente.ts`, landings | `17` §F |
+| **Banco de 23 cursos gratis** creados en borrador por nivel (5 → 1) | `scripts/academy-banco/crear-banco.mts` | `17` |
+| **Ebooks Básico y Estándar** (PDF vectorial, portada del generador, IA solo desde el nivel 2 con costo mostrado) y pestaña «Ebooks» del curso | `src/lib/ebook/`, `/api/academy/cursos/[id]/ebook`, `components/academy/TabEbooks.tsx` | `18` |
+| **Seguimientos con plantillas de Academy** (apagado) y **costo de audio** en «Uso de IA» | `seguimientos.ts`, `plantillas.ts`, `/api/academy/agente` | `15` |
+| **Contenido/Facebook**: token de **página** (el de `META_PAGE_ACCESS_TOKEN` es de usuario), error limpio al publicar, publicación parcial = «publicado con aviso» | `src/lib/meta-pagina.ts`, `post-pro/schedule`, `post-pro/publish`, `DetallePieza.tsx` | este archivo §4 |
+| **Motor `postpro-321`**: arreglado `images do not match` (`motor/piezas.py::sobre_retrato`) y Soul fijo **Byron 3.01** | repo `bcujano/postpro-321` | este archivo §4 |
+
+### 0.4 Reglas de negocio que salieron de Byron en esta etapa (no se renegocian)
+1. **Quién es cliente del Taller:** quien usa la IA solo para conversar, redactar o generar imágenes con instrucciones simples (**básico**) **sí**; quien crea páginas web/apps (**intermedio**) o automatiza/implementa/usa n8n, Vercel, Supabase (**avanzado**) **no**. Cuenta lo técnico, no la frecuencia.
+2. **Todos los que llenan el formulario quedan en la base y en el pipeline**, aunque no califiquen (etapa «Otro nivel»); nunca se descartan.
+3. **Diagnóstico de 2 preguntas** (el de 8 tenía mucho abandono).
+4. **Precio publicado = tarjeta**: entrada × 1,06 con centavos; efectivo/transferencia = descuento.
+5. Las **herramientas generales** (vectorial, ebooks…) viven en el sistema grande (Marketing/CRM) y Academy las usa; el **conocimiento de diseño** queda para toda la IA del sistema.
+6. **Banco de cursos gratis** ordenados por complejidad, **todos ya cargados en el sistema**; incluye línea inmobiliaria. Se lanzan por nivel.
+7. **Ebooks de 4 niveles** (Básico, Estándar, Pro, Premium): material gratis al inicio o al final del curso y/o producto final para Hotmart/Amazon.
+8. **Soul de Higgsfield: Byron 3.01.** El sistema nunca elige ni crea personajes.
+9. **No se hace pago real de prueba** (Byron no quiso pagar $1).
+10. Las de siempre: WhatsApp primero y costo cero (nunca escribimos primero; plantillas apagadas); hero sin letras sobre la foto; los 10 estilos son diseños distintos; todo premium; n8n con respaldo y sin tocar el de producción de 321; SQL lo pega Byron; costo de IA mostrado antes de gastar (tope $50/mes).
+
+### 0.5 Procesos en marcha y cabos sueltos (revisados al cierre)
+- **Ningún servidor local, usuario temporal, curso de prueba ni archivo temporal queda abierto** (auditado: 0 usuarios `prueba.invalid`, 0 cursos «prueba», 0 ebooks de prueba, `tmp-*` borrados, previews detenidos, navegador de pruebas cerrado).
+- **Motor de contenido:** la pieza `5030d40c-559a-4ad8-ae74-3ae4394af07b` (post de marca personal, programado 2026-10-13) se **reactivó** (`por_generar`) tras el arreglo; el motor la procesa en ≤ 10 min. **Verificarla al arrancar** (§7). La otra pieza que falló, `1fd43cfd…`, ya se generó y se publicó.
+- **n8n v2 con nodo de audio nuevo SIN probar con un audio real** (Byron dijo que lo probaría; hasta el cierre **no hay ejecuciones nuevas de v2**). Si falla: restaurar `449fb2d4…` (tabla de §0.2).
+- **Facebook:** las 4 piezas que habían salido solo en Instagram (ids `68dc163f`, `a6d262a4`, `10b02fbc`, `1d224a6f`; estado «publicado» con aviso) **no salieron en Facebook**: republicar a mano si se quiere. El arreglo del token de página **no se ha visto funcionar en una publicación real todavía**: revisar la próxima pieza programada (hay 5 en «pendiente»: 8, 8, 10, 11 y 13 de oct).
+- Etiquetas de git de esta etapa: `pre/post-*-2026-10-05|06|07` (vectorial 1–4, seguimientos-audio, b2-formula, wizard-2-preguntas, niveles-ia, ebooks, gratis, gratis-ui) y `handoff-2026-10-07`.
+
+### 0.6 Sesión 2026-10-08 (todo en producción, subido a GitHub)
+- **Rangos de nivel** (mínimo + máximo) por curso, ningún curso «para todos» (`17`). **Banco**: 23 cursos con fecha según `17` §D (nivel 1: 14, 15, 19 y 20 oct; niveles 2–5 desde nov-2026 hasta feb-2027) y **publicados los 4 de nivel 1** (los demás siguen en borrador hasta que se acerque su lanzamiento: revisar contenido, sobre todo lo legal). Cada curso del banco tiene su **ebook Estándar** marcado como material gratis «al terminar» (`contenido.ebook_entrega`), y su título de landing = título del curso.
+- **Meta:** `CompleteRegistration` al inscribirse a un curso gratis (activado en el Pixel; nunca `Purchase`). **Inscritos a un curso gratis** quedan «Inscrito» (no «Pagó»), cuentan como «lugares gratis» y pasan a pago cuando compran.
+- **Ebooks:** niveles 3 (Pro) y 4 (Premium) hechos; Premium = PDF de lectura, PDF KDP 6×9, **cubierta completa KDP** (lomo por páginas), EPUB 3, portada 2:3 y mockup. **Ficha de venta** (Amazon/Hotmart) con IA en la pestaña Ebooks. **Entrega automática**: el agente da el enlace del ebook dentro de la conversación cuando la inscripción está confirmada (inicio) o el curso terminó (fin); nunca antes.
+- **Motor y diseño:** skill `diseno-piezas.md` en `postpro-321` generada desde `lib/vectorial/conocimiento.ts` con `scripts/exportar-diseno-motor.mts`; `promptDiseno()` también en `post-pro` y en el diseñador de cursos. **Reels** se recodifican a H.264/AAC vertical ≤ 90 s antes de subir (`lib/reel.ts`, probado). Marketing: **marca de la empresa editable** (`academy_config.marca_empresa`), **guardar piezas** (almacenamiento + índice) y **carrusel**.
+- **Pipeline/paneles:** abandono por pregunta del diagnóstico (se anota cada pregunta a la que llega la persona; panel «Dónde abandonan»). Pantallas: panel (lugares confirmados), cursos (publicados primero, por fecha), materiales (borradores plegados), economía (solo publicados). Se retiró el cuerpo antiguo de `LandingCurso.tsx` (10 estilos verificados por SSR; captura a 390 px).
+- **Taller:** título de landing = título del curso, «Profesionales que quieren empezar a usar IA», sin espacio en «Fundador y CEO, …», FENATRARE→FENATRAPE. Prueba «Byron Cujano» borrada (`academy_leads` = solo Ivan).
+- **Verificado:** `CompleteRegistration` y `Lead/LeadCalificado/Contact` llegan al Pixel; audio de Byron registrado en «Uso de IA» ($0,00039); `HIGGSFIELD_AVATAR_ID` coincide con «Byron 2.0» en Marketing Studio (no se gastaron créditos para probar el UGC).
+
+### 0.7 Sesión 2026-10-09
+- **Cursos gratuitos:** los 4 de nivel 1 **siguen publicados** (como en el último despliegue funcional); Byron dijo que el tema de los gratuitos se trata más adelante: **no tocarlos** (el 2026-10-09 los devolví a borrador por error y se republicaron de inmediato). Siguen sin enlace de acceso.
+- **Landings (10 estilos):** el precio **más grande es el de efectivo/transferencia** (la entrada), el de tarjeta va pequeño y se muestra «Ahorras $X pagando en efectivo o transferencia · con tarjeta $Y»; el tachado y la escalera de etapas también van en efectivo. **Titular del hero del Taller** = «En 3 tardes, tu primera IA bien instruida para tu negocio» (elegido por Byron). **Prueba suave de titulares** hecha (2026-10-09): pestaña Landing → «Titulares alternativos» (máx. 3); cada visitante recibe uno y lo conserva 30 días (cookie `aca_hv_<slug>`), al inscribirse se anota «Titular que vio» en su Actividad (`metadata.titular_idx`) y Meta recibe `titular_variante`; en vista previa se fuerza con `?titular=<n>`. Aún sin alternativas cargadas (Byron decide cuáles).
+- **Agente v1 de Academy retirado** (aprobado por Byron): el router `AQnDCBqaYJDmzOuK` manda la referencia `ACA-` del número de 321 al agente v2 (`/webhook/academy-agente-v2`, versión activa `ff23b6eb-bd87-457c-8c1e-5f140fa500c5`; volver atrás = publicar `6915dd7c-89e2-42ae-bfb2-b713c22388e1`) y v1 `yndvw0zW6c9Y6kh7` quedó despublicado (versión para reactivar: `d7ce3c22-7890-479d-826c-9700d70d0554`). El camino ACA- → v2 desde el número de 321 no se probó con un mensaje real.
+- **Ebooks — autor, logo y vista previa:** el ebook toma el **autor** del facilitador del curso (o de la marca de la academia, o uno personalizado) y el **logo** de Configuración → Marca (`academy_config.marca`). Solo el **superadmin** sube logos propios y autores personalizados; admin y demás eligen entre facilitador y marca, y el logo sale con el del sistema (`/api/academy/logo`, `ebook_marca` en el curso). **Vista previa** en la pestaña Ebooks de cada curso, en el **mismo espacio que la de la landing** (panel fijo a la derecha con «Abrir»; sin gasto de IA). Los niveles 1 y 2 se comprobaron idénticos píxel a píxel al diseño anterior; la redacción de IA se guarda como **borrador** (`contenido.ebook_redaccion`, vigente mientras no cambie la malla) y el definitivo la reutiliza sin costo. Logos de la academia: Configuración → Marca, ahora con botón «Subir» (solo superadmin).
+- **Voz (Retell) lista, apagada:** `scripts/academy-voz/crear-agente.mjs` (sin `--crear` solo muestra qué crearía) + los eventos de la llamada se anotan en Actividad (`lib/academy/voz.ts`, rama `academy_lead_id` del webhook). Para activar: correr el script con `--crear`, poner `ACADEMY_RETELL_AGENT_ID` en Vercel y redesplegar.
+- **Verificado:** entrega automática del ebook (`scripts/academy-pruebas/agente-ebook.mts`: «inicio» sí lo da, «fin» antes de terminar no); EPUB (estructura, índice y recursos sin errores; falta probarlo en Kindle/Apple Books); motor en Railway sin errores y recibiendo `procesar` cada 10 min; agente v1 sin ejecuciones desde el 2026-10-06.
+- **Personas nuevas reales** (Taller): un segundo «Ivan Ubillus V.» (593997539697, completó el diagnóstico, apto), «David» (fb, 593958930394, no completó el diagnóstico) y un contacto de WhatsApp (+1 206…, mensaje «This message is unavailable» = Meta no entregó el contenido).
+
+### 0.8 Sesión 2026-10-10
+- **Precio en todas las landings:** también la barra fija «Pagar ahora», la ventana de pago, las secciones de cierre («Asegura tu lugar») y los botones: el precio grande es el de efectivo/transferencia; la tarjeta va pequeña con el ahorro.
+- **Plantillas de Academy:** las 4 están APROBADAS en Meta; había una diferencia de nombre (`academy_recordatorio_pagos` en Meta vs `…_pago` en el código): corregida. **`ACADEMY_PLANTILLAS_ACTIVAS` sigue apagada** (pendiente de OK de Byron: cada envío con plantilla lo cobra Meta).
+- **Logos nuevos** de AiUDA subidos por Byron (Configuración → Marca). Titular: principal «En 3 tardes, tu primera IA para tu negocio» + alternativa en prueba (ojo: tiene un error de escritura, «Aprendea … iA»).
+- **Higgsfield:** imagen con el Soul «Byron 3.01» verificada (0,12 créditos). Créditos restantes ≈ 18,6 (el HANDOFF decía ≈105). Video sigue sin probarse.
+- **CRM 321 · Seguimientos** (nuevo): pestañas **Plantillas de WhatsApp** (las 7 aprobadas de la cuenta de ventas, leídas de Meta con `INMO_WA_WABA_ID=869465456066904`), **¿Qué está funcionando?** (`lib/rendimiento-seguimientos.ts`: respuesta por paso, cobertura de secuencias, embudo) y, por cada paso de una secuencia, **plantilla** e **imagen/video** (`follow_up_sequences.messages[].plantilla|media_url|media_tipo`). El webhook `due_follow_ups` ya entrega `step_plantilla`, `step_media_url`, `step_media_tipo` para n8n. **n8n V6.0 todavía NO usa esos campos** (hay que editarlo: ver HANDOFF §4.B-1).
+- **Hallazgos (datos reales):** 202 leads (89 nuevo, 63 contactado, 38 calificado, 4 cotizado, 4 videollamada); la secuencia «Post Primer Contacto» llegó a 6 de 65 leads que pasaron a «Contactado»; «Reactivación» 190 envíos con 0 respuestas (¿entrega?); ningún paso tiene aún 30 envíos.
+
+## 1 · Verificado vs NO verificado
+**Verificado (con evidencia):** PayPhone «Probar» en verde y link de $1,06 creado y reutilizado (`prueba-payphone.mjs` 6/6); precios de la landing en producción; filtro de niveles (`prueba-filtro.mjs` **18/18** contra el servidor local seguro + 12 casos de clasificación); flujo gratuito completo (`prueba-gratis.mjs` 9/9); wizard de 2 preguntas en pantalla (1440 px; condicional «3 de 3»); landing gratuita en los 10 estilos (textos revisados) y sin desborde a 390 px en Alta conversión; generador vectorial en producción (4 fuentes, PNG, rechazo de cifra sin fuente); ebook Básico en producción (9 págs.) y Estándar local (15 págs.); motor: reproducido y corregido el error, pieza regenerada y publicada; 23 cursos creados ($0,065 de IA).
+**NO verificado:** un **pago real** y su notificación/Purchase; **audio y foto reales** en el número nuevo; anuncio **Click-to-WhatsApp** con `referral`; publicación real en **Facebook** con el token de página; seguimientos reales; plantillas (no registradas); la pantalla vectorial y la pestaña Ebooks **en el navegador de Byron**; el wizard en móvil (390 px); ebooks en Kindle/Apple Books; PPTX en PowerPoint.
+
+## 2 · Trampas aprendidas (leer antes de probar)
+- **`?vp=<token>` solo protege cursos NO publicados.** En el Taller (publicado) crea **personas reales** en producción. Probar landings solo con borradores o con el servidor seguro y limpiar con `limpiar-pruebas.mjs`.
+- `prueba-filtro.mjs` **no se corre contra producción** (un diagnóstico apto dispara `LeadCalificado` al Pixel real): `BASE=http://localhost:3322` con `crm-321-seguro`.
+- `toPathData` de opentype.js genera `NaN`: los trazados del generador vectorial se serializan a mano (`aD()` en `texto.ts`); no volver atrás. El maquetador de opentype.js no soporta las ligaduras de Inter: composición letra por letra.
+- `addPage()` de pdfkit con opciones **pierde el tamaño** de página: pasar `size` siempre.
+- `Bash` con heredoc y comillas mezcladas falla: escribir el script con **Write** y ejecutarlo. En `tsx`, imports **relativos** (no rutas absolutas de Windows).
+- Setear variables de Railway: `railway variables --service postpro-321 --set "K=V" --skip-deploys` y luego el push despliega una sola vez.
+- Ver páginas de un PDF: `pymupdf` + PIL. Playwright MCP: `browser_run_code_unsafe` para recorrer varios estilos en una llamada.
+
+## 3 · Reglas de trabajo (de Byron)
+- **SQL: entregárselo completo en el chat, listo para copiar y pegar** (Byron, 2026-10-28: «siempre dame lo aquí, no en ningún otro sitio»). El archivo `sql/NNN_*.sql` se guarda igual en el repo.
+- **n8n:** respaldo primero; el de producción de 321 no se modifica; documentar cómo volver atrás; citar la autorización del chat.
+- **SQL:** lo pega Byron; nunca se ejecuta solo. Escrituras de configuración/datos por la API de servicio: permitidas.
+- **IA:** costo mostrado antes de gastar; tope $50/mes.
+- Reglas A–I del `CLAUDE.md`. Academy no mezcla datos con INMO.
+- Pruebas con datos y usuarios temporales que **se borran**; nunca disparar Pixel ni WhatsApp reales; servidor local seguro para landings.
+- Al terminar cada bloque: `npx tsc --noEmit`, `npx next build` (revisar que no diga «Build error», no solo la última línea), etiqueta de git antes y después, subir a GitHub `main` (Vercel despliega desde ahí; **no** usar `npx vercel --prod` desde un equipo local) y verificar en producción.
+- Responder en español, directo, sin relleno; decir qué se va a ejecutar antes de cambios grandes.
+
+## 4 · Pendientes numerados
+
+### A · De Byron
+1. **Plantillas de Meta** (en paralelo con Claude): registrarlas en la cuenta de WhatsApp de Academy (paso a paso en el chat del 2026-10-09); cuando estén APROBADAS, encender `ACADEMY_PLANTILLAS_ACTIVAS=1`.
+2. ~~Titular del hero~~ **Hecho** (#3). Para activar la prueba de titulares: escribir 1–3 alternativas en la pestaña Landing del Taller y guardar.
+3. Anuncios Click-to-WhatsApp con mensaje prellenado (`Hola, quiero info de <curso> (ACA-<slug>)`).
+4. Cursos gratuitos del banco: **el tema se trata más adelante (no tocar lo publicado)**; al retomar, poner el enlace de acceso (Datos), revisar el contenido (lo legal con su abogado) y publicar por niveles.
+5. PayPhone: Store ID y claves (más adelante). Un pago real sigue sin verificarse por decisión suya.
+6. Logos nuevos de AiUDA/321: subirlos en Configuración → Marca (superadmin) — pendiente cuando los tenga.
+7. Voz de Academy: cuando quiera activarla, correr `scripts/academy-voz/crear-agente.mjs --crear` (el saldo de Retell ya está pagado).
+
+### B · De Claude
+1. **n8n «Seguimiento Automatico 321 V6.0»** (producción de 321, con autorización de Byron y respaldo de versión): (a) usar `step_plantilla` y `step_media_*`; (b) fuera de 24 h enviar la plantilla del paso (con encabezado de imagen/video si la tiene) en vez de siempre `seguimiento_personalizado_321`; (c) dentro de 24 h mandar imagen/video con el texto de pie; (d) registrar la ENTREGA (entregado/leído/fallido) para medir; (e) que el cambio de etapa hecho por el agente active la secuencia.
+2. Reorganizar secuencias cuando haya datos (≥30 envíos por paso).
+3. Click-to-WhatsApp `referral`: necesita un anuncio real para verificarse.
+4. Higgsfield «Personaje no encontrado»: no se prueba hasta que Byron lo pida (gasta créditos).
+5. Probar el EPUB en Kindle Previewer / Apple Books y la cubierta con la plantilla de KDP.
+6. «Todo premium» en lo que quede de INMO, una pantalla por vez con captura.
+7. ~~Agente v1~~ **Hecho** (ver §0.7). Probar un mensaje `ACA-` real al número de 321 cuando haya ocasión.
+8. **Facturación electrónica (SRI)**: pendiente, proyecto aparte (decisión de Byron: para más adelante).
+9. Contenido del mensaje «This message is unavailable»: revisar si el agente debe pedir que reenvíen el mensaje.
+10. Pendientes de INMO: `12-pendientes.md`.
+11. ~~Estilos de reel~~ **Hecho (27-oct): 8 estilos aprobados, doc 34.** Plan original: (a) confirmar que el agente reproduce «Mundo 321» en un tema nuevo
+    con 0 segundos quietos; (b) estilo **«Mundo lateral»** tipo Metro de México (solo código); (c) estilo
+    **«Presentador»** tipo Homero/Finn con **mascota propia de 321** (hoja de poses hecha una vez, nunca personajes
+    con derechos); (d) estilo **«Interfaces»** tipo Daniel Brown; (e) estilo **«Por dentro»** tipo speedy (código + arte).
+    Cada uno: reel de ejemplo hecho a mano → «dale» de Byron → carpeta `estilos/<id>` → lista del panel.
+12. Música de los reels: **hecho el mecanismo (27-oct)**: Biblioteca → Música con licencia (tipo `sonido`, etiqueta `musica-licencia`,
+    ánimo y licencia); el sistema copia las pistas al reel (`agente._musica_al_reel`) y `herramientas musica` usa una del ánimo antes de
+    generar. **Falta que Byron suba pistas**: la Sound Collection de Meta es gratis y sirve para uso comercial en IG/FB (requiere su sesión).
+
+## 5 · Qué existe (resumen técnico, todo en producción)
+- **Landings:** 10 diseños propios (`components/academy/landing/<Estilo>.tsx`, kit en `landing/comun.tsx`); `Wizard` compartido en `LandingCurso.tsx`; cursos gratis muestran «Gratis»/«Entrada libre».
+- **Agente de WhatsApp de Academy** (`lib/academy/agente.ts` + v2): catálogo completo, información pública, origen de la persona, diagnóstico por chat (mismas preguntas y cálculo que la landing), resultado/precio/link escritos por el sistema, freno de links/montos/cuentas, transferencia (Produbanco), foto = posible comprobante, audio transcrito, mensajes agrupados (15 s), derivación a 321 de temas ajenos; para cursos gratis confirma el lugar y entrega el acceso.
+- **CRM Academy:** pipeline (con «Otro nivel»), ficha, panel, economía, cursos (ordenados por banco/nivel), **pestaña Ebooks**, materiales, facilitadores, organizaciones, biblioteca, uso de IA, certificado; Configuración: marca, transferencia, plantillas, información pública, «Probar PayPhone».
+- Pruebas: `scripts/academy-pruebas/` (README actualizado), `scripts/vectorial-*.mts`, `scripts/ebook-prueba.mts`, `scripts/academy-banco/crear-banco.mts`. Servidor local seguro `crm-321-seguro` (puerto 3322, sin Pixel ni WhatsApp a dirección, permite `?estilo=<id>`).
+
+## 6 · Trucos del entorno
+- TypeScript suelto: `npx --yes tsx --env-file=.env.local scripts/<archivo>.mts` (imports relativos). Lo que usa `after()` de Next falla fuera de una petición: `try { after(f) } catch { void f() }`.
+- **Capturas:** Playwright MCP contra el servidor local seguro (`preview_start crm-321-seguro`); nunca abrir producción en un navegador de pruebas (dispara el Pixel): para producción, leer el HTML con `curl`. Usuarios temporales: `scripts/academy-pruebas/usuario-temporal.mjs crear|borrar <archivo>` (escribir sesión solo en localhost; en producción pedir el token por password grant sin navegador y borrar al terminar).
+- Vercel: las variables «sensibles» no se bajan con `env pull`; ponerlas con `printf "valor" | npx vercel env add NOMBRE production` (y redeploy).
+- n8n por MCP: leer la referencia del SDK antes de crear; `update_workflow` + `publish_workflow`; credenciales por id.
+- Tailwind v4: clases arbitrarias raras pueden no generarse; usar `style`.
+- Higgsfield CLI instalado (`higgsfield soul-id list --json`, `higgsfield account status --json`; plan Plus, ≈ 105 créditos).
+
+## 7 · Arranque de la próxima sesión
+```bash
+cd C:/dev/crm-321 && git status -sb | head -3 && git log --oneline | head -3
+node --env-file=.env.local scripts/academy-pruebas/verifica-sql-044.mjs | tail -4
+npx vercel ls 2>&1 | sed -n 5,8p
+cd C:/dev/postpro-321 && git status -sb | head -2 && cd C:/dev/crm-321
+railway deployment list --service postpro-321 --json | python -c "import sys,json;d=json.load(sys.stdin)[0];print(d['status'],d['meta'].get('commitHash','')[:7])"
+```
+y estas dos consultas de estado (scripts de una línea con la clave de servicio): piezas `5030d40c…` y `1fd43cfd…` de `publicaciones_programadas`; recuento de `academy_leads` (esperado 1 + las nuevas) y de cursos (esperado 26). Después: confirmar a Byron el estado en 5 líneas, preguntarle solo lo de §4.A que siga abierto y ejecutar §4.B en orden. Prompt: [`PROMPT-INICIO.md`](PROMPT-INICIO.md).
+
+## §0.9 · 2026-10-10 (continuación) — Seguimiento trazable
+Hecho: pago por transferencia en landings (`/api/academy/publico/transferencia`), campo «mensaje prellenado» en Publicidad (Ads Boom), `ACADEMY_PLANTILLAS_ACTIVAS=1`, 21 plantillas `crm321_*` enviadas a Meta (PENDING), trazabilidad (SQL 047 + `trazabilidad.ts` + webhook Chatwoot id 4), V6.1 en n8n (inactivo). Detalle y orden de activación: `docs/19-copy-seguimientos.md`.
+Pendiente de Byron: pegar SQL 047; autorizar prueba real a su número; activar V6.1 y apagar V6.0 cuando Meta apruebe.
+Sin verificar: formato `processed_params` de Chatwoot para plantillas (prueba real pendiente).
+
+## §0.10 · 2026-10-10 (tarde)
+Hecho: plantillas aprobadas y V6.1 listo para activar (ver 19); módulo Ebooks (negocio) SQL 048; Estudio de ebooks SQL 049; Landings 321 SQL 050 con 3 diseños; crear/borrar plantillas de Meta desde Seguimientos. Detalle: docs/20-estudio-ebooks.md y docs/21-landings.md.
+Pendiente de Byron: pegar SQL 048, 049 y 050; configurar la marca en Marketing → Landings 321; decidir dominio y Pixel de las landings; activar V6.1 (apagar V6.0).
+Pendiente mío: portar los 7 diseños restantes a 321; EPUB del Estudio; datos de 321 reales en «datos propios» de ebooks.
+
+## §0.11 · 2026-10-11
+Landings: renombradas (sin «321»), 10 diseños + ángulos (vender unidades, levantar fondos…) separados del diseño; Ebooks: una sola sección con Biblioteca / Crear libro / Negocio. Migraciones en un solo archivo: `sql/PEGAR-048-049-050.sql`. Detalle: docs/20 y docs/21. Pixel: uno solo para todas las landings (`META_PIXEL_ID` o `LANDINGS_PIXEL_ID`).
+
+## 2026-10-11 (tarde) · menú, Humanidad, Hotmart, listas
+- **Menú lateral** (`components/Sidebar.tsx`): agrupación de siempre (Ventas · Mercado · Municipio · Operación · Marketing · Dirección · Academy) + zona «Fijados» arriba (botón Editar, `localStorage sidebar-fijados`), compacta; se retiraron 3 repetidos que siguen a un clic: Anuncios (atajo en Publicidad), Glosario (icono de ayuda) y Reuniones (Panel y Configuración).
+- **Ebooks:** Humanidad, voz, material, Plataformas, Hotmart (lectura + detección/emparejamiento automático). Ver `docs/20-estudio-ebooks.md`. Pendiente: credenciales de Hotmart en Vercel y verificar nombres de campos en sandbox.
+- **ListaPro** ya en: Cursos, Catálogo, Landings, Ebooks, Leads, Propiedades, Proyectos, Personas, Obras y Anuncios. No se convierten por ser pantallas de trabajo y no listas simples: Seguimientos (secuencias), Agenda (calendario), Admin Airbnb.

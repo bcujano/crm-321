@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cabina Chimborazo · 321 (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#141210;--crema:#f4efe7;--madera:#b4582b;--cielo1:#f6f1ea;--cielo2:#e3d8c9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--crema)}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--tinta);overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(120% 90% at 50% 30%,var(--cielo1) 0%,var(--cielo2) 100%) fixed}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .15s linear}
+#flash{position:fixed;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;color:var(--tinta);transition:color .4s}
+header b{font-weight:800;font-size:22px;letter-spacing:-.04em}
+header .cta{padding:11px 18px;border-radius:99px;background:var(--tinta);color:var(--crema)}
+body.noche header{color:var(--crema)}body.noche header .cta{background:var(--crema);color:var(--tinta)}
+
+/* las secciones del recorrido 3D son transparentes: la cabina vive detrás del texto */
+.esc{position:relative;height:150vh}
+.esc .txt{position:sticky;top:0;height:100vh;padding:0 4vw;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:9vh;z-index:3;pointer-events:none}
+.esc .txt>*{max-width:560px}
+.esc .txt.der{align-items:flex-end;text-align:right}
+.esc .txt.arriba{justify-content:flex-start;padding-top:16vh}
+h2{font-weight:700;font-size:clamp(40px,6vw,96px);line-height:.92;letter-spacing:-.045em}
+.esc p{margin-top:16px;font-size:clamp(17px,1.4vw,21px);line-height:1.4;font-weight:400;color:#4a443d}
+body.noche .esc p{color:#d8d0c4}body.noche h2{color:var(--crema)}
+.k{display:inline-block;margin-bottom:16px;color:var(--madera)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1.2s cubic-bezier(.16,1,.3,1)}
+.rv.on{opacity:1;transform:none}
+
+/* inicio: la palabra gigante queda DETRÁS de la cabina */
+.hero{position:relative;height:120vh}
+.hero .gigante{position:fixed;left:0;right:0;top:15vh;z-index:0;text-align:center;font-weight:800;font-size:15.6vw;line-height:.8;letter-spacing:-.06em;color:var(--tinta);pointer-events:none;will-change:transform,opacity}
+.hero .gigante span{display:inline-block;transform:translateY(110%);transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
+body.listo .hero .gigante span{transform:none}
+.hero .pie{position:absolute;left:4vw;right:4vw;top:calc(100vh - 8vh);transform:translateY(-100%);z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
+.hero .pie p{font-size:clamp(20px,2vw,30px);line-height:1.15;font-weight:500;letter-spacing:-.02em;max-width:460px}
+.hero .pie p em{font-style:normal;color:var(--madera)}
+
+/* rótulos del despiece */
+.rot{position:fixed;left:0;top:0;z-index:4;pointer-events:none;display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .4s;white-space:nowrap}
+.rot i{width:9px;height:9px;border-radius:50%;background:var(--madera);box-shadow:0 0 0 4px rgba(180,88,43,.18)}
+.rot span{background:rgba(244,239,231,.92);padding:7px 11px;border-radius:99px;backdrop-filter:blur(6px)}
+.rot.on{opacity:1}
+
+/* «ya existe»: fotos reales a pantalla completa con desplazamiento lateral */
+.real{position:relative;z-index:5;height:420vh;background:#fff}
+.real .pista{position:sticky;top:0;height:100vh;overflow:hidden}
+.real .tira{display:flex;height:100%;will-change:transform}
+.real figure{position:relative;flex:0 0 100vw;height:100%;overflow:hidden}
+.real figure img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);will-change:transform}
+.real figure:first-child{flex-basis:100vw}
+.real .tit{position:absolute;left:4vw;bottom:8vh;z-index:2;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.35)}
+.real .tit h2{color:#fff;font-size:clamp(46px,8vw,140px)}
+.real .cuenta{position:absolute;right:4vw;bottom:8vh;z-index:2;color:#fff}
+
+/* más proyectos: tarjetas a pantalla completa que se apilan */
+.mas{position:relative;z-index:5;background:var(--crema)}
+.mas .intro{padding:22vh 4vw 10vh}
+.carta{position:sticky;top:0;height:100vh;overflow:hidden}
+.carta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.carta::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55))}
+.carta .t{position:absolute;left:4vw;right:4vw;bottom:8vh;z-index:2;color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.carta h3{font-weight:700;font-size:clamp(44px,7vw,120px);line-height:.9;letter-spacing:-.045em}
+.carta p{max-width:380px;font-size:clamp(17px,1.4vw,21px);line-height:1.35}
+
+/* puertas */
+.puertas{position:relative;z-index:5;background:var(--crema);padding:20vh 4vw 12vh}
+.fila{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:26px 0;border-top:1px solid rgba(20,18,16,.15);transition:padding .6s cubic-bezier(.16,1,.3,1),color .3s}
+.fila:last-child{border-bottom:1px solid rgba(20,18,16,.15)}
+.fila b{font-weight:600;font-size:clamp(34px,5.4vw,92px);letter-spacing:-.045em;line-height:1}
+.fila:hover{padding-left:2vw;color:var(--madera)}
+.lista:hover .fila:not(:hover){color:rgba(20,18,16,.3)}
+#ver{position:fixed;left:0;top:0;z-index:6;width:300px;aspect-ratio:4/5;pointer-events:none;overflow:hidden;border-radius:6px;clip-path:inset(50% 0 50% 0 round 6px);transition:clip-path .6s cubic-bezier(.16,1,.3,1)}
+#ver.on{clip-path:inset(0 0 0 0 round 6px)}
+#ver img{width:100%;height:100%;object-fit:cover}
+footer{position:relative;z-index:5;background:var(--tinta);color:#a59d92;padding:8vh 4vw 5vh;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+
+@media (max-width:800px){
+  header .cta{display:none}
+  .hero .gigante{top:22vh;font-size:17vw}
+  .hero .pie{flex-direction:column;align-items:flex-start}
+  .esc .txt{padding-bottom:6vh}.esc .txt.der{align-items:flex-start;text-align:left}
+  .carta .t{flex-direction:column;align-items:flex-start}
+  #ver{display:none}.rot{display:none}
+}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero .gigante span{transform:none;transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="flash"></div>
+<header><b>321</b><a class="cta mono" href="#puertas">Quiero una</a></header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="gigante" id="gig"><span>CHIMBORAZO</span></div>
+    <div class="pie">
+      <div><div class="mono k">321 presenta · Cabina Chimborazo</div><p>El volcán no está incluido.<br><em>La vista sí.</em></p></div>
+      <div class="mono" style="color:#6d655b">Baja ↓</div>
+    </div>
+  </section>
+
+  <section class="esc" data-cam="1"><div class="txt arriba rv"><span class="mono k">Despiece</span><h2>Por dentro, tan bien hecha como por fuera.</h2><p>Cada capa pensada para el páramo: viento, frío, sol de altura.</p></div></section>
+  <section class="esc" data-cam="2"><div class="txt der rv"><span class="mono k">Mueve el cursor</span><h2>Dale la vuelta.</h2><p>No tiene lado feo. Lo revisamos.</p></div></section>
+  <section class="esc" data-cam="3"><div class="txt rv"><span class="mono k">Al caer la tarde</span><h2>Y de noche, se enciende.</h2><p>Afuera, el páramo. Adentro, otra historia.</p></div></section>
+  <section class="esc" data-cam="4" style="height:90vh"></section>
+
+  <section class="real" id="real">
+    <div class="pista">
+      <div class="tira" id="tira">
+        <figure><img src="../../public/proyectos/cabina-chimborazo/09.webp" alt="Cabina Chimborazo, terraza y ventanal"><div class="tit"><span class="mono">Cabina Chimborazo · foto real</span><h2>No es un render.<br>Ya existe.</h2></div></figure>
+        <figure><img src="../../public/proyectos/cabina-chimborazo/10.webp" alt="Cabina Chimborazo, ventanal con el volcán reflejado"></figure>
+        <figure><img src="../../public/proyectos/cabina-chimborazo/06.webp" alt="Cabina Chimborazo, fachada posterior con el volcán"></figure>
+        <figure><img src="../../public/proyectos/cabina-chimborazo/03.webp" alt="Cabina Chimborazo entre el pajonal"></figure>
+      </div>
+      <div class="cuenta mono" id="cuenta">01 / 04</div>
+    </div>
+  </section>
+
+  <section class="mas">
+    <div class="intro"><span class="mono k">Más proyectos 321</span><h2>Y no es la única.</h2></div>
+    <div class="carta"><img src="../../public/proyectos/cabina-chimborazo/09.webp" alt="Stellar Suite"><div class="t"><h3>Stellar<br>Suite</h3><p>Para quienes creen que acampar es dormir en el suelo.</p></div></div>
+    <div class="carta"><img src="../../public/proyectos/cabana-30m2/06.webp" alt="Cabaña 30 m²"><div class="t"><h3>Cabaña<br>30 m²</h3><p>Treinta metros y un jacuzzi. Prioridades claras.</p></div></div>
+    <div class="carta"><img src="../../public/proyectos/casa-de-campo-120m2/05.webp" alt="Casa de campo 120 m²"><div class="t"><h3>Casa de campo<br>120 m²</h3><p>Para quedarse el fin de semana. Y el lunes también.</p></div></div>
+    <div class="carta"><img src="../../public/proyectos/cabina-ayangue/09.webp" alt="Cabina Ayangue"><div class="t"><h3>Cabina<br>Ayangue</h3><p>Con el mar de vecino.</p></div></div>
+  </section>
+
+  <section class="puertas" id="puertas">
+    <span class="mono k">Tu turno</span><h2 style="margin-bottom:6vh">¿Qué quieres construir?</h2>
+    <div class="lista">
+      <a class="fila" href="#" data-img="../../public/proyectos/cabina-chimborazo/07.webp"><b>Una cabina como esta</b><span class="mono">WhatsApp →</span></a>
+      <a class="fila" href="#" data-img="../../public/proyectos/cabina-chimborazo/05.webp"><b>Un negocio que rente</b><span class="mono">WhatsApp →</span></a>
+      <a class="fila" href="#" data-img="../../public/proyectos/la-aldea-olon/10.webp"><b>Tengo un terreno</b><span class="mono">Consulta tu lote →</span></a>
+      <a class="fila" href="#" data-img="../../public/proyectos/casa-de-campo-120m2/09.webp"><b>Comprar o arrendar</b><span class="mono">WhatsApp →</span></a>
+    </div>
+  </section>
+</main>
+<footer class="mono"><span>321 Soluciones Inmobiliarias · Ecuador</span><span>Maqueta — fotos reales de proyectos 321; cabina 3D modelada a partir de ellas; textos de ejemplo</span></footer>
+<div id="ver"><img alt=""></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const sstep=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+
+/* ---------- render: luz de día, sombras suaves, reflejos de ambiente ---------- */
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+{const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,
+  vertexShader:`varying vec3 vW;void main(){vW=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec3 vW;void main(){float y=vW.y;vec3 sky=mix(vec3(.75,.85,.95),vec3(.18,.42,.85),smoothstep(0.,.7,y));vec3 g=mix(vec3(.35,.33,.22),vec3(.55,.5,.38),smoothstep(-.6,0.,y));
+    vec3 c=y>0.?sky:g;c+=vec3(6.,5.4,4.6)*pow(max(dot(vW,normalize(vec3(.5,.7,.6))),0.),300.);gl_FragColor=vec4(c,1.);}`})));
+  scene.environment=pmrem.fromScene(es,.02).texture}
+const camera=new THREE.PerspectiveCamera(30,1,.1,200);
+const sun=new THREE.DirectionalLight(0xfff1e0,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});sun.shadow.bias=-.0004;sun.shadow.radius=5;scene.add(sun,sun.target);
+const hemi=new THREE.HemisphereLight(0xdfe8ff,0x6b5a45,.6);scene.add(hemi);
+
+/* ---------- texturas hechas en el navegador: madera lacada, tierra, pajonal ---------- */
+function texCanvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+const woodTex=texCanvas(512,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9c4520');g.addColorStop(.5,'#b85a2a');g.addColorStop(1,'#93401c');x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let i=0;i<70;i++){x.strokeStyle=`rgba(${60+Math.random()*40|0},${20+Math.random()*20|0},8,${.08+Math.random()*.18})`;x.lineWidth=Math.random()*1.6+.3;x.beginPath();const y=Math.random()*h;x.moveTo(0,y);
+    for(let px=0;px<=w;px+=16)x.lineTo(px,y+Math.sin(px*.02+i)*2.5);x.stroke()}});
+const deckTex=texCanvas(512,64,(x,w,h)=>{x.fillStyle='#7b5a40';x.fillRect(0,0,w,h);for(let i=0;i<50;i++){x.strokeStyle=`rgba(40,25,15,${.1+Math.random()*.2})`;x.lineWidth=Math.random()+.3;x.beginPath();const y=Math.random()*h;x.moveTo(0,y);for(let px=0;px<=w;px+=20)x.lineTo(px,y+Math.sin(px*.03+i)*2);x.stroke()}});
+const soilTex=texCanvas(256,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3b2e22');g.addColorStop(.25,'#4a3a2a');g.addColorStop(.6,'#5d4934');g.addColorStop(1,'#6e5a42');x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let i=0;i<1400;i++){x.fillStyle=`rgba(${20+Math.random()*80|0},${15+Math.random()*60|0},${10+Math.random()*40|0},.5)`;x.fillRect(Math.random()*w,Math.random()*h,Math.random()*3,Math.random()*2)}});
+const grassTex=texCanvas(512,512,(x,w,h)=>{x.fillStyle='#6f6a45';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const c=[['#857c4e'],['#5e6438'],['#9a8a5a'],['#4f5530'],['#77693f']][Math.random()*5|0][0];x.strokeStyle=c;x.globalAlpha=.55;x.lineWidth=1;x.beginPath();const px=Math.random()*w,py=Math.random()*h;x.moveTo(px,py);x.lineTo(px+(Math.random()-.5)*5,py-3-Math.random()*6);x.stroke()}x.globalAlpha=1});
+grassTex.repeat.set(2.5,2.5);
+
+const M={
+  madera:new THREE.MeshPhysicalMaterial({map:woodTex,roughness:.38,clearcoat:.7,clearcoatRoughness:.25}),
+  negro:new THREE.MeshStandardMaterial({color:0x17181a,roughness:.45,metalness:.6}),
+  cubierta:new THREE.MeshStandardMaterial({color:0x2a2a2b,roughness:.85,metalness:0}),
+  soffit:new THREE.MeshPhysicalMaterial({map:woodTex,roughness:.45,clearcoat:.4,color:0xd9a77e}),
+  deck:new THREE.MeshStandardMaterial({map:deckTex,roughness:.7}),
+  vidrio:new THREE.MeshPhysicalMaterial({color:0x8fa6b0,metalness:.15,roughness:.02,transmission:.45,thickness:.04,ior:1.5,envMapIntensity:2.4,transparent:true}),
+  interior:new THREE.MeshStandardMaterial({color:0xefe6da,roughness:.9,emissive:0xffb46a,emissiveIntensity:0}),
+  piso:new THREE.MeshStandardMaterial({map:deckTex,color:0xd8c4ad,roughness:.6}),
+  cama:new THREE.MeshStandardMaterial({color:0xf3f1ec,roughness:.95}),
+  manta:new THREE.MeshStandardMaterial({color:0x8d8579,roughness:1}),
+  led:new THREE.MeshBasicMaterial({color:0xffe2b0,toneMapped:false}),
+  hormigon:new THREE.MeshStandardMaterial({color:0x9a958d,roughness:.9}),
+  tierra:new THREE.MeshStandardMaterial({map:soilTex,roughness:1}),
+  pasto:new THREE.MeshStandardMaterial({map:grassTex,roughness:1}),
+  paja:new THREE.MeshStandardMaterial({color:0xb7a46a,roughness:.95,side:THREE.DoubleSide})};
+const box=(w,h,d,m,x=0,y=0,z=0,parent)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent&&parent.add(o);return o};
+
+/* ---------- la cabina: medidas leídas de las fotos (frente vidriado retranqueado bajo un marco de madera) ---------- */
+const L=7.2,H=3,D=3.4,FL=.45;            // largo, alto, fondo, altura del piso sobre pilotes
+const cab=new THREE.Group();scene.add(cab);
+const partes={};const parte=(n,dir)=>{const g=new THREE.Group();g.userData.dir=new THREE.Vector3(...dir);cab.add(g);partes[n]=g;return g};
+const base=parte('base',[0,0,0]),techo=parte('techo',[0,2.6,0]),izq=parte('izq',[-2.4,0,0]),der=parte('der',[2.4,0,0]),fondo=parte('fondo',[0,0,-2.4]),frente=parte('frente',[0,0,2.2]);
+/* base: losa, pilotes, deck y el interior */
+box(L,.22,D,M.negro,0,FL-.11,0,base);
+for(const px of [-3.2,-1.1,1.1,3.2])for(const pz of [-1.4,1.4]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,FL,12),M.hormigon);p.position.set(px,FL/2-.11,pz);p.castShadow=true;base.add(p)}
+for(let i=0;i<14;i++)box(L-.3,.04,.12,M.deck,0,FL+.02,D/2-.08-i*.135+0,base);   /* tablones del deck bajo el alero */
+box(L-.3,.02,D-1.2,M.piso,0,FL+.01,-.55,base);
+box(L-.4,H-.2,.06,M.interior,0,FL+H/2-.1,-D/2+.25,base);                      /* muro interior del fondo */
+box(2,.45,2.1,M.cama,1.6,FL+.25,-.6,base);box(2.02,.08,1.3,M.manta,1.6,FL+.5,-.25,base);box(1.9,.18,.5,M.cama,1.6,FL+.55,-1.4,base);
+box(.9,.75,.9,M.negro,-2.2,FL+.38,-.9,base);                                     /* mesa */
+const led=new THREE.Mesh(new THREE.BoxGeometry(L-.8,.03,.05),M.led);led.position.set(0,FL+H-.32,-.2);base.add(led);
+const luzIn=new THREE.PointLight(0xffc98a,0,14,1.4);luzIn.position.set(0,FL+H-.6,-.3);base.add(luzIn);
+const luzIn2=new THREE.PointLight(0xffb870,0,8,1.6);luzIn2.position.set(1.6,FL+1.2,0);base.add(luzIn2);
+/* techo: losa, alero con plafón de madera y borde negro */
+box(L+.1,.26,D+.1,M.cubierta,0,FL+H+.05,0,techo);box(L+.12,.2,D+.12,M.madera,0,FL+H+.02,0,techo);box(L-.2,.04,1.1,M.soffit,0,FL+H-.1,D/2-.55,techo);
+box(L+.14,.08,.08,M.negro,0,FL+H+.2,D/2+.06,techo);box(L+.14,.08,.08,M.negro,0,FL+H-.1,D/2+.06,techo);
+/* lados: tablas horizontales + celosía vertical junto al frente + ventana alta; escalera en uno */
+function lado(g,sx){const x=sx*(L/2);
+  for(let y=0;y<H;y+=.21)box(.05,.18,D-1,M.madera,x,FL+.1+y,-.5,g);
+  for(let i=0;i<6;i++)box(.07,H,.09,M.madera,x+sx*.06,FL+H/2,D/2-.12-i*.17,g);
+  box(.06,H,1.05,M.negro,x-sx*.03,FL+H/2,D/2-.5,g);
+  if(sx<0){const w=box(.02,1.9,.42,M.vidrio,x-.04,FL+1.5,-.2,g);w.castShadow=false;box(.03,2.05,.06,M.negro,x-.03,FL+1.5,.04,g);box(.03,2.05,.06,M.negro,x-.03,FL+1.5,-.44,g)}
+  else{for(const z of [-1.1,-.6])box(.04,H+.6,.05,M.negro,x+.12,FL+H/2+.25,z,g);for(let y=.4;y<H+.4;y+=.32)box(.04,.03,.5,M.negro,x+.12,FL+y,-.85,g)}}
+lado(izq,-1);lado(der,1);
+/* fondo: tablas, ventana horizontal y puerta */
+for(let y=0;y<H;y+=.21)box(L,.18,.05,M.madera,0,FL+.1+y,-D/2,fondo);
+box(1.2,.45,.03,M.vidrio,-.6,FL+2.1,-D/2-.03,fondo);box(1.3,.55,.02,M.negro,-.6,FL+2.1,-D/2-.02,fondo);
+box(1,2.4,.07,M.madera,2.6,FL+1.2,-D/2-.05,fondo);
+/* frente: ventanal de piso a techo retranqueado, con perfiles negros */
+{const z=D/2-1.15;const v=box(L-.3,H-.15,.03,M.vidrio,0,FL+H/2-.07,z,frente);v.castShadow=false;
+  for(const px of [-3.45,-2.1,-.7,.7,2.1,3.45])box(.06,H-.15,.08,M.negro,px,FL+H/2-.07,z,frente);
+  box(L-.3,.07,.1,M.negro,0,FL+.04,z,frente);box(L-.3,.07,.1,M.negro,0,FL+H-.18,z,frente)}
+
+/* ---------- el terreno: una tajada de páramo como maqueta de arquitecto ---------- */
+const terreno=new THREE.Group();scene.add(terreno);
+const R=6.2;
+const lado2=new THREE.Mesh(new THREE.CylinderGeometry(R,R,1.4,96,1,true),M.tierra);lado2.position.y=-.7;terreno.add(lado2);
+const tapa=new THREE.Mesh(new THREE.CircleGeometry(R,96),M.pasto);tapa.rotation.x=-Math.PI/2;tapa.receiveShadow=true;terreno.add(tapa);
+const fondoT=new THREE.Mesh(new THREE.CircleGeometry(R,96),M.tierra);fondoT.rotation.x=Math.PI/2;fondoT.position.y=-1.4;terreno.add(fondoT);
+/* pajonal: matas de paja dorada, como en las fotos */
+{const blade=new THREE.ConeGeometry(.012,1,3);blade.translate(0,.5,0);const N=9000;const im=new THREE.InstancedMesh(blade,M.paja,N);im.castShadow=true;
+  const o=new THREE.Object3D();let n=0;const c=new THREE.Color();
+  for(let t=0;t<300&&n<N;t++){let ax,az;do{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*(R-.4);ax=Math.cos(a)*r;az=Math.sin(a)*r}while(Math.abs(ax)<L/2+.7&&Math.abs(az)<D/2+.7);
+    const h=.3+Math.random()*.35;for(let b=0;b<30&&n<N;b++){o.position.set(ax+(Math.random()-.5)*.16,0,az+(Math.random()-.5)*.16);o.rotation.set((Math.random()-.5)*1.1,Math.random()*6.28,(Math.random()-.5)*1.1);o.scale.set(1,h*(.5+Math.random()*.7),1);o.updateMatrix();im.setMatrixAt(n,o.matrix);
+      c.setHSL(.1+Math.random()*.04,.28+Math.random()*.15,.42+Math.random()*.18);im.setColorAt(n,c);n++}}
+  im.count=n;terreno.add(im)}
+/* sombra de contacto suave bajo todo el conjunto */
+const sh=new THREE.Mesh(new THREE.CircleGeometry(R*1.25,64),new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+  vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 vU;void main(){float d=length(vU-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.28*smoothstep(1.,.55,d));}`}));
+sh.rotation.x=-Math.PI/2;sh.position.y=-1.42;scene.add(sh);
+const todo=new THREE.Group();scene.add(todo);todo.add(cab,terreno,sh);
+
+/* ---------- rótulos del despiece ---------- */
+const ROT=[['techo','Cubierta con alero',[0,FL+H+.3,.8]],['frente','Ventanal de piso a techo',[1.2,FL+1.6,D/2-1.1]],['izq','Fachada de madera lacada',[-L/2,FL+2.2,-.8]],
+  ['der','Celosía y escalera al techo',[L/2,FL+1.4,.9]],['base','Plataforma sobre pilotes',[-2.5,FL-.2,1.4]]];
+const rots=ROT.map(([p,t,a])=>{const d=document.createElement('div');d.className='rot mono';d.innerHTML=`<i></i><span>${t}</span>`;document.body.appendChild(d);return{p:partes[p],a:new THREE.Vector3(...a),d}});
+
+/* ---------- guion de cámara: un fotograma por sección ---------- */
+const K=[
+  {pos:[13,5.4,18],   tg:[0,1.1,0], e:0, n:0, rot:-.35, off:0},   /* inicio: producto en su pedestal */
+  {pos:[-15.5,9.5,15.5],tg:[0,2.4,0], e:1, n:0, rot:-.1, off:.25},    /* despiece */
+  {pos:[0,3.6,17],    tg:[0,1.6,0], e:0, n:0,  rot:0, off:-.17},     /* gírala */
+  {pos:[11,2.6,13],   tg:[0,1.8,0], e:0, n:1, rot:-.3, off:.17},   /* noche */
+  {pos:[.4,2.1,2.4],  tg:[0,1.9,-2],e:0, n:1, rot:0, off:0}];     /* entrar por el ventanal */
+const S={pos:new THREE.Vector3(),tg:new THREE.Vector3()};
+function frameAt(s){const i=Math.min(Math.floor(s),K.length-2),t=sstep(0,1,s-i),a=K[i],b=K[i+1];
+  S.pos.set(...a.pos.map((v,j)=>lerp(v,b.pos[j],t)));S.tg.set(...a.tg.map((v,j)=>lerp(v,b.tg[j],t)));S.e=lerp(a.e,b.e,t);if(camera.aspect<1)S.pos.sub(S.tg).multiplyScalar(1.55).add(S.tg);   /* en celular la cámara se aleja: la cabina es ancha */
+  S.off=lerp(a.off,b.off,t);S.n=lerp(a.n,b.n,t);S.rot=lerp(a.rot,b.rot,t)}
+
+/* ---------- día → tarde: cielo, sol y luz interior ---------- */
+const DIA={c1:[246,241,234],c2:[227,216,201]},NOCHE={c1:[58,66,104],c2:[12,15,30]};
+const SOLD=new THREE.Color(0xfff1e0),SOLN=new THREE.Color(0x8fa2ff);
+
+/* ---------- entrada, aparición y fotos ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.2});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const escs=[document.getElementById('hero'),...document.querySelectorAll('.esc')];
+const real=document.getElementById('real'),tira=document.getElementById('tira'),cuenta=document.getElementById('cuenta'),figs=[...tira.querySelectorAll('img')];
+const flash=document.getElementById('flash'),gig=document.getElementById('gig');
+const ver=document.getElementById('ver'),verI=ver.querySelector('img');
+document.querySelectorAll('.fila').forEach(f=>{f.addEventListener('pointerenter',()=>{verI.src=f.dataset.img;ver.classList.add('on')});f.addEventListener('pointerleave',()=>ver.classList.remove('on'))});
+let mx=0,my=0,px=0,py=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;px=e.clientX;py=e.clientY});
+
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<800?44:30;camera.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+
+/* ---------- bucle ---------- */
+history.scrollRestoration='manual';scrollTo(0,0);
+const clock=new THREE.Clock();let prev=0,sS=0,camP=new THREE.Vector3(...K[0].pos).multiplyScalar(1.6),camT=new THREE.Vector3(0,1.3,0),giro=0,vx=0,vy=0,started=false;
+const v3=new THREE.Vector3();
+function tick(){const time=clock.getElapsedTime(),dt=Math.min(.1,time-prev);prev=time;const k=a=>RM?1:1-Math.pow(1-a,dt*60);
+  /* posición en el guion: 0 inicio … 4 entrar; se mide por las secciones del recorrido */
+  let s=0;for(let i=0;i<escs.length;i++){const r=escs[i].getBoundingClientRect(),h=escs[i].offsetHeight;if(r.top<=0)s=i+clamp(-r.top/Math.max(1,h-innerHeight*.0)*1)}
+  s=clamp(s,0,K.length-1);sS=lerp(sS,s,k(.07));frameAt(sS);
+  camP.lerp(S.pos,k(.05));camT.lerp(S.tg,k(.06));
+  camera.position.set(camP.x+mx*.35,camP.y-my*.2,camP.z);camera.lookAt(camT);
+  {const w=innerWidth,h=innerHeight,o=w<800?0:S.off;camera.setViewOffset(w,h,-o*w,0,w,h)}
+  /* giro: en «Dale la vuelta» la cabina sigue al cursor */
+  const enGiro=sstep(1.5,2,sS)*(1-sstep(2.5,3,sS));giro=lerp(giro,S.rot+enGiro*mx*1.4+ (RM?0:Math.sin(time*.15)*.04),k(.05));todo.rotation.y=giro;
+  /* despiece */
+  for(const n in partes){const g=partes[n];g.position.copy(g.userData.dir).multiplyScalar(S.e*(RM?1:1))}
+  /* tarde */
+  const n=S.n;const mixc=(a,b)=>a.map((v,i)=>Math.round(lerp(v,b[i],n)));
+  document.body.style.setProperty('--cielo1',`rgb(${mixc(DIA.c1,NOCHE.c1)})`);document.body.style.setProperty('--cielo2',`rgb(${mixc(DIA.c2,NOCHE.c2)})`);
+  sun.position.set(lerp(6,-9,n),lerp(12,2.2,n),lerp(7,-3,n));sun.intensity=lerp(3,.5,n);sun.color.copy(SOLD).lerp(SOLN,n);
+  hemi.intensity=lerp(.6,.18,n);scene.environmentIntensity!==undefined&&(scene.environmentIntensity=lerp(1,.25,n));
+  M.vidrio.envMapIntensity=lerp(1.6,.5,n);luzIn.intensity=n*28;luzIn2.intensity=n*10;M.interior.emissiveIntensity=n*.22;M.vidrio.transmission=lerp(.45,.8,n);M.led.color.setRGB(lerp(.9,4,n),lerp(.8,2.8,n),lerp(.6,1.4,n));
+  /* rótulos */
+  const showR=S.e>.85;rots.forEach(r=>{v3.copy(r.a).add(r.p.position);r.p.parent.localToWorld(v3);v3.project(camera);
+    r.d.style.transform=`translate(${(v3.x*.5+.5)*innerWidth-5}px,${(-v3.y*.5+.5)*innerHeight-5}px)`;r.d.classList.toggle('on',showR&&v3.z<1)});
+  /* palabra gigante: sube y se va al bajar */
+  const hs=clamp(scrollY/innerHeight);gig.style.transform=`translateY(${-hs*30}vh)`;gig.style.opacity=1-hs*1.3;
+  /* entrar: destello blanco y el 3D se apaga justo cuando empiezan las fotos reales */
+  const rr=real.getBoundingClientRect(),into=clamp(1-rr.top/innerHeight);flash.style.opacity=(sstep(.15,.6,into)*(1-sstep(.75,1,into))).toFixed(3);
+  canvas.style.opacity=into>.7?0:1;document.body.classList.toggle('noche',n>.55&&into<.7);
+  /* fotos reales: la tira avanza de lado con el scroll */
+  if(rr.top<innerHeight&&rr.bottom>0){const q=clamp(-rr.top/(rr.height-innerHeight));const N=figs.length;tira.style.transform=`translateX(${-q*(N-1)*100}vw)`;
+    figs.forEach((im,i)=>{const d=q*(N-1)-i;im.style.transform=`scale(${1.04+Math.min(.12,Math.abs(d)*.12)}) translateX(${d*8}%)`});cuenta.textContent=`0${Math.min(N,Math.round(q*(N-1))+1)} / 0${N}`}
+  if(canvas.style.opacity!=='0')renderer.render(scene,camera);
+  vx=lerp(vx,px-150,k(.12));vy=lerp(vy,py-190,k(.12));ver.style.transform=`translate(${vx}px,${vy}px)`;
+  if(!started){started=true;requestAnimationFrame(()=>document.body.classList.add('listo'))}
+  requestAnimationFrame(tick)}
+tick();
+</script>
+</body>
+</html>

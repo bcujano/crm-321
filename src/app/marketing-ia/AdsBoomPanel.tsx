@@ -9,6 +9,7 @@ import {
   BarChart3, Eye, MousePointer, DollarSign, ImagePlus, Mic, Type, Volume2, Edit3,
 } from 'lucide-react'
 import { fetchAdsBoom, adsBoomAction } from '@/lib/api'
+import { useCuentaMeta } from '@/components/SelectorCuentaMeta'
 import { useAuth } from '@/lib/auth-context'
 import { useSearchParams } from 'next/navigation'
 import { useLandingsAcademy } from './LandingsAcademyPanel'
@@ -757,6 +758,8 @@ function MetricsBar({ metricas, updatedAt }: { metricas: any; updatedAt?: string
 
 // ===== MAIN PAGE =====
 export function AdsBoomPanel() {
+  // Cuenta, página, Instagram y píxel elegidos arriba en Publicidad: ahí se crea toda campaña nueva.
+  const { destino, actual: cuentaActual, nombreDe } = useCuentaMeta()
   const { agent } = useAuth()
   const searchParams = useSearchParams()
   const landingsAcademy = useLandingsAcademy()
@@ -807,7 +810,6 @@ export function AdsBoomPanel() {
   const [createdCampaign, setCreatedCampaign] = useState<any>(null)
   const [createdAdsets, setCreatedAdsets] = useState<any[]>([])
   const [adsPerAdset, setAdsPerAdset] = useState<Record<string, any[]>>({})
-  const [igAccount, setIgAccount] = useState<any>(null)
   const [showAIImageGen, setShowAIImageGen] = useState(false)
 
   const load = async () => {
@@ -818,12 +820,6 @@ export function AdsBoomPanel() {
     } catch (e) { console.error(e) }
     setLoading(false)
   }
-
-  useEffect(() => {
-    adsBoomAction('get_instagram_account').then(res => {
-      if (res.instagram_account) setIgAccount(res.instagram_account)
-    }).catch(() => {})
-  }, [])
 
   useEffect(() => { load() }, [])
 
@@ -880,7 +876,7 @@ export function AdsBoomPanel() {
       log('Creando campaña...')
       const campRes = await adsBoomAction('create_campaign', {
         nombre: aiPlan.campaign_name, objetivo: aiObjective,
-        presupuesto_diario: 5, fecha_inicio: new Date().toISOString().split('T')[0],
+        presupuesto_diario: 5, fecha_inicio: new Date().toISOString().split('T')[0], ...destino,
       })
       const camp = campRes.campaign
       log(`Campaña "${camp.nombre}" creada`)
@@ -982,7 +978,7 @@ export function AdsBoomPanel() {
         nombre: manualForm.nombre, objetivo: manualForm.objetivo,
         presupuesto_diario: manualForm.presupuesto, fecha_inicio: manualForm.fecha_inicio,
         fecha_fin: manualForm.sinFechaFin ? null : manualForm.fecha_fin,
-        budget_type: manualForm.budget_type,
+        budget_type: manualForm.budget_type, ...destino,
       })
       setCreatedCampaign(res.campaign); setStep('manual_adset')
     } catch (e: any) { toast.error(e.message) }
@@ -1044,16 +1040,7 @@ export function AdsBoomPanel() {
         <div>
           <h2 className="text-lg font-semibold flex items-center gap-2"><Megaphone size={20} className="text-accent" /> Campañas en Meta Ads</h2>
           <p className="text-sm text-text-muted">Crea y gestiona campañas publicitarias con IA</p>
-          {igAccount && (
-            <p className="text-[10px] text-text-muted flex items-center gap-1 mt-0.5">
-              <Instagram size={10} /> @{igAccount.username}
-              <span className="ml-1 text-[9px] bg-gray-100 px-1.5 py-0.5 rounded font-mono cursor-pointer hover:bg-gray-200"
-                onClick={() => { navigator.clipboard.writeText(igAccount.id); toast.success(`IG User ID copiado: ${igAccount.id}`) }}
-                title="Click para copiar IG User ID">
-                ID: {igAccount.id}
-              </span>
-            </p>
-          )}
+          {cuentaActual && <p className="text-xs text-text-muted mt-0.5">Las campañas nuevas se crean en <b className="text-text">{cuentaActual.nombre}</b>.</p>}
         </div>
         <button onClick={handleNewCampaign} className="px-4 py-2 bg-accent text-white font-medium rounded-lg hover:bg-accent/90 inline-flex items-center gap-2">
           <Zap size={16} /> Nueva Campaña
@@ -1080,6 +1067,7 @@ export function AdsBoomPanel() {
                       <p className="text-xs text-text-muted">
                         {OBJETIVOS.find(o => o.value === c.objetivo)?.label} | ${c.presupuesto_diario}/dia | {c.adsets?.length || 0} conjuntos
                         {c.audiencia?.budget_type === 'cbo' && <span className="ml-1 text-accent/90 font-medium">CBO</span>}
+                        {' | '}{nombreDe(c.audiencia?.cuenta) || (c.audiencia?.cuenta ? c.audiencia.cuenta : 'cuenta predeterminada')}
                       </p>
                       <MetricsBar metricas={c.metricas} updatedAt={c.metricas_updated_at} />
                     </div>

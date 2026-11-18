@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "historyId": "62113ea0-29ea-435e-afbe-9f84ac2ca4e9",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "index.html": {
+      "hash": "a39bd58c4175b5ecdfc0caeb0d474a8f610f45fb8d502964400143adc4a6c823",
+      "content": "C:\\Users\\Byron David\\.cache\\hyperframes\\history\\62113ea0-29ea-435e-afbe-9f84ac2ca4e9\\blobs\\a3\\a39bd58c4175b5ecdfc0caeb0d474a8f610f45fb8d502964400143adc4a6c823"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "caf25f37-bf70-44b6-9181-e6947a5cf5ca"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "caf25f37-bf70-44b6-9181-e6947a5cf5ca",
+        "scope": "project",
+        "report": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\ola2\\reels\\r3-noche\\.hyperframes\\artifacts\\checks\\caf25f37-bf70-44b6-9181-e6947a5cf5ca.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 3000,
+            "contrast": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto"
+          }
+        },
+        "createdAt": 1794254492551,
+        "contentHash": "7d011a937b2986ddd27013901b931fe6996a5df8f6ceed9f85e4050e7c6cc7ef",
+        "revision": null,
+        "inputFingerprint": "803b2ab1dee50fc18c1be388000b252195733e5a1198c4dddecc57677faec480",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "359dcdac-467b-44e1-8a23-a65626bd0d8e",
+      "completedAt": 1794254898089,
+      "output": "C:\\dev\\crm-321\\.claude\\worktrees\\anuncios-aiuda\\scripts\\anuncios\\aiuda-2026-11\\audio\\r3-noche\\sin-audio.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

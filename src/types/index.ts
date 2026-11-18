@@ -76,6 +76,11 @@ export interface Lead {
   presupuesto_estimado: number | null
   tiene_terreno: boolean
   tiene_financiamiento: boolean
+  /** Cuándo quiere empezar, con sus palabras (sql/107). */
+  plazo_inicio?: string | null
+  /** Fecha estimada de inicio que sale de esas palabras, AAAA-MM-DD (sql/107). */
+  inicio_estimado?: string | null
+  plazo_inicio_at?: string | null
   agente_asignado: string
   agent_id: string | null
   ultimo_contacto: string | null

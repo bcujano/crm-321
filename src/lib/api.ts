@@ -924,8 +924,14 @@ export async function accionAdsBoomIA<T = any>(action: string, data: Record<stri
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...data }),
   })
 }
-export async function fetchAdsMetricas(rango: string, nivel = 'campaign', padre?: string) {
-  const qs = new URLSearchParams({ rango, nivel, ...(padre ? { padre } : {}) })
+export async function fetchCuentasMeta() {
+  return fetchJSON<{ cuentas: import('@/lib/meta-cuentas').CuentaMeta[] }>(`${BASE}/meta/cuentas`)
+}
+export async function fetchActivosCuentaMeta(cuenta: string) {
+  return fetchJSON<import('@/lib/meta-cuentas').ActivosCuenta & { cuenta: string }>(`${BASE}/meta/cuentas?cuenta=${encodeURIComponent(cuenta)}`)
+}
+export async function fetchAdsMetricas(rango: string, nivel = 'campaign', padre?: string, cuenta?: string) {
+  const qs = new URLSearchParams({ rango, nivel, ...(padre ? { padre } : {}), ...(cuenta ? { cuenta } : {}) })
   return fetchJSON<any>(`${BASE}/adsboom/metricas?${qs}`)
 }
 export async function cambiarEstadoMeta(id: string, estado: 'ACTIVE' | 'PAUSED') {
@@ -1095,6 +1101,9 @@ export async function fetchAvaluos() {
 export async function fetchAvaluo(id: string) {
   return fetchJSON<any>(`${BASE}/avaluo?id=${id}`)
 }
+export async function fetchTasaBCE() {
+  return fetchJSON<{ tasa_pct: number; periodo: string; fuente: string }>(`${BASE}/avaluo/tasa-bce`)
+}
 export async function emitirAvaluo(datos: unknown) {
   return fetchJSON<any>(`${BASE}/avaluo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
 }
@@ -1141,8 +1150,8 @@ export async function buscarComparables(datos: unknown) {
 export async function leerFotosAvaluo(datos: unknown) {
   return fetchJSON<any>(`${BASE}/avaluo/fotos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
 }
-export async function firmarAvaluo(id: string, anular = false) {
-  return fetchJSON<any>(`${BASE}/avaluo`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, anular }) })
+export async function firmarAvaluo(id: string, anular = false, motivo?: string) {
+  return fetchJSON<any>(`${BASE}/avaluo`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, anular, ...(motivo ? { motivo } : {}) }) })
 }
 export async function fetchMercado() {
   return fetchJSON<any>(`${BASE}/mercado`)

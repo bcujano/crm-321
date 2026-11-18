@@ -1,0 +1,14 @@
+{
+  "_leeme": "Banco para rotar en el corte de 72 h del Black Friday (13-nov-2026). Las piezas que le gustan a Byron (vía la madre ADS, 2026-11-10). Todas son BORRADOR en el conjunto 120253317532430220: no gastan. Se publican de a una con ads_activate_entity solo cuando un o3 se apaga. Mejoras automáticas de Meta apagadas (OPT_OUT).",
+  "conjunto": "120253317532430220",
+  "piezas": [
+    {"pieza": "bf-calculadora", "palabra": "PRECIO", "anuncio": "120253317536610220", "creativo": "29623631033900872", "nota": "borrador de la ola 1. En Ads Manager se le agregaron textos sugeridos por la IA de Meta (asset_feed_spec): limpiarlos antes de publicar, o crear uno nuevo con el creativo original."},
+    {"pieza": "o2-mar", "palabra": "MAR", "anuncio": "120253340592800220", "creativo": "2238461656735228", "bf": true},
+    {"pieza": "o2-estudio", "palabra": "ESTUDIO", "anuncio": "120253340593500220", "creativo": "1713440776876680", "bf": true},
+    {"pieza": "o2-lujo", "palabra": "LUJO", "anuncio": "120253340593920220", "creativo": "1537227841549920", "bf": false, "nota": "falta que Byron confirme «lo diseñamos y lo construimos»"},
+    {"pieza": "o2-semanas", "palabra": "SEMANAS", "anuncio": "120253340594950220", "creativo": "28963576423265104", "bf": true, "video": "2521979641618466"},
+    {"pieza": "o2-valle", "palabra": "VALLE", "anuncio": "120253340595580220", "creativo": "1549689050240454", "bf": false, "video": "1160019753120653"},
+    {"pieza": "o2-horno", "palabra": "HORNO", "anuncio": "120253340598910220", "creativo": "1607110190605931", "bf": false, "video": "1152441447306716"}
+  ],
+  "antes_de_publicar": "Palabras listas: MAR, ESTUDIO, LUJO, SEMANAS, VALLE y HORNO están dadas de alta en el agente desde el 2026-11-10 (src/data/palabras-whatsapp-321.json, commit 8af0367c). Falta la prueba de punta a punta (escribir la palabra al +593 96 397 0078). o2-lujo sigue esperando que Byron confirme «lo diseñamos y lo construimos»."
+}

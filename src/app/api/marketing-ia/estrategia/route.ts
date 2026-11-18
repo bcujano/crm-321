@@ -114,9 +114,13 @@ export async function POST(request: NextRequest) {
         // y «Byron a cámara» sigue en Higgsfield. body.usar_fabricas = false vuelve al motor anterior.
         const usarFabricas = body.usar_fabricas !== false
         const { data: est } = usarFabricas ? await db.from('estudio_biblioteca').select('nombre,contenido').eq('tipo', 'estilo').eq('contenido->>estado', 'aprobado') : { data: [] }
+        // Orden: el ranking de «Qué está funcionando» (Resultados, métricas reales); sin ranking, Plantas primero (lo que mejor rindió al medir)
+        const { data: rk } = usarFabricas ? await db.from('estudio_estado').select('valor').eq('clave', 'ranking_estilos').maybeSingle() : { data: null }
+        const ranking = (rk?.valor || {}) as { reel?: string[]; carrusel?: string[] }
+        const puesto = (kit: string, id: string) => { const l = (kit === 'carrusel' ? ranking.carrusel : ranking.reel) || []; const i = l.indexOf(id); return i < 0 ? 99 : i }
         const estilosDe = (kit: string) => ((est || []) as { nombre: string; contenido: { id_estilo?: string; kit?: string } }[])
           .filter((e) => e.contenido.id_estilo && (e.contenido.kit === 'carrusel') === (kit === 'carrusel')).map((e) => e.contenido.id_estilo!)
-          .sort((a, b) => Number(b.startsWith('plantas')) - Number(a.startsWith('plantas')) || a.localeCompare(b))
+          .sort((a, b) => puesto(kit, a) - puesto(kit, b) || Number(b.startsWith('plantas')) - Number(a.startsWith('plantas')) || a.localeCompare(b))
         const turno: Record<string, number> = { reel: 0, carrusel: 0 }
         const aFabrica = (p: any) => usarFabricas && ['reel', 'carrusel'].includes(p.tipo) && ['marca_personal', 'creativo_ia'].includes(p.origen) && estilosDe(p.tipo).length > 0
         // Las piezas con fecha ya pasada se descartan: publicarlas ahora saturaría la cuenta en un solo día.
@@ -131,7 +135,7 @@ export async function POST(request: NextRequest) {
             linea: marca ? 'marca_personal' : p.linea,
             tipo: p.origen === 'ugc_ia' ? 'reel' : p.tipo,
             fecha_programada: new Date(`${p.fecha}T${p.hora || '19:00'}:00-05:00`).toISOString(),
-            plataformas: p.tipo === 'story' ? ['instagram'] : ['instagram', 'facebook'],
+            plataformas: ['instagram', 'facebook'],   // las historias también salen en la página de Facebook (lib/historia-facebook.ts, 2026-11-04)
             propiedad_source: marca ? 'marca_personal' : conFuente ? p.fuente_source : 'auto',
             propiedad_id: marca ? 'marca_personal' : conFuente ? String(p.fuente_id) : 'auto',
             propiedad_nombre: marca ? 'Marca personal' : conFuente ? p.fuente_nombre || 'Sin nombre'
@@ -140,7 +144,8 @@ export async function POST(request: NextRequest) {
               const lista = estilosDe(p.tipo), estilo = lista[turno[p.tipo]++ % lista.length]
               return { origen: 'tema', motor: 'estudio', tema: [p.tema, p.instrucciones].filter(Boolean).join('. ').slice(0, 4000), herramienta: 'plan',
                 motor_imagen: p.tipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo, imagenes: 'codigo', duracion_s: 30, nivel: 'estandar',
-                ...(p.tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8' } : {}), etiquetas: ['organico'] }
+                ...(p.tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8' } : {}), etiquetas: ['organico'],
+                cuenta_ig: process.env.META_INSTAGRAM_USER_ID }   // el plan del mes es de la cuenta principal (321); las otras tienen su producción continua
             })() : {
               origen: p.origen, visual: 'auto', duracion: Number(p.duracion) || 5, herramienta: 'plan',
               instrucciones: [p.tema, p.instrucciones].filter(Boolean).join('. '),

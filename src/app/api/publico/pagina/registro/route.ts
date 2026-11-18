@@ -1,10 +1,12 @@
 // Registro desde la página personal (doc 35 §4): califica con los cortes del panel (sin IA), verifica el RUC en el SRI,
 // crea o actualiza el lead (etiqueta «aiuda»: así la cadencia de 321 no le escribe) y, si está activa, manda el código por WhatsApp.
 // En vista previa (?vp=) no guarda nada (regla J). Lista blanca de campos, trampa para bots y límite por IP.
+import { extraerCodigo } from '@/lib/marketing/atribucion'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { createActivity, upsertLeadByPhone } from '@/lib/leads-service'
 import { enviarEventoMeta } from '@/lib/academy/capi'
+import { pixelDePagina } from '@/lib/pagina/base'
 import { normalizarTelefono } from '@/lib/academy/servidor'
 import { consultarSRI } from '@/lib/municipio'
 import { notificar } from '@/lib/notificar'
@@ -68,7 +70,7 @@ export async function POST(request: NextRequest) {
     const { lead, isNew } = await upsertLeadByPhone({
       nombre, telefono, email, source, service_type: 'consultoria', servicio_detalle: `Sistemas IA · ${ETIQUETA_PERFIL[perfil]}`.slice(0, 200),
       notas, stage: 'nuevo', temperature: califica ? 'caliente' : 'tibio', agent_id: adm?.[0]?.id ?? undefined,
-      anuncio_id: t(utm.utm_content, 25) || undefined,
+      anuncio_id: t(utm.utm_content, 25) || undefined, pieza_codigo: extraerCodigo(utm.utm_content) ?? undefined, pieza_via: 'enlace',
       // Solo al crear: a un lead que ya existe no se le cambian las etiquetas (podría sacarlo de su seguimiento de 321).
       tags: ['aiuda', 'pagina-personal'],
     })
@@ -94,7 +96,7 @@ export async function POST(request: NextRequest) {
 
     const ip = ipDe(request), ua = request.headers.get('user-agent'), eventId = t(b.event_id, 80) || `pag-${v.id}`
     after(async () => {
-      const comun = { url: `${landingsUrl()}/${slug}`, email, telefono, nombre, fbp: t(b.fbp, 120) || null, fbc: t(b.fbc, 200) || null, ip, ua, contenido: 'Página personal', contenidoId: slug, pixelId: process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID, categoria: 'pagina_personal' }
+      const comun = { url: `${landingsUrl()}/${slug}`, email, telefono, nombre, fbp: t(b.fbp, 120) || null, fbc: t(b.fbc, 200) || null, ip, ua, contenido: 'Página personal', contenidoId: slug, pixelId: pixelDePagina(pagina.ajustes), categoria: 'pagina_personal' }
       await enviarEventoMeta({ evento: 'Lead', eventId, ...comun }).catch(() => undefined)
       if (califica) await enviarEventoMeta({ evento: 'LeadCalificado', eventId: `${eventId}-c`, ...comun }).catch(() => undefined)
       // Aviso interno a dirección: campana siempre; WhatsApp a Byron solo si califica.

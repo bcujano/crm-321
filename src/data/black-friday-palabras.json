@@ -1,0 +1,62 @@
+{
+  "_leeme": "Palabras clave del Black Friday de cargotectura (321, hasta el viernes 27 de noviembre-nov-2026 23:59). Un solo lugar compartido: las piezas de redes (scripts/redes/black-friday-2026) dicen «Comenta PALABRA y PROMESA»; el agente de redes (sesión bf-agente) responde el comentario, manda el privado con la ENTREGA y crea el lead con su segmento. «Precio Black Friday» = precio 2026 del Catálogo 321 (/api/publico/precios → cargotectura, acabado lujo, por región) + IVA; hasta 10 % de descuento: 10 % en módulos de 60 m² o más y 5 % en los de 30 m². Aseguras el precio con una reserva de $600, que se descuenta completa del total. Cada promesa se cumple con datos que el sistema ya tiene. El 28-nov 00:00 todo esto deja de valer. Dónde vive cada pieza: publicaciones_programadas.parametros (palabra_clave, entregable, respuesta_comentario, mensaje_dm, codigo_pieza, servicio), que lee /api/meta/palabra-clave (acuerdo con bf-agente, 2026-11-03). generar.py arma el mensaje_dm de cada pieza con «dm» de aquí, con las cifras llenadas desde el catálogo; el enlace de WhatsApp va con ?text=PALABRA y el agente le agrega la referencia de pieza y persona. La cita y la calificación pasan en el mismo privado (el agente propone dos horarios y agenda); el WhatsApp queda como alternativa al final. {calculadora} lo cambia el agente por /cargotectura con pieza y persona.",
+  "termina": "2026-11-28T00:00:00-05:00",
+  "palabras": [
+    {
+      "palabra": "PRECIO",
+      "segmento": "general",
+      "promesa": "te envío por mensaje el precio Black Friday de tu suite",
+      "entrega": "Pregunta región (Sierra, Costa o Amazonía) y tamaño (30 o 60 m²); manda el precio de lujo de ese módulo del catálogo + IVA con el descuento de Black Friday (10 % en 60 m² o más, 5 % en 30 m²) y que la reserva de $600 se descuenta completa del total.",
+      "respuesta_comentario": "Listo, te escribimos por mensaje con el precio Black Friday de tu suite.",
+      "dm": "Precios Black Friday 2026 de cargotectura de lujo en Quito y los valles, + IVA:\n· Suite de 30 m²: {cprecio:CARGO_M30_SUITE:sierra} ({cahorro:CARGO_M30_SUITE:sierra})\n· Suite de 60 m², 1 dormitorio: {cprecio:CARGO_S60_1D:sierra} ({cahorro:CARGO_S60_1D:sierra})\n· Casa de 60 m², 2 dormitorios: {cprecio:CARGO_C60_2D:sierra} ({cahorro:CARGO_C60_2D:sierra})\nCosta y Amazonía tienen su propio precio. Los precios ya tienen el descuento de Black Friday (hasta el viernes 27 de noviembre a las 23:59). Aseguras el precio con una reserva de $600, que se descuenta completa del total. Respóndeme aquí con tu ciudad y el tamaño y te doy el tuyo. Arma tu proyecto y mira tu precio aquí: {calculadora}"
+    },
+    {
+      "palabra": "AIRBNB",
+      "segmento": "inversionista de Airbnb en la Costa",
+      "promesa": "te envío por mensaje cuánto factura un alojamiento en tu playa y el precio Black Friday de una suite en la Costa",
+      "entrega": "Pregunta la playa; manda la mediana y el 25 % superior de ingreso mensual de esa ciudad (src/data/mercado-percentiles.json, AirROI, con fuente y «dato del mercado, no garantía») y el precio de lujo Costa de la Suite 60 · 1 dormitorio y del Módulo 30 · 1 suite + IVA.",
+      "respuesta_comentario": "Listo, te escribimos por mensaje con lo que factura un alojamiento en tu playa y el precio Black Friday.",
+      "dm": "En Olón, el 25 % de alojamientos que más factura gana {airroi:olon:p75} al mes; en Ayangue, {airroi:ayangue:p75}; en Salinas, {airroi:salinas:p75} (AirROI, 12 meses a septiembre de 2026; dato del mercado, no garantía).\nSuites de lujo en contenedor para la Costa, + IVA:\n· Suite de 30 m²: {cprecio:CARGO_M30_SUITE:costa} ({cahorro:CARGO_M30_SUITE:costa})\n· Suite de 60 m², 1 dormitorio: {cprecio:CARGO_S60_1D:costa} ({cahorro:CARGO_S60_1D:costa})\nLos precios ya tienen el descuento de Black Friday (hasta el viernes 27 de noviembre a las 23:59). Aseguras el precio con una reserva de $600, que se descuenta completa del total. Respóndeme aquí con tu playa y te digo cuánto factura ahí. Arma tu proyecto y mira tu precio aquí: {calculadora}"
+    },
+    {
+      "palabra": "TERRENO",
+      "segmento": "dueño de un terreno en la Sierra",
+      "promesa": "te envío por mensaje el precio Black Friday de una casa de lujo para tu terreno en la Sierra",
+      "entrega": "Pregunta ciudad y cuántos dormitorios; manda el precio de lujo Sierra de la casa que corresponda (30, 60, 90 o 120 m²) + IVA, y propone en el mismo privado dos horarios para la videollamada gratis de 20 minutos con Byron Cujano.",
+      "respuesta_comentario": "Listo, te escribimos por mensaje con el precio Black Friday de una casa para tu terreno.",
+      "dm": "Casas de lujo en contenedor para la Sierra, en Quito y los valles, + IVA:\n· 60 m², 2 dormitorios: {cprecio:CARGO_C60_2D:sierra} ({cahorro:CARGO_C60_2D:sierra})\n· 90 m², 3 dormitorios: {cprecio:CARGO_C90_3D:sierra} ({cahorro:CARGO_C90_3D:sierra})\n· 120 m², 3 dormitorios y estudio: {cprecio:CARGO_C120_3D:sierra} ({cahorro:CARGO_C120_3D:sierra})\nLos precios ya tienen el descuento de Black Friday (hasta el viernes 27 de noviembre a las 23:59). Aseguras el precio con una reserva de $600, que se descuenta completa del total, y tienes 20 minutos gratis con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, para revisar tu terreno. Respóndeme aquí y te propongo dos horarios. Arma tu proyecto y mira tu precio aquí: {calculadora}"
+    },
+    {
+      "palabra": "ECUADOR",
+      "segmento": "ecuatoriano que vive fuera y quiere su casa en Ecuador",
+      "promesa": "te envío por mensaje el precio de tu casa en Ecuador y cómo reservarla desde donde vives",
+      "entrega": "Pregunta ciudad o región y tamaño; manda el precio de lujo del catálogo + IVA, explica que la reserva de $600 se paga con el enlace de pago y que la videollamada gratis de 20 minutos con Byron Cujano se hace a la hora de su país.",
+      "respuesta_comentario": "Listo, te escribimos por mensaje con el precio de tu casa y cómo reservarla desde donde vives.",
+      "dm": "Tu casa de lujo en contenedor en Ecuador, + IVA:\n· 60 m², 2 dormitorios: Quito y los valles {cprecio:CARGO_C60_2D:sierra} ({cahorro:CARGO_C60_2D:sierra}) · Costa {cprecio:CARGO_C60_2D:costa} ({cahorro:CARGO_C60_2D:costa})\n· 90 m², 3 dormitorios: Quito y los valles {cprecio:CARGO_C90_3D:sierra} ({cahorro:CARGO_C90_3D:sierra}) · Costa {cprecio:CARGO_C90_3D:costa} ({cahorro:CARGO_C90_3D:costa})\nLa reserva de $600 se paga con un enlace de pago desde donde vives y se descuenta completa del total. Hasta el viernes 27 de noviembre a las 23:59, los precios de arriba ya tienen el descuento de Black Friday. Tienes 20 minutos gratis por videollamada con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, a la hora de tu país. Respóndeme aquí y te propongo dos horarios. Arma tu proyecto y mira tu precio aquí: {calculadora}"
+    },
+    {
+      "palabra": "GLAMPING",
+      "segmento": "glamping en la Amazonía",
+      "promesa": "te envío por mensaje el precio Black Friday de un glamping en la Amazonía",
+      "entrega": "Manda el precio de lujo Amazonía del Módulo 60 · 4 suites de 15 y del Módulo 30 · 1 suite + IVA; pregunta cuántas suites quiere.",
+      "respuesta_comentario": "Listo, te escribimos por mensaje con el precio Black Friday de un glamping en la Amazonía.",
+      "dm": "Glamping de lujo en contenedor para la Amazonía, + IVA:\n· 4 suites de 15 m², cada una con baño y mesón de cocina: {cprecio:CARGO_M60_4X15:oriente} ({cahorro:CARGO_M60_4X15:oriente})\n· 1 suite de 30 m²: {cprecio:CARGO_M30_SUITE:oriente} ({cahorro:CARGO_M30_SUITE:oriente})\nLos precios ya tienen el descuento de Black Friday (hasta el viernes 27 de noviembre a las 23:59). Aseguras el precio con una reserva de $600, que se descuenta completa del total. Respóndeme aquí cuántas suites quieres. Arma tu proyecto y mira tu precio aquí: {calculadora}"
+    },
+    {
+      "palabra": "OFICINA",
+      "segmento": "oficina o local comercial",
+      "promesa": "te envío por mensaje el precio Black Friday de una oficina o local de 30 o 60 m²",
+      "entrega": "Pregunta región y si es oficina o local; manda el precio de lujo de Oficina 30, Oficina 60, Local 30 o Local 60 del catálogo + IVA.",
+      "respuesta_comentario": "Listo, te escribimos por mensaje con el precio Black Friday de tu oficina o local.",
+      "dm": "Oficinas y locales de lujo en contenedor en Quito y los valles, + IVA:\n· Oficina de 30 m²: {cprecio:CARGO_O30:sierra} ({cahorro:CARGO_O30:sierra})\n· Oficina de 60 m², planta libre: {cprecio:CARGO_O60:sierra} ({cahorro:CARGO_O60:sierra})\n· Local de 30 m²: {cprecio:CARGO_L30:sierra} ({cahorro:CARGO_L30:sierra})\n· 2 locales de 30 m²: {cprecio:CARGO_L60_2X30:sierra} ({cahorro:CARGO_L60_2X30:sierra})\nLos precios ya tienen el descuento de Black Friday (hasta el viernes 27 de noviembre a las 23:59). Aseguras el precio con una reserva de $600, que se descuenta completa del total. Respóndeme aquí si es oficina o local y en qué ciudad. Arma tu proyecto y mira tu precio aquí: {calculadora}"
+    },
+    {
+      "palabra": "CEO",
+      "segmento": "quien quiere hablar con quien decide",
+      "promesa": "te agendo 20 minutos gratis por videollamada con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias",
+      "entrega": "Agenda una videollamada de 20 minutos, gratis, con Byron Cujano (empresario, constructor y CEO de 321 Soluciones Inmobiliarias) en su agenda.",
+      "respuesta_comentario": "Listo, te escribimos por mensaje para agendar tus 20 minutos con Byron Cujano.",
+      "dm": "CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, te atiende 20 minutos por videollamada, gratis, durante el Black Friday (hasta el viernes 27 de noviembre a las 23:59). Respóndeme aquí y te propongo dos horarios."
+    }
+  ]
+}

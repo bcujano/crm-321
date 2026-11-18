@@ -8,13 +8,15 @@
 import { getServiceClient } from './supabase'
 import { secuencias } from './sequences'
 import { createActivity } from './leads-service'
+import { lineaDeLead } from './clasificacion'
 
 export const HORIZONTE_DIAS = 365
 /** Minutos entre un lead y el siguiente dentro de una oleada (máximo 1, pedido de Byron). */
 export const ESPACIADO_OLEADA_MIN = 1
 
-/** Clientes de AiUDA que entraron desde Creator: llevan su propio proceso, el seguimiento automático de INMO no los toca. */
-export const esClienteAiuda = (l: { tags?: string[] | null }) => (l.tags || []).some((t) => /^(creator|aiuda)$/i.test(String(t)))
+/** Clientes de AiUDA (entraron desde Creator o son de la línea IA): el seguimiento automático de INMO no los toca. Los de la línea IA
+ *  reciben el suyo por el número de AiUDA (`lib/aiuda/seguimiento.ts`). */
+export const esClienteAiuda = (l: { tags?: string[] | null; familia?: string | null }) => lineaDeLead(l) === 'aiuda' || (l.tags || []).some((t) => /^(creator|aiuda)$/i.test(String(t)))
 const GAP_COLA = (n: number) => (n <= 3 ? 30 : 45)   // días entre pasos de la fase de nutrición (n = 1.º, 2.º, 3.º…)
 
 /** Minuto fijo de cada lead entre las 9:00 y las 10:29: reparte los envíos de la mañana en vez de mandarlos todos en la misma ráfaga. */
@@ -89,6 +91,37 @@ export async function aplicarBaja(leadId: string, motivo: string, definitiva = f
   if (error) await db.from('leads').update({ secuencia_activa: null, proximo_seguimiento: null }).eq('id', leadId)   // falta la migración 052: al menos se corta el seguimiento
   await createActivity({ lead_id: leadId, type: 'seguimiento_auto', description: `Pidió no ser contactado${previa?.length ? ' por segunda vez' : ''}: «${motivo.slice(0, 120)}». Seguimiento automático apagado de forma definitiva.`, metadata: { baja: true, definitiva: true } }).catch(() => undefined)
   return { definitiva: true, retoma: null }
+}
+
+// ───────── Cambio de situación (2026-11-01, caso Viviana Amorozo)
+
+/** El cliente cuenta que su situación cambió («ya vendimos el terreno», «ya compré», «cambié de planes»). NO es una baja: el seguimiento no se suelta. */
+const CAMBIO_TERRENO = /\b(vend(i|í|imos|ieron)|se\s+vendi[oó])(?![a-zñáéíóú])[^.!?\n]{0,40}\b(terreno|lote|predio|casa)\b|\b(terreno|lote|predio)\b[^.!?\n]{0,30}\b(ya\s+)?(se\s+)?vendi(do|mos|[oó])(?![a-zñáéíóú])/i
+const CAMBIO_OTRO = /\bya\s+(compr[eé]|compramos|constru(i|í|imos)|conseguí|conseguimos|contrat[eé]|contratamos|encontr[eé]|encontramos|resolv(i|í|imos))\b|\b(cambi(é|e|amos) de planes|ya no (voy|vamos) a construir|cambiaron (mis|nuestros) planes)\b/i
+
+export function detectarCambioDeSituacion(texto: string): { cambio: boolean; vendioTerreno: boolean } {
+  const t = String(texto || '').trim()
+  if (!t || clasificarRespuesta(t) === 'baja') return { cambio: false, vendioTerreno: false }
+  const vendioTerreno = CAMBIO_TERRENO.test(t)
+  return { cambio: vendioTerreno || CAMBIO_OTRO.test(t), vendioTerreno }
+}
+
+/**
+ * El cliente cambió de situación. Se cortan los pasos de la secuencia de su etapa (hablan de un proyecto que ya no es ese: «fecha de arranque»,
+ * «resumen de lo acordado»), se conserva la nutrición de largo plazo, se corrige la ficha y se avisa a dirección para que una persona retome con una pregunta.
+ */
+export async function aplicarCambioDeSituacion(leadId: string, texto: string, vendioTerreno: boolean) {
+  const db = getServiceClient()
+  const { data: l } = await db.from('leads').select('nombre,secuencia_activa').eq('id', leadId).maybeSingle()
+  const seqs = await secuencias()
+  const pasos = seqs.find((s) => s.id === l?.secuencia_activa)?.steps.length ?? 0
+  const { data: pend } = await db.from('scheduled_follow_ups').select('id,step_number').eq('lead_id', leadId).eq('status', 'pending')
+  const cortar = (pend || []).filter((p) => (p.step_number ?? 0) <= pasos).map((p) => p.id)
+  if (cortar.length) await db.from('scheduled_follow_ups').update({ status: 'cancelled' }).in('id', cortar)
+  if (vendioTerreno) await db.from('leads').update({ tiene_terreno: false }).eq('id', leadId)
+  await aplicarPausa(leadId, 7, texto)
+  await createActivity({ lead_id: leadId, type: 'seguimiento_auto', description: `Contó que su situación cambió: «${texto.slice(0, 160)}». Se cortaron ${cortar.length} mensajes de la etapa${vendioTerreno ? ' y la ficha quedó sin terreno' : ''}. Sigue en nutrición: retomar con una pregunta, no despedirse.`, metadata: { cambio_situacion: true, cortados: cortar.length } }).catch(() => undefined)
+  return { cortados: cortar.length, nombre: l?.nombre as string | undefined }
 }
 
 /** Pausa: no se le escribe antes de `dias` días. Lo pendiente se corre a esa fecha. */

@@ -4,7 +4,7 @@
 // El cálculo se hace en el servidor con fórmulas; aquí se configura, se lee y se exporta.
 import { useCallback, useEffect, useState } from 'react'
 import { Download, FileSignature, FileText, Loader2, Plus, Trash2 } from 'lucide-react'
-import { emitirAvaluo, fetchAvaluo, fetchAvaluos, firmarAvaluo } from '@/lib/api'
+import { emitirAvaluo, fetchAvaluo, fetchAvaluos, fetchTasaBCE, firmarAvaluo } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
 import { Kpi } from '@/components/ui'
@@ -13,10 +13,12 @@ import { lecturaAvaluo } from '@/lib/lecturas-mercado'
 import Ayuda from '@/components/Ayuda'
 import AsistenteAvaluo from '@/components/mercado/AsistenteAvaluo'
 import { EMPRESA } from '@/lib/empresa'
+import { ESCALA_CASTIGO_PRACTICA, FUENTE_CASTIGO_INICIAL, calcularCastigo } from '@/lib/avaluo'
+import { ENTIDADES_PERITO, PROPOSITOS, requierePerito } from '@/lib/avaluo-legal'
 
-const ESTADOS: Record<number, string> = { 1: 'Nuevo', 2: 'Muy bueno', 3: 'Bueno', 4: 'Regular', 5: 'Malo' }
+const ESTADOS: Record<string, string> = { '1': 'Nuevo o como nuevo', '1.5': 'Muy bueno', '2': 'Bueno', '2.5': 'Intermedio', '3': 'Regular (reparaciones simples)', '3.5': 'Deficiente', '4': 'Malo (reparaciones importantes)', '4.5': 'Muy malo', '5': 'Sin valor (demolición)' }
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
-const compVacio = { fuente: 'Portal', url: '', ubicacion: '', metros: '', precio: '', edad: '', estado: 3, es_oferta: true, factor_ubicacion: 1, factor_otros: 1 }
+const compVacio = { fuente: 'Portal', url: '', fecha_observacion: '', factor_negociacion: '', ubicacion: '', metros: '', precio: '', edad: '', estado: '', superficie_tipo: '', es_oferta: true, factor_ubicacion: 1, factor_otros: 1 }   // estado vacío = sin dato (antes se fijaba en «bueno» sin decirlo)
 
 export default function AvaluoPanel() {
   const { isAdmin, agent } = useAuth()
@@ -24,13 +26,13 @@ export default function AvaluoPanel() {
   const [sujeto, setSujeto] = useState<any>({ direccion: '', sector: '', tipologia: 'departamento', metros_construccion: '', metros_terreno: '', edad: '', estado: 3 })
   // Datos de identificación del informe: quién lo pide, de quién es el bien y para qué sirve.
   // Van en la primera página y no los escribe la IA.
-  const [informe, setInforme] = useState<any>({ solicitante: '', propietario: '', documento: '', proposito: 'Referencia comercial para venta', fecha_inspeccion: '' })
+  const [informe, setInforme] = useState<any>({ solicitante: '', propietario: '', documento: '', proposito: 'Referencia comercial para venta', fecha_inspeccion: '', codigo_catastral: '', gravamenes: '', modo_firma: 'corredor', fotos_reales: false, firmante_nombre: '', firmante_entidad: 'SB', firmante_registro: '', firmante_vigencia: '' })
   const [cfg, setCfg] = useState<any>({
-    comparativo: { peso: 55, alpha_area: 0.1, factor_negociacion: 0.95, usar_mediana: true, tope_factor: 0.25 },
+    comparativo: { peso: 55, alpha_area: 0.1, factor_negociacion: 0.95, usar_mediana: false, tope_factor: 0.25 },
     costo: { peso: 30, metodo_depreciacion: 'ross_heidecke', vida_util: 60, valor_residual_pct: 20 },
     renta: { peso: 15, vacancia_pct: 8, gastos_pct: 12 },
     residual: { peso: 0, utilidad_promotor_pct: 18, gastos_indirectos_pct: 12 },
-    realizacion: { castigo_pct: 15 },
+    realizacion: { castigo_pct: 5, fuente: FUENTE_CASTIGO_INICIAL },
   })
   const [costo, setCosto] = useState<any>({ vrn_m2: '', precio_m2_terreno: '', factores_terreno: { frente: 1, topografia: 1, forma: 1 }, avance_obra_pct: 100, mantenimiento_pct: '', alicuota_pct: '', areas_comunales_valor: '', instalaciones_especiales: [], obras_exteriores: [] })
   // Lo que trae el asistente: normativa del Municipio, capacidad edificatoria y ficha de inspección.
@@ -38,6 +40,9 @@ export default function AvaluoPanel() {
   const [capacidad, setCapacidad] = useState<any>(null)
   const [punto, setPunto] = useState<{ lat: number; lon: number } | null>(null)
   const [inspeccion, setInspeccion] = useState<any>(null)
+  const [usarCalc, setUsarCalc] = useState(false)   // castigo calculado con sus tres insumos y fuentes
+  const [calc, setCalc] = useState({ meses: '', tasa: '', costos: '', fMeses: '', fTasa: '', fCostos: '' })
+  const [datosIA, setDatosIA] = useState<string[]>([])   // datos que sugirió una IA y la persona aplicó
   const [renta, setRenta] = useState<any>({ renta_mensual: '', tasa_capitalizacion_pct: 7, gastos_mensuales: '' })
   const [residual, setResidual] = useState<any>({ ventas_proyectadas: '', costo_construccion: '' })
   const [comparables, setComparables] = useState<any[]>([{ ...compVacio }, { ...compVacio }, { ...compVacio }])
@@ -54,7 +59,12 @@ export default function AvaluoPanel() {
     setOcupado('avaluo'); setAvaluo(null)
     try {
       const r = await emitirAvaluo({
-        sujeto, informe, config: cfg, comparables: comparables.filter((c) => c.metros && c.precio),
+        sujeto, informe, comparables: comparables.filter((c) => c.metros && c.precio),
+        config: usarCalc
+          ? { ...cfg, realizacion: { castigo_pct: cfg.realizacion.castigo_pct, calculo: { meses_acortados: calc.meses, tasa_anual_pct: calc.tasa, costos_venta_pct: calc.costos, fuente_meses: calc.fMeses, fuente_tasa: calc.fTasa, fuente_costos: calc.fCostos } } }
+          : cfg,
+        modo_firma: informe.modo_firma, datos_ia: datosIA,
+        firmante: informe.modo_firma === 'perito' ? { nombre: informe.firmante_nombre, entidad: informe.firmante_entidad, registro: informe.firmante_registro, vigencia: informe.firmante_vigencia } : null,
         costo: {
           ...costo, vrn_m2: Number(costo.vrn_m2) || 0, precio_m2_terreno: Number(costo.precio_m2_terreno) || 0,
           avance_obra_pct: costo.avance_obra_pct === '' ? 100 : Number(costo.avance_obra_pct),
@@ -63,7 +73,7 @@ export default function AvaluoPanel() {
           areas_comunales_valor: Number(costo.areas_comunales_valor) || 0,
         },
         normativa, lat: punto?.lat, lon: punto?.lon, descripcion_tecnica: inspeccion?.descripcion_tecnica || null,
-        renta: { ...renta, renta_mensual: Number(renta.renta_mensual) || 0, tasa_capitalizacion_pct: Number(renta.tasa_capitalizacion_pct) || 0, gastos_mensuales: Number(renta.gastos_mensuales) || 0 },
+        renta: { ...renta, renta_mensual: Number(renta.renta_mensual) || 0, tasa_capitalizacion_pct: Number(renta.tasa_capitalizacion_pct) || 0, gastos_mensuales: renta.gastos_mensuales === '' || renta.gastos_mensuales == null ? undefined : Number(renta.gastos_mensuales) },
         residual: { ventas_proyectadas: Number(residual.ventas_proyectadas) || 0, costo_construccion: Number(residual.costo_construccion) || 0 },
       })
       setAvaluo(r); cargar(); toast.success('Avalúo calculado')
@@ -71,10 +81,20 @@ export default function AvaluoPanel() {
     setOcupado('')
   }
 
+  async function anular() {
+    const motivo = window.prompt('Motivo de la anulación (mínimo 10 caracteres). Queda registrado en el rastro del informe.')
+    if (!motivo) return
+    try { await firmarAvaluo(avaluo.avaluo.id, true, motivo); toast.success('Informe anulado'); abrir(avaluo.avaluo.id); cargar() } catch (e: any) { toast.error(e.message) }
+  }
+
+  async function traerTasaBCE() {
+    try { const t = await fetchTasaBCE(); setCalc((c) => ({ ...c, tasa: String(t.tasa_pct), fTasa: t.fuente })); toast.success(`Tasa del Banco Central: ${t.tasa_pct} % (${t.periodo})`) } catch (e: any) { toast.error(e.message) }
+  }
+
   async function abrir(id: string) {
     try {
       const r = await fetchAvaluo(id)
-      setAvaluo({ avaluo: r.avaluo, resultados: r.avaluo?.resultados, total: r.avaluo?.resultados?.conciliacion, control: r.avaluo?.verificacion })
+      setAvaluo({ avaluo: r.avaluo, integridad: r.integridad, resultados: r.avaluo?.resultados, total: r.avaluo?.resultados?.conciliacion, control: r.avaluo?.verificacion })
       if (r.avaluo?.datos?.normativa) { setNormativa(r.avaluo.datos.normativa); setCapacidad(r.avaluo.datos.capacidad || null); setPunto(r.avaluo.datos.punto || null) }
     } catch (e: any) { toast.error(e.message) }
   }
@@ -93,7 +113,7 @@ export default function AvaluoPanel() {
     const n = (t: string) => normalizar(t, f === FUENTE)
     const tabla = { font: f, fontSize: 9 }
     const cabeza = { font: f, fontStyle: 'bold', fillColor: [241, 245, 249], textColor: [17, 24, 39] }
-    doc.setFont(f, 'bold'); doc.setFontSize(15); doc.text(n(`Avalúo · ${EMPRESA.nombre}`), 14, 26)
+    doc.setFont(f, 'bold'); doc.setFontSize(15); doc.text(n(`${a.datos?.modo_firma === 'perito' ? 'Avalúo' : 'Opinión de valor referencial'} · ${EMPRESA.nombre}`), 14, 26)
     doc.setFont(f, 'normal'); doc.setFontSize(10)
     doc.text(n(`${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || ''}`), 14, 34)
     doc.text(n(`Valor comercial: ${usd(a.valor_sugerido)}   Rango: ${usd(a.valor_min)} – ${usd(a.valor_max)}   Confianza: ${a.confianza}/100`), 14, 41)
@@ -114,7 +134,7 @@ export default function AvaluoPanel() {
       })
     }
     pintarMarkdown(doc, a.informe_md || '', (doc as any).lastAutoTable.finalY + 8, f, autoTable)
-    cabeceraYPie(doc, f, { titulo: n(`Avalúo · ${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || 'inmueble'}`).slice(0, 70) })
+    cabeceraYPie(doc, f, { titulo: n(`${a.datos?.modo_firma === 'perito' ? 'Avalúo' : 'Opinión de valor referencial'} · ${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || 'inmueble'}`).slice(0, 70) })
     doc.save(`avaluo-${(a.datos?.sujeto?.direccion || 'inmueble').slice(0, 30).replace(/\s+/g, '-')}.pdf`)
   }
 
@@ -125,7 +145,7 @@ export default function AvaluoPanel() {
     const real = a.resultados?.realizacion
     const hijos: any[] = [
       new Paragraph({ text: '321 SOLUCIONES INMOBILIARIAS', alignment: AlignmentType.CENTER }),
-      new Paragraph({ text: `Avalúo comercial · ${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || 'Inmueble'}`, heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER }),
+      new Paragraph({ text: `${a.datos?.modo_firma === 'perito' ? 'Avalúo comercial' : 'Opinión de Valor Referencial de Mercado (OVR)'} · ${a.datos?.sujeto?.direccion || a.datos?.sujeto?.sector || 'Inmueble'}`, heading: HeadingLevel.HEADING_1, alignment: AlignmentType.CENTER }),
       new Paragraph({ text: `Valor comercial ${usd(a.valor_sugerido)} · rango ${usd(a.valor_min)} – ${usd(a.valor_max)} · confianza ${a.confianza}/100`, alignment: AlignmentType.CENTER }),
       ...(real ? [new Paragraph({ text: `Valor de realización (castigo ${real.castigo_pct} %): ${usd(real.valor)}`, alignment: AlignmentType.CENTER })] : []),
       new Paragraph({ text: '' }),
@@ -223,18 +243,44 @@ export default function AvaluoPanel() {
             <label className="block"><span className="text-xs text-text-muted">Propósito del avalúo</span>
               <select value={informe.proposito} onChange={(e) => setInforme({ ...informe, proposito: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
-                {['Referencia comercial para venta', 'Referencia comercial para arriendo', 'Partición o herencia',
-                  'Aporte a compañía', 'Negociación entre partes', 'Uso interno de 321'].map((t) => <option key={t}>{t}</option>)}
+                {PROPOSITOS.filter((p) => p.texto !== 'Aporte a compañía').map((p) => <option key={p.texto} value={p.texto}>{p.texto}{p.requiere_perito ? ' (requiere perito)' : ''}</option>)}
               </select></label>
+            {texto('codigo_catastral', 'Código o clave catastral', 'Si usaste el asistente municipal se llena solo')}
+            <label className="inline-flex items-center gap-2 sm:col-span-2 text-xs"><input type="checkbox" checked={!!informe.fotos_reales} onChange={(e) => setInforme({ ...informe, fotos_reales: e.target.checked })} />
+              Confirmo que el expediente incluye fotos reales del inmueble (nunca imágenes inventadas) <b>(obligatorio)</b></label>
+            <label className="block sm:col-span-2"><span className="text-xs text-text-muted">Declaración del propietario sobre gravámenes, hipotecas o litigios <b>(obligatoria)</b></span>
+              <input value={informe.gravamenes} onChange={(e) => setInforme({ ...informe, gravamenes: e.target.value })} placeholder="Si no tiene, escribe «Ninguno»"
+                className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" /></label>
             <label className="block"><span className="text-xs text-text-muted">Fecha de inspección</span>
               <input type="date" value={informe.fecha_inspeccion} onChange={(e) => setInforme({ ...informe, fecha_inspeccion: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
           </div>
-          <p className="text-[11px] text-text-muted mt-3">
-            El propósito cambia el alcance del informe. Si el destino es un <b>banco, el BIESS, un juicio o
-            un trámite societario</b>, la ley ecuatoriana exige un perito calificado y registrado: ese caso
-            no lo cubre esta herramienta.
-          </p>
+          <div className="mt-4 rounded-lg border border-border p-3">
+            <p className="text-xs font-semibold mb-2">¿Quién firma este informe?</p>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <label className="inline-flex items-center gap-1.5"><input type="radio" name="modo_firma" checked={informe.modo_firma === 'corredor'} onChange={() => setInforme({ ...informe, modo_firma: 'corredor' })} /> Corredor de bienes raíces <span className="text-[11px] text-text-muted">→ Opinión de Valor Referencial (OVR)</span></label>
+              <label className="inline-flex items-center gap-1.5"><input type="radio" name="modo_firma" checked={informe.modo_firma === 'perito'} onChange={() => setInforme({ ...informe, modo_firma: 'perito' })} /> Perito calificado <span className="text-[11px] text-text-muted">→ Avalúo</span></label>
+            </div>
+            {informe.modo_firma === 'perito' && (
+              <div className="grid sm:grid-cols-2 gap-3 mt-3">
+                {texto('firmante_nombre', 'Nombre del perito')}
+                <label className="block"><span className="text-xs text-text-muted">Entidad que lo calificó</span>
+                  <select value={informe.firmante_entidad} onChange={(e) => setInforme({ ...informe, firmante_entidad: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm">
+                    {ENTIDADES_PERITO.map((x) => <option key={x} value={x}>{x === 'SB' ? 'Superintendencia de Bancos' : x === 'SCVS' ? 'Superintendencia de Compañías' : 'Consejo de la Judicatura'}</option>)}
+                  </select></label>
+                {texto('firmante_registro', 'Número de registro')}
+                <label className="block"><span className="text-xs text-text-muted">Calificación vigente hasta</span>
+                  <input type="date" value={informe.firmante_vigencia} onChange={(e) => setInforme({ ...informe, firmante_vigencia: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm" /></label>
+                <p className="sm:col-span-2 text-[11px] text-text-muted">Estos datos los declara quien firma: el sistema no verifica el registro.</p>
+              </div>
+            )}
+            {informe.modo_firma === 'corredor' && (() => {
+              const m = requierePerito({ proposito: informe.proposito, tipologia: sujeto.tipologia, usa_comparativo: cfg.comparativo.peso > 0, comparables_validos: comparables.filter((c) => Number(c.metros) > 0 && Number(c.precio) > 0).length, gravamenes: informe.gravamenes })
+              return m.length
+                ? <p className="mt-3 text-xs text-red-700">Como corredor no puedes emitir este informe: {m.join('; ')}. Se requiere un perito calificado. Cambia a «Perito calificado» si quien firma lo es, o deriva el caso.</p>
+                : <p className="mt-3 text-[11px] text-text-muted">El informe se emite como <b>Opinión de Valor Referencial</b>, con aviso legal y vigencia de 90 días. Nunca se llama avalúo.</p>
+            })()}
+          </div>
         </div>
 
         <AsistenteAvaluo
@@ -243,7 +289,7 @@ export default function AvaluoPanel() {
           normativa={normativa} setNormativa={setNormativa}
           capacidad={capacidad} setCapacidad={setCapacidad}
           punto={punto} setPunto={setPunto}
-          inspeccion={inspeccion} setInspeccion={setInspeccion} />
+          inspeccion={inspeccion} setInspeccion={setInspeccion} datosIA={datosIA} setDatosIA={setDatosIA} />
 
         <div className="bg-white rounded-xl border border-border p-5">
           <p className="eyebrow mb-1">Métodos y pesos</p>
@@ -280,7 +326,7 @@ export default function AvaluoPanel() {
               </p>
               <p>
                 <b>Valor de realización:</b> lo que se obtendría vendiéndolo rápido, con un castigo por liquidez.
-                Es el número que mira un banco al evaluar la garantía. Ponlo en 0 si no lo quieres en el informe.
+                El porcentaje necesita su fuente (se imprime en el informe). Ponlo en 0 si no lo quieres.
               </p>
             </div>
           </details>
@@ -342,9 +388,42 @@ export default function AvaluoPanel() {
             <details className="rounded-lg border border-border p-3">
               <summary className="text-sm font-medium cursor-pointer">Valor de realización · castigo {cfg.realizacion.castigo_pct} % <Ayuda termino="valor_realizacion" /></summary>
               <div className="grid sm:grid-cols-4 gap-3 mt-3">
-                {num(cfg.realizacion, (v: any) => setCfg({ ...cfg, realizacion: v }), 'castigo_pct', 'Castigo de liquidez %', 'any', 'valor_realizacion')}
+                {num(cfg.realizacion, (v: any) => setCfg({ ...cfg, realizacion: v }), 'castigo_pct', 'Castigo de venta rápida %', 'any', 'valor_realizacion')}
               </div>
-              <p className="text-[11px] text-text-muted mt-2">Pon 0 para no incluirlo. Es el número que mira un banco al evaluar la garantía.</p>
+              <label className="block mt-2"><span className="text-xs text-text-muted">Fuente del porcentaje (obligatoria)</span>
+                <textarea value={cfg.realizacion.fuente || ''} onChange={(e) => setCfg({ ...cfg, realizacion: { ...cfg.realizacion, fuente: e.target.value } })} rows={3}
+                  className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-xs focus:border-accent focus:outline-none" /></label>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {ESCALA_CASTIGO_PRACTICA.map((e) => (
+                  <button key={e.clave} type="button" title={e.fuente} onClick={() => { setUsarCalc(false); setCfg({ ...cfg, realizacion: { castigo_pct: e.pct, fuente: e.fuente } }) }}
+                    className="rounded-lg border border-border px-2.5 py-1 text-[11px] hover:border-accent">Usar {e.pct} % · {e.etiqueta.split(':')[0]}</button>
+                ))}
+              </div>
+              <p className="text-[11px] text-text-muted mt-2">Pon 0 para no incluirlo. 5 % y 15 % son las dos prácticas verificadas en avalúos públicos de Ecuador (pasa el cursor para ver la fuente). Si escribes otro porcentaje, escribe también su fuente.</p>
+              <div className="mt-3 rounded-lg border border-border p-3">
+                <label className="inline-flex items-center gap-2 text-xs font-medium"><input type="checkbox" checked={usarCalc} onChange={(e) => setUsarCalc(e.target.checked)} /> Calcular el castigo en vez de usar un porcentaje fijo</label>
+                {usarCalc && (() => {
+                  let vista = ''
+                  try { vista = `${String(calcularCastigo({ meses_acortados: Number(calc.meses), tasa_anual_pct: Number(calc.tasa), costos_venta_pct: Number(calc.costos) })).replace('.', ',')} %` } catch (e: any) { vista = e.message }
+                  const campo = (k: keyof typeof calc, label: string, ph = '') => (
+                    <label className="block"><span className="text-[11px] text-text-muted">{label}</span>
+                      <input value={calc[k]} placeholder={ph} onChange={(e) => setCalc({ ...calc, [k]: e.target.value })} className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm" /></label>
+                  )
+                  return (
+                    <div className="mt-3 space-y-3">
+                      <p className="text-[11px] text-text-muted">Castigo = 1 − (1 − costos de venta) ÷ (1 + tasa)^(meses ÷ 12). Cada dato lleva su fuente; el informe las imprime.</p>
+                      <div className="grid sm:grid-cols-3 gap-3">
+                        {campo('meses', 'Meses que se acorta la venta')}{campo('tasa', 'Tasa anual del dinero (%)')}{campo('costos', 'Costos de venta (%)')}
+                        {campo('fMeses', 'Fuente de los meses', 'Ej.: ventas cerradas de 321 2025-2026')}{campo('fTasa', 'Fuente de la tasa')}{campo('fCostos', 'Fuente de los costos', 'Ej.: comisión pactada + alcabala')}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button type="button" onClick={traerTasaBCE} className="rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent">Traer la tasa del Banco Central</button>
+                        <span className="text-xs">Resultado: <b>{vista}</b></span>
+                      </div>
+                    </div>
+                  )
+                })()}
+              </div>
             </details>
           </div>
         </div>
@@ -356,22 +435,33 @@ export default function AvaluoPanel() {
           </div>
           <div className="space-y-2 overflow-x-auto">
             {comparables.map((c, i) => (
-              <div key={i} className="grid grid-cols-8 gap-1.5 items-end min-w-[720px]">
+              <div key={i} className="grid grid-cols-9 gap-1.5 items-end min-w-[800px]">
                 {([['ubicacion', 'Sector'], ['metros', 'm²'], ['precio', 'Precio'], ['edad', 'Edad']] as const).map(([k, l]) => (
                   <label key={k} className="block"><span className="text-[11px] text-text-muted">{l}</span>
                     <input value={c[k]} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm" /></label>
                 ))}
                 <label className="block"><span className="text-[11px] text-text-muted">Estado</span>
-                  <select value={c.estado} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, estado: Number(e.target.value) } : x)))} className="mt-1 w-full rounded-lg border border-border px-1 py-1.5 text-sm">
-                    {Object.keys(ESTADOS).map((k) => <option key={k} value={k}>{k}</option>)}
+                  <select value={c.estado ?? ''} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, estado: e.target.value === '' ? '' : Number(e.target.value) } : x)))} className="mt-1 w-full rounded-lg border border-border px-1 py-1.5 text-sm">
+                    <option value="">—</option>
+                    {Object.entries(ESTADOS).map(([k, v]) => <option key={k} value={k} title={v}>{k}</option>)}
+                  </select></label>
+                <label className="block"><span className="text-[11px] text-text-muted">Mide</span>
+                  <select value={c.superficie_tipo ?? ''} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, superficie_tipo: e.target.value } : x)))} className="mt-1 w-full rounded-lg border border-border px-1 py-1.5 text-sm">
+                    <option value="">—</option><option value="construccion">Construcción</option><option value="terreno">Terreno</option>
                   </select></label>
                 {([['factor_ubicacion', 'F. ubic.'], ['factor_otros', 'F. otros']] as const).map(([k, l]) => (
-                  <label key={k} className="block"><span className="text-[11px] text-text-muted">{l}</span>
+                  <label key={k} className="block" title="1,10 = el comparable es 10 % mejor que tu inmueble (su precio baja); 0,90 = es peor (su precio sube)"><span className="text-[11px] text-text-muted">{l}</span>
                     <input type="number" step="0.01" value={c[k]} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm" /></label>
                 ))}
                 <div className="flex items-center gap-1 pb-1">
                   <label className="flex items-center gap-1 text-[11px] text-text-muted"><input type="checkbox" checked={c.es_oferta} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, es_oferta: e.target.checked } : x)))} /> oferta</label>
                   <button onClick={() => setComparables(comparables.filter((_, j) => j !== i))} className="text-text-muted hover:text-red-600"><Trash2 size={13} /></button>
+                </div>
+                <div className="col-span-9 grid grid-cols-4 gap-1.5">
+                  {([['url', 'Enlace del aviso', 'https://…'], ['fuente', 'Fuente (si no hay enlace)', 'Quién lo publicó y cómo contactarlo'], ['fecha_observacion', 'Fecha en que lo viste', ''], ['factor_negociacion', 'Negociación (0,5 a 1)', 'Vacío = el general']] as const).map(([k, l, ph]) => (
+                    <label key={k} className="block"><span className="text-[11px] text-text-muted">{l}</span>
+                      <input type={k === 'fecha_observacion' ? 'date' : 'text'} placeholder={ph} value={c[k] ?? ''} onChange={(e) => setComparables(comparables.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} className="mt-1 w-full rounded-lg border border-border px-2 py-1.5 text-sm" /></label>
+                  ))}
                 </div>
               </div>
             ))}
@@ -406,8 +496,19 @@ export default function AvaluoPanel() {
                   <button onClick={async () => { await firmarAvaluo(avaluo.avaluo.id).catch((e) => toast.error(e.message)); abrir(avaluo.avaluo.id); cargar() }}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:border-accent"><FileSignature size={13} /> Firmar</button>
                 )}
-                {avaluo.avaluo.estado === 'firmado' && <span className="text-xs text-emerald-700 self-center">Firmado por {agent?.nombre}</span>}
+                {isAdmin && avaluo.avaluo.estado !== 'anulado' && (
+                  <button onClick={anular} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-red-700 hover:border-red-400">Anular</button>
+                )}
+                {avaluo.avaluo.estado === 'firmado' && <span className="text-xs text-emerald-700 self-center">Firmado por {avaluo.avaluo.datos?.firma?.nombre || '—'}</span>}
+                {avaluo.avaluo.estado === 'anulado' && <span className="text-xs text-red-700 self-center">Anulado</span>}
               </div>
+              {avaluo.integridad?.hash_coincide === false && <p className="mb-3 rounded-lg bg-red-50 border border-red-200 p-2 text-xs text-red-800">El contenido de este informe cambió después de la firma: la huella ya no coincide. No lo uses.</p>}
+              {(avaluo.avaluo.datos?.historial || []).length > 0 && (
+                <div className="mb-3 text-[11px] text-text-muted">
+                  <p className="font-medium">Rastro del informe</p>
+                  <ul className="list-disc pl-4">{avaluo.avaluo.datos.historial.map((h: any, i: number) => <li key={i}>{h.accion} · {h.nombre || '—'} · {new Date(h.at).toLocaleString('es-EC')}{h.motivo ? ` · «${h.motivo}»` : ''}{h.hash ? ` · huella ${String(h.hash).slice(0, 10)}…` : ''}</li>)}</ul>
+                </div>
+              )}
               <p className="text-xs text-text-muted mb-3 inline-flex items-center gap-1">Confianza {avaluo.avaluo.confianza}/100 <Ayuda termino="confianza" /> · métodos: {(avaluo.avaluo.metodos || []).join(', ')}</p>
               {(avaluo.control?.avisos || []).length > 0 && (
                 <div className="mb-4 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">

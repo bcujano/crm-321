@@ -16,7 +16,7 @@ Observas las fotos del inmueble y llenas la ficha de inspección. NO tasas, NO p
 
 Devuelve SOLO JSON con esta forma:
 {
-  "estado_conservacion": 1|2|3|4|5,
+  "estado_conservacion": 1|1.5|2|2.5|3|3.5|4|4.5|5,
   "estado_justificacion": "qué se ve en las fotos que sustenta ese estado",
   "edad_aparente_anios": number|null,
   "calidad_acabados": "lujo"|"alta"|"media"|"economica"|"precaria",
@@ -31,8 +31,9 @@ Devuelve SOLO JSON con esta forma:
   "no_visible": ["lo que no se puede evaluar con estas fotos"]
 }
 
-Escala de conservación (Ross-Heidecke): 1 nuevo o como nuevo · 2 muy bueno, sin reparaciones · 3 bueno, reparaciones simples ·
-4 regular, reparaciones importantes · 5 malo, reparaciones muy importantes.
+Escala de conservación (Heidecke, 9 estados; usa solo estos valores): 1 nuevo o como nuevo · 1.5 muy bueno · 2 bueno · 2.5 intermedio ·
+3 regular, requiere reparaciones simples · 3.5 deficiente · 4 malo, requiere reparaciones importantes · 4.5 muy malo · 5 sin valor, para demolición.
+Si las fotos no alcanzan para juzgar el estado, pon null (no lo supongas).
 "avance_obra_pct" SOLO si es una construcción en proceso; si está terminada, null.
 "mantenimiento_pct" es qué tan bien mantenido se ve (100 = impecable, 60 = descuidado); null si no se puede juzgar.
 Si algo no se ve en las fotos, ponlo en "no_visible" y deja el campo en null. Español de Ecuador.`
@@ -96,10 +97,14 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const estado = [1, 2, 3, 4, 5].includes(Number(ficha?.estado_conservacion)) ? Number(ficha?.estado_conservacion) : 3
-  const edad = Number.isFinite(Number(ficha?.edad_aparente_anios)) ? Number(ficha?.edad_aparente_anios) : null
-  const avance = Number.isFinite(Number(ficha?.avance_obra_pct)) ? Math.min(100, Math.max(0, Number(ficha?.avance_obra_pct))) : null
-  const mantenimiento = Number.isFinite(Number(ficha?.mantenimiento_pct)) ? Math.min(100, Math.max(0, Number(ficha?.mantenimiento_pct))) : null
+  // Un valor que la IA no dio o dio mal es «sin sugerencia» (null), nunca un valor por defecto: antes un estado ilegible se convertía en «bueno».
+  const estado = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].includes(Number(ficha?.estado_conservacion)) ? Number(ficha?.estado_conservacion) : null
+  // Number(null) es 0: un «no sé» de la IA no puede volverse «0 años» ni «0 % de mantenimiento».
+  const numONull = (v: unknown) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v))
+  const edad = numONull(ficha?.edad_aparente_anios) !== null && Number(ficha?.edad_aparente_anios) >= 0 ? Number(ficha?.edad_aparente_anios) : null
+  const avanceCrudo = numONull(ficha?.avance_obra_pct), mantCrudo = numONull(ficha?.mantenimiento_pct)
+  const avance = avanceCrudo === null ? null : Math.min(100, Math.max(0, avanceCrudo))
+  const mantenimiento = mantCrudo === null ? null : Math.min(100, Math.max(0, mantCrudo))
 
   await (await clienteDe(auth)).from('ia_uso').insert({
     modulo: 'avaluo_fotos', modelo, tokens_entrada: 0, tokens_salida: 0,
@@ -108,9 +113,9 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({
     ficha,
-    // Lo que el formulario del avalúo puede rellenar solo. Byron lo revisa antes de calcular.
-    prellenado: {
-      sujeto: { estado, ...(edad !== null ? { edad } : {}) },
+    // SUGERENCIAS de la IA: no entran solas al cálculo. La persona las revisa y las aplica una por una (regla C: ningún número lo decide un modelo).
+    sugerencias: {
+      sujeto: { estado, edad },
       costo: {
         avance_obra_pct: avance,
         mantenimiento_pct: mantenimiento,
@@ -119,7 +124,7 @@ export async function POST(request: NextRequest) {
       },
       descripcion_tecnica: String(ficha?.descripcion_tecnica || ''),
     },
-    aviso: 'La visión describe lo que se ve; no pone precios. Revisa el estado y completa los valores de instalaciones y obras exteriores con tu base CAMICON.',
+    aviso: 'La visión describe lo que se ve y sugiere el estado, la edad aparente y el mantenimiento: son sugerencias, no datos. Aplícalas solo si las confirmas con tu inspección. No pone precios: completa instalaciones y obras exteriores con tu base CAMICON.',
     modelo,
   })
 }

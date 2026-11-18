@@ -10,7 +10,7 @@ import { marcarEstadoEvento } from '@/lib/google-calendar'
 import { getServiceClient } from '@/lib/supabase'
 import { responderConRecurso } from '@/lib/recursos-seguimiento'
 import { entregarColaDireccion, notificar } from '@/lib/notificar'
-import { aplicarBaja, aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
+import { aplicarBaja, aplicarCambioDeSituacion, aplicarPausa, clasificarRespuesta, detectarCambioDeSituacion } from '@/lib/cadencia'
 import { actualizarEstadoEnvio, marcarRespuesta, traza, type EstadoEnvio } from '@/lib/trazabilidad'
 
 export const maxDuration = 120
@@ -134,7 +134,13 @@ export async function POST(request: NextRequest) {
           if (clase === 'baja') await aplicarBaja(lead.id, texto)
           else if (clase === 'larga') await aplicarPausa(lead.id, 90, texto)
           else if (clase === 'pausa') await aplicarPausa(lead.id, 45, texto)
-          else await aplicarPausa(lead.id, 3, texto)
+          else {
+            const sit = lead.es_prueba ? { cambio: false, vendioTerreno: false } : detectarCambioDeSituacion(texto)
+            if (sit.cambio) {
+              const r = await aplicarCambioDeSituacion(lead.id, texto, sit.vendioTerreno)
+              await notificar({ nivel: 'importante', departamento: 'ventas', clave: `cambio-situacion-${lead.id}-${new Date().toISOString().slice(0, 10)}`, titulo: `🔄 ${lead.nombre || 'Un lead'} cambió de situación`, detalle: `Escribió: «${texto.slice(0, 160)}»\nSe cortaron ${r.cortados} mensajes de su etapa. No es una baja: retómalo con una pregunta (qué hará ahora, otro predio, qué hará con el dinero).`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
+            } else await aplicarPausa(lead.id, 3, texto)
+          }
         }
       }
       return NextResponse.json({ ok: true })

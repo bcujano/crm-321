@@ -1,0 +1,222 @@
+[
+ {
+  "codigo": "AP2-01",
+  "id": "ap2-socio",
+  "formato": "cartel 4:5",
+  "archivo": "salida/ap2-socio.jpg",
+  "concepto": "No compro tu terreno. Te hago socio.",
+  "palabra": "SOCIO",
+  "origen": [
+   "Byron, 12-nov-2026 (vía la sesión madre): «porcentaje, unidades o ambos. hay que negociar» · «para desarrollo inmobiliario: quito y valles» · «tamaño mínimo: 600 m2» · «lo del terreno con construcción entra a análisis de demolición» · «aportante calificado además debe decir el precio deseado por su terreno» · «321 gestiona todo» · «tres salidas para dueños, siempre fideicomiso».",
+   "Byron, 12-nov-2026: «321 gestiona todo» (diseño, permisos, obra y ventas).",
+   "Byron, 12-nov-2026: «tres salidas para dueños, siempre fideicomiso». La frase «no pasa a nombre de 321: entra a un fideicomiso que administra una fiduciaria» describe cómo funciona un fideicomiso mercantil en Ecuador; Byron la confirma antes de publicar."
+  ],
+  "titulo": "No compro tu terreno. Te hago socio.",
+  "texto": "No compro tu terreno. Te hago socio.\n\nSoy Byron Cujano, de 321. Tú pones el terreno; nosotros ponemos diseño, permisos, obra y ventas. Tú recibes unidades terminadas, un porcentaje de las ventas o las dos cosas. Todo dentro de un fideicomiso.\n\nSolo terrenos desde 600 m², en Quito o los valles, con escrituras al día. Si el tuyo cumple, escríbeme SOCIO por WhatsApp y dime dónde está.",
+  "promete": "Ser socio del proyecto en vez de vender: 321 pone diseño, permisos, obra y ventas, dentro de un fideicomiso. Sin cifras. Habla Byron en primera persona.",
+  "angulo": "No compro tu terreno. Te hago socio.",
+  "diseno": "Cartel de letra gigante con franja de filtro",
+  "referente": {
+   "anunciante": "Moncap (México)",
+   "enlace": "https://www.facebook.com/ads/library/?id=1128122716474938",
+   "dato": "Activo desde el 29-oct-2026, 2 versiones: «Aporta tu terreno. Nosotros el desarrollo… De dueño de tierra a socio de un proyecto», foto aérea y lista de tres ventajas."
+  },
+  "referentes": [
+   {
+    "anunciante": "Moncap (México)",
+    "enlace": "https://www.facebook.com/ads/library/?id=1128122716474938",
+    "dato": "Activo desde el 29-oct-2026, 2 versiones: «Aporta tu terreno. Nosotros el desarrollo… De dueño de tierra a socio de un proyecto», foto aérea y lista de tres ventajas."
+   }
+  ],
+  "foto": {
+   "archivo": "49f7cba1fa1d-img_1997.jpg",
+   "huella": "49f7cba1fa1d",
+   "muestra": "Byron de pie en un terreno recién limpiado; atrás, el equipo con la estación de medición"
+  },
+  "urls": [
+   "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/aportantes/ap2-socio.jpg"
+  ]
+ },
+ {
+  "codigo": "AP2-02",
+  "id": "ap2-parado",
+  "formato": "cartel 4:5",
+  "archivo": "salida/ap2-parado.jpg",
+  "concepto": "¿Cuántos años llevas pagando predial por un terreno vacío?",
+  "palabra": "PARADO",
+  "origen": [
+   "Byron, 12-nov-2026 (vía la sesión madre): «porcentaje, unidades o ambos. hay que negociar» · «para desarrollo inmobiliario: quito y valles» · «tamaño mínimo: 600 m2» · «lo del terreno con construcción entra a análisis de demolición» · «aportante calificado además debe decir el precio deseado por su terreno» · «321 gestiona todo» · «tres salidas para dueños, siempre fideicomiso».",
+   "Orgánico de 321: «Departamento heredado: dividirlo en suites en vez de pelear» alcanzó 4,3 veces la mediana de la cuenta (docs/handoff/marketing-ganchos-portadas.md, 8-nov)."
+  ],
+  "titulo": "¿Cuántos años pagando predial por un terreno vacío?",
+  "texto": "¿Cuántos años llevas pagando predial por un terreno vacío? Cada año pagas por tenerlo y el terreno no te devuelve nada.\n\nPuede entrar a un proyecto de 321 sin que lo vendas: nosotros ponemos diseño, permisos, obra y ventas, y tú recibes unidades terminadas, un porcentaje de las ventas o las dos cosas. Siempre con fideicomiso.\n\nDesde 600 m², en Quito o los valles, con escrituras al día. Si tiene una construcción vieja, también lo analizamos.\n\nEscríbenos PARADO por WhatsApp y cuéntanos dónde está.",
+  "promete": "Que un terreno parado puede entrar a un proyecto sin venderlo. No dice cuánto paga de predial ni cuánto recibirá.",
+  "angulo": "¿Cuántos años llevas pagando predial por un terreno vacío?",
+  "diseno": "Cartel de letra gigante con franja de filtro",
+  "referente": {
+   "anunciante": "Step DG (México)",
+   "enlace": "https://www.facebook.com/ads/library/?id=4385994241664194",
+   "dato": "Activo desde el 9-sep-2026: «No importa si tu terreno es una herencia familiar, una inversión o un predio que llevas tiempo conservando»."
+  },
+  "referentes": [
+   {
+    "anunciante": "Step DG (México)",
+    "enlace": "https://www.facebook.com/ads/library/?id=4385994241664194",
+    "dato": "Activo desde el 9-sep-2026: «No importa si tu terreno es una herencia familiar, una inversión o un predio que llevas tiempo conservando»."
+   }
+  ],
+  "foto": {
+   "archivo": "82f4cb7886fd-img_1746.jpg",
+   "huella": "82f4cb7886fd",
+   "muestra": "terreno con maleza y valla junto a la vía, edificio al fondo"
+  },
+  "urls": [
+   "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/aportantes/ap2-parado.jpg"
+  ]
+ },
+ {
+  "codigo": "AP2-04",
+  "id": "ap2-aporte",
+  "formato": "cartel 4:5",
+  "archivo": "salida/ap2-aporte.jpg",
+  "concepto": "¿Y si aporto mi terreno y no me pagan?",
+  "palabra": "APORTE",
+  "origen": [
+   "Byron, 12-nov-2026: «tres salidas para dueños, siempre fideicomiso». La frase «no pasa a nombre de 321: entra a un fideicomiso que administra una fiduciaria» describe cómo funciona un fideicomiso mercantil en Ecuador; Byron la confirma antes de publicar.",
+   "Byron, 12-nov-2026 (vía la sesión madre): «porcentaje, unidades o ambos. hay que negociar» · «para desarrollo inmobiliario: quito y valles» · «tamaño mínimo: 600 m2» · «lo del terreno con construcción entra a análisis de demolición» · «aportante calificado además debe decir el precio deseado por su terreno» · «321 gestiona todo» · «tres salidas para dueños, siempre fideicomiso»."
+  ],
+  "titulo": "¿Y si aporto mi terreno y no me pagan?",
+  "texto": "«¿Y si aporto mi terreno y no me pagan?» Buena pregunta. Es la primera que hay que hacer.\n\nPor eso tu terreno no pasa a nombre de 321: entra a un fideicomiso que administra una fiduciaria. Ahí se queda mientras se diseña, se vende y se construye el proyecto. Tú recibes unidades terminadas, un porcentaje de las ventas o las dos cosas.\n\nDesde 600 m², en Quito o los valles, con escrituras al día.\n\nEscríbenos APORTE por WhatsApp y pregunta todo lo que quieras antes de decidir.",
+  "promete": "Que el terreno no pasa a nombre de 321 sino a un fideicomiso administrado por una fiduciaria. Redacción legal: Byron la confirma antes de publicar.",
+  "angulo": "¿Y si aporto mi terreno y no me pagan?",
+  "diseno": "Cartel de letra gigante con franja de filtro",
+  "referente": {
+   "anunciante": "Quillay inmobiliario (Chile)",
+   "enlace": "https://www.facebook.com/ads/library/?id=1128114806338117",
+   "dato": "Activo desde el 22-oct-2026: «Tú conoces el valor de tu tierra. Nosotros sabemos cómo transformarla en un proyecto… sin que tengas que hacer nada», a WhatsApp."
+  },
+  "referentes": [
+   {
+    "anunciante": "Quillay inmobiliario (Chile)",
+    "enlace": "https://www.facebook.com/ads/library/?id=1128114806338117",
+    "dato": "Activo desde el 22-oct-2026: «Tú conoces el valor de tu tierra. Nosotros sabemos cómo transformarla en un proyecto… sin que tengas que hacer nada», a WhatsApp."
+   }
+  ],
+  "foto": null,
+  "urls": [
+   "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/aportantes/ap2-aporte.jpg"
+  ]
+ },
+ {
+  "codigo": "AP2-05",
+  "id": "ap2-opciones",
+  "formato": "cartel 4:5",
+  "archivo": "salida/ap2-opciones.jpg",
+  "concepto": "Te ofrecieron menos de lo que vale. No firmes todavía.",
+  "palabra": "OPCIONES",
+  "origen": [
+   "Byron, 12-nov-2026 (vía la sesión madre): «porcentaje, unidades o ambos. hay que negociar» · «para desarrollo inmobiliario: quito y valles» · «tamaño mínimo: 600 m2» · «lo del terreno con construcción entra a análisis de demolición» · «aportante calificado además debe decir el precio deseado por su terreno» · «321 gestiona todo» · «tres salidas para dueños, siempre fideicomiso».",
+   "Byron, 12-nov-2026: «tres salidas para dueños, siempre fideicomiso». La frase «no pasa a nombre de 321: entra a un fideicomiso que administra una fiduciaria» describe cómo funciona un fideicomiso mercantil en Ecuador; Byron la confirma antes de publicar."
+  ],
+  "titulo": "Te ofrecieron menos de lo que vale. No firmes todavía.",
+  "texto": "Te ofrecieron menos de lo que vale. No firmes todavía.\n\nVender no es la única salida. Si aportas tu terreno a un proyecto de 321 tienes tres:\n· Unidades terminadas.\n· Un porcentaje de las ventas.\n· Mixto.\n\nCuál y cuánto se define con el avalúo y con el precio que tú esperas. Siempre con fideicomiso.\n\nDesde 600 m², en Quito o los valles, con escrituras al día.\n\nEscríbenos OPCIONES por WhatsApp antes de firmar.",
+  "promete": "Tres salidas distintas a vender (unidades, porcentaje de las ventas o mixto), siempre con fideicomiso. No dice cuánto: se define con el avalúo y el precio que el dueño espera.",
+  "angulo": "Te ofrecieron menos de lo que vale. No firmes todavía.",
+  "diseno": "Cartel de letra gigante con franja de filtro",
+  "referente": {
+   "anunciante": "Grupo Brocksa (Perú)",
+   "enlace": "https://www.facebook.com/ads/library/?id=1137949912063548",
+   "dato": "Activo desde el 2-nov-2026, 2 versiones: «No vendas sin conocer todas tus opciones. Asóciate…», render del edificio y la cifra grande."
+  },
+  "referentes": [
+   {
+    "anunciante": "Grupo Brocksa (Perú)",
+    "enlace": "https://www.facebook.com/ads/library/?id=1137949912063548",
+    "dato": "Activo desde el 2-nov-2026, 2 versiones: «No vendas sin conocer todas tus opciones. Asóciate…», render del edificio y la cifra grande."
+   },
+   {
+    "anunciante": "Korn Desarrolla (Argentina)",
+    "enlace": "https://www.facebook.com/ads/library/?id=912166828520520",
+    "dato": "Activo desde el 27-abr-2026, varias versiones: ofrece departamentos y locales «como parte de pago» del terreno (permuta), a WhatsApp."
+   }
+  ],
+  "foto": null,
+  "urls": [
+   "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/aportantes/ap2-opciones.jpg"
+  ]
+ },
+ {
+  "codigo": "AP2-06",
+  "id": "ap2-califica",
+  "formato": "cartel 4:5",
+  "archivo": "salida/ap2-califica.jpg",
+  "concepto": "Buscamos terrenos en Quito y los valles: +600 m²",
+  "palabra": "CALIFICA",
+  "origen": [
+   "Byron, 12-nov-2026 (vía la sesión madre): «porcentaje, unidades o ambos. hay que negociar» · «para desarrollo inmobiliario: quito y valles» · «tamaño mínimo: 600 m2» · «lo del terreno con construcción entra a análisis de demolición» · «aportante calificado además debe decir el precio deseado por su terreno» · «321 gestiona todo» · «tres salidas para dueños, siempre fideicomiso»."
+  ],
+  "titulo": "Buscamos terrenos de más de 600 m² en Quito y los valles",
+  "texto": "Buscamos terrenos en Quito y los valles: Cumbayá, Tumbaco, Puembo, Los Chillos.\n\nRequisitos:\n· Más de 600 m².\n· Escrituras al día y a tu nombre.\n· Que nos digas cuánto esperas por él.\n\nSi mide menos, este anuncio no es para ti. Si tiene una construcción, también lo analizamos.\n\nNo lo compramos: entra como aporte a un proyecto de 321 y tú recibes unidades terminadas, un porcentaje de las ventas o las dos cosas. Siempre con fideicomiso.\n\nEscríbenos CALIFICA por WhatsApp con la ubicación y el tamaño.",
+  "promete": "Nada más que el filtro: zona, tamaño mínimo y escrituras. Las zonas nombradas están dentro del radio de 35 km del conjunto (medido).",
+  "angulo": "Buscamos terrenos en Quito y los valles: +600 m²",
+  "diseno": "Cartel de letra gigante con franja de filtro",
+  "referente": {
+   "anunciante": "Punto Destino (México)",
+   "enlace": "https://www.facebook.com/ads/library/?id=1336111781898329",
+   "dato": "Activo desde el 22-abr-2026 (casi 7 meses), varias versiones: lista de colonias y de requisitos; pide ficha, precio y «posibilidad de aportación»."
+  },
+  "referentes": [
+   {
+    "anunciante": "Punto Destino (México)",
+    "enlace": "https://www.facebook.com/ads/library/?id=1336111781898329",
+    "dato": "Activo desde el 22-abr-2026 (casi 7 meses), varias versiones: lista de colonias y de requisitos; pide ficha, precio y «posibilidad de aportación»."
+   },
+   {
+    "anunciante": "Korn Desarrolla (Argentina)",
+    "enlace": "https://www.facebook.com/ads/library/?id=912166828520520",
+    "dato": "Activo desde el 27-abr-2026, varias versiones: ofrece departamentos y locales «como parte de pago» del terreno (permuta), a WhatsApp."
+   }
+  ],
+  "foto": null,
+  "urls": [
+   "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/aportantes/ap2-califica.jpg"
+  ]
+ },
+ {
+  "codigo": "AP2-07",
+  "id": "ap2-obra",
+  "formato": "cartel 4:5",
+  "archivo": "salida/ap2-obra.jpg",
+  "concepto": "Tu terreno lleva años esperando esta máquina.",
+  "palabra": "OBRA",
+  "origen": [
+   "Byron, 12-nov-2026: «321 gestiona todo» (diseño, permisos, obra y ventas).",
+   "Byron, 12-nov-2026 (vía la sesión madre): «porcentaje, unidades o ambos. hay que negociar» · «para desarrollo inmobiliario: quito y valles» · «tamaño mínimo: 600 m2» · «lo del terreno con construcción entra a análisis de demolición» · «aportante calificado además debe decir el precio deseado por su terreno» · «321 gestiona todo» · «tres salidas para dueños, siempre fideicomiso»."
+  ],
+  "titulo": "Tu terreno lleva años esperando esta máquina",
+  "texto": "Tu terreno lleva años esperando esta máquina.\n\nTú pones el terreno. La obra la pone 321: diseño, permisos, construcción y ventas. Entra como aporte a un proyecto, siempre con fideicomiso, y tú recibes unidades terminadas, un porcentaje de las ventas o las dos cosas.\n\nDesde 600 m², en Quito o los valles, con escrituras al día.\n\nEscríbenos OBRA por WhatsApp y cuéntanos dónde está.",
+  "promete": "Que 321 pone la obra completa (diseño, permisos, construcción y ventas). La máquina es de un inicio de obra real.",
+  "angulo": "Tu terreno lleva años esperando esta máquina.",
+  "diseno": "Cartel de letra gigante con franja de filtro",
+  "referente": {
+   "anunciante": "Step DG (México)",
+   "enlace": "https://www.facebook.com/ads/library/?id=1406145380847455",
+   "dato": "Activo desde el 9-sep-2026, 2 versiones: «lo evaluamos sin costo… Tú solo aportas el terreno». Step DG tiene al menos 6 anuncios activos para dueños de terreno desde agosto."
+  },
+  "referentes": [
+   {
+    "anunciante": "Step DG (México)",
+    "enlace": "https://www.facebook.com/ads/library/?id=1406145380847455",
+    "dato": "Activo desde el 9-sep-2026, 2 versiones: «lo evaluamos sin costo… Tú solo aportas el terreno». Step DG tiene al menos 6 anuncios activos para dueños de terreno desde agosto."
+   }
+  ],
+  "foto": {
+   "archivo": "1592ca70cdd3-img_1803.jpg",
+   "huella": "1592ca70cdd3",
+   "muestra": "retroexcavadora y operario en el terreno, al iniciar la obra"
+  },
+  "urls": [
+   "https://pub-8837ad3d67ba44ae8ef3ec74569eda6f.r2.dev/ai-generated-ads/campanas/anuncios-321/aportantes/ap2-obra.jpg"
+  ]
+ }
+]

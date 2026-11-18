@@ -35,3 +35,25 @@ describe('acotar', () => {
     expect(ponerEmpresa([{ a: 1 }, { a: 2 }], 'E')).toEqual([{ a: 1, empresa_id: 'E' }, { a: 2, empresa_id: 'E' }])
   })
 })
+
+describe('dos empresas a la vez (paso 4 de las demos)', () => {
+  const abrir = (empresa: string) => {
+    const { db, llamadas } = falso()
+    const c = acotar(db, empresa, new Set(['leads', 'citas'])) as unknown as { from: (t: string) => Record<string, (...a: unknown[]) => unknown> }
+    return { c, llamadas }
+  }
+  it('cada empresa solo pregunta por lo suyo, nunca por lo de la otra', () => {
+    const a = abrir('EMPRESA_A'), b = abrir('EMPRESA_B')
+    for (const x of [a, b]) { x.c.from('leads').select('*'); x.c.from('citas').update({ estado: 'x' }); x.c.from('leads').delete() }
+    expect(a.llamadas.filter((l) => l.startsWith('eq('))).toEqual(Array(3).fill('eq("empresa_id","EMPRESA_A")'))
+    expect(b.llamadas.filter((l) => l.startsWith('eq('))).toEqual(Array(3).fill('eq("empresa_id","EMPRESA_B")'))
+  })
+  it('una empresa no puede escribir filas a nombre de la otra, ni una ni varias', () => {
+    const a = abrir('EMPRESA_A')
+    a.c.from('leads').insert({ nombre: 'Ana', empresa_id: 'EMPRESA_B' })
+    a.c.from('leads').upsert([{ nombre: 'Luis', empresa_id: 'EMPRESA_B' }, { nombre: 'Eva' }])
+    expect(a.llamadas.join('|')).not.toContain('EMPRESA_B')
+    expect(a.llamadas.filter((l) => l.startsWith('insert(') || l.startsWith('upsert(')).every((l) => l.includes('EMPRESA_A'))).toBe(true)
+  })
+})
+

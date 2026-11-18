@@ -1,0 +1,68 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!-- Carrusel c3 · FICHAS · 5 láminas 1080×1350 · para colegas inmobiliarios. Byron prohibió el rótulo «ejemplo ilustrativo»: la casa se muestra sin cifras (nada inventado). -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1350px;overflow:hidden;background:#fbfaf7;color:#1c1b19;font-family:'Work Sans',sans-serif}
+section{display:none;position:absolute;inset:0;padding:120px 84px}
+section.on{display:block}
+.k{font-size:30px;letter-spacing:3px;text-transform:uppercase;color:#8b7d5e;font-weight:600}
+h1{font-family:'Playfair Display',serif;font-weight:600;font-size:116px;line-height:.98;letter-spacing:-1.5px;margin-top:40px}
+h1 em{font-weight:500;color:#9a3412}
+.aviso{position:relative;margin-top:50px;padding:46px 48px;border-radius:6px;font-size:40px;line-height:1.4}
+.mal{background:#efece6;color:#55524c}
+.mal::before{content:'';position:absolute;left:0;top:0;bottom:0;width:10px;background:#b91c1c;border-radius:6px 0 0 6px}
+.bien{background:#fff;border:2px solid #1c1b19;color:#1c1b19;font-size:34px}
+.bien::before{content:'';position:absolute;left:0;top:0;bottom:0;width:10px;background:#15803d}
+.ej{font-size:30px;color:#8b7d5e;margin-top:22px;letter-spacing:1px}
+ul{margin-top:44px;list-style:none;display:flex;flex-direction:column;gap:26px}
+li{font-size:38px;line-height:1.3;padding-left:52px;position:relative}
+li::before{content:'✓';position:absolute;left:0;color:#15803d;font-weight:600}
+p{font-size:36px;line-height:1.38;color:#44413b;max-width:880px}
+.pie{position:absolute;left:84px;right:84px;bottom:84px;display:flex;justify-content:space-between;align-items:center}
+.pag{font-size:30px;color:#8b7d5e}
+.logo{height:48px}
+.pal{display:inline-block;margin-top:50px;background:#1c1b19;color:#fbfaf7;font-weight:600;font-size:38px;padding:20px 34px;border-radius:999px}
+</style></head><body>
+
+<section data-n="1">
+ <div class="k">para agentes y corredores</div>
+ <h1>La misma casa. <em>Dos descripciones.</em></h1>
+ <p style="margin-top:50px">Una hace que te escriban. La otra hace que sigan deslizando.</p>
+</section>
+
+<section data-n="2">
+ <div class="k">la que vemos todos los días</div>
+ <div class="aviso mal">«Linda casa, excelente ubicación, acabados de lujo. ¡No te la pierdas! Precio conversable. Más info al inbox.»</div>
+ <p style="margin-top:46px">No dice cuántos cuartos tiene, dónde queda ni para quién es. Quien la lee tiene que preguntar todo.</p>
+</section>
+
+<section data-n="3">
+ <div class="k">la que contesta antes de que pregunten</div>
+ <div class="aviso bien">Casa en un conjunto cerrado, a pocos pasos de una escuela. Dormitorios con luz natural, patio propio y estacionamiento cubierto. Ideal para una familia que quiere dejar el departamento. Visitas de lunes a sábado: escríbeme y te mando fotos de cada ambiente.</div>
+</section>
+
+<section data-n="4">
+ <div class="k">qué cambió</div>
+ <ul>
+  <li>Dice lo que tiene, con datos que se pueden comprobar.</li>
+  <li>Dice dónde queda y qué hay cerca.</li>
+  <li>Dice para quién es.</li>
+  <li>Termina con el siguiente paso, no con «más info al inbox».</li>
+ </ul>
+</section>
+
+<section data-n="5">
+ <div class="k">curso gratis · en línea · 2 horas</div>
+ <h1 style="font-size:96px">Fichas y descripciones que venden.</h1>
+ <p style="margin-top:40px">Cómo describir con claridad y honestidad, y cómo sacar el texto de tus fotos con ayuda de la IA.</p>
+ <span class="pal">Escríbenos FICHAS por WhatsApp</span>
+</section>
+
+<div class="pie"><span class="pag" id="pag"></span><img class="logo" src="../../../../../public/pagina/byroncujano/logo-aiuda.png"></div>
+<script>
+const n = +(location.hash.slice(1) || 1), s = document.querySelectorAll('section');
+s.forEach(x => x.classList.toggle('on', +x.dataset.n === n));
+document.getElementById('pag').textContent = n + ' / ' + s.length;
+</script>
+</body></html>
