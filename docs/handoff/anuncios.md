@@ -136,6 +136,25 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-18 · CORTE DE BLACK FRIDAY · SEXTO DÍA PARADA (leído con el conector de anuncios; 17-nov completo, 18-nov parcial)** ·
+  Le Paysage `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL); el conector la marca «no
+  consultable» pero la lectura por anuncio respondió. Gasto: **16-nov $0 · 17-nov $0 · 18-nov $0**, sin impresiones. Campaña
+  acumulada 10→18-nov: **$11,32** (sin cambio desde el 13-nov). Techo de $6/día: sin pasarse. Byron: ninguna campaña. AiUDA: 4
+  campañas en pausa, $0. Ningún anuncio rechazado. Estado igual: esperar y obra ACTIVE sin entregar; tachado, reloj, byron y modelos
+  PAUSED. El carrusel de migrantes ($2/día del 18 al 27-nov) **no arrancó**: la cuenta no deja crear ni encender.
+  - **Ranking del corte (solo turno 1, 11–13 nov; gasto · impresiones · clics · conversaciones · costo por conversación):** obra $0,48 ·
+    87 · 4 · 2 · $0,24 | reloj $2,04 · 386 · 38 · 8 · $0,26 | tachado $4,97 · 1 488 · 151 · 14 · $0,36 | esperar $3,78 · 521 · 34 · 4 ·
+    $0,95 | byron $0,05 · 6 · 1 · 0 | modelos $0 · 0. Frecuencia 1,2–1,3 en todos (sin desgaste). Obra y reloj tienen menos de $3:
+    su ventaja sobre tachado todavía no es firme.
+  - CRM desde el 10-nov: 33 leads, **20 con `ctwa_clid`** (ninguno nuevo desde el 13-nov; ningún lead nuevo desde el 16-nov). Por
+    anuncio: tachado 12 · esperar 4 · reloj 3 · obra 1. Etapas de los 20: 15 contactado · 3 cerrado perdido · 1 calificado · 1
+    videollamada (los dos de tachado). `meta_eventos`: 20 LeadSubmitted y 2 QualifiedLead enviados, 0 sin enviar, 0 Purchase. Cobros: ninguno.
+  - **Recomendación del corte (espera el «dale»):** 1) Byron paga el saldo de Le Paysage. 2) Al reanudar, hasta el 27-nov: apagar
+    esperar (≥ $3 y más del doble del mejor costo), quedan **tachado + reloj** (obra opcional: barata pero con 2 conversaciones) con el
+    carrusel de Airbnb en la playa dentro de $3/día, y el carrusel de migrantes aparte a $2/día por los días que queden. byron y
+    modelos se descartan. Total ≤ $5/día. Cada día sin pagar son $5 de pauta aprobada que no corre (9 días de BF por delante).
+    CI de `main` en verde al subir esta línea.
+
 - **2026-11-17 · QUINTO DÍA PARADA (leído con el conector de anuncios; 16-nov completo, 17-nov parcial)** · Le Paysage
   `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL); hoy el conector ya la marca «no consultable»,
   aunque la lectura por anuncio sí respondió. Gasto: **16-nov $0 · 17-nov $0**, sin impresiones. Campaña acumulada 10→17-nov:
