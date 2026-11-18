@@ -186,6 +186,10 @@ export async function POST(request: NextRequest) {
     crudo = j.choices?.[0]?.message?.content || ''
   } catch (e) {
     await traza(db, marca, 'fallo', { canal, texto, error: `IA: ${(e as Error).message}` })
+    // Sin IA nadie le contesta: se avisa para responder a mano (2026-11-18, OpenAI sin créditos y el comentario quedó sin respuesta ni aviso)
+    if (!probar) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `redes-ia-${b.event_id || replyId}`,
+      titulo: `${marca.nombre}: el agente no pudo responder`,
+      detalle: `${esDM(canal) ? 'Mensaje directo' : 'Comentario'}: «${texto.slice(0, 300)}».\nLa IA falló: ${(e as Error).message.slice(0, 200)}\nRespóndele tú.` }).catch(() => undefined)
     return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: `La IA no respondió: ${(e as Error).message}` }, { status: 502 })
   }
   const { texto: respuesta, quitado, avisar } = referente ? { ...filtrarReferente(crudo, marca, dueno), avisar: false } : filtrar(crudo, marca, publicacion, max, texto, esDM(canal))
