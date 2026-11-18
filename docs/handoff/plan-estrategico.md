@@ -14,8 +14,7 @@ Byron: «no tengo que estar pegando indicaciones a nadie, para eso te tengo a ti
    `marketing-estrategia-contenido.md`, anuncios en `anuncios.md`. Así la sesión la toma al arrancar aunque no le llegue el mensaje.
 2. Además se manda por mensaje (CONTENIDO `local_da0fa639…`, ADS `local_d50b4b1f…`); si no se entrega, se reintenta una vez por la otra
    vía y no más. **Nunca se le pide a Byron que pegue nada.**
-3. La revisión de los lunes debía correr sola (tarea programada «plan-estrategico-lunes», lunes 9:30). El sistema de permisos la rechazó
-   dos veces (16 y 18-nov). Falta que Byron permita crear tareas programadas (regla `mcp__scheduled-tasks__create_scheduled_task`).
+3. La revisión de los lunes corre sola: tarea programada «plan-estrategico-lunes», lunes ~9:35, creada el 18-nov con el permiso de Byron.
 - Comprobado el 18-nov: las órdenes del 16-nov sí llegaron a ADS (`anuncios.md` → «Órdenes del plan estratégico (2026-11-16)» e
   informe del lunes). ADS ajustó el punto 2 con la decisión de Byron del 16-nov: reels y carruseles de anuncios van al feed y los
   carteles fijos van a historias.
