@@ -20,6 +20,8 @@
   agente recibe también un resumen del análisis (`aAdjunto`).
 - También hoy: «Crear estilo de reel» en cualquier referencia con video y «Crear estilo de carrusel» en cualquier carrusel (antes solo motion
   graphics); las historias de imagen fija muestran su imagen en la lista de Reels; las fotos sueltas (7) aún no tienen estilo propio.
+- **Reinicio del estudio local:** 2026-11-17 21:17 (hora Ecuador), con autorización de Byron y el estudio en «listo». Lo hizo esta sesión
+  (estrategia-contenido) para cargar `ficha_referencia`; el .cmd lo relanzó en ~40 s y tomó enseguida la referencia 5e3103c8.
 
 ## 000. Sin aprobación: todo se programa solo (2026-11-16, Byron: «programa el contenido que esté por aprobar, no quiero tener nada retenido» → «sí, sin aprobación»)
 - **Lo que esperaba:** 69 piezas en «por aprobar» quedaron programadas (estado `pendiente`, evento `aprobada` con la nota de la orden).
