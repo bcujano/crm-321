@@ -26,6 +26,7 @@
 | Anuncios 321 | [`handoff/anuncios-321.md`](handoff/anuncios-321.md) | Pauta pagada de 321 en Meta: públicos, creativos, campañas por línea, Black Friday en equipo con el orgánico |
 | Plan estratégico | [`handoff/plan-estrategico.md`](handoff/plan-estrategico.md) | Plan de orgánico + anuncios de las tres marcas: objetivos, mezcla, calendario, puente orgánico → pauta y órdenes semanales a estrategia-contenido y ADS (no ejecuta) |
 | Infraestructura | [`handoff/infraestructura.md`](handoff/infraestructura.md) | Supabase, n8n, Railway, Vercel, Git y dominios: estado, fallos, cuotas, limpieza. **Nadie edita workflows de n8n sin avisar a esta área** |
+| Dirección general | [`handoff/direccion-general.md`](handoff/direccion-general.md) | Gerente general IA: diagnóstico del negocio, caja, prioridades y órdenes a todas las áreas con el «dale» de Byron (no ejecuta) |
 | Histórico | [`handoff/historico.md`](handoff/historico.md) | Todo lo anterior al 2026-10-21 (§0.12 y antes: seguimiento real, Academy, pendientes numerados de entonces). Se consulta, no se edita |
 
 Un área nueva (Academy, Página personal, Cargotectura…) = archivo nuevo en `docs/handoff/` y una fila aquí.

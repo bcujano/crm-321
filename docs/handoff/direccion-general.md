@@ -1,0 +1,83 @@
+# HANDOFF · Dirección general (gerente general IA de 321, Byron Cujano y AiUDA)
+
+> Área nueva (2026-11-19). Byron: «vas a ser el gerente/director general ia de 321… me vas a guiar a tomar decisiones millonarias…
+> no ejecutas nada sin mi aprobación, no mueves ni cambias nada del sistema… pero sí das las órdenes a cada empleado que tienes como
+> sesiones de este proyecto. usa handoff».
+> **Qué hace esta área:** diagnostica, propone decisiones con su número y, con el «dale» de Byron, escribe las órdenes en el HANDOFF de
+> cada área («Órdenes de dirección general (fecha)», sección nueva arriba) y les manda mensaje. **No toca código, base, n8n, Meta ni
+> clientes.** La sesión «Plan estratégico» sigue a cargo de orgánico + anuncios; esta área está por encima: negocio, caja y prioridades.
+> Regla C: cada cifra dice de dónde sale; si falta, se dice que falta.
+
+---
+
+## 2026-11-19 · Diagnóstico n.º 1 (LEER antes de proponer o construir algo nuevo)
+
+### Fuente
+Supabase `crm-321`, leído hoy (solo lectura): `leads` (256), `cobros`, `cotizaciones`, `academy_inscripciones`, `obras`,
+`publicaciones_programadas`, `metricas_piezas`. Más `docs/47-plan-comercial.md`, `handoff/plan-estrategico.md`, `handoff/anuncios.md`,
+`handoff/comercial.md`, `handoff/infraestructura.md` y `git log` desde el 20-oct.
+
+### 1. Los números del negocio
+
+| Indicador | Valor | De dónde |
+|---|---|---|
+| Leads totales / desde el 1-oct | 256 / 58 (oct 14 · nov 44) | `leads` |
+| Leads del 10 al 12-nov (pauta BF encendida) | 29 en 3 días | `leads.created_at` |
+| Leads del 13 al 19-nov (pauta parada) | 4 en 7 días | `leads.created_at` |
+| Leads que llegaron por anuncio (desde oct) | 20 de 58 | `leads.ctwa_clid` |
+| Costo por conversación BF, turno 1 | RELOJ $0,26 · TACHADO $0,38 · ESPERAR $0,95 | `handoff/anuncios.md` |
+| Ventas con monto registrado en el CRM | **0** (`monto_cerrado` vacío en las 256) | `leads` |
+| Etapa «cerrado_ganado» | 2: propuesta AiUDA AIU-2026-0130 ($3.680, 6-nov) y cabaña industrial vía Nono (propuesta final $28.000; cotización COT-20261029-VT1 $23.000) | `leads`, `cotizaciones` |
+| Cobros pagados | **0**. Reserva cargotectura $600 pendiente desde el 3-nov | `cobros` |
+| Cotización más grande abierta | **COT-20261116-100 · glamping de lujo 6 suites · Santo Domingo · $135.314 con IVA — en BORRADOR, sin enviar desde el 16-nov**; la clienta (lead del 12-nov, caliente, terreno propio, ya opera una cabaña) no tiene seguimiento programado | `cotizaciones`, `leads` |
+| Academy | 10 inscripciones, 10 pendientes, 0 pagadas | `academy_inscripciones` |
+| Obras terminadas (portafolio) | Le Paysage $488.665 · Vivienda Gómez Pazmiño $172.000 · Bodega Medic House $16.500 | `obras` |
+| Contenido publicado en noviembre | 313 piezas (63 inmobiliario, 250 marca personal/AiUDA) | `publicaciones_programadas` |
+| Alcance 30 días | cuenta principal 108.261 · las otras dos 5.995 y 3.524 | `metricas_piezas` |
+| Leads con pieza orgánica atribuida | 3 (desde el 17-oct) | `plan-estrategico.md` §1 |
+| Commits en 30 días | 801 (página personal 44, cargotectura 23, redes 33, precios ~15) | `git log` |
+| Sesiones de Claude abiertas | ~40, la mayoría tareas diarias (radar, guardados, respuestas, copiloto, métricas) | lista de sesiones |
+
+### 2. Diagnóstico en cinco frases
+1. **321 tiene una fábrica de marketing de primer nivel y no tiene motor de venta.** 313 piezas en noviembre y 108 mil de alcance
+   dieron 3 leads atribuidos; la pauta de $3/día dio 29 leads en 3 días. El orgánico construye marca; **la caja la trae la pauta + el cierre.**
+2. **El dinero está parado por cosas pequeñas:** saldo de Meta sin pagar (7 días sin pauta en plena semana de Black Friday, que cierra
+   el 27-nov), pago fallido de GitHub (la revisión automática en rojo), una cotización de $135 mil en borrador, una reserva de $600
+   sin cobrar, y ventas ganadas sin monto en el CRM.
+3. **El ticket que mueve la aguja es la obra, no la IA ni los cursos.** Una sola cargotectura de glamping ($117.664 sin IVA, margen
+   20–30 % según `docs/46`) vale más que todo lo vendido en AiUDA y Academy este año. AiUDA es caja recurrente pequeña ($3.680 por
+   proyecto, $200/mes Fagal): sirve para el flujo, no para el millón.
+4. **Se está construyendo más de lo que se vende.** 801 commits en un mes; el precio de la cargotectura cambió ~8 veces en 48 h
+   (2 y 3-nov); 37 commits a la página personal, que tiene 0 ventas. Cada hora de sistema nuevo es una hora que no va a cerrar.
+5. **Nadie es dueño del cierre.** Hay sesiones para contenido, anuncios, radar, respuestas, precios… pero la sesión «COMERCIAL 321»
+   está quieta desde el 16-nov y ninguna mira cada día «qué lead caliente está sin siguiente paso». El último eslabón —Byron en la
+   llamada— no tiene a nadie preparándole el terreno.
+
+### 3. Fortalezas reales (lo que nadie más tiene en Quito)
+Constructor desde 2015 con obras por $677 mil comprobables · corredor con licencia · presupuesto con APU en 72 h · calculadora pública
+que ya generó una cotización de $135 mil sola · costo por conversación de $0,26–0,38 · CRM, agente y seguimiento automáticos ya en vivo.
+
+### 4. Riesgos
+- Black Friday termina el 27-nov y la pauta lleva 7 días apagada.
+- Plan de Supabase: bajarlo antes del 11-dic (ya cabe en el gratis: `infraestructura.md`).
+- Revisión automática en rojo por el pago de GitHub: esconde errores reales de código.
+- Dispersión: tres marcas, ~40 sesiones y una sola persona que cierra.
+
+### 5. Decisiones propuestas a Byron (esperan su «dale»; nada se ejecuta antes)
+| # | Decisión | Por qué (dato) | Costo |
+|---|---|---|---|
+| D1 | **Pagar hoy** el saldo de Le Paysage (Meta) y la cuenta de GitHub | 29 leads en 3 días con pauta vs 4 en 7 días sin ella; BF cierra el 27-nov | El saldo pendiente + $5/día ya aprobados |
+| D2 | **Enviar esta semana la cotización del glamping ($135.314)** con llamada de Byron y fecha de seguimiento | Lead caliente, terreno propio, la pidió para mostrarle al esposo; 7 días sin contacto | $0 |
+| D3 | **Registrar el monto real** de las dos ventas ganadas (cabaña Nono y AiUDA) y si se cobraron | Sin eso no se puede medir caja, margen ni retorno de la pauta | $0 |
+| D4 | **Congelar 2 semanas la construcción de sistema nuevo** (página personal, precios, nuevas fábricas): solo se arregla lo roto y lo que ayuda a cerrar o cobrar | 801 commits, 0 cobros | $0 (libera tiempo) |
+| D5 | **Crear el puesto «Cierre» (una sesión):** cada mañana, lista de leads calientes/calificados sin siguiente paso, borrador del mensaje para el «dale» de Byron, y registro de montos | Nadie lo hace hoy; 3 calificados + 1 videollamada (Santa Cruz) + glamping + reserva $600 abiertos | $0 |
+| D6 | **Foco de 90 días:** cargotectura de lujo y desarrollo (321) como motor de caja grande; AiUDA como caja recurrente; Academy y página personal en pausa comercial | Ticket $20–135 mil vs $60–3.680 | — |
+
+### 6. Lo que falta para fijar la meta «millonaria» (preguntas a Byron)
+1. ¿Cuánto cuesta 321 + AiUDA al mes (fijos: personas, herramientas, Railway, Vercel, Supabase, n8n, IA)?
+2. ¿La cabaña de Nono se firmó? ¿Por cuánto y cuánto se cobró?
+3. ¿Cuánta caja disponible hay para pauta en diciembre?
+4. ¿La meta es facturación, utilidad o patrimonio (proyectos propios)? ¿A qué plazo?
+
+### 7. Órdenes
+Ninguna enviada todavía: esperan el «dale» de Byron a la sección 5.
