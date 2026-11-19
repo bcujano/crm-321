@@ -3,7 +3,7 @@
 // El cron entra con CRON_SECRET y aplica (solo si ya pasó la hora). El superadmin con sesión ve lo que haría (?vista=1) sin cambiar nada.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { getServiceClient } from '@/lib/supabase'
+import { clienteDeOServicio } from '@/lib/cliente-empresa'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
 import { apagarCampana, type ConfigApagado } from '@/lib/apagar-campana'
 import { guardarFoto } from '@/lib/copiloto'
@@ -13,10 +13,12 @@ export const maxDuration = 120
 export async function GET(request: NextRequest) {
   const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
   const esCron = !!bearer && bearer === process.env.CRON_SECRET
-  if (!esCron && (await verifyAuth(request))?.agent.role !== 'superadmin') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const auth = esCron ? null : await verifyAuth(request)
+  if (!esCron && auth?.agent.role !== 'superadmin') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const cfg = (await config('apagar_campana')) as Partial<ConfigApagado>
   if (!cfg.campana || !cfg.fin || !cfg.patron_meta) return NextResponse.json({ sin_config: true })
-  const db = getServiceClient()
+  // El cron entra sin sesión (cliente de servicio); el superadmin solo ve la vista previa, acotada a su empresa.
+  const db = await clienteDeOServicio(auth)
   const aplicar = esCron && request.nextUrl.searchParams.get('vista') !== '1'
   if (aplicar) {
     if (!(await activa('apagar_campana'))) return NextResponse.json({ apagada: true })
