@@ -14,7 +14,8 @@ import { motivoReferentes } from '@/lib/marketing/referentes'
 import { rellenarAgenda } from '@/lib/marketing/produccion-continua'
 import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
 import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
-import { esCanalPropio, palabrasDeFicha, parametrosClipping, type FuenteVideo } from '@/lib/marketing/clipping'
+import { esCanalPropio, fuenteDeVideo, palabrasDeFicha, parametrosClipping, type FuenteVideo } from '@/lib/marketing/clipping'
+import { CARPETA_YAPPING, pedirPuntos } from '@/lib/marketing/yapping'
 import { generarCodigo } from '@/lib/marketing/atribucion'
 import { modeloGuardado, prediccionesDe } from '@/lib/marketing/modelo-viral-datos'
 
@@ -150,7 +151,7 @@ export async function GET(request: NextRequest) {
 
   const sinProgramar = ['por_generar', 'generando', 'por_aprobar', 'error_generacion']
   // Las piezas del estudio (tema libre, y clips de un video largo: el pedido «largo» y cada «clip») van a su lista mientras no estén programadas
-  const calendario = (piezas.data || []).filter((p: { estado: string; parametros?: { origen?: string } }) => !(['tema', 'largo', 'clip'].includes(p.parametros?.origen || '') && sinProgramar.includes(p.estado)))
+  const calendario = (piezas.data || []).filter((p: { estado: string; parametros?: { origen?: string } }) => !(['tema', 'largo', 'clip', 'yapping'].includes(p.parametros?.origen || '') && sinProgramar.includes(p.estado)))
   return NextResponse.json({ piezas: calendario, por_aprobar: porAprobar.data, reglas: reglas.data, en_proceso: enProceso.data })
 }
 
@@ -253,6 +254,65 @@ export async function POST(request: NextRequest) {
           }
         }
         return NextResponse.json({ pieza: data, partes: creadas?.length || 1, aviso_render, ...(votacion ? { votacion: true, total: partes } : {}) })
+      }
+
+      case 'yapping_puntos': {
+        // Puntos de conversación para hablar a cámara (lib/marketing/yapping.ts). Quedan en la Biblioteca (tipo prompt, etiqueta yapping)
+        // para abrirlos en el teleprompter del celular.
+        const fichas = await fichasDeMarca(db)
+        const ficha = fichaPorCuenta(fichas, body.cuenta_ig)
+        if (!ficha) return NextResponse.json({ error: 'Elige la cuenta: cada video sale por la cuenta de su marca' }, { status: 400 })
+        const audio = body.audio && typeof body.audio.base64 === 'string' && /^audio\/[a-z0-9.+-]+/.test(String(body.audio.tipo || ''))
+          ? { base64: body.audio.base64.slice(0, 4_000_000), tipo: String(body.audio.tipo).split(';')[0] } : null
+        const { data: hechos } = await db.from('publicaciones_programadas').select('tema:parametros->>tema').eq('parametros->>cuenta_ig', ficha.contenido.redes!.ig_id)
+          .gte('created_at', new Date(Date.now() - 30 * 86400e3).toISOString()).neq('estado', 'cancelado').limit(60)
+        const r = await pedirPuntos({ tema: body.tema, audio, palabra: String(body.palabra || '') }, ficha,
+          ((hechos || []) as { tema?: string }[]).map((h) => String(h.tema || '').split('\n')[0].slice(0, 110)).filter((t) => t && !t.startsWith('TEMA LIBRE')))
+        await db.from('ia_uso').insert({ modulo: 'yapping', modelo: r.uso.modelo, tokens_entrada: r.uso.tokens_entrada, tokens_salida: r.uso.tokens_salida, costo_usd: r.uso.costo_usd }).then(() => undefined, () => undefined)
+        const { data: guion, error } = await db.from('estudio_biblioteca').insert({ tipo: 'prompt', motor: 'ambos', nombre: `Yapping · ${r.ganchos[0] || r.tema.slice(0, 60) || 'nota de voz'}`.slice(0, 120),
+          descripcion: r.situacion, tags: ['yapping'], created_by: auth.agent.id,
+          contenido: { yapping: true, cuenta_ig: ficha.contenido.redes!.ig_id, marca: ficha.nombre, tema: r.tema, transcripcion: r.transcripcion, situacion: r.situacion, ganchos: r.ganchos,
+            puntos: r.puntos, cierre: r.cierre, palabra: r.palabra, destino: r.destino, avisos: r.avisos, costo_usd: r.uso.costo_usd } }).select('id,nombre,contenido,created_at').single()
+        if (error) throw error
+        return NextResponse.json({ guion })
+      }
+
+      case 'yapping_lista': {
+        const { data } = await db.from('estudio_biblioteca').select('id,nombre,contenido,created_at').eq('tipo', 'prompt').contains('tags', ['yapping']).order('created_at', { ascending: false }).limit(20)
+        return NextResponse.json({ guiones: data || [] })
+      }
+
+      case 'yapping_guion': {
+        const { data } = await db.from('estudio_biblioteca').select('id,nombre,contenido,created_at').eq('id', body.id).contains('tags', ['yapping']).maybeSingle()
+        if (!data) return NextResponse.json({ error: 'No encuentro esos puntos' }, { status: 404 })
+        return NextResponse.json({ guion: data })
+      }
+
+      case 'yapping_editar': {
+        // Byron ya grabó: la toma está en Drive «Material 321/Yapping». La PC la edita (motor/yapping.py) y la deja por aprobar.
+        const { data: g } = await db.from('estudio_biblioteca').select('id,contenido').eq('id', body.id).contains('tags', ['yapping']).maybeSingle()
+        if (!g) return NextResponse.json({ error: 'No encuentro esos puntos' }, { status: 404 })
+        const c = g.contenido as { cuenta_ig: string; palabra: string; destino: string; ganchos: string[]; puntos: string[]; cierre: string; situacion: string }
+        const fuente = fuenteDeVideo(body.archivo)
+        if ('error' in fuente || fuente.tipo !== 'drive') return NextResponse.json({ error: 'Escribe el nombre del archivo que dejaste en la carpeta Material 321/Yapping de tu Drive' }, { status: 400 })
+        const gancho = typeof body.gancho === 'string' && c.ganchos.includes(body.gancho) ? body.gancho : c.ganchos[0] || c.situacion
+        const parametros: Record<string, unknown> = { origen: 'yapping', motor: 'yapping', motor_imagen: 'yapping', solo_local: true, herramienta: 'animaciones',
+          tema: gancho, fuente_video: { ...fuente, carpeta: CARPETA_YAPPING }, guion_id: g.id, guion: { gancho, puntos: c.puntos, cierre: c.cierre },
+          palabra_clave: c.palabra, destino: c.destino, cuenta_ig: c.cuenta_ig, derechos: { declarado_por: auth.agent.id, cuando: new Date().toISOString(), propio: true } }
+        const errMarca = await aplicarMarca(db, parametros, {})
+        if (errMarca) return NextResponse.json({ error: errMarca }, { status: 400 })
+        const { data: usadosY } = await db.from('publicaciones_programadas').select('c:parametros->>codigo_pieza').not('parametros->>codigo_pieza', 'is', null).limit(5000)
+        parametros.codigo_pieza = generarCodigo('reel', ((usadosY || []) as { c?: string | null }[]).map((u) => u.c || '').filter(Boolean))
+        const ficha = fichaPorCuenta(await fichasDeMarca(db), c.cuenta_ig)
+        const { data: pz, error } = await db.from('publicaciones_programadas').insert({
+          origen: 'ia', estado: 'por_generar', linea: 'marca_personal', tipo: 'reel', fecha_programada: new Date().toISOString(), plataformas: ['instagram', 'facebook'],
+          propiedad_source: 'marca_personal', propiedad_id: 'marca_personal', propiedad_nombre: ficha?.nombre || '', parametros, requiere_aprobacion: true, created_by: auth.agent.id,
+        }).select().single()
+        if (error) throw error
+        await registrarEvento(db, pz.id, 'creada', { herramienta: 'animaciones', motor: 'yapping', cuenta_ig: c.cuenta_ig }, { id: auth.agent.id })
+        const est = await db.from('estudio_estado').select('valor').eq('clave', 'estudio_local').maybeSingle()
+        const caps = ((est.data?.valor || {}) as { capacidades?: string[] }).capacidades || []
+        return NextResponse.json({ pieza: pz, aviso: caps.includes('clipping') ? 'Tu PC la edita en su turno y la deja por aprobar.' : 'La edición automática todavía no está instalada en tu PC: la toma queda en cola y se edita cuando se instale.' })
       }
 
       case 'prediccion_viral': {

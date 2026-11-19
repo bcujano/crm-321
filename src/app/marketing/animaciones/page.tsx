@@ -26,6 +26,7 @@ import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from './EstrategiaReel'
 import { EtiquetasContenido, type CuentaContenido } from './EtiquetasContenido'
 import { ClipsVideoLargo } from './ClipsVideoLargo'
+import { YappingPanel } from './YappingPanel'
 
 type Pestana = 'reels' | 'biblioteca' | 'animaciones' | 'laboratorio' | 'guia'
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
@@ -69,7 +70,7 @@ export default function AnimacionesYReelsPage() {
   const [topes, setTopes] = useState<{ topeReel: number; topeMes: number; gastoMes: number } | null>(null)
   const est = useMemo(() => estimarCostoReel(duracion, nivel, modeloIA, motorImagen), [duracion, nivel, modeloIA, motorImagen])
   const [pestana, setPestana] = useState<Pestana>('reels')
-  const [modo, setModo] = useState<'tema' | 'largo'>('tema')   // clips de un video largo (2026-11-19, docs/50-clipping-y-yapping.md)
+  const [modo, setModo] = useState<'tema' | 'largo' | 'yapping'>('tema')   // clips de un video largo (2026-11-19, docs/50-clipping-y-yapping.md)
   const [ocupado, setOcupado] = useState(false)
   const [refresco, setRefresco] = useState(0)
   const [enviando, setEnviando] = useState<string[]>([])   // reels recién mandados: se ven en la cola mientras el servidor los crea
@@ -149,12 +150,12 @@ export default function AnimacionesYReelsPage() {
       <p className="mb-3 text-xs text-text-muted">La planificación de cada cuenta (turnos, estilos y qué publica) está en <a href="/marketing/contenido?pestana=programaciones" className="text-accent hover:underline">Contenido → Programaciones</a>.</p>
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
         <div className="flex flex-wrap gap-1 rounded-lg bg-surface-alt p-1 text-sm" role="tablist">
-          {([['tema', 'Reel desde un tema'], ['largo', 'Clips de un video largo']] as const).map(([id, txt]) => (
+          {([['tema', 'Reel desde un tema'], ['largo', 'Clips de un video largo'], ['yapping', 'Hablar a cámara (yapping)']] as const).map(([id, txt]) => (
             <button key={id} type="button" role="tab" aria-selected={modo === id} onClick={() => setModo(id)}
               className={`rounded-md px-3 py-1.5 ${modo === id ? 'bg-white font-medium shadow-sm' : 'text-text-muted hover:text-text'}`}>{txt}</button>
           ))}
         </div>
-        {modo === 'largo' ? <ClipsVideoLargo creado={() => { setPestana('reels'); setRefresco((x) => x + 1) }} /> : <>
+        {modo === 'largo' ? <ClipsVideoLargo creado={() => { setPestana('reels'); setRefresco((x) => x + 1) }} /> : modo === 'yapping' ? <YappingPanel creado={() => { setPestana('reels'); setRefresco((x) => x + 1) }} /> : <>
         <div className="flex flex-wrap gap-1.5">{IDEAS.map((i) => <button key={i} onClick={() => setTema(i)} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-text-muted hover:border-accent hover:text-text">{i}</button>)}</div>
         <EstadoEstudio />
         <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Tu prompt: pide el reel con tus palabras, como en Claude Code' : '¿Sobre qué quieres el contenido?'} <Ayuda termino="reel_estudio" /></span>

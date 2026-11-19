@@ -2479,4 +2479,11 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Antes de aprobar ves cuántas veces la mediana de la cuenta se espera, con su rango y qué lo sube o lo baja. Si en la prueba no le gana a la mediana del estilo en su cuenta, no da cifra y lo dice.',
     ejemplo: 'Reel de plantas animadas, 35 s, gancho con pregunta → segundos vistos 1,3× la mediana (entre 0,6× y 2,5×).',
   },
+  yapping: {
+    titulo: 'Hablar a cámara (yapping)',
+    que_es: 'Un video corto donde hablas a cámara con tus palabras, contando algo con opinión o una historia, sin leer un guion.',
+    de_donde: 'Viene de la jerga de TikTok («yap»: hablar mucho). TikTok recomienda mostrar personas y Meta dice que lo muy pulido parece hecho con IA: aquí la persona eres tú.',
+    efecto: 'Te damos 3 ganchos y 3 a 5 puntos para acordarte; grabas con el teleprompter, dejas la toma en Drive y tu PC corta silencios y muletillas, pone subtítulos y la deja por aprobar.',
+    ejemplo: 'Nota de voz «el cliente que me pagó con un cheque sin fondos» → gancho «Me pagaron la obra con un cheque sin fondos», 4 puntos y «Comenta SISTEMA».',
+  },
 }

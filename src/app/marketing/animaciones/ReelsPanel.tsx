@@ -42,7 +42,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
       setCarruseles(Object.fromEntries([...unicas.values()].filter((p) => p.tipo === 'carrusel' && (p.parametros as { reel_de?: string } | undefined)?.reel_de && p.estado !== 'cancelado')
         .map((p) => [(p.parametros as { reel_de: string }).reel_de, p.estado])))
       // Reels de tema libre, pedidos de clips de un video largo («largo») y cada clip que sale de ellos («clip»)
-      setPiezas([...unicas.values()].filter((p) => ['tema', 'largo', 'clip'].includes(String(p.parametros?.origen)) && p.tipo !== 'carrusel').sort((a, b) => String(b.created_at || b.fecha_programada).localeCompare(String(a.created_at || a.fecha_programada))))
+      setPiezas([...unicas.values()].filter((p) => ['tema', 'largo', 'clip', 'yapping'].includes(String(p.parametros?.origen)) && p.tipo !== 'carrusel').sort((a, b) => String(b.created_at || b.fecha_programada).localeCompare(String(a.created_at || a.fecha_programada))))
     } catch (e) { toast.error((e as Error).message) }
     setCargando(false)
   }, [])
@@ -241,7 +241,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
               {EN_PROCESO.includes(p.estado) && (() => {
                 const pr = (p as unknown as { generacion?: { progreso?: string; progreso_at?: string } }).generacion
                 const desde = pr?.progreso_at ? Math.max(0, Math.round((Date.now() - new Date(pr.progreso_at).getTime()) / 60000)) : null
-                return <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">{p.estado === 'generando' && pr?.progreso ? `Ahora: ${pr.progreso}` : p.estado === 'generando' ? 'Generando…' : (p.parametros as { ejecutor?: string } | undefined)?.ejecutor === 'nube' ? 'En cola: empieza en cuanto GitHub lo tome' : p.parametros?.origen === 'largo' ? 'En cola en tu PC: los clips se hacen cuando el motor de clipping esté instalado y termine lo que esté haciendo' : 'En cola en tu PC: empieza cuando termine el reel que se está haciendo'}{p.estado === 'generando' && desde != null && desde > 0 ? ` · hace ${desde} min` : ''}</p>
+                return <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">{p.estado === 'generando' && pr?.progreso ? `Ahora: ${pr.progreso}` : p.estado === 'generando' ? 'Generando…' : (p.parametros as { ejecutor?: string } | undefined)?.ejecutor === 'nube' ? 'En cola: empieza en cuanto GitHub lo tome' : p.parametros?.origen === 'largo' ? 'En cola en tu PC: los clips se hacen cuando el motor de clipping esté instalado y termine lo que esté haciendo' : p.parametros?.origen === 'yapping' ? 'En cola en tu PC: la toma se edita cuando termine lo que esté haciendo' : 'En cola en tu PC: empieza cuando termine el reel que se está haciendo'}{p.estado === 'generando' && desde != null && desde > 0 ? ` · hace ${desde} min` : ''}</p>
               })()}
               {(() => {
                 const v = (p as unknown as { generacion?: { costos?: { voces_por_proveedor?: Record<string, number> } } }).generacion?.costos?.voces_por_proveedor

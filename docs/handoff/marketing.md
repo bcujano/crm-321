@@ -3,6 +3,25 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.53 · 2026-11-19 — Yapping en el CRM y motor de clipping/yapping en postpro-321 (LEER si tocas Animaciones, el estudio o `motor/clipping.py`)
+
+- **Yapping (aprobado por Byron):** Animaciones y Reels → «Hablar a cámara (yapping)» (`YappingPanel.tsx`, `lib/marketing/yapping.ts`). Tema o
+  nota de voz (hasta 3 min, grabada en el navegador) → Gemini 3.1 Flash-Lite por API desde el servidor → situación, 3 ganchos, 3–5 puntos y
+  cierre con la palabra de la ficha. Regla C en código: un punto o gancho con una cifra que Byron no dio se quita y se avisa. Pasa la
+  anti-repetición (situaciones de la cuenta en 30 días). Se guarda en la Biblioteca (tipo prompt, etiqueta `yapping`). **Costo medido: US$ 0,0005** por armado.
+- **Teleprompter:** `/marketing/yapping/[id]` (celular): letra y velocidad ajustables, espejo, toque para pausar. Probado en 375 px: avanza ~30 px/s.
+- **«Ya lo grabé»:** el nombre del archivo en Drive `Material 321/Yapping` → fila `origen='yapping'`, `motor_imagen='yapping'`, `solo_local`, con
+  su código de pieza y la marca de su cuenta. La PC la edita (abajo) y queda por aprobar.
+- **postpro-321 `12a0c8f` (main):** `motor/clipping.py` (Whisper en la tarjeta gráfica, tramos propuestos y sí/no con cita literal verificada
+  en código, criterios medidos, recorte 9:16 por cara con OpenCV, subtítulos ASS y «Comenta PALABRA»; el pedido pasa a ser el clip 1) y
+  `motor/yapping.py` (corta silencios > 0,6 s y muletillas sueltas, subtitula, cierra con la palabra). `estudio_local` los toma **solo si la
+  PC anuncia `capacidades: ["clipping"]`**, que aparece cuando el entorno del estudio tiene `faster-whisper`. Pruebas sin video:
+  `python -m motor.clipping_prueba` (13 ✓); de punta a punta sin tocar la base: `python -m motor.clipping --probar <video> [n] [PALABRA]`.
+- **Pendiente:** (1) instalar `requirements-estudio.txt` en el entorno del estudio y el reinicio (la sesión del estudio me pasó la posta; regla 7,
+  se anota aquí al hacerlo); (2) el modelo de Whisper large-v3 (~3 GB) se está bajando a la PC; (3) **el video largo de Byron** en
+  `Material 321/Clipping` para la prueba real (en Drive no hay ninguno largo hoy).
+- En local, el `.env.local` del CRM no tenía `GOOGLE_AI_API_KEY` (producción sí la tiene): se copió solo al worktree para probar.
+
 ## §0.52 · 2026-11-19 — Modelo de viralidad propio: entrenado, validado y en la ficha (LEER antes de decidir con «Qué se espera de esta pieza»)
 
 Pedido de Byron vía dirección general («un modelo nunca INVENTE números… me entregas una herramienta funcional real y útil, no una mentira»).

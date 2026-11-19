@@ -225,7 +225,7 @@ export const SERVICE_LABELS: Record<ServiceType, string> = {
 // ── Contenido IA ───────────────────────────────────────────────
 export type LineaContenido = 'inmobiliario' | 'cargotectura' | 'marca_personal'
 export type TipoContenido = 'post' | 'carrusel' | 'reel' | 'story'
-export type OrigenContenido = 'crm' | 'creativo_ia' | 'marca_personal' | 'ugc_ia' | 'manual' | 'tema' | 'largo' | 'clip'   // largo: pedido de clips de un video largo · clip: cada clip que sale de él (docs/50)
+export type OrigenContenido = 'crm' | 'creativo_ia' | 'marca_personal' | 'ugc_ia' | 'manual' | 'tema' | 'largo' | 'clip' | 'yapping'   // largo: pedido de clips de un video largo · clip: cada clip que sale de él (docs/50)
 export type EstadoPieza =
   | 'propuesta' | 'por_generar' | 'generando' | 'por_aprobar' | 'pendiente'
   | 'publicando' | 'publicado' | 'error' | 'error_generacion' | 'cancelado'
