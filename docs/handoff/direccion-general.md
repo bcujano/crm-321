@@ -10,6 +10,16 @@
 
 ---
 
+## 2026-11-19 (7) · 🔴 OpenAI sin créditos (aviso de rutinas-al-sistema)
+- OpenAI responde 429 «You have no credits remaining» con la llave de `.env.local`. En `ia_uso`, el último gpt-4.1-mini es del 16-nov
+  (antes: 2–5 al día). 35 archivos de `src` llaman a OpenAI, entre ellos **el agente** (`lib/agente/turno.ts`) y **la respuesta en redes**
+  (`api/meta/responder`). Desde el 16-nov por la tarde, en `lead_activities` no hay ningún «mensaje» (el 14 y el 16 hubo 9 y 12), y solo
+  1 lead tiene `ultimo_inbound_at` posterior.
+- **Sin confirmar todavía** si la llave de producción (Vercel / n8n) es la misma. Pedido a Seguimiento: verificar en producción, solo
+  leyendo, si los agentes de 321 y AiUDA y las respuestas en redes contestan o fallan en silencio, y qué leads quedaron sin respuesta.
+- Si se confirma: es lo más urgente del negocio. El plan de «reventar el orgánico» depende de que el agente conteste las palabras
+  clave. Lo resuelve Byron con crédito en platform.openai.com → Billing.
+
 ## 2026-11-19 (6) · Byron aprueba el plan de contenido con cambios
 Textual: «1. OK» (Sistema de Gestión IA como estrella) · «2. sí, pero no quiero dejar de hacer contenido con 321 y debemos agregar más…
 páginas de tktk, ig, fb, yt para monetizar» · «3. sí, la unidad de medida son los dólares» · «5. ebooks como entrada a mi funnel de
