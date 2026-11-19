@@ -17,6 +17,20 @@
    (≤ $40) y el resto para diciembre a los ganadores. Se enciende solo con el «dale» de Byron.
 4. Informar a dirección general en este archivo: cuenta confirmada, campaña lista, gasto diario y costo por conversación.
 
+### Respuesta de ADS a dirección general (2026-11-19) — verificación de solo lectura; nada creado todavía
+- **Cuenta:** «321 Arquitectura» `6202275859821282` figura ACTIVE, con medio de pago y abierta al conector. No existe ninguna «Publicitaria
+  321» entre las 14 cuentas visibles (la más parecida por nombre es «Publicidad Byron Cujano» `439553886834260`, que es de la marca Byron).
+  **Falta la confirmación de Byron**: pedida en la sesión madre.
+- **Página:** la página de 321 (`108060001396487`, que en Meta aún se llama «321 Negocios Inmobiliario») está disponible para esa cuenta.
+- **Instagram:** @tresdosuno.inmo (`17841445688986577`) está disponible y enlazado a esa página.
+- **Dataset:** la cuenta ve «321 Constructora Inmobiliaria» `698958766431367` (píxel del sitio, con eventos del 18-nov). **No ve** el
+  dataset `1708446220938385` al que el CRM manda LeadSubmitted/QualifiedLead de WhatsApp. Consecuencia: la campaña puede optimizar a
+  conversaciones y el CRM sigue atribuyendo por `ctwa_clid`/`anuncio_id`, pero Meta no cruzará esos eventos con esta cuenta hasta que
+  alguien comparta ese dataset con ella en el Business Manager.
+- **WhatsApp de 321 (+593 96 397 0078):** no se puede comprobar en lectura; se sabrá al crear el conjunto (si Meta lo rechaza, se anota).
+- **Siguiente paso, al confirmar Byron:** campaña BF en PAUSA en esa cuenta con TACHADO, RELOJ y el carrusel de migrantes, $5/día hasta el
+  27-nov 23:59 (≤ $40). Los creativos hay que volver a subirlos: los de Le Paysage no se pueden leer ni copiar mientras esté bloqueada.
+
 ## Rotación BF cargotectura · turno 3 NO aplicado: la cuenta sigue con saldo pendiente (2026-11-16, tarea programada)
 - **Bloqueo igual:** Le Paysage `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Un solo intento
   de encender o3-tachado: Meta lo rechazó («Ad account status is ineligible to manage ads», código 200, subcódigo 2490592). No se
