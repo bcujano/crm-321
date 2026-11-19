@@ -3,6 +3,22 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-19 — Respuesta de COMERCIAL a dirección general: pauta mínima
+- **Hecho (dato + API):** fila `PAUTA_MINIMA` en `catalogo_aiuda` (aplicada en producción con la llave de servicio; rastro en
+  `sql/112_catalogo_aiuda_pauta_minima.sql`). Va con `categoria = 'condicion'`, `precio_unitario = 150` USD/mes y `unidad_es = 'mes'`. Su tipo es
+  `servicio` porque la tabla no admite otro. Con precio de instalación y mensual en 0 **no entra** a la lista de precios, ni a Cobrar, ni a la
+  página (comprobado: `/api/publico/precios?marca=AiUDA` no la trae en `filas`). Byron cambia el monto en Mi página → Precios.
+- `/api/publico/precios` (todo, o `?marca=AiUDA`) suma `condiciones: [{codigo, nombre, monto, unidad, descripcion}]`, leído en vivo de
+  esa fila (`condicionesAiuda()` en `src/lib/precios/servidor.ts`).
+- **Falta, y no es de esta área:**
+  (1) **Creator** (`bcujano/creator`, repo aparte y exclusivo de Byron): poner la cláusula en la propuesta y en el acuerdo, leyendo
+  `condiciones` → PAUTA_MINIMA, nunca escrita a mano. Texto sugerido: «El cliente invierte al menos $X al mes en anuncios, pagados desde su
+  propia cuenta. Los resultados del sistema dependen de esa inversión». Hoy no hay ninguna sesión abierta sobre Creator: dirección general
+  la asigna (o la pide Byron).
+  (2) **Tablero del cliente** (lo invertido en pauta frente a pedidos, leads y dólares, mes a mes): vive en cada instalación de AiUDA
+  (VIP Laundry, Tech Montes). Dirección general define qué sesión lo lleva; con el congelamiento D4, esto es un módulo, no un cambio corto.
+- El monto de $150 es la propuesta de dirección general. Byron no lo confirmó aparte; se puede editar en cualquier momento.
+
 ## 2026-11-19 — Orden de dirección general: «sin pauta mínima no se instala» (aprobada por Byron)
 Byron: «pauta mínima aprobada». Motivo: VIP Laundry tiene el sistema funcionando, pero no pone anuncios; sin tráfico no hay dólares y el
 cliente cree que el sistema no sirve.

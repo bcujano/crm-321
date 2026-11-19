@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { limitar } from '@/lib/limite-peticiones'
 import { empresaDeSolicitud } from '@/lib/empresa-solicitud'
-import { listaDePrecios } from '@/lib/precios/servidor'
+import { listaDePrecios, condicionesAiuda } from '@/lib/precios/servidor'
 import linea from '@/data/cargotectura-productos.json'
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS' }
@@ -28,8 +28,10 @@ export async function GET(request: NextRequest) {
   const publicas = filas.map(({ editar: _e, calculado: _c, ...f }) => f)
   // «productos» sigue siendo solo Lujo (lo que ya lee cotiza.321); el Alto, que vuelve a venderse desde el 2026-11-03, va aparte.
   const linea321 = (a: 'alto' | 'lujo') => filas.filter((f) => f.calculado && f.regiones && (f.acabado || 'lujo') === a).map((f) => ({ codigo: f.codigo, producto: f.producto, nombre: f.nombre, m2: f.metros, precios_region: f.regiones, etiqueta: f.etiqueta }))
+  // Condiciones de venta de AiUDA (no se venden; van en el acuerdo de Creator). Solo cuando se piden AiUDA o toda la lista.
+  const condiciones = !marca || norm(marca) === 'aiuda' ? await condicionesAiuda() : []
   return NextResponse.json({
-    actualizado: new Date().toISOString(), moneda: 'USD', filas: publicas,
+    actualizado: new Date().toISOString(), moneda: 'USD', filas: publicas, condiciones,
     cargotectura: { acabado: 'lujo', iva: linea.iva, flete_contenedor: linea.flete_contenedor, nota_flete: 'Por contenedor, fuera de Quito y los valles', productos: linea321('lujo'), productos_alto: linea321('alto') },
   }, { headers: { ...CORS, 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } })
 }

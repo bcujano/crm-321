@@ -28,6 +28,14 @@ async function leer(empresaId: string): Promise<FilaPrecio[]> {
   ].filter((f): f is FilaPrecio => !!f))
 }
 
+/** Condiciones de venta de AiUDA (categoría «condicion»: no se venden, se escriben en el acuerdo). Ej.: PAUTA_MINIMA = USD/mes de anuncios
+ *  que paga el cliente en su propia cuenta. Las lee Creator en /api/publico/precios → condiciones. Si no hay fila, no aparece. */
+export async function condicionesAiuda(): Promise<{ codigo: string; nombre: string; monto: number; unidad: string | null; descripcion: string | null }[]> {
+  const { data } = await getServiceClient().from('catalogo_aiuda').select('codigo,nombre_es,descripcion_es,precio_unitario,unidad_es').eq('activo', true).eq('categoria', 'condicion')
+  return (data || []).filter((x) => Number(x.precio_unitario) > 0)
+    .map((x) => ({ codigo: x.codigo, nombre: x.nombre_es, monto: Number(x.precio_unitario), unidad: x.unidad_es || null, descripcion: x.descripcion_es || null }))
+}
+
 /** Toda la lista, del más barato al más caro. */
 export async function listaDePrecios(empresaId: string = EMPRESA_321): Promise<FilaPrecio[]> {
   try {
