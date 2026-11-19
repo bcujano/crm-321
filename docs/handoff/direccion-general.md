@@ -20,6 +20,9 @@
 - **Reconectar el conector de n8n.**
 - **Confiar en el repositorio `postpro-321`** en Claude Desktop para abrir la sesión «estudio sin plan de Claude».
 - Texto de cobro de VIP Laundry: lo envía Byron.
+- **Bases de Supabase caídas: Creator (`fpzbzjfmemxkgiapxlnh`; las propuestas `/p/…` dan 500) y VIP Laundry (`cvdlslltevwxprdktmfu`).**
+  Byron: «más tarde» (19-nov). Al reactivarlas: comprobar en producción la cláusula de Creator (c596c6f, c607440); decidir si VIP sigue
+  suspendido y, si se paga, fusionar `claude/panel-retorno-vip` (2dc3a28), aplicar la migración 0032 y publicar.
 
 ## 2026-11-19 (12) · Byron: «dale. todo se debe dejar hecho, nada para el 3 de diciembre ni ninguna otra fecha»
 - Pauta mínima: **$150/mes confirmado** (fila `PAUTA_MINIMA` en `catalogo_aiuda`, hecho por COMERCIAL, 995110fb).
