@@ -58,8 +58,9 @@ calidad sin probar. Lo demás (Biblioteca y guardados) queda en US$ 0 con la Par
   día siguiente, con el aviso en el Radar. Por eso: pausas de 45–90 s y tope de 10 al día **contando** las que pide Byron. Es el riesgo
   que ya decía el diseño: depende de la página pública de Meta.
   Toma lo que Byron pide desde el Radar (`radar_busquedas` pendiente → hecha/error con su número) y una ronda diaria por los pilares de cada
-  marca: 2 de cada 3 búsquedas en USA, en inglés, con los términos que ya funcionaron en el Radar (el que hace más tiempo no se busca va
-  primero) y 1 en MX/CO/ES/EC con las frases en español del pilar. Solo frases de dos o más palabras (una suelta, «curso», «startup», trae de
+  marca, cada día: **una en Ecuador, una en Latam (MX, CO, PE, CL, AR rotando), en español, y una en USA en inglés** (Byron, 19-nov: «USA
+  me encanta para referencias… pero necesito Ecuador y Latam porque es mi mercado real»), con los términos que ya funcionaron en el Radar
+  en esa zona (el que hace más tiempo no se busca va primero) y las frases del pilar. Solo frases de dos o más palabras (una suelta, «curso», «startup», trae de
   todo: la primera prueba guardó 307 anuncios con mucho ruido y los borré). Filtro sin modelo: el anuncio se queda si dice la frase buscada y
   otra señal del pilar, o dos señales. Frase exacta, ordenado por impresiones.
 - **Guardados de Instagram: construido y probado sin sesión** (detecta «sesión vencida» con un perfil vacío y lo deja en el aviso). Falta lo

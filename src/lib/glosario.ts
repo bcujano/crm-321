@@ -897,7 +897,7 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   radar_pc: {
     titulo: 'Lo que trae tu PC cada día',
-    que_es: 'Tu PC busca cada día anuncios en la Biblioteca de anuncios de Meta (por los pilares de cada cuenta, Estados Unidos primero) y lee los guardados nuevos de tus cuentas de Instagram.',
+    que_es: 'Tu PC busca cada día anuncios en la Biblioteca de anuncios de Meta (por los pilares de cada cuenta: Ecuador y Latinoamérica, que son tu mercado, y Estados Unidos como referencia) y lee los guardados nuevos de tus cuentas de Instagram.',
     de_donde: 'Lo hace el estudio de tu PC con un navegador propio, desde las 5:00 y solo cuando no está haciendo reels ni carruseles. No usa Claude ni ningún servicio pagado.',
     efecto: 'Si Meta frena la Biblioteca o la sesión de Instagram venció, aquí sale el aviso y lo que hay que hacer. Mientras tanto no se insiste, para no arriesgar tus cuentas.',
     ejemplo: '«Guardados de Instagram: sesión vencida» → en la PC del estudio corre el comando que dice el aviso e inicia sesión otra vez.',
