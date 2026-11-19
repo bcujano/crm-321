@@ -11,7 +11,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
-import { palabraDelTexto, textoInterno, textosPorDefecto, trae } from '@/lib/palabra-clave'
+import { mandaAWhatsapp, palabraDelTexto, textoInterno, textosPorDefecto, trae } from '@/lib/palabra-clave'
 import { dmConEnlace, esMarcaAcademy, prometeAlgo, type Entregable } from '@/lib/entregables'
 import { notificar } from '@/lib/notificar'
 import { enlaceConCodigo } from '@/lib/marketing/atribucion'
@@ -70,11 +70,14 @@ export async function POST(request: NextRequest) {
   const PAGINA = par.pagina_id || process.env.META_PAGE_ID
   const tokenPagina = await tokenDePagina(PAGINA, META)
   const hecho: Record<string, unknown> = {}
-  const entregable = (par as { entregable?: Entregable }).entregable
+  // En la página de 321 con el interruptor encendido, el privado lo sigue el agente de redes (lib/setter-redes*.ts): no se manda a WhatsApp.
+  const atiendeElAgente = conLead && !esMarcaAcademy(par.marca) && PAGINA === process.env.META_PAGE_ID
+  const entregableDePieza = (par as { entregable?: Entregable }).entregable
+  const entregable = atiendeElAgente && entregableDePieza?.tipo === 'whatsapp' ? undefined : entregableDePieza
   // Coherencia (Byron, 2026-10-26): se entrega lo que el reel promete. Con entregable → su enlace. Si el reel promete algo («gratis»,
   // «regalo», «guía», «te envío»…) y no hay entregable, NO se inventa: se responde el comentario y se avisa a Byron para que él lo mande.
-  const sinEntregableQuePromete = !entregable && prometeAlgo(caption || par.tema)
-  let respuesta = sinEntregableQuePromete ? '¡Hola! Ya te escribo por mensaje directo 🙌' : par.respuesta_comentario && !textoInterno(par.respuesta_comentario) ? par.respuesta_comentario : def.respuesta
+  const sinEntregableQuePromete = !entregableDePieza && prometeAlgo(caption || par.tema)
+  let respuesta = sinEntregableQuePromete ? '¡Hola! Ya te escribo por mensaje directo 🙌' : par.respuesta_comentario && !textoInterno(par.respuesta_comentario) && !(atiendeElAgente && mandaAWhatsapp(par.respuesta_comentario)) ? par.respuesta_comentario : def.respuesta
   // Atribución: el enlace del DM lleva el código de la pieza (WhatsApp «(Ref: …)», páginas con utm). Los archivos no: su enlace firmado no se modifica.
   const conCodigo = (e: Entregable): Entregable => {
     const c = par.codigo_pieza
@@ -82,7 +85,8 @@ export async function POST(request: NextRequest) {
     return { ...e, url: enlaceConCodigo(e.url, c, { marca: par.marca }) }
   }
   // Un privado de la pieza que trae texto de trabajo (encargo, gancho…) no sale: va el de por defecto
-  const dmBase = par.mensaje_dm && !textoInterno(par.mensaje_dm) ? par.mensaje_dm : def.dm
+  // Y en 321 tampoco uno que mande a WhatsApp o anuncie «te atiendo por aquí»: el agente atiende y ya.
+  const dmBase = par.mensaje_dm && !textoInterno(par.mensaje_dm) && !(atiendeElAgente && mandaAWhatsapp(par.mensaje_dm)) ? par.mensaje_dm : def.dm
   let mensajeDm = sinEntregableQuePromete ? '' : entregable ? dmConEnlace(entregable.url !== conCodigo(entregable).url ? dmBase.split(entregable.url).join(conCodigo(entregable).url) : dmBase, conCodigo(entregable)) : dmBase
   // Sin perder a la persona: quién comentó (id de su red) y su código personal en el WhatsApp del mensaje privado.
   const deLead = conLead && !esMarcaAcademy(par.marca)

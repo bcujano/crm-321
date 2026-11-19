@@ -3,6 +3,12 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.49 · 2026-11-19 — Privado de la palabra clave: sin encargo, sin WhatsApp, sin «te atiendo por aquí» (LEER si tocas el motor de reels/carruseles o `palabra-clave`)
+
+- Caso: el reel EDIFICIO (R-SCZP) pedía comentar en el caption pero el agente del motor no dejó `salida/cta.json`; el CRM usó el privado por defecto, que pegaba el `tema` (encargo interno). Además 47 piezas desde el 12-nov traían en su privado «escríbenos aquí wa.me/…».
+- CRM (`lib/palabra-clave.ts`, `api/meta/palabra-clave`): privado por defecto = «¡Hola! Gracias por comentar X. ¿Cómo te llamas y qué proyecto tienes en mente?»; `textoInterno` y, en la página de 321 con `redes_lead`, `mandaAWhatsapp` → va el de por defecto; el entregable WhatsApp de 321 no se pega. El setter tiene prohibido anunciar «te atiendo por aquí» (Byron: «solo debe atender y ya»).
+- Motor (postpro `bedcdd3`): `revision.revisar_privado` (reels y carruseles) rechaza caption que pide comentar sin `cta.json` con palabra, privado y respuesta; en 321 rechaza privado/respuesta/caption que mandan a WhatsApp. Las instrucciones del encargo lo dicen. Academy no cambia.
+
 ## §0.48 · 2026-11-17 — Un reel para varias cuentas: «Subir también a» (LEER antes de tocar la publicación, `parametros.cuentas_extra` o la regla de marca)
 
 Byron: «cuando configuro el reel para generarlo, poder seleccionar varias cuentas a las que subir el contenido, además de lo que ya puedo etiquetar de colaborador».

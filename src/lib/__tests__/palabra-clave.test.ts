@@ -24,8 +24,20 @@ describe('privado por defecto sin texto de trabajo (caso EDIFICIO, 2026-11-19)',
     const tema = 'Recrea la referencia: Un terreno te puede hacer dueño de un edificio\nGancho: ¿Qué pasa si…'
     const d = textosPorDefecto('EDIFICIO', tema).dm
     expect(d).not.toMatch(/Recrea|Gancho/)
-    expect(d).toMatch(/^¡Hola! Gracias por comentar EDIFICIO\. Te atiendo por aquí mismo/)
+    expect(d).toBe('¡Hola! Gracias por comentar EDIFICIO. ¿Cómo te llamas y qué proyecto tienes en mente?')
+    expect(d).not.toMatch(/por aqu[ií]|te atiendo|whatsapp/i)
     expect(textoInterno(tema)).toBe(true)
     expect(textoInterno('Hola, gracias por comentar AIRBNB. En Olón el 25 % que más factura gana $1.420 al mes.')).toBe(false)
+  })
+})
+
+describe('en 321 el privado no manda a WhatsApp (caso EDIFICIO, 2026-11-19)', () => {
+  it('reconoce el privado que manda a WhatsApp o anuncia que atiende', async () => {
+    const { mandaAWhatsapp } = await import('../palabra-clave')
+    expect(mandaAWhatsapp('Hola, soy del equipo de 321. Escríbenos aquí https://wa.me/593963970078 y un asesor revisa contigo tu predio.')).toBe(true)
+    expect(mandaAWhatsapp('Te escribimos para conectarte con un asesor de 321 por WhatsApp')).toBe(true)
+    expect(mandaAWhatsapp('¡Hola! Te atiendo por aquí mismo')).toBe(true)
+    expect(mandaAWhatsapp('¡Hola! Gracias por comentar EDIFICIO. ¿Cómo te llamas y qué proyecto tienes en mente?')).toBe(false)
+    expect(mandaAWhatsapp('¿Tu terreno está en Quito o en la costa? Con eso te digo qué permite la normativa.')).toBe(false)
   })
 })

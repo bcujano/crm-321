@@ -30,16 +30,23 @@ function malEscrita(comentario: string, palabra: string): boolean {
 }
 
 /** Textos por defecto si el reel no trae los suyos. Byron, 2026-11-11: el privado ya no manda a WhatsApp («ahí se pierde el lead»): el
- *  agente de redes lo atiende aquí mismo, así que el primer mensaje abre la conversación pidiendo nombre, WhatsApp y el proyecto. */
+ *  agente de redes lo atiende en el privado. El mensaje no anuncia que atiende («te atiendo por aquí», Byron 2026-11-19: «solo debe atender y
+ *  ya»): abre la conversación con una pregunta y el agente sigue calificando. */
 // El «tema» de una pieza es el encargo interno al generador («Recrea la referencia: … Gancho: ¿Qu…»): nunca va al cliente. Caso real
 // 2026-11-19, EDIFICIO: el privado salió con «Sobre «Recrea la referencia: Un terreno te puede hacer dueño de un edificio Gancho: ¿Qu»».
 export function textosPorDefecto(palabra: string, _tema?: string | null) {
   return {
     respuesta: '¡Listo! Te escribí por mensaje directo 📩',
-    dm: `¡Hola! Gracias por comentar ${palabra}. Te atiendo por aquí mismo: ¿me compartes tu nombre y tu WhatsApp, y me cuentas qué proyecto tienes en mente, en qué ciudad, si tienes terreno propio y para cuándo lo quieres?`,
+    dm: `¡Hola! Gracias por comentar ${palabra}. ¿Cómo te llamas y qué proyecto tienes en mente?`,
   }
 }
 
 /** Texto de trabajo que no puede llegar al cliente (encargo, gancho, referencia, instrucciones): control fijo antes de enviar. */
 export const textoInterno = (t: string | null | undefined) =>
   /(recrea la referencia|\bgancho\s*:|\bencargo\s*:|\btema\s*:|\bprompt\b|\bguion\s*:|\bcta\s*:|\{\{|\}\})/i.test(String(t || ''))
+
+/** Privado que manda a WhatsApp o anuncia que atiende («te atiendo por aquí»). En 321 el agente de redes atiende al lead en el mismo
+ *  privado (Byron, 2026-11-11: «solo manda a que me escriban por WhatsApp y ahí se pierde el lead»; 2026-11-19: «solo debe atender y ya»):
+ *  ese texto no sale, va el de por defecto. Caso real 2026-11-19: 47 piezas con «escríbenos aquí wa.me/…» en su privado. */
+export const mandaAWhatsapp = (t: string | null | undefined) =>
+  /(wa\.me|api\.whatsapp|whats\s?app|te atiend\w* por aqu[ií]|por aqu[ií] mismo)/i.test(String(t || ''))
