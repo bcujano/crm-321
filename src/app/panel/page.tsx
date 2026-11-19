@@ -13,8 +13,9 @@ import { PageHeader } from '@/components/ui'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturaPanel } from '@/lib/lecturas-mercado'
 import Atajos from '@/components/Atajos'
+import TableroEjecucion from '@/components/panel/TableroEjecucion'
 
-const TABS = ['Resumen', 'Ventas', 'Seguimiento', 'Operación', 'Inteligencia IA', 'Automatizaciones', 'Salud y registro'] as const
+const TABS = ['Resumen', 'Ejecución', 'Ventas', 'Seguimiento', 'Operación', 'Inteligencia IA', 'Automatizaciones', 'Salud y registro'] as const
 type Tab = (typeof TABS)[number]
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
@@ -176,6 +177,8 @@ export default function PanelPage() {
           </div>
         </div>
       )}
+
+      {tab === 'Ejecución' && <TableroEjecucion />}
 
       {tab === 'Ventas' && (
         <div className="space-y-4">

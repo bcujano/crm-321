@@ -72,3 +72,10 @@ export async function clienteDe(auth: AuthContext): Promise<Cliente> {
   const tablas = await tablasConEmpresa(db)
   return tablas ? acotar(db, empresaId, tablas) : db
 }
+
+/** Cliente de servicio acotado a una empresa dada (crons que recorren todas las empresas sin sesión). */
+export async function clienteDeEmpresa(empresaId: string): Promise<Cliente> {
+  const db = getServiceClient()
+  const tablas = await tablasConEmpresa(db)
+  return tablas ? acotar(db, empresaId, tablas) : db
+}

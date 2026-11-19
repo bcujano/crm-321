@@ -69,6 +69,10 @@
       "schedule": "0 13 * * *"
     },
     {
+      "path": "/api/cron/copiloto",
+      "schedule": "0 13 * * *"
+    },
+    {
       "path": "/api/cron/aprendizaje",
       "schedule": "0 13 * * *"
     }

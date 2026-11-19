@@ -2353,4 +2353,25 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'El cliente siente desde el primer día que su sistema está en marcha. No sale nada hasta que tú la apruebas aquí, o hasta que enciendas el envío automático en el Panel de Control.',
     ejemplo: 'Juan acepta su propuesta el domingo → el lunes a las 7:00 recibe «Ya estamos desarrollando los componentes de su sistema: iAgente de WhatsApp, fábrica de reels…».',
   },
+  cerca_del_dinero: {
+    titulo: 'Cerca del dinero',
+    que_es: 'Los leads abiertos que ya están en cotizado, videollamada o negociación: los que pueden firmar pronto.',
+    de_donde: 'La etapa de cada lead en el pipeline, sin contar los de prueba, los cerrados ni los que pidieron no ser contactados.',
+    efecto: 'Son los primeros a atender cada día. Si pasan 5 días o más sin contacto, entran solos a las tareas del día.',
+    ejemplo: 'Una persona cotizada hace 10 días a la que nadie volvió a escribir aparece primero en «Hoy toca».',
+  },
+  lead_con_pieza: {
+    titulo: 'Lead con pieza',
+    que_es: 'Un lead del que se sabe qué publicación lo trajo (por la palabra clave del reel, el código o el anuncio).',
+    de_donde: 'El código de pieza guardado en la ficha del lead cuando llegó.',
+    efecto: 'Solo con 10 o más leads trazados se puede decir qué estilo o tema vende; antes, cualquier ranking es suerte.',
+    ejemplo: '3 de 47 leads del mes con pieza: todavía no se puede saber qué contenido trae clientes.',
+  },
+  tareas_del_dia: {
+    titulo: 'Hoy toca',
+    que_es: 'Hasta tres tareas para hoy, ordenadas por cercanía al dinero.',
+    de_donde: 'Reglas fijas sobre el CRM: leads cerca del dinero sin contacto, seguimientos vencidos, leads nuevos sin respuesta, marcas sin pieza toda la semana y meses sin cobros registrados. Las calcula el sistema cada mañana; ninguna la escribe una IA.',
+    efecto: 'Si haces estas tres, lo más urgente del día queda cubierto.',
+    ejemplo: '«Escribe o llama a 3 leads cerca del dinero sin contacto hace 5 días o más: Ana (cotizado, 10 días)…».',
+  },
 }
