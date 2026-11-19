@@ -31,9 +31,15 @@ function malEscrita(comentario: string, palabra: string): boolean {
 
 /** Textos por defecto si el reel no trae los suyos. Byron, 2026-11-11: el privado ya no manda a WhatsApp («ahí se pierde el lead»): el
  *  agente de redes lo atiende aquí mismo, así que el primer mensaje abre la conversación pidiendo nombre, WhatsApp y el proyecto. */
-export function textosPorDefecto(palabra: string, tema?: string | null) {
+// El «tema» de una pieza es el encargo interno al generador («Recrea la referencia: … Gancho: ¿Qu…»): nunca va al cliente. Caso real
+// 2026-11-19, EDIFICIO: el privado salió con «Sobre «Recrea la referencia: Un terreno te puede hacer dueño de un edificio Gancho: ¿Qu»».
+export function textosPorDefecto(palabra: string, _tema?: string | null) {
   return {
     respuesta: '¡Listo! Te escribí por mensaje directo 📩',
-    dm: `¡Hola! Gracias por comentar ${palabra}.${tema ? ` Sobre «${tema.slice(0, 80)}»:` : ''} Te atiendo por aquí mismo: ¿me compartes tu nombre y tu WhatsApp, y me cuentas qué proyecto tienes en mente, en qué ciudad, si tienes terreno propio y para cuándo lo quieres?`,
+    dm: `¡Hola! Gracias por comentar ${palabra}. Te atiendo por aquí mismo: ¿me compartes tu nombre y tu WhatsApp, y me cuentas qué proyecto tienes en mente, en qué ciudad, si tienes terreno propio y para cuándo lo quieres?`,
   }
 }
+
+/** Texto de trabajo que no puede llegar al cliente (encargo, gancho, referencia, instrucciones): control fijo antes de enviar. */
+export const textoInterno = (t: string | null | undefined) =>
+  /(recrea la referencia|\bgancho\s*:|\bencargo\s*:|\btema\s*:|\bprompt\b|\bguion\s*:|\bcta\s*:|\{\{|\}\})/i.test(String(t || ''))
