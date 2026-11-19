@@ -5,6 +5,17 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-19 · Orden de dirección general sobre las excepciones de «Rutinas al sistema» (LEER sesión rutinas-al-sistema)
+Byron: «las excepciones que se quedan en Claude quiero que veas cómo hacer para que estén en el sistema». Él aceptó el estudio local
+(su PC) como la única pieza fuera de la nube. Propuesta a estudiar y medir antes de construir:
+- **Guardados de Instagram y Biblioteca de anuncios de Meta como trabajos del estudio local:** el CRM deja el pedido en una cola
+  (igual que los encargos de reels/carruseles); el estudio local lo toma y lo corre con un navegador automatizado (Playwright) con la
+  sesión de Instagram/Facebook guardada en esa PC; el resultado vuelve al CRM y se ve en su dashboard. Sin Claude de por medio.
+- Comprobar: que no choque con los renders (`estudio_estado`, regla 7 de CLAUDE.md: el estudio lo reinicia una sola sesión), qué
+  pasa si la sesión de Instagram vence (aviso en el dashboard, no en la campana), límites de uso de Meta/Instagram para no arriesgar
+  las cuentas, y alternativas de pago con su costo (sin contratar nada).
+- Plan corto a dirección general antes de construir.
+
 ## 2026-11-19 · Rutinas de Claude → al sistema (encargo de dirección general, aprobado por Byron)
 > **LEER si** vas a crear una rutina, un informe o una revisión periódica. Orden de Byron (19-nov): todo lo automático corre en el CRM
 > (cron de Vercel o n8n) y se ve en los dashboards; nada de tareas programadas de Claude nuevas, nada en la campana.

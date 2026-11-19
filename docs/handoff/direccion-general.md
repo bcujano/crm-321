@@ -10,6 +10,15 @@
 
 ---
 
+## 2026-11-19 (6) · Byron aprueba el plan de contenido con cambios
+Textual: «1. OK» (Sistema de Gestión IA como estrella) · «2. sí, pero no quiero dejar de hacer contenido con 321 y debemos agregar más…
+páginas de tktk, ig, fb, yt para monetizar» · «3. sí, la unidad de medida son los dólares» · «5. ebooks como entrada a mi funnel de
+todas mis marcas, desde gratis hasta pagados… seguidores y leads de alta calidad» · «6. Laundry VIP: el sistema funciona bien; no ponen
+pauta, sin pauta no generan dólares y sin dólares no me pagan» · excepciones de Claude: buscar cómo pasarlas al sistema.
+**Órdenes:** `plan-estrategico.md` (rehacer el plan en dólares: estrella AiUDA, 321 sube, canales para monetizar, embudo de ebooks;
+entrega a dirección antes de ordenar) · `infraestructura.md` (excepciones como trabajos del estudio local).
+**Pendiente con Byron:** borrar las 4 tareas vencidas de Claude (no respondió) · propuesta para VIP Laundry (en el chat).
+
 ## 2026-11-19 (5) · Ronda 2 de Byron: AiUDA vende, 321 todavía cuesta; meta $20.000
 **Byron, textual (resumen fiel):** todo lo automático corre en su sistema, no en Claude (salvo fábrica de reels / estudio local) · el
 contenido tiene que traer dólares · **D4 aprobado** («así debería estar basado el plan integral, que me dé dinero») · D6 ok, pero quiere

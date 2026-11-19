@@ -8,6 +8,33 @@
 
 ---
 
+## 2026-11-19 · Órdenes de dirección general (manda sobre este plan; LEER al arrancar)
+> De `docs/handoff/direccion-general.md`. Byron aprobó hoy el plan de contenido con cambios. Textual: «la unidad de medida son los
+> dólares, esto es un negocio» · «no quiero dejar de hacer contenido con 321 y debemos agregar más porque quiero hacer páginas de tktk,
+> ig, fb, yt para monetizar. con eso exploto a la fábrica de reels» · «ebooks como entrada a mi funnel de todas mis marcas, desde gratis
+> hasta pagados… que me den seguidores y leads de alta calidad». Meta: **$20.000 para Byron al 19-feb-2027**. Pauta: Meta sin pagar por
+> ahora → todo orgánico.
+
+**Rehacer el plan de las 4 semanas con estas reglas y entregarlo a dirección general antes de dar órdenes a CONTENIDO y ADS:**
+1. **Unidad de medida = dólares.** Cadena por pieza: pieza → conversación (palabra clave / DM / WhatsApp con `pieza_codigo`) → lead
+   calificado → reunión → venta ($). El alcance ×mediana queda como indicador secundario. Decir qué falta medir para cerrar la cadena.
+2. **Producto estrella: Sistema de Gestión IA de AiUDA** (modelo Tech Montes: setup $3.500 a 24 meses + $150/mes; el cliente paga
+   APIs, servidores y pauta). Meta: 4 instalaciones en 90 días. El contenido de Byron y AiUDA lo vende con prueba: «mi constructora
+   funciona con este sistema», casos reales con cifra y permiso (docs/47 §5). **Toda pieza cierra con palabra clave** que abre la
+   conversación con el agente → diagnóstico → reunión con Creator.
+3. **321 no baja: sube.** Se mantiene el motor (Plantas) con palabra clave hacia la calculadora de cargotectura y las llamadas.
+4. **Canales para monetizar con la fábrica de reels:** páginas nuevas en TikTok, Instagram, Facebook y YouTube. Investigar con fuente
+   (página oficial, fecha) qué programa de monetización existe **para una cuenta de Ecuador** (YouTube Partner, TikTok Creator Rewards,
+   contenido de Facebook, bonos de Instagram), sus requisitos, cuánto paga por mil vistas y en cuánto tiempo se llega; proponer temas
+   (nichos) que la fábrica pueda producir en volumen y que **también** alimenten el embudo de alguna marca. Proyección en dólares con
+   supuestos escritos; si falta el dato, «sin dato».
+5. **Embudo de ebooks para las tres marcas, de gratis a pagado:** mapa por marca (gratis → $3–9 → producto: cargotectura, sistema IA,
+   consultoría), cada ebook pedido con palabra clave, que entregue el agente y que deje un lead en el CRM con datos de calificación
+   (los ebooks valen centavos: lo que importa son seguidores y leads de alta calidad). Reusar el generador y la Biblioteca de Academy
+   (`docs/18`, `docs/20`); no construir otro.
+6. Respetar las órdenes vigentes del índice (`docs/HANDOFF.md`): congelamiento D4 hasta el 3-dic, nada automático en Claude, nada en
+   la campana.
+
 ## Cómo se entregan las órdenes (regla fija desde 2026-11-18)
 Byron: «no tengo que estar pegando indicaciones a nadie, para eso te tengo a ti, debes ser automatizado».
 1. Cada orden se escribe **en el HANDOFF del ejecutor**, sección nueva arriba «Órdenes del plan estratégico (fecha)»: orgánico en
