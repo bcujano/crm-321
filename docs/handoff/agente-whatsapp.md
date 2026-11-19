@@ -4,6 +4,49 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-19 — Respuesta a dirección general (D2, D3, D5) · sesión «Seguimiento, agente y citas»
+
+**D2 · Mafer: listo para el «dale» de Byron; no se envió nada.**
+- Siguiente paso en su ficha: jueves 20-nov a las 10:00 (`proximo_seguimiento` + nota). Su seguimiento automático sigue pausado hasta el 1-dic.
+- **Mensaje propuesto** (un párrafo, porque va dentro de la plantilla abierta):
+  «Hola Mafer, soy Byron de 321. Ya tengo lista la cotización formal del glamping que armaste para Santo Domingo: 3 módulos, 6 suites y 120 m², con todo el detalle para que la revises con tu esposo. Te la envío por aquí en PDF. Si les sirve, hacemos una videollamada de 20 minutos con los dos esta semana para revisar los números juntos: ¿jueves o viernes en la tarde?»
+- **Cómo enviar el PDF:**
+  1. El PDF sí se genera desde la ficha: «Generar cotización» → COT-20261116-100 → Descargar PDF. Antes hay que confirmar el transporte, que está marcado «por confirmar».
+  2. Su ventana de 24 h está cerrada (último mensaje: 12-nov). Primero sale el texto en la plantilla `seguimiento_personalizado_321`; cuando ella responda, el PDF va como documento en la misma conversación.
+  3. **Bloqueo:** desde el 18-nov WhatsApp rechaza todas las plantillas (Meta: «Business eligibility payment issue»; 42 fallidas). Hasta que Byron arregle el pago, la vía que funciona es llamarla (+593 99 809 7862).
+
+**D3 · Etapas.**
+- **Hecho:** la cabaña de Nono (Vanesa Triana) pasó de cerrado_ganado a negociación, sin monto ni fecha de cierre y con nota.
+  - Siguiente paso: viernes 21-nov.
+  - Pausa hasta el 21-dic, para que no se active ninguna secuencia automática: la lleva Byron.
+  - Ojo: la ficha dice `cotizacion_monto` $32.000 y la propuesta final es de $28.000. Corregir con Byron.
+- **Pendiente de la respuesta de Byron:** AIU-2026-0130 (Juan Montes · Tech Montes EC, $3.680, «cerrado_ganado» el 7-nov, sin `monto_cerrado`). Ya se le preguntó si se cobró.
+
+**D5 · «Cierre» automático: plan corto (no construido; espera el visto bueno de dirección).**
+- **Qué se reutiliza:**
+  - `vigilar()` (`src/lib/vigilancia.ts`, cada ~10 min) y `notificar()` para la campana: ya avisan de «sin respuesta» y destraban el modo humano.
+  - `leads.proximo_seguimiento`, `cotizaciones`, `citas` y `lead_activities`.
+  - `enviarALead()` (`lib/acciones-lead.ts`) para enviar, y la plantilla abierta cuando la ventana está cerrada.
+  - Las cuentas del copiloto (`scripts/copiloto-tablero.mjs`), que hoy son solo de lectura.
+- **`src/lib/cierre.ts`** (función pura con pruebas):
+  - Entran: leads calientes, calificados, en videollamada o negociación, o con cotización o reserva pendiente.
+  - Quedan fuera: «no contactar», pruebas y la otra línea (AiUDA va en su propia lista).
+  - Aparecen si no tienen siguiente paso con fecha futura o si llevan más de 3 días sin contacto.
+  - Por fila: quién, cuánto vale (cotización → presupuesto → «sin dato», con su origen), días sin contacto, si la ventana de 24 h está abierta, siguiente paso por regla fija y borrador de mensaje con texto fijo (nombre y proyecto).
+  - **Reglas del siguiente paso:**
+    - Pidió una persona y no hubo llamada → «llamar hoy» (caso Jacobo Steiner).
+    - Cotización en borrador más de 2 días → «enviar cotización» (Mafer).
+    - Videollamada pasada sin resultado → «anotar resultado» (Andrea, Juan Cobos).
+    - Negociación sin contacto más de 3 días → «preguntar qué falta para firmar» (Nono).
+    - Calificado sin cita → «proponer videollamada».
+  - Sin modelos de lenguaje (regla C).
+- **Vista:** pestaña «Cierre» en Seguimientos, con ListaPro, `<Ayuda>` por término y `<Lecturas>`. Cada fila con un botón «dale»:
+  - Ventana abierta: envía el borrador como texto.
+  - Ventana cerrada: lo envía en la plantilla abierta.
+  - Siempre deja la actividad en el lead. «Posponer» pide una fecha y la guarda en `proximo_seguimiento`.
+- **Campana:** a las 8:00, una sola notificación al día, «Cierre de hoy: N leads (valor $X)», con enlace a la vista (clave por día en `notificar`).
+- **Prueba con datos reales antes de declararlo listo:** Jacobo, Mafer, Cristian, Andrea, Juan Cobos y Nono deben aparecer, cada uno con la regla que le corresponde.
+
 ## 2026-11-19 — Órdenes de dirección general (LEER al arrancar; aprobadas por Byron hoy)
 > De la sesión «Dirección general» (`docs/handoff/direccion-general.md`). Byron aprobó D2, D3 y D5. Nada sale a clientes sin su «dale».
 1. **D2 · Glamping de Mafer (COT-20261116-100, $135.314, Santo Domingo):** la atiende Byron, pero la cotización sigue en BORRADOR desde
