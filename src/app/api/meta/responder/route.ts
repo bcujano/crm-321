@@ -173,6 +173,14 @@ export async function POST(request: NextRequest) {
     referente = esReferente(publicacion, refs)
   }
 
+  // Spam, bot o respuesta automática de otra cuenta: se ignora antes de la IA (caso 2026-11-18: con OpenAI sin créditos un setter ajeno
+  // quedó como «fallo» y se avisó a Byron que le respondiera). Mismo control que `filtrar`, solo que antes de gastar la llamada.
+  const ignorar = referente ? null : noResponder(texto)
+  if (ignorar) {
+    if (!probar) await traza(db, marca, 'ignorado', { canal, texto, quitado: ['IGNORAR', ignorar] })
+    return NextResponse.json({ enviado: false, marca: marca.nombre, canal, respuesta: '', quitado: ['IGNORAR', ignorar], motivo: 'spam o fuera de tema: no se responde' })
+  }
+
   const key = process.env.OPENAI_API_KEY
   if (!key) return NextResponse.json({ enviado: false, motivo: 'falta la llave de OpenAI en el servidor' }, { status: 500 })
   const { max, mensajes } = referente ? mensajesReferente(marca, { texto, nombre: String(b.nombre || ''), publicacion }, dueno)

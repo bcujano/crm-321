@@ -256,6 +256,13 @@ describe('antes del setter (privados de 321)', () => {
     expect(noResponder('¿Me envían sus precios?')).toBe(null)
     expect(noResponder('Gracias por la info, me interesa')).toBe(null)
   })
+  // Caso real 2026-11-18 22:39 UTC (Byron Cujano, IG DM): el setter de otra cuenta escribió «Acabo de ver que comentaste mi reel…»; la
+  // ruta llamó a la IA antes del control fijo, OpenAI estaba sin créditos y quedó como «fallo» con aviso a Byron de responderle a un bot.
+  // `/api/meta/responder` ahora mira `noResponder` antes de la IA; esto fija que el mensaje real se reconoce sin IA.
+  it('el setter que pregunta si es la cuenta que se quiere crecer no se responde, y un saludo sí', () => {
+    expect(noResponder('Acabo de ver que comentaste mi reel, por las dudas. \nEs esta la cuenta que queres crecer o tenés otra?')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Hola Byron que tal estás?')).toBe(null)
+  })
   it('un privado con el WhatsApp de otra marca no sale', () => {
     const dm = 'Hola, soy CBR. Byron Cujano. Cuéntame por WhatsApp cómo presupuestas hoy:\n\n👉 https://wa.me/593985663057?text=Hola'
     expect(whatsappAjeno(dm, choch)).toBe('wa.me/593985663057')
