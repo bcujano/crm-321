@@ -19,7 +19,17 @@
   `python -m motor.clipping_prueba` (13 ✓); de punta a punta sin tocar la base: `python -m motor.clipping --probar <video> [n] [PALABRA]`.
 - **Estudio reiniciado** el 19-nov 18:05:54 (Quito) por la sesión del estudio, con `12a0c8f` y las dependencias de clipping ya instaladas en su
   entorno: volvió 18:09 con `capacidades: ["reels","carruseles","clipping"]` (regla 7: un solo reinicio para los dos trabajos).
-- **Pendiente:** (1) ~~instalar y reiniciar~~ hecho; (2) el modelo de Whisper large-v3 (~3 GB) se está bajando a la PC; (3) **el video largo de Byron** en
+- **Prueba de punta a punta (19-nov, video SIMULADO de 72 s: voz sintética con muletillas y pausas sobre un video propio, sin publicar):**
+  clipping → Whisper large-v3 en la tarjeta gráfica (19 s), 2 clips de 25 y 19 s con 9/9 y 10/10 criterios, todas las citas literales
+  verificadas (una que la IA no citó textual quedó «no se pudo evaluar»), 49 s en total, **US$ 0,0024** de IA (Gemini 3.1 Flash-Lite);
+  yapping → 70,9 s a 58,5 s, 11 pausas cortadas, «este» y «bueno» sueltos quitados, silencio mayor 0,24 s. Revisado cuadro a cuadro: 9:16,
+  subtítulos con la palabra activa fuera de la zona de la interfaz, «Comenta SISTEMA» al final y marca de agua arriba.
+  Arreglos que salieron de la prueba (postpro `307f8f4`): el audio va a Whisper ya decodificado (el PyAV del estudio no acepta
+  `metadata_errors`), ffmpeg 9 usa `-/filter_complex`, Gemini fijo `gemini-3.1-flash-lite` (el «Flash más nuevo» daba 429), los clips también
+  cortan silencios y muletillas y el gancho nunca es de explicador.
+- **Segundo reinicio, mío** (regla 7, acordado con la sesión del estudio): 19-nov 18:40:40 (Quito) con estudio «listo» y 0 piezas generando,
+  `git pull --ff-only` a `307f8f4` y cierre de `motor.estudio_local`; volvió 18:44 con la capacidad `clipping`.
+- **Pendiente:** (1) ~~instalar y reiniciar~~ hecho; (2) ~~el modelo de Whisper~~ ya está en la PC; (3) **el video largo de Byron** en
   `Material 321/Clipping` para la prueba real (en Drive no hay ninguno largo hoy).
 - En local, el `.env.local` del CRM no tenía `GOOGLE_AI_API_KEY` (producción sí la tiene): se copió solo al worktree para probar.
 
