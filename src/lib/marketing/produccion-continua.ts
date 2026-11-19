@@ -35,7 +35,14 @@ export interface ProduccionMarca {
   // 'automatica': lo que el estudio termina para esta cuenta queda programado solo, en su fecha (aprobarSolas, cada hora en el publicador).
   // Sin el campo o 'manual': espera el «dale» en Por aprobar. Los controles de marca y referentes siguen antes de publicar.
   aprobacion?: 'automatica' | 'manual'
+  // Plan estratégico (2026-11-19, orden 1): palabra clave fija por destino. Toda pieza de la cuenta pide UNA de estas (la de su destino) y
+  // se repiten a propósito; sin el campo, cada pieza inventa una palabra nueva (lo de antes). La revisión del motor lo controla.
+  palabras_clave?: PalabraDestino[]
+  // Reglas de contenido de la cuenta (orden 3, anti-repetición): van en el encargo de cada pieza, también las de noticias
+  reglas_contenido?: string
 }
+/** Palabra clave fija y a qué lleva (destino y entregable real de `lib/entregables.ts`). */
+export interface PalabraDestino { palabra: string; destino: string; entregable?: string }
 /** Encargo del plan estratégico (2026-11-16). Vale entre `desde` y `hasta` (YYYY-MM-DD de Quito), en los turnos de esa `hora`/`tipo` (sin el
  *  campo, todos). `fechas`: solo esos días; si no, 1 de cada `cada` días contados desde `desde` (1 = todos). `estilo`: ese estilo aprobado
  *  en vez del de la rotación. `texto`: lo que la pieza tiene que hacer; manda sobre el tema libre. */
@@ -90,6 +97,9 @@ export function contextoMarca(m: Marca, linea: Linea | undefined, temasHechos: s
     // El tono, el humor y el cierre NO vienen de la marca: los pone el estilo (su VOZ.md, sacada de la referencia). La marca solo dice de qué
     // se habla y qué no se puede decir (Byron, 2026-11-01: «cada estilo es como un influencer: le digo qué comunicar y para quién»).
     'TONO, HUMOR Y CIERRE: los del estilo elegido (su sección «Voz del estilo»); no uses el tono de la marca.',
+    pr.palabras_clave?.length ? `PALABRA CLAVE (obligatoria, UNA por pieza, la del destino que toca esta pieza; va en el cierre y en el texto de la publicación):\n${
+      pr.palabras_clave.map((x) => `- ${x.palabra.toUpperCase()} → ${x.destino}${x.entregable ? ` (entregable: ${x.entregable})` : ''}`).join('\n')}` : '',
+    pr.reglas_contenido ? `REGLAS DE CONTENIDO DE ESTA CUENTA (dirección; se revisan antes de publicar):\n${pr.reglas_contenido}` : '',
     temasHechos.length ? `NO REPITAS ESTOS TEMAS YA HECHOS EN LA CUENTA:\n- ${temasHechos.slice(0, 40).join('\n- ')}` : ''].filter(Boolean).join('\n')
 }
 
@@ -104,6 +114,8 @@ export function parametrosBase(m: Marca, tipo: 'reel' | 'carrusel', estilo: stri
     ...(red.colaboradores?.length ? { colaboradores: red.colaboradores.map((x) => x.replace(/^@/, '').trim().toLowerCase()).filter((x) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
     ...(tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8', cuenta_nombre: m.nombre } : {}),
     ...(pr.personajes?.[estilo]?.length ? { personajes: pr.personajes[estilo].slice(0, 3) } : {}),
+    // La PC deja que estas palabras se repitan y exige una de ellas (motor: estudio_local._frescos, agente.escribir_entregables, revision)
+    ...(pr.palabras_clave?.length ? { palabras_permitidas: pr.palabras_clave.map((x) => ({ palabra: x.palabra.toUpperCase(), destino: x.destino })) } : {}),
   }
 }
 
