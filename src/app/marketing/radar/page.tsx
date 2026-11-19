@@ -22,7 +22,10 @@ const FORMATO: Record<string, string> = { REELS: 'Reel', FEED: 'Foto', CAROUSEL_
 const fecha = (f: string | null) => (f ? new Date(f).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }) : '—')
 interface Anuncio { id: string; ad_id: string; page_id: string | null; busqueda_id?: string | null; pilar: string | null; termino: string | null; pais: string | null; page_name: string | null; titulo: string | null; cuerpo: string | null
   inicio: string | null; activo: boolean | null; snapshot_url: string | null; variantes: number; nivel: 'ganador' | 'prometedor' | 'nuevo'; dias: number | null }
-interface Datos { marca: string; marcas: string[]; pilares: Pilar[]; cuentas: Cuenta[]; publicaciones: PublicacionLeida[]; lecturas: Lectura[]; candidatos: Candidato[]; descartadas: number; anuncios: Anuncio[]; busquedas?: Busqueda[]; falta_sql?: boolean }
+interface Datos { marca: string; marcas: string[]; pilares: Pilar[]; cuentas: Cuenta[]; publicaciones: PublicacionLeida[]; lecturas: Lectura[]; candidatos: Candidato[]; descartadas: number; anuncios: Anuncio[]; busquedas?: Busqueda[]; estudio?: Record<string, TrabajoPc>; falta_sql?: boolean }
+interface TrabajoPc { estado: string; aviso: string | null; ultima: string | null }
+const TRABAJOS_PC: [string, string][] = [['biblioteca_anuncios', 'Biblioteca de anuncios'], ['guardados_instagram', 'Guardados de Instagram']]
+const ESTADO_PC: Record<string, string> = { ok: 'al día', bloqueada: 'Meta la frenó', sesion_vencida: 'sesión vencida', verificacion: 'Instagram pide verificar', limitada: 'Instagram pidió esperar', sin_perfil: 'falta iniciar sesión', error: 'falló' }
 interface Busqueda { id: string; termino: string | null; page_id: string | null; page_name: string | null; paises: string[]; estado: 'pendiente' | 'hecha' | 'error'; resultados: number | null; nota: string | null; created_at: string; hecha_at: string | null }
 // Países del explorador: USA es la fuente dura (Byron, 2026-11-02); luego México, Colombia y España, y Ecuador
 const PAISES: { id: string; nombre: string; lista: string[] }[] = [{ id: 'us', nombre: 'Estados Unidos', lista: ['US'] }, { id: 'latam', nombre: 'México, Colombia y España', lista: ['MX', 'CO', 'ES'] },
@@ -70,7 +73,7 @@ export default function RadarPage() {
   const busquedas = d?.busquedas || []
   const pendientes = busquedas.filter((b) => b.estado === 'pendiente').length
   const anunciosVista = useMemo(() => (d?.anuncios || []).filter((a) => !verBusqueda || a.busqueda_id === verBusqueda), [d, verBusqueda])
-  const versiones = (a: Anuncio) => a.page_id && accion({ accion: 'buscar_anuncios', marca, page_id: a.page_id, page_name: a.page_name, paises: PAISES[3].lista }, `v-${a.id}`, `Pedidas todas las versiones de ${a.page_name || 'este anunciante'}: llegan en la próxima vuelta del explorador`)
+  const versiones = (a: Anuncio) => a.page_id && accion({ accion: 'buscar_anuncios', marca, page_id: a.page_id, page_name: a.page_name, paises: PAISES[3].lista }, `v-${a.id}`, `Pedidas todas las versiones de ${a.page_name || 'este anunciante'}: llegan cuando tu PC las busque`)
 
   return (
     <div>
@@ -97,6 +100,20 @@ export default function RadarPage() {
         </details>
       </div>
 
+      {!!d?.estudio && (
+        <section className="mb-4 rounded-xl border border-border bg-white p-3 text-xs">
+          <p className="mb-1 flex items-center gap-1 font-semibold">Lo que trae tu PC cada día <Ayuda termino="radar_pc" /></p>
+          <div className="flex flex-wrap gap-x-6 gap-y-1">
+            {TRABAJOS_PC.map(([k, nombre]) => {
+              const t = d.estudio?.[k]
+              return <span key={k}>{nombre}: <b className={t && t.estado !== 'ok' ? 'text-amber-700' : ''}>{t ? ESTADO_PC[t.estado] || t.estado || '—' : 'todavía no corre'}</b>{t?.ultima ? ` · última vez ${fecha(t.ultima)} ${new Date(t.ultima).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>
+            })}
+          </div>
+          {TRABAJOS_PC.map(([k]) => d.estudio?.[k]?.aviso).filter(Boolean).map((a) => (
+            <p key={a} className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-amber-800">{a}</p>
+          ))}
+        </section>
+      )}
       <Lecturas items={d?.lecturas || []} titulo={`¿Qué sacar del radar de ${marca}?`} />
 
       <section className="mb-8">
@@ -164,7 +181,7 @@ export default function RadarPage() {
       <section className="mb-8">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <h2 className="text-base font-semibold">Explorar la Biblioteca de anuncios <Ayuda termino="radar_explorar_anuncios" /></h2>
-          <span className="text-xs text-text-muted">{pendientes ? `${pendientes} en cola: se resuelven en la próxima vuelta del explorador del Radar` : 'Escribe lo que quieres ver y el sistema lo trae de Meta'}</span>
+          <span className="text-xs text-text-muted">{pendientes ? `${pendientes} en cola: tu PC las busca en cuanto termine lo que está haciendo` : 'Escribe lo que quieres ver y el sistema lo trae de Meta'}</span>
         </div>
         <div className="grid gap-2 rounded-xl border border-border bg-white p-3 sm:grid-cols-[1fr_220px_auto]">
           <input className={campo} placeholder="Qué buscar (ej.: real estate coaching, container home, IA para inmobiliarias)" value={busca.termino}
@@ -173,7 +190,7 @@ export default function RadarPage() {
             {PAISES.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
           </select>
           <button type="button" disabled={!!ocupado || !busca.termino.trim()}
-            onClick={() => accion({ accion: 'buscar_anuncios', marca, termino: busca.termino, paises: PAISES.find((p) => p.id === busca.paises)?.lista }, 'buscar', 'Búsqueda en cola: llega en la próxima vuelta del explorador').then(() => setBusca({ ...busca, termino: '' }))}
+            onClick={() => accion({ accion: 'buscar_anuncios', marca, termino: busca.termino, paises: PAISES.find((p) => p.id === busca.paises)?.lista }, 'buscar', 'Búsqueda en cola: tu PC la hace en cuanto termine lo que está haciendo').then(() => setBusca({ ...busca, termino: '' }))}
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm text-white disabled:opacity-50">
             {ocupado === 'buscar' ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />} Buscar anuncios</button>
         </div>

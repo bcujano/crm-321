@@ -895,10 +895,17 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Nadie paga meses por un anuncio que no vende: «ganador» = sigue activo con 30 días o más, o su anunciante tiene 5 versiones activas o más; «prometedor» = 14 días o 3 versiones. Copia su estructura, no su contenido.',
     ejemplo: 'Un anuncio de departamentos en Cumbayá activo hace 45 días → ganador.',
   },
+  radar_pc: {
+    titulo: 'Lo que trae tu PC cada día',
+    que_es: 'Tu PC busca cada día anuncios en la Biblioteca de anuncios de Meta (por los pilares de cada cuenta, Estados Unidos primero) y lee los guardados nuevos de tus cuentas de Instagram.',
+    de_donde: 'Lo hace el estudio de tu PC con un navegador propio, desde las 5:00 y solo cuando no está haciendo reels ni carruseles. No usa Claude ni ningún servicio pagado.',
+    efecto: 'Si Meta frena la Biblioteca o la sesión de Instagram venció, aquí sale el aviso y lo que hay que hacer. Mientras tanto no se insiste, para no arriesgar tus cuentas.',
+    ejemplo: '«Guardados de Instagram: sesión vencida» → en la PC del estudio corre el comando que dice el aviso e inicia sesión otra vez.',
+  },
   radar_explorar_anuncios: {
     titulo: 'Explorar la Biblioteca de anuncios',
     que_es: 'Buscas lo que quieras en la Biblioteca de anuncios de Meta (un tema, un servicio, una competencia) y los anuncios activos llegan a esta cuenta del Radar.',
-    de_donde: 'La búsqueda la hace el conector oficial de Meta en la próxima vuelta del explorador del Radar, en los países que elijas. «Sus versiones» trae todos los anuncios activos de ese anunciante.',
+    de_donde: 'La búsqueda la hace tu PC en la Biblioteca pública de Meta, en los países que elijas, en cuanto termina lo que está haciendo. «Sus versiones» trae todos los anuncios activos de ese anunciante.',
     efecto: 'Ves qué anuncios siguen pagando otros y cuántas versiones prueban: lo que lleva semanas activo es lo que vende. Toca una búsqueda hecha para ver solo sus anuncios.',
     ejemplo: '«real estate coaching» en Estados Unidos → 40 anuncios; un anunciante con 12 versiones activas desde hace 60 días es un ganador para estudiar.',
   },

@@ -5,6 +5,49 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-19 · Sin depender del plan de Claude: auditoría (Parte 1) — respuesta a dirección general
+Encargo (Byron, 19-nov): «lo que busco es que si me quedo sin plan Claude todo funcione sin depender de ti». Sesión «sin-plan-claude»
+(worktrees `postpro-321/.claude/worktrees/hopeful-mccarthy-2a99f1` y `crm-321/.claude/worktrees/sin-plan-claude`). Cifras medidas en
+Supabase el 19-nov (`publicaciones_programadas.generacion.estudio`, `ia_uso`), no estimadas, salvo donde dice «estimado».
+
+**Volumen real (1–19 nov, hecho con el plan en la PC):** 72 reels y 61 carruseles → ≈ **115 reels y 95 carruseles al mes**. Además, las
+fichas de referencia (hasta 20 al día sin pedir) y algún estilo nuevo. Gasto real en la API de Anthropic desde el 20-oct: **US$ 9,46**
+(60 llamadas de texto del motor de la nube) — casi todo lo pesado lo paga hoy el plan.
+
+### A. Llave de API (pago por uso): sigue funcionando sin plan
+| Qué | Dónde | Llave | Nota |
+|---|---|---|---|
+| Texto del motor (`motor/llm.py`: guiones, captions, revisión) | Railway y GitHub Actions | `ANTHROPIC_API_KEY` (secreto de GitHub), respaldo OpenAI y Gemini | Orden `MOTOR_LLM_ORDEN`; Gemini gratis como último respaldo |
+| Agente de reels en la nube (`agente.ejecutar(["claude_api","codex"])`) | GitHub Actions | `ANTHROPIC_API_KEY` | Solo toma un reel que la PC devolvió (`ejecutor: nube`). Tope por reel US$ 3 (`ESTUDIO_AGENTE_TOPE_USD`) |
+| Agente de redes, del CRM, calificación, noticias, revisión de redes | Vercel / n8n | `OPENAI_API_KEY` | **OpenAI sin crédito desde el 16-nov** (no es del plan de Claude, pero hoy está caído) |
+| Voz, imágenes, Higgsfield, R2, Meta | varios | sus llaves | sin relación con Claude |
+
+### B. Plan o sesión de la app: se cae si se acaba el plan
+| # | Qué | Cómo usa el plan hoy | Qué pasa sin plan | Paso a API (llave en entorno) | Costo/mes a API | Alternativa gratis |
+|---|---|---|---|---|---|---|
+| B1 | **Fábrica de reels** (`estudio_local.trabajar` → `agente.producir_pieza(["claude_max"])`) | `claude -p` con la sesión de Byron o `ESTUDIO_CLAUDE_TOKEN` (token del plan en `.env.local`), siempre Opus | Falla en la PC → `_a_la_nube` → la nube lo hace con la API (Opus, hasta US$ 3 por reel) **sola, sin preguntar**, hasta el tope mensual de reels (`automatizaciones.estudio_reels.tope_mes_usd`, 50 por defecto) y después error | Ejecutor `claude_api` ya existe: falta la llave en el estudio y elegir modelo | Opus: 8 intentos medidos con la API, US$ 2,79–3,48 cada uno (4 fallaron) → **≈ US$ 345** (115 × 3). Sonnet 5.5 (mitad de precio): **≈ US$ 170**. Haiku 5.5 (40× más barato por token): **≈ US$ 9, estimado, calidad sin probar** | Motor clásico (plantilla, sin agente) con texto de Gemini gratis: US$ 0, la calidad que Byron rechazó el 16-nov |
+| B2 | **Fábrica de carruseles** (`carrusel.producir` → `agente.ejecutar(["claude_max"])`) | Igual que B1 | Falla y pasa a la nube (sin agente de carrusel allí) | Igual: `claude_api` en la cadena | Sin medición con la API; estimado igual a un reel: Opus **≈ US$ 140–285**, Haiku **≈ US$ 7** | `carousel_generator.py` clásico |
+| B3 | **Ficha de la referencia** (`ficha_referencia.trabajar` → `_correr_supervisado("claude_max")`) | `claude -p`, hasta 20 al día | Se detiene | `claude_api` con tope | Estimado Opus US$ 0,30–1 c/u × 600 = **US$ 180–600**; con Haiku ≈ US$ 15 | Las medidas (cuadros, cortes, sonido, voz) ya son código: quedarse con eso y sin la lectura del modelo |
+| B4 | **Estilos nuevos** (`estilos.py`, `carrusel.crear_estilo`) | `claude -p` | Se detienen | `claude_api` | Pocos al mes; ≈ US$ 3 c/u con Opus | — |
+| B5 | **Tareas programadas de Claude** (app de escritorio) | Corren con el plan | Dejan de correr | Ya reemplazadas en el CRM (Rutinas → sistema): copiloto, lectura de anuncios, revisión de redes, plan de los lunes, explorar cuentas, apagado de BF | US$ 0–5 (OpenAI) | — |
+| B6 | `radar-explorar-cuentas-y-anuncios` (parte anuncios) y `guardados-instagram-diario` | Navegador de Claude + conector de Meta | Dejan de correr | **No hace falta API: Parte 2** (Playwright en el estudio) | **US$ 0** | es la alternativa |
+| B7 | Las sesiones de desarrollo (Claude Code de Byron, dirección general) | El plan | No hay quien programe | No es automatizable | — | — |
+
+**Llaves (regla del encargo):** `ANTHROPIC_API_KEY` la pone Byron en `postpro-321/.env.local` (nunca pasa por una sesión ni por el repo).
+Hoy `agente._entorno` le quita al agente todas las llaves salvo la que necesita el ejecutor `claude_api`, y `_limpiar_carpeta` borra
+cualquier llave que el agente escriba en archivos. Para que **ni el agente la tenga en su entorno**, el paso a API debe ir con un proxy
+local (`ANTHROPIC_BASE_URL=http://127.0.0.1:<puerto>`, una llave falsa en el agente y el proxy del estudio agregando la real): así un
+`echo $ANTHROPIC_API_KEY` dentro del reel no devuelve nada que sirva.
+
+**Fuentes de precios:** Anthropic, Opus 5.5 US$ 4/20, Sonnet 5.5 US$ 2/10, Haiku 5.5 US$ 0,10/0,50 por millón (documentación de la API,
+lista del 3-nov-2026). Gemini: `gemini-3.8-flash` y `-flash-lite` tienen capa gratis por API, `gemini-3.1-pro` no (aistudio.google.com/docs/pricing,
+19-nov). La CLI gratis de Gemini con cuenta personal **se retiró el 18-jun-2026** (geminicli.com/docs/resources/quota-and-pricing); su
+reemplazo (Antigravity CLI) no publica cupo gratis y se reporta en ≈ 20 pedidos al día: no alcanza para un agente que hace cientos por reel.
+
+**Conclusión:** sin plan, lo único que cuesta es el agente que arma reels, carruseles, fichas y estilos. Con Opus o Sonnet pasa con
+holgura de US$ 20 al mes (**US$ 800–1.300 con Opus**). La única vía cerca de US$ 20 es **Haiku 5.5** (≈ US$ 15–30 con todo), con su
+calidad sin probar. Lo demás (Biblioteca y guardados) queda en US$ 0 con la Parte 2.
+
 ## 2026-11-19 · Orden de dirección general sobre las excepciones de «Rutinas al sistema» (LEER sesión rutinas-al-sistema)
 Byron: «las excepciones que se quedan en Claude quiero que veas cómo hacer para que estén en el sistema». Él aceptó el estudio local
 (su PC) como la única pieza fuera de la nube. Propuesta a estudiar y medir antes de construir:

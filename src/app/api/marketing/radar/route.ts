@@ -35,10 +35,14 @@ export async function GET(request: NextRequest) {
     const variantes = a.page_id ? activosPorPagina.get(a.page_id) || 0 : 0
     return { ...a, variantes, ...nivelAnuncio(a, variantes) }
   })
-  // Explorador de la Biblioteca: lo pedido desde aquí (cola que resuelve la tarea del Radar con el conector de Meta)
+  // Explorador de la Biblioteca: lo pedido desde aquí (cola que resuelve la PC del estudio con su navegador, postpro-321/motor/radar_estudio.py)
   const { data: busquedas } = await db.from('radar_busquedas').select('*').eq('marca', marca).order('created_at', { ascending: false }).limit(40)
+  // Cómo le fue a la PC del estudio con la Biblioteca y los guardados (la escribe radar_estudio.py en estudio_estado): aviso si algo se bloqueó
+  const { data: pc } = await db.from('estudio_estado').select('clave,valor,updated_at').in('clave', ['biblioteca_anuncios', 'guardados_instagram'])
+  const estudio = Object.fromEntries(((pc || []) as { clave: string; valor: Record<string, unknown> | null; updated_at: string }[])
+    .map((f) => [f.clave, { estado: String(f.valor?.estado || ''), aviso: (f.valor?.aviso as string) || null, ultima: (f.valor?.ultima_corrida as string) || null }]))
   return NextResponse.json({ marca, marcas, pilares: pilares[marca] || [], cuentas: cuentasM, publicaciones: leidasM, lecturas: lecturasRadar(cuentasM, leidasM),
-    candidatos: cand || [], descartadas: descartadas || 0, anuncios, busquedas: busquedas || [], falta_sql: !!errCand && /radar_candidatos/.test(errCand.message) })
+    candidatos: cand || [], descartadas: descartadas || 0, anuncios, busquedas: busquedas || [], estudio, falta_sql: !!errCand && /radar_candidatos/.test(errCand.message) })
 }
 
 export async function POST(request: NextRequest) {
