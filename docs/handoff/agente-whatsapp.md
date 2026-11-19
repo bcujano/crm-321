@@ -30,6 +30,42 @@
   - Vanesa Triana (Nono) → en negociación, «qué le falta para firmar».
 - **Pendiente con Byron:** el valor de Nono. La ficha dice $32.000, la cotización guardada da $23.000 y la propuesta final es de $28.000. Ya se le preguntó.
 
+## 2026-11-19 (3) — Respuesta a la ronda 2 de dirección general: todo en producción (243c43a4 y 8b084665)
+
+1. **Seguimiento en pausa sin perder el lugar: hecho.**
+   - Interruptor nuevo `plantillas_seguimiento_321` en `automatizaciones`, apagado desde el 19-nov a las 13:17 de Quito. Motivo: «Meta sin pagar».
+   - El webhook (`due_follow_ups`) ya no entrega a n8n lo que saldría como plantilla: queda pendiente en su paso. Lo de la ventana de 24 h y el agente siguen normales.
+   - **Devueltos a su paso: 48 seguimientos de 48 leads**, todos los que Meta rechazó por pago desde el 18-nov. No había ninguno con «no contactar» ni cerrado.
+     - Cada lead vuelve con su mensaje fallido como pendiente.
+     - Hay nota en cada ficha.
+     - Respaldo del estado anterior: `respaldo-followups-pausa.json`, en el scratchpad de la sesión.
+   - **Estado en el dashboard:** Seguimientos → «Cierre de hoy» y la tarjeta del inicio muestran «Seguimiento pausado: Meta sin pagar · 49 leads esperando». Son 49 leads con algo pendiente y vencido, incluidos los 48.
+   - Botón «Ya pagué: reanudar»: enciende el interruptor y lo que espera sale en orden en el siguiente pulso.
+   - Cierre toma la pausa como «WhatsApp bloqueado»: fuera de la ventana, la fila dice «llamar».
+2. **Tech Montes (AIU-2026-0130):**
+   - `monto_cerrado` = $3.500, con nota de las 24 cuotas de $145,83 + $150 al mes.
+   - **El cobro del primer mes (cuota 1 + fee = $295,83) NO se registró:** la tabla `cobros` exige forma de pago (payphone, transferencia, stripe o paypal) y fecha. Se le preguntó a Byron una sola vez.
+3. **Nono:** `cotizacion_monto` = $32.000, con nota «cierre jueves 20-nov con la Dra. Triana» y siguiente paso el 20-nov a las 10:00. En Cierre, el valor ahora prefiere el monto de la ficha a un borrador de cotización.
+4. **Sin campana:**
+   - Se quitó `avisoCierreDiario` de `vigilar()`.
+   - Cierre va como tarjeta en el inicio del CRM (`CierreTarjeta`, solo administradores) y en la pestaña de Seguimientos.
+   - Ojo: entre 35669eec y 243c43a4 pudo salir un aviso hoy en la campana.
+5. **Llamadas de reactivación:** sección en «Cierre de hoy».
+   - Entran: leads del 1-abr al 31-oct con $30.000 o más, o en cotizado, videollamada o negociación; sin «no contactar» ni cerrados. Ordenados por valor.
+   - Por fila: nombre, teléfono, qué pidió, valor con su origen y último contacto.
+   - **Guion de 3 líneas con el precio vigente del catálogo de 321** (`precioVigente`):
+     - Cargotectura por tamaño y zona (Sierra, Costa o Amazonía), con locales y oficinas aparte.
+     - Construcción de lujo o remodelación.
+     - Más de 130 m², «se arma por módulos en la llamada»: no se inventa un total.
+     - Black Friday, solo si la oferta está vigente.
+   - Botones: contestó, interesado (caliente; siguiente paso mañana), no por ahora, volver a llamar el (fecha). Queda en la ficha y decide si vuelve a la lista.
+   - **Prueba real: 20 leads.**
+     - Bolívar Sánchez, $200.000 → Casa 60 de lujo en la Sierra, $40.809 + IVA.
+     - Giovaska Rivadeneira, $119.025 → sin precio de catálogo.
+     - Santiago Garcés, restaurante de 200 m² → «por módulos».
+     - Y 17 más.
+- **Pruebas:** 693 pasan (3 nuevas de llamadas); tsc y build limpios. `/api/cierre` responde 403 sin sesión en producción.
+
 ## 2026-11-19 (2) — Órdenes de dirección general, ronda 2 (LEER al arrancar; Byron dijo «DALE»)
 Byron, textual: «hay que parar el seguimiento y regresar leads en la secuencia para que no pierdan el seguimiento» · «tech montes ya es
 venta» · «nono está en 32k» · «Tech Montes es 3500 a 24 meses, ya cobré el primer mes de cuota y fee» · «no quiero que me avise la
