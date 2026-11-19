@@ -48,6 +48,13 @@ insert into automatizaciones (clave, nombre, descripcion, activa, config) values
    true, '{}'::jsonb)
 on conflict (clave) do update set nombre = excluded.nombre, descripcion = excluded.descripcion;
 
+-- Radar: cuentas nuevas por la web (una marca por día, USA primero). Gasta unos $3 a $5 al mes en búsqueda web: nace APAGADA; Byron la enciende.
+insert into automatizaciones (clave, nombre, descripcion, activa, config) values
+  ('radar_explorar', 'Radar: buscar cuentas nuevas en la web',
+   'Cada día toma una marca y busca en internet cuentas de Instagram de sus pilares (Estados Unidos primero, luego México, Colombia, España y Ecuador). Las que encuentra entran a la cola del Radar y se validan con Meta: solo quedan sugeridas las que tienen virales comprobados. Gasta unos $3 a $5 al mes.',
+   false, '{}'::jsonb)
+on conflict (clave) do update set nombre = excluded.nombre, descripcion = excluded.descripcion;
+
 -- Cierre obligatorio (multiempresa y seguridad):
 select public.asegurar_empresa_id();
 -- Una fila por empresa, rutina y día (va después de asegurar_empresa_id, que agrega la columna):
