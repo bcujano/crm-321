@@ -24,12 +24,13 @@ insert into automatizaciones (clave, nombre, descripcion, activa, config) values
 on conflict (clave) do update set nombre = excluded.nombre, descripcion = excluded.descripcion;
 
 -- Lectura diaria de la pauta: cuentas a leer además de las que usa el CRM (321 / Le Paysage, Byron Cujano, AiUDA) y las reglas de las
+-- Incluye «321 Arquitectura» (6202275859821282), que ADS usa para Black Friday mientras Le Paysage siga sin pagar.
 -- propuestas (techo diario aprobado por Byron, gasto sin conversación para proponer apagar, factor de costo frente al mejor anuncio).
 -- Se cambian aquí, sin tocar código. Solo lee y propone: no pausa ni enciende nada en Meta.
 insert into automatizaciones (clave, nombre, descripcion, activa, config) values
   ('lectura_anuncios', 'Lectura diaria de anuncios',
    'Cada mañana lee en Meta el gasto, las conversaciones y el estado de cada anuncio (ayer y 7 días), lo cruza con los leads que llegaron por anuncio y propone qué apagar o revisar. No cambia nada en Meta. Se ve en Marketing → Publicidad → Lectura diaria.',
-   true, '{"cuentas": ["459024445362530", "439553886834260", "146375004761568"], "reglas": {"techo_diario": 6, "gasto_sin_conversacion": 3, "factor_costo": 2, "minimo_conversaciones": 10}}'::jsonb)
+   true, '{"cuentas": ["6202275859821282", "459024445362530", "439553886834260", "146375004761568"], "reglas": {"techo_diario": 6, "gasto_sin_conversacion": 3, "factor_costo": 2, "minimo_conversaciones": 10}}'::jsonb)
 on conflict (clave) do update set nombre = excluded.nombre, descripcion = excluded.descripcion;
 
 -- Apagado programado de la campaña de temporada (Byron: el 28-nov 00:00 de Ecuador se apaga todo lo de Black Friday de cargotectura,
