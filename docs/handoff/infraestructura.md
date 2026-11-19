@@ -48,6 +48,52 @@ reemplazo (Antigravity CLI) no publica cupo gratis y se reporta en ≈ 20 pedido
 holgura de US$ 20 al mes (**US$ 800–1.300 con Opus**). La única vía cerca de US$ 20 es **Haiku 5.5** (≈ US$ 15–30 con todo), con su
 calidad sin probar. Lo demás (Biblioteca y guardados) queda en US$ 0 con la Parte 2.
 
+### Parte 2 · Biblioteca de anuncios y guardados de Instagram en el estudio (respuesta a dirección general)
+**Hecho y en `main`** (postpro `motor/radar_estudio.py` + gancho al final del bucle de `motor/estudio_local.py`; CRM Marketing → Radar →
+«Lo que trae tu PC cada día»). Sin Claude, sin modelo, US$ 0.
+- **Biblioteca de anuncios: FUNCIONA con datos reales** (19-nov, 17:00 EC): primera ronda, 9 búsquedas, 307 anuncios
+  guardados (con ruido: los borré); ronda afinada, 85 anuncios relevantes (321: 83, 63 de USA; AiUDA: 2), por ejemplo «custom home builder»
+  (US) 38 de 70 y «casa contenedor» (EC) 20 de 22. **Límite medido:** tras ≈ 15 búsquedas en 30 min (las dos pruebas juntas) Meta
+  respondió **403** y devolvió vacío; el estudio ahora lo detecta (403/429 o dos búsquedas vacías seguidas), para y no insiste hasta el
+  día siguiente, con el aviso en el Radar. Por eso: pausas de 45–90 s y tope de 10 al día **contando** las que pide Byron. Es el riesgo
+  que ya decía el diseño: depende de la página pública de Meta.
+  Toma lo que Byron pide desde el Radar (`radar_busquedas` pendiente → hecha/error con su número) y una ronda diaria por los pilares de cada
+  marca: 2 de cada 3 búsquedas en USA, en inglés, con los términos que ya funcionaron en el Radar (el que hace más tiempo no se busca va
+  primero) y 1 en MX/CO/ES/EC con las frases en español del pilar. Solo frases de dos o más palabras (una suelta, «curso», «startup», trae de
+  todo: la primera prueba guardó 307 anuncios con mucho ruido y los borré). Filtro sin modelo: el anuncio se queda si dice la frase buscada y
+  otra señal del pilar, o dos señales. Frase exacta, ordenado por impresiones.
+- **Guardados de Instagram: construido y probado sin sesión** (detecta «sesión vencida» con un perfil vacío y lo deja en el aviso). Falta lo
+  que solo puede hacer Byron: **iniciar sesión una vez por cuenta** en la PC del estudio, en una terminal dentro de `C:\dev\postpro-321`:
+  `.venv\Scripts\python -m motor.radar_estudio --iniciar-instagram soybyroncujano` (y `tresdosuno.inmo`, `aiuda.ia`). Se abre Chrome con un
+  perfil propio de esa cuenta (`postpro-321/.perfiles/instagram/<cuenta>`, fuera de git); inicia sesión, cierra la ventana. Desde ahí el
+  estudio lee cada día los guardados con el mismo `scripts/guardados/leer-guardados.js` y los manda a `/api/marketing/guardados`.
+  Límites: una lectura por cuenta al día, tope 40, para tras 6 ya conocidos, ≥ 1 min entre cuentas; ante 429, inicio de sesión o
+  verificación se detiene sin reintentar y el aviso sale en el Radar (no en la campana). Solo lee.
+- **Sin choque con los renders:** van al final del orden (solo si no hay reel, carrusel, estilo ni referencia), se miran a lo sumo cada
+  5 min, desde las 5:00 EC una vez al día, y la ronda **cede el turno** entre búsquedas si llega un reel o carrusel (sigue en la próxima vuelta).
+- **Para apagar las tareas de Claude** (con permiso de Byron): `radar-explorar-cuentas-y-anuncios` → su parte de anuncios ya la hace la PC (la
+  parte de cuentas ya está en `cron/radar`, #5 de Rutinas, que nace apagada); `guardados-instagram-diario` → apagar **después** de que Byron
+  inicie sesión en el perfil nuevo y el Radar muestre «Guardados de Instagram: al día».
+- Prueba: `python -m motor.radar_estudio --buscar "real estate coaching" US` (no guarda); `--biblioteca --forzar`; `--guardados --forzar`.
+
+### Parte 3 · Pasar a API lo que depende del plan: DETENIDA por costo (respuesta a dirección general)
+Regla del encargo: si pasa de ≈ US$ 20 al mes, parar y mandar la cifra. **Pasa.** Cifras (sección de la auditoría, arriba):
+| Opción para reels + carruseles + fichas + estilos | US$/mes | Calidad |
+|---|---|---|
+| Opus 5.5 por API (lo mismo que hoy con el plan) | **≈ 800–1.300** (reels ≈ 345 medido: US$ 3 por reel) | igual a hoy |
+| Sonnet 5.5 por API | ≈ 400–650 | sin probar |
+| Haiku 5.5 por API | **≈ 15–30 (estimado)** | sin probar: puede no sostener la skill de HyperFrames |
+| Sin agente: plantilla clásica + texto con Gemini gratis | 0 | la que Byron rechazó el 16-nov |
+**No construí nada de la Parte 3.** Lo que necesita para seguir, decisión de Byron:
+1. Elegir opción. Si es Haiku: Byron pone `ANTHROPIC_API_KEY` en `postpro-321/.env.local` (yo no la veo) y se prueba con 3 reels y 3
+   carruseles (≈ US$ 0,50) antes de cambiar nada; luego la cadena pasa a `claude_max → claude_api(haiku)` con un proxy local para que el
+   agente no tenga la llave real en su entorno.
+2. **Riesgo hoy, ya activo:** si el plan se acaba, cada reel que falla en la PC se va solo a la nube con Opus por API (hasta US$ 3 c/u) hasta
+   el tope mensual de reels (`automatizaciones.estudio_reels.tope_mes_usd`, **50 por defecto**). Si Byron quiere el techo en 20, se cambia en
+   Panel de Control → Automatizaciones (sin código).
+3. Las fichas de referencia (hasta 20 al día con el plan) son lo más caro por volumen: a API conviene bajar a 3–5 al día o quedarse con las
+   medidas de código sin la lectura del modelo.
+
 ## 2026-11-19 · Orden de dirección general sobre las excepciones de «Rutinas al sistema» (LEER sesión rutinas-al-sistema)
 Byron: «las excepciones que se quedan en Claude quiero que veas cómo hacer para que estén en el sistema». Él aceptó el estudio local
 (su PC) como la única pieza fuera de la nube. Propuesta a estudiar y medir antes de construir:
