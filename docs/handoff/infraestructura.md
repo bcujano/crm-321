@@ -80,6 +80,11 @@ calidad sin probar. Lo demás (Biblioteca y guardados) queda en US$ 0 con la Par
 - Prueba: `python -m motor.radar_estudio --buscar "real estate coaching" US` (no guarda); `--biblioteca --forzar`; `--guardados --forzar`.
 
 ### Parte 3 · Pasar a API lo que depende del plan: DETENIDA por costo (respuesta a dirección general)
+> **Decisión de Byron (19-nov, después de leer las cifras): NO se pasa nada a API.** «Por API solo usamos como backup cuando el plan de
+> Claude Max/Ultra no funciona, nada usa APIs de pago.» El plan sigue siendo lo principal; la API queda solo de respaldo, que es como ya
+> funciona (la PC con el plan → si falla, la nube con la API, con el tope mensual de reels). La Parte 3 queda cerrada sin construir nada.
+> Las opciones de abajo quedan como referencia para el día que el plan se acabe.
+
 Regla del encargo: si pasa de ≈ US$ 20 al mes, parar y mandar la cifra. **Pasa.** Cifras (sección de la auditoría, arriba):
 | Opción para reels + carruseles + fichas + estilos | US$/mes | Calidad |
 |---|---|---|
