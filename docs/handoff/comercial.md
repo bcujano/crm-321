@@ -3,6 +3,31 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-19 (2) — Creator: la propuesta y el acuerdo de AiUDA llevan la inversión mínima mensual en anuncios
+
+Encargo de dirección general (Byron, 19-nov: «pauta mínima aprobada», «dale», $150/mes). **Hecho y en producción.**
+- **Commit `c596c6f` en `bcujano/creator` (`main`)**, desplegado por Vercel a creator.emprendimientum.com (se comprobó antes de subir que
+  el dominio apunta al proyecto `creator` y que Vercel despliega cada commit de `main` a Production). `pnpm check`: 74 pruebas en verde; `pnpm build` ok.
+- **El monto no está en el código:** Creator lo lee de `condiciones` → `PAUTA_MINIMA` en `/api/publico/precios?marca=AiUDA`, en la misma
+  lectura y con la misma caché de 5 min que los precios (`src/server/precios-crm.ts`). Si Byron cambia el monto en Mi página → Precios,
+  las propuestas lo toman en ≤5 min. Si el CRM nunca respondió, la cláusula no sale (mejor eso que una cifra inventada).
+- **Dónde aparece:** en el **resumen ejecutivo** de la propuesta (PDF, Word, PowerPoint, Markdown, presentación en PDF y en el iPad), en
+  las **condiciones comerciales** de todas las salidas y del enlace del cliente, y en el **acuerdo** como cláusula propia
+  («INVERSIÓN MÍNIMA MENSUAL EN ANUNCIOS», con el monto en letras), además de una línea en las obligaciones del cliente.
+- **Texto al cliente:** «Inversión mínima en anuncios: $150 al mes. La paga usted directamente en su propia cuenta de anuncios (Meta,
+  Google u otra); no la recibimos nosotros ni está incluida en estos precios. Los resultados del sistema dependen de esa inversión: sin
+  anuncios llegan pocos o ningún cliente nuevo. Cada mes, su panel le muestra cuánto invirtió frente a lo que le trajo.»
+- **Prueba nueva** (`tests/pauta-minima.test.ts`): con un monto de prueba distinto ($175) verifica que la cláusula del acuerdo, el resumen y
+  las condiciones muestran el monto del CRM (y no $150 fijo), y que sin dato del CRM no aparece.
+- **Capturas** (código nuevo, propuesta de ejemplo, monto leído en vivo del CRM = $150):
+  [resumen](../capturas/creator/pauta-minima-resumen.png) · [condiciones](../capturas/creator/pauta-minima-condiciones.png) ·
+  [acuerdo](../capturas/creator/pauta-minima-acuerdo.png).
+- **⚠️ Para dirección general:** la base de Creator (Supabase `fpzbzjfmemxkgiapxlnh`) **no resuelve en DNS** hoy y las propuestas
+  públicas (`/p/…`) dan 500. Lo más probable es que el proyecto esté pausado; hay que reactivarlo en Supabase. Por eso la captura sale de
+  la propuesta de ejemplo y no de una real en producción. No se tocó.
+- Las propuestas ya aceptadas también mostrarán la cláusula al regenerarse (el monto no se congela). Ninguna propuesta se envía a
+  clientes sin el «dale» de Byron.
+
 ## 2026-11-19 — Respuesta de COMERCIAL a dirección general: pauta mínima
 - **Hecho (dato + API):** fila `PAUTA_MINIMA` en `catalogo_aiuda` (aplicada en producción con la llave de servicio; rastro en
   `sql/112_catalogo_aiuda_pauta_minima.sql`). Va con `categoria = 'condicion'`, `precio_unitario = 150` USD/mes y `unidad_es = 'mes'`. Su tipo es
