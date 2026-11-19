@@ -27,6 +27,7 @@ import { lecturaDeHoy } from '@/lib/hoy-lectura'
 import { ComposicionCartera } from '@/components/ComposicionCartera'
 import { Lecturas } from '@/components/Lecturas'
 import { SeguimientoHoy } from '@/components/seguimientos/ResumenSeguimiento'
+import CierreTarjeta from '@/components/seguimientos/CierreTarjeta'
 import { fetchNoticias, fetchPanel } from '@/lib/api'
 
 function MetricCard({
@@ -439,6 +440,7 @@ export default function DashboardPage() {
         />
       </div>
 
+      <CierreTarjeta />
       <SeguimientoHoy />
 
       {/* El mismo bloque que el resto del CRM: components/Lecturas.tsx (regla R1). */}

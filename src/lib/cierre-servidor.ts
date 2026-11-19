@@ -2,7 +2,7 @@
 // Regla de dirección (19-nov): si WhatsApp no puede entregar (ventana cerrada y Meta rechazando plantillas), la fila dice «llamar» con
 // el teléfono y nunca se da por enviada. Lo enviado queda «sin confirmar entrega» y vuelve a la lista si no responde en 2 días.
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { armarCierre, resumenCierre, type CitaCierre, type CotizacionCierre, type EnvioCierre, type FilaCierre, type LeadCierre, type PedidoPersona } from '@/lib/cierre'
+import { armarCierre, armarLlamadas, resumenCierre, type LlamadaLead, type PrecioCatalogo, type ResultadoLlamada, type CitaCierre, type CotizacionCierre, type EnvioCierre, type FilaCierre, type LeadCierre, type PedidoPersona } from '@/lib/cierre'
 import { totalesOpcion, opcionRecomendada, type Cotizacion } from '@/lib/cotizacion'
 
 type Db = SupabaseClient
@@ -91,5 +91,71 @@ export async function posponerCierre(db: Db, leadId: string, fecha: string, nota
   await db.from('leads').update({ proximo_seguimiento: t.toISOString() }).eq('id', leadId)
   const { createActivity } = await import('@/lib/leads-service')
   await createActivity({ lead_id: leadId, type: 'nota', description: `Siguiente paso: ${t.toISOString().slice(0, 10)}${nota ? ` · ${nota.slice(0, 200)}` : ''} (desde Cierre).`, metadata: { origen: 'cierre_posponer' } })
+  return { ok: true }
+}
+
+/** Estado de la pausa de plantillas y cuántos leads esperan en su paso (lo que saldría como plantilla y ya venció). */
+export async function estadoPausa(db: Db) {
+  const { activa, config } = await import('@/lib/automatizaciones')
+  const pausada = !(await activa('plantillas_seguimiento_321', true))
+  if (!pausada) return { pausada: false, motivo: null as string | null, desde: null as string | null, leadsEsperando: 0 }
+  const c = await config('plantillas_seguimiento_321')
+  const { data } = await db.from('scheduled_follow_ups').select('lead_id').eq('status', 'pending').lte('scheduled_at', new Date().toISOString()).limit(2000)
+  return { pausada: true, motivo: (c?.motivo as string) || 'Plantillas en pausa', desde: (c?.desde as string) || null, leadsEsperando: new Set((data || []).map((x) => x.lead_id)).size }
+}
+
+/** Reanudar (Byron pagó Meta): el interruptor vuelve a encenderse y lo que esperaba sale en orden en el siguiente pulso. */
+export async function reanudarPlantillas(db: Db, quien: string) {
+  const { error } = await db.from('automatizaciones').update({ activa: true, actualizado_por: quien, config: { reanudado: new Date().toISOString() } }).eq('clave', 'plantillas_seguimiento_321')
+  const { limpiarCache } = await import('@/lib/automatizaciones')
+  limpiarCache()
+  return error ? { ok: false, error: error.message } : { ok: true }
+}
+
+/** Leads grandes de abril a octubre para que Byron llame (las plantillas están en pausa). */
+export async function cargarLlamadas(db: Db, ahora = Date.now()) {
+  const { data: leads } = await db.from('leads')
+    .select('id,nombre,telefono,stage,temperature,familia,servicio_detalle,service_type,tipo_proyecto,cotizacion_monto,cotizacion_numero,presupuesto_estimado,presupuesto_origen,proximo_seguimiento,ultimo_contacto,ultimo_inbound_at,no_contactar,es_prueba,created_at,metros_cuadrados,ubicacion_proyecto')
+    .gte('created_at', '2026-04-01').lt('created_at', '2026-11-01').not('stage', 'in', '(cerrado_ganado,cerrado_perdido)').or('no_contactar.is.null,no_contactar.eq.false').limit(1000)
+  const ids = (leads || []).map((l) => l.id as string)
+  const cotizaciones: CotizacionCierre[] = [], resultados: ResultadoLlamada[] = []
+  for (let i = 0; i < ids.length; i += 150) {
+    const t = ids.slice(i, i + 150)
+    const [c, a] = await Promise.all([
+      db.from('cotizaciones').select('lead_id,numero,estado,opciones,iva_modo,costo_tarjeta_pct,hitos,monto_referencia,created_at,updated_at').in('lead_id', t).in('estado', ['borrador', 'enviada']),
+      db.from('lead_activities').select('lead_id,created_at,metadata').in('lead_id', t).eq('type', 'nota').contains('metadata', { origen: 'llamada_reactivacion' }),
+    ])
+    for (const x of c.data || []) {
+      let total: number | null = null
+      try { total = totalesOpcion(opcionRecomendada(x as unknown as Cotizacion), x as unknown as Cotizacion).total || null } catch { total = null }
+      cotizaciones.push({ lead_id: x.lead_id, numero: x.numero, estado: x.estado, total: total || (Number(x.monto_referencia) || null), created_at: x.created_at, updated_at: x.updated_at })
+    }
+    for (const x of a.data || []) {
+      const m = x.metadata as { resultado: ResultadoLlamada['resultado']; volver?: string | null }
+      resultados.push({ lead_id: x.lead_id, at: x.created_at, resultado: m.resultado, volver: m.volver || null })
+    }
+  }
+  const { listaDePrecios } = await import('@/lib/precios/servidor')
+  const catalogo = (await listaDePrecios().catch(() => [])).filter((f) => f.marca === '321') as unknown as PrecioCatalogo[]
+  let oferta: string | null = null
+  try {
+    const { leerOferta } = await import('@/lib/oferta-agente-servidor')
+    const o = await leerOferta(db as never) as { estado: string; oferta?: { nombre: string; hastaPct: number; hasta: Date } | null }
+    if (o.estado === 'vigente' && o.oferta) oferta = `con ${o.oferta.nombre} tienes hasta ${o.oferta.hastaPct} % de descuento hasta el ${new Date(o.oferta.hasta).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })}`
+  } catch { oferta = null }
+  return armarLlamadas({ leads: (leads || []) as LlamadaLead[], cotizaciones, catalogo, resultados, oferta, ahora })
+}
+
+/** Resultado de una llamada de reactivación: queda en la ficha y define si el lead vuelve a la lista. */
+export async function anotarLlamada(db: Db, leadId: string, resultado: ResultadoLlamada['resultado'], volver?: string | null, nota?: string) {
+  if (!['contesto', 'interesado', 'no', 'volver'].includes(resultado)) return { ok: false, error: 'Resultado inválido' }
+  if (resultado === 'volver' && (!volver || isNaN(Date.parse(volver)))) return { ok: false, error: 'Falta la fecha para volver a llamar' }
+  const TXT = { contesto: 'Contestó, sin decidir todavía', interesado: 'Interesado: siguiente paso mañana', no: 'Dijo que no por ahora', volver: `Volver a llamar el ${String(volver).slice(0, 10)}` }
+  const { createActivity } = await import('@/lib/leads-service')
+  await createActivity({ lead_id: leadId, type: 'nota', description: `📞 Llamada de reactivación: ${TXT[resultado]}${nota ? ` · ${nota.slice(0, 300)}` : ''}.`, metadata: { origen: 'llamada_reactivacion', resultado, volver: volver || null } })
+  const cambios: Record<string, unknown> = { ultimo_contacto: new Date().toISOString() }
+  if (resultado === 'volver') cambios.proximo_seguimiento = new Date(volver!).toISOString()
+  if (resultado === 'interesado') { cambios.proximo_seguimiento = new Date(Date.now() + DIA).toISOString(); cambios.temperature = 'caliente' }
+  await db.from('leads').update(cambios).eq('id', leadId)
   return { ok: true }
 }

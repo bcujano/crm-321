@@ -1576,6 +1576,20 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'No cuesta servidor ni IA. Con pocas inscripciones el azar domina: hacen falta unas 100 a 200 para decidir; antes sirve solo como pista.',
     ejemplo: 'Principal «En 3 tardes, tu primera IA bien instruida» y alternativa «Aprende a pedirle a la IA lo que tu negocio necesita»: 14 inscritos con la primera y 9 con la segunda.',
   },
+  pausa_plantillas: {
+    titulo: 'Seguimiento pausado',
+    que_es: 'Las plantillas automáticas de las secuencias de 321 no se están enviando. Cada lead se queda en el paso donde iba y sale desde ahí cuando se reanuda.',
+    de_donde: 'Byron la activó el 19-nov porque Meta rechaza las plantillas por un problema de pago de la cuenta de WhatsApp Business. Se apaga y se enciende con el botón «Ya pagué: reanudar».',
+    efecto: 'Nadie pierde su seguimiento, pero mientras dure la pausa a quien no escribió en las últimas 24 horas hay que llamarlo. El agente y las respuestas dentro de las 24 horas siguen normales.',
+    ejemplo: '«Seguimiento pausado: Meta sin pagar · 49 leads esperando»: al reanudar, esos 49 reciben su mensaje en orden.',
+  },
+  llamadas_reactivacion: {
+    titulo: 'Llamadas de reactivación',
+    que_es: 'Los leads grandes de abril a octubre (con $30.000 o más, o que llegaron a cotizado, videollamada o negociación) para que Byron los llame, con un guion de tres líneas.',
+    de_donde: 'Sale de la ficha de cada lead y del catálogo de 321: el guion usa el precio vigente del catálogo para lo que pidió, nunca el precio viejo que se le dio.',
+    efecto: 'Recupera ventas grandes que se quedaron sin seguimiento. Lo que anotes (contestó, interesado, no, volver a llamar) queda en su ficha y decide si vuelve a la lista.',
+    ejemplo: '«Bolívar Sánchez · $200.000 · casas container para trabajadores · Casa 60 de lujo en la Sierra: $40.809 + IVA».',
+  },
   cierre_del_dia: {
     titulo: 'Cierre de hoy',
     que_es: 'La lista de leads que valen la pena (calientes, calificados, en videollamada, cotizados o en negociación) y no tienen un siguiente paso con fecha, o llevan más de 3 días sin escribir, con qué hacer hoy con cada uno.',

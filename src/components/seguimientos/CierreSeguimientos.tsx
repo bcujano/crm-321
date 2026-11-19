@@ -4,16 +4,16 @@
 // Las cuentas y las reglas viven en lib/cierre.ts; aquí solo se muestran. Nada sale sin el toque de Byron.
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Loader2, Phone, Send, CalendarClock, AlertTriangle } from 'lucide-react'
+import { Loader2, Phone, Send, CalendarClock, AlertTriangle, PauseCircle, PlayCircle } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import ListaPro from '@/components/ListaPro'
 import { getAuthHeaders } from '@/lib/auth-context'
 import { toast } from '@/lib/toast'
-import type { FilaCierre } from '@/lib/cierre'
+import type { FilaCierre, FilaLlamada } from '@/lib/cierre'
 import type { Lectura } from '@/lib/hoy-lectura'
 
-type Datos = { filas: FilaCierre[]; resumen: { leads: number; conValor: number; total: number; texto: string }; whatsapp: { bloqueado: boolean; motivo: string | null } }
+type Datos = { filas: FilaCierre[]; resumen: { leads: number; conValor: number; total: number; texto: string }; whatsapp: { bloqueado: boolean; motivo: string | null }; pausa?: { pausada: boolean; motivo: string | null; desde: string | null; leadsEsperando: number } }
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const ETAPA: Record<string, string> = { contactado: 'Contactado', calificado: 'Calificado', cotizado: 'Cotizado', videollamada: 'Videollamada', negociacion: 'Negociación' }
 const telVisible = (t: string | null) => (t ? '+' + t.replace(/\D/g, '') : 'sin teléfono')
@@ -25,10 +25,17 @@ export default function CierreSeguimientos() {
   const [texto, setTexto] = useState('')
   const [fecha, setFecha] = useState('')
   const [trabajando, setTrabajando] = useState(false)
+  const [llamadas, setLlamadas] = useState<FilaLlamada[] | null>(null)
+  const [llamada, setLlamada] = useState<FilaLlamada | null>(null)
+  const [volver, setVolver] = useState('')
+  const [notaLlamada, setNotaLlamada] = useState('')
   const cargar = useCallback(async () => {
     try { const r = await fetch('/api/cierre', { headers: await getAuthHeaders() }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No se pudo armar la lista'); setD(j) } catch (e) { setError(e instanceof Error ? e.message : 'Error') }
   }, [])
-  useEffect(() => { cargar() }, [cargar])
+  const cargarLlamadas = useCallback(async () => {
+    try { const r = await fetch('/api/cierre?parte=llamadas', { headers: await getAuthHeaders() }); const j = await r.json(); if (r.ok) setLlamadas(j.llamadas || []) } catch { setLlamadas([]) }
+  }, [])
+  useEffect(() => { cargar(); cargarLlamadas() }, [cargar, cargarLlamadas])
   const abrir = (f: FilaCierre) => { setAbierta(f); setTexto(f.borrador); setFecha('') }
   const accion = async (cuerpo: Record<string, unknown>) => {
     setTrabajando(true)
@@ -36,8 +43,8 @@ export default function CierreSeguimientos() {
       const r = await fetch('/api/cierre', { method: 'POST', headers: { ...(await getAuthHeaders()), 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
       const j = await r.json()
       if (!r.ok || !j.ok) { toast.error(j.llamar ? `${j.error}: ${telVisible(j.llamar)}` : j.error || 'No se pudo'); return false }
-      toast.success(cuerpo.accion === 'enviar' ? 'Enviado. La entrega no se confirma: si no responde en 2 días, vuelve a la lista.' : 'Siguiente paso guardado')
-      setAbierta(null); await cargar(); return true
+      toast.success(cuerpo.accion === 'enviar' ? 'Enviado. La entrega no se confirma: si no responde en 2 días, vuelve a la lista.' : cuerpo.accion === 'reanudar' ? 'Plantillas reanudadas: lo que esperaba sale en orden en el siguiente pulso' : cuerpo.accion === 'llamada' ? 'Llamada anotada en la ficha' : 'Siguiente paso guardado')
+      setAbierta(null); setLlamada(null); setVolver(''); setNotaLlamada(''); await cargar(); if (cuerpo.accion === 'llamada') await cargarLlamadas(); return true
     } finally { setTrabajando(false) }
   }
 
@@ -61,6 +68,15 @@ export default function CierreSeguimientos() {
         <p className="text-sm text-text-muted">{d.resumen.conValor ? <>{usd(d.resumen.total)} en cotizaciones y presupuestos de {d.resumen.conValor} <Ayuda termino="valor_cierre" /></> : 'Ninguno tiene cotización ni presupuesto todavía.'}</p>
         {d.whatsapp.bloqueado && <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"><AlertTriangle size={14} /> WhatsApp bloqueado: {bloq} hay que llamarlos.</p>}
       </div>
+      {d.pausa?.pausada && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="font-semibold text-amber-900 inline-flex items-center gap-2"><PauseCircle size={16} /> Seguimiento pausado: Meta sin pagar · {d.pausa.leadsEsperando} leads esperando <Ayuda termino="pausa_plantillas" /></p>
+            <p className="mt-1 text-sm text-amber-800">Las plantillas de las secuencias esperan en su paso y no se pierden; lo que va dentro de las 24 h y el agente siguen normales.{d.pausa.desde ? ` En pausa desde el ${new Date(d.pausa.desde).toLocaleDateString('es-EC', { day: 'numeric', month: 'long' })}.` : ''}</p>
+          </div>
+          <button disabled={trabajando} onClick={() => { if (confirm('¿Ya pagaste Meta? Lo que espera sale en orden en el siguiente pulso.')) accion({ accion: 'reanudar' }) }} className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"><PlayCircle size={14} /> Ya pagué: reanudar</button>
+        </div>
+      )}
       <Lecturas items={lecturas} titulo="¿Qué dice la lista de hoy?" />
       <ListaPro<FilaCierre>
         id="cierre" items={d.filas} clave={(f) => f.leadId} nombrePlural="leads" buscar={(f) => `${f.nombre} ${f.paso}`}
@@ -76,6 +92,46 @@ export default function CierreSeguimientos() {
         acciones={(f) => <button onClick={() => abrir(f)} className="rounded-lg border border-border px-3 py-1.5 text-xs hover:bg-surface-hover">Ver mensaje</button>}
         vacio="No hay leads para cerrar hoy: todos tienen su siguiente paso con fecha."
       />
+
+      <div className="rounded-xl border border-border bg-white p-5">
+        <h3 className="font-semibold text-sm inline-flex items-center gap-2"><Phone size={14} /> Llamadas de reactivación <Ayuda termino="llamadas_reactivacion" /></h3>
+        <p className="mt-1 text-xs text-text-muted">Leads de abril a octubre con $30.000 o más, o en cotizado, videollamada o negociación. El guion lleva el precio vigente del catálogo, nunca el que se le dio antes.</p>
+        {!llamadas ? <div className="py-6 flex justify-center"><Loader2 className="animate-spin text-text-muted" /></div> : (
+          <ListaPro<FilaLlamada>
+            id="llamadas-reactivacion" items={llamadas} clave={(f) => f.leadId} nombrePlural="llamadas" buscar={(f) => `${f.nombre} ${f.pidio}`}
+            ordenInicial={{ columna: 'valor', desc: true }}
+            columnas={[
+              { id: 'nombre', titulo: 'Lead', orden: (f) => f.nombre, render: (f) => <div><Link href={`/leads/${f.leadId}`} className="font-medium hover:underline">{f.nombre}</Link><p className="text-[11px] text-text-muted">{telVisible(f.telefono)} · {ETAPA[f.etapa] || f.etapa}</p></div> },
+              { id: 'pidio', titulo: 'Qué pidió', render: (f) => <span className="text-xs">{f.pidio}</span>, ocultarMovil: true },
+              { id: 'valor', titulo: 'Valor que dio', alinear: 'der', orden: (f) => f.valor ?? -1, render: (f) => <span title={f.valorOrigen} className="tabular-nums">{f.valor == null ? 'Sin dato' : usd(f.valor)}</span> },
+              { id: 'ultimo', titulo: 'Último contacto', alinear: 'der', orden: (f) => f.ultimoContacto || '', render: (f) => <span className="text-xs">{f.ultimoContacto ? f.ultimoContacto.slice(0, 10) : '—'}</span>, ocultarMovil: true },
+            ]}
+            acciones={(f) => <button onClick={() => { setLlamada(f); setVolver(''); setNotaLlamada('') }} className="rounded-lg border border-border px-3 py-1.5 text-xs hover:bg-surface-hover">Guion y resultado</button>}
+            vacio="No hay leads grandes pendientes de llamada."
+          />
+        )}
+      </div>
+
+      {llamada && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-6" onClick={() => setLlamada(null)}>
+          <div className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl bg-white p-5" onClick={(e) => e.stopPropagation()}>
+            <p className="text-xs text-text-muted">{llamada.pidio} · {llamada.valor == null ? 'sin valor conocido' : `${usd(llamada.valor)} (${llamada.valorOrigen})`}</p>
+            <h4 className="mt-1 font-semibold">{llamada.nombre} · <a href={`tel:+${(llamada.telefono || '').replace(/\D/g, '')}`} className="text-accent">{telVisible(llamada.telefono)}</a></h4>
+            <ol className="mt-3 grid gap-2 text-sm list-decimal pl-5">{llamada.guion.map((g, i) => <li key={i}>{g}</li>)}</ol>
+            <p className="mt-2 text-[11px] text-text-muted">Precio: {llamada.precio.texto}.</p>
+            <textarea value={notaLlamada} onChange={(e) => setNotaLlamada(e.target.value)} rows={2} placeholder="Nota de la llamada (opcional)" className="mt-4 w-full rounded-lg border border-border p-2 text-sm" />
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {([['contesto', 'Contestó'], ['interesado', 'Interesado'], ['no', 'No por ahora']] as const).map(([r, t]) => (
+                <button key={r} disabled={trabajando} onClick={() => accion({ accion: 'llamada', lead_id: llamada.leadId, resultado: r, nota: notaLlamada })} className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-surface-hover disabled:opacity-60">{t}</button>
+              ))}
+            </div>
+            <div className="mt-3 flex items-center gap-2">
+              <input type="date" value={volver} onChange={(e) => setVolver(e.target.value)} className="flex-1 rounded-lg border border-border px-3 py-2 text-sm" />
+              <button disabled={trabajando || !volver} onClick={() => accion({ accion: 'llamada', lead_id: llamada.leadId, resultado: 'volver', volver: `${volver}T14:00:00Z`, nota: notaLlamada })} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-50"><CalendarClock size={14} /> Volver a llamar</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {abierta && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-6" onClick={() => setAbierta(null)}>
