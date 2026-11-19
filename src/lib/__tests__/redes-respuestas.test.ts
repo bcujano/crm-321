@@ -256,6 +256,15 @@ describe('antes del setter (privados de 321)', () => {
     expect(noResponder('¿Me envían sus precios?')).toBe(null)
     expect(noResponder('Gracias por la info, me interesa')).toBe(null)
   })
+  // Caso real 2026-11-19 17:39 UTC (321, IG DM): otra cuenta mandó en frío su recurso con enlace («Aquí tienes cómo tengo montado el
+  // equipo de IA… y la plantilla para que hagas tu cuenta https://…») y una pregunta de enganche; llegó a la IA (fallo por OpenAI sin créditos).
+  it('el recurso con enlace que otra cuenta manda en frío no se responde', () => {
+    expect(noResponder('Muy buenas crack!! Aquí tienes cómo tengo montado el equipo de IA en la oficina, qué hace cada uno y la plantilla para que hagas tu cuenta\nhttps://ericgorriz.com/recursos/ahorro/\n\nY tú si pudieras quitarte un trabajo de encima mañana, cuál sería?')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Te dejo mi plantilla gratis: https://ejemplo.com/plantilla')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('¿Tienen una plantilla de contrato de arriendo?')).toBe(null)
+    expect(noResponder('Aquí tienes la foto de mi terreno https://maps.app.goo.gl/abc')).toBe(null)
+    expect(noResponder('Quiero algo como esto https://instagram.com/p/xyz')).toBe(null)
+  })
   // Caso real 2026-11-18 22:39 UTC (Byron Cujano, IG DM): el setter de otra cuenta escribió «Acabo de ver que comentaste mi reel…»; la
   // ruta llamó a la IA antes del control fijo, OpenAI estaba sin créditos y quedó como «fallo» con aviso a Byron de responderle a un bot.
   // `/api/meta/responder` ahora mira `noResponder` antes de la IA; esto fija que el mensaje real se reconoce sin IA.

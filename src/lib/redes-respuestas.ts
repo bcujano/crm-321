@@ -101,7 +101,9 @@ const RECLAMO = /(\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b[^.?!]{0,60}\b(publi
 // «… sin autorización», «no pueden utilizar las fotos» y «esas fotos son de @cuenta»: mismo reclamo (Hawkay en 321, 2026-11-07 tarde)
 // Respuesta automática de otro negocio (su lista de precios o su mensaje de ausencia): un cliente no le dice a la marca «gracias por tu
 // interés» ni «te envío nuestros precios». Contestarle es hablar con otro bot y en su voz (casos 321/Hawkay Ecostays y Byron Cujano, 2026-11-07)
-const AUTO_NEGOCIO = /(gracias por (tu|su) inter[eé]s|(en este momento|ahora mismo|por el momento|por ahora) no (podemos|puedo) (responder|atender|contestar)|(nos pondremos|me pondr[eé]) en contacto contigo|te (responderemos|contestaremos|atenderemos) (a la brevedad|pronto|en breve)|te (env[ií]o|paso|dejo|compartimos|enviamos) nuestr[ao]s (precios|tarifas|cat[aá]logo|men[uú]))/i
+/** Otra cuenta que entrega su recurso en frío (plantilla, guía, recurso…); cuenta solo si además trae un enlace (caso 2026-11-19). */
+const RECURSO_FRIO = /\b(aqu[ií] (tienes|te va|va)|te (dejo|paso|comparto|env[ií]o) (mi|la|el|una|un|tu)|(mi|la|una) (plantilla|gu[ií]a) (gratis|gratuita|para que))\b[^?]{0,140}\b(plantillas?|gu[ií]as?|recursos?|ebooks?|masterclass|training|checklist|tutorial)\b/i
+const AUTO_NEGOCIO =/(gracias por (tu|su) inter[eé]s|(en este momento|ahora mismo|por el momento|por ahora) no (podemos|puedo) (responder|atender|contestar)|(nos pondremos|me pondr[eé]) en contacto contigo|te (responderemos|contestaremos|atenderemos) (a la brevedad|pronto|en breve)|te (env[ií]o|paso|dejo|compartimos|enviamos) nuestr[ao]s (precios|tarifas|cat[aá]logo|men[uú]))/i
 // En un privado, un saludo que trae algo más («Hola en la playa») es alguien que busca algo, no cortesía (caso 321, 2026-11-05)
 // Una risa («jaja», «jsjs», «xd») tampoco es un tema (caso Byron Cujano, 2026-11-15: «Jaja» → 4 frases de venta)
 const SALUDO = /(?<!\p{L})((ja|je|ji|js|ha|he)+[jash]?|xd+|lol|hola|holi|buen[oa]s?|d[ií]as|tardes|noches|saludos|muchas|mil|gracias|ok|okey|listo|perfecto|genial|bendiciones|igualmente|a ti|a usted|amig[oa]s?|equipo)(?!\p{L})/giu
@@ -207,7 +209,7 @@ export function filtrarReferente(crudo: string, m: MarcaRedes, dueno = false): {
 /** Spam o mensaje automático de otra cuenta: no se responde por ningún camino (ni la voz de la marca ni el setter de 321). */
 export function noResponder(entrante: string): string | null {
   if (SPAM.test(entrante)) return 'spam de promoción'
-  if (BOT_AJENO.test(entrante) || AUTO_NEGOCIO.test(entrante)) return 'mensaje automático de otra cuenta'
+  if (BOT_AJENO.test(entrante) || AUTO_NEGOCIO.test(entrante) || (RECURSO_FRIO.test(entrante) && /https?:\/\//i.test(entrante))) return 'mensaje automático de otra cuenta'
   return null
 }
 
