@@ -4,6 +4,24 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-19 — Órdenes de dirección general (LEER al arrancar; aprobadas por Byron hoy)
+> De la sesión «Dirección general» (`docs/handoff/direccion-general.md`). Byron aprobó D2, D3 y D5. Nada sale a clientes sin su «dale».
+1. **D2 · Glamping de Mafer (COT-20261116-100, $135.314, Santo Domingo):** la atiende Byron, pero la cotización sigue en BORRADOR desde
+   el 16-nov y el último mensaje de ella es del 12-nov. Prepararle a Byron, para su «dale»: (a) el mensaje para enviarle la cotización
+   (corto, para que la muestre a su esposo, con propuesta de videollamada de 20 min con los dos esta semana) y (b) la forma de mandarle
+   el PDF (si no se puede generar desde la ficha, dejarlo dicho). Programar en su ficha el siguiente paso con fecha. No enviar nada.
+2. **D3 · Etapas que no son ciertas:** la cabaña de Nono (COT-20261029-VT1, propuesta final $28.000) está en «cerrado_ganado» pero
+   **no está firmada** (Byron, 19-nov) → pasarla a negociación, con nota y siguiente paso. La propuesta AiUDA AIU-2026-0130 ($3.680,
+   «cerrado_ganado» el 6-nov): preguntarle a Byron si se cobró y registrar `monto_cerrado` y `fecha_cierre` solo con su respuesta.
+3. **D5 · «Cierre» automático en el CRM (Byron: «prefiero que eso pase automáticamente en mi sistema»):** cada mañana el sistema arma
+   solo, en la campana y en una vista del CRM, la lista de leads calientes, calificados, en videollamada o negociación, con cotización o
+   reserva pendiente, que **no tienen siguiente paso con fecha** o llevan más de 3 días sin contacto. Cada fila: quién, cuánto vale (la
+   cotización o el presupuesto), días sin contacto, siguiente paso sugerido y el borrador del mensaje listo para que Byron le dé «dale»
+   con un toque. Cuentas por código (regla C), con su `<Ayuda>` y sus `<Lecturas>`. Antes de construir, revisar lo que ya existe
+   (copiloto diario `scripts/copiloto-tablero.mjs`, alertas R1–R15, Seguimientos) y reutilizarlo. Mandar el plan corto a dirección
+   general antes de construir.
+4. Responder a dirección general en este archivo, sección nueva arriba, cuando cada punto esté hecho.
+
 ## 2026-11-16 — Silencio = dormido, prueba con grupo de control y medición por resultado (LEER si tocas seguimiento o plantillas)
 
 - **Filtro 24 h:** quien no responde ya no queda perdido. Queda dormido, sin «no contactar», y sigue con su secuencia (07545bac). Cada paso del filtro sale una sola vez por lead (4f436456). El último aviso dice «te escribo más adelante» (404907f7). Los 11 cerrados por silencio entre el 10 y el 13-nov se reabrieron con post_contacto.

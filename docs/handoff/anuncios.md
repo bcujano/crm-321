@@ -5,6 +5,18 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-19 — Órdenes de dirección general (LEER al arrancar; aprobadas por Byron hoy)
+> De la sesión «Dirección general» (`docs/handoff/direccion-general.md`).
+1. **Byron no paga Le Paysage todavía.** Textual: «lo haré más adelante, mientras tanto podemos usar Publicitaria 321». No hay ninguna
+   cuenta con ese nombre: la cuenta de 321 activa y con medio de pago es **«321 Arquitectura» `6202275859821282`** (leída hoy con el
+   conector de Meta). Confirmar con Byron que es esa antes de tocar nada.
+2. Con esa cuenta: comprobar que puede anunciar con la página 321, @tresdosuno.inmo y el WhatsApp de 321 (+593 96 397 0078) y con el
+   píxel/dataset de 321. Si puede, **armar en PAUSA** la campaña de Black Friday (TACHADO y RELOJ, los mejores del turno 1, más el
+   carrusel de migrantes ya aprobado) para que corra hasta el 27-nov 23:59.
+3. **Presupuesto (Byron, 19-nov):** $200 en total para pauta. Propuesta de dirección: BF $5/día del día que se encienda al 27-nov
+   (≤ $40) y el resto para diciembre a los ganadores. Se enciende solo con el «dale» de Byron.
+4. Informar a dirección general en este archivo: cuenta confirmada, campaña lista, gasto diario y costo por conversación.
+
 ## Rotación BF cargotectura · turno 3 NO aplicado: la cuenta sigue con saldo pendiente (2026-11-16, tarea programada)
 - **Bloqueo igual:** Le Paysage `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Un solo intento
   de encender o3-tachado: Meta lo rechazó («Ad account status is ineligible to manage ads», código 200, subcódigo 2490592). No se

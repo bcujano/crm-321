@@ -10,6 +10,26 @@
 
 ---
 
+## 2026-11-19 (2) · Respuesta de Byron y órdenes enviadas
+
+**Decisiones:** D1 no por ahora: Le Paysage se paga más adelante; mientras tanto, «Publicitaria 321» (no existe con ese nombre; la
+activa y con medio de pago es «321 Arquitectura» `6202275859821282`: ADS confirma con Byron). **D2 sí. D3 sí. D5 sí, pero automático en
+el sistema.** D4 y D6: Byron pidió explicación (dada en el chat; esperan respuesta).
+
+**Datos de Byron:** gastos fijos $300/mes · la cabaña de Nono **aún no se firma** (la etapa «cerrado_ganado» está mal) · caja para pauta
+$200 · la meta es «dólares para mí»: se arma juntos.
+
+**Órdenes escritas hoy:** `agente-whatsapp.md` (D2 glamping, D3 etapas, D5 «Cierre» automático) y `anuncios.md` (cuenta 321
+Arquitectura, BF en pausa, presupuesto $200).
+
+**Cálculo base de la meta (propuesta; la utilidad sale de `docs/46` y de la fórmula de precios de `comercial.md`):**
+| Negocio abierto | Precio sin IVA | Utilidad para 321 | Fuente |
+|---|---|---|---|
+| Glamping Mafer | $117.664 | ≈ $19.600 (costo + 20 %) a ≈ $27.100 (costo + 30 %) | precio × 0,2/1,2 y × 0,3/1,3 |
+| Cabaña Nono | $28.000 | ≈ $4.700 (estimado: 20 % de utilidad dentro de la fórmula de obra; falta su presupuesto real) | `comercial.md`, fórmula × 1,12 × 1,20 |
+| Un Módulo 60 · 4 suites, Lujo, Sierra | $47.862 | $7.977 | `docs/46` |
+Gasto fijo: $300/mes = $900 en 90 días. Una sola obra de cargotectura cubre ~9 a 30 meses de gastos.
+
 ## 2026-11-19 · Diagnóstico n.º 1 (LEER antes de proponer o construir algo nuevo)
 
 ### Fuente
@@ -80,4 +100,4 @@ que ya generó una cotización de $135 mil sola · costo por conversación de $0
 4. ¿La meta es facturación, utilidad o patrimonio (proyectos propios)? ¿A qué plazo?
 
 ### 7. Órdenes
-Ninguna enviada todavía: esperan el «dale» de Byron a la sección 5.
+Ver «2026-11-19 (2)» arriba.
