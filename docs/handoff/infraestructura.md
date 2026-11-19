@@ -78,7 +78,34 @@ arregla cuando Byron lo pida.
   Avisado a dirección general. Lo resuelve Byron en platform.openai.com → Billing.
 - Arreglo propio: 7496f96e dejó la revisión automática en rojo (ruta con sesión con `getServiceClient()`); corregido en 51b67196, en verde.
 - Las tareas de Claude **siguen encendidas** hasta que Byron vea cada reemplazo en su dashboard y dé permiso para apagarlas.
-- Sigue: plan corto de las excepciones como trabajos del estudio local (orden de dirección de arriba).
+- SQL 111 (aún sin pegar, fe355600): la lectura de anuncios también lee «321 Arquitectura» (6202275859821282), que se usará para BF. El
+  apagado del 28-nov ya revisa todas las cuentas a las que llega el token (incluida esa): no hace falta agregarla.
+
+### Plan corto: las dos excepciones como trabajos del estudio local (para dirección general; NO construido)
+**Cómo toma trabajo hoy el estudio** (`postpro-321/motor/estudio_local.py`): sondea Supabase cada 10 s y reclama cambiando el estado
+(`publicaciones_programadas` por_generar → generando; luego estilos y referencias en `estudio_biblioteca`), un trabajo a la vez, con
+latido en `estudio_estado` y un vigilante que lo reinicia. Ya tiene Playwright y Chrome (los usa el carrusel).
+1. **Sin choque con los renders:** los dos trabajos nuevos van al FINAL de ese orden (solo si no hay pieza, estilo ni referencia) y
+   una vez al día en hora tranquila (p. ej. 5:00–7:00). El estudio sigue haciendo una cosa a la vez; el reinicio sigue la regla 7.
+2. **Guardados de Instagram:** Playwright con un perfil de navegador propio en esa PC (Byron inicia sesión una vez, a mano, en cada
+   cuenta). Corre el mismo `scripts/guardados/leer-guardados.js` dentro de la página y manda a `POST /api/marketing/guardados` (ya existe).
+   Límites de hoy: una lectura por cuenta y por día, tope 40, se para tras 6 ya conocidos, ≥1 min entre cuentas, se detiene ante 429
+   o «espera unos minutos». Solo lee: nunca da me gusta, sigue ni comenta.
+3. **Biblioteca de anuncios de Meta:** la cola ya existe (`radar_busquedas`, estado `pendiente`). Un cron del CRM deja cada día las
+   búsquedas por marca y pilar (USA primero, términos que no se repiten) y también entran las que pide Byron desde el Radar. El estudio
+   las toma, abre la Biblioteca pública (facebook.com/ads/library) con Playwright, lee los resultados y los guarda con la misma lógica
+   de `radar-anuncios-guardar.mts`. Tope: ≈ 10 búsquedas al día, 20–40 s entre cada una. **Riesgo:** depende de la página de Meta; si
+   Meta la cambia, se rompe hasta que se ajuste.
+4. **Sesión vencida o desafío:** si sale la página de inicio de sesión o una verificación, el trabajo se detiene sin reintentar,
+   escribe `estudio_estado` → `guardados: sesion_vencida` (o `biblioteca: bloqueada`) y Marketing → Radar lo muestra con «inicia sesión
+   otra vez en la PC del estudio». Sin campana.
+5. **Riesgo para las cuentas:** automatizar una sesión de Instagram va contra sus condiciones; con una lectura diaria, pausas y solo
+   lectura el riesgo es bajo, pero no es cero (puede pedir verificación). Por eso va con un perfil aparte y se detiene ante la primera señal.
+6. **Alternativas de pago (no contratar; precios de memoria, a verificar antes de decidir):** Biblioteca de anuncios → raspadores por
+   uso como Apify (pocos dólares al mes con este volumen) o APIs como SearchApi/ScrapeCreators (≈ $20–50/mes). Guardados → **no hay
+   alternativa de pago**: son privados y solo se leen con la sesión de Byron.
+7. **Dueño y esfuerzo:** el código es del estudio (`postpro-321`, área Marketing/estudio) y su reinicio lo hace una sola sesión. Se
+   construye con esa sesión, ≈ 1 día de trabajo. Mientras tanto las dos tareas siguen en Claude.
 
 ## 2026-11-13 · Migración a R2 CERRADA: Storage de Supabase de 3,97 GB a 131 MB
 - **Qué se hizo (con el «Sí, reescribe» de Byron):** (1) Fábrica de reels ya escribe a R2 y su cola quedó con 0 direcciones de Supabase; (2) reescribí las URLs `…supabase.co/storage/v1/object/public/{ai-generated-ads,academy-medios}/` → `${R2_PUBLIC_URL}/<bucket>/` en **459 filas**: `publicaciones_programadas` 73, `publicaciones_eventos` 179, `estudio_biblioteca` 207 (0 fallos; solo cambia el prefijo, la ruta es la misma); (3) borré de Supabase **2.255 archivos / 3.836 MB** de `ai-generated-ads`, cada uno verificado en R2 con el mismo tamaño y sin ninguna referencia (ni URL ni ruta) en las 130 tablas.
