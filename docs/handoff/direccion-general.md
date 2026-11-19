@@ -10,6 +10,17 @@
 
 ---
 
+## Pendientes de Byron (lista viva; se quita la línea cuando se resuelve)
+- **Páginas para monetizar (TikTok, IG, FB, YT):** Byron: «el tema de las páginas lo resuelvo y te aviso» (19-nov). Mientras tanto, nadie
+  abre cuentas. Insumo: §«2026-11-19 (11)».
+- **OpenAI sin crédito:** Byron: «espera». Los agentes de WhatsApp e Instagram no contestan desde el 16-nov.
+- **Meta (Le Paysage) sin pagar:** «más adelante». Pauta y plantillas de WhatsApp detenidas; el seguimiento está en pausa sin perder su lugar.
+- **SQL 111** (`sql/111_rutinas_informes.sql`): pegar en Supabase y revisar los dashboards; después, permiso para apagar las tareas de
+  Claude que ya tienen reemplazo.
+- **Reconectar el conector de n8n.**
+- **Confiar en el repositorio `postpro-321`** en Claude Desktop para abrir la sesión «estudio sin plan de Claude».
+- Texto de cobro de VIP Laundry: lo envía Byron.
+
 ## 2026-11-19 (12) · Byron: «dale. todo se debe dejar hecho, nada para el 3 de diciembre ni ninguna otra fecha»
 - Pauta mínima: **$150/mes confirmado** (fila `PAUTA_MINIMA` en `catalogo_aiuda`, hecho por COMERCIAL, 995110fb).
 - Sesiones nuevas, ahora: cláusula de pauta mínima en Creator (`bcujano/creator`) · panel de retorno del cliente en VIP Laundry
