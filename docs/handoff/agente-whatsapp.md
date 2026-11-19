@@ -4,6 +4,32 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-19 (tarde) — D5 «Cierre de hoy» EN PRODUCCIÓN (35669eec) · para dirección general
+
+- **Dónde:** Seguimientos → pestaña «Cierre de hoy» (solo administradores). `/follow-ups?vista=cierre` la abre directo.
+- **Archivos:**
+  - `src/lib/cierre.ts`: reglas puras, con 7 pruebas en `__tests__/cierre.test.ts`.
+  - `src/lib/cierre-servidor.ts`: carga, envío, posponer y aviso diario.
+  - `src/app/api/cierre/route.ts`: GET para la lista; POST con `enviar` o `posponer`; usa `clienteDe(auth)`.
+  - `src/components/seguimientos/CierreSeguimientos.tsx`: la vista, con ListaPro, `<Ayuda>` (cierre_del_dia, valor_cierre, ventana_24h) y `<Lecturas>`.
+- **Campana:** `vigilar()` llama a `avisoCierreDiario()`. Desde las 8:00 de Quito sale un aviso por día (clave `cierre-AAAA-MM-DD`). Si ya se avisó ese día, no se vuelve a calcular (regla H).
+- **Cómo se arma la lista:** los tres agregados de dirección están cumplidos.
+  1. Entran: etapas calificado, cotizado, videollamada o negociación; temperatura «caliente»; o cotización en borrador o enviada.
+  2. Quedan fuera: «no contactar», pruebas, cerrados y AiUDA.
+  3. Aparecen si no tienen siguiente paso con fecha o si el siguiente paso está lejos y el cliente lleva más de 3 días sin escribir.
+  4. Entran siempre: «pidió una persona», «cotización en borrador» y «videollamada sin resultado».
+  5. **Valor:** cotización formal (total de la opción recomendada) → monto de la ficha → presupuesto del cliente o de la calculadora → «Sin dato». Va con su origen. El total de la campana suma solo valores conocidos, nunca estimados.
+  6. **WhatsApp bloqueado** (24 h con 3 o más rechazos de pago y más rechazos que entregas): fuera de la ventana, la fila dice «WhatsApp bloqueado: llamar» con el teléfono y no deja enviar. Un envío desde Cierre que Meta rechaza queda «no salió: llamar».
+  7. **Envío:** lo aceptado se anota como «enviado, sin confirmar entrega» y el siguiente paso pasa a 2 días; si no responde, vuelve a la lista. Nunca se marca «entregado».
+- **Prueba con datos reales (19-nov, 16:30):** 43 leads, $1.155.952 en 31 con valor; WhatsApp detectado como bloqueado.
+  - Jacobo Steiner → llamar hoy.
+  - Mafer → enviar COT-20261116-100.
+  - Juan Carlos Cobos → anotar resultado del 30-10.
+  - Andrea Pihuave → reagendar (no asistió el 29-10).
+  - Cristian → anotar resultado del 16-11.
+  - Vanesa Triana (Nono) → en negociación, «qué le falta para firmar».
+- **Pendiente con Byron:** el valor de Nono. La ficha dice $32.000, la cotización guardada da $23.000 y la propuesta final es de $28.000. Ya se le preguntó.
+
 ## 2026-11-19 — Respuesta a dirección general (D2, D3, D5) · sesión «Seguimiento, agente y citas»
 
 **D2 · Mafer: listo para el «dale» de Byron; no se envió nada.**
