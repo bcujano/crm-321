@@ -10,6 +10,18 @@
 
 ---
 
+## 2026-11-19 (13) · Plan en dólares aprobado, medidas sobre el contenido y fábrica de clips
+- **Plan en dólares de Plan estratégico** (`plan-estrategico.md`, 19-nov tarde): aprobado. Hoy se ordena a CONTENIDO, ADS y
+  atribución: palabra clave por destino en toda pieza, contador de palabra clave por pieza, `citas` con pieza, regla anti-repetición,
+  embudo de ebooks, contenido «mi constructora funciona con este sistema» y canal de YouTube de videos largos (guiones). **Medida
+  inmediata:** los estilos que rinden menos de 0,5× en su cuenta (Infografía, Maqueta en corte, Editorial, piezas sin estilo) dejan
+  de producirse; su turno pasa a los que rinden. Las páginas temáticas nuevas quedan en espera (las resuelve Byron).
+- **Para Byron, según el cálculo de Plan estratégico:** con el setup cobrado en 24 meses, 4 instalaciones dejan unos $1.183/mes, no
+  $14.000. Los $20.000 a febrero salen con una obra de 321 o con un anticipo del 30–50 % en el setup. Además falta la fila «Sistema de
+  Gestión IA $3.500 + $150» en `catalogo_aiuda` (el más cercano figura en $12.000 + $650).
+- **Sesión nueva «Fábrica de clips y yapping»** (local_7c89caaa…): primero investigación con fuentes, después diseño para dirección,
+  después construcción. Debe funcionar sin el plan de Claude.
+
 ## Pendientes de Byron (lista viva; se quita la línea cuando se resuelve)
 - **Páginas para monetizar (TikTok, IG, FB, YT):** Byron: «el tema de las páginas lo resuelvo y te aviso» (19-nov). Mientras tanto, nadie
   abre cuentas. Insumo: §«2026-11-19 (11)».
