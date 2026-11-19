@@ -8,6 +8,123 @@
 
 ---
 
+## 2026-11-19 (tarde) · Plan en DÓLARES (19-nov → 17-dic) · ENTREGADO A DIRECCIÓN, sin órdenes todavía
+> Respuesta a la orden de dirección general de abajo. **Estado: propuesta para dirección y Byron. No se ha ordenado nada a CONTENIDO ni
+> a ADS.** Reemplaza al plan del 16-nov en lo que choque. Meta sin pagar → todo orgánico; Black Friday sin pauta.
+> Fuentes leídas hoy: `leads`, `citas`, `cobros`, `catalogo_aiuda`, `ebook_libros`, `ebook_productos`, `ebook_ventas`,
+> `academy_inscripciones`, `metricas_piezas`, `direccion-general.md`. Regla C: lo que falta se dice que falta.
+
+### 1. La cadena en dólares y lo que hoy se puede medir
+| Eslabón | Dónde se registra | Dato hoy | ¿Se mide por pieza? |
+|---|---|---|---|
+| Pieza | `publicaciones_programadas` + `metricas_piezas` | 313 piezas en noviembre (dirección) | Sí (alcance, guardados, compartidos) |
+| Conversación | comentario con palabra clave / DM / WhatsApp | **sin dato por pieza**: los comentarios con palabra clave no se cuentan en ninguna tabla | **No** |
+| Lead | `leads.pieza_codigo` | 3 leads con pieza (R-V9RP ×2, C-DVT4) desde el 15-oct | Parcial |
+| Reunión | `citas` | 5 citas creadas en noviembre (3 confirmadas, 2 canceladas) | **No**: `citas` no guarda la pieza de origen |
+| Venta ($) | `leads.monto_cerrado`, `cobros` | **0** ventas con monto; 0 cobros pagados; 0 en `ebook_ventas`; Academy 10 inscripciones, 0 pagadas | **No** |
+
+**Para cerrar la cadena faltan tres datos** (pedido a la sesión de atribución, no a contenido):
+1. **Contador de palabra clave por pieza:** cada comentario o DM con la palabra de una pieza = una fila (pieza, red, fecha, lead si se
+   crea). Sin esto no existe el indicador principal de contenido.
+2. **`citas` hereda `pieza_codigo` del lead** al agendarse.
+3. **`monto_cerrado` y `fecha_cierre` al cobrar** (dirección ya lo ordenó por cobros; sin eso, todo el embudo termina en «sin dato»).
+
+**Indicador principal semanal (por marca y por pieza):** conversaciones con palabra clave → leads calificados → reuniones → $ cobrados.
+El alcance × mediana pasa a indicador secundario (sirve para elegir estilo, no para decidir si una pieza sirvió).
+
+### 2. Cuánto hace falta para los $20.000 al 19-feb-2027 (cuentas, no promesas)
+| Fuente | Precio (origen) | Lo que entra a Byron | Cuántos |
+|---|---|---|---|
+| Sistema de Gestión IA (AiUDA, modelo Tech Montes) | Setup $3.500 a 24 meses + $150/mes (Byron, `direccion-general.md`) | **Caja real: $145,83/mes de setup + $150/mes = $295,83/mes por cliente**; valor del contrato a 24 meses: $7.100 | Meta 4 en 90 días |
+| Obra de cargotectura (321) | Módulo 60 · 4 suites · Lujo · Sierra $47.862 (`docs/46`) | Utilidad $7.977 (`docs/46`) | — |
+| Glamping Mafer / cabaña Nono (321) | $117.664 / $28.000 | ≈ $19.600–27.100 / ≈ $4.700 (dirección) | Ya abiertos |
+
+**Lectura:** si el setup se cobra a 24 meses, **4 instalaciones dejan $1.183/mes, no $14.000**. Con instalaciones escalonadas en 90 días,
+a febrero entran unos $2.000–3.500 de caja (depende de la fecha de cada firma). **Los $20.000 a febrero solo salen con una obra de 321
+cerrada** (una sola utilidad de Módulo 60 ya son $7.977) **o con setups cobrados de contado o con anticipo.**
+Propuesta para Byron (decide él): ofrecer el setup con **anticipo del 30–50 %** o descuento por pago de contado. Así 4 instalaciones sí
+mueven la meta. El contenido no cambia el precio: cambia cuántas reuniones hay.
+Nota de precio único: el «Sistema de Gestión IA a $3.500 + $150» **no existe en `catalogo_aiuda`** (el paquete más cercano, CRM IA
+Gerencial, figura en $12.000 + $650). Falta una fila con ese precio para que agente, Creator y piezas lean el mismo número.
+
+### 3. Qué publica cada marca y con qué fin en dólares
+**Regla para las tres: toda pieza cierra con UNA palabra clave** que abre la conversación con el agente de su marca (y el WhatsApp de su
+marca). La palabra se escoge por destino, no por pieza, para poder contarla:
+
+| Marca | Destino que cobra | Palabras clave (una por destino) | Mezcla semanal |
+|---|---|---|---|
+| **AiUDA** (estrella) | Diagnóstico → reunión con Creator → Sistema de Gestión IA | **SISTEMA** (quiero el sistema / diagnóstico) · **GUIA** (ebook gratis de IA) | 7 reels (18:00) · 3 carruseles · historia diaria con el reel |
+| **Byron** | Reunión con Byron (consultoría IA y desarrollo inmobiliario) | **SISTEMA** (IA, mismo agente y WhatsApp de AiUDA) · **PROYECTO** (desarrollo inmobiliario → 321) | 7 reels (19:00; propuesta: 4 IA / 3 inmobiliario, hoy la ficha dice 2 de 3 inmobiliario) · **PROYECTO** llega al WhatsApp de Byron (el de AiUDA): falta decidir si el agente lo pasa al de 321 · 3 carruseles · historias |
+| **321** (sube) | Calculadora de cargotectura → videollamada → reserva $600 / obra | **CASA** (calculadora y llamada de cargotectura) · **SUITE** (Split y diseño) · **TERRENO** (aportantes y desarrollo) | 14 reels (12:00 y 20:00, Plantas sigue de motor) · 7 carruseles · historias BF hasta el 27-nov · noticias (solas) |
+
+Contenido que vende el Sistema de Gestión IA (Byron y AiUDA), con prueba:
+1. **«Mi constructora funciona con este sistema»** (Byron, primera persona): pantallas reales del CRM de 321 haciendo un trabajo con
+   cifra medida (respuesta a un lead a las 2 a. m., cotización en minutos). Las cifras salen del sistema, no del guion.
+2. **Demostraciones con cifra** (AiUDA): el patrón que ya rindió 8,9× («practicante dentro de tu Excel») y 5,2× («1 min 43 s»).
+3. **Casos de clientes** (Tech Montes, Fagal, VIP Laundry…): **solo con acta, autorización escrita y métricas** (`docs/47` §5). Hoy
+   ninguno tiene las tres completas en el CRM → **sin casos publicables** hasta que Byron las consiga. Primero: Tech Montes.
+4. **El dolor del dueño** («no sé qué hace mi equipo», «los leads se enfrían») resuelto por una pieza del sistema.
+
+321 sube (mismo volumen: 2 reels y 1 carrusel al día, más conversaciones por pieza): Plantas sigue a las 20:00 con 1 de cada 3 sobre
+cargotectura (orden del 16-nov, ya aplicada por CONTENIDO); el reel de las 12:00 queda para obra bien hecha y servicios, con CASA,
+SUITE o TERRENO. «Sube» = más conversaciones por pieza, no más piezas: la fábrica ya publica 313 al mes.
+
+### 4. Páginas nuevas para monetizar con la fábrica de reels (investigado el 19-nov-2026)
+| Red | ¿Paga por vistas a una cuenta de Ecuador? | Requisitos | Cuánto paga | Fuente |
+|---|---|---|---|---|
+| **YouTube** | **Sí** (Ecuador en la lista oficial del Programa de Socios) | Nivel 1: 500 suscriptores + 3 videos en 90 días + 3.000 h o **3 M de vistas de Shorts en 90 días** (membresías, Super Thanks). Anuncios: 1.000 suscriptores + 4.000 h o **10 M de vistas de Shorts en 90 días** | Shorts: el creador se queda el 45 %. RPM con audiencia de Ecuador **$0,10 por 1.000 vistas** (terceros, Dynamoi, nov-2025→nov-2026); otra fuente da $0,50–1,50 (El Diario, terceros, sobre todo videos largos) | [YPP países](https://support.google.com/youtube/answer/7101720?hl=en) · [requisitos](https://support.google.com/youtube/answer/13429240?hl=en) · [Shorts 45 %](https://support.google.com/youtube/answer/12504220?hl=es) · [Dynamoi EC](https://dynamoi.com/es/data/youtube-adsense-rpm/ec) |
+| **TikTok** | **No.** Creator Rewards no incluye Ecuador (fuente de terceros; la oficial no se pudo leer: confirmar en TikTok Studio) | — | LIVE con regalos sí funciona en Ecuador (1.000 seguidores) | [ttcalculator](https://ttcalculator.net/learn/creator-fund-countries/) · [El Diario](https://www.eldiario.ec/negocios/las-redes-sociales-pagan-en-ecuador-profesionales-optan-por-la-creacion-de-contenido-en-lugar-de-un-empleo-tradicional-28112025/) |
+| **Facebook** | Suscripciones **sí** (lista oficial). Pago por reels (Content Monetization): por invitación, **sin dato** de Ecuador | Suscripciones: 10.000 seguidores + 50.000 interacciones o 180.000 min en 60 días | RPM $0,50–3,00 (terceros) | [Suscripciones](https://creators.facebook.com/tools/subscriptions) · [Fast Track](https://creators.facebook.com/creator-fast-track) |
+| **Instagram** | Bonos de reels: **no** (solo EE. UU., cerrado). Suscripciones y regalos: **sin dato** para Ecuador | — | — | [ayuda IG](https://help.instagram.com/ipad-app/738469380549477) |
+
+**Lectura en dólares:** el pago por vistas desde Ecuador es casi solo YouTube y con audiencia ecuatoriana rinde poco. Supuestos escritos:
+llegar a 10 M de vistas de Shorts en 90 días (= ~111.000 vistas al día) con RPM $0,10 deja **≈ $1.000 por cada 10 M de vistas**. Hoy
+321, la cuenta más grande, tiene mediana de 461 de alcance por reel y su mejor reel llegó a 8.930: **ninguna cuenta nuestra está cerca
+del umbral**; el tiempo para llegar es **sin dato**. Si la audiencia fuera de EE. UU. el RPM sería mayor, pero no hay cifra para
+nuestro nicho. **Conclusión:** las páginas nuevas no se justifican por el pago por vistas sino como **embudo**: alcance gratis en cuatro
+redes que lleva a la palabra clave y al ebook. El pago de YouTube es un extra cuando llegue.
+
+**Propuesta (decide Byron; la fábrica ya produce estos reels, el costo extra es solo subirlos):**
+| Página nueva | Qué publica (sale de la fábrica) | Por qué | Embudo |
+|---|---|---|---|
+| **Plantas con humor** (sin marca, temática) en YouTube Shorts, TikTok, Facebook e Instagram | Distribución de casas y departamentos con humor (el estilo que más rinde: 2,74×, mejor reel 19,4×) | Tema universal en español: sirve a toda Latinoamérica, no solo a Quito | Palabra **CASA** → ebook de contenedores → 321 |
+| **IA que trabaja por ti** (temática) en las cuatro redes | Demostraciones con cifra medida (el patrón de 8,9× y 5,2× de AiUDA) | Audiencia de dueños de negocio en toda Latinoamérica | Palabra **GUIA** → ebook de AiUDA → Sistema de Gestión IA |
+Además: abrir **canal de YouTube** para las tres marcas actuales y subir ahí los mismos reels (hoy no existen en YouTube; es la única red
+que paga por vistas desde Ecuador). Reglas: cada página temática lleva a **una sola marca** (no se cruzan); sin marca de agua de otra.
+Medición a 30 días: seguidores, vistas y conversaciones con su palabra por página; si una página no trae conversaciones en 60 días,
+se cierra.
+
+### 5. Embudo de ebooks (de gratis a pagado), reusando el Estudio de ebooks y la Biblioteca de Academy
+Inventario real (`ebook_libros`): «Construye tu casa con contenedores en Ecuador» **listo** (31 páginas, costo $0,117, falta Hotmart);
+«Desarrollo inmobiliario para novatos» **en redacción**; «Haz millones con IA en Ecuador» **en esquema**. Ventas: 0.
+
+| Marca | Gratis (palabra clave → agente lo entrega → lead con datos) | $3–9 | Producto que cobra |
+|---|---|---|---|
+| **321** | «Casa con contenedores en Ecuador: decisiones clave» (ya listo) → palabra **CASA**; el agente pide ciudad, terreno sí/no, plazo | «Desarrollo inmobiliario para novatos» ($9, cuando se termine) | Obra de cargotectura / reserva $600 / aporte de terreno |
+| **Byron** | «Primero vendo, después construyo: el guion de llamada» (ya existe como regalo de los anuncios de Byron) → **PROYECTO** | «Haz millones con IA en Ecuador» ($9) — es de la línea IA: **se vende por AiUDA** | Consultoría / reunión con Creator |
+| **AiUDA** | «Guía: tu negocio con IA en 7 días» (nuevo, corto) → **GUIA**; el agente pide rubro, nº de empleados, qué usa hoy | Taller / curso de Academy (`academy_precios`) | Sistema de Gestión IA |
+
+Reglas del embudo: el ebook gratis **no se descarga de una página**: lo entrega el agente por WhatsApp después de 2 preguntas de
+calificación (así cada descarga es un lead con datos); el pagado va por Hotmart o el cobro del CRM y queda en `ebook_ventas`. Un ebook
+solo se escribe si su producto final existe y tiene precio en el catálogo. Congelamiento D4: lo único nuevo que se construye es la guía
+de AiUDA (contenido, no código).
+
+### 6. Calendario (4 semanas)
+| Semana | 321 | Byron | AiUDA |
+|---|---|---|---|
+| 19–23 nov | BF orgánico hasta el 27 (sin pauta) + CASA en todo | «Mi constructora funciona con este sistema» ×2 | Demostraciones con cifra; arranca SISTEMA |
+| 24–30 nov | Cierre BF 25–27 · 28-nov apagado · CASA y SUITE | PROYECTO + ebook del guion | GUIA (ebook gratis) en 3 piezas |
+| 1–7 dic | Servicios y aportantes (TERRENO) · Fiestas de Quito | Caso Tech Montes si Byron trae la autorización | SISTEMA: dolor del dueño |
+| 8–14 dic | Décimo tercer sueldo (entrada, papeles, planos) | Balance de un año construyendo con IA | Décimo: «una habilidad que ahorra horas» |
+
+### 7. Lo que necesita decisión de dirección / Byron antes de ordenar
+1. Anticipo o pago de contado del setup (sin eso, 4 instalaciones ≈ $1.183/mes, no $14.000).
+2. Fila del Sistema de Gestión IA ($3.500 + $150) en `catalogo_aiuda` (precio único).
+3. Palabras clave: SISTEMA, GUIA, PROYECTO, CASA, SUITE, TERRENO (una por destino).
+4. Pedido a atribución: contador de palabra clave por pieza y `pieza_codigo` en `citas`.
+5. Permiso de Tech Montes para publicar su caso.
+6. Abrir páginas nuevas (§4) y en cuáles.
+
 ## 2026-11-19 · Órdenes de dirección general (manda sobre este plan; LEER al arrancar)
 > De `docs/handoff/direccion-general.md`. Byron aprobó hoy el plan de contenido con cambios. Textual: «la unidad de medida son los
 > dólares, esto es un negocio» · «no quiero dejar de hacer contenido con 321 y debemos agregar más porque quiero hacer páginas de tktk,
