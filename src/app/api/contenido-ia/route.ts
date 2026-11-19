@@ -73,7 +73,9 @@ function parametrosDe(body: any) {
         publico: String(body.estrategia.publico || '').trim().slice(0, 200), dolor: String(body.estrategia.dolor || '').trim().slice(0, 200),
         llamada: ['comentar', 'whatsapp', 'enlace'].includes(body.estrategia.llamada) ? body.estrategia.llamada : 'comentar' } } : {}),
       // Lo adjuntado desde la Biblioteca del Estudio, ya resuelto (texto y enlaces), para que el agente no dependa de consultas extra
-      ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown; urls?: unknown; referente?: { obra?: unknown; cuenta?: unknown } | null }) => ({
+      ...(Array.isArray(body.adjuntos) ? { adjuntos: body.adjuntos.slice(0, 30).map((a: { clave?: unknown; tipo?: unknown; nombre?: unknown; texto?: unknown; url?: unknown; urls?: unknown; referente?: { obra?: unknown; cuenta?: unknown } | null }) => ({
+        // la ficha de la Biblioteca de donde sale (2026-11-19): la fábrica comprueba que esa referencia sea para esta cuenta
+        ...(typeof a.clave === 'string' && /^[0-9a-f-]{36}$/i.test(a.clave) ? { clave: a.clave } : {}),
         tipo: String(a.tipo || 'elemento').slice(0, 20), nombre: String(a.nombre || '').slice(0, 140), texto: String(a.texto || '').slice(0, 4000),
         url: typeof a.url === 'string' && /^https:\/\//.test(a.url) ? a.url.slice(0, 800) : undefined,
         // las láminas de un carrusel de referencia (2026-10-28)

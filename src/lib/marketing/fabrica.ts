@@ -4,6 +4,7 @@
 import { listarEntregables } from '@/lib/entregables'
 import { aplicarMarca, type Linea } from '@/lib/marketing/marcas'
 import { generarCodigo, tipoDeParametros } from '@/lib/marketing/atribucion'
+import { destinoDe, permitidaEn } from '@/lib/marketing/destino-referencia'
 
 export const MOTORES_FABRICA = ['hyperframes', 'remotion', 'carrusel']
 export const esDeFabrica = (p: { motor_imagen?: unknown }) => MOTORES_FABRICA.includes(String(p.motor_imagen || ''))
@@ -38,9 +39,26 @@ export async function prepararParaFabrica(db: Db, parametros: Record<string, unk
   // Solo estilos aprobados, y del tipo correcto (tabla única: estudio_biblioteca, tipo «estilo»)
   if (typeof parametros.estilo === 'string' && parametros.estilo) {
     const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>id_estilo', parametros.estilo).maybeSingle()
-    const ce = (est?.contenido || {}) as { estado?: string; kit?: string }
+    const ce = (est?.contenido || {}) as { estado?: string; kit?: string; cuentas?: string[] }
     if (ce.estado !== 'aprobado') return 'Ese estilo todavía no está aprobado'
     if ((ce.kit === 'carrusel') !== (parametros.motor_imagen === 'carrusel')) return ce.kit === 'carrusel' ? 'Ese es un estilo de carrusel, no de reel' : 'Ese es un estilo de reel, no de carrusel'
+    // Byron decide en qué cuentas se usa cada estilo (2026-11-19): fuera de ellas, no sale
+    if (permitidaEn(ce.cuentas, parametros.marca_id as string) === false) return `Ese estilo lo elegiste solo para ${await nombresDe(db, ce.cuentas!)}: elige otro estilo o agrega esta cuenta en la configuración del estilo`
+  }
+  // Y en qué cuentas aporta cada referencia (Biblioteca → Referencias): la referencia adjunta o el guardado que la pieza recrea
+  const ids = [...new Set([...(Array.isArray(parametros.adjuntos) ? (parametros.adjuntos as { clave?: string }[]).map((a) => a?.clave) : []), parametros.guardado_id]
+    .filter((x): x is string => typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x)))]
+  if (ids.length) {
+    const { data: refs } = await db.from('estudio_biblioteca').select('nombre,contenido').in('id', ids).eq('tipo', 'archivo')
+    for (const r of (refs || []) as { nombre: string; contenido: unknown }[]) {
+      const d = destinoDe(r.contenido)
+      if (permitidaEn(d?.cuentas, parametros.marca_id as string) === false) return `La referencia «${r.nombre.slice(0, 60)}» la elegiste solo para ${await nombresDe(db, d!.cuentas)}: quítala o agrega esta cuenta en su tarjeta`
+    }
   }
   return null
+}
+
+async function nombresDe(db: Db, ids: string[]): Promise<string> {
+  const { data } = await db.from('estudio_biblioteca').select('id,nombre').in('id', ids)
+  return ((data || []) as { nombre: string }[]).map((m) => m.nombre).join(', ') || 'otras cuentas'
 }

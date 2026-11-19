@@ -69,7 +69,7 @@ export default function CarruselesPage() {
     try {
       const r = await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
         origen: 'tema', linea: 'marca_personal', tipo: 'carrusel', motor_imagen: 'carrusel', tema: tema.trim(), formato, laminas, estilo: estilo || undefined, imagenes,
-        estrategia, adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave: _c, ...a }) => a), recrear_referencia: referencia ? true : undefined,
+        estrategia, adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave, ...a }) => ({ ...a, clave })), recrear_referencia: referencia ? true : undefined,
         etiquetas: etiquetas.length ? etiquetas : undefined, cuenta_ig: cuenta.ig || undefined, pagina_id: cuenta.pagina || undefined,
         marca_agua: marca.modo !== 'ninguna' ? marca : { ...marca, modo: 'texto' }, sin_marca_agua: marca.modo === 'ninguna' || undefined,
         requiere_aprobacion: true, plataformas: ['instagram'], fecha_programada: new Date().toISOString(),

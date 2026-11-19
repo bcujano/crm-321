@@ -37,10 +37,11 @@ function Seccion({ titulo, ayuda, children }: { titulo: string; ayuda?: string; 
 }
 const Lista = ({ xs }: { xs?: string[] }) => xs?.length ? <ul className="list-disc space-y-0.5 pl-4 text-[11px]">{xs.map((x, i) => <li key={i}>{x}</li>)}</ul> : null
 
-export function FichaReferencia({ it, onCerrar, adjuntado, alternar, recrearReel, recrearCarrusel, crearEstilo, ocupado }: {
+export function FichaReferencia({ it, onCerrar, adjuntado, alternar, recrearReel, recrearCarrusel, crearEstilo, ocupado, destino }: {
   it: ItemBiblioteca; onCerrar: () => void; adjuntado: boolean; alternar: () => void
   recrearReel?: (tema: string) => void; recrearCarrusel?: (tema: string) => void
   crearEstilo: (kit: 'reel' | 'carrusel') => void; ocupado: boolean
+  destino?: React.ReactNode   // a qué cuentas aporta y para qué tipo de contenido (2026-11-19)
 }) {
   const c = it.contenido as Record<string, unknown>
   const [analisis, setAnalisis] = useState<AnalisisReferencia | undefined>(c.analisis as AnalisisReferencia | undefined)
@@ -112,13 +113,16 @@ export function FichaReferencia({ it, onCerrar, adjuntado, alternar, recrearReel
           </div>
 
           <div className="flex min-w-0 flex-col gap-3">
+            {/* Byron decide a qué cuentas aporta (2026-11-19) */}
+            {destino && <Seccion titulo="Tu decisión sobre esta referencia">{destino}</Seccion>}
+
             {/* Todos los usos posibles */}
             <Seccion titulo="Úsala para" ayuda="usos_referencia">
               <div className="flex flex-wrap gap-1.5">
                 {recrearReel && <button type="button" onClick={() => recrearReel(temaBase)} className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white"><Film size={13} /> Hacer un reel con ella</button>}
                 {recrearCarrusel && <button type="button" onClick={() => recrearCarrusel(temaBase)} className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white"><GalleryHorizontalEnd size={13} /> Hacer un carrusel con ella</button>}
-                {esVideo && url && <button type="button" disabled={ocupado} onClick={() => crearEstilo('reel')} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs"><Wand2 size={13} /> Crear estilo de reel</button>}
-                {esCarrusel && <button type="button" disabled={ocupado} onClick={() => crearEstilo('carrusel')} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs"><Wand2 size={13} /> Crear estilo de carrusel</button>}
+                {esVideo && url && <button type="button" disabled={ocupado} onClick={() => crearEstilo('reel')} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs"><Wand2 size={13} /> Crear estilo de reel (con tu configuración)</button>}
+                {esCarrusel && <button type="button" disabled={ocupado} onClick={() => crearEstilo('carrusel')} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs"><Wand2 size={13} /> Crear estilo de carrusel (con tu configuración)</button>}
                 <button type="button" onClick={alternar} className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs ${adjuntado ? 'border-accent text-accent' : 'border-border'}`}><Paperclip size={13} /> {adjuntado ? 'Adjuntada al próximo pedido' : 'Adjuntar al próximo pedido'}</button>
               </div>
               <p className="mt-1.5 text-[10px] text-text-muted">«Hacer un reel» y «Hacer un carrusel» dejan el pedido armado arriba con esta pieza como referencia: eliges la cuenta y tocas Crear. Con el análisis listo, abajo tienes además ideas por marca, cada una con su botón.</p>

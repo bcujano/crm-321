@@ -7,6 +7,7 @@
 // estilo nuevo a la PC, uno por creador (si ya hay un estilo sacado de ese creador, no se crea otro). La producción continua toma los de
 // contenido como referencia a recrear (siguienteGuardado). Todo sale de datos: otra empresa lo usa con sus cuentas.
 import type { Db as DbTablas } from '@/lib/marketing/produccion-continua'
+import { destinoDe, permitidaEn } from '@/lib/marketing/destino-referencia'
 
 // Cliente de Supabase: tablas y Storage (los medios se copian a nuestro almacenamiento)
 type Db = DbTablas & { storage?: any }   // eslint-disable-line @typescript-eslint/no-explicit-any -- cliente de Supabase sin tipos de tablas
@@ -204,7 +205,7 @@ export async function pedirEstilos(db: Db, actor: string | null): Promise<string
   return pedidos
 }
 
-export interface GuardadoReferencia { id: string; nombre: string; url: string; urls?: string[]; texto: string | null; cuenta: string; tema: string; anuncio?: boolean; sirve?: SirveGuardado; motion?: boolean }
+export interface GuardadoReferencia { id: string; nombre: string; url: string; urls?: string[]; texto: string | null; cuenta: string; tema: string; tipos?: string[]; anuncio?: boolean; sirve?: SirveGuardado; motion?: boolean }
 /** ¿Lo puede usar la producción? Solo si sirve como idea, formato o anuncio. Sin clasificación nueva: solo si su tema es de los nuestros. */
 export const usableEnProduccion = (g: { tema: TemaGuardado; anuncio?: boolean; sirve?: SirveGuardado }) =>
   g.tema !== 'otro' || !!g.anuncio || !!g.sirve?.formato || !!g.sirve?.anuncio
@@ -236,16 +237,21 @@ export function sirveA(g: GuardadoInfo, marca: { cuenta: string; lineas: string[
 }
 
 /** El guardado de contenido más antiguo sin usar que le sirve a esta marca (reglas en `sirveA`). */
-export async function siguienteGuardado(db: Db, op: { cuentaMarca: string; lineas: string[]; tipo: 'reel' | 'carrusel'; excluir?: string[] }): Promise<GuardadoReferencia | null> {
+export async function siguienteGuardado(db: Db, op: { cuentaMarca: string; marcaId?: string; lineas: string[]; tipo: 'reel' | 'carrusel'; excluir?: string[] }): Promise<GuardadoReferencia | null> {
   const cuenta = limpiarCuenta(op.cuentaMarca)
   const formatos = op.tipo === 'reel' ? ['reel'] : ['carrusel', 'foto']
   const { data } = await db.from('estudio_biblioteca').select('id,nombre,tags,contenido').eq('tipo', 'archivo').contains('tags', ['guardado'])
     .is('contenido->guardado->>usado_en', null).order('created_at', { ascending: true }).limit(200)
-  const filas = (data || []) as { id: string; nombre: string; tags: string[]; contenido: { url: string; urls?: string[]; texto: string | null; cuenta: string; guardado: GuardadoInfo } }[]
+  const filas = (data || []) as { id: string; nombre: string; tags: string[]; contenido: { url: string; urls?: string[]; texto: string | null; cuenta: string; guardado: GuardadoInfo; destino?: unknown } }[]
   const cuentas = await cuentasQueGuardan(db)
+  // Lo que Byron decidió en la tarjeta (2026-11-19) manda: elegido para esta cuenta → sirve; para otras → no. Sin decidir: reglas automáticas.
+  const decide = (f: (typeof filas)[number]) => {
+    const d = permitidaEn(destinoDe(f.contenido)?.cuentas, op.marcaId)
+    return d === null ? usableEnProduccion(f.contenido.guardado) && sirveA(f.contenido.guardado, { cuenta, lineas: op.lineas }, cuentas) : d
+  }
   const sirve = filas.find((f) => !op.excluir?.includes(f.id) && f.contenido.guardado && !f.contenido.guardado.video_sin_copiar
-    && formatos.some((x) => f.tags.includes(x)) && usableEnProduccion(f.contenido.guardado) && sirveA(f.contenido.guardado, { cuenta, lineas: op.lineas }, cuentas))
-  return sirve ? { id: sirve.id, nombre: sirve.nombre, url: sirve.contenido.url, urls: sirve.contenido.urls, texto: sirve.contenido.texto, cuenta: sirve.contenido.cuenta,
+    && formatos.some((x) => f.tags.includes(x)) && decide(f))
+  return sirve ? { id: sirve.id, nombre: sirve.nombre, url: sirve.contenido.url, urls: sirve.contenido.urls, texto: sirve.contenido.texto, cuenta: sirve.contenido.cuenta, tipos: destinoDe(sirve.contenido)?.tipos,
     tema: sirve.contenido.guardado.tema, anuncio: !!sirve.contenido.guardado.anuncio, sirve: sirve.contenido.guardado.sirve, motion: sirve.contenido.guardado.clase === 'motion_graphics' } : null
 }
 
@@ -286,5 +292,6 @@ export function adjuntoDeGuardado(g: GuardadoReferencia) {
       ? `REFERENCIA DE FORMA: un post que Byron guardó por SU FORMA, no por su tema (habla de ${g.tema === 'otro' ? 'algo ajeno a esta cuenta' : g.tema}). Toma solo la estructura: cómo abre, el ritmo, cómo revela y cómo cierra. El tema lo eliges tú de los pilares de esta cuenta y nunca hablas del tema del original.`
       : 'REFERENCIA A RECREAR: un post que Byron guardó en Instagram porque le sirve a esta cuenta. Toma su idea, su ángulo y su remate y hazlo nuestro, con la voz del estilo y para el público de esta cuenta.',
       g.anuncio ? 'ES UN ANUNCIO DE OTRO NEGOCIO que Byron guardó para replicarlo al nuestro: copia su estructura, su gancho y su forma de pedir la acción, pero vendiendo lo que vende esta cuenta, con productos, precios y condiciones REALES de su catálogo (si no los tienes, sin cifras). Nunca la marca, el producto ni el precio del original.' : '',
+      g.tipos?.length ? `Byron la eligió para contenido de: ${g.tipos.join(', ')}. Haz la pieza de ese tipo.` : '',
       g.texto ? `Texto del original: ${g.texto.slice(0, 1500)}` : ''].filter(Boolean).join('\n') }
 }

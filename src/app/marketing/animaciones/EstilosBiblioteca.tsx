@@ -11,6 +11,8 @@ import VistaEstilo from '@/components/VistaEstilo'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
 import { lecturasEstilos, type EstiloLeido } from '@/lib/lecturas-estilos'
+import { CAMPOS_ESTILO, MODOS, marcasDeContenido, type ConfiguracionEstilo, type MarcaContenido } from '@/lib/marketing/destino-referencia'
+import { PanelEstilo } from './PanelEstilo'
 
 export interface VozEstilo {
   resumen?: string; md?: string; guion_original?: string; fuente?: string; duracion_s?: number; pps?: number[]; cierre?: string
@@ -20,7 +22,8 @@ export interface VozEstilo {
 export interface FilaEstilo {
   id: string; nombre: string; descripcion?: string | null; preview_url?: string | null; tags?: string[]; tipo: string
   contenido: { kit?: string; id_estilo?: string; estado?: string; ejemplo_url?: string; portada_url?: string; referencia_url?: string; referencia_urls?: string[]; ejemplo_urls?: string[]; kit_url?: string
-    progreso?: string; error?: string; notas?: string; indicaciones?: string; corta?: string; desde_estilo_reel?: string; voz?: VozEstilo }
+    progreso?: string; error?: string; notas?: string; indicaciones?: string; corta?: string; desde_estilo_reel?: string; voz?: VozEstilo
+    configuracion?: ConfiguracionEstilo; cuentas?: string[]; referencia_nombre?: string }
 }
 type Recientes = Record<string, { n: number; pps: number | null; frase_media: number | null; con_formula: number }>
 
@@ -50,9 +53,12 @@ function Md({ texto }: { texto: string }) {
   return <div className="space-y-1 text-[11px] leading-relaxed">{bloques}</div>
 }
 
-function Ficha({ f, rec, onCerrar, onCambio }: { f: FilaEstilo; rec?: Recientes[string]; onCerrar: () => void; onCambio: () => void }) {
+function Ficha({ f, rec, onCerrar, onCambio, marcas }: { f: FilaEstilo; rec?: Recientes[string]; onCerrar: () => void; onCambio: () => void; marcas: MarcaContenido[] }) {
   const c = f.contenido, voz = c.voz, aj = voz?.ajustes
   const [ocupado, setOcupado] = useState('')
+  const [editando, setEditando] = useState(false)   // panel de configuración (2026-11-19)
+  const cfg = c.configuracion
+  const modoTxt = (m?: string) => MODOS.find((x) => x.valor === m)?.texto || ''
   const [ajuste, setAjuste] = useState({ voz: aj?.voz || voz?.tts?.voz || '', tono: aj?.tono || voz?.tts?.tono || '', duracion_s: aj?.duracion_s || voz?.duracion_s || 0 })
   const estado = c.estado || ''
   async function accion(a: string, ok: string, extra: Record<string, unknown> = {}) {
@@ -106,7 +112,27 @@ function Ficha({ f, rec, onCerrar, onCambio }: { f: FilaEstilo; rec?: Recientes[
         {c.notas && <details className="mt-3 rounded-lg border border-border p-3"><summary className="cursor-pointer text-xs font-semibold">Cómo se afinó contra la referencia (vueltas de comparación)</summary>
           <p className="mt-2 text-[11px] text-text-muted">Tu PC comparó su reel con el original segundo a segundo, anotó las diferencias más grandes y corrigió. Así llegó a lo que ves.</p>
           <div className="mt-2 max-h-72 overflow-y-auto"><Md texto={c.notas} /></div></details>}
-        {c.indicaciones && <p className="mt-3 rounded-lg border border-border p-3 text-[11px]"><b>Lo que se pidió al crearlo:</b> <span className="text-text-muted">{c.indicaciones}</span></p>}
+        {/* Configuración del estilo (2026-11-19): qué quiso Byron de la referencia, a qué cuentas aplica; editable */}
+        <div className="mt-3 rounded-lg border border-border p-3">
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <p className="text-xs font-semibold">Configuración del estilo <Ayuda termino="configuracion_estilo" /></p>
+            <span className="text-[10px] text-text-muted">Cuentas: {c.cuentas?.length ? c.cuentas.map((id) => marcas.find((m) => m.id === id)?.nombre || 'marca borrada').join(', ') : 'todas'}</span>
+            <button type="button" onClick={() => setEditando(true)} className="ml-auto rounded-lg border border-border px-2 py-1 text-[11px]">{cfg ? 'Editar configuración' : 'Configurar'}</button>
+          </div>
+          {cfg ? (
+            <div className="grid gap-1 text-[11px] sm:grid-cols-2">
+              {CAMPOS_ESTILO.filter((k) => cfg.campos[k.clave]).map((k) => <p key={k.clave}><b>{k.titulo}</b>{cfg.campos[k.clave].modo ? ` · ${modoTxt(cfg.campos[k.clave].modo)}` : ''}{cfg.campos[k.clave].texto ? `: ${cfg.campos[k.clave].texto}` : ''}</p>)}
+              {cfg.no_copiar && <p className="text-red-700 sm:col-span-2"><b>No copiar:</b> {cfg.no_copiar}</p>}
+              {!!cfg.tipos?.length && <p className="sm:col-span-2"><b>Tipo de contenido:</b> {cfg.tipos.join(', ')}</p>}
+              {cfg.notas && <details className="sm:col-span-2"><summary className="cursor-pointer font-medium">Notas</summary><p className="mt-1 whitespace-pre-line text-text-muted">{cfg.notas}</p></details>}
+            </div>
+          ) : c.indicaciones ? <p className="text-[11px]"><b>Lo que se pidió al crearlo:</b> <span className="text-text-muted">{c.indicaciones}</span></p>
+            : <p className="text-[11px] text-text-muted">Sin configuración: tu PC lo hizo copiando la referencia con la regla de fidelidad.</p>}
+          {cfg && <p className="mt-1 text-[10px] text-text-muted">Al cambiarla se guarda en la ficha y en el encargo; el kit ya hecho cambia cuando pulsas «Rehacer el estilo». Las cuentas valen desde ya.</p>}
+        </div>
+        {editando && <PanelEstilo kit={c.kit === 'carrusel' ? 'carrusel' : 'reel'} titulo={`Configuración de «${f.nombre}»`} inicial={cfg || { campos: {}, cuentas: c.cuentas || [], notas: c.indicaciones }} marcas={marcas}
+          referencia={c.referencia_nombre} onCerrar={() => setEditando(false)} textoBoton="Guardar configuración"
+          onEnviar={async (nueva) => { await accion('configurar_estilo', 'Configuración guardada', { configuracion: nueva }); setEditando(false) }} />}
 
         {voz && (
           <div className="mt-3 grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-[1fr_2fr_90px_auto]">
@@ -136,6 +162,7 @@ function Ficha({ f, rec, onCerrar, onCambio }: { f: FilaEstilo; rec?: Recientes[
 
 export function EstilosBiblioteca({ items, busca, recargar }: { items: FilaEstilo[]; busca: string; recargar: () => void }) {
   const [abierto, setAbierto] = useState('')
+  const marcas = useMemo(() => marcasDeContenido(items.filter((i) => i.tipo === 'marca') as never), [items])
   const [rec, setRec] = useState<Recientes>({})
   const cargarRec = useCallback(() => { acaFetch<{ estilos: Recientes }>('/api/marketing/estudio', { body: { accion: 'voz_estilos' } }).then((r) => setRec(r.estilos || {})).catch(() => undefined) }, [])
   useEffect(() => { cargarRec() }, [cargarRec])
@@ -159,6 +186,7 @@ export function EstilosBiblioteca({ items, busca, recargar }: { items: FilaEstil
           <span className={`w-fit rounded-full border px-1.5 py-0.5 text-[9px] ${e?.clase || ''}`}>{e?.texto || c.estado}{c.estado === 'creando' && c.progreso ? ` · ${c.progreso.slice(0, 40)}` : ''}</span>
           <p className="line-clamp-2 text-[10px] leading-snug text-text-muted">{c.voz?.resumen || f.descripcion}</p>
           {!c.voz && c.kit !== 'carrusel' && <p className="text-[10px] text-amber-700">Sin voz analizada</p>}
+          {!!c.cuentas?.length && <p className="text-[10px] text-text-muted">Solo en: {c.cuentas.map((id) => marcas.find((m) => m.id === id)?.corto).filter(Boolean).join(', ')}</p>}
           {r && r.con_formula > 0 && r.n >= 3 && <p className="text-[10px] text-red-700">{r.con_formula} de {r.n} cierran con la fórmula de la marca</p>}
           <div className="mt-auto flex flex-wrap gap-1 pt-1">
             <button type="button" onClick={() => setAbierto(f.id)} className="rounded-md bg-accent px-2 py-0.5 text-[10px] text-white">Abrir ficha</button>
@@ -176,7 +204,7 @@ export function EstilosBiblioteca({ items, busca, recargar }: { items: FilaEstil
       {carruseles.length > 0 && (
         <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-xs font-semibold">Estilos de carrusel · {carruseles.length}</summary>
           <div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{[...carruseles].sort(orden).map((f) => <Tarjeta key={f.id} f={f} />)}</div></details>)}
-      {ficha && <Ficha f={ficha} rec={rec[ficha.contenido.id_estilo || '']} onCerrar={() => setAbierto('')} onCambio={() => { recargar(); cargarRec() }} />}
+      {ficha && <Ficha f={ficha} marcas={marcas} rec={rec[ficha.contenido.id_estilo || '']} onCerrar={() => setAbierto('')} onCambio={() => { recargar(); cargarRec() }} />}
     </div>
   )
 }

@@ -102,7 +102,7 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     const r = await accionContenidoIA<{ aviso_render?: string; partes?: number; votacion?: boolean; total?: number; pieza?: { id: string } }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave: _c, ...a }) => a), recrear_referencia: referencia ? true : undefined, formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, personajes: estilo && personajes.length ? personajes : undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave, ...a }) => ({ ...a, clave })), recrear_referencia: referencia ? true : undefined, formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, personajes: estilo && personajes.length ? personajes : undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
       marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
       estrategia: agente ? estrategia : undefined,
       partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined, votacion: agente && partes > 1 && votacion ? true : undefined,
@@ -113,7 +113,7 @@ export default function AnimacionesYReelsPage() {
       try {
         await accionContenidoIA('crear_pieza', {
           origen: 'tema', linea: 'marca_personal', tipo: 'carrusel', motor_imagen: 'carrusel', reel_de: r.pieza.id, tema: tema.trim(), formato: '4:5', laminas: '5 a 8', imagenes,
-          estrategia, adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave: _c, ...a }) => a), recrear_referencia: referencia ? true : undefined,
+          estrategia, adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave, ...a }) => ({ ...a, clave })), recrear_referencia: referencia ? true : undefined,
           marca_agua: marcaAgua.marca_id ? { ...marcaAgua, modo: marcaAgua.modo === 'ninguna' ? 'texto' : marcaAgua.modo } : undefined, sin_marca_agua: marcaAgua.modo === 'ninguna' || undefined,
           requiere_aprobacion: true, plataformas: ['instagram'], fecha_programada: new Date().toISOString(), ...marcas,
         })

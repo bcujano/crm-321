@@ -3,6 +3,48 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.54 · 2026-11-19 — Byron decide cuentas de cada referente, configura sus estilos y da de alta marcas sin código (LEER si tocas Referencias, Estilos, marcas o la producción continua)
+
+Respuesta a dirección general (encargo del 19-nov: «Los estilos los voy a seleccionar desde mi sistema… panel de configuración del prompt…
+Trading sí se incluye… preparémonos para ir agregando cuentas fácilmente sin necesitar pedírtelo por aquí»). Sin migración: todo vive en `contenido`.
+- **1 · Tarjeta y ficha del referente** (Marketing → Biblioteca → Referencias): cada tarjeta tiene los botones de las cuentas (salen de las fichas de
+  marca con Instagram e identidad: hoy 321, AiUDA y Byron; La Chochería no, es solo respuestas). Un toque guarda. La ficha tiene «Tu decisión
+  sobre esta referencia»: cuentas, tipo de contenido (Venta, Educación, Noticias, Caso real, Demostración, Humor + los que Byron escriba, que
+  quedan como opción) y «lo mismo para todas las de @creador». Filtro: Todas · Sin decidir · por cuenta. Se guarda en `contenido.destino`
+  (`lib/marketing/destino-referencia.ts`, acción `destino_referencia`).
+  - **Manda en la fábrica:** `siguienteGuardado` usa lo decidido (elegida para la cuenta → sirve aunque su tema sea ajeno; para otras → no); sin
+    decidir, las reglas automáticas de siempre (`sirveA`). `prepararParaFabrica` rechaza una pieza que adjunte una referencia decidida para otra
+    cuenta (los adjuntos ahora llevan `clave`, el id de la Biblioteca). Los tipos de contenido viajan en el adjunto («Haz la pieza de ese tipo»).
+    La regla de marca (`aplicarMarca`, `puedeSalirPor`) sigue igual encima.
+  - Probado con datos reales (`scripts/prueba-destino-referencias.mts`): la referencia que 321 tomaría, decidida solo para AiUDA, deja de
+    tomarse para 321 y adjuntarla a una pieza de 321 da el error; restaurada al final.
+- **2 · Panel de configuración del estilo** (`PanelEstilo.tsx`): «Crear estilo de reel/carrusel» (tarjeta y ficha) abre el panel en vez de
+  pedir de una. Diez aspectos (forma o dibujo, gancho, ritmo, estructura, tono o voz, paleta, tipografía, personajes, música o sonido,
+  duración; ritmo y sonido solo en reel), cada uno «tomarlo igual / adaptarlo / no tomarlo» con su explicación; con la referencia analizada,
+  debajo de cada campo «Tu PC vio…». Más «Qué NO copiar», cuentas, tipo de contenido y notas libres largas; «Así lo recibe tu PC» muestra el texto.
+  - Va por el mismo camino de siempre: `crear_estilo` → `contenido.indicaciones` (tope subido de 1.500 a 16.000) → `motor/estilos.py` y
+    `carrusel.crear_estilo` lo ponen bajo «Lo que pidió Byron para este estilo», con la regla de fidelidad. Si elige cuentas, el ejemplo se hace
+    con un tema de la primera (manda sobre «tema de 321» del encargo). Guarda también `configuracion`, `cuentas`, `referencia_id/nombre/cuenta`.
+  - **Ficha del estilo** (Biblioteca → Estilos): sección «Configuración del estilo», editable (`configurar_estilo`). Las cuentas valen desde ya
+    (la tarjeta dice «Solo en: …»); el kit cambia con «Rehacer el estilo». La producción continua no rota un estilo fuera de sus cuentas
+    (turnos, prueba, plan y estilo del referente) y la fábrica lo rechaza.
+- **3 · Marcas y cuentas sin código** (Biblioteca → Marca, `MarcasCuentas.tsx`, API `/api/marketing/marcas`, `lib/marketing/alta-marca.ts`):
+  tarjetas de cada marca y «Nueva marca» con 5 bloques: quién es y qué vende (nombre, corto, qué es, qué vende, **línea de negocio libre**
+  —las de hoy o una nueva como «trading» con su descripción—, WhatsApp, palabras propias, no puede nombrar, no ofrece), cómo habla en redes,
+  sus cuentas (Instagram + página de Facebook elegidas de la lista en vivo de Meta, comprobadas al guardar, una cuenta = una marca; TikTok,
+  YouTube y Facebook como enlaces), marca de agua (texto y logo) y qué publica y cuándo (pilares, público, turnos con estilos aprobados para
+  esa cuenta, producción encendida). Lecturas de la pantalla en `lib/lecturas-marcas.ts`. Explica en español los pasos de Meta si la cuenta no
+  aparece. **TikTok y YouTube:** el CRM no publica allí solo (no hay conexión); quedan como enlaces (YouTube sirve de fuente de clips).
+  - Al editar una marca existente se conserva todo lo que el formulario no toca (radar, plan, personajes, `prueba` de los turnos,
+    aprobación automática, respuestas en redes) y el nombre anterior va a `nombres_anteriores`.
+  - `Linea` ya no es `'inmobiliaria' | 'ia'`: es la que diga la ficha. `reglasDe` manda `linea_texto` (de `identidad.lineas_desc`) y
+    **postpro-321 `a11b432`** (`motor/agente.py`) la usa en «Marca de este reel/carrusel». Una marca de trading no recibe cursos ni ebooks
+    (son de la línea IA), solo su WhatsApp.
+  - **El estudio local carga `a11b432` en su próximo reinicio** (regla 7: lo hace la sesión del estudio; no urge: solo afecta a marcas nuevas).
+- **Para Byron (trading):** Biblioteca → Marca → «Nueva marca», línea «trading»; conectar su Instagram después de vincularlo a su página en
+  Meta (pasos en pantalla); luego turnos y estilos. No se creó ninguna marca de prueba en la base.
+- Pruebas: `src/lib/marketing/destino-referencia.test.ts` (7). `tsc`, `vitest` (754) y `next build` en verde.
+
 ## §0.53 · 2026-11-19 — Yapping en el CRM y motor de clipping/yapping en postpro-321 (LEER si tocas Animaciones, el estudio o `motor/clipping.py`)
 
 - **Yapping (aprobado por Byron):** Animaciones y Reels → «Hablar a cámara (yapping)» (`YappingPanel.tsx`, `lib/marketing/yapping.ts`). Tema o

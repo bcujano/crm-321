@@ -2,7 +2,7 @@
 
 // Biblioteca del Estudio: todo lo que se puede adjuntar a un reel (prompts, estilos, plantillas, elementos, personajes, marca, archivos, voces).
 // Nada es obligatorio: el agente solo usa lo adjuntado. Los personajes son referencias opcionales, nunca un límite para los demás reels.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2, Paperclip, Star, Trash2, Upload, Wand2 } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { acaFetch } from '@/lib/academy/cliente'
@@ -16,6 +16,10 @@ import { EstilosBiblioteca, type FilaEstilo } from './EstilosBiblioteca'
 import { MaterialPropio } from './MaterialPropio'
 import { Muestra } from './Muestra'
 import { FichaReferencia, type AnalisisReferencia } from './FichaReferencia'
+import { DestinoReferencia } from './DestinoReferencia'
+import { PanelEstilo } from './PanelEstilo'
+import { MarcasCuentas } from './MarcasCuentas'
+import { decidida, destinoDe, marcasDeContenido, type ConfiguracionEstilo, type DestinoReferencia as Destino } from '@/lib/marketing/destino-referencia'
 
 // urls: las láminas de un carrusel · referente: obra de otra empresa (los archivos de «Referencias» lo son salvo los marcados como propios, 2026-11-07)
 export interface Adjunto { clave: string; tipo: string; nombre: string; texto?: string; url?: string; urls?: string[]; clip?: string; referente?: Referente | null }
@@ -62,6 +66,8 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
   const [busca, setBusca] = useState('')
   const [ocupado, setOcupado] = useState('')
   const [ficha, setFicha] = useState('')   // id de la referencia con la ficha abierta
+  const [panel, setPanel] = useState<{ it: ItemBiblioteca; kit: 'reel' | 'carrusel' } | null>(null)   // panel de configuración del estilo (2026-11-19)
+  const [filtroRef, setFiltroRef] = useState('todas')   // Referencias: todas · sin decidir · una cuenta
   const [nuevo, setNuevo] = useState({ nombre: '', texto: '', colores: '', fuentes: '' })
   const [musica, setMusica] = useState({ animo: 'alegre', licencia: '' })   // pistas reales con licencia para los reels (2026-10-27)
   const archivoRef = useRef<HTMLInputElement>(null)
@@ -106,16 +112,22 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
     }
     setOcupado(''); if (archivoRef.current) archivoRef.current.value = ''; cargar()
   }
-  async function crearEstiloDesde(it: ItemBiblioteca, kit: 'reel' | 'carrusel') {
-    const que = kit === 'carrusel' ? 'este carrusel (sus láminas y su texto)' : 'este reel (su imagen y su voz)'
-    if (!confirm(`Tu PC analiza ${que} y crea un estilo de ${kit} (tarda alrededor de una hora). ¿Crear el estilo desde «${it.nombre}»?`)) return
+  // Crear un estilo desde una referencia: primero el panel de configuración, donde Byron explica qué quiere tomar y qué no (2026-11-19)
+  function crearEstiloDesde(it: ItemBiblioteca, kit: 'reel' | 'carrusel') { setPanel({ it, kit }) }
+  async function enviarEstilo(it: ItemBiblioteca, kit: 'reel' | 'carrusel', configuracion: ConfiguracionEstilo) {
     setOcupado(it.id)
-    const indicaciones = `Referencia guardada por Byron: ${it.nombre}. ${it.descripcion || ''}`.slice(0, 1400)
-    const body = kit === 'carrusel' ? { accion: 'crear_estilo', kit: 'carrusel', referencia_urls: it.contenido?.urls, indicaciones } : { accion: 'crear_estilo', referencia_url: String(it.contenido?.url), indicaciones }
-    try { await acaFetch('/api/marketing/estudio', { body }); toast.success(kit === 'carrusel' ? 'Tu PC empieza a crear el estilo: lo verás en Carruseles → Estilos como «Listo para aprobar»' : 'Tu PC empieza a crear el estilo: lo verás en Estilos como «Por aprobar»'); if (kit === 'reel') setSec('estilo'); cargar() }
-    catch (e) { toast.error((e as Error).message) }
+    const base = { accion: 'crear_estilo', referencia_id: it.id, configuracion, indicaciones: `Referencia guardada por Byron: ${it.nombre}. ${it.descripcion || ''}`.slice(0, 1400) }
+    const body = kit === 'carrusel' ? { ...base, kit: 'carrusel', referencia_urls: it.contenido?.urls } : { ...base, referencia_url: String(it.contenido?.url) }
+    try {
+      await acaFetch('/api/marketing/estudio', { body })
+      toast.success('Tu PC empieza a crear el estilo con tu configuración (alrededor de una hora): lo verás en Estilos como «Por aprobar»')
+      setPanel(null); setSec('estilo'); cargar()
+    } catch (e) { toast.error((e as Error).message) }
     setOcupado('')
   }
+  const marcas = useMemo(() => marcasDeContenido(items.filter((i) => i.tipo === 'marca') as never), [items])
+  const tiposExtra = useMemo(() => [...new Set(items.filter((i) => i.tipo === 'archivo').flatMap((i) => destinoDe(i.contenido)?.tipos || []))], [items])
+  const ponerDestino = (id: string, d: Destino | null) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, contenido: { ...(x.contenido || {}), destino: d || undefined } } : x)))
   async function accion(it: ItemBiblioteca, a: 'favorito' | 'borrar') {
     if (a === 'borrar' && !confirm(`¿Borrar «${it.nombre}» de la biblioteca?`)) return
     try { await acaFetch('/api/marketing/estudio', { body: { accion: a, id: it.id, favorito: !it.favorito } }); cargar() } catch (e) { toast.error((e as Error).message) }
@@ -127,6 +139,10 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
     ...PLANTILLAS_REMOTION] : []
   const q = busca.trim().toLowerCase()
   const lista = [...propios, ...sistema].filter((i) => !q || `${i.nombre} ${i.descripcion || ''} ${(i.tags || []).join(' ')}`.toLowerCase().includes(q))
+    // Referencias por cuenta o sin decidir (2026-11-19)
+    .filter((i) => sec !== 'archivo' || filtroRef === 'todas' || (filtroRef === 'sin' ? !decidida(i.contenido) : !!destinoDe(i.contenido)?.cuentas.includes(filtroRef)))
+  const refs = sec === 'archivo' ? propios : []
+  const sinDecidir = refs.filter((i) => !decidida(i.contenido)).length
 
   const Tarjeta = ({ it }: { it: ItemBiblioteca }) => (
     <div className={`flex h-full flex-col overflow-hidden rounded-lg border bg-white ${adjunto(it.id) ? 'border-accent ring-2 ring-accent/30' : 'border-border'}`}>
@@ -142,6 +158,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
       <div className="flex min-h-0 flex-1 flex-col gap-1 p-2">
         <p className="text-[11px] font-medium leading-tight">{it.tipo === 'archivo' ? <button type="button" onClick={() => setFicha(it.id)} className="text-left hover:text-accent hover:underline">{it.nombre}</button> : it.nombre} {it.origen === 'sistema' && <span className="text-text-muted">· del sistema</span>}</p>
         {(it.descripcion || it.contenido?.texto) && <p className="line-clamp-3 text-[10px] leading-snug text-text-muted">{it.descripcion || it.contenido?.texto}</p>}
+        {it.tipo === 'archivo' && it.origen !== 'sistema' && <DestinoReferencia compacto id={it.id} contenido={it.contenido} marcas={marcas} onGuardado={(d) => ponerDestino(it.id, d)} />}
         <div className="mt-auto flex flex-wrap gap-1 pt-1">
           <button type="button" onClick={() => alternar(aAdjunto(it))} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] ${adjunto(it.id) ? 'border-accent text-accent' : 'border-border'}`}><Paperclip size={11} /> {adjunto(it.id) ? 'Adjuntado' : 'Adjuntar'}</button>
           {/* Cualquier referencia con video crea un estilo de reel, y cualquier carrusel uno de carrusel (Byron, 2026-11-17: «debe poder hacer todo») */}
@@ -174,6 +191,7 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
         <input className="ml-auto w-48 rounded-lg border border-border px-2 py-1 text-xs" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} />
       </div>
 
+      {sec === 'marca' && <MarcasCuentas items={items} alGuardar={cargar} />}
       {sec === 'material' ? <MaterialPropio adjuntos={adjuntos} alternar={alternar} /> : sec === 'elemento' ? (
         <div className="grid gap-2">
           <p className="text-[11px] text-text-muted">Piezas del catálogo oficial de HyperFrames (456). Adjunta las que quieras que el agente use; también puedes elegirlas en los ajustes de HyperFrames al crear el reel.</p>
@@ -217,7 +235,14 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
           )}
           {sec === 'sonido' && <p className="text-[11px] text-text-muted">Pistas reales con licencia para redes. Cada reel toma una del ánimo que pide su estilo, la recorta con fundido y anota la licencia; si no hay ninguna, usa la música generada. <Ayuda termino="musica_licencia" /></p>}
           {sec === 'personaje' && <p className="text-[11px] text-text-muted">Los personajes son una referencia OPCIONAL: solo aparecen en un reel si los adjuntas. Sin adjuntar, el agente crea los personajes que la historia necesite.</p>}
-          {sec === 'archivo' && <p className="text-[11px] text-text-muted">Reels de otras cuentas que guardaste de Instagram y tus propios archivos. Sirven para dos cosas: <b>crear un estilo</b> desde una referencia o <b>adjuntarlos</b> a un reel que vas a pedir.</p>}
+          {sec === 'archivo' && <p className="text-[11px] text-text-muted">Reels de otras cuentas que guardaste de Instagram y tus propios archivos. Sirven para dos cosas: <b>crear un estilo</b> desde una referencia o <b>adjuntarlos</b> a un reel que vas a pedir. En cada tarjeta eliges a qué cuentas aporta.</p>}
+          {sec === 'archivo' && (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-[11px] text-text-muted">Ver:</span>
+              {([['todas', `Todas · ${refs.length}`], ['sin', `Sin decidir · ${sinDecidir}`], ...marcas.map((m) => [m.id, `${m.nombre} · ${refs.filter((i) => destinoDe(i.contenido)?.cuentas.includes(m.id)).length}`])] as [string, string][]).map(([id, t]) => (
+                <button key={id} type="button" onClick={() => setFiltroRef(id)} className={`rounded-full border px-2.5 py-0.5 text-[11px] ${filtroRef === id ? 'border-accent text-accent' : 'border-border text-text-muted'}`}>{t}</button>))}
+              <Ayuda termino="destino_referencia" />
+            </div>)}
           {sec === 'estilo' ? (
             <>
               <EstilosBiblioteca items={items as unknown as FilaEstilo[]} busca={busca} recargar={cargar} />
@@ -236,7 +261,15 @@ export function Biblioteca({ adjuntos, alternar, usarPrompt, recrear, que = 'ree
         const reel = (t: string) => { setFicha(''); if (que === 'reel' && recrear) recrear(a, t, '') ; else pasarReferencia('/marketing/animaciones', a, t) }
         const carrusel = (t: string) => { setFicha(''); if (que === 'carrusel' && recrear) recrear(a, t, ''); else pasarReferencia('/marketing/carruseles', a, t) }
         return <FichaReferencia it={f} onCerrar={() => { setFicha(''); cargar() }} adjuntado={adjunto(f.id)} alternar={() => alternar(a)} ocupado={!!ocupado}
-          recrearReel={reel} recrearCarrusel={carrusel} crearEstilo={(k) => { setFicha(''); crearEstiloDesde(f, k) }} />
+          recrearReel={reel} recrearCarrusel={carrusel} crearEstilo={(k) => { setFicha(''); crearEstiloDesde(f, k) }}
+          destino={<DestinoReferencia id={f.id} contenido={f.contenido} marcas={marcas} tiposExtra={tiposExtra} creador={typeof f.contenido?.cuenta === 'string' ? f.contenido.cuenta.replace(/^@/, '') : undefined}
+            onGuardado={(d) => { ponerDestino(f.id, d); cargar() }} />} />
+      })()}
+      {panel && (() => {
+        const d = destinoDe(panel.it.contenido)
+        return <PanelEstilo kit={panel.kit} titulo={`Crear estilo de ${panel.kit} desde «${panel.it.nombre.slice(0, 70)}»`} marcas={marcas} referencia={panel.it.nombre}
+          analisis={panel.it.contenido?.analisis as AnalisisReferencia | undefined} cuentasRef={d?.cuentas} tiposRef={d?.tipos}
+          onCerrar={() => setPanel(null)} onEnviar={(cfg) => enviarEstilo(panel.it, panel.kit, cfg)} textoBoton="Crear el estilo con esta configuración" />
       })()}
     </div>
   )

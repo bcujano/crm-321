@@ -48,3 +48,10 @@
 
 Qué vende una marca, qué no puede decir, su WhatsApp o sus pilares se cambian en su ficha, no en el código. Una marca nueva (otra empresa
 que use el CRM) = una ficha nueva con su `identidad`.
+
+**Desde el 2026-11-19 sin Claude:** Marketing → Biblioteca → Marca → «Nueva marca» (o el lápiz de una existente). La pantalla pide lo de
+arriba, conecta su Instagram y su página de Facebook desde la lista en vivo de Meta (y explica los pasos en Meta si no aparece), guarda
+TikTok y YouTube como enlaces, la marca de agua y los turnos. La **línea de negocio es libre** (por ejemplo «trading», con una frase de qué
+abarca en `identidad.lineas_desc`): el CRM y el motor la aceptan sin cambiar código. Una línea nueva no recibe cursos ni ebooks (son de IA).
+Cada referencia y cada estilo pueden quedar decididos para unas cuentas (`contenido.destino` y `contenido.cuentas`): la fábrica no los usa en
+otras. Detalle: `docs/handoff/marketing.md` §0.54.

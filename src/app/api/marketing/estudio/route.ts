@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { destinoDe, limpiarConfiguracion, limpiarDestino, marcasDeContenido, textoConfiguracion, type ConfiguracionEstilo } from '@/lib/marketing/destino-referencia'
 
 export const maxDuration = 300
 const BUCKET = 'ai-generated-ads'
@@ -13,6 +14,7 @@ const MIMES: Record<string, string> = {
   'video/mp4': 'video', 'video/quicktime': 'video', 'video/webm': 'video', 'audio/mpeg': 'audio', 'audio/wav': 'audio', 'audio/x-wav': 'audio', 'font/ttf': 'fuente', 'font/otf': 'fuente', 'application/octet-stream': 'archivo',
 }
 const MAX_BYTES = 50 * 1024 * 1024
+const LARGO_INDICACIONES = 16000   // la configuración profunda del estilo entra completa en el encargo de la PC (2026-11-19)
 const nombreSeguro = (n: string) => n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(-80) || 'archivo'
 
 export async function GET(request: NextRequest) {
@@ -164,25 +166,80 @@ export async function POST(request: NextRequest) {
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
       return NextResponse.json({ item: data })
     }
+    case 'destino_referencia': {
+      // A qué cuentas aporta una referencia y para qué tipo de contenido (Byron, 2026-11-19: «ponme algo en cada tarjeta de referente donde pueda
+      // decidir a qué cuenta o cuentas aporta»). Con `todas_del_creador`, lo mismo para todas las referencias guardadas de esa cuenta de Instagram.
+      const { data: fm } = await db.from('estudio_biblioteca').select('id,nombre,tipo,contenido').eq('tipo', 'marca')
+      const validas = marcasDeContenido(fm || []).map((m) => m.id)
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('id,contenido').eq('id', b.id).eq('tipo', 'archivo').single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe esa referencia' }, { status: 404 })
+      const destino = limpiarDestino(b, validas)
+      const filas: { id: string; contenido: Record<string, unknown> }[] = [f as { id: string; contenido: Record<string, unknown> }]
+      const creador = String((f.contenido as { cuenta?: string })?.cuenta || '').replace(/^@/, '')
+      if (b.todas_del_creador && creador) {
+        const { data: otras } = await db.from('estudio_biblioteca').select('id,contenido').eq('tipo', 'archivo').eq('contenido->>cuenta', creador).neq('id', f.id).limit(200)
+        filas.push(...((otras || []) as { id: string; contenido: Record<string, unknown> }[]))
+      }
+      // Disco limitado (regla H): una escritura por referencia, con pausa
+      for (const [i, x] of filas.entries()) {
+        const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(x.contenido || {}), destino: destino.cuentas.length || destino.tipos.length ? destino : undefined }, updated_at: ahora }).eq('id', x.id)
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+        if (i < filas.length - 1) await new Promise((r) => setTimeout(r, 120))
+      }
+      return NextResponse.json({ ok: true, destino, cambiadas: filas.length })
+    }
+    case 'configurar_estilo': {
+      // Configuración del estilo editable en su ficha (2026-11-19): se guarda, rehace el texto del encargo y fija sus cuentas. El kit ya hecho
+      // cambia solo si Byron pulsa «Rehacer el estilo» (la PC vuelve a leer este texto).
+      const { data: fm } = await db.from('estudio_biblioteca').select('id,nombre,tipo,contenido').eq('tipo', 'marca')
+      const marcas = marcasDeContenido(fm || [])
+      const { data: f, error: e1 } = await db.from('estudio_biblioteca').select('nombre,contenido').eq('id', b.id).eq('tipo', 'estilo').single()
+      if (e1 || !f) return NextResponse.json({ error: e1?.message || 'No existe' }, { status: 404 })
+      const c = f.contenido as { kit?: string; referencia_nombre?: string }
+      const configuracion = limpiarConfiguracion(b.configuracion, marcas.map((m) => m.id))
+      const kit = c.kit === 'carrusel' ? 'carrusel' : 'reel'
+      const indicaciones = textoConfiguracion(configuracion, { kit, referencia: c.referencia_nombre, marcas }).slice(0, LARGO_INDICACIONES)
+      const { error } = await db.from('estudio_biblioteca').update({ contenido: { ...(f.contenido as object), configuracion, indicaciones, cuentas: configuracion.cuentas?.length ? configuracion.cuentas : undefined }, updated_at: ahora }).eq('id', b.id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+      return NextResponse.json({ ok: true, configuracion, indicaciones })
+    }
     case 'crear_estilo': {
+      // Panel de configuración (Byron, 2026-11-19: «necesito explicar qué quiero de esa referencia, lo más profundo posible»): el texto entra
+      // completo en el encargo (motor/estilos.py y carrusel.crear_estilo lo ponen bajo «Lo que pidió Byron para este estilo») y queda en la ficha.
+      const configDeEstilo = async (kit: 'reel' | 'carrusel'): Promise<{ configuracion?: ConfiguracionEstilo; indicaciones?: string; cuentas?: string[]; referencia_id?: string; referencia_nombre?: string; referencia_cuenta?: string }> => {
+        const refId = typeof b.referencia_id === 'string' ? b.referencia_id : ''
+        const { data: ref } = refId ? await db.from('estudio_biblioteca').select('id,nombre,contenido').eq('id', refId).eq('tipo', 'archivo').maybeSingle() : { data: null }
+        const referencia: { referencia_id?: string; referencia_nombre?: string; referencia_cuenta?: string } = ref ? { referencia_id: ref.id as string, referencia_nombre: String(ref.nombre).slice(0, 200),
+          ...((ref.contenido as { cuenta?: string })?.cuenta ? { referencia_cuenta: String((ref.contenido as { cuenta?: string }).cuenta).replace(/^@/, '') } : {}) } : {}
+        if (!b.configuracion) return referencia
+        const { data: fm } = await db.from('estudio_biblioteca').select('id,nombre,tipo,contenido').eq('tipo', 'marca')
+        const marcas = marcasDeContenido(fm || [])
+        const configuracion = limpiarConfiguracion(b.configuracion, marcas.map((m) => m.id))
+        // Sin cuentas en el panel: las que Byron ya decidió para la referencia
+        if (!configuracion.cuentas?.length && ref) configuracion.cuentas = destinoDe(ref.contenido)?.cuentas || []
+        const indicaciones = textoConfiguracion(configuracion, { kit, referencia: referencia.referencia_nombre, marcas }).slice(0, LARGO_INDICACIONES)
+        return { ...referencia, configuracion, indicaciones, ...(configuracion.cuentas?.length ? { cuentas: configuracion.cuentas } : {}) }
+      }
       // Crear un estilo desde un reel de referencia (2026-10-26): la PC de Byron (Claude Code, plan Max) lo analiza, escribe el kit,
       // hace un reel de ejemplo de 321 con 0 segundos quietos y su portada, y lo deja «por aprobar».
       if (b.kit === 'carrusel') {   // estilo de carrusel (2026-10-28): desde las láminas de un carrusel de referencia; la PC hace el kit y un ejemplo
         const urls = (Array.isArray(b.referencia_urls) ? b.referencia_urls : []).map(String).filter((u: string) => /^https:\/\//.test(u)).slice(0, 20)
         if (urls.length < 2) return NextResponse.json({ error: 'Sube al menos 2 láminas del carrusel de referencia (o pega su enlace)' }, { status: 400 })
+        const cfg = await configDeEstilo('carrusel')
         const { data, error } = await db.from('estudio_biblioteca').insert({
           tipo: 'estilo', motor: 'ambos', nombre: 'Estilo de carrusel nuevo (analizando la referencia…)', tags: ['estilo-carrusel'], created_by: auth.agent.id, preview_url: urls[0],
-          contenido: { kit: 'carrusel', estado: 'por_crear', referencia_urls: urls, formato: b.formato === '1:1' ? '1:1' : '4:5',
-            indicaciones: String(b.indicaciones || '').trim().slice(0, 1500) || undefined, tema_ejemplo: String(b.tema_ejemplo || '').trim().slice(0, 600) || undefined },
+          contenido: { kit: 'carrusel', estado: 'por_crear', referencia_urls: urls, formato: b.formato === '1:1' ? '1:1' : '4:5', ...cfg,
+            indicaciones: cfg.indicaciones || String(b.indicaciones || '').trim().slice(0, LARGO_INDICACIONES) || undefined, tema_ejemplo: String(b.tema_ejemplo || '').trim().slice(0, 600) || undefined },
         }).select().single()
         if (error) return NextResponse.json({ error: error.message }, { status: 400 })
         return NextResponse.json({ item: data })
       }
       const url = String(b.referencia_url || '')
       if (!/^https:\/\//.test(url)) return NextResponse.json({ error: 'Sube primero el reel de referencia' }, { status: 400 })
+      const cfgReel = await configDeEstilo('reel')
       const { data, error } = await db.from('estudio_biblioteca').insert({
         tipo: 'estilo', motor: 'hyperframes', nombre: 'Estilo nuevo (analizando la referencia…)', tags: ['estilo-reel'], created_by: auth.agent.id,
-        contenido: { kit: 'reel', estado: 'por_crear', referencia_url: url.slice(0, 800), indicaciones: String(b.indicaciones || '').trim().slice(0, 1500) || undefined },
+        contenido: { kit: 'reel', estado: 'por_crear', referencia_url: url.slice(0, 800), ...cfgReel, indicaciones: cfgReel.indicaciones || String(b.indicaciones || '').trim().slice(0, LARGO_INDICACIONES) || undefined },
       }).select().single()
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
       return NextResponse.json({ item: data })

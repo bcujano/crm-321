@@ -8,6 +8,7 @@ import { registrarEventos } from '@/lib/marketing/eventos'
 import { adjuntoDeGuardado, marcarGuardadosUsados, siguienteGuardado } from '@/lib/marketing/guardados'
 import { ideasRadarDeMarca, ideasRadarUsadas, siguienteIdeaRadar, textoIdeaRadar } from '@/lib/marketing/radar-produccion'
 import type { Linea } from '@/lib/marketing/marcas'
+import { permitidaEn } from '@/lib/marketing/destino-referencia'
 
 // prueba: estilos en prueba en este turno (Byron, 2026-11-11: «probar si funciona cada estilo 3-4 pruebas, se optimiza con base en resultados y
 // si no funciona se archiva»). 1 de cada 3 turnos toma el estilo en prueba con menos piezas hasta que cada uno llega a PRUEBAS_POR_ESTILO.
@@ -134,6 +135,9 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   if (!marcas.length) return { creadas: [], omitidos: ['Ninguna marca tiene la producción continua activa'] }
   const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>estado', 'aprobado')
   const aprobados = new Set(((est || []) as { contenido: { id_estilo?: string } }[]).map((e) => e.contenido.id_estilo).filter(Boolean))
+  // Cuentas que Byron eligió para cada estilo (2026-11-19, configuración del estilo): fuera de ellas no entra en la rotación
+  const cuentasEstilo = new Map(((est || []) as { contenido: { id_estilo?: string; cuentas?: string[] } }[]).filter((e) => e.contenido.id_estilo && e.contenido.cuentas?.length).map((e) => [e.contenido.id_estilo!, e.contenido.cuentas!]))
+  const estiloPara = (e: string, marcaId: string) => permitidaEn(cuentasEstilo.get(e), marcaId) !== false
   const usos = new Map(((est || []) as { contenido: { id_estilo?: string; uso?: UsoEstilo } }[]).filter((e) => e.contenido.id_estilo && e.contenido.uso).map((e) => [e.contenido.id_estilo!, e.contenido.uso!]))
   const { count: enCola } = await db.from('publicaciones_programadas').select('id', { count: 'exact', head: true }).eq('estado', 'por_generar')
   let cupo = Math.max(0, TOPE_COLA - (enCola || 0))
@@ -176,15 +180,15 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         if (delDia.some((a) => a.tipo === t.tipo && Math.abs(new Date(a.fecha_programada).getTime() - cuando.getTime()) <= 45 * 60e3)) continue
         // Estilo: aprobado, en rotación por día y sin repetir el mismo día en la cuenta
         const usados = new Set(delDia.map((a) => a.estilo))
-        const lista = t.estilos.filter((e) => aprobados.has(e))
+        const lista = t.estilos.filter((e) => aprobados.has(e) && estiloPara(e, m.id))
         if (!lista.length) { omitidos.push(`${m.nombre} ${t.hora} ${t.tipo}: ningún estilo de este turno está aprobado todavía`); continue }
         const giro = Math.floor(cuando.getTime() / 86400e3)
         const kTurno = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
         // Encargo del plan estratégico para este turno (si su estilo está aprobado y libre ese día, manda sobre la rotación y la prueba)
         const encargo = encargoDelPlan(pr.plan, diaQuito(cuando.getTime()), t)
-        const estiloPlan = encargo?.estilo && aprobados.has(encargo.estilo) && !usados.has(encargo.estilo) ? encargo.estilo : undefined
+        const estiloPlan = encargo?.estilo && aprobados.has(encargo.estilo) && !usados.has(encargo.estilo) && estiloPara(encargo.estilo, m.id) ? encargo.estilo : undefined
         // 1 de cada 3 turnos: el estilo en prueba aprobado con menos piezas que todavía no completa sus pruebas
-        const deturno = !estiloPlan && kTurno % 3 === 2 ? (t.prueba || []).filter((e) => aprobados.has(e) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
+        const deturno = !estiloPlan && kTurno % 3 === 2 ? (t.prueba || []).filter((e) => aprobados.has(e) && estiloPara(e, m.id) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
           .sort((a, b) => (pruebas.get(a) || 0) - (pruebas.get(b) || 0))[0] : undefined
         const estilo = estiloPlan || deturno || [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
         if (!estilo) { omitidos.push(`${m.nombre} ${dia.toISOString().slice(0, 10)} ${t.hora}: todos sus estilos ya salen ese día`); continue }
@@ -213,7 +217,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
         // Radar con el mismo peso (Byron, 2026-11-11): un turno toma primero un guardado y el siguiente primero una idea del Radar; si una
         // fuente no tiene nada, se usa la otra.
-        const buscarGuardado = () => m.contenido.cuenta ? siguienteGuardado(db, { cuentaMarca: m.contenido.cuenta, lineas: linea ? [linea] : lineasMarca, tipo: t.tipo, excluir: usosGuardados.map((u) => u.guardado_id) }) : Promise.resolve(null)
+        const buscarGuardado = () => m.contenido.cuenta ? siguienteGuardado(db, { cuentaMarca: m.contenido.cuenta, marcaId: m.id, lineas: linea ? [linea] : lineasMarca, tipo: t.tipo, excluir: usosGuardados.map((u) => u.guardado_id) }) : Promise.resolve(null)
         const radarPrimero = kTurno % 2 === 1
         let idea = radarPrimero ? siguienteIdeaRadar(ideasRadar, t.tipo, radarUsadas) : null
         const g = idea ? null : await buscarGuardado()
@@ -222,7 +226,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         // Tema y dibujo alineados (Byron, 2026-11-11: «si el tema y el estilo se alinean con mis marcas, ¿lo vuelves a diluir?»): si ya hay un
         // estilo aprobado sacado de la cuenta del guardado, la pieza usa ESE estilo, no el de la rotación.
         const estiloRef = g && g.tema !== 'otro' ? estiloDeCuenta.get(g.cuenta.toLowerCase()) : undefined
-        if (estiloRef && estiloRef !== estilo && !estiloPlan) Object.assign(p, { estilo: estiloRef, ...(pr.personajes?.[estiloRef]?.length ? { personajes: pr.personajes[estiloRef].slice(0, 3) } : {}),
+        if (estiloRef && estiloRef !== estilo && !estiloPlan && estiloPara(estiloRef, m.id)) Object.assign(p, { estilo: estiloRef, ...(pr.personajes?.[estiloRef]?.length ? { personajes: pr.personajes[estiloRef].slice(0, 3) } : {}),
           tema: `${p.tema}\nESTILO DEL REFERENTE: esta pieza usa el estilo sacado de @${g!.cuenta} (el mismo dibujo del original que Byron guardó), con su tema hecho nuestro.` })
         if (idea) { Object.assign(p, { tema: `${p.tema}\n${textoIdeaRadar(idea)}`, radar_pub: idea.id, radar_cuenta: idea.usuario }); radarUsadas.add(idea.id) }
         const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea })

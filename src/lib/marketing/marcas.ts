@@ -7,14 +7,16 @@
 // Ver docs/43-marcas.md. El motor (postpro-321, motor/marcas.py) aplica las mismas reglas en la revisión de cada pieza.
 import { listarEntregables, type Entregable } from '@/lib/entregables'
 
-export type Linea = 'inmobiliaria' | 'ia'
-export interface IdentidadMarca { rol?: string; lineas: Linea[]; whatsapp?: string; nombra?: string[]; no_nombra?: string[]; no_ofrece?: string[] }
+// Las líneas salen de las fichas (Byron, 2026-11-19: «vamos a vincular mi marca de trading, y se vienen más»): «inmobiliaria» e «ia» son las de
+// hoy; una marca nueva declara la suya en su ficha (Marketing → Biblioteca → Marca) con su descripción en `lineas_desc`.
+export type Linea = string
+export interface IdentidadMarca { rol?: string; corto?: string; lineas: Linea[]; lineas_desc?: Record<string, string>; whatsapp?: string; nombra?: string[]; no_nombra?: string[]; no_ofrece?: string[] }
 export interface FichaMarca {
   id: string; nombre: string; empresa_id?: string
   contenido: { cuenta?: string; logo_url?: string; nombres_anteriores?: string[]; identidad?: IdentidadMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[] }; produccion?: unknown }
 }
 /** Lo que viaja con cada pieza y lee la revisión del motor (`parametros.reglas_marca`). */
-export interface ReglasMarca { marca: string; lineas: Linea[]; linea?: Linea; whatsapp?: string; nombra: string[]; no_nombra: string[]; no_ofrece: string[] }
+export interface ReglasMarca { marca: string; lineas: Linea[]; linea?: Linea; linea_texto?: string; whatsapp?: string; nombra: string[]; no_nombra: string[]; no_ofrece: string[] }
 
 type Db = { from: (t: string) => any }   // cliente de Supabase (con sesión o de servicio): aquí solo se lee
 
@@ -27,7 +29,10 @@ export const fichaPorId = (fichas: FichaMarca[], id?: string | null) => fichas.f
 
 export function reglasDe(m: FichaMarca, linea?: Linea): ReglasMarca {
   const i = m.contenido.identidad || { lineas: [] }
-  return { marca: m.nombre, lineas: i.lineas || [], ...(linea ? { linea } : {}), whatsapp: i.whatsapp, nombra: i.nombra || [], no_nombra: i.no_nombra || [], no_ofrece: i.no_ofrece || [] }
+  // Qué es cada línea, dicho por la ficha: el encargo de la PC lo pone en «Marca de este reel» (motor/agente.py), también para líneas nuevas
+  const desc = (l: string) => i.lineas_desc?.[l] ? `${l} (${i.lineas_desc[l]})` : ''
+  const linea_texto = (linea ? [linea] : i.lineas || []).map(desc).filter(Boolean).join(' y ')
+  return { marca: m.nombre, lineas: i.lineas || [], ...(linea ? { linea } : {}), ...(linea_texto ? { linea_texto } : {}), whatsapp: i.whatsapp, nombra: i.nombra || [], no_nombra: i.no_nombra || [], no_ofrece: i.no_ofrece || [] }
 }
 
 /** Línea de un entregable: los cursos y lo de Academy son de IA; un ebook o archivo dice la suya en sus datos (por defecto, IA). */
@@ -71,10 +76,10 @@ export async function aplicarMarca(db: Db, p: Record<string, unknown>, op: { mar
   if (p.cuenta_ig && !porCuenta) return 'Esa cuenta de Instagram no tiene su ficha de marca en la Biblioteca'
   if (porCuenta && porMarca && porCuenta.id !== porMarca.id) return `La cuenta es de ${porCuenta.nombre} y la marca de agua de ${porMarca.nombre}: tienen que ser de la misma marca`
   const m = porCuenta || porMarca
-  if (!m) return 'Elige la cuenta (321, Byron o AiUDA): cada pieza sale por la cuenta de su marca'
+  if (!m) return `Elige la cuenta (${fichas.filter((f) => f.contenido.identidad).map((f) => f.contenido.identidad?.corto || f.nombre).join(', ') || 'una de tus marcas'}): cada pieza sale por la cuenta de su marca`
   const i = m.contenido.identidad
   const linea = op.linea || (p.linea as Linea | undefined) || (i?.lineas.length === 1 ? i.lineas[0] : undefined)
-  if (linea && i && !i.lineas.includes(linea)) return `${m.nombre} no ofrece la línea ${linea === 'ia' ? 'de IA' : 'inmobiliaria'}`
+  if (linea && i && !i.lineas.includes(linea)) return `${m.nombre} no ofrece la línea ${linea === 'ia' ? 'de IA' : linea}`
   p.cuenta_ig = m.contenido.redes!.ig_id
   if (m.contenido.redes?.pagina_id) p.pagina_id = m.contenido.redes.pagina_id
   if (linea) p.linea = linea
