@@ -62,9 +62,23 @@ arregla cuando Byron lo pida.
 - 🔴 **Falta que Byron pegue `sql/111_rutinas_informes.sql`** en Supabase: crea `rutinas_informes` (historial de las fotos) y los
   interruptores con su configuración (cuentas y techo de la pauta; campaña, hora y patrón del apagado). **Sin él, el apagado del 28-nov no
   corre** (responde «sin configuración») y la lectura de anuncios solo ve la cuenta predeterminada.
-- Las tareas de Claude #1, #2 y #6 **siguen encendidas** hasta que Byron vea cada reemplazo en su dashboard y dé permiso para apagarlas.
-- Siguen: #3 revisión de redes, #4 plan de los lunes, #5 radar web; después, las excepciones como trabajos del estudio local (orden
-  de dirección de arriba).
+- ✅ **#3 Revisión de redes** en `main` (184f7364): `cron/revision-redes` 8:00, 14:00 y 20:00 EC; Marketing → Respuestas en redes →
+  **Revisión de las respuestas** (lo que hay que mirar / todo; los lunes, el informe de la semana por marca). Error = reglas fijas (sin IA);
+  floja/buena = gpt-4.1-mini. Probado con las trazas reales de la semana: encontró «¡Gracias por tu interés!» (frase prohibida, 321, 16-nov)
+  y «PRECIOS» respondido por la IA en vez de la palabra clave. No lee errores de n8n (el CRM no tiene llave de la API de n8n): los rechazos
+  de Meta ya llegan como «fallo» en las trazas. La corrección de código que hacía la tarea de Claude no es rutina: queda para una sesión.
+- ✅ **#4 Plan de los lunes: ya estaba en el sistema, no se construyó nada.** `cron/director` (lunes 8:00) mide cada marca y decide por
+  regla fija; Marketing → Resultados muestra el Director (decisiones, candidatas a anuncio, cumplimiento) y «Qué piezas traen clientes»
+  por marca; la pauta por anuncio está en Publicidad → Lectura diaria. Escribir órdenes a las sesiones de Claude no puede ser una rutina
+  del sistema: si Byron quiere un replanteo, se lo pide a la sesión de Plan estratégico.
+- ✅ **#5 Radar por la web** en `main` (8111e5fc): dentro de `cron/radar`, una marca por día, una búsqueda por pilar (inglés/USA primero),
+  la cola la valida Meta. **Nace apagada** (`radar_explorar`, gasta ≈ $3–5/mes). Sin probar con resultados reales: OpenAI sin crédito.
+- 🔴 **OpenAI sin crédito** (429 «no credits remaining», probado el 19-nov; último uso registrado en `ia_uso`: 16-nov 11:04 UTC). Afecta
+  a todo lo que usa OpenAI en el CRM (agente de redes, agente del CRM, calificación, noticias, aprendizaje) y a la parte con IA de #3 y #5.
+  Avisado a dirección general. Lo resuelve Byron en platform.openai.com → Billing.
+- Arreglo propio: 7496f96e dejó la revisión automática en rojo (ruta con sesión con `getServiceClient()`); corregido en 51b67196, en verde.
+- Las tareas de Claude **siguen encendidas** hasta que Byron vea cada reemplazo en su dashboard y dé permiso para apagarlas.
+- Sigue: plan corto de las excepciones como trabajos del estudio local (orden de dirección de arriba).
 
 ## 2026-11-13 · Migración a R2 CERRADA: Storage de Supabase de 3,97 GB a 131 MB
 - **Qué se hizo (con el «Sí, reescribe» de Byron):** (1) Fábrica de reels ya escribe a R2 y su cola quedó con 0 direcciones de Supabase; (2) reescribí las URLs `…supabase.co/storage/v1/object/public/{ai-generated-ads,academy-medios}/` → `${R2_PUBLIC_URL}/<bucket>/` en **459 filas**: `publicaciones_programadas` 73, `publicaciones_eventos` 179, `estudio_biblioteca` 207 (0 fallos; solo cambia el prefijo, la ruta es la misma); (3) borré de Supabase **2.255 archivos / 3.836 MB** de `ai-generated-ads`, cada uno verificado en R2 con el mismo tamaño y sin ninguna referencia (ni URL ni ruta) en las 130 tablas.
