@@ -32,6 +32,15 @@ insert into automatizaciones (clave, nombre, descripcion, activa, config) values
    true, '{"cuentas": ["459024445362530", "439553886834260", "146375004761568"], "reglas": {"techo_diario": 6, "gasto_sin_conversacion": 3, "factor_costo": 2, "minimo_conversaciones": 10}}'::jsonb)
 on conflict (clave) do update set nombre = excluded.nombre, descripcion = excluded.descripcion;
 
+-- Apagado programado de la campaña de temporada (Byron: el 28-nov 00:00 de Ecuador se apaga todo lo de Black Friday de cargotectura,
+-- «se borra, y nada de promos ni nada»). Cancela piezas no publicadas, vence creativos de la Biblioteca y pausa en Meta las campañas
+-- activas cuyo nombre coincide con el patrón. Para otra temporada se cambia esta configuración, no el código.
+insert into automatizaciones (clave, nombre, descripcion, activa, config) values
+  ('apagar_campana', 'Apagado de campaña de temporada',
+   'A la hora de fin cancela las piezas de la campaña que no salieron, marca vencidos sus creativos y pausa en Meta las campañas con ese nombre. Lo que Instagram no deja hacer por la API queda en una lista en Panel de Control → Ejecución.',
+   true, '{"campana": "black-friday-2026", "nombre": "Black Friday de cargotectura", "fin": "2026-11-28T00:00:00-05:00", "patron_meta": "black.{0,3}friday"}'::jsonb)
+on conflict (clave) do update set nombre = excluded.nombre, descripcion = excluded.descripcion, config = excluded.config;
+
 -- Cierre obligatorio (multiempresa y seguridad):
 select public.asegurar_empresa_id();
 -- Una fila por empresa, rutina y día (va después de asegurar_empresa_id, que agrega la columna):

@@ -10,6 +10,7 @@ import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturasEjecucion } from '@/lib/lecturas-ejecucion'
 import type { Tablero, Tarea } from '@/lib/copiloto'
+import type { ResultadoApagado } from '@/lib/apagar-campana'
 
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
 
@@ -30,7 +31,34 @@ function Cifra({ label, valor, antes, detalle, termino }: { label: string; valor
   )
 }
 
-type Datos = { hoy: Tablero; tareas: Tarea[]; semana_pasada: { fecha: string; datos: Partial<Tablero> } | null }
+type Datos = { hoy: Tablero; tareas: Tarea[]; semana_pasada: { fecha: string; datos: Partial<Tablero> } | null
+  apagado?: { programado: { nombre: string; fin: string } | null; ultimo: { fecha: string; datos: ResultadoApagado } | null } }
+
+/** Apagado programado de la campaña de temporada: antes de la hora, cuándo será; después, qué hizo el sistema y qué queda a mano. */
+function Apagado({ a }: { a: NonNullable<Datos['apagado']> }) {
+  const r = a.ultimo?.datos
+  if (!a.programado && !r) return null
+  const fin = a.programado ? new Date(a.programado.fin).toLocaleString('es-EC', { timeZone: 'America/Guayaquil', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
+  return (
+    <div className="bg-white rounded-xl border border-border p-5">
+      <p className="eyebrow mb-2 flex items-center gap-1">Apagado de campaña <Ayuda termino="apagado_campana" /></p>
+      {!r?.aplicado && a.programado && <p className="text-sm">{a.programado.nombre}: el sistema la apaga solo el {fin} (hora de Ecuador).</p>}
+      {r?.aplicado && <>
+        <p className="text-sm font-medium">{r.campana}: apagada el {new Date(r.hora).toLocaleString('es-EC', { timeZone: 'America/Guayaquil' })}.</p>
+        <p className="text-xs text-text-muted mt-1">{r.piezas_canceladas} piezas sin publicar canceladas · {r.creativos_vencidos} creativos marcados vencidos · campañas de Meta pausadas: {r.campanas_pausadas.join(', ') || 'ninguna estaba activa'}.</p>
+        {(r.campanas_sin_pausar.length > 0 || r.errores.length > 0) && <p className="text-sm text-red-600 mt-2">{[...r.campanas_sin_pausar.map((c) => `No se pudo pausar ${c}: hazlo en el Administrador de anuncios.`), ...r.errores].join(' ')}</p>}
+        <p className="text-sm font-medium mt-3">Te toca a mano en Instagram (la API no lo permite):</p>
+        <ol className="text-sm list-decimal pl-5 mt-1 space-y-1">
+          <li>Archivar {r.manual.posts.length} posts y reels:
+            <ul className="text-xs text-text-muted list-disc pl-4">{r.manual.posts.map((x, k) => <li key={k}>{x.dia} · {x.tipo} · {x.nombre}{x.enlace && <> · <a className="text-accent hover:underline" href={x.enlace} target="_blank" rel="noreferrer">abrir</a></>}</li>)}</ul></li>
+          <li>Borrar las historias que siguen vivas: {r.manual.historias_vivas.length}{r.manual.historias_vivas.length ? ` (${r.manual.historias_vivas.map((h) => h.dia).join(', ')})` : ''}.</li>
+          <li>Quitar la historia destacada de la campaña, si se creó.</li>
+          <li>Dejar de fijar los posts o reels de la campaña fijados en el perfil.</li>
+        </ol>
+      </>}
+    </div>
+  )
+}
 
 export default function TableroEjecucion() {
   const [d, setD] = useState<Datos | null>(null)
@@ -59,6 +87,8 @@ export default function TableroEjecucion() {
           ))}
         </ol>
       </div>
+
+      {d.apagado && <Apagado a={d.apagado} />}
 
       {!d.semana_pasada && <p className="text-xs text-text-muted">La comparación con la semana pasada aparece cuando haya una foto de hace 7 días (el sistema guarda una cada mañana).</p>}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

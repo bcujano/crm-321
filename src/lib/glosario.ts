@@ -2395,6 +2395,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Nada se apaga solo. Si estás de acuerdo, lo haces en el Administrador de anuncios.',
     ejemplo: '«Apagar el anuncio del precio tachado: gastó $3,40 en 7 días sin ninguna conversación de WhatsApp».',
   },
+  apagado_campana: {
+    titulo: 'Apagado de campaña',
+    que_es: 'El cierre automático de una campaña de temporada (por ejemplo, Black Friday) a la hora que decidiste.',
+    de_donde: 'La hora de fin y el nombre de la campaña guardados en el Panel de Control. El sistema lo hace solo a esa hora, nunca antes.',
+    efecto: 'Cancela las piezas que no salieron, marca vencidos sus creativos y pausa en Meta las campañas con ese nombre (pausar no borra nada). Lo que Instagram no deja hacer por la API te queda en una lista.',
+    ejemplo: 'Sábado 28-nov a las 00:00: 12 piezas canceladas, la campaña de Meta pausada y 9 reels para archivar a mano, con su enlace.',
+  },
   evento_meta: {
     titulo: 'Aviso a Meta',
     que_es: 'El CRM le cuenta a Meta qué pasó con cada persona que llegó por un anuncio a WhatsApp: que es un lead, que se calificó o que compró.',
