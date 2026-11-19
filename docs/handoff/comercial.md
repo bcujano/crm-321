@@ -3,6 +3,16 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-19 — Orden de dirección general: «sin pauta mínima no se instala» (aprobada por Byron)
+Byron: «pauta mínima aprobada». Motivo: VIP Laundry tiene el sistema funcionando, pero no pone anuncios; sin tráfico no hay dólares y el
+cliente cree que el sistema no sirve.
+- Toda venta de un sistema de AiUDA (Creator, propuesta y acuerdo) lleva una cláusula: **inversión mínima mensual en anuncios del
+  cliente, pagada por él en su propia cuenta**, con el monto escrito en el acuerdo. Propuesta de piso: $150/mes (Byron puede cambiarlo).
+  El acuerdo dice que los resultados dependen de esa inversión.
+- El dashboard del cliente muestra cada mes cuánto puso en pauta y cuántos pedidos o leads y dólares le trajo el sistema.
+- El monto vive en `catalogo_aiuda` (un solo lugar), no escrito en el código. Respetar el congelamiento D4: es un cambio corto de texto
+  y de datos, no un módulo nuevo. Responder a dirección general en este archivo.
+
 ## 2026-11-06 — Herramientas nuevas de AiUDA en el Catálogo de AiUDA (propuesta de precios por valor, sin publicar)
 
 Byron: «agrégalos a catálogo / lista de servicios y precios donde corresponda» (desde la sesión de Creator).

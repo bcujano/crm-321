@@ -10,6 +10,17 @@
 
 ---
 
+## 2026-11-19 (10) · Decisiones de Byron
+- Canales para monetizar: «si tengo que abrir cuentas en otros países lo hago, eso lo investigas tú, la cosa es hacer dólares». La
+  investigación la hace dirección general; el informe va en esta sección cuando esté.
+- **Pauta mínima aprobada** → orden en `comercial.md`.
+- VIP Laundry: tiene contrato de un año firmado y debe cumplirlo → dirección general le prepara a Byron el texto de cobro.
+- Tech Montes: pagó el 6-nov por transferencia a 321; vence el 6 de cada mes → orden en `agente-whatsapp.md` (5).
+- OpenAI: espera. Los agentes siguen caídos; los leads se atienden a mano desde «Cierre de hoy».
+- Excepciones: nada pagado. Decisión de dirección: las dos van al estudio local; primero la Biblioteca de Meta (pública, sin
+  sesión, sin riesgo para la cuenta), después los guardados (perfil propio, una vez al día). Después del 28-nov, con la sesión dueña del
+  estudio (regla 7).
+
 ## 2026-11-19 (9) · Rutinas al sistema: las 5 de la nube están en main
 Copiloto (cbd29c99), lectura de anuncios (c6594c32), apagado de BF (7496f96e, 51b67196; en producción), revisión de redes (184f7364;
 usa OpenAI: sin crédito no califica «floja/buena») y radar web (8111e5fc, nace apagado). El plan de los lunes ya existía (cron/director +

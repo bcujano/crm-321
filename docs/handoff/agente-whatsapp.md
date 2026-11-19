@@ -30,6 +30,13 @@
   - Vanesa Triana (Nono) → en negociación, «qué le falta para firmar».
 - **Pendiente con Byron:** el valor de Nono. La ficha dice $32.000, la cotización guardada da $23.000 y la propuesta final es de $28.000. Ya se le preguntó.
 
+## 2026-11-19 (5) — Dirección general: datos de Byron para Tech Montes y OpenAI
+- **Tech Montes:** pagó el **6-nov por transferencia bancaria a 321**. El contrato vence **el 6 de cada mes**. Registrar el cobro de
+  $295,83 (cuota 1 de 24, $145,83, + soporte $150) como pagado el 6-nov, y las cuotas siguientes como pendientes con vencimiento el 6 de
+  cada mes, para que el Cierre o Cobros las muestre antes de vencer (en el dashboard, no en la campana).
+- **OpenAI:** Byron dijo «espera». No se toca nada. Los leads sin respuesta (Cristian, Marcelo Macías, Francisco Avilés) siguen en
+  «Cierre de hoy» para que Byron les escriba a mano.
+
 ## 2026-11-19 (4) — URGENTE · OpenAI sin crédito: los agentes no contestan desde el 16-nov (solo lectura; no se cambió nada)
 
 **Evidencia**
