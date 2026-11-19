@@ -19,6 +19,7 @@ import PlantillasWhatsApp, { usePlantillas } from '@/components/seguimientos/Pla
 import RecursosBotones from '@/components/seguimientos/RecursosBotones'
 import Aprendizaje from '@/components/seguimientos/Aprendizaje'
 import RendimientoSeguimientos from '@/components/seguimientos/RendimientoSeguimientos'
+import CierreSeguimientos from '@/components/seguimientos/CierreSeguimientos'
 import SubirMedio from '@/components/seguimientos/SubirMedio'
 import { useAuth } from '@/lib/auth-context'
 
@@ -69,7 +70,7 @@ export default function FollowUpsPage() {
   const [editable, setEditable] = useState(false)
   const [editando, setEditando] = useState<(Partial<SecuenciaUI> & { nueva?: boolean }) | null>(null)
   const [guardando, setGuardando] = useState(false)
-  const [vista, setVista] = useState<'secuencias' | 'control' | 'plantillas' | 'recursos' | 'aprendizaje' | 'rendimiento'>('secuencias')
+  const [vista, setVista] = useState<'secuencias' | 'control' | 'plantillas' | 'recursos' | 'aprendizaje' | 'rendimiento' | 'cierre'>('secuencias')
   const plantillasMeta = usePlantillas()
   const { isAdmin } = useAuth()
 
@@ -118,6 +119,8 @@ export default function FollowUpsPage() {
   }
 
   useEffect(() => { loadData(); cargarSecuencias() }, [])
+  // El aviso diario de «Cierre» (campana) abre directo esta pestaña: /follow-ups?vista=cierre
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('vista') === 'cierre') setVista('cierre') }, [])
 
   if (loading) {
     return (
@@ -251,7 +254,7 @@ export default function FollowUpsPage() {
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2 border-b border-border pb-3">
-        {([['secuencias', 'Secuencias y cola'], ['control', 'Control'], ['plantillas', 'Plantillas de WhatsApp'], ['recursos', 'Recursos de los botones'], ['aprendizaje', 'Aprendizaje'], ...(isAdmin ? [['rendimiento', '¿Qué está funcionando?']] : [])] as [typeof vista, string][]).map(([id, n]) => (
+        {([['secuencias', 'Secuencias y cola'], ['control', 'Control'], ['plantillas', 'Plantillas de WhatsApp'], ['recursos', 'Recursos de los botones'], ['aprendizaje', 'Aprendizaje'], ...(isAdmin ? [['cierre', 'Cierre de hoy'], ['rendimiento', '¿Qué está funcionando?']] : [])] as [typeof vista, string][]).map(([id, n]) => (
           <button key={id} onClick={() => setVista(id)} className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${vista === id ? 'bg-accent text-white' : 'bg-surface-alt text-text-muted hover:text-text'}`}>{n}</button>
         ))}
       </div>
@@ -260,6 +263,7 @@ export default function FollowUpsPage() {
       {vista === 'recursos' && <RecursosBotones esAdmin={!!isAdmin} />}
       {vista === 'aprendizaje' && <Aprendizaje esAdmin={!!isAdmin} />}
       {vista === 'rendimiento' && isAdmin && <RendimientoSeguimientos />}
+      {vista === 'cierre' && isAdmin && <CierreSeguimientos />}
       {vista === 'secuencias' && (<>
 
       {/* R1: las tres columnas dicen qué hay; la lectura dice si el seguimiento cubre la cartera. */}

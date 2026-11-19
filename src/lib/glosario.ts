@@ -1576,6 +1576,27 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'No cuesta servidor ni IA. Con pocas inscripciones el azar domina: hacen falta unas 100 a 200 para decidir; antes sirve solo como pista.',
     ejemplo: 'Principal «En 3 tardes, tu primera IA bien instruida» y alternativa «Aprende a pedirle a la IA lo que tu negocio necesita»: 14 inscritos con la primera y 9 con la segunda.',
   },
+  cierre_del_dia: {
+    titulo: 'Cierre de hoy',
+    que_es: 'La lista de leads que valen la pena (calientes, calificados, en videollamada, cotizados o en negociación) y no tienen un siguiente paso con fecha, o llevan más de 3 días sin escribir, con qué hacer hoy con cada uno.',
+    de_donde: 'La arma el sistema cada vez que la abres, con las etapas, cotizaciones, citas y mensajes del CRM. El paso sugerido sale de reglas fijas: pidió una persona, cotización sin enviar, videollamada sin resultado, negociación, cotización enviada o falta la videollamada.',
+    efecto: 'Ningún cliente bueno se queda esperando: cada mañana te llega el aviso a la campana y con un toque envías el mensaje listo o le pones fecha al siguiente paso.',
+    ejemplo: '«Jacobo Steiner · $15.000 · 19 días sin escribir · Llamar hoy: pidió hablar con una persona».',
+  },
+  valor_cierre: {
+    titulo: 'Valor de un lead en el cierre',
+    que_es: 'Cuánto vale ese lead si se cierra: el total de su cotización formal; si no tiene, el monto de cotización de su ficha; si tampoco, el presupuesto que él mismo dio. Si no hay ninguno, dice «Sin dato».',
+    de_donde: 'De las cotizaciones guardadas en el CRM y de la ficha del lead. Nunca se estima: al pasar el cursor ves de dónde sale cada valor.',
+    efecto: 'Sirve para ordenar a quién atender primero. El total de arriba suma solo los que tienen valor conocido.',
+    ejemplo: '«$135.314 · Cotización COT-20261116-100 (borrador)».',
+  },
+  ventana_24h: {
+    titulo: 'Ventana de 24 horas de WhatsApp',
+    que_es: 'Las 24 horas que siguen al último mensaje del cliente. Dentro de ese tiempo se le puede escribir libre y sin costo; fuera, WhatsApp solo deja enviar plantillas aprobadas, que se pagan por mensaje.',
+    de_donde: 'Es una regla de WhatsApp (Meta). El CRM la calcula con la hora del último mensaje del cliente.',
+    efecto: 'Fuera de la ventana el mensaje sale como plantilla. Si Meta no está entregando plantillas (por ejemplo, por un problema de pago), la única vía es llamar.',
+    ejemplo: '«Escribió ayer a las 10:00: hasta hoy a las 10:00 se le responde libre; después, con plantilla».',
+  },
   grupo_control_seguimiento: {
     titulo: 'Grupo de control del seguimiento',
     que_es: 'Uno de cada cinco leads nuevos, elegido al azar, que no recibe las plantillas automáticas de las secuencias. Sí lo atienden el agente, el filtro de las primeras 24 horas y las personas.',
