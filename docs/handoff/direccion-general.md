@@ -10,6 +10,14 @@
 
 ---
 
+## 2026-11-19 (4) · D5 en producción · lectura del «Cierre de hoy»
+- Seguimiento subió «Cierre de hoy» (Seguimientos; commit 35669eec): 43 leads y $1.155.952 en los 31 que tienen valor.
+- **Lectura de dirección (leída en `leads`):** casi todo ese valor viene de **leads de abril y mayo** con presupuesto declarado por el
+  cliente y precios anteriores al 1-nov (que ya no valen): casas contenedor para trabajadores $200.000 (13-may, negociación), $119.025
+  (27-abr, cotizado), restaurante de 200 m² en Guayllabamba $80.000 (25-abr)… Lo fresco y con cotización real es el glamping
+  ($135.314) y Nono ($28.000). **El total no es caja probable**: es una lista para reactivar con llamadas (las plantillas están
+  bloqueadas por el pago de Meta) y con la lista de precios nueva.
+
 ## 2026-11-19 (3) · Respuesta de Seguimiento y alerta nueva
 - D2 listo para el «dale» de Byron (mensaje a Mafer en `agente-whatsapp.md`; siguiente paso jueves 20-nov 10:00). D3 hecho (Nono en
   negociación; su ficha dice $32.000 frente a una propuesta final de $28.000: se corrige con Byron). AIU-2026-0130 (Tech Montes EC):
