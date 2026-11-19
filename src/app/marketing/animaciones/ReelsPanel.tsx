@@ -13,6 +13,8 @@ import { SemaforoReel } from './SemaforoReel'
 import { EtiquetasContenido } from './EtiquetasContenido'
 import { FichaPieza } from './FichaPieza'
 import type { Semaforo } from '@/lib/semaforo-viral'
+import type { DatosClip } from '@/lib/marketing/clipping'
+import { textoPuntaje } from './CriteriosClip'
 
 const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string; pagina_nombre: string; es_la_de_siempre: boolean }
@@ -39,7 +41,8 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
       const unicas = new Map(todas.map((p) => [p.id, p]))
       setCarruseles(Object.fromEntries([...unicas.values()].filter((p) => p.tipo === 'carrusel' && (p.parametros as { reel_de?: string } | undefined)?.reel_de && p.estado !== 'cancelado')
         .map((p) => [(p.parametros as { reel_de: string }).reel_de, p.estado])))
-      setPiezas([...unicas.values()].filter((p) => p.parametros?.origen === 'tema' && p.tipo !== 'carrusel').sort((a, b) => String(b.created_at || b.fecha_programada).localeCompare(String(a.created_at || a.fecha_programada))))
+      // Reels de tema libre, pedidos de clips de un video largo («largo») y cada clip que sale de ellos («clip»)
+      setPiezas([...unicas.values()].filter((p) => ['tema', 'largo', 'clip'].includes(String(p.parametros?.origen)) && p.tipo !== 'carrusel').sort((a, b) => String(b.created_at || b.fecha_programada).localeCompare(String(a.created_at || a.fecha_programada))))
     } catch (e) { toast.error((e as Error).message) }
     setCargando(false)
   }, [])
@@ -165,6 +168,12 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
               })()}
               {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} />}
               {(() => { const s = (p.parametros as { serie?: { nombre?: string; parte?: number; total?: number } } | undefined)?.serie; return s?.total && s.total > 1 ? <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">{s.nombre ? `${s.nombre} · ` : ''}Parte {s.parte}/{s.total}</span> : null })()}
+              {(() => {   // clips de un video largo: el pedido dice cuántos salen; cada clip, cuántos criterios cumple (CriteriosClip)
+                const pc = p.parametros as { origen?: string; clips?: number; palabra_clave?: string; clip?: DatosClip } | undefined
+                if (pc?.origen === 'largo') return <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">Video largo → {pc.clips} clips · {pc.palabra_clave} <Ayuda termino="clipping" /></span>
+                if (pc?.origen === 'clip' && pc.clip) return <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">Clip {pc.clip.numero} de {pc.clip.total} · {textoPuntaje(pc.clip)} <Ayuda termino="criterios_clip" /></span>
+                return null
+              })()}
               <TemaReel texto={String(p.parametros?.tema || p.propiedad_nombre || '')} />
               <button type="button" onClick={() => setFicha(p.id)} className="w-fit text-[11px] font-medium text-accent hover:underline">Ver ficha completa →</button>
               {carruseles[p.id] && <a href="/marketing/carruseles" className="w-fit rounded-full border border-accent/40 bg-accent/5 px-2 py-0.5 text-[11px] text-accent hover:underline">Su carrusel: {(ESTADOS[carruseles[p.id] as keyof typeof ESTADOS] || ESTADOS.por_generar).label.toLowerCase()} · ver vista previa →</a>}
@@ -232,7 +241,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
               {EN_PROCESO.includes(p.estado) && (() => {
                 const pr = (p as unknown as { generacion?: { progreso?: string; progreso_at?: string } }).generacion
                 const desde = pr?.progreso_at ? Math.max(0, Math.round((Date.now() - new Date(pr.progreso_at).getTime()) / 60000)) : null
-                return <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">{p.estado === 'generando' && pr?.progreso ? `Ahora: ${pr.progreso}` : p.estado === 'generando' ? 'Generando…' : (p.parametros as { ejecutor?: string } | undefined)?.ejecutor === 'nube' ? 'En cola: empieza en cuanto GitHub lo tome' : 'En cola en tu PC: empieza cuando termine el reel que se está haciendo'}{p.estado === 'generando' && desde != null && desde > 0 ? ` · hace ${desde} min` : ''}</p>
+                return <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">{p.estado === 'generando' && pr?.progreso ? `Ahora: ${pr.progreso}` : p.estado === 'generando' ? 'Generando…' : (p.parametros as { ejecutor?: string } | undefined)?.ejecutor === 'nube' ? 'En cola: empieza en cuanto GitHub lo tome' : p.parametros?.origen === 'largo' ? 'En cola en tu PC: los clips se hacen cuando el motor de clipping esté instalado y termine lo que esté haciendo' : 'En cola en tu PC: empieza cuando termine el reel que se está haciendo'}{p.estado === 'generando' && desde != null && desde > 0 ? ` · hace ${desde} min` : ''}</p>
               })()}
               {(() => {
                 const v = (p as unknown as { generacion?: { costos?: { voces_por_proveedor?: Record<string, number> } } }).generacion?.costos?.voces_por_proveedor

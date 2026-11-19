@@ -25,6 +25,7 @@ import { EstadoEstudio } from './EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from './EstrategiaReel'
 import { EtiquetasContenido, type CuentaContenido } from './EtiquetasContenido'
+import { ClipsVideoLargo } from './ClipsVideoLargo'
 
 type Pestana = 'reels' | 'biblioteca' | 'animaciones' | 'laboratorio' | 'guia'
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
@@ -68,6 +69,7 @@ export default function AnimacionesYReelsPage() {
   const [topes, setTopes] = useState<{ topeReel: number; topeMes: number; gastoMes: number } | null>(null)
   const est = useMemo(() => estimarCostoReel(duracion, nivel, modeloIA, motorImagen), [duracion, nivel, modeloIA, motorImagen])
   const [pestana, setPestana] = useState<Pestana>('reels')
+  const [modo, setModo] = useState<'tema' | 'largo'>('tema')   // clips de un video largo (2026-11-19, docs/50-clipping-y-yapping.md)
   const [ocupado, setOcupado] = useState(false)
   const [refresco, setRefresco] = useState(0)
   const [enviando, setEnviando] = useState<string[]>([])   // reels recién mandados: se ven en la cola mientras el servidor los crea
@@ -146,6 +148,13 @@ export default function AnimacionesYReelsPage() {
       <PageHeader eyebrow="Marketing IA" title="Animaciones y Reels" subtitle="Pide el reel con tus palabras. HyperFrames y Remotion los arma un agente con la skill completa (en tu PC con Claude Code, o en la nube de respaldo), con voz, música y arte." />
       <p className="mb-3 text-xs text-text-muted">La planificación de cada cuenta (turnos, estilos y qué publica) está en <a href="/marketing/contenido?pestana=programaciones" className="text-accent hover:underline">Contenido → Programaciones</a>.</p>
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
+        <div className="flex flex-wrap gap-1 rounded-lg bg-surface-alt p-1 text-sm" role="tablist">
+          {([['tema', 'Reel desde un tema'], ['largo', 'Clips de un video largo']] as const).map(([id, txt]) => (
+            <button key={id} type="button" role="tab" aria-selected={modo === id} onClick={() => setModo(id)}
+              className={`rounded-md px-3 py-1.5 ${modo === id ? 'bg-white font-medium shadow-sm' : 'text-text-muted hover:text-text'}`}>{txt}</button>
+          ))}
+        </div>
+        {modo === 'largo' ? <ClipsVideoLargo creado={() => { setPestana('reels'); setRefresco((x) => x + 1) }} /> : <>
         <div className="flex flex-wrap gap-1.5">{IDEAS.map((i) => <button key={i} onClick={() => setTema(i)} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-text-muted hover:border-accent hover:text-text">{i}</button>)}</div>
         <EstadoEstudio />
         <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Tu prompt: pide el reel con tus palabras, como en Claude Code' : '¿Sobre qué quieres el contenido?'} <Ayuda termino="reel_estudio" /></span>
@@ -277,6 +286,7 @@ export default function AnimacionesYReelsPage() {
         {conflictos.length > 0 && <ul className="grid gap-1 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800">{conflictos.map((c) => <li key={c}>⚠️ {c}</li>)}</ul>}
         <p className="text-[11px]"><button type="button" onClick={() => setPestana('guia')} className="font-medium text-accent underline">¿Primera vez o dudas? Lee «Cómo usarlo»</button> — paso a paso, costos y qué hacer si algo se rompe.</p>
         <p className="text-[11px] text-text-muted">El reel queda «Por aprobar»: tú decides si se programa. En la lista de Reels ves en qué paso va mientras se genera.</p>
+        </>}
       </div>
 
       <div className="mb-4 flex gap-1 overflow-x-auto border-b border-border">

@@ -3,6 +3,28 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.51 · 2026-11-19 — Clipping, tramo 2 (CRM) cerrado; el motor (tramo 1) espera postpro-321 (LEER si tocas Animaciones, la cola o el motor de clipping)
+
+Visto bueno de dirección general (mismo día) con 4 condiciones: Whisper local primero (Groq solo si Byron pone la llave), puntaje = criterios
+cumplidos con cita y fuente, cada clip con la palabra de su destino y por aprobar, y CRM primero mientras postpro-321 no esté confiado.
+- **Pantalla:** Marketing → Animaciones y Reels → «Clips de un video largo» (`ClipsVideoLargo.tsx`): enlace de YouTube o archivo en Drive
+  `Material 321/Clipping`, cuenta, 1–10 clips, palabra de cierre **leída de la ficha de marca** (`produccion.palabras_clave`), y la
+  confirmación de que el video es propio (queda quién y cuándo). Costo mostrado con su ayuda (`costo_clipping`).
+- **API:** `contenido-ia` acciones `clipping_opciones` y `crear_clipping` (`lib/marketing/clipping.ts`). YouTube se verifica con su oEmbed
+  público (título, canal; marca `canal_propio` si el canal está en los enlaces de la ficha: **hoy ninguna ficha tiene su canal de YouTube**).
+  La fila lleva `solo_local` (la nube no la toma) y la PC solo toma `origen=='tema'`, así que **el pedido espera** hasta que el motor exista;
+  el aviso al pedir lo dice. Un código `R-XXXX` reservado por clip. Sin migración.
+- **Ficha:** bloque «Por qué se eligió este clip» (`CriteriosClip.tsx`): cada criterio ✓/✗/— con la cita, cómo se midió y su fuente; el
+  puntaje lo cuenta el CRM (`puntajeClip`), el motor no escribe números. En la lista: «Video largo → N clips · PALABRA» y «Clip k de N · x de y criterios».
+  El calendario no muestra pedidos ni clips sin programar.
+- **Probado:** 13 pruebas nuevas (`clipping.test.ts`), 723 en total, tsc y build. En pantalla con usuario temporal en localhost: pedido real
+  (Byron, SISTEMA, archivo de Drive) → fila correcta (solo_local, 5 códigos, 11 criterios, marca de agua @soybyroncujano, derechos) → tarjeta y
+  ficha; con datos de clip de ejemplo, «3 de 4 criterios» y el bloque completo. Fila, eventos y usuario borrados.
+- **Contrato para el motor (tramo 1):** `docs/50-clipping-y-yapping.md` §6. Lo que falta en postpro-321: anunciar `capacidades: ["clipping"]`
+  en el latido, tomar `motor_imagen=='clipping'`, Whisper local con tiempos por palabra, criterios, render y convertir el pedido en el clip 1.
+- **Pendiente de Byron (lo pide dirección general):** confiar `C:\dev\postpro-321` en Claude Desktop y el video largo de prueba. Opcional:
+  agregar el enlace del canal de YouTube a cada ficha de marca para que el sistema reconozca sus videos como propios.
+
 ## §0.50 · 2026-11-19 — Clipping y yapping: investigación hecha, plan esperando visto bueno de dirección general (LEER antes de construir clips o yapping)
 
 Encargo de dirección general (Byron, 19-nov). Investigación con fuentes y diseño completo en [`docs/50-clipping-y-yapping.md`](../50-clipping-y-yapping.md).

@@ -294,3 +294,38 @@ mediciones propias.
 - Bajar videos de YouTube con `yt-dlp` puede fallar por la protección anti-robots de YouTube; por eso la entrada principal es el archivo en Drive.
 - Ninguna plataforma dice si varios clips del mismo largo cuentan como repetitivos: se mide (§4, regla 6).
 - Toca el repo `postpro-321` (`motor/clipping.py`, `estudio_local._es_de_esta_pc`), que Byron todavía no confió en Claude Desktop.
+
+---
+
+## 6. Contrato entre el CRM y el motor de clipping (tramo 2 hecho en el CRM, 2026-11-19)
+
+**Lo que deja el CRM** (`POST /api/contenido-ia`, acción `crear_clipping`; `src/lib/marketing/clipping.ts`): una fila en
+`publicaciones_programadas` con `estado='por_generar'`, `tipo='reel'` y en `parametros`:
+
+| Campo | Qué es |
+|---|---|
+| `origen='largo'`, `motor_imagen='clipping'`, `motor='clipping'` | el pedido de clips |
+| `solo_local=true` | la nube no lo toma (`motor.py` ya descarta `solo_local`) |
+| `fuente_video` | `{tipo:'youtube', id, url, titulo, canal, canal_url, canal_propio}` o `{tipo:'drive', archivo}` (archivo dentro de `Material 321/Clipping`) |
+| `clips` | cuántos como máximo (1–10) |
+| `duracion_clip` | `{min:15, max:90}` |
+| `palabra_clave`, `destino`, `entregable_texto` | la palabra fija de la ficha de marca y a dónde lleva |
+| `criterios` | lista `[{id, texto, como}]` (`CRITERIOS_CLIP`): el motor evalúa exactamente estos ids |
+| `codigos_clips` | un código `R-XXXX` reservado por clip, en orden |
+| `derechos` | `{declarado_por, cuando}` |
+| `cuenta_ig`, `pagina_id`, `marca_id`, `reglas_marca`, `marca_agua` | la marca, igual que cualquier pieza (`aplicarMarca`) |
+
+**Lo que tiene que hacer el motor (tramo 1, postpro-321):**
+1. Anunciar `"clipping"` en `estudio_estado` (`clave='estudio_local'`, `valor.capacidades`), y tomar en `_es_de_esta_pc` las filas con
+   `motor_imagen=='clipping'` (hoy solo toma `origen=='tema'`, así que el pedido espera sin que nadie lo agarre).
+2. Transcribir con tiempos por palabra (Whisper local primero; Groq solo si existe `GROQ_API_KEY` en el `.env.local` del estudio).
+3. Evaluar cada tramo con los `criterios` del pedido: los de `como='modelo'` → el modelo responde `cumple` sí/no **y la cita textual**;
+   los de `como='cuenta'` → los mide el código; `como='dato'` → `null` si no hay datos de YouTube. **El motor no escribe puntajes**: el CRM
+   los cuenta (`puntajeClip`). Elige los N tramos con más criterios cumplidos, sin que se solapen.
+4. Render 9:16, subtítulos, cierre de 2 s con «Comenta PALABRA» en pantalla; subir a R2.
+5. **La fila del pedido se convierte en el clip 1** (`origen='clip'`, `estado='por_aprobar'`, `media_urls`, `caption`, `codigo_pieza=codigos_clips[0]`)
+   y los clips 2…N se insertan como filas nuevas con los mismos campos de marca y su código. Así no queda ninguna fila «madre» sin estado.
+   Cada clip lleva `parametros.clip = {de: <id del pedido>, numero, total, inicio, fin, criterios:[{id, cumple, cita?, valor?}]}`,
+   `parametros.fuente_video`, `parametros.palabra_clave`, `parametros.tema` (el gancho del clip) y su costo en `generacion.costos` y en `ia_uso`
+   (`modulo='clipping'`).
+6. La ficha de cada clip (Reels → ficha) ya muestra los criterios con su cita y su fuente, el tramo del video y quién confirmó los derechos.

@@ -13,6 +13,7 @@ import { NOMBRE_EVENTO, type TipoEvento } from '@/lib/marketing/eventos'
 import { ETIQUETAS_CONTENIDO } from '@/lib/marketing/etiquetas'
 import { lecturasFicha } from '@/lib/lecturas-ficha'
 import type { Semaforo } from '@/lib/semaforo-viral'
+import { CriteriosClip } from './CriteriosClip'
 
 type Json = Record<string, any>   // la pieza trae parametros/generacion libres (jsonb): se leen con cuidado campo por campo
 interface Evento { tipo: TipoEvento; detalle: Json | null; actor_id: string | null; actor: string | null; created_at: string }
@@ -91,17 +92,24 @@ export function FichaPieza({ id, cerrar }: { id: string; cerrar: () => void }) {
                 <Fila k="Estado">{estado ? <span className={`rounded-full border px-2 py-0.5 text-[11px] ${estado.chip}`}>{estado.label}</span> : p.estado}</Fila>
                 <Fila k="Etiqueta">{(par.etiquetas || []).map((t: string) => { const e = ETIQUETAS_CONTENIDO.find((x) => x.id === t); return <span key={t} className={`mr-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${e?.clase || ''}`}>{e?.nombre || t}</span> })}{!(par.etiquetas || []).length && <span className="text-text-muted">Sin etiqueta</span>}</Fila>
                 <Fila k="Cuenta">{par.cuenta_ig ? (cuentas[par.cuenta_ig] ? `@${cuentas[par.cuenta_ig]}` : `Cuenta ${par.cuenta_ig}`) : 'La de siempre de la empresa'}</Fila>
-                <Fila k="Estilo">{par.estilo || (par.motor_imagen ? `Sin estilo (${par.motor_imagen})` : null)}</Fila>
+                <Fila k="Estilo">{par.estilo || (par.motor_imagen && par.motor_imagen !== 'clipping' ? `Sin estilo (${par.motor_imagen})` : null)}</Fila>
                 <Fila k="Oferta">{par.oferta}</Fila>
                 <Fila k="Palabra clave">{par.palabra_clave}</Fila>
                 <Fila k="Programada">{p.estado === 'pendiente' || p.estado === 'publicado' ? fecha(p.fecha_programada) : null}</Fila>
               </dl>
             </Bloque>
 
+            {par.clip && <CriteriosClip clip={par.clip} enlaceFuente={par.fuente_video?.tipo === 'youtube' ? `${par.fuente_video.url}&t=${Math.floor(Number(par.clip.inicio) || 0)}s` : undefined} />}
+
             <Bloque n={2} titulo="Quién la pidió y para qué">
               <dl>
+                <Fila k="Video largo">{par.fuente_video ? (par.fuente_video.tipo === 'youtube'
+                  ? <><a href={par.fuente_video.url} target="_blank" rel="noreferrer" className="text-accent underline">{par.fuente_video.titulo || par.fuente_video.url}</a>{par.fuente_video.canal ? ` · canal ${par.fuente_video.canal}` : ''}{par.fuente_video.canal_propio ? ' (canal de la marca)' : ''}</>
+                  : `Archivo «${par.fuente_video.archivo}» de la carpeta Material 321/Clipping`) : null}</Fila>
+                <Fila k="Derechos">{par.derechos?.declarado_por ? <>{`${quien(par.derechos.declarado_por)} confirmó que el video es propio o con permiso · ${fecha(par.derechos.cuando)}`} <Ayuda termino="video_propio" /></> : null}</Fila>
+                <Fila k="Clips pedidos">{par.origen === 'largo' ? `${par.clips} clips de ${par.duracion_clip?.min ?? 15} a ${par.duracion_clip?.max ?? 90} s · cierran con ${par.palabra_clave} (${par.destino})` : null}</Fila>
                 <Fila k="La pidió">{`${quien(p.created_by)} · ${fecha(p.created_at)}`}</Fila>
-                <Fila k="Desde">{HERRAMIENTA[par.herramienta] || (par.origen === 'tema' ? (p.tipo === 'carrusel' ? 'Carruseles' : 'Animaciones y Reels') : par.origen) || null}</Fila>
+                <Fila k="Desde">{HERRAMIENTA[par.herramienta] || (par.origen === 'tema' ? (p.tipo === 'carrusel' ? 'Carruseles' : 'Animaciones y Reels') : par.origen === 'largo' || par.origen === 'clip' ? 'Clips de un video largo' : par.origen) || null}</Fila>
                 <Fila k="Programación">{f.regla?.nombre}</Fila>
                 <Fila k="Plan del mes">{f.plan?.mes ? new Date(f.plan.mes).toLocaleDateString('es-EC', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : null}</Fila>
                 <Fila k="Objetivo">{OBJETIVO[par.estrategia?.objetivo] || par.estrategia?.objetivo}</Fila>

@@ -14,6 +14,8 @@ import { motivoReferentes } from '@/lib/marketing/referentes'
 import { rellenarAgenda } from '@/lib/marketing/produccion-continua'
 import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
 import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
+import { esCanalPropio, palabrasDeFicha, parametrosClipping, type FuenteVideo } from '@/lib/marketing/clipping'
+import { generarCodigo } from '@/lib/marketing/atribucion'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
@@ -146,7 +148,8 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
 
   const sinProgramar = ['por_generar', 'generando', 'por_aprobar', 'error_generacion']
-  const calendario = (piezas.data || []).filter((p: { estado: string; parametros?: { origen?: string } }) => !(p.parametros?.origen === 'tema' && sinProgramar.includes(p.estado)))
+  // Las piezas del estudio (tema libre, y clips de un video largo: el pedido «largo» y cada «clip») van a su lista mientras no estén programadas
+  const calendario = (piezas.data || []).filter((p: { estado: string; parametros?: { origen?: string } }) => !(['tema', 'largo', 'clip'].includes(p.parametros?.origen || '') && sinProgramar.includes(p.estado)))
   return NextResponse.json({ piezas: calendario, por_aprobar: porAprobar.data, reglas: reglas.data, en_proceso: enProceso.data })
 }
 
@@ -249,6 +252,55 @@ export async function POST(request: NextRequest) {
           }
         }
         return NextResponse.json({ pieza: data, partes: creadas?.length || 1, aviso_render, ...(votacion ? { votacion: true, total: partes } : {}) })
+      }
+
+      case 'clipping_opciones': {
+        // Para el formulario de clips: cada cuenta con ficha de marca, sus palabras clave fijas y si su ficha tiene canal de YouTube
+        const fichas = await fichasDeMarca(db)
+        return NextResponse.json({ cuentas: fichas.map((m) => ({ cuenta_ig: m.contenido.redes!.ig_id, marca: m.nombre,
+          palabras: palabrasDeFicha(m).map((x) => ({ palabra: x.palabra.toUpperCase(), destino: x.destino })),
+          youtube: (m.contenido.redes?.enlaces || []).filter((e) => /youtube\.com|youtu\.be/i.test(e)) })) })
+      }
+
+      case 'crear_clipping': {
+        // Clips de un video largo propio (Byron, 2026-11-19; docs/50-clipping-y-yapping.md). Entra a la cola de la PC del estudio; la nube
+        // nunca lo toma (solo_local). Cada clip sale después como pieza propia «por aprobar» con su palabra clave y su código reservado aquí.
+        const fichas = await fichasDeMarca(db)
+        const ficha = fichaPorCuenta(fichas, body.cuenta_ig)
+        const r = parametrosClipping(body, ficha, auth.agent.id)
+        if ('error' in r) return NextResponse.json({ error: r.error }, { status: 400 })
+        const parametros = r.parametros
+        const fuente = parametros.fuente_video as FuenteVideo
+        if (fuente.tipo === 'youtube') {
+          // oEmbed público de YouTube (sin llave): título y canal. Un video privado o borrado no responde, y tampoco se podría bajar.
+          const oe = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(fuente.url)}`, { signal: AbortSignal.timeout(10000) }).catch(() => null)
+          if (!oe?.ok) return NextResponse.json({ error: 'YouTube no muestra ese video: si es privado, ponlo como «no listado» o deja el archivo en la carpeta de Drive.' }, { status: 400 })
+          const j = await oe.json() as { title?: string; author_name?: string; author_url?: string }
+          parametros.fuente_video = { ...fuente, titulo: j.title || '', canal: j.author_name || '', canal_url: j.author_url || '', canal_propio: esCanalPropio(j.author_url, ficha!.contenido.redes?.enlaces) }
+          if (j.title) parametros.tema = `Clips de «${j.title}»`.slice(0, 400)
+        }
+        const errMarca = await aplicarMarca(db, parametros, { marca_id: ficha!.id, modo: 'texto' })
+        if (errMarca) return NextResponse.json({ error: errMarca }, { status: 400 })
+        // Un código por clip, reservado ya: el lead que llegue por un clip se atribuye a ese clip (lib/marketing/atribucion.ts, un solo lugar)
+        const { data: usadosC } = await db.from('publicaciones_programadas').select('c:parametros->>codigo_pieza').not('parametros->>codigo_pieza', 'is', null).limit(5000)
+        const ocupados = ((usadosC || []) as { c?: string | null }[]).map((u) => u.c || '').filter(Boolean)
+        const codigos: string[] = []
+        for (let k = 0; k < Number(parametros.clips); k++) codigos.push(generarCodigo('reel', [...ocupados, ...codigos]))
+        parametros.codigos_clips = codigos
+        const { data: pedido, error } = await db.from('publicaciones_programadas').insert({
+          origen: 'ia', estado: 'por_generar', linea: 'marca_personal', tipo: 'reel', fecha_programada: new Date().toISOString(),
+          plataformas: ['instagram', 'facebook'], propiedad_source: 'marca_personal', propiedad_id: 'marca_personal', propiedad_nombre: ficha!.nombre,
+          parametros: { ...parametros, herramienta: 'animaciones' }, requiere_aprobacion: true, created_by: auth.agent.id,
+        }).select().single()
+        if (error) throw error
+        await registrarEvento(db, pedido.id, 'creada', { herramienta: 'animaciones', motor: 'clipping', clips: parametros.clips, cuenta_ig: parametros.cuenta_ig }, { id: auth.agent.id })
+        // La PC anuncia en su latido qué sabe hacer (estudio_estado.estudio_local.valor.capacidades); hasta que diga «clipping», el pedido espera.
+        const est = await db.from('estudio_estado').select('updated_at,valor').eq('clave', 'estudio_local').maybeSingle()
+        const v = (est.data?.valor || {}) as { estado?: string; capacidades?: string[] }
+        const vivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 180000 && v.estado !== 'apagado'
+        const aviso = !(v.capacidades || []).includes('clipping') ? 'El motor de clipping todavía no está instalado en tu PC: el pedido queda guardado y se hace cuando se instale.'
+          : vivo ? 'Tu PC lo toma en su turno.' : 'Tu PC está apagada: el pedido espera en la cola hasta que la enciendas.'
+        return NextResponse.json({ pieza: pedido, aviso })
       }
 
       case 'estudio_topes': {

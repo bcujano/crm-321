@@ -2423,4 +2423,32 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Con estos avisos Meta aprende a mostrar el anuncio a gente parecida a la que sí compra, no solo a la que escribe.',
     ejemplo: 'Una persona que llegó por el anuncio del reloj pasa a calificado → Meta recibe el aviso «calificado» de ese anuncio.',
   },
+  clipping: {
+    titulo: 'Clips de un video largo',
+    que_es: 'Cortes verticales de 15 a 90 segundos sacados de un video largo tuyo (charla, en vivo, entrevista), cada uno con subtítulos y su palabra clave de cierre.',
+    de_donde: 'Tu PC transcribe el video, lo divide donde cambia el tema y evalúa cada tramo con criterios que tienen fuente (YouTube, Instagram, TikTok, estudios y nuestros datos).',
+    efecto: 'Cada clip queda «Por aprobar» en Reels como cualquier pieza, con su código para saber qué clientes trae. Nada se publica sin tu visto bueno.',
+    ejemplo: 'Una charla de 1 hora en YouTube → 5 clips de 30 a 70 s que cierran con «Comenta SISTEMA».',
+  },
+  criterios_clip: {
+    titulo: 'Criterios del clip',
+    que_es: 'La lista de preguntas que se le hacen a cada tramo: si arranca en una situación, si se entiende solo, si la idea cierra, si hay algo en juego, cuánto dura, si tiene silencios…',
+    de_donde: 'Cada criterio viene de una fuente (plataforma, estudio o nuestros datos). La IA solo responde sí o no citando lo que se dice; las duraciones, silencios y repeticiones los mide el sistema.',
+    efecto: 'El clip muestra cuántos criterios cumple («7 de 9»). No es una predicción de vistas: todos pesan igual porque ninguna fuente dice que uno pese más.',
+    ejemplo: '«Arranca en una situación: ✓ "Me pagaron la obra con un cheque sin fondos"».',
+  },
+  video_propio: {
+    titulo: 'Video propio o con permiso',
+    que_es: 'Un video que grabaste tú o tu marca, o del que tienes permiso por escrito para cortarlo.',
+    de_donde: 'YouTube (julio 2025), Meta (julio 2025), Instagram y TikTok bajan el alcance y quitan la monetización a quien sube contenido ajeno sin aporte propio.',
+    efecto: 'Solo se cortan videos propios. Al pedir clips confirmas que es tuyo y queda registrado quién lo confirmó y cuándo.',
+    ejemplo: 'Tu transmisión en vivo del martes: sí. Un pódcast de otra persona donde no saliste: no.',
+  },
+  costo_clipping: {
+    titulo: 'Costo de los clips',
+    que_es: 'Lo que cuesta sacar los clips de un video de 1 hora: entre US$ 0,01 y US$ 0,45 según el servicio que se use.',
+    de_donde: 'Precios publicados por cada proveedor el 19-nov-2026: transcribir en tu PC no cuesta; por servicio, de US$ 0,11 (Groq) a US$ 0,36 (OpenAI) la hora. Leer los tramos con IA: de US$ 0,01 a US$ 0,08.',
+    efecto: 'El costo real de cada video se guarda en su ficha; con varios videos hechos, la pantalla usará ese dato en vez del estimado.',
+    ejemplo: 'Charla de 1 hora transcrita en tu PC y leída con Gemini Flash-Lite: menos de US$ 0,05.',
+  },
 }
