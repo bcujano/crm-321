@@ -545,7 +545,13 @@ ${guiaSeguimientoOferta(oferta!)}` : fu.message_template,
           } }
         })
 
-        return NextResponse.json({ success: true, follow_ups: followUps })
+        // Plantillas en pausa (Byron, 19-nov: «hay que parar el seguimiento y regresar leads en la secuencia para que no pierdan el
+        // seguimiento»): con el interruptor «plantillas_seguimiento_321» apagado, lo que saldría como plantilla queda pendiente en su
+        // paso (no se envía ni se marca); lo que va dentro de la ventana de 24 h sale normal.
+        const { activa } = await import('@/lib/automatizaciones')
+        const plantillasOn = await activa('plantillas_seguimiento_321', true)
+        const aEnviar = plantillasOn ? followUps : followUps.filter((f) => (f as { decision?: string }).decision !== 'plantilla')
+        return NextResponse.json({ success: true, follow_ups: aEnviar, ...(plantillasOn ? {} : { plantillas_en_pausa: followUps.length - aEnviar.length }) })
       }
 
       case 'daily_digest': {

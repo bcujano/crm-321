@@ -12,6 +12,9 @@ const PEDIDO_PERSONA = /le aviso a byron|quiero hablar con (alguien|una persona)
 /** Meta rechaza plantillas por un problema de la cuenta (pago): en las últimas 24 h, 3 o más fallas de pago y la mayoría de las
  *  plantillas sin entregar. A veces Meta deja pasar alguna suelta (19-nov: 9 fallidas y 2 entregadas): eso no es «desbloqueado». */
 export async function whatsappBloqueado(db: Db): Promise<{ bloqueado: boolean; motivo: string | null; desde: string | null }> {
+  // Pausa decidida por Byron (interruptor «plantillas_seguimiento_321»): mientras esté apagado, fuera de la ventana se llama.
+  const { activa, config } = await import('@/lib/automatizaciones')
+  if (!(await activa('plantillas_seguimiento_321', true))) { const c = await config('plantillas_seguimiento_321'); return { bloqueado: true, motivo: c?.motivo || 'Plantillas de WhatsApp en pausa', desde: c?.desde || null } }
   const desde = new Date(Date.now() - DIA).toISOString()
   const { data } = await db.from('seguimiento_envios').select('enviado_at,estado,error_detalle').eq('modo', 'plantilla').in('estado', ['fallido', 'entregado', 'leido']).gte('enviado_at', desde).order('enviado_at').limit(500)
   const pago = (data || []).filter((e) => e.estado === 'fallido' && /payment/i.test(String(e.error_detalle || '')))
@@ -89,24 +92,4 @@ export async function posponerCierre(db: Db, leadId: string, fecha: string, nota
   const { createActivity } = await import('@/lib/leads-service')
   await createActivity({ lead_id: leadId, type: 'nota', description: `Siguiente paso: ${t.toISOString().slice(0, 10)}${nota ? ` · ${nota.slice(0, 200)}` : ''} (desde Cierre).`, metadata: { origen: 'cierre_posponer' } })
   return { ok: true }
-}
-
-/** Una vez al día, desde las 8:00 de Quito: el aviso en la campana con cuántos leads hay para cerrar. */
-export async function avisoCierreDiario(db: Db, ahora = Date.now()) {
-  const q = new Date(ahora - 5 * 3600e3)
-  if (q.getUTCHours() < 8) return null
-  // Ya se avisó hoy: no se vuelve a calcular (la vigilancia corre cada ~10 min y el disco de Supabase es limitado, regla H).
-  const clave = `cierre-${q.toISOString().slice(0, 10)}`
-  const { data: ya } = await db.from('notificaciones').select('id').eq('clave', clave).limit(1)
-  if (ya?.length) return null
-  const { filas, resumen, whatsapp } = await cargarCierre(db, ahora)
-  if (!filas.length) return null
-  const { notificar } = await import('@/lib/notificar')
-  const bloqueados = filas.filter((f) => f.bloqueado).length
-  return notificar({
-    nivel: 'importante', departamento: 'ventas', clave,
-    titulo: `🎯 Cierre de hoy: ${resumen.texto}`,
-    detalle: `${filas.slice(0, 3).map((f) => `${f.nombre}: ${f.paso.toLowerCase()}`).join(' · ')}${filas.length > 3 ? ` · y ${filas.length - 3} más` : ''}.${whatsapp.bloqueado && bloqueados ? ` WhatsApp bloqueado: ${bloqueados} hay que llamarlos.` : ''}`,
-    enlace: '/follow-ups?vista=cierre',
-  }).catch(() => null)
 }

@@ -206,7 +206,5 @@ export async function vigilar() {
   const i = await destrabarHumano().catch(() => 0)
   // Filtro de 24 h (Byron, 2026-11-11): al lead nuevo que no responde la pregunta del filtro, recordatorios y último aviso dentro de la ventana; luego, baja.
   const j = await import('@/lib/filtro-24h').then((m) => m.filtro24h()).then((r) => r.length).catch((e) => { console.error('[filtro24h]', e); return 0 })
-  // «Cierre» (Byron, 2026-11-19): desde las 8:00 de Quito, un aviso al día en la campana con los leads para cerrar hoy (clave por día).
-  await import('@/lib/cierre-servidor').then((m) => m.avisoCierreDiario(getServiceClient() as never)).catch((e) => console.error('[cierre]', e))
   return { avisos: a, recordatorios: b, pipeline_movidos: c, estados: d, citas_repetidas_borradas: e?.borrados ?? 0, citas: f, recordatorios_dia: g, fallos_tratados: h, humano_destrabadas: i, filtro_24h: j }
 }
