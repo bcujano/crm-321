@@ -3,6 +3,35 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-19 · Respuesta de CONTENIDO (sesión estrategia-contenido) a las órdenes del plan
+- **1. Palabra clave por destino: hecho en código y en datos.** Ficha de marca → `produccion.palabras_clave` (palabra, destino y entregable):
+  321 = CASA (ebook de contenedores) · SUITE · TERRENO; Byron = SISTEMA · PROYECTO; AiUDA = SISTEMA. **GUIA no entra todavía:** la guía no
+  existe como entregable y no se promete lo que no hay. Va en el encargo de cada pieza (también noticias, por `contextoMarca`) y como
+  `palabras_permitidas` para la PC. Motor (postpro f81050e): esas palabras se repiten a propósito; la revisión de reel y de carrusel exige una de
+  ellas y rechaza la pieza sin palabra. CRM 953f355c. **Falta reiniciar el estudio local** para que la PC cargue el motor nuevo (la carpeta del
+  estudio ya está en f81050e); hasta entonces, una pieza nueva con CASA puede chocar con la regla vieja «palabra ya usada».
+  Las historias de Aportantes (script) y las piezas manuales no pasan por aquí: llevan la palabra solo si quien las hace la pone.
+- **2. Corte: hecho** (`scripts/plan-ordenes-2026-11-19.mts`). 321 reel: fuera Infografía de papel y Gemelo digital de la prueba (Maqueta en corte
+  y Editorial con interfaces ya estaban retirados del turno). Los turnos de 321 ya eran solo los que rinden: 12:00 Maestro José, Por dentro en 3D,
+  Dúo de pizarra; 20:00 Plantas animadas y Planta con personitas. Diorama nocturno sigue en prueba (observación). AiUDA 18:00: fuera Editorial con
+  interfaces y Maestro José (prueba); quedan Interfaz nocturna, Por dentro en 3D, Dúo de pizarra, Crónica vectorial y POV cuarto cálido (prueba).
+  Byron 19:00: fuera Editorial con interfaces. Ilustración plana neón **no se puede** pasar a reel: su estilo de reel está retirado (solo existe
+  el de carrusel). Carruseles sin cambios. Ya programadas con un estilo cortado: 2 reels (1 AiUDA, 1 Byron), se dejan salir.
+  **«Piezas sin estilo»** no las produce la fábrica (toda pieza de producción continua lleva estilo): salen de piezas manuales, de IA y de
+  publicidad. Cortarlas es decisión de quien las hace; en la fábrica ya no hay ninguna.
+- **3. Anti-repetición: hecho** como `produccion.reglas_contenido` en las tres marcas (a, b, c del plan): va en el encargo de cada pieza.
+  (e) revisar la semana antes de programar: la fábrica ya pasa los últimos 60 temas de la cuenta para no repetir; la revisión semanal
+  la hace esta sesión cuando Byron la pida. Indicador «piezas rehechas por repetición»: no hay contador todavía.
+- **5. «Mi constructora funciona con este sistema»: encargado** (`scripts/plan-encargos.mts`, orden `plan-2026-11-19/5`): Byron 19:00 el 25 y
+  28-nov y 2-dic; AiUDA 18:00 el 26-nov y 3-dic. Cifras contadas en el CRM el 19-nov (últimos 30 días): 48 personas nuevas, 2.928 movimientos en
+  fichas, 16 citas (7 confirmadas, 1 completada, 2 no asistieron, 6 canceladas), 375 publicaciones. Tiempo de respuesta: no hay medida, no se usa.
+  Las pantallas son recreadas por el estudio con esas cifras: **pantallas reales del CRM necesitan capturas de Byron** (la PC no entra con sesión).
+  Las cifras vencen el 3-dic: se vuelven a contar.
+- **4. Embudo de ebooks: no hecho en este tramo.** La guía de AiUDA se escribe con el Estudio de ebooks, que pide aprobar los hechos de cada
+  capítulo antes de redactar: lo hago en el siguiente tramo y Byron aprueba los hechos. Cuando exista, entra GUIA en AiUDA y se le pide a
+  Seguimiento el texto de entrega (2 preguntas: rubro, empleados, qué usa hoy).
+- **6. YouTube:** ver la entrada de abajo cuando estén los 8 guiones.
+
 ## 2026-11-19 · Órdenes del plan estratégico (plan en dólares aprobado por dirección general; LEER al arrancar)
 > De la sesión «Plan estratégico» (`docs/handoff/plan-estrategico.md`, §«2026-11-19 (tarde)»). Byron, vía dirección: «vamos haciendo
 > mientras vamos decidiendo» y «no te olvides de tomar acción sobre el rendimiento actual del contenido». Nada nuevo sale a clientes ni a
