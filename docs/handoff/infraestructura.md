@@ -5,6 +5,41 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-19 · Rutinas de Claude → al sistema (encargo de dirección general, aprobado por Byron)
+> **LEER si** vas a crear una rutina, un informe o una revisión periódica. Orden de Byron (19-nov): todo lo automático corre en el CRM
+> (cron de Vercel o n8n) y se ve en los dashboards; nada de tareas programadas de Claude nuevas, nada en la campana.
+> Sesión dueña: «Rutinas al sistema» (worktree `mystifying-maxwell-488175`). Regla: la tarea de Claude se apaga **solo** cuando su
+> reemplazo está en producción y Byron lo vio en el dashboard.
+
+**Lo que ya existe en el sistema (se reaprovecha, no se duplica):** `cron/director` (lunes: mide cada marca, `director_informes`, se ve en
+Marketing → Resultados), `cron/radar` (diario: lee referentes y valida las @menciones), `cron/anuncios` (diario: sincroniza anuncios, foto
+de Meta, etapas a Meta), `cron/vigia` (gasto anormal en Meta), la tabla `automatizaciones` (interruptor + última corrida, se ve en el
+Panel de Control) y `buscarWeb()` (OpenAI con búsqueda web, `lib/busqueda-web.ts`). Llaves ya en Vercel: `OPENAI_API_KEY`,
+`META_PAGE_ACCESS_TOKEN`, `CRON_SECRET`. Ninguna llave nueva.
+
+### Inventario y plan (una por una, en este orden)
+| # | Tarea de Claude | Qué hace hoy | ¿Código o modelo? | Reemplazo | Dónde se ve | Costo/mes |
+|---|---|---|---|---|---|---|
+| 1 | `copiloto-321-diario` y `-semanal` | Corre `scripts/copiloto-tablero.mjs` (cuentas sobre leads, cola y cobros) y redacta un resumen | **Código** (el tablero ya es 100 % cuentas; las «3 tareas» salen por regla fija: vencidos, cerca del dinero, cuentas sin pieza 7 días) | `lib/copiloto.ts` + `cron/copiloto` diario; la foto del día se guarda (1 fila/día) para comparar la semana | Panel de Control → «Tablero de ejecución» (hoy, vs. hace 7 días, tareas del día) | $0 |
+| 2 | `anuncios-lectura-diaria` | Lee la pauta de Meta por anuncio, cruza con leads `ctwa_clid` y `meta_eventos`, propone apagar/encender | **Código**: Graph API de insights (como `vigia`) + reglas fijas de la tarea (≥ $3 sin conversación → apagar; costo por conversación > 2× el mejor; techo $6/día) | `cron/anuncios` suma la lectura; propuestas solo como texto, **no toca Meta** | Anuncios (ads-manager) → «Lectura diaria» | $0 |
+| 3 | `revision-redes` (3×/día) | Califica cada respuesta del agente de redes (error/floja/buena), lee fallos de n8n y **corrige el código** | Mixto: las reglas duras por código (número/precio que no está en la publicación, >2 frases, wa.me de otra marca, inglés, saludo de plantilla, repetida, palabra clave no tomada); «floja» con un modelo chico (gpt-4.1-mini) | `cron/revision-redes` 3×/día: guarda la calificación en la traza; los lunes, informe semanal por marca | Marketing → Respuestas → «Revisión» | < $1 |
+| 4 | `plan-estrategico-lunes` | Mide las 3 marcas, ajusta el plan y escribe órdenes a CONTENIDO y ADS | La medición ya es `cron/director` (código). El ajuste del plan necesita modelo: una llamada semanal desde el servidor con las cifras ya calculadas (el modelo no escribe números: los cita) | `cron/director` suma «Plan de la semana» guardado junto al informe | Marketing → Resultados → Director | ≈ $0,50 |
+| 5 | `radar-explorar-cuentas-y-anuncios` | Busca en la web cuentas nuevas (USA primero) y anuncios ganadores en la Biblioteca de Meta | **Cuentas:** modelo con búsqueda web (`buscarWeb`), 1 marca por día rotando, 1 búsqueda por pilar; la validación con Meta ya es código. **Anuncios:** la API de la Biblioteca no devuelve anuncios comerciales fuera de la UE (solo los ve el conector de Claude) → **excepción** salvo un proveedor pagado (Apify ≈ $5–49/mes, decisión de Byron) | `cron/radar` suma «explorar web» | Marketing → Radar (ya existe) | ≈ $3–5 |
+| 6 | `apagar-black-friday-cargotectura` (único) | 28-nov 00:00 EC: cancela piezas BF no publicadas, vence creativos, pausa campañas «Black Friday», deja la lista manual | **Código** (hoy es Python local, `apagar.py`) | `cron/apagar-black-friday` con `schedule 0 5 28 11 *` y candado de fecha; resultado y lista manual en el Panel | Panel de Control | $0 |
+| 7 | `guardados-instagram-diario` | Lee los guardados con la sesión de Instagram del navegador | **Necesita navegador con sesión**: Instagram no da los guardados por API. **Excepción**: queda como está o pasa al estudio local (PC de Byron, permitido) con un perfil de navegador propio | — | Marketing → Radar/Guardados (ya llega ahí) | $0 |
+
+**Otras tareas de Claude encontradas (no estaban en el encargo):** `aiuda-verificar-bienvenida-juan`, `aiuda-verificar-victor-lunes`
+(verificaciones únicas del 9-nov) y `anuncios-321-rotacion-turno-2/3` (rotación BF del 14 al 17-nov): ya pasaron su fecha; se
+proponen para borrar con permiso de Byron.
+
+**Reglas que siguen todas:** solo leen y proponen (nada sale a clientes ni a Meta sin el «dale»; el apagado de BF es la excepción porque
+Byron lo ordenó con fecha) · sin campana · cada una registra su corrida en `automatizaciones` (interruptor en el Panel, nace encendida
+solo si no gasta) · escrituras en lote · modelos solo desde el servidor, con el tope `IA_TOPE_MENSUAL_USD`. Lo que la tarea de redes
+hacía de **corregir el código** no puede ser una rutina: es desarrollo. La revisión deja los errores en el dashboard y una sesión los
+arregla cuando Byron lo pida.
+
+**Estado:** plan enviado a dirección general el 19-nov. Empiezo por la #1.
+
 ## 2026-11-13 · Migración a R2 CERRADA: Storage de Supabase de 3,97 GB a 131 MB
 - **Qué se hizo (con el «Sí, reescribe» de Byron):** (1) Fábrica de reels ya escribe a R2 y su cola quedó con 0 direcciones de Supabase; (2) reescribí las URLs `…supabase.co/storage/v1/object/public/{ai-generated-ads,academy-medios}/` → `${R2_PUBLIC_URL}/<bucket>/` en **459 filas**: `publicaciones_programadas` 73, `publicaciones_eventos` 179, `estudio_biblioteca` 207 (0 fallos; solo cambia el prefijo, la ruta es la misma); (3) borré de Supabase **2.255 archivos / 3.836 MB** de `ai-generated-ads`, cada uno verificado en R2 con el mismo tamaño y sin ninguna referencia (ni URL ni ruta) en las 130 tablas.
 - **Respaldos y reversa:** filas originales en `C:\dev\respaldo-supabase\filas-antes-de-reescribir-a-r2-2026-11-13.json` (tabla, id, columnas antes). Copia íntegra en R2 (2.440 archivos). Guion de reescritura/borrado en el scratchpad de la sesión (se rehace con `scripts/r2-reescribir-cola.mts` como base).
