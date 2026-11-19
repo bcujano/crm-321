@@ -17,7 +17,7 @@
   la asigna (o la pide Byron).
   (2) **Tablero del cliente** (lo invertido en pauta frente a pedidos, leads y dólares, mes a mes): vive en cada instalación de AiUDA
   (VIP Laundry, Tech Montes). Dirección general define qué sesión lo lleva; con el congelamiento D4, esto es un módulo, no un cambio corto.
-- El monto de $150 es la propuesta de dirección general. Byron no lo confirmó aparte; se puede editar en cualquier momento.
+- **Byron confirmó $150/mes (2026-11-19: «Sí, $150»).** Se puede editar en Mi página → Precios.
 
 ## 2026-11-19 — Orden de dirección general: «sin pauta mínima no se instala» (aprobada por Byron)
 Byron: «pauta mínima aprobada». Motivo: VIP Laundry tiene el sistema funcionando, pero no pone anuncios; sin tráfico no hay dólares y el
