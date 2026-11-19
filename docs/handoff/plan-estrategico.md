@@ -9,6 +9,10 @@
 ---
 
 ## 2026-11-19 (noche) · Órdenes dadas: plan en dólares aprobado por dirección general
+**Respuesta de CONTENIDO (comprobada en main, 819045f4 y postpro f81050e):** hechas 1 (palabra fija por destino; GUIA espera la guía),
+2 (corte por cuenta; Ilustración plana neón no vuelve: estilo retirado), 3, 5 (3 encargos en Byron y 2 en AiUDA) y 6 (8 guiones en
+`youtube-guiones-largos.md`). Pendiente: 4 (guía de AiUDA, la aprueba Byron) y reiniciar el estudio local para el motor nuevo (regla 7:
+lo hace la sesión dueña del estudio, entre trabajos). ADS y atribución: sin respuesta todavía.
 Dirección general aprobó el plan («vamos haciendo mientras vamos decidiendo»; «no te olvides de tomar acción sobre el rendimiento actual
 del contenido»). Órdenes escritas, sección nueva arriba en cada archivo, y avisadas por mensaje:
 - **CONTENIDO** (`marketing-estrategia-contenido.md`): palabra clave por destino · corte de estilos bajo 0,5× (con tabla medida hoy) ·
