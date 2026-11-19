@@ -49,7 +49,22 @@ solo si no gasta) · escrituras en lote · modelos solo desde el servidor, con e
 hacía de **corregir el código** no puede ser una rutina: es desarrollo. La revisión deja los errores en el dashboard y una sesión los
 arregla cuando Byron lo pida.
 
-**Estado:** plan enviado a dirección general el 19-nov. Empiezo por la #1.
+**Estado (19-nov, tarde):**
+- ✅ **#1 Copiloto** en `main` (cbd29c99): Panel de Control → pestaña **Ejecución** (Hoy toca, cerca del dinero, vencidos, atribución,
+  dinero, contenido por marca). Cron `cron/copiloto` 8:00 EC guarda la foto del día. Probado con datos reales: coincide con la bitácora
+  del copiloto del 19-nov (8 nuevos en 7 d, 3 de 48 con pieza, 0 ventas).
+- ✅ **#2 Lectura de anuncios** en `main` (c6594c32): Marketing → Publicidad → **Lectura diaria**; corre dentro de `cron/anuncios`
+  (7:00 EC). Probado con Meta real: Le Paysage con saldo pendiente, 4 anuncios de AiUDA «con problemas» (la cuenta publicitaria no tiene
+  acceso al Instagram), o3-esperar 4 conversaciones y 3 leads en el CRM. No compara costos con menos de 3 conversaciones.
+- ✅ **#6 Apagado de Black Friday** en `main` (7496f96e): `cron/apagar-campana` el 28-nov 00:00 EC (respaldo 06:00, no repite); el
+  resultado y la lista manual de Instagram salen en Panel de Control → Ejecución. Vista previa real de hoy: 22 piezas a cancelar,
+  44 creativos a vencer, 1 campaña activa a pausar («321 · Black Friday cargotectura 2026 · WhatsApp · pauta»), 13 posts a archivar.
+- 🔴 **Falta que Byron pegue `sql/111_rutinas_informes.sql`** en Supabase: crea `rutinas_informes` (historial de las fotos) y los
+  interruptores con su configuración (cuentas y techo de la pauta; campaña, hora y patrón del apagado). **Sin él, el apagado del 28-nov no
+  corre** (responde «sin configuración») y la lectura de anuncios solo ve la cuenta predeterminada.
+- Las tareas de Claude #1, #2 y #6 **siguen encendidas** hasta que Byron vea cada reemplazo en su dashboard y dé permiso para apagarlas.
+- Siguen: #3 revisión de redes, #4 plan de los lunes, #5 radar web; después, las excepciones como trabajos del estudio local (orden
+  de dirección de arriba).
 
 ## 2026-11-13 · Migración a R2 CERRADA: Storage de Supabase de 3,97 GB a 131 MB
 - **Qué se hizo (con el «Sí, reescribe» de Byron):** (1) Fábrica de reels ya escribe a R2 y su cola quedó con 0 direcciones de Supabase; (2) reescribí las URLs `…supabase.co/storage/v1/object/public/{ai-generated-ads,academy-medios}/` → `${R2_PUBLIC_URL}/<bucket>/` en **459 filas**: `publicaciones_programadas` 73, `publicaciones_eventos` 179, `estudio_biblioteca` 207 (0 fallos; solo cambia el prefijo, la ruta es la misma); (3) borré de Supabase **2.255 archivos / 3.836 MB** de `ai-generated-ads`, cada uno verificado en R2 con el mismo tamaño y sin ninguna referencia (ni URL ni ruta) en las 130 tablas.
