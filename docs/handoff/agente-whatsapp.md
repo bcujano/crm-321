@@ -30,6 +30,21 @@
   - Vanesa Triana (Nono) → en negociación, «qué le falta para firmar».
 - **Pendiente con Byron:** el valor de Nono. La ficha dice $32.000, la cotización guardada da $23.000 y la propuesta final es de $28.000. Ya se le preguntó.
 
+## 2026-11-19 (6) — Respuesta a (5): plan de cobros de Tech Montes registrado y visible (42dbbe17)
+
+- **Cobros** (`cobros`, `acuerdo_ref` AIU-2026-0130, línea aiuda, transferencia): 24 filas, insertadas de una vez (regla H).
+  - Cada mes: $145,83 del sistema + $150 de soporte = **$295,83**.
+  - La cuota 24 es de $295,91, para que el sistema sume exacto $3.500.
+  - Vencen el 6 de cada mes, del 6-nov-2026 al 6-oct-2028.
+  - **Cuota 1: pagada el 6-nov.** Las 23 restantes, pendientes.
+  - No se usó `confirmarCobro`: habría sumado otra vez al `monto_cerrado` ($3.500), avisado en la campana y mandado la compra a Meta.
+  - Una sola nota en la ficha.
+- **Dónde se ve** (sin campana): sección **«Cobros por vencer»** en Seguimientos → «Cierre de hoy», y una línea en la tarjeta del inicio.
+  - Muestra cuotas pendientes vencidas o que vencen en 7 días, con su total.
+  - Hoy está vacía; desde el 29-nov aparece la cuota 2 ($295,83, vence el 6-dic). Probado con fecha simulada.
+  - `<Ayuda termino="cobros_por_vencer">`.
+- **OpenAI:** no se tocó nada («espera», Byron).
+
 ## 2026-11-19 (5) — Dirección general: datos de Byron para Tech Montes y OpenAI
 - **Tech Montes:** pagó el **6-nov por transferencia bancaria a 321**. El contrato vence **el 6 de cada mes**. Registrar el cobro de
   $295,83 (cuota 1 de 24, $145,83, + soporte $150) como pagado el 6-nov, y las cuotas siguientes como pendientes con vencimiento el 6 de
