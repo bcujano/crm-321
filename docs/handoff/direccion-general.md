@@ -22,6 +22,20 @@
 - **Sesión nueva «Fábrica de clips y yapping»** (local_7c89caaa…): primero investigación con fuentes, después diseño para dirección,
   después construcción. Debe funcionar sin el plan de Claude.
 
+## 2026-11-19 (14) · Ronda de Byron: palabra única, referentes, marcas nuevas, fábrica 24/7, personajes, plan de Claude primero
+**Byron decide; dirección propone y ejecuta lo que él ordena.** (Byron: «recuerda que tú no tomas decisiones, yo lo hago».)
+- **Palabra clave única por recurso** (orden): hoy hay 280 palabras en 464 piezas y el 81 % solo entrega «conversación por WhatsApp».
+  Sesión «palabra-unica» (local_257a6c61…): catálogo de recursos con una palabra, que las fábricas solo eligen; informe de regalos.
+- **Referente → cuentas, panel profundo para crear estilos y alta de marcas sin código** (orden; viene una marca de trading): sesión
+  «referentes-y-marcas» (local_4d045fc3…).
+- **Guardados:** se leyeron 39 nuevos de @soybyroncujano el 19-nov (la sesión del navegador integrado se había cerrado el 18-nov). La
+  clasificación automática no corrió porque usa OpenAI.
+- **Pendiente de investigación (subagente):** límites oficiales de publicación por API (IG, FB, TikTok, YouTube) para «100 piezas por
+  cuenta al día», términos de uso de los planes de Claude en modo automático y estilo de personajes (tipo Pixar o tipo sitcom) con el
+  riesgo de propiedad intelectual. Cuando llegue, va a Byron como propuesta.
+- **Reels hechos con IA para inmobiliarias (AiUDA y Byron):** idea de Byron; la fila FABRICA_REELS ($2.200 + $390) ya existe en
+  `catalogo_aiuda`. Se propone después de la investigación.
+
 ## Pendientes de Byron (lista viva; se quita la línea cuando se resuelve)
 - **Páginas para monetizar (TikTok, IG, FB, YT):** Byron: «el tema de las páginas lo resuelvo y te aviso» (19-nov). Mientras tanto, nadie
   abre cuentas. Insumo: §«2026-11-19 (11)».
