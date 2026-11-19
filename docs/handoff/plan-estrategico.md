@@ -69,30 +69,36 @@ Contenido que vende el Sistema de Gestión IA (Byron y AiUDA), con prueba:
 cargotectura (orden del 16-nov, ya aplicada por CONTENIDO); el reel de las 12:00 queda para obra bien hecha y servicios, con CASA,
 SUITE o TERRENO. «Sube» = más conversaciones por pieza, no más piezas: la fábrica ya publica 313 al mes.
 
-### 4. Páginas nuevas para monetizar con la fábrica de reels (investigado el 19-nov-2026)
-| Red | ¿Paga por vistas a una cuenta de Ecuador? | Requisitos | Cuánto paga | Fuente |
+### 4. Páginas y canales para monetizar (investigación: dirección general, `direccion-general.md` §«2026-11-19 (11)»; no se repite)
+**Lo que vale para el plan:** solo YouTube paga por vistas a una cuenta de Ecuador (Facebook por invitación; TikTok solo con un socio
+residente real; Instagram sin programa abierto). Shorts: $0,04–0,33 por cada 1.000 vistas; largos educativos con audiencia de EE. UU.:
+$15–18 (air.io, según dirección). 1 M de vistas de Shorts al mes ≈ $40–230: **no llega a los $20.000**. Riesgo: YouTube y Meta
+desmonetizan el canal entero por contenido «repetitivo o en masa». Hoy ninguna cuenta nuestra está cerca del umbral (321: mediana 461
+por reel, mejor 8.930).
+
+**Plan (decide Byron):**
+| Qué | Para quién | Qué publica | Frecuencia propuesta | Embudo |
 |---|---|---|---|---|
-| **YouTube** | **Sí** (Ecuador en la lista oficial del Programa de Socios) | Nivel 1: 500 suscriptores + 3 videos en 90 días + 3.000 h o **3 M de vistas de Shorts en 90 días** (membresías, Super Thanks). Anuncios: 1.000 suscriptores + 4.000 h o **10 M de vistas de Shorts en 90 días** | Shorts: el creador se queda el 45 %. RPM con audiencia de Ecuador **$0,10 por 1.000 vistas** (terceros, Dynamoi, nov-2025→nov-2026); otra fuente da $0,50–1,50 (El Diario, terceros, sobre todo videos largos) | [YPP países](https://support.google.com/youtube/answer/7101720?hl=en) · [requisitos](https://support.google.com/youtube/answer/13429240?hl=en) · [Shorts 45 %](https://support.google.com/youtube/answer/12504220?hl=es) · [Dynamoi EC](https://dynamoi.com/es/data/youtube-adsense-rpm/ec) |
-| **TikTok** | **No.** Creator Rewards no incluye Ecuador (fuente de terceros; la oficial no se pudo leer: confirmar en TikTok Studio) | — | LIVE con regalos sí funciona en Ecuador (1.000 seguidores) | [ttcalculator](https://ttcalculator.net/learn/creator-fund-countries/) · [El Diario](https://www.eldiario.ec/negocios/las-redes-sociales-pagan-en-ecuador-profesionales-optan-por-la-creacion-de-contenido-en-lugar-de-un-empleo-tradicional-28112025/) |
-| **Facebook** | Suscripciones **sí** (lista oficial). Pago por reels (Content Monetization): por invitación, **sin dato** de Ecuador | Suscripciones: 10.000 seguidores + 50.000 interacciones o 180.000 min en 60 días | RPM $0,50–3,00 (terceros) | [Suscripciones](https://creators.facebook.com/tools/subscriptions) · [Fast Track](https://creators.facebook.com/creator-fast-track) |
-| **Instagram** | Bonos de reels: **no** (solo EE. UU., cerrado). Suscripciones y regalos: **sin dato** para Ecuador | — | — | [ayuda IG](https://help.instagram.com/ipad-app/738469380549477) |
+| **Canal de YouTube de videos largos** (8–15 min, educativo) | Migrantes en EE. UU. y dueños de negocio | Dos series que no se cruzan: «Construir e invertir en Ecuador desde EE. UU.» (321) e «IA para tu negocio» (AiUDA) | 1 largo por semana, alternando serie (sin dato de producción: lo confirma CONTENIDO) | Enlace en la descripción y comentario fijado a la palabra: **CASA/TERRENO** → 321 · **GUIA/SISTEMA** → AiUDA |
+| **Shorts de la fábrica** en ese canal | Mismo público | Los reels que ya salen, recortados como entrada al largo | Los que ya se producen ($0 extra) | Cada Short enlaza al largo de su serie |
+| **Plantas con humor** (página temática) en las 4 redes | Latinoamérica | Plantas animadas (2,74×, mejor 19,4×) | Lo que ya produce la fábrica | **CASA** → ebook de contenedores → 321 |
+| **IA que trabaja por ti** (página temática) en las 4 redes | Dueños de negocio | Demostraciones con cifra (8,9× y 5,2× en AiUDA) | Lo que ya produce la fábrica | **GUIA** → ebook de AiUDA → Sistema |
+| **Invitación de Facebook** para las páginas que ya existen | — | — | Una vez ($0) | — |
+Por qué el largo: es donde está el pago alto ($15–18 contra $0,04–0,33) y donde la persona ve 10 minutos antes de escribir, que es lo
+que necesita un setup de $3.500 o una obra. El largo es contenido, no código: cabe en D4.
 
-**Lectura en dólares:** el pago por vistas desde Ecuador es casi solo YouTube y con audiencia ecuatoriana rinde poco. Supuestos escritos:
-llegar a 10 M de vistas de Shorts en 90 días (= ~111.000 vistas al día) con RPM $0,10 deja **≈ $1.000 por cada 10 M de vistas**. Hoy
-321, la cuenta más grande, tiene mediana de 461 de alcance por reel y su mejor reel llegó a 8.930: **ninguna cuenta nuestra está cerca
-del umbral**; el tiempo para llegar es **sin dato**. Si la audiencia fuera de EE. UU. el RPM sería mayor, pero no hay cifra para
-nuestro nicho. **Conclusión:** las páginas nuevas no se justifican por el pago por vistas sino como **embudo**: alcance gratis en cuatro
-redes que lleva a la palabra clave y al ebook. El pago de YouTube es un extra cuando llegue.
+**Regla anti-repetición para la fábrica (orden a CONTENIDO cuando haya «dale»):**
+1. Cada pieza tiene su **situación propia** (quién, qué está en juego, qué sale mal) y su **final propio**. «Misma situación, mismo final»
+   con otro texto es repetición.
+2. Una misma situación no vuelve en la misma cuenta en **30 días**; un mismo final, no más de **2 veces por semana** por cuenta.
+3. Lo mismo no se sube igual en dos cuentas o páginas: si va a otra, cambia gancho, voz o situación (la página temática no es copia de
+   321 ni de AiUDA).
+4. En YouTube, cada largo tiene guion propio (no se encadenan Shorts) y cada Short lleva un dato o un giro que no esté en otro.
+5. Control: CONTENIDO revisa la semana antes de programar y marca las piezas que repiten situación o final; las que repiten se rehacen,
+   no se suben. Indicador semanal: piezas rehechas por repetición (meta: que baje).
 
-**Propuesta (decide Byron; la fábrica ya produce estos reels, el costo extra es solo subirlos):**
-| Página nueva | Qué publica (sale de la fábrica) | Por qué | Embudo |
-|---|---|---|---|
-| **Plantas con humor** (sin marca, temática) en YouTube Shorts, TikTok, Facebook e Instagram | Distribución de casas y departamentos con humor (el estilo que más rinde: 2,74×, mejor reel 19,4×) | Tema universal en español: sirve a toda Latinoamérica, no solo a Quito | Palabra **CASA** → ebook de contenedores → 321 |
-| **IA que trabaja por ti** (temática) en las cuatro redes | Demostraciones con cifra medida (el patrón de 8,9× y 5,2× de AiUDA) | Audiencia de dueños de negocio en toda Latinoamérica | Palabra **GUIA** → ebook de AiUDA → Sistema de Gestión IA |
-Además: abrir **canal de YouTube** para las tres marcas actuales y subir ahí los mismos reels (hoy no existen en YouTube; es la única red
-que paga por vistas desde Ecuador). Reglas: cada página temática lleva a **una sola marca** (no se cruzan); sin marca de agua de otra.
-Medición a 30 días: seguidores, vistas y conversaciones con su palabra por página; si una página no trae conversaciones en 60 días,
-se cierra.
+Medición a 30 días por página o canal: seguidores, vistas y conversaciones con su palabra clave. Si una página no trae conversaciones
+en 60 días, se cierra. El pago de YouTube es un extra de largo plazo, no parte de los $20.000.
 
 ### 5. Embudo de ebooks (de gratis a pagado), reusando el Estudio de ebooks y la Biblioteca de Academy
 Inventario real (`ebook_libros`): «Construye tu casa con contenedores en Ecuador» **listo** (31 páginas, costo $0,117, falta Hotmart);
@@ -123,7 +129,9 @@ de AiUDA (contenido, no código).
 3. Palabras clave: SISTEMA, GUIA, PROYECTO, CASA, SUITE, TERRENO (una por destino).
 4. Pedido a atribución: contador de palabra clave por pieza y `pieza_codigo` en `citas`.
 5. Permiso de Tech Montes para publicar su caso.
-6. Abrir páginas nuevas (§4) y en cuáles.
+6. Abrir el canal de YouTube de videos largos y las páginas temáticas (§4), y en cuáles; pedir la invitación de Facebook.
+7. Condición previa: los agentes están caídos desde el 16-nov (OpenAI sin crédito, `direccion-general.md` «2026-11-19 (8)»). Sin agente,
+   las palabras clave y el ebook entregado por WhatsApp no funcionan: las órdenes de palabra clave salen cuando el agente conteste.
 
 ## 2026-11-19 (2) · Insumo de dirección general para el punto 4 (canales para monetizar): ya investigado, no repetir
 Ver `direccion-general.md` §«2026-11-19 (11)». En resumen: YouTube es la única abierta a Ecuador con reglas publicadas, Facebook es por
