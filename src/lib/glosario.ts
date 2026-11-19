@@ -419,6 +419,20 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'El único éxito es la reserva pagada o la compra: una palabra con muchos comentarios y cero reservas no está funcionando, aunque lleve gente a WhatsApp.',
     ejemplo: 'CEO: 40 comentarios, 35 personas, 12 con teléfono, 5 videollamadas, 2 reservas pagadas ($1.200).',
   },
+  contador_palabra_clave: {
+    titulo: 'Contador de palabra clave',
+    que_es: 'Cuántos comentarios y cuántas personas distintas escribieron cada palabra de los reels (SISTEMA, GUIA, PROYECTO, CASA, SUITE, TERRENO), por marca y por semana.',
+    de_donde: 'Cada comentario con palabra clave deja una nota en el lead con su palabra y su pieza; la marca sale de la pieza y la semana, de la fecha del comentario.',
+    efecto: 'Dice qué palabra mueve más gente cada semana, antes de que haya ventas. Es el primer eslabón: cruzarlo con las reservas pagadas dice si la palabra además vende.',
+    ejemplo: 'CASA: 12 comentarios de 9 personas, 8 en 321 y 4 en Byron Cujano; 5 esta semana y 7 la anterior.',
+  },
+  citas_con_pieza: {
+    titulo: 'Citas con pieza',
+    que_es: 'Cuántas citas de los últimos 90 días saben de qué reel, carrusel o post viene la persona.',
+    de_donde: 'La cita copia la pieza del lead cuando se crea. Si el lead nunca trajo código, la cita queda sin pieza.',
+    efecto: 'Une la pieza con la videollamada: sin esto no se sabe qué contenido llena la agenda.',
+    ejemplo: '3 de 5 citas con pieza: las otras 2 son de personas que escribieron sin enlace ni código.',
+  },
   que_piezas_traen_clientes: {
     titulo: 'Qué piezas traen clientes',
     que_es: 'Los leads de los últimos 90 días que llegaron desde una pieza tuya (reel, carrusel o post), con cuántos avanzaron, cuántos compraron y cuántos dólares dejaron.',

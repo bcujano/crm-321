@@ -1,6 +1,7 @@
 // Lecturas de «Qué piezas traen clientes» (regla B). Cada una es una cuenta sobre los leads con pieza de origen
 // (lib/marketing/atribucion-resultados.ts); ninguna la escribe un modelo. Si falta el dato, la lectura no sale y se dice qué falta.
 import type { Lectura } from './hoy-lectura'
+import type { ContadorPalabras } from './marketing/contador-palabras'
 import { MIN_LEADS_GRUPO, type Atribucion, type GrupoAtr } from './marketing/atribucion-resultados'
 import type { EmbudoPalabras } from './marketing/embudo-palabras'
 
@@ -8,7 +9,9 @@ const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0)
 
-export function lecturasAtribucion(a: Atribucion, nombre: (clave: string) => string = (c) => c): Lectura[] {
+export interface ExtraAtribucion { contador?: ContadorPalabras | null; citas?: { total: number; conPieza: number } | null }
+
+export function lecturasAtribucion(a: Atribucion, nombre: (clave: string) => string = (c) => c, extra: ExtraAtribucion = {}): Lectura[] {
   const c: Lectura[] = []
   const base = `Leads del CRM de los últimos ${a.dias} días (sin los de prueba)`
   // 1. Cuánto se puede rastrear: decide si cambiar el destino de las piezas antes de juzgar el contenido
@@ -80,6 +83,23 @@ export function lecturasAtribucion(a: Atribucion, nombre: (clave: string) => str
     texto: 'Puede ser una pieza publicada fuera del CRM o un código mal copiado. Se cuentan como rastreados pero no entran en marcas ni estilos.',
     fuente: 'Leads con código cuya pieza no está entre las piezas con código', tono: 'alerta', para: 'Marketing',
   })
+  // 6. Citas con pieza: dónde se corta la cadena entre el comentario y la videollamada
+  const ci = extra.citas
+  if (ci && ci.total > 0) c.push({
+    titulo: ci.conPieza === 0 ? `Ninguna de las ${plural(ci.total, 'cita', 'citas')} sabe de qué pieza viene` : `${ci.conPieza} de ${plural(ci.total, 'cita', 'citas')} traen su pieza de origen`,
+    texto: ci.conPieza < ci.total ? 'La cita hereda la pieza del lead. Si el lead no la trae, la cita tampoco: el corte está antes, en cómo llega la persona (enlace o código en el mensaje).' : 'Toda cita se puede ligar a su pieza: ya se mide hasta la videollamada.',
+    fuente: `Citas de los leads reales de los últimos ${a.dias} días; con pieza: ${ci.conPieza}`, tono: ci.conPieza === 0 ? 'alerta' : 'dato', para: 'Marketing y seguimiento',
+  })
+  // 7. Palabras clave: la palabra que más gente mueve esta semana, solo con base
+  const co = extra.contador
+  if (co && co.comentarios > 0) {
+    const ult = co.filas.map((f) => ({ f, n: f.porSemana[f.porSemana.length - 1] })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n)
+    c.push({
+      titulo: ult.length ? `Esta semana ${ult[0].f.palabra} es la palabra que más mueve: ${plural(ult[0].n, 'comentario', 'comentarios')}` : 'Esta semana nadie comentó una palabra clave',
+      texto: co.sinPieza > 0 ? `${plural(co.sinPieza, 'comentario no trae', 'comentarios no traen')} la pieza: el reel o carrusel se publicó fuera del CRM o sin código. Esos no entran en marcas.` : 'Cruza la palabra con las reservas pagadas: una palabra que mueve comentarios pero no reservas necesita otro cierre, no más alcance.',
+      fuente: `Comentarios con palabra clave de los últimos ${a.dias} días: ${co.comentarios}`, tono: 'dato', para: 'Marketing',
+    })
+  }
   return c
 }
 

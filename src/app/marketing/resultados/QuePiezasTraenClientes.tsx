@@ -8,10 +8,11 @@ import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { acaFetch } from '@/lib/academy/cliente'
 import { lecturasAtribucion, lecturasPalabras } from '@/lib/lecturas-atribucion'
+import type { ContadorPalabras } from '@/lib/marketing/contador-palabras'
 import type { EmbudoPalabras, FilaEmbudo } from '@/lib/marketing/embudo-palabras'
 import type { Atribucion, GrupoAtr } from '@/lib/marketing/atribucion-resultados'
 
-type Respuesta = Atribucion & { pendienteMigracion?: boolean; palabras?: EmbudoPalabras | null }
+type Respuesta = Atribucion & { pendienteMigracion?: boolean; palabras?: EmbudoPalabras | null; contador?: ContadorPalabras | null; citas?: { total: number; conPieza: number; porPieza: Record<string, number> } | null }
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 
 function Tabla({ titulo, filas, nombre }: { titulo: string; filas: GrupoAtr[]; nombre: (c: string) => React.ReactNode }) {
@@ -69,9 +70,9 @@ export function QuePiezasTraenClientes() {
         <div className="grid gap-4">
           <Lecturas items={lecturas} titulo="¿Qué hago con esto?" className="rounded-xl border border-border bg-white" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[['Leads (90 días)', String(a.leadsTotales)], ['Con pieza de origen', `${a.leadsTrazados}`], ['Origen desconocido', String(a.leadsTotales - a.leadsTrazados)], ['Dólares de piezas', a.dolaresTotales ? usd(a.dolaresTotales) : '—']].map(([t, v], i) => (
+            {[['Leads (90 días)', String(a.leadsTotales)], ['Con pieza de origen', `${a.leadsTrazados}`], ['Origen desconocido', String(a.leadsTotales - a.leadsTrazados)], ['Dólares de piezas', a.dolaresTotales ? usd(a.dolaresTotales) : '—'], ...(a.citas ? [['Citas con pieza', `${a.citas.conPieza} de ${a.citas.total}`]] : [])].map(([t, v], i) => (
               <div key={t} className="rounded-lg border border-border p-3">
-                <p className="flex items-center gap-1 text-[11px] text-text-muted">{t} {i === 2 && <Ayuda termino="origen_desconocido" />}</p>
+                <p className="flex items-center gap-1 text-[11px] text-text-muted">{t} {i === 2 && <Ayuda termino="origen_desconocido" />}{t === 'Citas con pieza' && <Ayuda termino="citas_con_pieza" />}</p>
                 <p className="text-lg font-semibold tabular-nums">{v}</p>
               </div>))}
           </div>
@@ -83,6 +84,7 @@ export function QuePiezasTraenClientes() {
                 <Tabla titulo="Por estilo" filas={a.porEstilo} nombre={nombre} />
                 <Tabla titulo="Por tipo" filas={a.porTipo} nombre={nombre} />
               </div>}
+          {a.contador && <Contador c={a.contador} />}
           {!!a.palabras?.comentarios && <Embudo filas={a.palabras.porPalabra} porPieza={a.palabras.porPieza} />}
           <p className="text-[11px] text-text-muted">Solo cuenta lo que se puede rastrear (enlace con código, mensaje de WhatsApp con código o palabra clave). Se toma la primera pieza que trajo al lead.</p>
         </div>
@@ -116,6 +118,33 @@ function Embudo({ filas, porPieza }: { filas: FilaEmbudo[]; porPieza: FilaEmbudo
           </tr>))}
         </tbody>
       </table>
+    </div>
+  )
+}
+
+/** Cuántas personas comentaron cada palabra clave, por marca y por semana (orden 1 del plan en dólares). */
+function Contador({ c }: { c: ContadorPalabras }) {
+  const marcas = [...new Set(c.filas.flatMap((f) => Object.keys(f.porMarca)))].sort()
+  const sem = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7)
+  return (
+    <div className="overflow-x-auto">
+      <p className="mb-1 flex items-center gap-1 text-xs font-medium text-text-muted">Palabras clave: cuánta gente comenta cada una <Ayuda termino="contador_palabra_clave" /></p>
+      <table className="w-full text-xs">
+        <thead><tr className="border-b border-border text-left text-text-muted">
+          <th className="py-1 pr-3 font-medium">Palabra</th><th className="px-2 text-right font-medium">Comentarios</th><th className="px-2 text-right font-medium">Personas</th>
+          {marcas.map((m) => <th key={m} className="px-2 text-right font-medium">{m}</th>)}
+          {c.semanas.map((w) => <th key={w} className="px-1 text-right font-normal" title={`Semana del ${w}`}>{sem(w)}</th>)}
+        </tr></thead>
+        <tbody>{c.filas.map((f) => (
+          <tr key={f.palabra} className="border-b border-border/50">
+            <td className="py-1 pr-3 font-mono">{f.palabra}</td>
+            <td className="px-2 text-right tabular-nums">{f.comentarios}</td><td className="px-2 text-right tabular-nums">{f.personas}</td>
+            {marcas.map((m) => <td key={m} className="px-2 text-right tabular-nums">{f.porMarca[m] || '—'}</td>)}
+            {f.porSemana.map((n, i) => <td key={i} className="px-1 text-right tabular-nums text-text-muted">{n || '·'}</td>)}
+          </tr>))}
+        </tbody>
+      </table>
+      {c.comentarios < 10 && <p className="mt-1 text-[11px] text-text-muted">Muestra insuficiente <Ayuda termino="muestra_insuficiente" />: con menos de 10 comentarios no se compara una palabra con otra.</p>}
     </div>
   )
 }

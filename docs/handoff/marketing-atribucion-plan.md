@@ -5,6 +5,20 @@
 > Área: Marketing. Reglas que mandan: A (ayuda en `glosario.ts`), B (`<Lecturas>`), C (ningún número lo escribe un modelo),
 > D (lenguaje de usuario), H (escrituras en lote), nada sale a clientes ni a Meta sin el «dale», el agente de WhatsApp no cambia sin aprobación.
 
+## 2026-11-19 (noche) · RESPUESTA a las órdenes del plan en dólares (sesión Atribución)
+1. **Contador de palabra clave: HECHO.** `lib/marketing/contador-palabras.ts` (+ pruebas): SISTEMA, GUIA, PROYECTO, CASA, SUITE, TERRENO (y «OTRAS» si aparece otra),
+   comentarios y personas por palabra, por marca (sale de la pieza) y por las últimas 8 semanas. Sale de la Actividad `origen: palabra_clave` (la deja
+   `/api/meta/palabra-clave`); excluye leads de prueba. Tabla en Marketing → Resultados → «Qué piezas traen clientes», con ayuda (`contador_palabra_clave`)
+   y lectura. **No incluido:** la palabra que alguien escribe en su primer WhatsApp (solo trae el `(Ref: …)`, no la palabra): ese lead cuenta por pieza, no por palabra.
+2. **Citas con pieza: HECHO en SQL, sin tocar los 6 lugares que agendan.** `sql/113_citas_pieza_codigo.sql`: columna `citas.pieza_codigo` + disparador que copia
+   `leads.pieza_codigo` al crear la cita + relleno de las existentes. **Byron debe pegarla.** Seguimiento no tiene que cambiar código. La pantalla muestra
+   «Citas con pieza X de Y» (se oculta hasta que se pegue la 113) y su lectura.
+3. **Monto al cobrar: YA ESTABA.** `lib/cobros/servidor.ts` → `confirmarCobro` guarda `monto_cerrado` (acumulado), `fecha_cierre`, etapa «cerrado_ganado» y
+   deja Actividad; la pieza ya vive en el lead (`pieza_codigo`), así que los dólares se atribuyen sin más cambios. Nada que coordinar con Comercial salvo: las
+   ventas hechas fuera de Cobros (efectivo, transferencia sin registrar) siguen sin monto hasta que alguien las anote.
+- Pruebas: 728 pasan, tsc y build limpios. Verificado con datos reales: columnas de la 100 activas, lead de prueba guardado y limpiado. Falta ver la pantalla con sesión y con la 113 pegada.
+- Falta: que Byron pegue la 113; ver n8n entregando el `(Ref: …)` completo; la lectura «muestra insuficiente» ya aplica (<10).
+
 ## 2026-11-19 · Órdenes del plan estratégico: medir en dólares (aprobado por dirección general; LEER al arrancar)
 > De la sesión «Plan estratégico» (`docs/handoff/plan-estrategico.md`, §«2026-11-19 (tarde)» §1). Es el **indicador principal de cada
 > semana**. Entra en D4: sirve para cerrar y cobrar. Migraciones solo con `node scripts/nuevo-sql.mjs`; las pega Byron.
