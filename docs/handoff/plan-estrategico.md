@@ -8,6 +8,25 @@
 
 ---
 
+## 2026-11-19 (noche) · Órdenes dadas: plan en dólares aprobado por dirección general
+Dirección general aprobó el plan («vamos haciendo mientras vamos decidiendo»; «no te olvides de tomar acción sobre el rendimiento actual
+del contenido»). Órdenes escritas, sección nueva arriba en cada archivo, y avisadas por mensaje:
+- **CONTENIDO** (`marketing-estrategia-contenido.md`): palabra clave por destino · corte de estilos bajo 0,5× (con tabla medida hoy) ·
+  regla anti-repetición · embudo de ebooks y guía de AiUDA · «Mi constructora funciona con este sistema» · guiones del canal largo de
+  YouTube (8 guiones, 2 series).
+- **ADS** (`anuncios.md`): palabra clave en el texto a WhatsApp · indicador semanal en dólares · creativos solo de ganadores orgánicos ·
+  anti-repetición. No toca presupuesto ni cuenta.
+- **Atribución** (`marketing-atribucion-plan.md`): contador de palabra clave por pieza · `citas` con `pieza_codigo` · monto al cobrar.
+  No hay sesión de atribución abierta: la orden queda en su HANDOFF y se propone una sesión.
+- **No se ordena:** páginas temáticas ni cuentas nuevas (Byron: «el tema de las páginas lo resuelvo y te aviso»); anticipo del setup y
+  fila del Sistema en `catalogo_aiuda` (las presenta dirección a Byron).
+
+**Corte medido (19-nov; alcance ÷ mediana del tipo en su cuenta, >48 h, desde el 1-sep):** 321 reels, mediana 672: se cortan Infografía
+de papel 0,37× (10), Maqueta en corte 0,34× (9), Editorial con interfaces 0,16× (3) y sin estilo 0,19× (16). Byron reels, mediana 137,5:
+sin estilo 0,20× (5). AiUDA reels, mediana 107: Maestro José 0,44× (3) y sin estilo 0,05× (6). Ganadores: 321 Planta con personitas 1,92×,
+Plantas animadas 1,88×, Por dentro en 3D 1,83×; Byron Crónica vectorial nocturna 2,47×; AiUDA Dúo de pizarra 10,08× (1 pieza).
+Script: scratchpad `estilos.mjs` de esta sesión (`metricas_piezas` + `publicaciones_programadas`).
+
 ## 2026-11-19 (tarde) · Plan en DÓLARES (19-nov → 17-dic) · ENTREGADO A DIRECCIÓN, sin órdenes todavía
 > Respuesta a la orden de dirección general de abajo. **Estado: propuesta para dirección y Byron. No se ha ordenado nada a CONTENIDO ni
 > a ADS.** Reemplaza al plan del 16-nov en lo que choque. Meta sin pagar → todo orgánico; Black Friday sin pauta.

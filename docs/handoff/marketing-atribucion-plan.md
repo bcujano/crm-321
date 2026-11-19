@@ -5,6 +5,21 @@
 > Área: Marketing. Reglas que mandan: A (ayuda en `glosario.ts`), B (`<Lecturas>`), C (ningún número lo escribe un modelo),
 > D (lenguaje de usuario), H (escrituras en lote), nada sale a clientes ni a Meta sin el «dale», el agente de WhatsApp no cambia sin aprobación.
 
+## 2026-11-19 · Órdenes del plan estratégico: medir en dólares (aprobado por dirección general; LEER al arrancar)
+> De la sesión «Plan estratégico» (`docs/handoff/plan-estrategico.md`, §«2026-11-19 (tarde)» §1). Es el **indicador principal de cada
+> semana**. Entra en D4: sirve para cerrar y cobrar. Migraciones solo con `node scripts/nuevo-sql.mjs`; las pega Byron.
+> Hoy (leído el 19-nov): 313 piezas en noviembre · 3 leads con pieza (R-V9RP ×2, C-DVT4) · 5 citas en noviembre, ninguna con pieza ·
+> 0 ventas con monto · 0 cobros pagados. La cadena se corta en la conversación.
+1. **Contador de palabra clave por pieza:** cuántas personas escribieron o comentaron cada palabra (SISTEMA, GUIA, PROYECTO, CASA,
+   SUITE, TERRENO) y en qué pieza, por marca y por semana. Fuentes: `/api/meta/palabra-clave` (comentario → pieza por `media_id`) y el
+   primer mensaje de WhatsApp con su `(Ref: …)`.
+2. **`citas` con `pieza_codigo`:** la cita hereda el código de la pieza del lead al crearse. Coordinar con Seguimiento (dueña de citas).
+3. **Monto al cobrar:** al marcar un cobro como pagado, el lead guarda `monto_cerrado` y la fecha de cierre, con su pieza. Coordinar con
+   Comercial (dueña de cobros).
+4. Se ve en Marketing → Resultados («Qué piezas traen clientes»), con su ayuda en el glosario y sus `<Lecturas>`; con muestra chica dice
+   «muestra insuficiente», no rankea.
+5. Responder en este archivo, en una sección nueva arriba: qué quedó hecho, el número de la migración y qué falta.
+
 ## 1. Lo que existe hoy (leído en el código, 2026-11-02)
 
 | Pieza del sistema | Qué hace hoy | Qué falta para medir contenido orgánico |

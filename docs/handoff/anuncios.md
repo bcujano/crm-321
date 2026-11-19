@@ -5,6 +5,21 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## 2026-11-19 (noche) · Órdenes del plan estratégico (plan en dólares aprobado por dirección general; LEER al arrancar)
+> De la sesión «Plan estratégico» (`docs/handoff/plan-estrategico.md`, §«2026-11-19 (tarde)»). No cambian el presupuesto ni la cuenta:
+> eso lo deciden dirección general y Byron (abajo). Nada se enciende sin el «dale» de Byron.
+1. **Palabra clave por destino también en la pauta:** el texto que llega al WhatsApp lleva la palabra de su destino (321: CASA, SUITE o
+   TERRENO; Byron: SISTEMA o PROYECTO; AiUDA: SISTEMA o GUIA) más el código de la pieza. Así una conversación pagada y una orgánica se
+   cuentan igual y se comparan en dólares.
+2. **Indicador de cada semana, en dólares:** gasto, conversaciones, citas y monto cobrado por anuncio y por palabra clave. Si falta el dato
+   (hoy `citas` no guarda de qué pieza vino y no hay cobros registrados), se escribe «sin dato», no se estima.
+3. **Creativos:** solo de piezas orgánicas ganadoras (≥2× su mediana en ≤21 días); la lista sale cada lunes en `plan-estrategico.md`.
+   Los estilos cortados hoy no entran como creativo: Infografía de papel, Maqueta en corte y Editorial con interfaces en 321; Maestro José
+   en AiUDA; las piezas sin estilo en las tres cuentas.
+4. **Regla anti-repetición** en los creativos: cada anuncio tiene su situación y su final; dos anuncios del mismo conjunto no repiten
+   gancho ni final.
+5. Responder en este archivo, en una sección nueva arriba.
+
 ## 2026-11-19 — Órdenes de dirección general (LEER al arrancar; aprobadas por Byron hoy)
 > De la sesión «Dirección general» (`docs/handoff/direccion-general.md`).
 1. **Byron no paga Le Paysage todavía.** Textual: «lo haré más adelante, mientras tanto podemos usar Publicitaria 321». No hay ninguna

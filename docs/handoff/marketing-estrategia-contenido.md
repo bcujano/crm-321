@@ -3,6 +3,48 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-19 · Órdenes del plan estratégico (plan en dólares aprobado por dirección general; LEER al arrancar)
+> De la sesión «Plan estratégico» (`docs/handoff/plan-estrategico.md`, §«2026-11-19 (tarde)»). Byron, vía dirección: «vamos haciendo
+> mientras vamos decidiendo» y «no te olvides de tomar acción sobre el rendimiento actual del contenido». Nada nuevo sale a clientes ni a
+> Meta sin su «dale» (las noticias siguen saliendo solas). Medida: dólares; indicador de la semana: conversaciones con palabra clave por pieza.
+
+1. **Palabra clave por destino en toda pieza nueva** (reel, carrusel, post e historia), una sola por pieza, que coincida con su destino:
+   AiUDA → **SISTEMA** (Sistema de Gestión IA) o **GUIA** (ebook gratis) · Byron → **SISTEMA** o **PROYECTO** · 321 → **CASA**, **SUITE** o
+   **TERRENO**. La palabra va en el cierre y en el texto de la publicación. 321 mantiene su volumen (14 reels + 7 carruseles por semana); no baja.
+   **Condición:** los agentes están sin IA desde el 16-nov (OpenAI sin crédito). Los DM fijos por palabra clave sí salen; la conversación
+   la atiende Byron a mano desde «Cierre de hoy» hasta que vuelva el crédito. No esperen: las piezas salen con la palabra igual.
+2. **Corte de lo que no rinde: ya.** Medido hoy (alcance ÷ mediana del mismo tipo en la misma cuenta, piezas de más de 48 h, desde el
+   1-sep; `metricas_piezas` + `publicaciones_programadas`). Se corta con 3 piezas o más por debajo de 0,5×:
+
+   | Cuenta · tipo | Deja de producirse | Pasa su turno a |
+   |---|---|---|
+   | 321 · reel (mediana 672) | Infografía de papel 0,37× (10) · Maqueta en corte 0,34× (9) · Editorial con interfaces 0,16× (3) · piezas sin estilo 0,19× (16) | Plantas animadas 1,88× (24) · Planta con personitas 1,92× (7) · Por dentro en 3D 1,83× (5) · Maestro José 1,69× (8) · Dúo de pizarra 1,69× (6) |
+   | Byron · reel (mediana 137,5) | piezas sin estilo 0,20× (5) | Crónica vectorial nocturna 2,47× (2) · Interfaz nocturna 3,13× (1) · Ilustración plana neón 1,69× (3) |
+   | AiUDA · reel (mediana 107) | Maestro José 0,44× (3) · piezas sin estilo 0,05× (6) | Dúo de pizarra 10,08× (1) · Interfaz nocturna 3,93× (1): con 1 pieza son prueba; se repiten 3–4 veces y se decide |
+
+   Por debajo de 0,5× con 1–2 piezas (Gemelo digital en 321, Editorial con interfaces en Byron y AiUDA, Presentador elenco en AiUDA): no
+   se programan más pruebas; se archivan si la 3.ª tampoco llega. Diorama nocturno en 321 (0,56×, 7) queda en observación. Maqueta en corte
+   en Byron (0,70×, 2) no se corta: el corte es por cuenta. Carruseles: ningún estilo con 3+ piezas bajo 0,5×; se mantienen.
+3. **Regla anti-repetición (YouTube y Meta quitan la monetización al canal entero por contenido «repetitivo o en masa»):**
+   (a) cada pieza tiene situación propia (quién, qué está en juego, qué sale mal) y final propio; «misma situación, mismo final» con otro
+   texto es repetición · (b) una situación no vuelve en la misma cuenta en 30 días; un mismo final, máximo 2 veces por semana por cuenta ·
+   (c) nada se sube igual en dos cuentas: si va a otra, cambia gancho, voz o situación · (d) en YouTube cada video largo tiene guion propio
+   y cada Short un dato o giro que no esté en otro · (e) CONTENIDO revisa la semana antes de programar y rehace lo que repite.
+   Indicador semanal: piezas rehechas por repetición.
+4. **Embudo de ebooks:** el ebook gratis **no** se descarga de una página: lo entrega el agente por WhatsApp después de 2 preguntas
+   (321/CASA: ciudad, terreno sí/no, plazo · AiUDA/GUIA: rubro, número de empleados, qué usa hoy). Escribir con el Estudio de ebooks la
+   **guía de AiUDA «Tu negocio con IA en 7 días»** (corta; es contenido, no código). 321 usa el de contenedores, que ya está listo; Byron
+   usa el guion de llamada que ya existe. Lo que el agente dice al entregar lo cambia la sesión de Seguimiento: pídanselo con el texto.
+5. **Contenido «Mi constructora funciona con este sistema»** (Byron y AiUDA, palabra SISTEMA): pantallas reales del CRM con cifras que
+   el CRM ya tiene (leads atendidos, citas, piezas producidas, tiempo de respuesta), cada cifra con su origen. 2 por semana en Byron y
+   1 en AiUDA. Sin casos de clientes hasta tener acta, autorización y métricas (primero Tech Montes, si Byron trae el permiso).
+6. **Canal de YouTube de videos largos: guiones y producción.** Dos series que no se cruzan: «Construir e invertir en Ecuador desde
+   EE. UU.» (321, palabras CASA/TERRENO) e «IA para tu negocio» (AiUDA, palabras GUIA/SISTEMA). 8–15 minutos, educativo, público en EE. UU.
+   Entregar 4 guiones por serie (8 en total) y cómo se producen con lo que ya hay (estudio local, presentador, pantallas). Los Shorts de
+   la fábrica se recortan como entrada al largo. **No abrir canales, páginas ni cuentas nuevas:** Byron dijo «el tema de las páginas lo
+   resuelvo y te aviso». Si para subir hace falta un canal, se le pide a Byron.
+7. **Responder en este archivo** (sección nueva arriba): qué quedó hecho de 1–6, qué cambió en `produccion.plan`, y qué no se puede y por qué.
+
 ## 0. Principio
 Las redes son UNA fuente de dinero además de exposición. Cada pieza sigue una ruta: **pieza → destino que cierra (WhatsApp, formulario, landing) → lead con origen anotado → dólares (`monto_cerrado`)**. Una pieza sin destino ni medición no cuenta.
 
