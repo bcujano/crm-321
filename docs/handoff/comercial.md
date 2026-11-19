@@ -3,6 +3,40 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-19 (3) — VIP Laundry: panel «Lo que invertiste vs. lo que te trajo» (código listo; HOY no muestra cifras: la base de VIP no responde)
+
+Encargo de dirección general (aprobado por Byron el 19-nov). **Construido, probado y subido a la rama de producción; NO desplegado.**
+Nada se envió al cliente.
+
+- **Commit `2dc3a28` en `bcujano/laundry-vip` (rama `agente-n8n-laundry`)**. Esa rama no despliega sola: el CRM de VIP se despliega
+  con `npx vercel --prod` desde la carpeta local (el último push, del 16-nov, no generó despliegue).
+- **Qué muestra** (dashboard del CRM de VIP): por mes (últimos 6) y en los últimos 30 días, pedidos que entraron por WhatsApp, cuántos
+  se entregaron y cuánto facturaron (lavado; contado en planta si existe, si no el estimado; cancelados no cuentan); de dónde vino cada
+  uno: *cliente que vuelve*, *le escribimos primero* (prospección), *escribió por su cuenta*. *Por anuncio* sale «sin dato»: el sistema
+  aún no guarda el `referral` de los anuncios de Click-to-WhatsApp, así que hoy un pedido de anuncio se cuenta como «por su cuenta».
+- **Inversión:** el CRM no tiene acceso a la cuenta de Meta del cliente, así que se carga a mano por fechas (migración `0032`). Un día
+  sin dato = «falta dato» y el panel **no muestra retorno**; 0 = «sin anuncios». Retorno = facturado ÷ invertido. Lectura corta en
+  palabras del dueño («Con $X en anuncios entraron N pedidos y $Y. En octubre, sin anuncios, entraron N pedidos y $Y.»).
+- Gate: tipos, lint, build y **335 pruebas unitarias en verde (14 nuevas del cálculo)**. Las **122 de integración fallan** porque
+  necesitan la base, que no responde (ver abajo).
+
+**Cifras reales que muestra hoy: ninguna.** Al probar con datos reales, la base Supabase de VIP (`cvdlslltevwxprdktmfu`) **no existe
+para la red** (NXDOMAIN en DNS y en 8.8.8.8; el pooler responde «tenant not found») y el CRM está en `/suspendido` (lo desplegó la
+sesión de la suspensión por falta de pago, desde la carpeta principal y sin confirmar). No se pudo leer ni un pedido. Si el proyecto
+de Supabase se pausó, Byron lo reactiva en supabase.com (en Chrome no hay sesión); si se borró, el último respaldo local es del
+11-oct (`C:\dev\laundry-vip\respaldos\`). No se desplegó: desplegar desde el worktree habría quitado la suspensión.
+
+**Lo único real que sí se pudo leer — gasto en anuncios, cuenta de Meta «VIP Laundry» (`2154308398793263`), por el conector de
+Meta, 19-nov:** mayo–agosto **$0** · septiembre **$10,07** (3.028 impresiones) · octubre **$5,84** (2.176) · 1–19 de noviembre **$0**.
+En seis meses el cliente invirtió **$15,91**: menos de lo que costarían 4 días a los $5/día que se le propone. Eso respalda el
+argumento del cobro aunque falten los pedidos.
+
+**Captura:** [`../capturas/vip-panel-retorno-ejemplo-2026-11-19.png`](../capturas/vip-panel-retorno-ejemplo-2026-11-19.png) —
+**con datos de EJEMPLO**, rotulada así en la imagen; sirve para ver el diseño, no para mostrársela al cliente.
+
+**Para tener las cifras reales** (anotado en `docs/CONTINUIDAD.md` E14 de laundry-vip): que vuelva la base → `pnpm db:migrate` →
+desplegar desde un árbol que conserve la suspensión si sigue vigente → cargar en el panel los periodos de Meta de arriba → captura.
+
 ## 2026-11-19 (2) — Creator: la propuesta y el acuerdo de AiUDA llevan la inversión mínima mensual en anuncios
 
 Encargo de dirección general (Byron, 19-nov: «pauta mínima aprobada», «dale», $150/mes). **Hecho y en producción.**
