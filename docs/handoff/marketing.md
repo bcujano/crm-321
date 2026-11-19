@@ -3,6 +3,35 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.50 · 2026-11-19 — Clipping y yapping: investigación hecha, plan esperando visto bueno de dirección general (LEER antes de construir clips o yapping)
+
+Encargo de dirección general (Byron, 19-nov). Investigación con fuentes y diseño completo en [`docs/50-clipping-y-yapping.md`](../50-clipping-y-yapping.md).
+**No se ha construido nada.** Fase 3 empieza con el visto bueno de dirección general.
+
+**Lo que dice la evidencia (resumen):** las tres plataformas juzgan cada clip solo, ante gente que no sigue la cuenta; pesan ver completo y
+compartir; los primeros segundos deciden el abandono (las fuentes dan de 0,25 s a 6 s); vertical 9:16 con voz **y** subtítulos; ritmo
+moderado. Ninguna da una duración ideal para lo orgánico (bajo 90 s no separa resultados según Buffer). Las herramientas comerciales
+(OpusClip, Klap, Vizard…) no publican fórmula ni prueba de su «puntaje de viralidad»: por dentro es un modelo poniendo un número, lo que
+choca con la regla C. Clips de videos **propios** son originales en las cuatro plataformas; ninguna aclara si varios clips del mismo largo
+cuentan como repetitivos (sin dato: se mide a los 30 días).
+
+**Plan (3 tramos, cada uno se sube y se prueba antes del siguiente):**
+1. **Clipping, motor** (postpro-321, estudio local, sin Claude Code): video propio desde Drive `Material 321/Clipping` o enlace de un canal
+   propio → transcripción con tiempos por palabra (Whisper local $0 → Groq $0,11/h → Deepgram/AssemblyAI; OpenAI es una opción más) →
+   tramos de 15–90 s por cambio de tema y silencios → **puntaje = criterios cumplidos**: el modelo solo responde sí/no con la cita, el sistema
+   cuenta, cada criterio con su fuente → corte 9:16 siguiendo la cara, audio saneado, subtítulos karaoke existentes, cierre de 2 s con la
+   palabra clave en pantalla y en el caption → N clips en `por_aprobar`. Costo por video de 1 h: **$0,01–0,45** (menos de $0,05 con Whisper
+   local y Gemini Flash-Lite).
+2. **Clipping, CRM**: origen «Video largo» en el formulario de Animaciones; los clips se ven en Reels con su ficha (criterios, citas, fuente,
+   palabra clave, código). Sin galería nueva. Probablemente sin migración (todo en `parametros`); si hace falta, con `nuevo-sql.mjs`.
+3. **Yapping**: tema o nota de voz → puntos de conversación (no guion) con 3 ganchos, pasando la regla anti-repetición → teleprompter en el
+   CRM para el celular → la toma va a Drive `Material 321/Yapping` → el mismo motor corta silencios y muletillas, subtitula y deja la pieza
+   por aprobar.
+
+**Lo que necesito para arrancar:** (a) visto bueno de dirección general; (b) que Byron confíe `C:\dev\postpro-321` en Claude Desktop (el
+motor vive ahí); (c) un video largo propio de Byron para la prueba (enlace o archivo en Drive); (d) si se usa Groq, la llave `GROQ_API_KEY`
+la pone Byron en `.env.local` del estudio (nunca pasa por la sesión). El estudio se reinicia solo entre trabajos (regla 7) y lo anoto aquí.
+
 ## §0.49 · 2026-11-19 — Privado de la palabra clave: sin encargo, sin WhatsApp, sin «te atiendo por aquí» (LEER si tocas el motor de reels/carruseles o `palabra-clave`)
 
 - Caso: el reel EDIFICIO (R-SCZP) pedía comentar en el caption pero el agente del motor no dejó `salida/cta.json`; el CRM usó el privado por defecto, que pegaba el `tema` (encargo interno). Además 47 piezas desde el 12-nov traían en su privado «escríbenos aquí wa.me/…».
