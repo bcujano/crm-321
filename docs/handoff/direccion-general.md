@@ -10,6 +10,14 @@
 
 ---
 
+## 2026-11-19 (9) · Rutinas al sistema: las 5 de la nube están en main
+Copiloto (cbd29c99), lectura de anuncios (c6594c32), apagado de BF (7496f96e, 51b67196; en producción), revisión de redes (184f7364;
+usa OpenAI: sin crédito no califica «floja/buena») y radar web (8111e5fc, nace apagado). El plan de los lunes ya existía (cron/director +
+Marketing → Resultados). La cuenta 321 Arquitectura va en la misma SQL 111. **Byron: pegar la 111 y revisar los dashboards; después,
+permiso para apagar las tareas de Claude.** Excepciones (guardados y Biblioteca de Meta): plan para correrlas como último turno del
+estudio local (Playwright, $0); el código es de `postpro-321`. Recomendación de dirección: hacerlo con el estudio local, sin pagar
+raspadores ni APIs; pasa a la sesión dueña del estudio después del 28-nov para no chocar con Black Friday.
+
 ## 2026-11-19 (8) · Confirmado: agentes caídos desde el 16-nov por OpenAI sin crédito
 Evidencia de Seguimiento (`agente-whatsapp.md` «2026-11-19 (4)», 6befc27b). La llave de producción da 429 `credit_balance_exhausted`. La
 última respuesta del agente de 321 fue el 16-nov a las 10:06 y la del setter de Instagram el 16-nov a las 06:04. Leads sin respuesta:
