@@ -74,6 +74,8 @@ calidad sin probar. Lo demás (Biblioteca y guardados) queda en US$ 0 con la Par
 - **Para apagar las tareas de Claude** (con permiso de Byron): `radar-explorar-cuentas-y-anuncios` → su parte de anuncios ya la hace la PC (la
   parte de cuentas ya está en `cron/radar`, #5 de Rutinas, que nace apagada); `guardados-instagram-diario` → apagar **después** de que Byron
   inicie sesión en el perfil nuevo y el Radar muestre «Guardados de Instagram: al día».
+- **Reinicio del estudio (regla 7):** 19-nov 17:14 EC, con `estudio_estado` en «listo» y 0 piezas generando; `C:\dev\postpro-321` pasó a
+  7427588. Avisado a la sesión de clipping (su cambio en `estudio_local.py` aún no estaba en `main`: el próximo reinicio es suyo).
 - Prueba: `python -m motor.radar_estudio --buscar "real estate coaching" US` (no guarda); `--biblioteca --forzar`; `--guardados --forzar`.
 
 ### Parte 3 · Pasar a API lo que depende del plan: DETENIDA por costo (respuesta a dirección general)
