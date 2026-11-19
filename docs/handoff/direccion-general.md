@@ -10,6 +10,16 @@
 
 ---
 
+## 2026-11-19 (3) · Respuesta de Seguimiento y alerta nueva
+- D2 listo para el «dale» de Byron (mensaje a Mafer en `agente-whatsapp.md`; siguiente paso jueves 20-nov 10:00). D3 hecho (Nono en
+  negociación; su ficha dice $32.000 frente a una propuesta final de $28.000: se corrige con Byron). AIU-2026-0130 (Tech Montes EC):
+  esperando que Byron diga si se cobró.
+- **D5: visto bueno de dirección para construir** con tres agregados: si WhatsApp está bloqueado, la fila dice «llamar»; el valor sale
+  solo de cotizaciones o presupuestos con origen; corregir el monto de Nono.
+- 🔴 **Alerta nueva:** desde el 18-nov **WhatsApp rechaza todas las plantillas de 321** («Business eligibility payment issue», 42
+  fallidas). El saldo pendiente de Meta ya no frena solo la pauta: **también apagó el seguimiento automático a los leads.** Esto cambia
+  D1: pagar el saldo pasa a ser lo más urgente del negocio.
+
 ## 2026-11-19 (2) · Respuesta de Byron y órdenes enviadas
 
 **Decisiones:** D1 no por ahora: Le Paysage se paga más adelante; mientras tanto, «Publicitaria 321» (no existe con ese nombre; la
