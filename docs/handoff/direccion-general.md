@@ -10,6 +10,15 @@
 
 ---
 
+## 2026-11-19 (12) · Byron: «dale. todo se debe dejar hecho, nada para el 3 de diciembre ni ninguna otra fecha»
+- Pauta mínima: **$150/mes confirmado** (fila `PAUTA_MINIMA` en `catalogo_aiuda`, hecho por COMERCIAL, 995110fb).
+- Sesiones nuevas, ahora: cláusula de pauta mínima en Creator (`bcujano/creator`) · panel de retorno del cliente en VIP Laundry
+  (`bcujano/laundry-vip`) · excepciones en el estudio local (`bcujano/postpro-321`, Biblioteca primero), sin esperar al 28-nov y sin
+  chocar con los renders (regla 7).
+- D4 cambia de «congelamiento hasta el 3-dic» a «solo lo que vende, y ya» (índice `HANDOFF.md`).
+- Ojo: `C:\dev\laundry-vip` tiene cambios sin confirmar de otra sesión (`src/lib/suspension.ts`, `src/app/suspendido/`,
+  `src/proxy.ts`): suspensión del servicio por falta de pago. No se tocan; la sesión nueva trabaja en su propio worktree.
+
 ## 2026-11-19 (11) · Informe: monetizar reels por plataforma (fuentes leídas el 19-nov)
 | Plataforma | ¿Desde Ecuador? | Paga (por 1.000 vistas) | Nota |
 |---|---|---|---|

@@ -6,9 +6,10 @@
 > Reglas entre sesiones (carpeta propia, subir seguido, dueño por área): `CLAUDE.md` → «Trabajo entre sesiones».
 
 ## Órdenes vigentes de dirección general (Byron, 2026-11-19) · valen para TODAS las sesiones
-1. **D4 · Congelamiento hasta el 3-dic:** no se construye nada nuevo que no ayude a cerrar, cobrar o traer conversaciones de venta.
-   Sí: arreglar lo roto, el contenido diario, el agente, el seguimiento y lo que dirección general ordene. Si dudas, pregunta a
-   dirección general (`handoff/direccion-general.md`) antes de construir.
+1. **D4 · Solo lo que vende, y ya.** No se construye nada que no ayude a cerrar, cobrar o traer conversaciones de venta. **Lo que está
+   aprobado se hace ahora, sin dejarlo para otra fecha** (Byron, 19-nov: «todo se debe dejar hecho, nada para el 3 de diciembre ni
+   ninguna otra fecha; vamos haciendo mientras vamos decidiendo»). Si dudas si algo vende, pregunta a dirección general
+   (`handoff/direccion-general.md`).
 2. **Todo lo automático corre en el sistema, no en Claude.** Byron: «no quiero nada que corra aquí en Claude excepto fábrica de reels,
    estudio local y eso». Rutinas, revisiones e informes van como cron del CRM o workflow de n8n, y se ven en los dashboards del CRM.
    Nada de tareas programadas de Claude nuevas.
