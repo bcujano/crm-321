@@ -10,6 +10,15 @@
 
 ---
 
+## 2026-11-19 (8) · Confirmado: agentes caídos desde el 16-nov por OpenAI sin crédito
+Evidencia de Seguimiento (`agente-whatsapp.md` «2026-11-19 (4)», 6befc27b). La llave de producción da 429 `credit_balance_exhausted`. La
+última respuesta del agente de 321 fue el 16-nov a las 10:06 y la del setter de Instagram el 16-nov a las 06:04. Leads sin respuesta:
+Cristian (19-nov), Marcelo Macías (17-nov, «Sí, muéstramelo»), Francisco Avilés (17-nov, «Sí, envíalas») y Gustavo Pantoja. AiUDA no
+tiene mensajes entrantes desde el 16-nov. Los mensajes privados fijos por palabra clave sí salen. El conector de n8n está invalidado
+(Byron lo reconecta).
+**Propuesta a Byron (arreglo de algo roto; D4 lo permite):** (1) cargar crédito hoy; (2) un indicador de salud en el dashboard, «Agente
+sin IA: N fallos desde…», para que esto nunca vuelva a pasar en silencio; (3) un proveedor de respaldo (Claude) cuando OpenAI falle.
+
 ## 2026-11-19 (7) · 🔴 OpenAI sin créditos (aviso de rutinas-al-sistema)
 - OpenAI responde 429 «You have no credits remaining» con la llave de `.env.local`. En `ia_uso`, el último gpt-4.1-mini es del 16-nov
   (antes: 2–5 al día). 35 archivos de `src` llaman a OpenAI, entre ellos **el agente** (`lib/agente/turno.ts`) y **la respuesta en redes**
