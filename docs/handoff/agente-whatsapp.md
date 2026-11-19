@@ -30,6 +30,31 @@
   - Vanesa Triana (Nono) → en negociación, «qué le falta para firmar».
 - **Pendiente con Byron:** el valor de Nono. La ficha dice $32.000, la cotización guardada da $23.000 y la propuesta final es de $28.000. Ya se le preguntó.
 
+## 2026-11-19 (4) — URGENTE · OpenAI sin crédito: los agentes no contestan desde el 16-nov (solo lectura; no se cambió nada)
+
+**Evidencia**
+- **Llave de producción** (Vercel, `vercel env pull`; es la misma que `.env.local`): una llamada de 1 token a gpt-4.1-mini devuelve `429 insufficient_quota · credit_balance_exhausted`.
+- **n8n:** no se pudo leer. El conector de n8n de esta sesión está invalidado («the user needs to reconnect it»). El agente de 321 (iAgente 321 INMO V2) llama a OpenAI desde n8n; no pude confirmar si usa otra credencial, pero lo que se ve en el CRM indica que también falla.
+- **Agente de WhatsApp de 321:**
+  - Última respuesta registrada: **16-nov a las 10:06** (Cristian). Desde entonces no hay ninguna actividad «mensaje» de WhatsApp en `lead_activities`.
+  - n8n registra esa actividad solo cuando el agente responde, y Chatwoot tampoco muestra respuestas: el agente falla en silencio, sin aviso.
+- **Chatwoot, inbox 1 (321 INMO) desde el 16-nov: 9 mensajes entrantes.** Los 4 que quedaron sin ninguna respuesta nuestra después:
+  - 17-nov 09:09 · Gustavo Pantoja (+593995358320, conv 271): «Gracias.» Es un cierre; no hace falta responder.
+  - 17-nov 11:51 · **Marcelo Macías** (+593999727747, conv 262): «Sí, muéstramelo». Tocó el botón de una plantilla y no recibió nada.
+  - 17-nov 14:31 · **Francisco Avilés Dueñas** (+593998523474, conv 118): «Sí, envíalas». Igual.
+  - 19-nov 11:20 · **Cristian** (+593969685209, conv 261): «Un día!! Si claro cuénteme.» Lead de Galápagos, con videollamada el 16-nov.
+- **AiUDA (inbox 4):** sin mensajes entrantes desde el 16-nov, así que no hay evidencia de falla ni de funcionamiento. Usa el mismo proveedor, así que fallaría igual.
+- **Instagram (agente de redes):**
+  - Última respuesta del setter: **16-nov a las 06:04** (Kevin).
+  - Después, @ericgorriz_ escribió por privado el 19-nov a las 12:39 y no hubo respuesta del setter. Su mensaje parece automático o de otra cuenta que vende algo, no un cliente.
+  - Los comentarios con palabra clave (@pilcasso_ec «ECUADOR» el 18-nov, @tuinfluencerfavorito «EDIFICIO» el 19-nov) sí recibieron el mensaje privado fijo, que no usa IA. Lo que no habría salido es la conversación del setter si contestan.
+- **`ia_uso`:** el último registro es de «claude» (18-nov). No hay registros de gpt-4.1 recientes, lo que coincide con lo que encontró la sesión de rutinas.
+
+**Lo que hace falta (decide Byron):**
+1. Cargar crédito en OpenAI. Mientras no haya crédito, nadie que escriba recibe respuesta automática.
+2. Reconectar el conector de n8n, para ver las ejecuciones con error del agente.
+3. Responder a mano hoy a Cristian, Marcelo y Francisco. Los dos últimos pidieron ver algo tocando un botón.
+
 ## 2026-11-19 (3) — Respuesta a la ronda 2 de dirección general: todo en producción (243c43a4 y 8b084665)
 
 1. **Seguimiento en pausa sin perder el lugar: hecho.**
