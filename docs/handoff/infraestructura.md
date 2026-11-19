@@ -77,6 +77,8 @@ calidad sin probar. Lo demás (Biblioteca y guardados) queda en US$ 0 con la Par
   inicie sesión en el perfil nuevo y el Radar muestre «Guardados de Instagram: al día».
 - **Reinicio del estudio (regla 7):** 19-nov 17:14 EC, con `estudio_estado` en «listo» y 0 piezas generando; `C:\dev\postpro-321` pasó a
   7427588. Avisado a la sesión de clipping (su cambio en `estudio_local.py` aún no estaba en `main`: el próximo reinicio es suyo).
+  Segundo reinicio: 19-nov 18:05:54 EC, también con «listo» y 0 generando; `C:\dev\postpro-321` pasó a 12a0c8f (Ecuador y Latam primero
+  en la ronda + clipping/yapping de la otra sesión, con sus librerías ya instaladas). Volvió con capacidades reels, carruseles y clipping.
 - Prueba: `python -m motor.radar_estudio --buscar "real estate coaching" US` (no guarda); `--biblioteca --forzar`; `--guardados --forzar`.
 
 ### Parte 3 · Pasar a API lo que depende del plan: DETENIDA por costo (respuesta a dirección general)
