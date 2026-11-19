@@ -22,6 +22,27 @@
 - **Sesión nueva «Fábrica de clips y yapping»** (local_7c89caaa…): primero investigación con fuentes, después diseño para dirección,
   después construcción. Debe funcionar sin el plan de Claude.
 
+## 2026-11-19 (15) · Informe: volumen, plan de Claude y personajes (fuentes leídas el 19-nov)
+**Límites oficiales de publicación por API, por cuenta y por día:**
+- Instagram: la página oficial dice 100 y también 50 (se consulta `/<IG_ID>/content_publishing_limit`).
+- Reels de páginas de Facebook: 30.
+- TikTok: unas 15. Sin auditoría, todo sale privado (`SELF_ONLY`).
+- YouTube: `videos.insert` tiene un cupo de 100 al día **por proyecto de Google Cloud**, sumando todos los canales; además hay un límite por canal que no se publica.
+Fuentes: developers.facebook.com (content-publishing, reels-publishing), developers.tiktok.com (content-sharing-guidelines),
+developers.google.com/youtube/v3 (determine_quota_cost, revision_history).
+**Frecuencia:** Buffer (13-ene-2026) mide que publicar más sube el alcance, pero cada vez menos (Instagram: +24 % con 10 o más por semana
+frente a 1–2); en YouTube, más volumen no subió la interacción. Meta y YouTube castigan lo «repetitivo o en masa». No hay datos sobre
+100 al día.
+**Plan de Claude:** `claude -p` y el Agent SDK con la suscripción están permitidos para uso individual ordinario
+(support.claude.com/en/articles/15036540). Para productos o servicios a terceros (un agente que atiende prospectos) hay que usar llave de
+API con los Términos Comerciales (code.claude.com/docs/en/legal-and-compliance). Ultra incluye **US$ 200 al mes de créditos de API**
+(support.claude.com/en/articles/17154008). La Política de Uso exige que un chatbot diga que es una IA al inicio de cada conversación
+(anthropic.com/legal/aup).
+**Personajes:** no hay datos comparables de qué estilo rinde más. El estilo no se protege por separado, pero los personajes sí
+(Disney/Universal/Fox contra Midjourney, 11-jun-2025): un trazo y unos personajes tipo Simpson son una copia reconocible, de riesgo alto.
+**Propuestas a Byron:** en el chat del 19-nov (volumen por fases con distribución en 4 redes; agentes a la API de Anthropic con los
+créditos de Ultra y OpenAI de respaldo; personajes con estilo propio en 3D de cine, probando 3 variantes).
+
 ## 2026-11-19 (14) · Ronda de Byron: palabra única, referentes, marcas nuevas, fábrica 24/7, personajes, plan de Claude primero
 **Byron decide; dirección propone y ejecuta lo que él ordena.** (Byron: «recuerda que tú no tomas decisiones, yo lo hago».)
 - **Palabra clave única por recurso** (orden): hoy hay 280 palabras en 464 piezas y el 81 % solo entrega «conversación por WhatsApp».
