@@ -41,6 +41,13 @@ insert into automatizaciones (clave, nombre, descripcion, activa, config) values
    true, '{"campana": "black-friday-2026", "nombre": "Black Friday de cargotectura", "fin": "2026-11-28T00:00:00-05:00", "patron_meta": "black.{0,3}friday"}'::jsonb)
 on conflict (clave) do update set nombre = excluded.nombre, descripcion = excluded.descripcion, config = excluded.config;
 
+-- Revisión de las respuestas del agente de redes (3 veces al día; los lunes, el informe de la semana por marca).
+insert into automatizaciones (clave, nombre, descripcion, activa, config) values
+  ('revision_redes', 'Revisión de respuestas en redes',
+   'Tres veces al día califica cada respuesta del agente de comentarios y mensajes (error por reglas fijas; floja o buena con una IA chica) y los lunes arma el informe de la semana por marca. No envía ni cambia nada. Se ve en Marketing → Respuestas en redes.',
+   true, '{}'::jsonb)
+on conflict (clave) do update set nombre = excluded.nombre, descripcion = excluded.descripcion;
+
 -- Cierre obligatorio (multiempresa y seguridad):
 select public.asegurar_empresa_id();
 -- Una fila por empresa, rutina y día (va después de asegurar_empresa_id, que agrega la columna):

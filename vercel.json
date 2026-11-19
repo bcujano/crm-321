@@ -77,6 +77,18 @@
       "schedule": "0 11 28 11 *"
     },
     {
+      "path": "/api/cron/revision-redes",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/cron/revision-redes",
+      "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/cron/revision-redes",
+      "schedule": "0 1 * * *"
+    },
+    {
       "path": "/api/cron/copiloto",
       "schedule": "0 13 * * *"
     },

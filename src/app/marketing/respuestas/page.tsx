@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import ListaPro from '@/components/ListaPro'
+import RevisionRedes from './RevisionRedes'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
 import type { Lectura } from '@/lib/hoy-lectura'
@@ -155,6 +156,8 @@ export default function RespuestasRedesPage() {
           ]}
           vacio="Todavía no hay respuestas registradas: aparecen aquí cuando el agente nuevo esté encendido." />
       </section>
+
+      <RevisionRedes />
     </div>
   )
 }

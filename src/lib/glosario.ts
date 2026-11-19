@@ -2395,6 +2395,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Nada se apaga solo. Si estás de acuerdo, lo haces en el Administrador de anuncios.',
     ejemplo: '«Apagar el anuncio del precio tachado: gastó $3,40 en 7 días sin ninguna conversación de WhatsApp».',
   },
+  revision_redes: {
+    titulo: 'Revisión de las respuestas',
+    que_es: 'La calificación de cada respuesta que dio el agente de comentarios y mensajes: error, floja o buena.',
+    de_donde: 'Error lo deciden reglas fijas del sistema: un número que no está en la publicación ni en la ficha, más de 2 frases en un comentario, venta en un comentario de cortesía, el WhatsApp de otra marca, una frase prohibida, una respuesta repetida o una palabra clave que respondió la IA. Floja o buena lo dice una IA chica, solo para las que no rompen reglas.',
+    efecto: 'Los errores muestran qué regla hay que reforzar en el agente; las flojas, qué dato falta en la ficha de la marca. Nadie recibe un mensaje por esta revisión.',
+    ejemplo: '«Comentario público con 4 frases: el máximo es 2» o «No contesta lo que preguntó: quería saber si hacen casas en Cuenca».',
+  },
   apagado_campana: {
     titulo: 'Apagado de campaña',
     que_es: 'El cierre automático de una campaña de temporada (por ejemplo, Black Friday) a la hora que decidiste.',
