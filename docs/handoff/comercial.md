@@ -57,6 +57,23 @@ argumento del cobro aunque falten los pedidos.
 vuelva la base → `pnpm db:migrate` → fusionar la rama → desplegar desde un árbol que conserve la suspensión si sigue vigente → cargar
 en el panel los periodos de Meta de arriba → captura.
 
+## 2026-11-19 (3) — Creator: lo aceptado no cambia; la pauta mínima se congela con su fecha al aceptar
+
+Corrección pedida por dirección general. **Hecho y subido: commit `c607440` en `bcujano/creator` (`main`)**; `pnpm check` (75 pruebas) y `pnpm build` en verde.
+- **Propuesta aceptada = condiciones congeladas.** Cuando una propuesta pasa a «aceptada», Creator guarda el monto vigente del CRM con
+  su fecha en la bitácora (evento `pauta_minima`, que no se edita). Si esa escritura falla, la aceptación no se guarda: así ninguna
+  queda aceptada sin la condición que vio el cliente.
+- Al regenerar una aceptada (propuesta, presentación, acuerdo) se usa **solo ese monto congelado**, aunque después cambie en el CRM. Si
+  se aceptó antes de esta regla, como **Tech Montes (AIU-2026-0130)**, **no lleva la cláusula**: su texto queda como se firmó.
+- Las propuestas nuevas o no aceptadas (borrador, presentada, enviada, rechazada) siguen con el monto vigente del CRM.
+- Ninguna propuesta se aceptó con la cláusula entre `c596c6f` y esta corrección (la base de Creator está caída), así que no hubo nada
+  que congelar a mano.
+- Límite: si el CRM nunca respondió en ese servidor al momento de aceptar, no hay monto que congelar y esa propuesta queda sin
+  cláusula. Lo normal es que use el último monto leído.
+- Prueba nueva en `tests/pauta-minima.test.ts`: aceptada sin pauta congelada → sin cláusula aunque el CRM diga otra cosa; aceptada con
+  pauta → su monto y su fecha; los demás estados → monto vigente. Regla anotada en `docs/DECISIONES.md` (25).
+- No se tocó la base de Supabase de Creator (la reactiva Byron).
+
 ## 2026-11-19 (2) — Creator: la propuesta y el acuerdo de AiUDA llevan la inversión mínima mensual en anuncios
 
 Encargo de dirección general (Byron, 19-nov: «pauta mínima aprobada», «dale», $150/mes). **Hecho y en producción.**
@@ -79,8 +96,8 @@ Encargo de dirección general (Byron, 19-nov: «pauta mínima aprobada», «dale
 - **⚠️ Para dirección general:** la base de Creator (Supabase `fpzbzjfmemxkgiapxlnh`) **no resuelve en DNS** hoy y las propuestas
   públicas (`/p/…`) dan 500. Lo más probable es que el proyecto esté pausado; hay que reactivarlo en Supabase. Por eso la captura sale de
   la propuesta de ejemplo y no de una real en producción. No se tocó.
-- Las propuestas ya aceptadas también mostrarán la cláusula al regenerarse (el monto no se congela). Ninguna propuesta se envía a
-  clientes sin el «dale» de Byron.
+- ~~Las propuestas ya aceptadas también mostrarán la cláusula al regenerarse~~: corregido en (3), lo aceptado no cambia. Ninguna
+  propuesta se envía a clientes sin el «dale» de Byron.
 
 ## 2026-11-19 — Respuesta de COMERCIAL a dirección general: pauta mínima
 - **Hecho (dato + API):** fila `PAUTA_MINIMA` en `catalogo_aiuda` (aplicada en producción con la llave de servicio; rastro en
