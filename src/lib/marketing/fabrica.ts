@@ -5,6 +5,7 @@ import { listarEntregables } from '@/lib/entregables'
 import { aplicarMarca, type Linea } from '@/lib/marketing/marcas'
 import { generarCodigo, tipoDeParametros } from '@/lib/marketing/atribucion'
 import { destinoDe, permitidaEn } from '@/lib/marketing/destino-referencia'
+import { entregableDeRecurso, listarRecursos, palabrasDeMarca } from '@/lib/marketing/recursos'
 
 export const MOTORES_FABRICA = ['hyperframes', 'remotion', 'carrusel']
 export const esDeFabrica = (p: { motor_imagen?: unknown }) => MOTORES_FABRICA.includes(String(p.motor_imagen || ''))
@@ -31,6 +32,21 @@ export async function prepararParaFabrica(db: Db, parametros: Record<string, unk
   if (!esDeFabrica(parametros) && !parametros.cuenta_ig && !ma?.marca_id && process.env.META_INSTAGRAM_USER_ID) parametros.cuenta_ig = process.env.META_INSTAGRAM_USER_ID
   const errMarca = await aplicarMarca(db, parametros, { marca_id: ma?.marca_id, modo: ma?.modo, cada: ma?.cada, sin_marca_agua: op.sin_marca_agua || (!!ma && !ma.marca_id), linea: op.linea })
   if (errMarca) return errMarca
+  // Catálogo de recursos (SQL 114): la fábrica no inventa la palabra. Con un recurso elegido, la pieza pide ESA palabra y entrega ese
+  // recurso; si no, una de las palabras aprobadas de su marca (la del destino que toque). La revisión del motor rechaza cualquier otra.
+  if (esDeFabrica(parametros)) {
+    const recursos = await listarRecursos(db, { soloAprobados: true })
+    const elegido = parametros.recurso_id ? recursos.find((r) => r.id === parametros.recurso_id) : undefined
+    if (parametros.recurso_id && !elegido) return 'Ese recurso no está aprobado en el catálogo (Marketing → Recursos)'
+    if (elegido && elegido.marcas.length && !elegido.marcas.includes(String(parametros.marca_id))) return `La palabra ${elegido.palabra} no es de esta marca: elige un recurso de su marca`
+    const palabras = elegido ? palabrasDeMarca([elegido], null) : palabrasDeMarca(recursos, String(parametros.marca_id || ''))
+    if (palabras.length) parametros.palabras_permitidas = palabras.map((x) => ({ palabra: x.palabra, destino: x.destino }))
+    if (elegido) {
+      parametros.palabra_clave = elegido.palabra
+      const e = entregableDeRecurso(elegido, Array.isArray(parametros.entregables) ? parametros.entregables as never : [])
+      if (e) parametros.entregable = e
+    }
+  }
   // Código de la pieza (atribución, 2026-11-02): corto y estable; viaja en el enlace y en el mensaje de WhatsApp para saber qué lead trajo.
   if (!parametros.codigo_pieza) {
     const { data: usados } = await db.from('publicaciones_programadas').select('c:parametros->>codigo_pieza').not('parametros->>codigo_pieza', 'is', null).limit(5000)

@@ -12,7 +12,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { mandaAWhatsapp, palabraDelTexto, textoInterno, textosPorDefecto, trae } from '@/lib/palabra-clave'
-import { dmConEnlace, esMarcaAcademy, prometeAlgo, type Entregable } from '@/lib/entregables'
+import { dmConEnlace, esMarcaAcademy, listarEntregables, prometeAlgo, type Entregable } from '@/lib/entregables'
+import { entregableDeRecurso, listarRecursos, resolverRecurso } from '@/lib/marketing/recursos'
 import { notificar } from '@/lib/notificar'
 import { enlaceConCodigo } from '@/lib/marketing/atribucion'
 import { activa } from '@/lib/automatizaciones'
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
   if (!piezas?.length && postId) ({ data: piezas } = await buscar({ post_id: `${process.env.META_PAGE_ID}_${postId}` }))
   const p = piezas?.[0]
   if (!p && postId) return NextResponse.json({ manejado: false, motivo: 'publicación de Facebook sin pieza en el sistema' })
-  const par = (p?.parametros || {}) as { palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; pagina_id?: string; atendidos?: string[]; tema?: string; codigo_pieza?: string; marca?: string }
+  const par = (p?.parametros || {}) as { recurso_id?: string; marca_id?: string; palabra_clave?: string; respuesta_comentario?: string; mensaje_dm?: string; pagina_id?: string; atendidos?: string[]; tema?: string; codigo_pieza?: string; marca?: string }
   // El token de Respuestas en redes (usuario del sistema, con permisos de mensajes y comentarios de las 4 páginas) si existe
   const META = process.env.META_REDES_TOKEN || process.env.META_PAGE_ACCESS_TOKEN || ''
   // La palabra es metadato del reel; si falta, se lee del texto del propio reel («Comenta CASA…»). Un reel publicado fuera del CRM
@@ -72,12 +73,22 @@ export async function POST(request: NextRequest) {
   const hecho: Record<string, unknown> = {}
   // En la página de 321 con el interruptor encendido, el privado lo sigue el agente de redes (lib/setter-redes*.ts): no se manda a WhatsApp.
   const atiendeElAgente = conLead && !esMarcaAcademy(par.marca) && PAGINA === process.env.META_PAGE_ID
-  const entregableDePieza = (par as { entregable?: Entregable }).entregable
-  const entregable = atiendeElAgente && entregableDePieza?.tipo === 'whatsapp' ? undefined : entregableDePieza
+  // Catálogo de recursos (SQL 114, Byron 2026-11-19: «una sola palabra clave por recurso»). Con un recurso aprobado para esta palabra
+  // (o el que eligió la pieza, o el mismo entregable que prometía), mandan sus textos y su entregable: misma palabra, misma respuesta.
+  // Sin recurso, todo sigue como antes (lo de la pieza, o el asesor de su marca).
+  const recursos = await listarRecursos(db, { soloAprobados: true })
+  const pedido = (par as { entregable?: Entregable }).entregable
+  const resuelto = recursos.length ? resolverRecurso(recursos, { recursoId: par.recurso_id, palabra, entregableId: pedido?.id, marcaId: par.marca_id }) : null
+  const rec = resuelto?.recurso
+  const entregableDePieza = rec ? entregableDeRecurso(rec, rec.entregable_id ? await listarEntregables(db) : []) || undefined : pedido
+  // Las preguntas van antes del enlace: en 321 el agente de redes las hace en el privado y entrega después (plan estratégico §5).
+  const retener = !!rec && atiendeElAgente && rec.entrega_tras_preguntas && rec.preguntas.length > 0
+  const entregable = retener || (atiendeElAgente && entregableDePieza?.tipo === 'whatsapp') ? undefined : entregableDePieza
   // Coherencia (Byron, 2026-10-26): se entrega lo que el reel promete. Con entregable → su enlace. Si el reel promete algo («gratis»,
   // «regalo», «guía», «te envío»…) y no hay entregable, NO se inventa: se responde el comentario y se avisa a Byron para que él lo mande.
-  const sinEntregableQuePromete = !entregableDePieza && prometeAlgo(caption || par.tema)
-  let respuesta = sinEntregableQuePromete ? '¡Hola! Ya te escribo por mensaje directo 🙌' : par.respuesta_comentario && !textoInterno(par.respuesta_comentario) && !(atiendeElAgente && mandaAWhatsapp(par.respuesta_comentario)) ? par.respuesta_comentario : def.respuesta
+  const sinEntregableQuePromete = !rec && !entregableDePieza && prometeAlgo(caption || par.tema)
+  const publicaRecurso = rec?.respuesta_publica && !textoInterno(rec.respuesta_publica) ? rec.respuesta_publica : ''
+  let respuesta = sinEntregableQuePromete ? '¡Hola! Ya te escribo por mensaje directo 🙌' : publicaRecurso || (par.respuesta_comentario && !textoInterno(par.respuesta_comentario) && !(atiendeElAgente && mandaAWhatsapp(par.respuesta_comentario)) ? par.respuesta_comentario : def.respuesta)
   // Atribución: el enlace del DM lleva el código de la pieza (WhatsApp «(Ref: …)», páginas con utm). Los archivos no: su enlace firmado no se modifica.
   const conCodigo = (e: Entregable): Entregable => {
     const c = par.codigo_pieza
@@ -86,7 +97,8 @@ export async function POST(request: NextRequest) {
   }
   // Un privado de la pieza que trae texto de trabajo (encargo, gancho…) no sale: va el de por defecto
   // Y en 321 tampoco uno que mande a WhatsApp o anuncie «te atiendo por aquí»: el agente atiende y ya.
-  const dmBase = par.mensaje_dm && !textoInterno(par.mensaje_dm) && !(atiendeElAgente && mandaAWhatsapp(par.mensaje_dm)) ? par.mensaje_dm : def.dm
+  const dmRecurso = rec?.mensaje_privado && !textoInterno(rec.mensaje_privado) && !(atiendeElAgente && mandaAWhatsapp(rec.mensaje_privado)) ? rec.mensaje_privado : ''
+  const dmBase = dmRecurso || (par.mensaje_dm && !textoInterno(par.mensaje_dm) && !(atiendeElAgente && mandaAWhatsapp(par.mensaje_dm)) ? par.mensaje_dm : def.dm)
   let mensajeDm = sinEntregableQuePromete ? '' : entregable ? dmConEnlace(entregable.url !== conCodigo(entregable).url ? dmBase.split(entregable.url).join(conCodigo(entregable).url) : dmBase, conCodigo(entregable)) : dmBase
   // Sin perder a la persona: quién comentó (id de su red) y su código personal en el WhatsApp del mensaje privado.
   const deLead = conLead && !esMarcaAcademy(par.marca)
@@ -136,7 +148,7 @@ export async function POST(request: NextRequest) {
   if (deLead && ref) {
     try {
       const servicio = (par as { servicio?: string }).servicio || ((par as { campana?: string }).campana === 'black-friday-2026' ? 'cargotectura' : null)
-      const r = await registrarLeadDeComentario(db, { red, deId, usuario, palabra, codigoPieza: par.codigo_pieza, comentario: texto, comentarioId, ref, servicio,
+      const r = await registrarLeadDeComentario(db, { red, deId, usuario, palabra, recurso: rec?.palabra, codigoPieza: par.codigo_pieza, comentario: texto, comentarioId, ref, servicio,
         dm: !mensajeDm ? 'sin mensaje (lo manda Byron)' : String(hecho.dm || 'sin enviar'), dmTexto: mensajeDm || undefined, prueba: probar })
       hecho.lead = r.nuevo ? 'creado' : 'actualizado'; hecho.lead_id = r.leadId
     } catch (e) { hecho.lead = `error: ${(e as Error).message}` }
@@ -153,5 +165,5 @@ export async function POST(request: NextRequest) {
     hecho.aviso = 'Byron'
   }
   if (p && !probar) await db.from('publicaciones_programadas').update({ parametros: { ...par, atendidos: [...(par.atendidos || []), comentarioId].slice(-500) } }).eq('id', p.id)
-  return NextResponse.json({ manejado: true, palabra, red, ...hecho })
+  return NextResponse.json({ manejado: true, palabra, red, ...(rec ? { recurso: rec.palabra, via: resuelto!.via, entrega: retener ? 'tras las preguntas' : entregable ? 'en el privado' : 'sin enlace' } : {}), ...hecho })
 }

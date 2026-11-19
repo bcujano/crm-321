@@ -1,7 +1,8 @@
 // Contador de palabra clave por pieza (plan estratégico 2026-11-19, orden 1): cuántas personas comentaron cada palabra, en qué marca y en qué semana.
 // Cuenta la Actividad de los leads con origen «palabra_clave» (la deja /api/meta/palabra-clave). Ningún número lo escribe un modelo.
 
-export const PALABRAS_FIJAS = ['SISTEMA', 'GUIA', 'PROYECTO', 'CASA', 'SUITE', 'TERRENO'] as const
+// Respaldo mientras el catálogo de recursos (SQL 114) no tenga palabras aprobadas: la ruta le pasa las del catálogo.
+export const PALABRAS_FIJAS: readonly string[] = ['SISTEMA', 'GUIA', 'PROYECTO', 'CASA', 'SUITE', 'TERRENO']
 export const SEMANAS = 8
 
 export interface ComentarioFecha { lead_id: string; palabra: string; pieza: string | null; fecha: string }
@@ -25,7 +26,7 @@ export function lunesDe(t: number): string {
 
 const sinTilde = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim()
 
-export function calcularContador(comentarios: ComentarioFecha[], marcaDePieza: Map<string, string | null>, ahora = Date.now()): ContadorPalabras {
+export function calcularContador(comentarios: ComentarioFecha[], marcaDePieza: Map<string, string | null>, ahora = Date.now(), fijas: readonly string[] = PALABRAS_FIJAS): ContadorPalabras {
   const semanas = Array.from({ length: SEMANAS }, (_, i) => lunesDe(ahora - (SEMANAS - 1 - i) * 7 * 86400e3))
   const filas = new Map<string, FilaContador & { _p: Set<string> }>()
   const fila = (p: string) => {
@@ -33,11 +34,11 @@ export function calcularContador(comentarios: ComentarioFecha[], marcaDePieza: M
     if (!f) { f = { palabra: p, comentarios: 0, personas: 0, porMarca: {}, porSemana: semanas.map(() => 0), _p: new Set() }; filas.set(p, f) }
     return f
   }
-  for (const p of PALABRAS_FIJAS) fila(p)
+  for (const p of fijas) fila(p)
   let sinPieza = 0, total = 0
   for (const c of comentarios) {
     const palabra = sinTilde(c.palabra)
-    const f = fila(PALABRAS_FIJAS.includes(palabra as typeof PALABRAS_FIJAS[number]) ? palabra : 'OTRAS')
+    const f = fila(fijas.includes(palabra) ? palabra : 'OTRAS')
     f.comentarios++; total++
     if (!f._p.has(c.lead_id)) { f._p.add(c.lead_id); f.personas++ }
     const marca = c.pieza ? marcaDePieza.get(c.pieza) ?? null : null

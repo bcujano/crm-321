@@ -18,6 +18,8 @@ import { leerOfertaYBonos } from '@/lib/oferta-agente-servidor'
 import { bloqueBonos, bloqueCondiciones } from '@/lib/bonos-agente'
 import { calculadoraConCodigos, conCalculadora, etiquetaPersona, whatsappConCodigos, type Red } from '@/lib/redes-lead'
 import { registrarLeadDeComentario, registrarLeadDePrivado, refDePersona } from '@/lib/redes-lead-servidor'
+import { listarEntregables } from '@/lib/entregables'
+import { bloqueRecursoAgente, entregableDeRecurso, listarRecursos } from '@/lib/marketing/recursos'
 import { INSTRUCCIONES, horariosCandidatos, leerSalida, soloEnlaces, type Horario } from '@/lib/setter-redes'
 
 type Db = ReturnType<typeof getServiceClient>
@@ -103,6 +105,10 @@ export async function atenderPrivado(a: { red: Red; deId: string; texto: string;
   const calculadora = `${proyectosUrl()}?utm_source=${a.red}&utm_medium=organico&utm_campaign=321${utm ? `&utm_content=${utm}` : ''}`
   const whatsapp = whatsappConCodigos(`https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(palabra)}`, lead.pieza_codigo, ref)
   const usoCalculadora = lead.presupuesto_origen === 'simulador' || !!lead.cotizacion_numero
+  // Recurso que pidió (catálogo, SQL 114): sus preguntas de calificación y el enlace que se entrega después de responderlas.
+  const palabraRecurso = lead.tags?.find((t) => t.startsWith('recurso:'))?.slice(8)
+  const recurso = palabraRecurso ? (await listarRecursos(db, { soloAprobados: true })).find((r) => r.palabra === palabraRecurso) : undefined
+  const enlaceRecurso = recurso ? entregableDeRecurso(recurso, recurso.entregable_id ? await listarEntregables(db) : [])?.url || null : null
 
   const { data: acts } = await db.from('lead_activities').select('description,metadata,created_at').eq('lead_id', lead.id).in('metadata->>origen', ['palabra_clave', 'redes_dm']).order('created_at', { ascending: false }).limit(16)
   const historial = (acts || []).reverse().flatMap((x) => {
@@ -122,6 +128,7 @@ export async function atenderPrivado(a: { red: Red; deId: string; texto: string;
     lead.tags?.some((t) => t.startsWith('palabra:')) ? `Palabra que comentó: ${palabra}` : 'Llegó escribiendo por privado'].filter(Boolean).join(' · ')
   const datos = [catalogo, bloqueOferta(oferta, { ...lead, cargotectura: cargo }, true), cargo ? bloqueBonos(bonos) : '', cargo ? bloqueCondiciones(reserva, bonos) : '', `FICHA: ${ficha}`,
     `ENLACES (los únicos que puedes usar): ${cargo ? `calculadora de cargotectura para armar su proyecto, ver su precio y reservar → ${calculadora} · ` : `página de cargotectura (solo si su proyecto es en contenedor) → ${calculadora} · `}cotización de construcción convencional, remodelación u otro servicio → ${COTIZA} · WhatsApp de 321 (solo si lo pide) → ${whatsapp}`,
+    recurso ? bloqueRecursoAgente(recurso, enlaceRecurso) : '',
     horarios.length ? `HORARIOS LIBRES para la videollamada de 20 minutos (hora de Ecuador): A) ${horarios[0].texto}${horarios[1] ? ` · B) ${horarios[1].texto}` : ''}` : 'HORARIOS LIBRES: el calendario no respondió. Pregúntale qué día y hora prefiere y dile que Byron se lo confirma por aquí.'].filter(Boolean).join('\n\n')
 
   let crudo = ''
@@ -168,7 +175,7 @@ export async function atenderPrivado(a: { red: Red; deId: string; texto: string;
   const f = quitarFechasPrometidas(c.texto, plazos, lead.tiene_terreno !== true)
   if (f.quitado) motivos.push('Plazo o fecha prometida sin respaldo: quitado')
   const v = reglasDeVoz(f.texto || 'Cuéntame, ¿para cuándo te gustaría tener tu proyecto funcionando?')
-  respuesta = soloEnlaces(v.texto, [calculadora, whatsapp, proyectosUrl(), COTIZA])
+  respuesta = soloEnlaces(v.texto, [calculadora, whatsapp, proyectosUrl(), COTIZA, ...(enlaceRecurso ? [enlaceRecurso] : [])])
   motivos.push(...c.motivos, ...v.motivos)
   // Pide reservar (cargotectura): el enlace va en ese mismo mensaje, sin «¿te lo envío?».
   if (cargo && (pideReservar(a.texto) || s.accion === 'reserva') && !respuesta.includes(calculadora.split('?')[0])) {

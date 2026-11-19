@@ -9,6 +9,7 @@ import { adjuntoDeGuardado, marcarGuardadosUsados, siguienteGuardado } from '@/l
 import { ideasRadarDeMarca, ideasRadarUsadas, siguienteIdeaRadar, textoIdeaRadar } from '@/lib/marketing/radar-produccion'
 import type { Linea } from '@/lib/marketing/marcas'
 import { permitidaEn } from '@/lib/marketing/destino-referencia'
+import { conPalabrasDelCatalogo, listarRecursos } from '@/lib/marketing/recursos'
 
 // prueba: estilos en prueba en este turno (Byron, 2026-11-11: «probar si funciona cada estilo 3-4 pruebas, se optimiza con base en resultados y
 // si no funciona se archiva»). 1 de cada 3 turnos toma el estilo en prueba con menos piezas hasta que cada uno llega a PRUEBAS_POR_ESTILO.
@@ -43,7 +44,7 @@ export interface ProduccionMarca {
   reglas_contenido?: string
 }
 /** Palabra clave fija y a qué lleva (destino y entregable real de `lib/entregables.ts`). */
-export interface PalabraDestino { palabra: string; destino: string; entregable?: string }
+export interface PalabraDestino { palabra: string; destino: string; entregable?: string; recurso_id?: string }
 /** Encargo del plan estratégico (2026-11-16). Vale entre `desde` y `hasta` (YYYY-MM-DD de Quito), en los turnos de esa `hora`/`tipo` (sin el
  *  campo, todos). `fechas`: solo esos días; si no, 1 de cada `cada` días contados desde `desde` (1 = todos). `estilo`: ese estilo aprobado
  *  en vez del de la rotación. `texto`: lo que la pieza tiene que hacer; manda sobre el tema libre. */
@@ -131,7 +132,7 @@ export interface ResultadoRelleno { creadas: { id: string; marca: string; fecha:
 export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: number; simular?: boolean } = {}): Promise<ResultadoRelleno> {
   const ahora = op.ahora ?? Date.now(), omitidos: string[] = []
   const { data: marcasData } = await db.from('estudio_biblioteca').select('id,nombre,empresa_id,contenido').eq('tipo', 'marca')
-  const marcas = ((marcasData || []) as Marca[]).filter((m) => m.contenido?.produccion?.activa && m.contenido.redes?.ig_id && (!op.soloMarca || m.id === op.soloMarca))
+  const marcas = conPalabrasDelCatalogo((marcasData || []) as Marca[], await listarRecursos(db, { soloAprobados: true })).filter((m) => m.contenido?.produccion?.activa && m.contenido.redes?.ig_id && (!op.soloMarca || m.id === op.soloMarca))
   if (!marcas.length) return { creadas: [], omitidos: ['Ninguna marca tiene la producción continua activa'] }
   const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>estado', 'aprobado')
   const aprobados = new Set(((est || []) as { contenido: { id_estilo?: string } }[]).map((e) => e.contenido.id_estilo).filter(Boolean))

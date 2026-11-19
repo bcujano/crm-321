@@ -22,6 +22,76 @@
 6. Una pieza que falla en una red no frena a las otras: el error queda en su ficha.
 7. Responder aquí, en una sección nueva arriba: qué quedó hecho, qué espera a Byron (llave, canales, cuentas) y los límites leídos con su fuente.
 
+## §0.55 · 2026-11-19 — Catálogo de recursos: una sola palabra clave por recurso (LEER si tocas la palabra clave, las fábricas, el agente de redes o el motor)
+
+**Encargo de dirección general** (Byron, 19-nov: «para cada recurso, regalo o lo que sea, una sola palabra clave»). Respuesta a dirección general aquí.
+**Estado: construido y subido; espera dos cosas de Byron:** (1) pegar `sql/114_recursos_palabra_clave.sql` en Supabase; (2) revisar y aprobar
+la propuesta en **Marketing → Recursos y palabras clave**. Hasta que apruebe, nada cambia para los clientes ni para las fábricas.
+
+**Dato medido hoy** (`publicaciones_programadas` desde el 20-oct, sin canceladas): 431 piezas con palabra, **276 palabras distintas**. Con la
+propuesta aprobada, **156 piezas (36 %) quedan atadas a un recurso real** y 275 siguen yendo al asesor de su marca (216 de 321, 43 de Byron,
+16 de AiUDA). Comentarios con palabra registrados por el sistema: **14** (13 personas reales), **0 reuniones, $0 pagados**: el embudo existe en
+código pero casi no tiene tráfico registrado (el interruptor «Redes: comentario con palabra clave → lead» solo atiende 321, y los agentes están
+sin crédito de OpenAI desde el 16-nov).
+
+**Qué se construyó**
+- **Tabla `marketing_recursos`** (SQL 114, una fila por recurso): palabra única (índice único por empresa entre los no archivados), qué se
+  entrega (entregable de `lib/entregables.ts` o enlace propio `/ruta` en el dominio del CRM), marcas (ids de la ficha), producto final (fila de
+  `catalogo_aiuda`, `catalogo_321` o `academy_cursos`; el precio se lee en vivo), respuesta pública, privado, 1–2 preguntas, «entregar después
+  de las preguntas», palabras viejas, estado `propuesta | aprobado | archivado`. Solo `aprobado` cuenta.
+- **`lib/marketing/recursos.ts`** (un solo lugar, regla E): `resolverRecurso` en este orden: recurso elegido por la pieza → su palabra →
+  palabra vieja → **el mismo entregable que la pieza prometía** (así lo ya publicado responde con su recurso sin listar a mano las 276
+  palabras) → si nada coincide, asesor de su marca (lo de siempre). `problemasDe` no deja aprobar sin marca, producto, privado, pregunta ni
+  entregable (si promete algo), ni con una palabra o palabra vieja que choque con otra.
+- **Respuesta a comentarios** (`api/meta/palabra-clave`): con recurso aprobado mandan su respuesta, su privado y su entregable (misma palabra,
+  misma respuesta). En la página de 321, con el agente de redes y preguntas, **el enlace no va en el primer privado**: lo entrega el agente
+  después de las preguntas. En las otras páginas el enlace va junto a la pregunta. El lead queda con la etiqueta `recurso:PALABRA`.
+- **Agente de redes** (`setter-redes-servidor.ts`): con `recurso:` en el lead recibe el bloque «RECURSO QUE PIDIÓ / PREGUNTAS / ENTREGA» y ese
+  enlace pasa el filtro de enlaces permitidos.
+- **Fábricas** (`lib/marketing/fabrica.ts`, y por `fichasDeMarca`, producción continua y noticias, también clipping y yapping): toda pieza de
+  fábrica lleva `palabras_permitidas` = las aprobadas de su marca, o solo la del recurso elegido (`parametros.recurso_id`, selector nuevo
+  «Recurso y palabra clave» en Animaciones y Carruseles). Sin catálogo aprobado quedan las palabras de la ficha de marca (lo de antes). Al
+  publicar, una pieza cuya palabra tiene recurso ya no exige elegir el entregable a mano.
+- **Motor** (postpro-321 `fb1d827`, solo `_frescos` en `motor/estudio_local.py`; avisado a clipping-yapping y estudio-sin-claude): la PC
+  vuelve a leer las palabras aprobadas al hacer la pieza; la revisión que ya existía (`revision._permitidas`) rechaza cualquier otra.
+  **Falta reiniciar el estudio** para que la PC lo tome: lo hace la sesión «estudio-sin-claude» entre trabajos (regla 7). 4 casos probados.
+- **Contador** (`contador-palabras.ts`): la lista fija de 6 palabras queda de respaldo; con catálogo aprobado cuenta las suyas.
+- **Pantalla** `/marketing/recursos` (menú Marketing): catálogo con resultado por recurso (piezas, comentarios, personas, con WhatsApp,
+  reunión, pagado), editor, aprobar / volver a propuesta / archivar (solo administradores) y «Palabras viejas: a dónde responden». Lecturas
+  (R1) y ayudas `recurso_*`. Sin la tabla, la pantalla dice que falta pegar la migración. Sin campana.
+- **Pruebas:** `recursos.test.ts` (8). Simulación de solo lectura de la propuesta sobre los datos reales (cifras de arriba). **No verificado en
+  pantalla con datos**: la tabla no existe hasta que Byron pegue el SQL.
+
+**Propuesta inicial (estado «propuesta»; Byron decide en la pantalla)**
+
+| Palabra | Entrega | Marca | Producto final | Palabras viejas |
+|---|---|---|---|---|
+| SISTEMA | Diagnóstico del área comercial (`/byroncujano/regalo-diagnostico`) | AiUDA y Byron | CRM IA · Básico (falta la fila «Sistema de Gestión IA $3.500 + $150») | IAGENTE, DIAGNOSTICO, SINEXCEL |
+| PROMPTING | Taller de Prompting ($65) | AiUDA | El mismo taller | TECLADO, DATOS |
+| CASA | Ebook de contenedores | 321 y Byron | Reserva de cargotectura ($600) | CONTENEDOR |
+| SUITE | Videollamada de 20 min | 321 | Cargotectura de lujo · Suite 60 | GLAMPING, AIRBNB |
+| TERRENO | Videollamada de 20 min | 321 | Desarrollo integral de proyectos | LOTE, PREDIO, APORTE |
+| PROYECTO | Guion de llamada (`regalo-llamada`) | Byron | Desarrollo integral de proyectos | PREVENTA |
+| GUIA | Ebook «Tu negocio con IA en 7 días»: **no existe, no se puede aprobar** | AiUDA | CRM IA · Básico | — |
+| INVERSIONISTAS, MERCADO, CREDITO, LANZAMIENTO, ANTEPROYECTO, OBRA, ENTREGA | Los regalos de la página de Byron | Byron | Su fila del catálogo | SOCIO, PLANO |
+| ASISTENTE, FICHAS, MADRUGADA, CLIENTES | Los 4 cursos gratis publicados de Academy | AiUDA | iAgente WhatsApp, Marketing con IA, CRM IA · Básico | AGENTE, VITRINA, PRODUCTO, DETALLE, 2AM |
+
+Dudas para Byron: ¿18 palabras o menos? (se archivan las que no quiera) · PROYECTO: ¿lo atiende 321? · SISTEMA: ¿se crea la fila de $3.500 + $150?
+
+**Qué regalos existen de verdad y cuáles faltan, por marca** (para cerrar cada embudo)
+- **321.** Existe: el ebook «Construye tu casa con contenedores en Ecuador» (listo, con PDF; sin regalos extra; falta subirlo a Hotmart), la
+  calculadora de cargotectura (arma el proyecto y reserva $600) y la videollamada de 20 min. **Falta:** un regalo para SUITE (no hay guía de
+  suites, glamping o Airbnb en contenedor: hoy SUITE es solo reunión) y otro para TERRENO (no hay guía para aportantes); el ebook de $9
+  «Desarrollo inmobiliario para novatos» está en redacción. 216 piezas de 321 no entregan nada más que conversación.
+- **Byron.** Existen 11 regalos propios en su página (mini apps con registro): kit de IA inmobiliaria, diagnóstico, 12 mensajes de WhatsApp,
+  guion para inversionistas, 20 prompts de mercado, anteproyecto, lanzamiento, guion de llamada, arranque de obra, crédito puente y entrega.
+  **Falta:** decidir cuáles se quedan (9 están en la propuesta; kit y 12 mensajes quedan libres) y a dónde va PROYECTO. No tiene ebook propio.
+- **AiUDA.** Existe: Taller de Prompting ($65), 4 cursos gratis publicados y el diagnóstico (en la página de Byron). **Falta:** la guía «Tu
+  negocio con IA en 7 días» (GUIA: ni borrador), «Haz millones con IA en Ecuador» está en esquema y falta la fila del Sistema de Gestión IA en
+  el catálogo. La Biblioteca no tiene ningún archivo con la etiqueta `entregable`.
+
+**Pendiente:** Byron pega SQL 114 y aprueba; la sesión del estudio reinicia la PC (motor `fb1d827`); con la tabla creada, verificar la
+pantalla con datos reales y un comentario de prueba (`probar: true`) contra una pieza con recurso.
 ## §0.54 · 2026-11-19 — Byron decide cuentas de cada referente, configura sus estilos y da de alta marcas sin código (LEER si tocas Referencias, Estilos, marcas o la producción continua)
 
 Respuesta a dirección general (encargo del 19-nov: «Los estilos los voy a seleccionar desde mi sistema… panel de configuración del prompt…

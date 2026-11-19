@@ -6,6 +6,7 @@
 //   Byron → las dos líneas (dueño de las dos); nunca ofrece cursos.
 // Ver docs/43-marcas.md. El motor (postpro-321, motor/marcas.py) aplica las mismas reglas en la revisión de cada pieza.
 import { listarEntregables, type Entregable } from '@/lib/entregables'
+import { conPalabrasDelCatalogo, listarRecursos } from '@/lib/marketing/recursos'
 
 // Las líneas salen de las fichas (Byron, 2026-11-19: «vamos a vincular mi marca de trading, y se vienen más»): «inmobiliaria» e «ia» son las de
 // hoy; una marca nueva declara la suya en su ficha (Marketing → Biblioteca → Marca) con su descripción en `lineas_desc`.
@@ -22,7 +23,8 @@ type Db = { from: (t: string) => any }   // cliente de Supabase (con sesión o d
 
 export async function fichasDeMarca(db: Db): Promise<FichaMarca[]> {
   const { data } = await db.from('estudio_biblioteca').select('id,nombre,empresa_id,contenido').eq('tipo', 'marca')
-  return ((data || []) as FichaMarca[]).filter((m) => m.contenido?.redes?.ig_id)
+  // Palabras clave: las del catálogo de recursos aprobado mandan sobre las de la ficha (SQL 114)
+  return conPalabrasDelCatalogo(((data || []) as FichaMarca[]).filter((m) => m.contenido?.redes?.ig_id), await listarRecursos(db, { soloAprobados: true }))
 }
 export const fichaPorCuenta = (fichas: FichaMarca[], ig?: string | null) => fichas.find((m) => m.contenido.redes?.ig_id === ig) || null
 export const fichaPorId = (fichas: FichaMarca[], id?: string | null) => fichas.find((m) => m.id === id) || null

@@ -28,15 +28,15 @@ export async function estadoDePersona(db: Db, red: Red, deId: string | null, usu
 
 /** Crea o actualiza el lead de quien comentó, con su origen (pieza y palabra). Nunca duplica a la misma persona de la misma red. */
 export async function registrarLeadDeComentario(db: Db, a: {
-  red: Red; deId: string | null; usuario: string; palabra: string; codigoPieza?: string | null; comentario: string; comentarioId: string
+  red: Red; deId: string | null; usuario: string; palabra: string; recurso?: string | null; codigoPieza?: string | null; comentario: string; comentarioId: string
   ref: string; servicio?: string | null; dm: string; dmTexto?: string; prueba?: boolean
 }): Promise<{ leadId: string; nuevo: boolean }> {
   const etiqueta = etiquetaPersona(a.red, a.deId, a.usuario)
   // Por su id y por su usuario: el privado puede llegar con otro id que el comentario, y así se la reconoce igual.
-  const marcas = [etiqueta, a.deId && a.usuario ? etiquetaPersona(a.red, null, a.usuario) : null, `palabra:${a.palabra.toUpperCase()}`, `ref:${a.ref}`, a.servicio ? `servicio:${a.servicio}` : null].filter(Boolean) as string[]
+  const marcas = [etiqueta, a.deId && a.usuario ? etiquetaPersona(a.red, null, a.usuario) : null, `palabra:${a.palabra.toUpperCase()}`, `ref:${a.ref}`, a.servicio ? `servicio:${a.servicio}` : null, a.recurso ? `recurso:${a.recurso}` : null].filter(Boolean) as string[]
   const donde = a.red === 'instagram' ? 'Instagram' : 'Facebook'
   const actividad = `💬 Comentó «${a.comentario.replace(/\s+/g, ' ').slice(0, 200)}» en ${donde}${a.codigoPieza ? ` (pieza ${a.codigoPieza})` : ''}, palabra ${a.palabra.toUpperCase()}. Mensaje privado: ${a.dm}.`
-  const metadata = { origen: 'palabra_clave', red: a.red, palabra: a.palabra.toUpperCase(), pieza: a.codigoPieza || null, comentario_id: a.comentarioId, ref: a.ref, dm: a.dm, dm_texto: a.dmTexto || null }
+  const metadata = { origen: 'palabra_clave', red: a.red, palabra: a.palabra.toUpperCase(), recurso: a.recurso || null, pieza: a.codigoPieza || null, comentario_id: a.comentarioId, ref: a.ref, dm: a.dm, dm_texto: a.dmTexto || null }
   const previo = await leadDePersona(db, etiqueta)
   if (previo) {
     const tags = [...new Set([...(previo.tags || []), ...marcas.filter((m) => !m.startsWith('ref:') || !(previo.tags || []).some((t) => t.startsWith('ref:')))])]

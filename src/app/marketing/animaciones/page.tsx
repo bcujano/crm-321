@@ -23,6 +23,7 @@ import { Biblioteca, tomarReferenciaPendiente, type Adjunto } from './Biblioteca
 import { RecrearReferencia } from './RecrearReferencia'
 import { EstadoEstudio } from './EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
+import SelectorRecurso from '../recursos/SelectorRecurso'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from './EstrategiaReel'
 import { EtiquetasContenido, type CuentaContenido } from './EtiquetasContenido'
 import { ClipsVideoLargo } from './ClipsVideoLargo'
@@ -50,6 +51,7 @@ export default function AnimacionesYReelsPage() {
   const [modeloIA, setModeloIA] = useState('sonnet')
   const [imagenes, setImagenes] = useState('codigo')   // por defecto SOLO CÓDIGO
   const [direccion, setDireccion] = useState('completo')   // «libre» = carpeta vacía + gusto de 321 (2026-10-25); el modo de siempre queda por defecto
+  const [recursoId, setRecursoId] = useState('')   // catálogo de recursos: la palabra de la pieza sale de aquí
   const [estilo, setEstilo] = useState<string>('')   // EstilosReel pone el primer estilo aprobado por defecto (2026-10-26); '' = sin estilo
   const [personajes, setPersonajes] = useState<string[]>([])   // del elenco del estilo; el primero presenta (2026-10-27)
   const [cfgHF, setCfgHF] = useState<ConfigHyperFrames>(CONFIG_HF_INICIAL)
@@ -102,7 +104,7 @@ export default function AnimacionesYReelsPage() {
 
   async function crearReel() {
     const r = await accionContenidoIA<{ aviso_render?: string; partes?: number; votacion?: boolean; total?: number; pieza?: { id: string } }>('crear_pieza', {
-      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave, ...a }) => ({ ...a, clave })), recrear_referencia: referencia ? true : undefined, formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, personajes: estilo && personajes.length ? personajes : undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined,
+      origen: 'tema', linea: 'marca_personal', tipo: 'reel', tema: tema.trim(), adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave, ...a }) => ({ ...a, clave })), recrear_referencia: referencia ? true : undefined, formato_estudio: formato || undefined, tono: tono.trim() || undefined, duracion_s: duracion, nivel, motor_imagen: motorImagen, modelo_ia: modeloIA, imagenes, direccion, estilo: estilo || undefined, personajes: estilo && personajes.length ? personajes : undefined, hf_config: ['hyperframes', 'comparar'].includes(motorImagen) && !estilo ? cfgHF : undefined, rm_config: ['remotion', 'comparar'].includes(motorImagen) ? cfgRM : undefined, voz: voz || undefined, voz_unica: voz ? vozUnica : undefined, recurso_id: recursoId || undefined,
       marca_agua: marcaAgua.modo !== 'ninguna' && marcaAgua.marca_id ? marcaAgua : undefined,
       estrategia: agente ? estrategia : undefined,
       partes: agente && partes > 1 ? partes : undefined, serie_nombre: agente && partes > 1 ? serieNombre.trim() || undefined : undefined, votacion: agente && partes > 1 && votacion ? true : undefined,
@@ -112,7 +114,7 @@ export default function AnimacionesYReelsPage() {
     if (conCarrusel && agente && r?.pieza?.id) {
       try {
         await accionContenidoIA('crear_pieza', {
-          origen: 'tema', linea: 'marca_personal', tipo: 'carrusel', motor_imagen: 'carrusel', reel_de: r.pieza.id, tema: tema.trim(), formato: '4:5', laminas: '5 a 8', imagenes,
+          origen: 'tema', linea: 'marca_personal', tipo: 'carrusel', motor_imagen: 'carrusel', reel_de: r.pieza.id, recurso_id: recursoId || undefined, tema: tema.trim(), formato: '4:5', laminas: '5 a 8', imagenes,
           estrategia, adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave, ...a }) => ({ ...a, clave })), recrear_referencia: referencia ? true : undefined,
           marca_agua: marcaAgua.marca_id ? { ...marcaAgua, modo: marcaAgua.modo === 'ninguna' ? 'texto' : marcaAgua.modo } : undefined, sin_marca_agua: marcaAgua.modo === 'ninguna' || undefined,
           requiere_aprobacion: true, plataformas: ['instagram'], fecha_programada: new Date().toISOString(), ...marcas,
@@ -228,6 +230,7 @@ export default function AnimacionesYReelsPage() {
               ))}
             </select></label>
           <MarcaDeAgua valor={marcaAgua} cambiar={setMarcaAgua} />
+          <SelectorRecurso marcaId={marcaAgua.marca_id} valor={recursoId} cambiar={setRecursoId} />
           {agente && (
             <label className="flex items-start gap-2 rounded-lg border border-border bg-surface-alt/40 p-2.5 text-xs sm:col-span-2">
               <input type="checkbox" className="mt-0.5" checked={conCarrusel} onChange={(e) => cambiarConCarrusel(e.target.checked)} />

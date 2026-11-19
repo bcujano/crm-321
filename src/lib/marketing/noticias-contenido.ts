@@ -4,6 +4,7 @@
 // (su ficha: contenido.produccion.noticias). Una noticia = una pieza; nunca se cuenta dos veces la misma. Cada pieza llega a «Por aprobar», salvo
 // los tipos que la ficha aprueba de antemano (`noticias.publicar_al_terminar`): esos salen apenas el motor los termina y revisa.
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
+import { conPalabrasDelCatalogo, listarRecursos } from '@/lib/marketing/recursos'
 import { registrarEventos } from '@/lib/marketing/eventos'
 import { contextoMarca, diaQuito, enQuito, filaPieza, MARGEN_H, parametrosBase, TOPE_COLA, type Db, type Marca } from '@/lib/marketing/produccion-continua'
 
@@ -20,7 +21,7 @@ export interface ResultadoNoticias { creadas: { id: string; marca: string; fecha
 export async function noticiasAContenido(db: Db, op: { soloMarca?: string; ahora?: number; simular?: boolean } = {}): Promise<ResultadoNoticias> {
   const ahora = op.ahora ?? Date.now(), omitidos: string[] = []
   const { data: marcasData } = await db.from('estudio_biblioteca').select('id,nombre,empresa_id,contenido').eq('tipo', 'marca')
-  const marcas = ((marcasData || []) as Marca[]).filter((m) => m.contenido?.produccion?.noticias?.activa && m.contenido.redes?.ig_id && (!op.soloMarca || m.id === op.soloMarca))
+  const marcas = conPalabrasDelCatalogo((marcasData || []) as Marca[], await listarRecursos(db, { soloAprobados: true })).filter((m) => m.contenido?.produccion?.noticias?.activa && m.contenido.redes?.ig_id && (!op.soloMarca || m.id === op.soloMarca))
   if (!marcas.length) return { creadas: [], omitidos: op.soloMarca ? [] : ['Ninguna cuenta tiene activas las noticias del día'] }
   const { count: enCola } = await db.from('publicaciones_programadas').select('id', { count: 'exact', head: true }).eq('estado', 'por_generar')
   let cupo = Math.max(0, TOPE_COLA - (enCola || 0))

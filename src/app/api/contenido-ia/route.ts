@@ -8,6 +8,7 @@ import { dmConEnlace, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
+import { entregableDeRecurso, listarRecursos, resolverRecurso } from '@/lib/marketing/recursos'
 import { aplicarMarca, fichaPorCuenta, fichasDeMarca, puedeSalirPor, reglasDe } from '@/lib/marketing/marcas'
 import { limpiarCuentasExtra, propagarACuentasExtra } from '@/lib/marketing/cuentas-extra'
 import { motivoReferentes } from '@/lib/marketing/referentes'
@@ -53,6 +54,8 @@ function parametrosDe(body: any) {
       ...(['hyperframes', 'remotion'].includes(body.motor_imagen) && body.direccion === 'libre' ? { direccion: 'libre' } : {}),
       // Estilo aprobado (2026-10-26): el agente recibe solo ese estilo y el reel debe salir con 0 segundos quietos
       ...(['hyperframes', 'carrusel'].includes(body.motor_imagen) && typeof body.estilo === 'string' && /^[a-z0-9-]{2,60}$/.test(body.estilo) ? { estilo: body.estilo } : {}),
+      // Recurso del catálogo (SQL 114): la pieza pide SU palabra y entrega ese recurso (lib/marketing/fabrica.ts lo valida contra la marca)
+      ...(typeof body.recurso_id === 'string' && /^[0-9a-f-]{36}$/i.test(body.recurso_id) ? { recurso_id: body.recurso_id } : {}),
       // Carrusel de la Fábrica (2026-10-28): formato, láminas sugeridas (un rango, no fijo) y solo en la PC de Byron (no gasta API)
       ...(body.motor_imagen === 'carrusel' ? { solo_local: true, formato: body.formato === '1:1' ? '1:1' : '4:5',
         laminas: /^\d{1,2}( a \d{1,2})?$/.test(String(body.laminas || '')) ? String(body.laminas) : '5 a 8',
@@ -395,9 +398,14 @@ export async function POST(request: NextRequest) {
         // Si el reel pide comentar una palabra, tiene que entregar algo REAL (Byron, 2026-10-26): sin entregable no se publica
         const parPz = (pz.parametros || {}) as { palabra_clave?: string; mensaje_dm?: string; entregable?: { id: string } }
         const palabraPz = parPz.palabra_clave || palabraDelTexto(pz.caption)
+        // Con un recurso aprobado para esta palabra (catálogo, SQL 114), lo que se entrega lo dice el recurso: no hace falta elegirlo aquí
+        const parRec = (pz.parametros || {}) as { recurso_id?: string; marca_id?: string }
+        const aprobados = palabraPz ? await listarRecursos(db, { soloAprobados: true }) : []
+        const recPz = aprobados.length ? resolverRecurso(aprobados, { recursoId: parRec.recurso_id, palabra: palabraPz, entregableId: parPz.entregable?.id, marcaId: parRec.marca_id })?.recurso : undefined
         const idEntregable = String(body.entregable_id || parPz.entregable?.id || '')
-        const entregable = idEntregable ? (await listarEntregables(db)).find((e) => e.id === idEntregable) : undefined
-        if (palabraPz && !entregable) return NextResponse.json({ error: `Este reel pide comentar «${palabraPz}»: elige qué se le entrega a quien comente (curso, ebook, página o asesor por WhatsApp).` }, { status: 400 })
+        const listaEnt = recPz?.entregable_id || idEntregable ? await listarEntregables(db) : []
+        const entregable = (recPz ? entregableDeRecurso(recPz, listaEnt) || undefined : undefined) || (idEntregable ? listaEnt.find((e) => e.id === idEntregable) : undefined)
+        if (palabraPz && !entregable && !recPz) return NextResponse.json({ error: `Este reel pide comentar «${palabraPz}»: elige qué se le entrega a quien comente (curso, ebook, página o asesor por WhatsApp).` }, { status: 400 })
         const dmBase = (typeof body.mensaje_dm === 'string' && body.mensaje_dm.trim()) || parPz.mensaje_dm || ''
         const extrasPublicar = limpiarCuentasExtra(body.cuentas_extra, String(cuenta_ig))
         if (extrasPublicar.length) {
@@ -422,6 +430,7 @@ export async function POST(request: NextRequest) {
             // La palabra NO se edita: es la que dice el reel (metadato del agente) o se lee de su texto al publicar
             ...(!(pz.parametros as { palabra_clave?: string } | null)?.palabra_clave && palabraDelTexto(pz.caption) ? { palabra_clave: palabraDelTexto(pz.caption) } : {}),
             ...(typeof body.respuesta_comentario === 'string' && body.respuesta_comentario.trim() ? { respuesta_comentario: body.respuesta_comentario.trim().slice(0, 300) } : {}),
+            ...(recPz ? { recurso_id: recPz.id } : {}),
             ...(entregable ? { entregable, ...(dmBase ? { mensaje_dm: dmConEnlace(dmBase, entregable).slice(0, 1100) } : {}) } : {}) },
         }).eq('id', id).select().single()
         if (error) throw error

@@ -13,6 +13,7 @@ import { toast } from '@/lib/toast'
 import { Biblioteca, tomarReferenciaPendiente, type Adjunto } from '../animaciones/Biblioteca'
 import { EstadoEstudio } from '../animaciones/EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from '../animaciones/MarcaDeAgua'
+import SelectorRecurso from '../recursos/SelectorRecurso'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from '../animaciones/EstrategiaReel'
 import { EtiquetasContenido, type CuentaContenido } from '../animaciones/EtiquetasContenido'
 import { CarruselesPanel } from './CarruselesPanel'
@@ -28,6 +29,7 @@ export default function CarruselesPage() {
   const [formato, setFormato] = useState<'4:5' | '1:1'>('4:5')
   const [laminas, setLaminas] = useState('5 a 8')
   const [estilo, setEstilo] = useState('')
+  const [recursoId, setRecursoId] = useState('')   // catálogo de recursos: la palabra del carrusel sale de aquí
   const [imagenes, setImagenes] = useState('codigo')
   const [marca, setMarca] = useState<ConfigMarcaAgua>({ marca_id: '', modo: 'texto', cada: 5 })
   // Etiqueta (ads / orgánico) y cuenta del contenido (2026-10-30), la misma de los reels: lib/marketing/etiquetas.ts
@@ -68,7 +70,7 @@ export default function CarruselesPage() {
     setOcupado('crear'); setEnviando([tema.trim().slice(0, 200)]); setPestana('lista')
     try {
       const r = await accionContenidoIA<{ aviso_render?: string }>('crear_pieza', {
-        origen: 'tema', linea: 'marca_personal', tipo: 'carrusel', motor_imagen: 'carrusel', tema: tema.trim(), formato, laminas, estilo: estilo || undefined, imagenes,
+        origen: 'tema', linea: 'marca_personal', tipo: 'carrusel', motor_imagen: 'carrusel', tema: tema.trim(), formato, laminas, estilo: estilo || undefined, imagenes, recurso_id: recursoId || undefined,
         estrategia, adjuntos: [...adjuntos, ...(referencia ? [referencia] : [])].map(({ clave, ...a }) => ({ ...a, clave })), recrear_referencia: referencia ? true : undefined,
         etiquetas: etiquetas.length ? etiquetas : undefined, cuenta_ig: cuenta.ig || undefined, pagina_id: cuenta.pagina || undefined,
         marca_agua: marca.modo !== 'ninguna' ? marca : { ...marca, modo: 'texto' }, sin_marca_agua: marca.modo === 'ninguna' || undefined,
@@ -113,6 +115,7 @@ export default function CarruselesPage() {
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Imágenes <Ayuda termino="imagenes_reel" /></span>
             <select className={campo} value={imagenes} onChange={(e) => setImagenes(e.target.value)}><option value="codigo">Solo código — todo dibujado con código (por defecto)</option><option value="codigo_arte">Código + arte generado, por capas (nunca foto con texto encima)</option><option value="libre">Libre — el agente decide</option></select></label>
           <MarcaDeAgua valor={marca} cambiar={setMarca} />
+          <SelectorRecurso marcaId={marca.marca_id} valor={recursoId} cambiar={setRecursoId} />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <button type="button" onClick={() => setPestana('biblioteca')} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs hover:border-accent"><Paperclip size={12} /> Adjuntar de la Biblioteca</button>
