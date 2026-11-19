@@ -94,6 +94,17 @@ export async function posponerCierre(db: Db, leadId: string, fecha: string, nota
   return { ok: true }
 }
 
+/** Cobros que hay que pedir: cuotas pendientes vencidas o que vencen en los próximos 7 días (Byron, 19-nov: en el dashboard, no en la campana). */
+export async function cobrosPorVencer(db: Db, ahora = Date.now()) {
+  const hasta = new Date(ahora + 7 * DIA - 5 * 3600e3).toISOString().slice(0, 10)
+  const hoy = new Date(ahora - 5 * 3600e3).toISOString().slice(0, 10)
+  const { data } = await db.from('cobros').select('id,lead_id,concepto,monto,vence_el,cuota_n,cuotas_total,linea,forma,leads(nombre,telefono)').eq('estado', 'pendiente').not('vence_el', 'is', null).lte('vence_el', hasta).order('vence_el').limit(100)
+  return (data || []).map((c) => {
+    const l = (c as unknown as { leads: { nombre: string | null; telefono: string | null } | null }).leads
+    return { id: c.id as string, leadId: c.lead_id as string | null, nombre: l?.nombre || 'Sin lead', telefono: l?.telefono || null, concepto: c.concepto as string, monto: Number(c.monto), venceEl: c.vence_el as string, vencida: (c.vence_el as string) < hoy, cuota: c.cuota_n ? `${c.cuota_n} de ${c.cuotas_total}` : null, linea: c.linea as string, forma: c.forma as string }
+  })
+}
+
 /** Estado de la pausa de plantillas y cuántos leads esperan en su paso (lo que saldría como plantilla y ya venció). */
 export async function estadoPausa(db: Db) {
   const { activa, config } = await import('@/lib/automatizaciones')

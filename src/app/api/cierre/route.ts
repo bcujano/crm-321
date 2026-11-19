@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
-import { anotarLlamada, cargarCierre, cargarLlamadas, enviarCierre, estadoPausa, posponerCierre, reanudarPlantillas } from '@/lib/cierre-servidor'
+import { anotarLlamada, cargarCierre, cargarLlamadas, cobrosPorVencer, enviarCierre, estadoPausa, posponerCierre, reanudarPlantillas } from '@/lib/cierre-servidor'
 
 export const maxDuration = 60
 
@@ -14,8 +14,8 @@ export async function GET(request: NextRequest) {
   const parte = request.nextUrl.searchParams.get('parte')
   if (parte === 'pausa') return NextResponse.json(await estadoPausa(db))
   if (parte === 'llamadas') return NextResponse.json({ llamadas: await cargarLlamadas(db) })
-  const [cierre, pausa] = await Promise.all([cargarCierre(db), estadoPausa(db)])
-  return NextResponse.json({ ...cierre, pausa })
+  const [cierre, pausa, cobros] = await Promise.all([cargarCierre(db), estadoPausa(db), cobrosPorVencer(db)])
+  return NextResponse.json({ ...cierre, pausa, cobros })
 }
 
 export async function POST(request: NextRequest) {

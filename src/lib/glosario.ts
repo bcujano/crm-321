@@ -1576,6 +1576,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'No cuesta servidor ni IA. Con pocas inscripciones el azar domina: hacen falta unas 100 a 200 para decidir; antes sirve solo como pista.',
     ejemplo: 'Principal «En 3 tardes, tu primera IA bien instruida» y alternativa «Aprende a pedirle a la IA lo que tu negocio necesita»: 14 inscritos con la primera y 9 con la segunda.',
   },
+  cobros_por_vencer: {
+    titulo: 'Cobros por vencer',
+    que_es: 'Las cuotas pendientes de un plan de pagos que ya vencieron o que vencen en los próximos 7 días.',
+    de_donde: 'De los cobros registrados en el CRM, con su fecha de vencimiento (por ejemplo, Tech Montes vence el 6 de cada mes).',
+    efecto: 'Te dice a quién pedirle el pago esta semana antes de que se atrase. No avisa en la campana: se ve aquí y en el inicio.',
+    ejemplo: '«Tech Montes · cuota 2 de 24 · $295,83 · vence el 06-12».',
+  },
   pausa_plantillas: {
     titulo: 'Seguimiento pausado',
     que_es: 'Las plantillas automáticas de las secuencias de 321 no se están enviando. Cada lead se queda en el paso donde iba y sale desde ahí cuando se reanuda.',

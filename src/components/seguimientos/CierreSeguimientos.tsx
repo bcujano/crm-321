@@ -13,7 +13,7 @@ import { toast } from '@/lib/toast'
 import type { FilaCierre, FilaLlamada } from '@/lib/cierre'
 import type { Lectura } from '@/lib/hoy-lectura'
 
-type Datos = { filas: FilaCierre[]; resumen: { leads: number; conValor: number; total: number; texto: string }; whatsapp: { bloqueado: boolean; motivo: string | null }; pausa?: { pausada: boolean; motivo: string | null; desde: string | null; leadsEsperando: number } }
+type Datos = { filas: FilaCierre[]; resumen: { leads: number; conValor: number; total: number; texto: string }; whatsapp: { bloqueado: boolean; motivo: string | null }; pausa?: { pausada: boolean; motivo: string | null; desde: string | null; leadsEsperando: number }; cobros?: { id: string; leadId: string | null; nombre: string; telefono: string | null; concepto: string; monto: number; venceEl: string; vencida: boolean; cuota: string | null }[] }
 const usd = (n: number) => '$' + Math.round(n).toLocaleString('es-EC')
 const ETAPA: Record<string, string> = { contactado: 'Contactado', calificado: 'Calificado', cotizado: 'Cotizado', videollamada: 'Videollamada', negociacion: 'Negociación' }
 const telVisible = (t: string | null) => (t ? '+' + t.replace(/\D/g, '') : 'sin teléfono')
@@ -75,6 +75,20 @@ export default function CierreSeguimientos() {
             <p className="mt-1 text-sm text-amber-800">Las plantillas de las secuencias esperan en su paso y no se pierden; lo que va dentro de las 24 h y el agente siguen normales.{d.pausa.desde ? ` En pausa desde el ${new Date(d.pausa.desde).toLocaleDateString('es-EC', { day: 'numeric', month: 'long' })}.` : ''}</p>
           </div>
           <button disabled={trabajando} onClick={() => { if (confirm('¿Ya pagaste Meta? Lo que espera sale en orden en el siguiente pulso.')) accion({ accion: 'reanudar' }) }} className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"><PlayCircle size={14} /> Ya pagué: reanudar</button>
+        </div>
+      )}
+      {!!d.cobros?.length && (
+        <div className="rounded-xl border border-border bg-white p-5">
+          <h3 className="font-semibold text-sm inline-flex items-center gap-2">Cobros por vencer <Ayuda termino="cobros_por_vencer" /></h3>
+          <p className="mt-1 text-xs text-text-muted">Cuotas pendientes vencidas o que vencen en los próximos 7 días. Suman {usd(d.cobros.reduce((s, c) => s + c.monto, 0))}.</p>
+          <ul className="mt-3 grid gap-2 text-sm">
+            {d.cobros.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+                <span>{c.leadId ? <Link href={`/leads/${c.leadId}`} className="font-medium hover:underline">{c.nombre}</Link> : c.nombre}<span className="text-text-muted"> · {c.cuota ? `cuota ${c.cuota}` : c.concepto}</span></span>
+                <span className={c.vencida ? 'text-red-700' : 'text-text-muted'}>{usd(c.monto)} · {c.vencida ? 'vencida el' : 'vence el'} {c.venceEl.split('-').reverse().slice(0, 2).join('-')}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       <Lecturas items={lecturas} titulo="¿Qué dice la lista de hoy?" />
