@@ -30,6 +30,28 @@
   - Vanesa Triana (Nono) → en negociación, «qué le falta para firmar».
 - **Pendiente con Byron:** el valor de Nono. La ficha dice $32.000, la cotización guardada da $23.000 y la propuesta final es de $28.000. Ya se le preguntó.
 
+## 2026-11-19 (2) — Órdenes de dirección general, ronda 2 (LEER al arrancar; Byron dijo «DALE»)
+Byron, textual: «hay que parar el seguimiento y regresar leads en la secuencia para que no pierdan el seguimiento» · «tech montes ya es
+venta» · «nono está en 32k» · «Tech Montes es 3500 a 24 meses, ya cobré el primer mes de cuota y fee» · «no quiero que me avise la
+campana, todo debe estar en el o los dashboards» · «prepara leads grandes». Pagar Meta: más adelante.
+1. **Seguimiento en pausa sin perder el lugar:** mientras WhatsApp rechace plantillas por el pago de Meta, pausar el envío de
+   plantillas de las secuencias de 321 (sin borrar nada) y **devolver a su secuencia, en el paso donde iban, a todos los leads cuya
+   plantilla falló desde el 18-nov** (42 o los que sean), para que al pagar Meta sigan desde ahí. Los mensajes dentro de la ventana de
+   24 h y el agente siguen normales. Que el estado («Seguimiento pausado: Meta sin pagar · N leads esperando») se vea en el dashboard de
+   Seguimientos. Reportar el número exacto.
+2. **Tech Montes (AIU-2026-0130) es venta:** `monto_cerrado` $3.500 (setup a 24 cuotas) + $150/mes de soporte y mantenimiento (el
+   cliente paga sus APIs, servidores y anuncios). Primer mes cobrado (cuota 1 + fee): registrarlo como cobro pagado. La cuota sale de
+   $3.500 ÷ 24 = $145,83; si el sistema necesita fecha o forma de pago y no la tiene, se la pregunta a Byron una sola vez.
+3. **Nono:** `cotizacion_monto` = $32.000 (Byron). El cierre lo lleva Byron mañana 20-nov con la Dra. Triana.
+4. **«Cierre de hoy» sin campana:** quitar la notificación diaria. El cierre va en el dashboard (tarjeta en el inicio del CRM +
+   la vista de Seguimientos).
+5. **Leads grandes para llamar (Byron llama; las plantillas están bloqueadas):** en la vista «Cierre de hoy», una sección «Llamadas
+   de reactivación» con los leads de abril a octubre con valor ≥ $30.000 o en cotizado/negociación/videollamada, que no estén en «no
+   contactar». Por fila: nombre, teléfono, qué pidió, valor que dio y de dónde, último contacto, y **guion de 3 líneas con el precio
+   vigente del catálogo** (nunca el precio viejo que se le dio). Botón para anotar el resultado de la llamada (contestó / interesado /
+   no / volver a llamar el …). Ordenados por valor.
+6. Responder aquí, sección nueva arriba.
+
 ## 2026-11-19 — Respuesta a dirección general (D2, D3, D5) · sesión «Seguimiento, agente y citas»
 
 **D2 · Mafer: listo para el «dale» de Byron; no se envió nada.**

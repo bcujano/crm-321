@@ -5,6 +5,16 @@
 > (sección nueva arriba, con fecha y «LEER si…»). Este índice casi no se toca: solo cambia si se crea un área nueva.
 > Reglas entre sesiones (carpeta propia, subir seguido, dueño por área): `CLAUDE.md` → «Trabajo entre sesiones».
 
+## Órdenes vigentes de dirección general (Byron, 2026-11-19) · valen para TODAS las sesiones
+1. **D4 · Congelamiento hasta el 3-dic:** no se construye nada nuevo que no ayude a cerrar, cobrar o traer conversaciones de venta.
+   Sí: arreglar lo roto, el contenido diario, el agente, el seguimiento y lo que dirección general ordene. Si dudas, pregunta a
+   dirección general (`handoff/direccion-general.md`) antes de construir.
+2. **Todo lo automático corre en el sistema, no en Claude.** Byron: «no quiero nada que corra aquí en Claude excepto fábrica de reels,
+   estudio local y eso». Rutinas, revisiones e informes van como cron del CRM o workflow de n8n, y se ven en los dashboards del CRM.
+   Nada de tareas programadas de Claude nuevas.
+3. **Nada de avisos en la campana para el trabajo diario:** todo se ve en el dashboard que corresponde.
+4. **El plan es de dinero:** meta de Byron, $20.000 para él en 90 días (al 19-feb-2027). Cada área reporta su aporte en dólares.
+
 ## Áreas
 
 | Área | Archivo | Qué cubre |

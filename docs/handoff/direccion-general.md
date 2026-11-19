@@ -10,6 +10,28 @@
 
 ---
 
+## 2026-11-19 (5) · Ronda 2 de Byron: AiUDA vende, 321 todavía cuesta; meta $20.000
+**Byron, textual (resumen fiel):** todo lo automático corre en su sistema, no en Claude (salvo fábrica de reels / estudio local) · el
+contenido tiene que traer dólares · **D4 aprobado** («así debería estar basado el plan integral, que me dé dinero») · D6 ok, pero quiere
+dinero con contenido (propone ebooks de $3–9 con pauta) · **lo que quiere impulsar de verdad es la venta del sistema de gestión IA**
+(AiUDA) · **meta: $20.000** · pagar Meta más adelante, ahora «reventarle a lo orgánico» · «DALE».
+
+**Cartera de AiUDA (Byron):** 6 clientes del sistema; 2 recurrentes de $115 y $295 al mes (el de $115 probablemente no paga más: la
+herramienta no le dio resultados) · **Grupo Empresarial Montes / Tech Montes:** setup $3.500 a 24 meses + $150/mes de soporte; el
+cliente paga APIs, servidores y anuncios; primer mes cobrado. **321 todavía no genera dólares.**
+
+**Rutinas que hoy corren en Claude (tareas programadas, leídas hoy):** revisión de respuestas en redes (3 veces al día) · radar
+(diario) · copiloto diario y semanal · lectura diaria de anuncios · guardados de Instagram (diario, usa el navegador con sesión) ·
+plan estratégico de los lunes · apagado de Black Friday (único, 28-nov). Orden: pasarlas al sistema (sesión nueva «Rutinas al
+sistema»), y apagar cada tarea de Claude **solo** cuando su reemplazo esté en producción y Byron lo vea en el dashboard.
+
+**Órdenes de hoy:** índice `HANDOFF.md` (D4, automático en el sistema, sin campana, meta) · `agente-whatsapp.md` ronda 2 (pausa sin
+perder el lugar, Tech Montes, Nono $32.000, Cierre sin campana, llamadas de reactivación).
+
+**Contenido → dólares (dato, 15-oct → hoy):** 313 piezas en noviembre; **3 leads** con pieza atribuida (palabra clave R-V9RP ×2,
+C-DVT4) y 16 de Instagram/Facebook sin anuncio; **0 ventas de ebooks** (`ebook_ventas` vacía); Academy 12 leads, 0 pagos. La fábrica
+mide alcance (× mediana), no conversaciones ni dólares. Plan propuesto en el chat del 19-nov: espera el «dale» de Byron.
+
 ## 2026-11-19 (4) · D5 en producción · lectura del «Cierre de hoy»
 - Seguimiento subió «Cierre de hoy» (Seguimientos; commit 35669eec): 43 leads y $1.155.952 en los 31 que tienen valor.
 - **Lectura de dirección (leída en `leads`):** casi todo ese valor viene de **leads de abril y mayo** con presupuesto declarado por el
