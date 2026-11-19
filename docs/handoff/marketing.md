@@ -17,8 +17,9 @@
   `motor/yapping.py` (corta silencios > 0,6 s y muletillas sueltas, subtitula, cierra con la palabra). `estudio_local` los toma **solo si la
   PC anuncia `capacidades: ["clipping"]`**, que aparece cuando el entorno del estudio tiene `faster-whisper`. Pruebas sin video:
   `python -m motor.clipping_prueba` (13 ✓); de punta a punta sin tocar la base: `python -m motor.clipping --probar <video> [n] [PALABRA]`.
-- **Pendiente:** (1) instalar `requirements-estudio.txt` en el entorno del estudio y el reinicio (la sesión del estudio me pasó la posta; regla 7,
-  se anota aquí al hacerlo); (2) el modelo de Whisper large-v3 (~3 GB) se está bajando a la PC; (3) **el video largo de Byron** en
+- **Estudio reiniciado** el 19-nov 18:05:54 (Quito) por la sesión del estudio, con `12a0c8f` y las dependencias de clipping ya instaladas en su
+  entorno: volvió 18:09 con `capacidades: ["reels","carruseles","clipping"]` (regla 7: un solo reinicio para los dos trabajos).
+- **Pendiente:** (1) ~~instalar y reiniciar~~ hecho; (2) el modelo de Whisper large-v3 (~3 GB) se está bajando a la PC; (3) **el video largo de Byron** en
   `Material 321/Clipping` para la prueba real (en Drive no hay ninguno largo hoy).
 - En local, el `.env.local` del CRM no tenía `GOOGLE_AI_API_KEY` (producción sí la tiene): se copió solo al worktree para probar.
 
