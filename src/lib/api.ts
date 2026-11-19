@@ -1082,6 +1082,12 @@ export async function accionEstrategia<T = any>(action: string, data: Record<str
 export async function fetchPanel() {
   return fetchJSON<any>(`${BASE}/panel`)
 }
+export async function fetchLecturaAnuncios() {
+  return fetchJSON<any>(`${BASE}/anuncios/lectura`)
+}
+export async function leerAnunciosAhora() {
+  return fetchJSON<any>(`${BASE}/anuncios/lectura`, { method: 'POST' })
+}
 export async function fetchEjecucion() {
   return fetchJSON<any>(`${BASE}/panel/ejecucion`)
 }

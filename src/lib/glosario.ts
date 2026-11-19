@@ -2388,4 +2388,18 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Si haces estas tres, lo más urgente del día queda cubierto.',
     ejemplo: '«Escribe o llama a 3 leads cerca del dinero sin contacto hace 5 días o más: Ana (cotizado, 10 días)…».',
   },
+  propuesta_pauta: {
+    titulo: 'Propuesta de la lectura diaria',
+    que_es: 'Lo que el sistema sugiere cambiar en los anuncios después de leer la pauta de la mañana: apagar, revisar o una alerta.',
+    de_donde: 'Reglas fijas sobre lo que dice Meta: un anuncio encendido que gastó $3 o más en 7 días sin ninguna conversación, o cuya conversación cuesta más del doble que la del mejor anuncio de la cuenta (solo con 3 conversaciones o más), un anuncio rechazado o con problemas, una cuenta con saldo pendiente o un gasto diario mayor al techo aprobado.',
+    efecto: 'Nada se apaga solo. Si estás de acuerdo, lo haces en el Administrador de anuncios.',
+    ejemplo: '«Apagar el anuncio del precio tachado: gastó $3,40 en 7 días sin ninguna conversación de WhatsApp».',
+  },
+  evento_meta: {
+    titulo: 'Aviso a Meta',
+    que_es: 'El CRM le cuenta a Meta qué pasó con cada persona que llegó por un anuncio a WhatsApp: que es un lead, que se calificó o que compró.',
+    de_donde: 'Las etapas de los leads con anuncio, enviadas a Meta cada vez que cambian y una vez al día de respaldo.',
+    efecto: 'Con estos avisos Meta aprende a mostrar el anuncio a gente parecida a la que sí compra, no solo a la que escribe.',
+    ejemplo: 'Una persona que llegó por el anuncio del reloj pasa a calificado → Meta recibe el aviso «calificado» de ese anuncio.',
+  },
 }

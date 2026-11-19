@@ -4,8 +4,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { sincronizarAnuncios } from '@/lib/anuncios'
 import { guardarFotoMeta } from '@/lib/meta-diario'
 import { sincronizarEventosWhatsapp } from '@/lib/meta-eventos-whatsapp'
+import { leerPauta } from '@/lib/lectura-anuncios'
+import { guardarFoto } from '@/lib/copiloto'
+import { activa, registrarEjecucion } from '@/lib/automatizaciones'
+import { getServiceClient } from '@/lib/supabase'
 
-export const maxDuration = 60
+export const maxDuration = 120
 
 export async function GET(request: NextRequest) {
   const bearer = request.headers.get('authorization')?.replace('Bearer ', '')
@@ -13,5 +17,15 @@ export async function GET(request: NextRequest) {
   // Respaldo diario: etapas de los leads que llegaron por anuncios a WhatsApp que aún no recibió Meta.
   const [anuncios, foto, eventos] = await Promise.allSettled([sincronizarAnuncios(), guardarFotoMeta(), sincronizarEventosWhatsapp()])
   const r = (x: PromiseSettledResult<unknown>) => (x.status === 'fulfilled' ? x.value : { error: String(x.reason?.message || x.reason) })
-  return NextResponse.json({ anuncios: r(anuncios), foto_meta: r(foto), eventos_whatsapp: r(eventos) })
+  // Lectura diaria de la pauta (Byron 19-nov: antes la hacía una tarea de Claude). Va después del envío de etapas para contar lo de hoy.
+  let lectura: unknown = { apagada: true }
+  if (await activa('lectura_anuncios')) {
+    try {
+      const l = await leerPauta()
+      const g = await guardarFoto(getServiceClient(), 'lectura_anuncios', l)
+      lectura = { cuentas: l.cuentas.length, propuestas: l.propuestas.length, guardada: g }
+      await registrarEjecucion('lectura_anuncios', `${l.cuentas.length} cuenta(s) leídas · ${l.propuestas.length} propuesta(s) · gasto de ayer $${l.gasto_ayer.toFixed(2)}`)
+    } catch (e) { lectura = { error: (e as Error).message } }
+  }
+  return NextResponse.json({ anuncios: r(anuncios), foto_meta: r(foto), eventos_whatsapp: r(eventos), lectura })
 }
