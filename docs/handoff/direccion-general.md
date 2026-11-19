@@ -10,6 +10,21 @@
 
 ---
 
+## 2026-11-19 (11) · Informe: monetizar reels por plataforma (fuentes leídas el 19-nov)
+| Plataforma | ¿Desde Ecuador? | Paga (por 1.000 vistas) | Nota |
+|---|---|---|---|
+| YouTube Partner (Shorts y largos) | **Sí** (lista oficial: support.google.com/youtube/answer/7101720) | Shorts: EE. UU. $0,10–0,33 · México/Brasil $0,04 · largos educativos $15–18 (air.io, nov-2026) | Entrada: 1.000 suscriptores + 10 M de vistas de Shorts en 90 días o 4.000 h. Retención de impuesto de EE. UU. del 30 % sobre lo visto allá (Ecuador sin tratado) |
+| Facebook Content Monetization | Solo por invitación (creators.facebook.com, 30-mar-2026) | Reels $0,02–0,20 (fuentes externas) | Se pide desde el panel profesional de la página |
+| TikTok Creator Rewards | **No** (EE. UU., Reino Unido, Alemania, Francia, Japón, Corea, Brasil…) | $0,40–1,00 (externas) | Hacerse pasar por residente viola sus términos: cierre y pérdida de lo ganado. Lo legítimo: un socio residente real como titular, con contrato |
+| Instagram | No hay programa abierto | Sin dato | Bonos por invitación, centrados en EE. UU. |
+**Riesgo para la fábrica:** YouTube (15-jul-2025) y Meta (14-jul-2025) quitan la monetización al canal entero por contenido «repetitivo o en masa»
+(«misma situación, mismo final», plantillas con IA). Cada video necesita su historia propia.
+**Lectura de dirección:** 1 millón de vistas de Shorts al mes ≈ $40–230. **La monetización por vistas no llega a los $20.000 en 90 días.**
+Sirve como ingreso extra de largo plazo y, sobre todo, para llevar audiencia (migrantes en EE. UU., dueños de negocio) a los embudos.
+**Recomendación:** (1) un canal de YouTube con videos largos educativos para la audiencia de EE. UU. («construir e invertir en Ecuador
+desde EE. UU.», «IA para tu negocio») más los Shorts de la fábrica como entrada, con enlace al embudo; (2) pedir la invitación de Facebook
+para las páginas que ya existen ($0); (3) TikTok de pago solo con un socio residente real; (4) regla anti-repetición en la fábrica.
+
 ## 2026-11-19 (10) · Decisiones de Byron
 - Canales para monetizar: «si tengo que abrir cuentas en otros países lo hago, eso lo investigas tú, la cosa es hacer dólares». La
   investigación la hace dirección general; el informe va en esta sección cuando esté.

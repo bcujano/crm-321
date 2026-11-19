@@ -125,6 +125,12 @@ de AiUDA (contenido, no código).
 5. Permiso de Tech Montes para publicar su caso.
 6. Abrir páginas nuevas (§4) y en cuáles.
 
+## 2026-11-19 (2) · Insumo de dirección general para el punto 4 (canales para monetizar): ya investigado, no repetir
+Ver `direccion-general.md` §«2026-11-19 (11)». En resumen: YouTube es la única abierta a Ecuador con reglas publicadas, Facebook es por
+invitación, TikTok solo con un socio residente real e Instagram no tiene programa abierto. Shorts: $0,04–0,33 por cada 1.000 vistas;
+largos educativos: $15–18 con audiencia de EE. UU. Riesgo: contenido repetitivo = canal desmonetizado. Planificar con eso: un canal de
+YouTube de videos largos para EE. UU. que alimente los embudos, y los Shorts de la fábrica como entrada.
+
 ## 2026-11-19 · Órdenes de dirección general (manda sobre este plan; LEER al arrancar)
 > De `docs/handoff/direccion-general.md`. Byron aprobó hoy el plan de contenido con cambios. Textual: «la unidad de medida son los
 > dólares, esto es un negocio» · «no quiero dejar de hacer contenido con 321 y debemos agregar más porque quiero hacer páginas de tktk,
