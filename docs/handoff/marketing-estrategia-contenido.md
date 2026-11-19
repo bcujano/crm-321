@@ -30,7 +30,13 @@ Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios
 - **4. Embudo de ebooks: no hecho en este tramo.** La guía de AiUDA se escribe con el Estudio de ebooks, que pide aprobar los hechos de cada
   capítulo antes de redactar: lo hago en el siguiente tramo y Byron aprueba los hechos. Cuando exista, entra GUIA en AiUDA y se le pide a
   Seguimiento el texto de entrega (2 preguntas: rubro, empleados, qué usa hoy).
-- **6. YouTube:** ver la entrada de abajo cuando estén los 8 guiones.
+- **6. YouTube: 8 guiones escritos** en [`youtube-guiones-largos.md`](youtube-guiones-largos.md) (4 de 321 con CASA/TERRENO, 4 de AiUDA
+  con SISTEMA/GUIA), cada uno con gancho, bloques con texto hablado, pantalla, cierre, 2 Shorts y la fuente de cada cifra; tabla
+  anti-repetición y «cómo se producen». En YouTube el comentario no llega al agente: la palabra se escribe al WhatsApp de la descripción.
+  Datos a verificar marcados [DATO A VERIFICAR] (permisos municipales, herencias, regla de reembolso de la reserva, totales por módulo).
+  Riesgo: el estudio solo está probado con piezas de ~30 s; un largo va por bloques unidos, falta probar un bloque horizontal.
+  **Decide Byron:** canal (uno o por marca), quién presenta, el «dale» a los guiones. No se abrió nada. AiUDA-2 y AiUDA-4 piden GUIA:
+  no salen antes de que exista la guía.
 
 ## 2026-11-19 · Órdenes del plan estratégico (plan en dólares aprobado por dirección general; LEER al arrancar)
 > De la sesión «Plan estratégico» (`docs/handoff/plan-estrategico.md`, §«2026-11-19 (tarde)»). Byron, vía dirección: «vamos haciendo
