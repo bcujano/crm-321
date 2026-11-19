@@ -136,6 +136,17 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-19 · SÉPTIMO DÍA PARADA (leído con el conector de anuncios; 18-nov completo, 19-nov parcial)** · Le Paysage
+  `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto de los últimos 3 días: **$0**, sin
+  impresiones. Campaña acumulada 10→19-nov: **$11,32** (sin cambio desde el 13-nov). Techo de $6/día: sin pasarse. Byron: ninguna
+  campaña. AiUDA: 4 campañas en pausa, $0. Ningún anuncio rechazado. Estado igual: esperar y obra ACTIVE sin entregar; tachado, reloj,
+  byron y modelos PAUSED. El carrusel de migrantes ($2/día, 18 al 27-nov) **sigue sin arrancar**: ya perdió 2 de sus 10 días.
+  - CRM desde el 10-nov: 34 leads (1 nuevo el 18-nov por la noche, sin `ctwa_clid`, etapa nuevo), **20 con `ctwa_clid`** (ninguno
+    desde el 13-nov). Etapas de los 20 sin cambio: 15 contactado · 3 cerrado perdido · 1 calificado · 1 videollamada (los dos de
+    tachado). `meta_eventos`: 20 LeadSubmitted y 2 QualifiedLead enviados, 0 sin enviar, 0 Purchase. Cobros: ninguno.
+  - **Sigue en pie la recomendación del corte del 18-nov** (espera el «dale»): pagar el saldo; al reanudar, apagar esperar, quedan
+    tachado + reloj con el carrusel de Airbnb en $3/día y migrantes aparte a $2/día. Quedan 8 días de BF. CI de `main` en verde.
+
 - **2026-11-18 · CORTE DE BLACK FRIDAY · SEXTO DÍA PARADA (leído con el conector de anuncios; 17-nov completo, 18-nov parcial)** ·
   Le Paysage `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL); el conector la marca «no
   consultable» pero la lectura por anuncio respondió. Gasto: **16-nov $0 · 17-nov $0 · 18-nov $0**, sin impresiones. Campaña
