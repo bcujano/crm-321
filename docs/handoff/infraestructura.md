@@ -81,7 +81,16 @@ arregla cuando Byron lo pida.
 - SQL 111 (aún sin pegar, fe355600): la lectura de anuncios también lee «321 Arquitectura» (6202275859821282), que se usará para BF. El
   apagado del 28-nov ya revisa todas las cuentas a las que llega el token (incluida esa): no hace falta agregarla.
 
-### Plan corto: las dos excepciones como trabajos del estudio local (para dirección general; NO construido)
+### ENCARGO para la sesión dueña del estudio local (decisión de dirección general con Byron, 19-nov)
+**Byron: nada pagado.** Las dos excepciones se construyen en el estudio local con el diseño de abajo, **después del 28-nov** y
+coordinadas con la sesión que reinicia el estudio (regla 7: un solo reinicio, cuando `estudio_estado` diga `listo`).
+1. **Primero: Biblioteca de anuncios de Meta** (es pública: sin sesión ni riesgo para las cuentas). Puntos 1, 3 y 4 del diseño.
+2. **Después: guardados de Instagram** (perfil de navegador propio, una vez al día, pocos por corrida). Puntos 1, 2, 4 y 5.
+3. Al terminar cada uno: probar con datos reales, subir a `main`, que Byron lo vea en Marketing → Radar y, con su permiso, apagar las
+   tareas de Claude `radar-explorar-cuentas-y-anuncios` (la parte de anuncios) y `guardados-instagram-diario`. Avisar en este archivo.
+El punto 6 (pago) queda descartado.
+
+### Diseño: las dos excepciones como trabajos del estudio local (aprobado; NO construido)
 **Cómo toma trabajo hoy el estudio** (`postpro-321/motor/estudio_local.py`): sondea Supabase cada 10 s y reclama cambiando el estado
 (`publicaciones_programadas` por_generar → generando; luego estilos y referencias en `estudio_biblioteca`), un trabajo a la vez, con
 latido en `estudio_estado` y un vigilante que lo reinicia. Ya tiene Playwright y Chrome (los usa el carrusel).
