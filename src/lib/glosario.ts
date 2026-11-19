@@ -2465,4 +2465,11 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'El costo real de cada video se guarda en su ficha; con varios videos hechos, la pantalla usará ese dato en vez del estimado.',
     ejemplo: 'Charla de 1 hora transcrita en tu PC y leída con Gemini Flash-Lite: menos de US$ 0,05.',
   },
+  modelo_viral: {
+    titulo: 'Modelo de viralidad propio',
+    que_es: 'Un cálculo que aprende de los resultados reales de nuestras piezas publicadas (alcance, compartidos, guardados, segundos vistos y tasa de salto) qué rasgos acompañan a las que rinden.',
+    de_donde: 'Las métricas de Instagram de cada pieza y lo que se sabía de ella antes de publicarla: cuenta, formato, estilo, cómo se hizo, hora, duración, gancho, palabra clave y, en clips, sus criterios. Se reentrena solo cada lunes.',
+    efecto: 'Antes de aprobar ves cuántas veces la mediana de la cuenta se espera, con su rango y qué lo sube o lo baja. Si en la prueba no le gana a la mediana del estilo en su cuenta, no da cifra y lo dice.',
+    ejemplo: 'Reel de plantas animadas, 35 s, gancho con pregunta → segundos vistos 1,3× la mediana (entre 0,6× y 2,5×).',
+  },
 }

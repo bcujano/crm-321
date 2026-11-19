@@ -3,6 +3,21 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## §0.52 · 2026-11-19 — Modelo de viralidad propio: entrenado, validado y en la ficha (LEER antes de decidir con «Qué se espera de esta pieza»)
+
+Pedido de Byron vía dirección general («un modelo nunca INVENTE números… me entregas una herramienta funcional real y útil, no una mentira»).
+Detalle, método y tabla completa: [`docs/50-clipping-y-yapping.md`](../50-clipping-y-yapping.md) §7.
+- **Qué hace:** aprende de `metricas_piezas` (284 piezas maduras, 1-oct a 16-nov) qué rasgos conocidos antes de publicar (cuenta, formato,
+  estilo, cómo se hizo, hora, duración, gancho, palabra clave, criterios de clip) acompañan a los resultados, contra la mediana previa de su
+  cuenta y formato. Pesos aprendidos (ridge), validación semana a semana contra la mediana del estilo en su cuenta.
+- **Resultado real hoy:** **alcance, compartidos y guardados: no se usan** (no le ganan a la base; la ficha lo dice y no da cifra).
+  **Segundos vistos y tasa de salto de los reels: sí** (ordenan 0,47 y 0,38 contra −0,30 y −0,13 de la base, 100 % de 1.000 remuestreos). El
+  rango que da acertó 52–67 % en la prueba (no 80 %): la ficha muestra ese acierto.
+- **Simulación** con efectos conocidos: los encuentra y pasa la validación; sin efectos, no se declara útil. 8 pruebas.
+- **Reentreno:** solo, cada lunes 13:30 UTC (`/api/cron/modelo-viral`), guarda en `estudio_estado.modelo_viral`. Primer entrenamiento guardado
+  hoy con los datos reales. Revisar: `npx tsx scripts/modelo-viral-prueba.mts [--simular]` (solo lectura).
+- **Dónde:** ficha de toda pieza por aprobar, en cola o programada (Reels, Carruseles, calendario): «Qué se espera de esta pieza».
+
 ## §0.51 · 2026-11-19 — Clipping, tramo 2 (CRM) cerrado; el motor (tramo 1) espera postpro-321 (LEER si tocas Animaciones, la cola o el motor de clipping)
 
 Visto bueno de dirección general (mismo día) con 4 condiciones: Whisper local primero (Groq solo si Byron pone la llave), puntaje = criterios

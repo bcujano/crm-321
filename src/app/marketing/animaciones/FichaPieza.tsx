@@ -14,6 +14,7 @@ import { ETIQUETAS_CONTENIDO } from '@/lib/marketing/etiquetas'
 import { lecturasFicha } from '@/lib/lecturas-ficha'
 import type { Semaforo } from '@/lib/semaforo-viral'
 import { CriteriosClip } from './CriteriosClip'
+import { PrediccionViral } from './PrediccionViral'
 
 type Json = Record<string, any>   // la pieza trae parametros/generacion libres (jsonb): se leen con cuidado campo por campo
 interface Evento { tipo: TipoEvento; detalle: Json | null; actor_id: string | null; actor: string | null; created_at: string }
@@ -99,6 +100,7 @@ export function FichaPieza({ id, cerrar }: { id: string; cerrar: () => void }) {
               </dl>
             </Bloque>
 
+            {['por_aprobar', 'pendiente', 'propuesta', 'por_generar', 'generando'].includes(p.estado) && <PrediccionViral id={actual} />}
             {par.clip && <CriteriosClip clip={par.clip} enlaceFuente={par.fuente_video?.tipo === 'youtube' ? `${par.fuente_video.url}&t=${Math.floor(Number(par.clip.inicio) || 0)}s` : undefined} />}
 
             <Bloque n={2} titulo="Quién la pidió y para qué">

@@ -21,6 +21,10 @@
       "schedule": "0 13 * * 1"
     },
     {
+      "path": "/api/cron/modelo-viral",
+      "schedule": "30 13 * * 1"
+    },
+    {
       "path": "/api/cron/radar",
       "schedule": "30 12 * * *"
     },

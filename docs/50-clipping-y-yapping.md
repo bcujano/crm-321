@@ -228,8 +228,8 @@ cuenta como repetitivo. Eso es **sin dato**; no se asume ni a favor ni en contra
    Whisper local (`faster-whisper`, $0) → Groq `whisper-large-v3` → Deepgram Nova-3 / AssemblyAI. Se guarda el JSON en R2.
 3. **Tramos candidatos (sin IA):** frases con sus tiempos → cambios de tema con TextTiling → silencios con VAD → tramos de 15–90 s que
    empiezan y terminan en frase completa.
-4. **Puntaje que se explica solo (regla C).** El modelo **no pone números**: responde **sí/no con la cita textual** a preguntas cerradas;
-   el sistema cuenta. Cada criterio sale de una fuente de este documento:
+4. **Puntaje que se explica solo (regla C: ningún modelo inventa números).** El modelo de lenguaje responde **sí/no con la cita textual** a
+   preguntas cerradas; el sistema cuenta. La predicción con números la da el modelo propio entrenado con nuestros datos (§7). Cada criterio sale de una fuente de este documento:
 
    | Criterio | Cómo se decide | De dónde sale |
    |---|---|---|
@@ -329,3 +329,45 @@ mediciones propias.
    `parametros.fuente_video`, `parametros.palabra_clave`, `parametros.tema` (el gancho del clip) y su costo en `generacion.costos` y en `ia_uso`
    (`modulo='clipping'`).
 6. La ficha de cada clip (Reels → ficha) ya muestra los criterios con su cita y su fuente, el tramo del video y quién confirmó los derechos.
+
+---
+
+## 7. Modelo de viralidad propio (2026-11-19)
+
+**Corrección de Byron (vía dirección general), textual:** «nunca dije que no quiero que un modelo ponga un número, lo que dije es que un modelo
+nunca INVENTE números; obvio debemos tener nuestro propio modelo de cálculo, predicción y todo de viralidad… me entregas una herramienta
+funcional real y útil, no una mentira». Por eso, además de los criterios con cita (§5.2), hay un modelo que **aprende de nuestros resultados**.
+
+**Cómo funciona** (`src/lib/marketing/modelo-viral.ts`, datos en `modelo-viral-datos.ts`):
+- **Qué predice:** cada resultado de la pieza dividido por la mediana de las piezas **anteriores** de su cuenta y formato (sin mirar el
+  futuro): alcance, compartidos por alcance, guardados por alcance y, en reels, segundos vistos y tasa de salto (`metricas_piezas`).
+  Cuando exista el contador de conversaciones por palabra clave, se agrega como un objetivo más.
+- **Con qué:** solo lo que se sabe antes de publicar: cuenta, formato, estilo (si tiene ≥ 3 piezas), cómo se hizo, franja horaria de Quito,
+  fin de semana, duración, gancho (pregunta, número, «tú», explicador, largo de la primera línea), si pide palabra clave y, en clips y yapping,
+  sus criterios (cuando haya ≥ 3 publicados con criterio). **Pilar: sin dato** (las piezas no lo guardan aparte).
+- **Cómo aprende:** regresión lineal con penalización (ridge) sobre variables estandarizadas; la penalización se elige con el último 25 % del
+  entrenamiento. Los pesos salen de los datos. Piezas con menos de 3 días publicadas no entran (el alcance todavía crece).
+- **Validación honesta:** semana a semana, entrena solo con lo anterior (mínimo 60 piezas) y predice la semana siguiente. Base: la mediana del
+  estilo en su cuenta. Se usa solo si **ordena las piezas mejor que la base en ≥ 90 % de 1.000 remuestreos**, sin equivocarse más que la base
+  (tolerancia 2 %) y con correlación > 0,1. Si no, la ficha no da cifra y dice por qué.
+- **Simulación:** con las mismas piezas y un alcance inventado con efectos conocidos (estilo plantas-animadas ×3, gancho con pregunta ×0,5),
+  el modelo encuentra los dos efectos (+0,28 y −0,19 en escala estandarizada) y pasa la validación (orden 0,41 contra 0,13 de la base, 100 % de
+  remuestreos). Con datos sin efectos, no se declara útil. Pruebas: `modelo-viral.test.ts` (8).
+- **Reentreno:** solo, cada lunes 13:30 UTC (`/api/cron/modelo-viral`, `vercel.json`), sin Claude; guarda en `estudio_estado` (`modelo_viral`).
+- **Dónde se ve:** ficha de cualquier pieza por aprobar o programada (reels, carruseles, clips, yapping): «Qué se espera de esta pieza».
+
+**Resultado con los datos reales del 19-nov** (284 piezas maduras, 1-oct a 16-nov; `npx tsx scripts/modelo-viral-prueba.mts`):
+
+| Resultado | Piezas | Probado en | Error típico modelo / base | Orden modelo / base | Confianza | ¿Se usa? |
+|---|---|---|---|---|---|---|
+| Alcance | 257 | 154 (2 semanas) | ×2,34 / ×2,33 | 0,14 / 0,12 | 58 % | **No**: no ordena mejor con seguridad |
+| Compartidos por alcance | 257 | 154 | ×1,39 / ×1,22 | −0,06 / 0,19 | 1 % | **No**: la base es mejor |
+| Guardados por alcance | 257 | 154 | ×1,55 / ×1,51 | −0,02 / −0,12 | 82 % | **No**: se equivoca más |
+| Segundos vistos (reels) | 135 | 66 | ×1,62 / ×1,79 | 0,47 / −0,30 | 100 % | **Sí** |
+| Tasa de salto (reels) | 135 | 66 | ×1,29 / ×1,31 | 0,38 / −0,13 | 100 % | **Sí** |
+
+**Lectura honesta:** hoy el modelo **no sabe predecir el alcance** mejor que la mediana del estilo en su cuenta: con 7 semanas de datos, el
+alcance depende de cosas que la pieza no dice antes de salir. Sí ordena bien cuánto se queda la gente viendo un reel y cuántos lo saltan; parte
+de eso es obvio (un reel más largo acumula más segundos), y lo demás lo empujan hecho con HyperFrames, gancho con pregunta y algunos estilos.
+El rango que da todavía es estrecho: en la prueba acertó 52–67 % de las veces, no 80 %; la ficha muestra ese acierto real. Cada lunes se
+reentrena con más piezas: si el alcance empieza a ganarle a la base, la ficha lo mostrará sola.

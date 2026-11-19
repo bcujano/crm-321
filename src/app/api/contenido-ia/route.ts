@@ -16,6 +16,7 @@ import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
 import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
 import { esCanalPropio, palabrasDeFicha, parametrosClipping, type FuenteVideo } from '@/lib/marketing/clipping'
 import { generarCodigo } from '@/lib/marketing/atribucion'
+import { modeloGuardado, prediccionesDe } from '@/lib/marketing/modelo-viral-datos'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
@@ -252,6 +253,15 @@ export async function POST(request: NextRequest) {
           }
         }
         return NextResponse.json({ pieza: data, partes: creadas?.length || 1, aviso_render, ...(votacion ? { votacion: true, total: partes } : {}) })
+      }
+
+      case 'prediccion_viral': {
+        // Predicción del modelo propio para una pieza antes de aprobarla (docs/50 §7). Sin modelo entrenado todavía, lo dice.
+        const m = await modeloGuardado(db)
+        if (!m) return NextResponse.json({ modelo: null })
+        const { data: pz } = await db.from('publicaciones_programadas').select('id,tipo,caption,fecha_programada,parametros,generacion').eq('id', body.id).maybeSingle()
+        if (!pz) return NextResponse.json({ error: 'No encuentro esa pieza' }, { status: 404 })
+        return NextResponse.json({ modelo: { entrenado_at: m.entrenado_at, piezas: m.piezas, desde: m.desde, hasta: m.hasta }, predicciones: prediccionesDe(m, pz) })
       }
 
       case 'clipping_opciones': {
