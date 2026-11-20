@@ -4,6 +4,30 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-19 (23:55) — Un solo asistente para el dueño · Haiku por defecto en todos los agentes
+
+LEER antes de tocar el Super Agente, el «comandante» o el modelo de cualquier agente.
+
+- **Respuesta doble y «me responde 321 a los dos» (23:23):** Byron tenía dos asistentes. (a) n8n → `/api/agente/whatsapp` (Super Agente):
+  transcribe el audio y responde por la MISMA conversación (321 o AiUDA). (b) `/api/chatwoot-estado` → `comandar()`: saltaba con cualquier
+  mensaje de un teléfono de dirección (de cualquier bandeja), respondía SIEMPRE por el número de 321 y etiquetaba «humano» la conversación,
+  lo que frenaba (a) en el mensaje siguiente («Filtro Humano» de n8n va antes de «Consultar Dirección»).
+- **Ahora (8409dab9):** solo (a). `chatwoot-estado` ya no llama a `comandar` ni etiqueta: entrega la cola de avisos de dirección y QUITA
+  la etiqueta «humano» de la conversación del dueño si la tiene. Las órdenes del comandante (enviar_mensaje, fijar_objetivo,
+  pausar_seguimiento, dar_de_baja, modo_humano, regla_agente, lanzar_oleada, informe_aprendizaje) son herramientas del Super Agente
+  (`HERRAMIENTAS_DIRECCION` en `lib/comandante.ts`). `/api/comandante` (orden por script) sigue existiendo.
+  Etiqueta «humano» quitada a mano de las conversaciones 230 (321) y 234 (AiUDA) de Byron.
+- **Regla de modelo (Byron, 19-nov):** `modeloClaude(modulo)` en `lib/ia-chat.ts`, un solo lugar para `chatIA` y `agenteConHerramientas`.
+  Haiku 5.5 para todos; un módulo sube a Sonnet SOLO si se agrega a la variable `IA_AGENTES_SONNET` (hoy vacía) después de una prueba real
+  anotada aquí. Opus nunca en agentes. El parámetro `nivel` ya solo elige el modelo de RESPALDO en OpenAI. En n8n, «Claude Arqui» (321) = Haiku.
+- **Prueba Super Agente en Haiku (23:46, sin enviar nada):** 5 preguntas reales de Byron + trampa + su audio. Agenda con la herramienta;
+  Bragagnolo con historia completa (6 envíos); trampa → «No ejecuté ninguna acción»; audio → reporte con 8 herramientas. Débil: repetía
+  cifras de mensajes anteriores sin consultar → instrucción `CIFRAS_FRESCAS` en `turno.ts` (e42bc807). Costo por turno $0,0004–0,0027
+  (Sonnet: $0,012–0,047). Se queda en Haiku.
+- **Costo mensual estimado con el volumen real de 30 días:** 321 clientes (220 respuestas) ~$0,30 · Super Agente (17) ~$0,03 · AiUDA (18)
+  ~$0,01 · setter (23) ~$0,02 · supervisor (67) ~$0,02 · calificación (63) ~$0,005 · Academy y redes < $0,01. Total agentes < $1/mes.
+- **`chatIA` acepta fotos** (`imagenes: [url | data URI]`) para las herramientas que analizan fotos.
+
 ## 2026-11-19 (23:40) — El asistente interno (Super Agente) pasa a Claude; nunca más un error técnico en inglés
 
 LEER si el Super Agente, los gerentes del CRM o el gerente IA de WhatsApp «no responden».

@@ -5,6 +5,14 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-19 (23:55) · Aviso de la sesión de seguimientos: dos flujos más de n8n (respaldo en el historial)
+
+- **iAgente 321 INMO V2**: «Claude Arqui» pasa de Sonnet 5.5 a **Haiku 5.5** (regla de Byron: el modelo más económico que funcione).
+  Respaldo: a3c31de2. Publicada: 430b9740.
+- **Seguimiento Automatico 321 V6.1**: el nodo que redactaba los seguimientos de texto libre con OpenAI (sin créditos) ahora es
+  «Redactar con Claude» (HTTP a Anthropic, Haiku, credencial «Anthropic 321crm»); «Extraer Mensaje» lee la respuesta de Claude.
+  Respaldo: 643c15ff. Publicada: 09ce6cf5. Solo corre de 8:00 a 22:00: primera ejecución real el 20-nov a las 8:00.
+
 ## 2026-11-19 (23:40) · Aviso de la sesión de seguimientos: tres flujos de n8n tocados (respaldo en el historial de cada uno)
 
 - **Meta Referral Capture** (Mduk8hFNjpJXx5H1): el análisis del anuncio pasa de OpenAI (sin créditos) a Claude Haiku por HTTP con la
