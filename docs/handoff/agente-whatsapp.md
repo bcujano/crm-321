@@ -4,6 +4,22 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-20 (00:35) — Búsqueda web y certificado municipal con Claude · control fijo de hora de Quito
+
+- **b14a241e · búsqueda web:** `buscarWebIA()` en `lib/busqueda-web.ts`: Claude (Haiku por `modeloClaude`) con `web_search_20250305`
+  (maneja `pause_turn`, junta fuentes y aparte las `citas` reales), OpenAI Responses de respaldo. Costo en `ia_uso` = tokens + $0,01 por
+  búsqueda. `buscarWeb()` conserva su firma (mercado, obras, prospección, simulador, índice de mercado, comparables). Pasan también el
+  radar (`radar_explorar`) y la investigación de capítulos del estudio de ebooks (solo cuenta como «verificado» una URL CITADA en el texto).
+  Prueba real (n8n, misma llave): precio del m² de construcción en Quito 2026 → 2 búsquedas, rango con 3 fuentes citadas, 6 s, ≈ $0,023.
+- **Certificado municipal:** lo lee Claude con el PDF (`chatIA({ pdfs: [base64] })`; respaldo OpenAI con `file`). Ya no queda /v1/responses
+  salvo el respaldo de la búsqueda.
+- **Hora de Quito (control fijo, `lib/hora-quito.ts`, con pruebas):** `aHoraQuito()` convierte toda fecha-hora ISO de los resultados de
+  herramientas antes de que el agente los lea; `sinUTC()` pasa a hora de Quito cualquier «HH:MM UTC/GMT» de la respuesta final (agentes con
+  herramientas y `chatIA` en texto) y de la conversación previa que el agente relee (62702f8d; sin esto, el modelo «corregía» su respuesta
+  vieja y la frase salía rara). Prueba: «¿A qué hora salen hoy los seguimientos?» → «desde las 09:00 (hora de Quito) hasta las 10:05».
+  Fuera de esto: el agente de clientes de n8n (sus herramientas de Google Calendar ya trabajan en hora de Ecuador).
+- **OpenAI queda solo en:** imágenes (gpt-image) y voz (tts-1), a la espera de Byron, y como respaldo automático.
+
 ## 2026-11-20 (00:20) — Herramientas de contenido a Claude · control fijo de cifras del Super Agente · Google en nivel gratis
 
 - **a065ba99:** las 22 llamadas a chat/completions de las herramientas de contenido pasan por `chatIA` (Haiku; OpenAI de respaldo): avalúo
