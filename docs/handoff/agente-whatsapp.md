@@ -4,6 +4,31 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-19 (noche) — El audio de Byron al WhatsApp de AiUDA nunca llegó · REELS y KIT llevan al kit de $25
+
+LEER si el agente de AiUDA «no responde».
+
+- **Dónde se cortó: antes de nosotros.** Meta no entregó el mensaje. En los registros de Chatwoot (Railway, servicio Chatwoot) no hay ningún
+  POST de Meta a `/webhooks/whatsapp/+593985663057` desde el 13-nov 14:02 UTC (eran los estados de la plantilla del paso 2 a Victor). Esta
+  noche: cero. Sin mensaje en Chatwoot (bandeja 4: lo último entrante es del 29-oct) y sin ninguna ejecución del flujo de n8n de AiUDA.
+  No llegó a la transcripción de Gemini ni a Claude.
+- **Lo que sí está bien:** el webhook de Chatwoot responde a la verificación de Meta (200). El número está CONNECTED, calidad verde, LIVE.
+  El aviso de Meta del número tiene otra dirección de webhook a nivel de aplicación (instancia vieja `chatwoot-1s9r…/+593959514334`), pero el
+  número tiene la suya propia apuntando a la correcta, y esa manda.
+- **Pago (131042):** no se puede leer el método de pago con la llave de Chatwoot (Meta exige permisos de proveedor). La única prueba repetible
+  sigue siendo mandar una plantilla desde la bandeja 4 y leer `content_attributes.external_error`. La última (11-nov) dio 131042.
+- **Aviso de Meta en el número:** «Your display name has not been approved yet» (el nombre «Aiuda Academia de inteligencia artificial» quedó
+  DECLINED; el nuevo nombre figura APPROVED) → envío LIMITED. Se arregla solo en WhatsApp Manager.
+- **Ojo con la prueba de Byron:** su celular (+593996929624) es lead de 321 (modular, negociación). Por la regla de no cruzar líneas, el agente
+  de AiUDA a un lead de 321 le contesta «Una persona del equipo te responde» y avisa, salvo que pregunte por cursos. Para probar el agente de
+  AiUDA hace falta un número que no sea lead de 321.
+- **REELS y KIT** (`academy_config` · `aiuda_palabras_anuncio`, y `scripts/aiuda-anuncios/palabras-anuncio.json`): ahora son producto
+  `KIT_REELS_INMO` con pago directo. Respuesta (sin IA, comprobada con la función real y el precio en vivo):
+  «¡Hola, X! Aquí pides y pagas el Kit Reels Inmo IA en línea: https://crm.321archlab.com/byroncujano/kit-reels-inmo · Precio publicado: $25.»
+  Antes: REELS → pack de 5 reels; KIT → regalo «kit de IA inmobiliaria» (ningún lead lo usó nunca). Respaldo de la lista anterior en el
+  scratchpad de esta sesión (`respaldo-palabras-anuncio-2026-11-19.json`).
+- **n8n no se tocó** (no había fallo del sistema que arreglar).
+
 ## 2026-11-19 (tarde) — D5 «Cierre de hoy» EN PRODUCCIÓN (35669eec) · para dirección general
 
 - **Dónde:** Seguimientos → pestaña «Cierre de hoy» (solo administradores). `/follow-ups?vista=cierre` la abre directo.

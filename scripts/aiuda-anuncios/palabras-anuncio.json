@@ -8,12 +8,12 @@
     {"palabra": "IAGENTE", "tipo": "producto", "titulo": "el iAgente de WhatsApp", "url": "https://crm.321archlab.com/byroncujano/iagente-wa", "catalogo_codigo": "IAGENTE_WA", "diagnostico_url": "https://crm.321archlab.com/byroncujano/diagnostico-online", "diagnostico_titulo": "el diagnóstico de tu negocio con IA"},
     {"palabra": "TEST", "tipo": "regalo", "titulo": "el diagnóstico de tu área comercial", "url": "https://crm.321archlab.com/byroncujano/regalo-diagnostico"},
     {"palabra": "PLANO", "tipo": "regalo", "titulo": "el diagnóstico de tu área comercial", "url": "https://crm.321archlab.com/byroncujano/regalo-diagnostico", "etiqueta": "colegas_inmobiliarios"},
-    {"palabra": "KIT", "tipo": "regalo", "titulo": "el kit de IA inmobiliaria", "url": "https://crm.321archlab.com/byroncujano/regalo-kit", "etiqueta": "colegas_inmobiliarios"},
+    {"palabra": "KIT", "tipo": "producto", "titulo": "el Kit Reels Inmo IA", "catalogo_codigo": "KIT_REELS_INMO", "url": "https://crm.321archlab.com/byroncujano/kit-reels-inmo", "pago": true},
     {"palabra": "SINEXCEL", "tipo": "curso", "titulo": "curso gratis «Ordena tus clientes sin Excel»", "curso_slug": "ordena-tus-clientes-sin-excel", "etiqueta": "colegas_inmobiliarios"},
     {"palabra": "FICHAS", "tipo": "curso", "titulo": "curso gratis «Fichas y descripciones que venden»", "curso_slug": "fichas-y-descripciones-que-venden"},
     {"palabra": "DIBUJOS", "tipo": "regalo", "titulo": "el plano en DXF y los dibujos hechos con IA, con las instrucciones para pedírselo", "url": "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/academy-medios/regalos/descargas/aiuda/dibujos-aiuda.zip"},
     {"palabra": "COTIZADOR", "tipo": "regalo", "titulo": "el cotizador en Excel con IVA y seguimiento", "url": "https://ouvbfijqyzhqnbsddbxr.supabase.co/storage/v1/object/public/academy-medios/regalos/descargas/aiuda/cotizador-aiuda.xlsx"},
-    {"palabra": "REELS", "tipo": "producto", "titulo": "el pack de 5 reels", "catalogo_codigo": "PACK_REELS_5", "url": "https://crm.321archlab.com/byroncujano/pack-reels-5", "pago": true},
+    {"palabra": "REELS", "tipo": "producto", "titulo": "el Kit Reels Inmo IA", "catalogo_codigo": "KIT_REELS_INMO", "url": "https://crm.321archlab.com/byroncujano/kit-reels-inmo", "pago": true},
     {"palabra": "EBOOK", "tipo": "producto", "titulo": "tu ebook con tu nombre", "catalogo_codigo": "EBOOK_N2", "url": "https://crm.321archlab.com/byroncujano/ebook-n2", "pago": true}
   ]
 }
