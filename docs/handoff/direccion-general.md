@@ -10,6 +10,23 @@
 
 ---
 
+## 2026-11-20 (mediodía) — Estado y decisión: pauta sigue apagada; el orgánico tiene que dar conversaciones
+
+LEER si trabajas en contenido, pauta o agentes.
+- **Cifras (Supabase, 20-nov 12:00):** leads reales 29 del 10 al 12-nov (con pauta) → 1 al día o menos desde el 13-nov. Solo 1 lead
+  de la semana tiene `pieza_codigo`. Pauta: 8 días parada, $0. Kit $25: 0 ventas. Publicadas hoy al mediodía: 13 (321 7, Byron 3,
+  AiUDA 3), 22 pendientes, 1 error. IA últimas 24 h: $1,71 (casi todo pruebas). 48 seguimientos de 321 retenidos por la pausa de Meta.
+- **Agentes (19-20 nov):** todo en Claude Haiku por defecto (`modeloClaude()`, `IA_AGENTES_SONNET` vacío); un solo asistente del dueño
+  (Super Agente) en los dos números; herramientas de contenido y búsqueda web en Claude; OpenAI solo imágenes, voz y respaldo.
+  Kit: «Lo quiero» va directo al pago (bc3519e9). Cobro del kit a nombre de Tresdosuno SAS: Byron lo aprueba (AiUDA es línea de 321).
+- **Decisión de Byron:** pagar Meta / prender pauta mínima → «todavía no». El anticipo de AiUDA lo decide él en cada negociación.
+- **Orden a Plan estratégico:** cada pieza con una sola acción (palabra clave), embudo diario 18:00 en el dashboard (piezas → comentarios
+  con palabra → conversaciones → leads con pieza), y en 7 días el estilo con 0 conversaciones baja de cupo.
+- **Pendiente de Byron:** facturación de Google AI Studio y elegir imagen/voz; pago y nombre visible de WhatsApp AiUDA; revocar la llave
+  de OpenAI en claro del flujo n8n «Prospector emprendimientum - OpenAI Proxy»; resultado de Triana/Nono ($32.000, sin contacto en el CRM
+  desde el 29-oct) y Mafer (desde el 16-nov).
+
+
 ## 2026-11-19 (13) · Plan en dólares aprobado, medidas sobre el contenido y fábrica de clips
 - **Plan en dólares de Plan estratégico** (`plan-estrategico.md`, 19-nov tarde): aprobado. Hoy se ordena a CONTENIDO, ADS y
   atribución: palabra clave por destino en toda pieza, contador de palabra clave por pieza, `citas` con pieza, regla anti-repetición,
