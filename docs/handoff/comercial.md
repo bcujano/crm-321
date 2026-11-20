@@ -28,8 +28,8 @@ bancaria» → **pantalla de PayPhone con $25,00**, sin pagar. Para no mandarle 
 de la prueba local en vez de volver a llenar el formulario (el formulario en producción sí se vio). Capturas:
 `docs/capturas/kit-reels/compra-directa/1…8`. Borrados: 2 visitantes, 3 compras sin pagar, el lead y su actividad; ningún aviso quedó.
 
-**Sigue abierto:** PayPhone también muestra «Pay to Tresdosuno Soluciones Inmobiliarias Sas» en un producto de AiUDA (además de la
-transferencia). Lo decide dirección / el dueño de pagos.
+**Titular del cobro: correcto, cerrado.** PayPhone y la transferencia muestran «Tresdosuno Soluciones Inmobiliarias Sas». Byron,
+19-nov: «AIUDA ES UNA LÍNEA DE NEGOCIO DE 321». Los cobros de AiUDA a nombre de 321 SAS están bien; no se cambia nada.
 
 ## 2026-11-19 (7) — Kit Reels Inmo IA **publicado** (Byron: «publicamos el kit de $25»)
 
@@ -58,7 +58,7 @@ LEER si vas a vender o promocionar el kit.
   7. Se borraron el visitante, la compra, el ZIP de Storage y el aviso de «Venta desde tu página».
 - **No se hizo un pago real con tarjeta** (PayPhone): eso lo hace una persona. El cobro con PayPhone es el mismo motor de las demás
   compras sueltas.
-- **⚠️ Para dirección general (no es del kit):** en la transferencia, el comprador ve como titular de la cuenta «TresDosUno Soluciones
+- **(Cerrado el 19-nov: Byron, «AiUDA es una línea de negocio de 321»; el titular 321 SAS es correcto.)** En la transferencia, el comprador ve como titular de la cuenta «TresDosUno Soluciones
   Inmobiliarias SAS», aunque el producto es de AiUDA y AiUDA nunca nombra a 321 (`docs/43`). Pasa en todas las compras sueltas de la
   página de Byron: los datos salen de la configuración de transferencia del motor de cobro. Hay que decidir la cuenta de AiUDA o de
   Byron. No se tocó.
