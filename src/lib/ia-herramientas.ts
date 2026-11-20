@@ -17,7 +17,7 @@ export const SIN_IA = 'No pude responder ahora: falló el servicio de inteligenc
 
 type Ejecutar = (nombre: string, args: Record<string, unknown>) => Promise<unknown>
 
-async function conClaude(modelo: string, system: string, historial: MensajeIA[], herramientas: Herramienta[], ejecutar: Ejecutar, o: { maxPasos: number; maxTokens: number; timeoutMs: number; limiteSalida: number }, cuenta: { usadas: number }) {
+async function conClaude(modelo: string, system: string, historial: MensajeIA[], herramientas: Herramienta[], ejecutar: Ejecutar, o: { maxPasos: number; maxTokens: number; timeoutMs: number; limiteSalida: number; forzarHerramienta?: boolean }, cuenta: { usadas: number }) {
   const p = prepararParaClaude(system, historial)
   const messages: { role: 'user' | 'assistant'; content: unknown }[] = p.messages
   const tools = herramientas.map((h, i) => ({
@@ -32,7 +32,7 @@ async function conClaude(modelo: string, system: string, historial: MensajeIA[],
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       // Sonnet 5.5 no acepta «disabled»: su mínimo es «between_tools» (no piensa antes de responder; las notas entre herramientas
       // vuelven como bloques de razonamiento y se devuelven tal cual en el siguiente turno, como hace este bucle).
-      body: JSON.stringify({ model: modelo, max_tokens: o.maxTokens, system: sistema, tools, messages, thinking: { type: /^claude-sonnet-5-5/.test(modelo) ? 'between_tools' : 'disabled' } }),
+      body: JSON.stringify({ model: modelo, max_tokens: o.maxTokens, system: sistema, tools, messages, ...(o.forzarHerramienta && paso === 0 ? { tool_choice: { type: 'any' } } : {}), thinking: { type: /^claude-sonnet-5-5/.test(modelo) ? 'between_tools' : 'disabled' } }),
       signal: AbortSignal.timeout(o.timeoutMs),
     })
     const j = await r.json().catch(() => ({}))
@@ -99,6 +99,8 @@ async function anotar(modulo: string, modelo: string, entrada: number, salida: n
 export async function agenteConHerramientas(o: {
   modulo: string; nivel: NivelIA; system: string; historial: MensajeIA[]; herramientas: Herramienta[]; ejecutar: Ejecutar
   openaiModelo?: string; maxPasos?: number; maxTokens?: number; timeoutMs?: number; limiteSalida?: number; temperature?: number
+  /** Control fijo (regla C): si responde con cifras sin haber consultado ninguna herramienta en este turno, se repite obligándolo a consultar. */
+  cifrasConHerramienta?: boolean
   extra?: Record<string, unknown>
 }): Promise<ResultadoAgente> {
   const maxPasos = o.maxPasos || 6, timeoutMs = o.timeoutMs || 45000, limiteSalida = o.limiteSalida || 24000, extra = o.extra || {}
@@ -108,7 +110,12 @@ export async function agenteConHerramientas(o: {
     const modelo = modeloClaude(o.modulo)
     try {
       if ((await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
-      const r = await conClaude(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida }, cuenta)
+      let r = await conClaude(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida }, cuenta)
+      // Cifras sin consulta en este turno (las sacó de mensajes anteriores): se repite obligando a usar una herramienta. Sonnet 5.5 no acepta forzarla.
+      if (o.cifrasConHerramienta && !cuenta.usadas && /\d{2,}/.test(r.texto) && !/^claude-sonnet-5-5/.test(modelo)) {
+        const r2 = await conClaude(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida, forzarHerramienta: true }, cuenta)
+        r = { texto: r2.texto, entrada: r.entrada + r2.entrada, salida: r.salida + r2.salida }
+      }
       const costo = costoDe(modelo, r.entrada, r.salida)
       await anotar(o.modulo, modelo, r.entrada, r.salida, costo, extra).catch(() => undefined)
       return { texto: r.texto, proveedor: 'anthropic', modelo, costo, entrada: r.entrada, salida: r.salida, herramientasUsadas: cuenta.usadas }

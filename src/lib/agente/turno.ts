@@ -81,7 +81,7 @@ export async function turnoAgente(p: {
         throw e
       }
     },
-    maxPasos: MAX_PASOS, temperature: 0.3, extra: { agent_id: auth.agent.id },
+    maxPasos: MAX_PASOS, temperature: 0.3, extra: { agent_id: auth.agent.id }, cifrasConHerramienta: true,
   })
   let respuesta: string
   if (r.fallo && !r.texto) {
