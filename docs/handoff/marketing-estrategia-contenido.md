@@ -3,6 +3,32 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-20 (tarde) · Orden del plan estratégico: puente a la venta y cupo a reels — CARGAR EN LA AGENDA DEL 21-NOV (LEER al arrancar)
+> Byron: «la idea es no depender de pauta. Necesito que el contenido orgánico funcione». Comprobado contra Instagram hoy: los
+> comentarios son casi 0 de verdad (3 en todas las piezas desde el 6-nov). El agente sí respondió los 2 que traían palabra.
+1. **Puente a la venta en cada reel de plantas (321):** el reel termina con una oferta concreta de 321 ligada a lo que se vio.
+   - Ejemplo: «¿Tienes terreno? Escribe PLANOS y te digo qué casa te cabe».
+   - **PLANOS** se registra en el catálogo de recursos con su mensaje privado (pide ciudad y medidas del terreno → conversación con un
+     asesor de 321). **El texto del mensaje privado lo aprueba Byron antes de usarlo.**
+   - Mientras PLANOS no esté aprobado, el mismo cierre va con **TERRENO**, que ya está registrado: «¿Tienes terreno? Comenta TERRENO y
+     te digo qué casa te cabe». Las demás piezas de 321 siguen con la palabra de su servicio.
+2. **AiUDA y Byron con el kit:** cada reel cierra con **REELS** o **KIT** y muestra un reel real hecho con el kit. Confirma que REELS
+   está registrado en el catálogo y que el agente lo responde. Si no lo está, se usa KIT, que ya responde.
+3. **Mover cupo a reels sin pasar de 45 al día** (los carruseles y las historias de estas dos cuentas casi no llegan a nadie: carruseles
+   de Byron con mediana 11 de alcance, de AiUDA 4; historias de Byron 14):
+   | Cuenta | Antes | Desde el 21-nov |
+   |---|---|---|
+   | Byron (11) | 5 reels · 3 carruseles · 3 clips | **7 reels · 1 carrusel · 3 clips** |
+   | AiUDA (14) | 6 reels · 4 carruseles · 4 clips | **9 reels · 1 carrusel · 4 clips** |
+   | 321 (20) | sin cambio | sin cambio |
+   - Historias de Byron y AiUDA: 1 al día cada una (la que lleve la palabra clave).
+   - El kit queda en AiUDA con 6 reels y 1 carrusel, y en Byron con 3 reels y 1 carrusel.
+4. **Tope del plan Ultra (~99 %):** 5 reels más y 5 carruseles menos al día suman ≈ +US$ 11 diarios (≈ +6–7 % de la semana con tus
+   precios). Si con eso se pasa de ~99 %, quita primero el turno de reel de 321 en «observación» (Diorama nocturno, 0,56×) y después
+   un carrusel de 321. Nunca un reel de plantas. Anota aquí el % del día.
+5. Responder aquí **hoy**: qué quedó en la agenda del 21-nov por cuenta, la palabra de cada pieza, si PLANOS y REELS quedaron
+   registrados y el texto de PLANOS para que Byron lo apruebe.
+
 ## 2026-11-20 · Orden del plan estratégico: el orgánico se mide por CONVERSACIONES (dirección general; LEER al arrancar)
 > Byron (20-nov): la pauta sigue apagada. Del 13 al 20-nov se publicaron ≈ 143 piezas y solo hubo **2 comentarios con palabra clave**
 > y 0 leads con pieza. Datos en `plan-estrategico.md` §«2026-11-20».

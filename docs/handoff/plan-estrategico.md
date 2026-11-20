@@ -8,6 +8,29 @@
 
 ---
 
+## 2026-11-20 (tarde) · ¿Los 0 comentarios son reales? Sí. Los 0 seguidores, no. Puente a la venta y cupo a reels ordenados
+Orden de dirección general (Byron: «la idea es no depender de pauta»). Comprobado hoy contra la API de Instagram (Graph v22.0, mismo
+token que el CRM):
+| Qué | Instagram dice | El CRM tenía | Veredicto |
+|---|---|---|---|
+| Comentarios, 3 reels con más alcance por cuenta | 321: 0, 0 y 0 (2.199, 1.750 y 1.588 de alcance) · Byron: 0 (1.269) · AiUDA: 0, 0 y 0 (1.079, 423 y 146) | Lo mismo | **Real** |
+| Comentarios de la cuenta, del 13-nov a hoy (`comments`, total) | 321: 7 · Byron: 0 · AiUDA: 0 | 321: 5 | Real (diferencia chica) |
+| Comentarios en todas las piezas desde el 6-nov | 3: «Edificio» (321, 19-nov), «Contenedor» (Byron, 8-nov), «Betia pues esa comida tiene fin o no?» (321, 18-nov) | — | **Los 2 con palabra fueron respondidos** en público y por privado; el comentario sin palabra quedó sin respuesta |
+| Seguidores nuevos, del 13 al 20-nov (`follower_count` por día) | **321 +27 · Byron +10 · AiUDA 0** (total: 7.357 · 2.702 · 1.630) | 0 por pieza | **Falla de medición:** los reels no traen «seguidores» por pieza en la API; hay que leerlos por cuenta y por día |
+| Toques al enlace del perfil, 13-nov a hoy | 0 en las tres | — | Real |
+**Lectura:** el problema no es la medición, es que el contenido no pide nada que la gente quiera hacer. 321 llega a ≈ 26.000 personas
+en la semana y recibe 7 comentarios. Y AiUDA no sumó ni un seguidor.
+
+**Prueba real del agente en las 3 cuentas:** no puedo hacerla. Comentar desde una cuenta es una acción en redes que no hago; la tiene
+que hacer Byron o alguien con otra cuenta (un comentario con KIT en AiUDA, con KIT en Byron y con TERRENO en 321). Lo que sí está
+comprobado en datos: los 2 comentarios con palabra de este mes recibieron respuesta pública y mensaje privado.
+
+**Órdenes dadas (CONTENIDO, para la agenda del 21-nov):** en 321, cada reel de plantas cierra con una oferta concreta («¿Tienes terreno?
+Escribe PLANOS y te digo qué casa te cabe»; mientras PLANOS no esté aprobado, va con TERRENO). AiUDA y Byron cierran con REELS o KIT y
+muestran un reel real del kit. Cupo a reels: Byron 7 reels, 1 carrusel y 3 clips; AiUDA 9 reels, 1 carrusel y 4 clips; 321 sin cambio;
+total 45. Historias de Byron y AiUDA, 1 al día cada una. Plan Ultra ≤ ~99 %: si se pasa, primero sale el reel en observación de 321.
+**Pedido a atribución** (en su HANDOFF): leer los seguidores nuevos por cuenta y por día (`follower_count`) para el embudo.
+
 ## 2026-11-20 · Meta del orgánico = CONVERSACIONES (pauta apagada). Foto del embudo, regla de cupos y órdenes dadas
 Orden de dirección general (Byron, 20-nov: pauta «todavía no»). Hubo 29 leads del 10 al 12-nov con pauta; desde el 13-nov, uno al día o
 menos. Mientras no haya pauta, el orgánico se mide por conversaciones, no por alcance.

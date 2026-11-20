@@ -5,6 +5,10 @@
 > Área: Marketing. Reglas que mandan: A (ayuda en `glosario.ts`), B (`<Lecturas>`), C (ningún número lo escribe un modelo),
 > D (lenguaje de usuario), H (escrituras en lote), nada sale a clientes ni a Meta sin el «dale», el agente de WhatsApp no cambia sin aprobación.
 
+## 2026-11-20 (tarde) · Pedido del plan estratégico: seguidores por cuenta y por día en el embudo
+Comprobado contra Instagram: los reels no traen «seguidores» por pieza en la API (salen 0 o vacío). Por cuenta sí: `follower_count`
+(period=day) dio del 13 al 20-nov: 321 +27, Byron +10, AiUDA 0. Sumar esa fila al embudo diario de las 18:00, por cuenta.
+
 ## 2026-11-20 · Orden del plan estratégico: embudo diario de conversaciones en el dashboard (dirección general; LEER al arrancar)
 > La pauta sigue apagada y el orgánico se mide por conversaciones. Foto de partida (13→20-nov): ≈ 143 piezas → 2 comentarios con
 > palabra (ECUADOR, EDIFICIO) → WhatsApp desde pieza «sin dato» → 5 leads, 0 con pieza. Detalle en `plan-estrategico.md` §«2026-11-20».
