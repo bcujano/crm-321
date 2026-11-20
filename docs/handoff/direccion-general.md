@@ -10,6 +10,39 @@
 
 ---
 
+## 2026-11-20 (noche) — Decisión de Byron: la palabra clave deja de ser obligatoria; lo obligatorio es la intención
+
+**Byron (textual):** «quiero que sea obligatoria la palabra clave solo si el contenido amerita… una noticia no sé si debería tener
+palabra clave, tal vez funcione mejor pedir que comente qué opina, cómo le afecta… palabras clave solo en piezas que regalan o entregan
+algo, todo debe tener intención planificada… ¿para qué? ¿cómo? ¿cómo mido?»
+
+**Regla nueva (reemplaza «sin palabra no se aprueba» de 1aabf23c/a59defd9):** ninguna pieza se aprueba sin **intención**. La palabra
+clave es una de cinco intenciones, solo para piezas que entregan algo.
+
+| Intención | Para qué | Cómo cierra la pieza | Cómo se mide (`metricas_piezas`, por 1.000 de alcance) |
+|---|---|---|---|
+| **Captar** | conversación privada → lead → venta | regala/entrega algo concreto + palabra clave («Comenta KIT y te lo mando») | comentarios con palabra, mensajes privados enviados, leads con `pieza_codigo`, cobros |
+| **Conversar** | que el algoritmo empuje y la gente se exprese (noticias, opinión, polémica sana) | pregunta abierta: «¿cómo te afecta?», «¿tú qué harías?» | `comentarios` |
+| **Guardar** | valor de referencia (plantas, medidas, guías) | «Guárdalo para cuando diseñes tu casa» | `guardados` |
+| **Compartir** | alcance nuevo | «Envíaselo a quien está por construir» | `compartidos` |
+| **Seguir** | audiencia propia (series, partes) | «Sígueme para la parte 2» | seguidores nuevos de la cuenta el día de la pieza (por cuenta, no por pieza: Instagram no lo da por pieza) |
+
+Cada pieza guarda en `parametros`: intención, cierre usado y la meta (la mediana de su cuenta+tipo+intención). Una pieza sin intención
+no se aprueba; una pieza «Captar» sin palabra registrada y sin entregable tampoco. Una pieza que no es «Captar» **no** lleva palabra.
+
+**Revisión:** cada lunes, por cuenta e intención: piezas, mediana de su métrica, mejor y peor. Lo que queda bajo la mediana 2 semanas
+seguidas cambia de cierre o de intención; lo que la supera se repite. Se ve en el dashboard (no en la campana).
+
+**Órdenes (2026-11-20 noche):**
+- **Plan estratégico:** proponer a Byron la mezcla de intenciones por cuenta (qué % de cada una en 321, Byron y AiUDA) con los datos que
+  hay, el cierre tipo de cada estilo (ej. noticias → Conversar; plantas → Guardar o Captar con PLANOS/TERRENO; kit → Captar con KIT) y
+  la tabla semanal. Byron decide la mezcla.
+- **CONTENIDO:** cambiar la regla de aprobación de «palabra obligatoria» a «intención obligatoria» (palabra solo en Captar), guardar
+  intención/cierre en cada pieza y aplicar la mezcla cuando Byron la apruebe. Mientras tanto: noticias cierran con pregunta, sin palabra.
+- **Atribución (dashboard):** tabla por intención con la métrica de cada una por 1.000 de alcance.
+
+---
+
 ## 2026-11-20 (mediodía) — Estado y decisión: pauta sigue apagada; el orgánico tiene que dar conversaciones
 
 LEER si trabajas en contenido, pauta o agentes.
