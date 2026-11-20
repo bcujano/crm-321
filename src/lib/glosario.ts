@@ -2580,7 +2580,7 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   turnos_produccion: {
     titulo: 'Turnos de publicación',
-    que_es: 'A qué hora sale cada día un reel o un carrusel de la cuenta y qué estilos rotan en ese turno.',
+    que_es: 'A qué hora sale cada día un reel, un carrusel o una historia de la cuenta y qué estilos rotan en ese turno. La historia es una sola lámina vertical (9:16) con los estilos de carrusel y pide responder la palabra clave.',
     de_donde: 'Los pones en la ficha de la marca o en Producción continua. Solo aparecen los estilos aprobados que sirven a esa cuenta.',
     efecto: 'Con la producción encendida, la fábrica encarga una pieza por turno para los próximos días.',
     ejemplo: '18:00 · reel · Interfaz nocturna y Dúo de pizarra: cada día sale uno, alternando.',

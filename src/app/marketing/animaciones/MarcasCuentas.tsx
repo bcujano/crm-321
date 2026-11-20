@@ -15,7 +15,7 @@ import { toast } from '@/lib/toast'
 import { lecturasMarcas } from '@/lib/lecturas-marcas'
 import { claveLinea } from '@/lib/marketing/alta-marca'
 
-interface Turno { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[]; lineas?: string[] }
+interface Turno { hora: string; tipo: 'reel' | 'carrusel' | 'historia'; estilos: string[]; lineas?: string[] }
 interface MarcaApi {
   id: string; nombre: string; publica: boolean; cuenta: string; logo_url: string
   identidad: { rol: string; corto: string; lineas: string[]; lineas_desc: Record<string, string>; whatsapp: string; nombra: string[]; no_nombra: string[]; no_ofrece: string[] }
@@ -226,16 +226,16 @@ export function MarcasCuentas({ items, alGuardar }: { items: { tipo: string; con
             <Etiqueta t="Pilares (los temas de los que habla la cuenta)"><textarea rows={3} className={campo} value={f.pilares} onChange={(e) => set({ pilares: e.target.value })} /></Etiqueta>
             <Etiqueta t="Público (a quién le habla)"><input className={campo} value={f.publico} onChange={(e) => set({ publico: e.target.value })} /></Etiqueta>
             <div>
-              <p className="mb-1 text-[11px] text-text-muted">Turnos (hora de Quito · reel o carrusel · estilos que rotan) <Ayuda termino="turnos_produccion" /></p>
+              <p className="mb-1 text-[11px] text-text-muted">Turnos (hora de Quito · reel, carrusel o historia · estilos que rotan) <Ayuda termino="turnos_produccion" /></p>
               {f.turnos.map((t, i) => {
-                const estilos = (datos.estilos || []).filter((e) => e.kit === t.tipo && (!e.cuentas.length || (editando !== 'nueva' && e.cuentas.includes(editando!))))
+                const estilos = (datos.estilos || []).filter((e) => e.kit === (t.tipo === 'historia' ? 'carrusel' : t.tipo) && (!e.cuentas.length || (editando !== 'nueva' && e.cuentas.includes(editando!))))
                 return (
                   <div key={i} className="mb-1 grid gap-1 rounded-lg border border-border bg-white p-2 sm:grid-cols-[90px_110px_1fr_auto]">
                     <input type="time" className={campo} value={t.hora} onChange={(e) => turno(i, { hora: e.target.value })} />
-                    <select className={campo} value={t.tipo} onChange={(e) => turno(i, { tipo: e.target.value as Turno['tipo'], estilos: [] })}><option value="reel">Reel</option><option value="carrusel">Carrusel</option></select>
+                    <select className={campo} value={t.tipo} onChange={(e) => turno(i, { tipo: e.target.value as Turno['tipo'], estilos: [] })}><option value="reel">Reel</option><option value="carrusel">Carrusel</option><option value="historia">Historia (9:16, estilos de carrusel)</option></select>
                     <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto">{estilos.map((e) => <label key={e.id} className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] ${t.estilos.includes(e.id) ? 'border-accent text-accent' : 'border-border'}`}>
                       <input type="checkbox" className="h-3 w-3" checked={t.estilos.includes(e.id)} onChange={(x) => turno(i, { estilos: x.target.checked ? [...t.estilos, e.id] : t.estilos.filter((y) => y !== e.id) })} /> {e.nombre}</label>)}
-                      {!estilos.length && <span className="text-[10px] text-amber-700">No hay estilos de {t.tipo} aprobados para esta cuenta.</span>}</div>
+                      {!estilos.length && <span className="text-[10px] text-amber-700">No hay estilos de {t.tipo === 'historia' ? 'carrusel' : t.tipo} aprobados para esta cuenta.</span>}</div>
                     <button type="button" onClick={() => set({ turnos: f.turnos.filter((_, k) => k !== i) })} className="self-start text-red-600" aria-label="Quitar turno"><Trash2 size={13} /></button>
                   </div>)
               })}

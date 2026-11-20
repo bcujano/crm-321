@@ -13,7 +13,11 @@ import { conPalabrasDelCatalogo, listarRecursos } from '@/lib/marketing/recursos
 
 // prueba: estilos en prueba en este turno (Byron, 2026-11-11: «probar si funciona cada estilo 3-4 pruebas, se optimiza con base en resultados y
 // si no funciona se archiva»). 1 de cada 3 turnos toma el estilo en prueba con menos piezas hasta que cada uno llega a PRUEBAS_POR_ESTILO.
-export interface TurnoProduccion { hora: string; tipo: 'reel' | 'carrusel'; estilos: string[]; lineas?: Linea[]; prueba?: string[] }
+// Historia (Byron, 2026-11-20: «sí tenemos fábrica de historias»): la Fábrica de carruseles la dibuja en 9:16, una sola lámina, y sale como
+// historia de Instagram (y de la página de Facebook). Sus estilos son los de carrusel. En la agenda la fila es tipo «story».
+export type TipoTurno = 'reel' | 'carrusel' | 'historia'
+export const tipoFila = (t: TipoTurno) => (t === 'historia' ? 'story' : t)
+export interface TurnoProduccion { hora: string; tipo: TipoTurno; estilos: string[]; lineas?: Linea[]; prueba?: string[] }
 export const PRUEBAS_POR_ESTILO = 4
 /** Ficha de uso de un estilo (la aprueba Byron; vive en el estilo: contenido.uso). `marcas` va por id de marca. */
 export interface UsoEstilo { que_es?: string; emocion?: string; habla?: string; entrega?: string; para?: string; duracion?: string; v2?: string
@@ -48,7 +52,7 @@ export interface PalabraDestino { palabra: string; destino: string; entregable?:
 /** Encargo del plan estratégico (2026-11-16). Vale entre `desde` y `hasta` (YYYY-MM-DD de Quito), en los turnos de esa `hora`/`tipo` (sin el
  *  campo, todos). `fechas`: solo esos días; si no, 1 de cada `cada` días contados desde `desde` (1 = todos). `estilo`: ese estilo aprobado
  *  en vez del de la rotación. `texto`: lo que la pieza tiene que hacer; manda sobre el tema libre. */
-export interface EncargoPlan { desde: string; hasta: string; hora?: string; tipo?: 'reel' | 'carrusel'; fechas?: string[]; cada?: number; estilo?: string; texto?: string; orden?: string
+export interface EncargoPlan { desde: string; hasta: string; hora?: string; tipo?: TipoTurno; fechas?: string[]; cada?: number; estilo?: string; texto?: string; orden?: string
   // Material que la pieza debe mostrar (kit de $25, 2026-11-19: reels reales hechos con el kit); el motor los descarga a assets/biblioteca/
   adjuntos?: { tipo: string; nombre: string; url: string; texto?: string }[]
   // 'manual': la pieza espera el «dale» de Byron aunque la cuenta tenga aprobación automática (lo que vende un producto)
@@ -110,15 +114,16 @@ export function contextoMarca(m: Marca, linea: Linea | undefined, temasHechos: s
 }
 
 /** Los parámetros de fábrica de una pieza de producción (reel con HyperFrames o carrusel), sin el tema. */
-export function parametrosBase(m: Marca, tipo: 'reel' | 'carrusel', estilo: string, herramienta: string): Record<string, unknown> {
+export function parametrosBase(m: Marca, tipo: TipoTurno, estilo: string, herramienta: string): Record<string, unknown> {
   const pr = m.contenido.produccion!, red = m.contenido.redes!
   return {
-    origen: 'tema', motor: 'estudio', herramienta, motor_imagen: tipo === 'carrusel' ? 'carrusel' : 'hyperframes', estilo,
+    origen: 'tema', motor: 'estudio', herramienta, motor_imagen: tipo === 'reel' ? 'hyperframes' : 'carrusel', estilo,
     imagenes: 'codigo', nivel: 'estandar',   // sin duracion_s: la duración la da el estilo (su referencia); el motor usa 30 s solo si el estilo no la tiene etiquetas: ['organico'], cuenta_ig: red.ig_id, ...(red.pagina_id ? { pagina_id: red.pagina_id } : {}),
-    estrategia: { objetivo: pr.objetivo === 'libre' ? '' : pr.objetivo || 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: 'comentar' },
+    estrategia: { objetivo: pr.objetivo === 'libre' ? '' : pr.objetivo || 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: tipo === 'historia' ? 'responder' : 'comentar' },
     // Co-publicación (Byron, 2026-11-08): cuentas de Instagram invitadas a cada pieza de esta marca (hasta 3; cada una acepta en su app)
     ...(red.colaboradores?.length ? { colaboradores: red.colaboradores.map((x) => x.replace(/^@/, '').trim().toLowerCase()).filter((x) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
     ...(tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8', cuenta_nombre: m.nombre } : {}),
+    ...(tipo === 'historia' ? { solo_local: true, formato: '9:16', laminas: '1', cuenta_nombre: m.nombre } : {}),
     ...(pr.personajes?.[estilo]?.length ? { personajes: pr.personajes[estilo].slice(0, 3) } : {}),
     // La PC deja que estas palabras se repitan y exige una de ellas (motor: estudio_local._frescos, agente.escribir_entregables, revision)
     ...(pr.palabras_clave?.length ? { palabras_permitidas: pr.palabras_clave.map((x) => ({ palabra: x.palabra.toUpperCase(), destino: x.destino })) } : {}),
@@ -126,8 +131,8 @@ export function parametrosBase(m: Marca, tipo: 'reel' | 'carrusel', estilo: stri
 }
 
 /** La fila de publicaciones_programadas de una pieza de producción. */
-export const filaPieza = (m: Marca, tipo: 'reel' | 'carrusel', cuando: Date, p: Record<string, unknown>) => ({
-  origen: 'ia', estado: 'por_generar', linea: 'marca_personal', tipo, fecha_programada: cuando.toISOString(),
+export const filaPieza = (m: Marca, tipo: TipoTurno, cuando: Date, p: Record<string, unknown>) => ({
+  origen: 'ia', estado: 'por_generar', linea: 'marca_personal', tipo: tipoFila(tipo), fecha_programada: cuando.toISOString(),
   plataformas: tipo === 'carrusel' ? ['instagram'] : ['instagram', 'facebook'], propiedad_source: 'marca_personal', propiedad_id: 'marca_personal',
   propiedad_nombre: m.nombre, parametros: p, requiere_aprobacion: true, ...(m.empresa_id ? { empresa_id: m.empresa_id } : {}) })
 
@@ -189,7 +194,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const cuando = enQuito(dia, t.hora)
         if (cuando.getTime() < ahora + MARGEN_H * 3600e3) continue
         // ¿Ya hay una pieza de este tipo a esta hora (±45 min) en esta cuenta?
-        if (delDia.some((a) => a.tipo === t.tipo && Math.abs(new Date(a.fecha_programada).getTime() - cuando.getTime()) <= 45 * 60e3)) continue
+        if (delDia.some((a) => a.tipo === tipoFila(t.tipo) && Math.abs(new Date(a.fecha_programada).getTime() - cuando.getTime()) <= 45 * 60e3)) continue
         // Estilo: aprobado, en rotación por día y sin repetir el mismo día en la cuenta
         const usados = new Set(delDia.map((a) => a.estilo))
         const lista = t.estilos.filter((e) => aprobados.has(e) && estiloPara(e, m.id))
@@ -230,11 +235,11 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
         // Radar con el mismo peso (Byron, 2026-11-11): un turno toma primero un guardado y el siguiente primero una idea del Radar; si una
         // fuente no tiene nada, se usa la otra.
-        const buscarGuardado = () => m.contenido.cuenta ? siguienteGuardado(db, { cuentaMarca: m.contenido.cuenta, marcaId: m.id, lineas: linea ? [linea] : lineasMarca, tipo: t.tipo, excluir: usosGuardados.map((u) => u.guardado_id) }) : Promise.resolve(null)
+        const buscarGuardado = () => m.contenido.cuenta ? siguienteGuardado(db, { cuentaMarca: m.contenido.cuenta, marcaId: m.id, lineas: linea ? [linea] : lineasMarca, tipo: t.tipo === 'reel' ? 'reel' : 'carrusel', excluir: usosGuardados.map((u) => u.guardado_id) }) : Promise.resolve(null)
         const radarPrimero = kTurno % 2 === 1
-        let idea = radarPrimero ? siguienteIdeaRadar(ideasRadar, t.tipo, radarUsadas) : null
+        let idea = radarPrimero ? siguienteIdeaRadar(ideasRadar, t.tipo === 'reel' ? 'reel' : 'carrusel', radarUsadas) : null
         const g = idea ? null : await buscarGuardado()
-        if (!g && !idea) idea = siguienteIdeaRadar(ideasRadar, t.tipo, radarUsadas)
+        if (!g && !idea) idea = siguienteIdeaRadar(ideasRadar, t.tipo === 'reel' ? 'reel' : 'carrusel', radarUsadas)
         if (g) Object.assign(p, { adjuntos: [...((p.adjuntos as unknown[]) || []), adjuntoDeGuardado(g)], recrear_referencia: true, guardado_id: g.id })
         // Tema y dibujo alineados (Byron, 2026-11-11: «si el tema y el estilo se alinean con mis marcas, ¿lo vuelves a diluir?»): si ya hay un
         // estilo aprobado sacado de la cuenta del guardado, la pieza usa ESE estilo, no el de la rotación.
@@ -246,7 +251,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
         filas.push(filaPieza(m, t.tipo, cuando, p))
         if (g) usosGuardados.push({ guardado_id: g.id, pieza_id: '' })
-        delDia.push({ fecha_programada: cuando.toISOString(), tipo: t.tipo, cuenta: ig, estilo: String(p.estilo || estilo) })
+        delDia.push({ fecha_programada: cuando.toISOString(), tipo: tipoFila(t.tipo), cuenta: ig, estilo: String(p.estilo || estilo) })
         cupo--
       }
     }
