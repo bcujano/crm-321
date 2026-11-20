@@ -8,6 +8,13 @@
 
 ---
 
+## 2026-11-19 (noche, 5) · 45 al día CARGADO por CONTENIDO (comprobado en main, 98e9ad3f)
+Cargado el 19-nov a las 20:20 (Ecuador): 321 9 reels y 6 carruseles (con las noticias), AiUDA 6 y 4, Byron 5 y 3; 30 piezas en la cola de
+la PC; el cron corre 4 veces al día. **Primer día completo: 21-nov** (el corte de 7 días cubre 21–27 nov y va en la revisión del 30-nov).
+El plan Ultra estaba en 36 % el 19-nov. Clips y yapping: 0 (falta material de Byron). **Límite:** AiUDA y Byron tienen tantos estilos de
+reel como turnos, así que cada estilo sale todos los días y no hay margen para la anti-repetición ni para cortar uno flojo. Byron tiene
+que asignarles más estilos (Biblioteca → Estilos → «Solo en…»). En la revisión del 23-nov: ver si los estilos que se repiten a diario bajan.
+
 ## 2026-11-19 (noche, 4) · Byron aprobó la opción (c): 45 al día y luego 55 (LEER en la revisión de los lunes)
 Byron, vía dirección general, textual: «Sí, 45 y luego 55». Desde ya 45 al día a $0 (20 reels, 13 carruseles, 12 clips o yapping); se sube
 a 55 con clips y yapping cuando haya material. Reparto cargado: **321 20 · AiUDA 14 · Byron 11** (proporcional a 25/18/12). La alerta
