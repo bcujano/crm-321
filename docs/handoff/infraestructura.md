@@ -5,6 +5,16 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-19 (20:15) · Aviso de la sesión de seguimientos: iAgente 321 INMO V2 pasa a Claude (orden de Byron vía dirección general)
+
+- **Workflow:** `kdtUTHuszghCNPQ1`. **Respaldo previo:** versión 1ab66dfc, completa en `get_workflow_details`.
+- **Único cambio:** nodo nuevo «Claude Arqui» (Anthropic, credencial «Anthropic 321crm», `claude-sonnet-5-5`), conectado como modelo de «Agente Arqui 321».
+- «OpenAI Arqui» quedó desconectado en el lienzo.
+- **Publicado:** versión activa **dfa1d6e5**.
+- **Para volver atrás:** publicar 1ab66dfc.
+- **Sigue con OpenAI:** «OpenAI Vision» y «Transcribir Audio».
+- Detalle en `docs/handoff/agente-whatsapp.md`, sección «2026-11-19 (9)».
+
 ## 2026-11-19 (noche) · Menos despliegues en Vercel (orden de dirección general; Byron: «consolida y manda de tanto en tanto»)
 
 **Incidente encontrado y arreglado (23c9f417):** producción estaba **trabada desde las 14:43** (39 commits sin desplegar, ~20

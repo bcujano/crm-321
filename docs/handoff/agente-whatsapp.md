@@ -30,6 +30,24 @@
   - Vanesa Triana (Nono) → en negociación, «qué le falta para firmar».
 - **Pendiente con Byron:** el valor de Nono. La ficha dice $32.000, la cotización guardada da $23.000 y la propuesta final es de $28.000. Ya se le preguntó.
 
+## 2026-11-19 (9) — Agente de WhatsApp de 321 (n8n) con Claude; agente de redes con Sonnet (c13c6fae)
+
+**n8n · iAgente 321 INMO V2 (`kdtUTHuszghCNPQ1`):**
+- **Respaldo previo:** versión activa 1ab66dfc, guardada completa en el scratchpad de la sesión (`respaldo-n8n-agente321-pre-claude.json`) y en el historial de versiones de n8n.
+- **Cambio, solo en el modelo:**
+  - Nodo nuevo «Claude Arqui» (Anthropic Chat Model 1.6): credencial «Anthropic 321crm» (`Wb4cFWuf7VOWHyDf`), `claude-sonnet-5-5`, máximo 1.500 tokens, sin razonamiento extendido, caché de 5 min.
+  - Conectado como modelo de «Agente Arqui 321». Nada más cambió: prompt, herramientas, memoria y supervisor siguen iguales.
+- **Respaldo de OpenAI:** el nodo «Agente Arqui 321» (versión 1.7) no admite un modelo de respaldo automático. «OpenAI Arqui» quedó en el lienzo, desconectado; para volver se reconecta (o se publica la versión 1ab66dfc).
+- **Publicado:** versión activa **dfa1d6e5**, el 19-nov a las 20:15 de Quito.
+- **Por qué no respondía:** la última falla real fue a las 11:20 (el mensaje de Cristian), error «OpenAI: Rate limit reached · no credits remaining».
+- **Prueba:** el mismo prompt con Sonnet 5.5 ya se probó con conversaciones reales (secciones (7) y (8)).
+  - Dentro de n8n no hubo cómo probar sin enviar: `test_workflow` simula los nodos con credencial, incluido el modelo.
+  - **Falta ver la primera ejecución real:** desde las 15:30 no ha entrado ningún mensaje. Lo más rápido es que Byron escriba desde su teléfono al número de 321.
+- **Siguen con OpenAI** (fallarán mientras no haya crédito): «OpenAI Vision», que describe las imágenes que mandan, y «Transcribir Audio» (Whisper). Pasar Vision a Claude es el mismo cambio; el audio no tiene equivalente en Claude.
+- **No se escribió a Cristian, Marcelo ni Francisco.**
+
+**Agente de redes (`api/meta/responder`):** pasa a Sonnet 5.5, aprobado por Byron. Con lo medido, un comentario cuesta unos $0,005, frente a $0,0003 con Haiku; con el volumen actual son centavos al mes.
+
 ## 2026-11-19 (8) — Presentación como asistente IA, como la pidió Byron (3a3fc540, 505559ff)
 
 **Lo que pidió Byron (vía dirección general):**
