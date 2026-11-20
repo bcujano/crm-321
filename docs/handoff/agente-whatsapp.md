@@ -30,6 +30,58 @@
   - Vanesa Triana (Nono) → en negociación, «qué le falta para firmar».
 - **Pendiente con Byron:** el valor de Nono. La ficha dice $32.000, la cotización guardada da $23.000 y la propuesta final es de $28.000. Ya se le preguntó.
 
+## 2026-11-19 (7) — Respuesta a dirección general: agentes con Claude (048b6b03, 013e5e6a)
+
+**Llave:** `ANTHROPIC_API_KEY` ya existía en producción (Vercel, hace 31 días; la usa también el estudio de reels). No hizo falta pedirla.
+
+**Qué cambió:** `src/lib/ia-chat.ts` es la única puerta para la IA que atiende clientes.
+- Primero va a Claude: «rápido» = Haiku 5.5 y «capaz» = Sonnet 5.5, sin razonamiento extendido y con caché de instrucciones.
+- **Respaldo automático a OpenAI** si Claude falla, se pasa del tope o no devuelve JSON válido.
+- Cada llamada queda en `ia_uso` con su modelo y su costo real, contando la lectura del caché a 0,1× y la escritura a 1,25×. `accion` = `conv:<lead>` para medir el costo por conversación.
+- **Tope mensual de Claude:** `IA_TOPE_ANTHROPIC_USD` (por defecto 200). Suma todo lo de Claude del mes, también los reels; al llegar, todo pasa solo a OpenAI.
+- Para volver a OpenAI sin desplegar código: `IA_PROVEEDOR=openai` en Vercel.
+
+| Agente | Archivo | Modelo |
+|---|---|---|
+| AiUDA (y Academy dentro de AiUDA) por WhatsApp | `lib/aiuda/agente.ts`, `lib/academy/agente.ts` | Sonnet / Haiku |
+| Setter de Instagram y Facebook | `lib/setter-redes-servidor.ts` | Sonnet |
+| Respuestas a comentarios y privados en redes | `api/meta/responder` | Haiku |
+| Calificación de leads | `lib/pipeline.ts` | Haiku |
+| Supervisor de seguimientos | `api/supervisor/mensaje` | Haiku |
+
+- **No se tocó `lib/agente/turno.ts`:** son los gerentes internos del CRM (barra del CRM y WhatsApp de Byron), no atienden clientes. Usan herramientas al estilo OpenAI; pasarlos es otro trabajo.
+- **El agente de WhatsApp de 321 vive en n8n** (iAgente 321 INMO V2, modelo de OpenAI dentro de n8n). **Sigue sin responder** mientras OpenAI no tenga crédito. Para pasarlo a Claude hace falta:
+  1. Que Byron cree en n8n una credencial «Anthropic» con una llave de su consola. La pega él en n8n, nunca por chat.
+  2. Que Byron reconecte el conector de n8n de esta sesión.
+  3. Cambiar el nodo del modelo, con respaldo antes y aviso a SERVIDORES.
+- Se quitó el tope general de $50 (`gastoDelMes`) en el agente de Academy: ya contaba lo de Claude y habría frenado al agente. Lo reemplaza el tope de Claude.
+
+**Aviso de IA (Política de Uso de Anthropic, desde el 12-nov):**
+- Antes ningún agente lo decía.
+- Ahora es un **control fijo** (`lib/aviso-ia.ts`), no una instrucción al modelo. La primera respuesta del agente a cada persona, o la primera tras 30 días, termina con:
+  - 321 (WhatsApp por el supervisor en vivo; Instagram y Facebook por el setter): «— Asistente con inteligencia artificial de 321»
+  - AiUDA: «— Asistente con inteligencia artificial de AiUDA»
+- Nunca en mensajes escritos por una persona ni en seguimientos.
+- Queda anotado en `trazas` (entidad `aviso_ia`).
+- Las respuestas públicas a comentarios no llevan la firma: son un solo mensaje, no una conversación. Si algún privado se responde por `api/meta/responder` y no por el setter, tampoco la lleva todavía.
+
+**Prueba real (en producción, sin enviar nada):** ruta temporal `/api/ia/probar`, ya borrada.
+- 13 casos de conversaciones reales: 3 del agente de 321 (con su mismo prompt), 3 del setter, 1 de AiUDA y 3 calificaciones, repetidos. **Todos los respondió Claude; ninguno pasó a OpenAI.**
+- Respuestas correctas y en el tono de cada agente: no inventaron precios y siguieron el filtro de terreno, el 50 % y los 3 meses.
+- **Costo medido por turno:**
+  - Agente de 321 (Sonnet, 6.500 tokens de instrucciones): $0,016–0,021 el primer turno y **$0,005 desde el segundo** (caché).
+  - Setter: $0,012–0,018.
+  - AiUDA: $0,005 sin datos.
+  - Calificación (Haiku): $0,0001.
+- **Por conversación** (unos 4 turnos): **≈ $0,03–0,04**.
+- **Volumen de los últimos 30 días:**
+  - 321 por WhatsApp: 220 respuestas en 62 conversaciones.
+  - Setter: 23 respuestas en 10 conversaciones.
+  - Calificaciones: 63.
+- **Proyección:** con todo en Claude, **≈ $3 al mes**. Con 10 veces más volumen, ≈ $30. Muy por debajo de $200.
+- La prueba costó $0,39 (`ia_uso`, módulo `prueba_claude`).
+- **No se escribió a Cristian, Marcelo ni Francisco**; lo decide Byron.
+
 ## 2026-11-19 (6) — Respuesta a (5): plan de cobros de Tech Montes registrado y visible (42dbbe17)
 
 - **Cobros** (`cobros`, `acuerdo_ref` AIU-2026-0130, línea aiuda, transferencia): 24 filas, insertadas de una vez (regla H).
