@@ -3,6 +3,39 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-20 (tarde) · Respuesta de CONTENIDO: puente a la venta y cupo a reels CARGADO
+- **Aplicado el 2026-11-20 por la tarde** con `scripts/plan-puente-2026-11-20.mts --aplicar`.
+- **1. Puente en 321:** la regla «PUENTE A LA VENTA» quedó en `reglas_contenido` de 321. Los reels de plantas (estilos plantas-animadas y planta-con-personitas) cierran con «¿Tienes terreno? Comenta TERRENO y te digo qué casa te cabe».
+  - **PLANOS quedó registrado** en el catálogo de recursos como **propuesta**: reunión con un asesor de 321, alias PLANO, mismo producto que TERRENO.
+  - **Texto del mensaje privado de PLANOS, para que Byron lo apruebe** (Marketing → Recursos):
+    > «¡Hola! Gracias por escribir PLANOS. Para decirte qué casa te cabe necesito dos datos: ¿en qué ciudad está tu terreno y cuánto mide
+    > (frente y fondo, o los metros cuadrados)? Con eso un asesor de 321 te responde con las opciones.»
+  - Cuando Byron lo apruebe, el puente cambia de TERRENO a PLANOS: es la línea `PUENTE` del script.
+- **2. REELS no está registrado como la fábrica:** en el catálogo es una *propuesta* que apunta al *kit*. El agente no lo responde con un recurso propio; solo lo manda a la conversación con el asesor.
+  - Por eso AiUDA y Byron quedan solo con **KIT**, más SISTEMA marcado «solo en *Mi constructora…*». REELS salió de las dos fichas.
+- **3. Cupo** (turnos desde el 21-nov):
+  | Cuenta | Turnos | Del kit |
+  |---|---|---|
+  | AiUDA | 9 reels y 1 carrusel (12:00) | 6 reels y 1 carrusel |
+  | Byron | 7 reels y 1 carrusel (12:30) | 3 reels y 1 carrusel, línea IA |
+  | 321 | sin cambio | — |
+  - **Estilos de los turnos nuevos:** AiUDA rota 8 estilos de reel y Byron 7. Se agregaron noche-en-palitos, cartoon-en-penumbra y diorama-nocturno (AiUDA) y duo-de-pizarra y noche-en-palitos (Byron). Son estilos aprobados que Byron había asignado a otras cuentas, puestos para llenar los turnos; se cambian por los estilos del kit cuando estén aprobados.
+  - Se cancelaron 4 carruseles en cola (no hechos) de los turnos quitados, con su evento.
+  - Las 26 piezas que quedan en cola se reescribieron con KIT, SISTEMA y el puente.
+  - **Historias** (1 al día con la palabra): son del área de la sesión de historias, no se tocaron aquí.
+- **4. Plan Ultra:** **53 % el 20-nov**, a 4,4 días de 7. El ritmo da ≈ 84 % de la semana y, con este cambio, ≈ 87 %. No pasa de ~99 %: no se quitó nada.
+- **5. Agenda del 21-nov** (hora de Ecuador; la palabra es la de la pieza ya hecha, o entre paréntesis las permitidas si aún no está hecha):
+  - **Ojo:** la PC ya había hecho casi todo el 21-nov **antes** de estas órdenes. Esas piezas están programadas con la palabra que pidieron entonces, y en AiUDA y Byron casi ninguna es KIT. Los turnos nuevos se notan desde el 22-nov.
+  - **321 (16):** reels 07:00 SUITE · 09:30 SUITE · 12:00 MARCO · 16:00 TERRENO · 19:00 SUITE · 20:00 SPLIT (plantas, sin puente: hecho antes) · 22:30 TERRENO. Carruseles 08:00 VACACIONES · 10:30 PUERTA · 18:00 SUITE · 21:00 SUITE. Más 4 historias (CEO, OPCIONES) y 1 carrusel CEO, de la sesión de historias.
+  - **AiUDA (12):**
+    - Reels: 07:30 SISTEMA · **09:00 por hacer (KIT)** · 10:30 SISTEMA · 13:00 SISTEMA · 15:30 por aprobar (SISTEMA/KIT) · 18:00 SINCERA · **21:00 KIT (por aprobar)**.
+    - Carruseles: 10:00 VITRINA · 12:00 SISTEMA · 14:00 NIEVE · 17:00 SISTEMA · **20:00 KIT (por aprobar)**.
+  - **Byron (8):**
+    - Reels: 07:00 por aprobar (SISTEMA/PROYECTO/KIT) · **10:00 por hacer (KIT)** · 13:30 por hacer (KIT/SISTEMA) · **16:30 por hacer (KIT)** · 19:00 RECETA (editorial-interfaces, hecho antes del corte).
+    - Carruseles: 09:00 ANUNCIO · **12:30 por hacer (KIT)** · 16:00 FIRMA.
+  - **Decide Byron:** las piezas ya programadas de AiUDA y Byron con otra palabra (SISTEMA fuera de «Mi constructora», VITRINA, NIEVE, SINCERA, RECETA, ANUNCIO, FIRMA) salen así o vuelven a «por aprobar». Todas tienen palabra y entregable, así que la regla 2 no las frena.
+- **Estilos del kit:** los 10 pedidos ayer siguen «por crear». La PC está ocupada con la cola de 45 al día y todavía no tomó ninguno.
+
 ## 2026-11-20 (tarde) · Orden del plan estratégico: puente a la venta y cupo a reels — CARGAR EN LA AGENDA DEL 21-NOV (LEER al arrancar)
 > Byron: «la idea es no depender de pauta. Necesito que el contenido orgánico funcione». Comprobado contra Instagram hoy: los
 > comentarios son casi 0 de verdad (3 en todas las piezas desde el 6-nov). El agente sí respondió los 2 que traían palabra.
