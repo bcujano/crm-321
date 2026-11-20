@@ -22,6 +22,17 @@
 - **Sesión nueva «Fábrica de clips y yapping»** (local_7c89caaa…): primero investigación con fuentes, después diseño para dirección,
   después construcción. Debe funcionar sin el plan de Claude.
 
+## 2026-11-19 (16) · Decisiones de Byron: agentes a Claude, 55 publicaciones al día, kit de reels de $25
+- **Agentes a la API de Anthropic** (Byron: «dale agentes con la API de $200»): orden a Seguimiento. OpenAI queda de respaldo y el
+  agente debe decir que es una IA (Política de Uso del 12-nov-2026). La llave la pone Byron en Vercel si no existe.
+- **Volumen:** Byron quiere el del 11-nov (verificado: 53 publicaciones ese día; 37 el 10-nov) todos los días, sin alertas de Meta;
+  TikTok por Zernio. Orden a Plan estratégico: unas 55 al día entre las cuentas, cada pieza en todas sus redes, límites oficiales
+  vigilados en el dashboard, capacidad del plan Ultra medida y lo que no quepa propuesto con su costo.
+- **Kit de reels con IA para inmobiliarias a $25** (como referencia, @proyecto_atom; sin copiar su marca): sesión «kit-reels-inmo»
+  (local_a2e4028b…). Diseño primero; Byron elige el formato. La fábrica completa sigue siendo el producto de AiUDA.
+- Clipping, yapping y modelo de viralidad: en `main` de los dos repos y encendidos en el estudio; probados con un video simulado de 72 s.
+  Falta el video largo real de Byron (`Material 321/Clipping`).
+
 ## 2026-11-19 (15) · Informe: volumen, plan de Claude y personajes (fuentes leídas el 19-nov)
 **Límites oficiales de publicación por API, por cuenta y por día:**
 - Instagram: la página oficial dice 100 y también 50 (se consulta `/<IG_ID>/content_publishing_limit`).
