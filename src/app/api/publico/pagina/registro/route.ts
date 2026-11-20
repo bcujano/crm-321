@@ -40,7 +40,12 @@ export async function POST(request: NextRequest) {
   const idioma = b.idioma === 'en' ? 'en' : 'es'
   const perfil: Perfil = PERFILES.includes(b.perfil) ? b.perfil : 'otro'
   const respuestas = normalizarRespuestas(b.respuestas)
-  const { califica, motivo } = calificar(perfil, respuestas, pagina.ajustes.cortes)
+  // Compra directa (producto de precio fijo, p. ej. el kit de reels): solo los datos para la compra. No pasa por el filtro del sistema
+  // ni por el código de WhatsApp (el pago confirma a la persona) y no cuenta como lead calificado.
+  const compra = /^[A-Z0-9_]{2,40}$/.test(String(b.compra || '')) ? String(b.compra) : null
+  const cal = calificar(perfil, respuestas, pagina.ajustes.cortes)
+  const califica = compra ? false : cal.califica
+  const motivo = compra ? `Compra directa: ${compra}` : cal.motivo
   const publicos = await datosPublicos(slug, vistaPrevia ? pagina.token_vista_previa : null)
   const wa = publicos?.whatsapp ? `https://wa.me/${publicos.whatsapp}?text=${encodeURIComponent(`${pagina.ajustes.mensaje_whatsapp} (Ref: P-${slug}-registro)`)}` : undefined
   if (vistaPrevia) return NextResponse.json({ ok: true, vista_previa: true, califica, motivo, wa })
@@ -59,7 +64,7 @@ export async function POST(request: NextRequest) {
 
   // Lead en el CRM. Notas = resumen «Campo: valor» (regla G); la etiqueta «aiuda» lo deja fuera de la cadencia de 321.
   const notas = [
-    ['Origen', 'Página personal de Byron'], ['Perfil', ETIQUETA_PERFIL[perfil]], ['Califica', califica ? 'Sí' : 'No'], ['Motivo', motivo],
+    ['Origen', 'Página personal de Byron'], ...(compra ? [['Quiere comprar', compra]] : [['Perfil', ETIQUETA_PERFIL[perfil]], ['Califica', califica ? 'Sí' : 'No'], ['Motivo', motivo]]),
     ['Quiere solucionar', solucionar], ['Empresa', datosSri?.razon_social || empresa], ['RUC', ruc ? `${ruc}${rucVerificado ? ' (verificado en el SRI)' : rucVerificado === false ? ' (no válido)' : ' (sin verificar)'}` : ''],
     ['Red', red], ['Campaña', t(utm.utm_campaign, 80)], ['Llegó por', t(b.origen, 40)],
   ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n')
@@ -68,7 +73,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const { lead, isNew } = await upsertLeadByPhone({
-      nombre, telefono, email, source, service_type: 'consultoria', servicio_detalle: `Sistemas IA · ${ETIQUETA_PERFIL[perfil]}`.slice(0, 200),
+      nombre, telefono, email, source, service_type: 'consultoria', servicio_detalle: (compra ? `Compra en la página · ${compra}` : `Sistemas IA · ${ETIQUETA_PERFIL[perfil]}`).slice(0, 200),
       notas, stage: 'nuevo', temperature: califica ? 'caliente' : 'tibio', agent_id: adm?.[0]?.id ?? undefined,
       anuncio_id: t(utm.utm_content, 25) || undefined, pieza_codigo: extraerCodigo(utm.utm_content) ?? undefined, pieza_via: 'enlace',
       // Solo al crear: a un lead que ya existe no se le cambian las etiquetas (podría sacarlo de su seguimiento de 321).
@@ -88,7 +93,7 @@ export async function POST(request: NextRequest) {
 
     // Código por WhatsApp solo si la plantilla está aprobada y configurada.
     let verificar = false
-    if (plantillaCodigo()) {
+    if (plantillaCodigo() && !compra) {
       const codigo = nuevoCodigo()
       await db.from('pagina_visitantes').update({ codigo_hash: hashCodigo(codigo, v.id), codigo_expira: new Date(Date.now() + VIGENCIA_MIN * 60_000).toISOString() }).eq('id', v.id)
       verificar = (await enviarCodigo(telefono, codigo, idioma)).ok
@@ -100,7 +105,8 @@ export async function POST(request: NextRequest) {
       await enviarEventoMeta({ evento: 'Lead', eventId, ...comun }).catch(() => undefined)
       if (califica) await enviarEventoMeta({ evento: 'LeadCalificado', eventId: `${eventId}-c`, ...comun }).catch(() => undefined)
       // Aviso interno a dirección: campana siempre; WhatsApp a Byron solo si califica.
-      await notificar({ nivel: califica ? 'importante' : 'info', departamento: 'ventas', titulo: `${califica ? 'Registro calificado' : 'Registro'} en tu página: ${nombre}`, detalle: `${ETIQUETA_PERFIL[perfil]} · ${motivo}${solucionar ? `\nQuiere: ${solucionar}` : ''}`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
+      // La compra directa avisa al pagar, no al dejar los datos.
+      if (!compra) await notificar({ nivel: califica ? 'importante' : 'info', departamento: 'ventas', titulo: `${califica ? 'Registro calificado' : 'Registro'} en tu página: ${nombre}`, detalle: `${ETIQUETA_PERFIL[perfil]} · ${motivo}${solucionar ? `\nQuiere: ${solucionar}` : ''}`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
     })
     // El pase abre las herramientas de prueba y las compras (se guarda en el navegador del visitante).
     return NextResponse.json({ ok: true, califica, verificar, visitante: verificar ? v.id : undefined, wa, pase: crearPase(v.id) })

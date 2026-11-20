@@ -26,6 +26,8 @@ const T = {
     noTitulo: 'Gracias por registrarte', noTexto: 'Abre tu kit de IA inmobiliaria y los demás regalos de la página, y mira los cursos de Academy.',
     agendar: 'Agendar por WhatsApp', cerrar: 'Cerrar', vista: 'Vista previa: no se guardó nada.',
     falta: 'Completa los campos marcados.',
+    compraTitulo: 'Tus datos para la compra', compraTexto: (n: string) => `Para entregarte ${n} a tu nombre. En el siguiente paso ves el total y pagas.`,
+    compraConsentimiento: 'Autorizo que me escriban por esta compra.', compraSeguir: 'Continuar al pago',
   },
   en: {
     titulo: 'Enter the 321 Operating System', paso: 'Step', de: 'of',
@@ -42,15 +44,18 @@ const T = {
     noTitulo: 'Thanks for signing up', noTexto: 'Open your AI real estate kit and the other gifts on the page, and check out the Academy courses.',
     agendar: 'Book on WhatsApp', cerrar: 'Close', vista: 'Preview: nothing was saved.',
     falta: 'Please fill in the highlighted fields.',
+    compraTitulo: 'Your details for this purchase', compraTexto: (n: string) => `So we can deliver ${n} in your name. Next you see the total and pay.`,
+    compraConsentimiento: 'I agree to be contacted about this purchase.', compraSeguir: 'Continue to payment',
   },
 }
 
-export default function Registro({ slug, vp, idioma, colores, cerrar, datosEnvio, alRegistrar }: {
-  slug: string; vp: string | null; idioma: Idioma; colores: ColoresRegistro; cerrar: () => void
+// Con «compra» (producto de precio fijo que se compra directo): solo los datos para la compra, sin el filtro del sistema; al terminar sigue al pago.
+export default function Registro({ slug, vp, idioma, colores, cerrar, datosEnvio, alRegistrar, compra }: {
+  slug: string; vp: string | null; idioma: Idioma; colores: ColoresRegistro; cerrar: () => void; compra?: { codigo: string; nombre: string }
   datosEnvio: () => Envio; alRegistrar: (r: { eventId: string; califica: boolean; pase?: string }) => void
 }) {
   const t = T[idioma]
-  const [paso, setPaso] = useState(1)
+  const [paso, setPaso] = useState(compra ? 3 : 1)
   const [perfil, setPerfil] = useState<Perfil | null>(null)
   const [r, setR] = useState<Record<string, string>>({})
   const [d, setD] = useState({ nombre: '', telefono: '', email: '', empresa: '', ruc: '', solucionar: '', consentimiento: false, sitio: '' })
@@ -74,11 +79,13 @@ export default function Registro({ slug, vp, idioma, colores, cerrar, datosEnvio
     try {
       const e = datosEnvio()
       const resp = await fetch('/api/publico/pagina/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, vp, idioma, perfil, respuestas: r, ...d, utm: e.utm, fbp: e.fbp, fbc: e.fbc, event_id: e.eventId, origen: e.origen }) })
+        body: JSON.stringify({ slug, vp, idioma, perfil, respuestas: r, ...d, compra: compra?.codigo, utm: e.utm, fbp: e.fbp, fbc: e.fbc, event_id: e.eventId, origen: e.origen }) })
       const j = await resp.json().catch(() => ({}))
       if (!resp.ok) throw new Error(j.error || 'Error')
       setRes(j)
       if (!j.vista_previa) alRegistrar({ eventId: e.eventId, califica: !!j.califica, pase: j.pase })
+      // Compra directa: quien abrió el registro lo cierra y abre el pago (en vista previa no hay pase: se muestra el cierre).
+      if (compra && j.pase) return
       setPaso(j.verificar ? 4 : 5)
     } catch (err) { setError(err instanceof Error ? err.message : 'Error') } finally { setEnviando(false) }
   }
@@ -93,14 +100,15 @@ export default function Registro({ slug, vp, idioma, colores, cerrar, datosEnvio
     } catch (err) { setError(err instanceof Error ? err.message : 'Error') } finally { setEnviando(false) }
   }
 
-  const total = 3
+  const total = compra ? 0 : 3
+  const titulo = compra ? t.compraTitulo : t.titulo
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label={t.titulo} onClick={cerrar}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label={titulo} onClick={cerrar}>
       <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl p-6 sm:max-w-lg sm:rounded-3xl" style={{ background: c.fondo, color: c.texto }} onClick={(e) => e.stopPropagation()}>
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <p className="text-xs" style={{ color: c.suave }}>{paso <= total ? `${t.paso} ${paso} ${t.de} ${total}` : ''}</p>
-            <h2 className="mt-1 text-2xl" style={{ fontWeight: 460, letterSpacing: '-0.02em' }}>{paso === 5 ? (res?.califica ? t.siTitulo : t.noTitulo) : t.titulo}</h2>
+            <h2 className="mt-1 text-2xl" style={{ fontWeight: 460, letterSpacing: '-0.02em' }}>{paso === 5 ? (res?.califica ? t.siTitulo : t.noTitulo) : titulo}</h2>
           </div>
           <button onClick={cerrar} aria-label={t.cerrar} className="p-2" style={{ color: c.suave }}><X size={20} /></button>
         </div>
@@ -134,7 +142,8 @@ export default function Registro({ slug, vp, idioma, colores, cerrar, datosEnvio
 
         {paso === 3 && (
           <div className="space-y-3">
-            {([['nombre', t.nombre, 'text', 'name'], ['telefono', t.telefono, 'tel', 'tel'], ['email', t.email, 'email', 'email'], ['empresa', t.empresa, 'text', 'organization'], ['ruc', t.ruc, 'text', 'off']] as const).map(([k, l, tipo, ac]) => (
+            {compra && <p className="text-sm" style={{ color: c.suave }}>{t.compraTexto(compra.nombre)}</p>}
+            {([['nombre', t.nombre, 'text', 'name'], ['telefono', t.telefono, 'tel', 'tel'], ['email', t.email, 'email', 'email'], ['empresa', t.empresa, 'text', 'organization'], ['ruc', t.ruc, 'text', 'off']] as const).filter(([k]) => !compra || (k !== 'empresa' && k !== 'ruc')).map(([k, l, tipo, ac]) => (
               <label key={k} className="block text-sm"><span style={{ color: c.suave }}>{l}</span>
                 <input type={tipo} autoComplete={ac} inputMode={k === 'ruc' ? 'numeric' : undefined} className="mt-1 min-h-[48px] w-full px-3 text-base" style={campo}
                   value={d[k]} onChange={(e) => setD({ ...d, [k]: e.target.value })} />
@@ -144,12 +153,12 @@ export default function Registro({ slug, vp, idioma, colores, cerrar, datosEnvio
             <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" value={d.sitio} onChange={(e) => setD({ ...d, sitio: e.target.value })} />
             <label className="flex items-start gap-2 pt-1 text-sm" style={{ color: c.suave }}>
               <input type="checkbox" className="mt-1 h-4 w-4" checked={d.consentimiento} onChange={(e) => setD({ ...d, consentimiento: e.target.checked })} />
-              <span>{t.consentimiento}</span>
+              <span>{compra ? t.compraConsentimiento : t.consentimiento}</span>
             </label>
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setPaso(2)} className="min-h-[48px] px-4 text-sm" style={{ color: c.suave }}>{t.atras}</button>
+              {!compra && <button onClick={() => setPaso(2)} className="min-h-[48px] px-4 text-sm" style={{ color: c.suave }}>{t.atras}</button>}
               <button onClick={enviar} disabled={enviando} className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 px-5 text-base disabled:opacity-60" style={boton}>
-                {enviando && <Loader2 size={16} className="animate-spin" />}{t.enviar}
+                {enviando && <Loader2 size={16} className="animate-spin" />}{compra ? t.compraSeguir : t.enviar}
               </button>
             </div>
           </div>

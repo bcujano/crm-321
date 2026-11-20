@@ -60,6 +60,8 @@ const nuevoId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().t
 export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo, borrador = false }: { d: DatosPublicos; vp: string | null; idiomaInicial: Idioma; producto?: ItemCatalogo; regalo?: string; borrador?: boolean }) {
   const [idioma, setIdioma] = useState<Idioma>(idiomaInicial)
   const [registro, setRegistro] = useState(false)
+  // Compra directa sin pase: registro corto (solo los datos para la compra) y al terminar sigue al pago de ese producto, sin el filtro del sistema.
+  const [compraPendiente, setCompraPendiente] = useState<string | null>(null)
   const [pase, setPase] = useState<string | null>(null)
   const [compra, setCompra] = useState<{ codigo: string; detalle: Record<string, unknown> } | null>(null)
   const [verCompras, setVerCompras] = useState(false)
@@ -108,7 +110,7 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo, 
 
   const kit: KitPagina = {
     d, vp, borrador, idioma, cambiarIdioma: setIdioma,
-    abrirRegistro: (origen) => { enviarEvento('clic_registro'); marcar('clic_registro', origen); origenRef.current = origen; setRegistro(true) },
+    abrirRegistro: (origen) => { enviarEvento('clic_registro'); marcar('clic_registro', origen); origenRef.current = origen; setCompraPendiente(null); setRegistro(true) },
     wa: (origen, mensaje) => ({
       href: `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(`${mensaje || d.mensajeWhatsapp} (Ref: P-${d.slug}-${origen})`)}`,
       target: '_blank', rel: 'noopener',
@@ -121,7 +123,21 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo, 
     pedir: (codigo) => {
       enviarEvento('clic_registro')
       marcar('lo_quiero', codigo)
-      if (!pase) { setRegistro(true); return }
+      if (!pase) {
+        // El diagnóstico gratis con IA pasa por el registro completo (califica). Lo demás se compra directo: solo los datos para la compra.
+        if (codigo !== DIAGNOSTICO_IA) { origenRef.current = codigo; setCompraPendiente(codigo) }
+        setRegistro(true); return
+      }
+      seguirPedido(codigo, pase)
+    },
+    lote: null,
+    bienvenida: {
+      visible: !bienvenidaUsada && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE'),
+      valor: Number(d.sueltos.find((x) => x.codigo === 'INFORME_LOTE')?.precio_unitario) || 0,
+      abrir: () => { marcar('regalo', 'bienvenida abierto'); setVerBienvenida(true) },
+    },
+  }
+  function seguirPedido(codigo: string, pase: string) {
       // Diagnóstico gratis con IA (doc 35 §21): se abre su formulario en CREATOR; al terminar vuelve aquí con su propuesta.
       if (codigo === DIAGNOSTICO_IA) {
         fetch('/api/publico/pagina/diagnostico', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'iniciar', pase, idioma }) })
@@ -141,14 +157,14 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo, 
         pixel('InitiateCheckout', nuevoId('chk'), { content_ids: [codigo], currency: 'USD' }); setCompra({ codigo, detalle: {} }); return
       }
       setPedido(codigo)
-    },
-    lote: null,
-    bienvenida: {
-      visible: !bienvenidaUsada && d.sueltos.some((x) => x.codigo === 'INFORME_LOTE'),
-      valor: Number(d.sueltos.find((x) => x.codigo === 'INFORME_LOTE')?.precio_unitario) || 0,
-      abrir: () => { marcar('regalo', 'bienvenida abierto'); setVerBienvenida(true) },
-    },
   }
+  // Terminó el registro corto de una compra directa: sigue al pago de lo que pidió.
+  useEffect(() => {
+    if (!compraPendiente || !pase || registro) return
+    setCompraPendiente(null)
+    seguirPedido(compraPendiente, pase)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compraPendiente, pase, registro])
   const dibujo = DIBUJOS[d.tema] || DIBUJOS.superhuman
   kit.lote = <HerramientaLote pase={pase} idioma={idioma} colores={dibujo.colores} informe={d.sueltos.find((x) => x.codigo === 'INFORME_LOTE')}
     registrarse={() => kit.abrirRegistro('lote')} comprar={(consulta) => { enviarEvento('clic_registro'); pixel('InitiateCheckout', nuevoId('chk')); setCompra({ codigo: 'INFORME_LOTE', detalle: consulta }) }} />
@@ -160,13 +176,16 @@ export default function PaginaPublica({ d, vp, idiomaInicial, producto, regalo, 
       {d.vistaPrevia && <div className="fixed left-1/2 top-[72px] z-[70] -translate-x-1/2 rounded-full bg-amber-400 px-4 py-1.5 text-center text-xs font-medium text-black shadow">Vista previa privada: la página no está publicada y el registro no guarda nada.</div>}
       {regalo ? <RegaloPagina k={kit} id={regalo} /> : producto ? <LandingProducto k={kit} x={producto} vp={vp} /> : <Tema k={kit} />}
       {registro && (
-        <Registro slug={d.slug} vp={vp} idioma={idioma} colores={dibujo.colores} cerrar={() => setRegistro(false)}
+        <Registro slug={d.slug} vp={vp} idioma={idioma} colores={dibujo.colores} cerrar={() => { setRegistro(false); if (!pase) setCompraPendiente(null) }}
+          compra={compraPendiente ? (() => { const y = [...d.sueltos, ...d.sistemas].find((z) => z.codigo === compraPendiente); return { codigo: compraPendiente, nombre: y ? (idioma === 'en' ? y.nombre_en : y.nombre_es) : compraPendiente } })() : undefined}
           datosEnvio={() => ({ origen: origenRef.current, utm: utm.current, fbp: cookie('_fbp'), fbc: cookie('_fbc') || (utm.current.fbclid ? `fb.1.${Date.now()}.${utm.current.fbclid}` : ''), eventId: nuevoId('reg') })}
           alRegistrar={({ eventId, califica, pase: p }) => {
             pixel('Lead', eventId); if (califica) pixel('LeadCalificado', `${eventId}-c`)
             marcar('registro', califica ? 'califica' : 'no califica')
             if (p) { setPase(p); try { localStorage.setItem(clavePase, p) } catch { /* sin almacenamiento */ } }
             if (p && new URLSearchParams(window.location.search).get('diagnostico')) { setRegistro(false); setVerDiagnostico(true) }
+            // Compra directa: se cierra el registro y el efecto de arriba abre el pago.
+            else if (p && compraPendiente) setRegistro(false)
           }} />
       )}
       {pedido && pase && d.sueltos.find((x) => x.codigo === pedido) && (

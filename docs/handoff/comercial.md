@@ -3,6 +3,25 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-19 (8) — Kit: «Lo quiero» va directo al pago (arreglo urgente, la prueba real de Byron terminó en WhatsApp)
+
+**Qué pasaba.** Quien llegaba sin haberse registrado antes (todo comprador nuevo) tocaba «Lo quiero» y le salía el registro de la
+página: «Entra al Sistema Operativo 321», tres pasos con tipo de cliente, ventas y comisiones (el filtro del sistema de $3.500), y al
+final WhatsApp. Mi prueba anterior no lo vio porque ese navegador ya tenía su pase de una prueba previa.
+
+**Qué cambió** (`PaginaPublica.tsx`, `Registro.tsx`, `api/publico/pagina/registro`):
+- Todo producto que se compra en la página (kit, ebooks, informes, visita, diagnóstico pagado, mentoría), sin pase, abre **«Tus datos
+  para la compra»**: nombre, WhatsApp, correo y la autorización. Al tocar **«Continuar al pago»** sigue solo a «¿Cuál te conviene?»
+  → resumen de $25 → formas de pago. Sin filtro, sin código por WhatsApp, sin pasar por WhatsApp.
+- Solo el **Diagnóstico gratis con IA** sigue con el registro completo (ahí sí se califica).
+- En el CRM el lead queda con «Quiere comprar: KIT_REELS_INMO», no como calificado, y sin aviso a la campana al dejar datos (avisa el pago).
+- Los botones «Regístrate» de la página siguen igual (el filtro es para el sistema).
+
+**Prueba como comprador** (servidor local contra la base real, Pixel bloqueado): celular (390 px) y computadora (1366 px), desde
+`/byroncujano/kit-reels-inmo?utm_source=instagram&utm_campaign=kit-reels` (el enlace de los reels) y desde la página → el formulario
+corto → «¿Cuál te conviene?» → resumen → formas de pago. En local solo sale transferencia porque la llave de PayPhone vive solo en
+producción; PayPhone se probó en producción tras el despliegue (abajo). Datos de prueba borrados.
+
 ## 2026-11-19 (7) — Kit Reels Inmo IA **publicado** (Byron: «publicamos el kit de $25»)
 
 LEER si vas a vender o promocionar el kit.
