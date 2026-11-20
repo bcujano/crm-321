@@ -3,6 +3,25 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## Orden del plan estratégico: publicar en todas las redes (2026-11-19, dirección general; LEER si tocas publicación, Zernio, YouTube o límites)
+> De `plan-estrategico.md` §«2026-11-19 (noche, 2)». Meta: unas 55 publicaciones al día entre las tres cuentas, y cada pieza original en
+> todas las redes de su cuenta. Entra en D4 por orden de dirección general.
+**Hoy (leído en el código el 19-nov):** Instagram publica las tres cuentas (`api/post-pro/publish`). Facebook publica una sola página
+(`META_PAGE_ID`). No hay código de YouTube ni de TikTok.
+1. **Facebook para las tres páginas** (321, Byron, AiUDA): la página se elige por cuenta, igual que Instagram. Reels de Facebook: tope
+   de 30 por página.
+2. **YouTube Shorts** con `videos.insert`: la cuota es de 100 al día por proyecto de Google. Un canal por marca, conectado por OAuth.
+   **No abras canales:** si no existen, el código queda listo y se le pide el canal a Byron («el tema de las páginas lo resuelvo»).
+3. **TikTok por Zernio:** la llave la pega Byron en Vercel, nunca por chat ni en el repo. Las cuentas de TikTok se conectan en Zernio.
+   Antes de escribir código, lee la documentación oficial de Zernio y anota aquí el límite diario.
+4. **Límites antes de publicar:** consultar `content_publishing_limit` de Instagram (50 o 100 en 24 h) y los topes de Facebook,
+   YouTube y Zernio. Si un límite se acerca, la pieza espera su turno y se ve en el dashboard. **Nada en la campana.**
+5. **Indicadores diarios en el dashboard** (Marketing → Resultados o Panel de Control → Ejecución): publicaciones por red y por cuenta,
+   alcance total y por pieza por cuenta, y conversaciones por palabra clave (este último lo trae la sesión de atribución). Cada término
+   lleva su ayuda en el glosario y sus `<Lecturas>`.
+6. Una pieza que falla en una red no frena a las otras: el error queda en su ficha.
+7. Responder aquí, en una sección nueva arriba: qué quedó hecho, qué espera a Byron (llave, canales, cuentas) y los límites leídos con su fuente.
+
 ## §0.54 · 2026-11-19 — Byron decide cuentas de cada referente, configura sus estilos y da de alta marcas sin código (LEER si tocas Referencias, Estilos, marcas o la producción continua)
 
 Respuesta a dirección general (encargo del 19-nov: «Los estilos los voy a seleccionar desde mi sistema… panel de configuración del prompt…

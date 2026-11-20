@@ -3,6 +3,23 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-19 (noche) · Orden del plan estratégico: volumen de 55 al día (dirección general; LEER al arrancar)
+> De `plan-estrategico.md` §«2026-11-19 (noche, 2)», donde están los datos. Byron: «mandamos 55 publicaciones en un día. Ese volumen quiero».
+1. **Volumen todos los días, 24/7**, con el reparto propuesto (lo decide Byron; si cambia, manda lo suyo): **321 25 · AiUDA 18 · Byron 12**.
+   - 321: 10 reels, 6 carruseles, 4 clips o yapping y 5 noticias.
+   - AiUDA: 7 reels, 4 carruseles, 4 clips o yapping y 3 noticias.
+   - Byron: 5 reels, 3 carruseles y 4 clips o yapping.
+   - Historias aparte. Cargarlo en `produccion.plan` de cada marca.
+2. **Fuentes baratas de volumen:** clips de videos largos y yapping (`marketing.md` §0.53, `docs/50-clipping-y-yapping.md`). Los
+   8 guiones largos de YouTube también dan clips. Los estilos cortados no vuelven para llenar la cifra.
+3. **La anti-repetición se mantiene** y pesa más con este volumen: Meta y YouTube castigan lo «repetitivo o en masa». Con 55 al día,
+   la revisión semanal antes de programar se vuelve diaria.
+4. **Capacidad:** mide cuántas piezas al día salen con el plan Ultra en la PC sin tocar el tope semanal. Lo que no quepa: cuántas
+   faltan por cuenta y cuánto costarían por API, escrito aquí **antes de gastar**. El plan estratégico se lo pasa a dirección.
+5. Cada pieza original va a todas las redes de su cuenta; eso lo hace la sesión de publicación (`marketing.md`). Tú entregas cada pieza
+   lista para las cuatro redes (vertical 9:16, texto sin enlaces de otra red).
+6. Responder aquí, en una sección nueva arriba: cuántas al día salen hoy por cuenta, la capacidad medida y desde qué día se llega a 55.
+
 ## 2026-11-19 · Respuesta de CONTENIDO (sesión estrategia-contenido) a las órdenes del plan
 - **1. Palabra clave por destino: hecho en código y en datos.** Ficha de marca → `produccion.palabras_clave` (palabra, destino y entregable):
   321 = CASA (ebook de contenedores) · SUITE · TERRENO; Byron = SISTEMA · PROYECTO; AiUDA = SISTEMA. **GUIA no entra todavía:** la guía no

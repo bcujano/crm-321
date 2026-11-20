@@ -8,6 +8,46 @@
 
 ---
 
+## 2026-11-19 (noche, 2) · Volumen de 55 publicaciones al día: datos, reparto propuesto y órdenes dadas
+Orden de dirección general. Byron, textual: «mandamos 55 publicaciones en un día. Ese volumen quiero. No tuvimos ninguna alerta ni
+restricción ni nada de Meta. TikTok por Zernio».
+
+**Lo que pasó el 10 y el 11-nov** (`publicaciones_programadas` publicadas, día de Ecuador; `metricas_piezas`, piezas de más de 48 h):
+| Día | Publicadas | Alcance total 321 | Alcance promedio por pieza 321 | Byron (promedio) | AiUDA (promedio) |
+|---|---|---|---|---|---|
+| Días normales 3–9 nov (≈10–15/día) | 8–15 | 1.419–3.649 | 403–806 | 55–186 | 3–84 |
+| 10-nov | 44 | 2.203 (19 piezas) | 116 | 49 | 21 |
+| 11-nov | 54 | 6.461 (30 piezas) | 215 | 71 | 28 |
+| 14 y 16-nov (14–15 piezas en 321) | 16–18 | 7.576 y 9.003 | 505 y 643 | 521 y 276 | 132 y 607 |
+- El 10 y el 11 fueron sobre todo **subidas a mano** (39 posts y 15 reels manuales) y 20 piezas de los anuncios de Byron publicadas en orgánico.
+- **Lectura:** Meta no restringió nada (lo dice Byron; no hay dato de restricciones en el sistema). Con 30 piezas, 321 duplicó su alcance
+  total del día, pero cada pieza alcanzó un 70 % menos. El 14 y el 16, con la mitad de piezas, el alcance total fue mayor que el 11.
+  Lo que mueve el alcance es la calidad del estilo; el volumen suma, pero cada pieza rinde menos.
+  Conversaciones por día: **sin dato** (falta el contador de palabra clave; lo hace la sesión de atribución).
+- **Consecuencia para el indicador 6 de dirección:** con 55 al día el alcance por pieza va a caer más del 30 % desde el primer día
+  (pasó el 10 y el 11). **Propuesta:** el aviso se dispara si caen un 30 % durante 7 días el **alcance total por cuenta** o las
+  **conversaciones por palabra clave**. El alcance por pieza se sigue mirando para cortar estilos. Lo decide dirección.
+
+**Reparto propuesto de las 55 al día (decide Byron).** Criterio: 321 tiene el alcance (mediana de reels 672) y AiUDA es la estrella en dólares.
+| Cuenta | Al día | Mezcla | Tope oficial de Instagram (50 en 24 h por cuenta, `content_publishing_limit`) |
+|---|---|---|---|
+| 321 | 25 | 10 reels · 6 carruseles · 4 clips/yapping · 5 noticias | Sobra margen |
+| AiUDA | 18 | 7 reels · 4 carruseles · 4 clips/yapping · 3 noticias | Sobra margen |
+| Byron | 12 | 5 reels · 3 carruseles · 4 clips/yapping | Sobra margen |
+Las historias van aparte (3–4 por cuenta). Los reels de los estilos cortados no se usan para llegar a la cifra. Si a los 7 días el
+alcance total de una cuenta no subió, se le pasan sus turnos a la cuenta que sí subió.
+
+**Qué existe hoy (leído en el código):** Instagram publica las tres cuentas. Facebook publica una sola página (`META_PAGE_ID` en
+`api/post-pro/publish`). **No hay código** de YouTube ni de Zernio/TikTok. Hay motor de clipping/yapping (`marketing.md` §0.53).
+Canales de YouTube y cuentas de TikTok de las marcas: **sin dato** de si existen; Byron dijo «el tema de las páginas lo resuelvo y te aviso».
+
+**Órdenes dadas (sección nueva arriba en cada archivo):**
+- **CONTENIDO** (`marketing-estrategia-contenido.md`): volumen por cuenta, mezcla, clips y yapping como fuente, anti-repetición y medir
+  la capacidad del plan Ultra. Lo que no quepa vuelve aquí con cuántas piezas faltan y su costo por API, **antes de gastar**.
+- **Publicación en todas las redes** (`marketing.md`, §«Orden del plan estratégico: publicar en todas las redes»): Facebook para las tres
+  páginas, YouTube Shorts y TikTok por Zernio, límites oficiales e indicadores diarios en el dashboard. No hay sesión dueña: le propuse
+  a Byron abrir una. La llave de Zernio la pega Byron en Vercel.
+
 ## 2026-11-19 (noche) · Órdenes dadas: plan en dólares aprobado por dirección general
 **Respuesta de CONTENIDO (comprobada en main, 819045f4 y postpro f81050e):** hechas 1 (palabra fija por destino; GUIA espera la guía),
 2 (corte por cuenta; Ilustración plana neón no vuelve: estilo retirado), 3, 5 (3 encargos en Byron y 2 en AiUDA) y 6 (8 guiones en
