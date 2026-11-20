@@ -146,6 +146,7 @@ Orden de dirección general (Byron: «debe estar en todo»). Detalle y cifras: [
 - **Motor:** postpro `motor/viralidad.py`, capacidad `viralidad`, en el bucle del estudio antes del análisis automático de referencias.
 - **Probado** con los guardados reales de @bencorde y @ericgorriz_ (9/9 y 8/8 criterios con cita, 37–58 s, US$ 0,0016), la herramienta en
   pantalla, las 29 tarjetas y la predicción temprana. 763 pruebas, tsc y build. Corregido: desalineación de columnas del modelo guardado.
+- **Estudio reiniciado** por la sesión del estudio el 19-nov 20:10:08 (Quito) con `2ac104c`: capacidades reels, carruseles, clipping y viralidad.
 - **Límites (sin dato):** texto en pantalla, música y tendencia del audio no se miden; el alcance, compartidos y guardados todavía no se predicen
   (no le ganan a la base con 287 piezas); un reel que la vía oficial de Meta no lista (colaboración o anuncio) hay que subirlo como MP4.
 
