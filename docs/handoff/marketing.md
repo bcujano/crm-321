@@ -135,6 +135,13 @@ Trading sí se incluye… preparémonos para ir agregando cuentas fácilmente si
 - Pruebas: `src/lib/marketing/destino-referencia.test.ts` (7). `tsc`, `vitest` (747), `next build` y CI de `main` en verde (f3ddbf1d).
 - **Falta verlo en pantalla con la sesión de Byron:** el Chrome de Byron no tenía la sesión del CRM abierta y no se escriben sesiones ni contraseñas por él. La lógica se probó con datos reales por script.
 
+## §0.54 · 2026-11-19 — Clipping y Yapping con su propio ítem en Marketing (LEER si buscas dónde se piden)
+
+Byron: «clipping debe tener su item dentro de marketing, yapping también. igual que animaciones y reels». Menú Marketing → **Clipping**
+(`/marketing/clipping`) y **Yapping** (`/marketing/yapping`), debajo de Animaciones y Reels. Cada página tiene su formulario, el estado del
+estudio y la lista de sus piezas con la misma tarjeta y ficha (`ReelsPanel` con `origenes`: `largo`+`clip` / `yapping`). Animaciones y Reels
+volvió a ser solo reels de tema (sin las pestañas de modo) y enlaza a las dos. El teleprompter sigue en `/marketing/yapping/[id]`.
+
 ## §0.53 · 2026-11-19 — Yapping en el CRM y motor de clipping/yapping en postpro-321 (LEER si tocas Animaciones, el estudio o `motor/clipping.py`)
 
 - **Yapping (aprobado por Byron):** Animaciones y Reels → «Hablar a cámara (yapping)» (`YappingPanel.tsx`, `lib/marketing/yapping.ts`). Tema o

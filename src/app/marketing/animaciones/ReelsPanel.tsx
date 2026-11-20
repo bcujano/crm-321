@@ -22,7 +22,8 @@ const campo = 'w-full rounded-md border border-border px-1.5 py-1 text-[11px] bg
 // El id de Instagram de un reel publicado (no la historia que sale con él)
 const idIG = (p: PiezaContenido) => ((p as unknown as { resultado?: { media_id?: string; platform?: string; tipo?: string }[] }).resultado || []).find((r) => r.platform === 'instagram' && r.media_id && r.tipo !== 'story')?.media_id
 
-export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; enviando?: string[] }) {
+// `origenes`: qué piezas muestra la lista. Animaciones: reels de tema libre; Clipping: el pedido y sus clips; Yapping: las tomas editadas.
+export function ReelsPanel({ refresco, enviando = [], origenes = ['tema'], vacio }: { refresco: number; enviando?: string[]; origenes?: string[]; vacio?: string }) {
   const [piezas, setPiezas] = useState<PiezaContenido[]>([])
   const [cargando, setCargando] = useState(true)
   const [ocupado, setOcupado] = useState('')
@@ -42,10 +43,10 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
       setCarruseles(Object.fromEntries([...unicas.values()].filter((p) => p.tipo === 'carrusel' && (p.parametros as { reel_de?: string } | undefined)?.reel_de && p.estado !== 'cancelado')
         .map((p) => [(p.parametros as { reel_de: string }).reel_de, p.estado])))
       // Reels de tema libre, pedidos de clips de un video largo («largo») y cada clip que sale de ellos («clip»)
-      setPiezas([...unicas.values()].filter((p) => ['tema', 'largo', 'clip', 'yapping'].includes(String(p.parametros?.origen)) && p.tipo !== 'carrusel').sort((a, b) => String(b.created_at || b.fecha_programada).localeCompare(String(a.created_at || a.fecha_programada))))
+      setPiezas([...unicas.values()].filter((p) => origenes.includes(String(p.parametros?.origen)) && p.tipo !== 'carrusel').sort((a, b) => String(b.created_at || b.fecha_programada).localeCompare(String(a.created_at || a.fecha_programada))))
     } catch (e) { toast.error((e as Error).message) }
     setCargando(false)
-  }, [])
+  }, [origenes.join(',')])   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { cargar() }, [cargar, refresco])
   const idsPublicados = piezas.filter((p) => p.estado === 'publicado').map(idIG).filter(Boolean).join(',')
@@ -113,7 +114,7 @@ export function ReelsPanel({ refresco, enviando = [] }: { refresco: number; envi
     </div>
   ))
   if (cargando && !enviando.length) return <p className="py-10 text-center text-sm text-text-muted"><Loader2 className="mr-2 inline animate-spin" size={14} />Cargando reels…</p>
-  if (!piezas.length && !enviando.length) return <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-muted">Aún no hay reels de tema libre. Escribe un tema arriba y toca «Crear reel».</p>
+  if (!piezas.length && !enviando.length) return <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-muted">{vacio || 'Aún no hay reels de tema libre. Escribe un tema arriba y toca «Crear reel».'}</p>
   return (
     // Galería (Byron, 2026-11-02: «lo que se vea grande o jerárquico son las vistas previas de reel y portada»; antes: «ver 6-10 items
     // con toda la info… no quitar nada»): el reel y su portada grandes arriba; debajo estado, cuenta y tema; el resto en «Detalles y publicar»

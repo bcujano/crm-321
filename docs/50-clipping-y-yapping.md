@@ -220,7 +220,7 @@ cuenta como repetitivo. Eso es **sin dato**; no se asume ni a favor ni en contra
 (hoy solo recorte al centro) y bajar el video del canal propio de YouTube (hoy no hay `yt-dlp`).
 
 ### 5.2 Clipping
-1. **Entrada** (Marketing → Animaciones, mismo formulario, origen «Video largo»): enlace de YouTube **de un canal propio** (la ficha de marca
+1. **Entrada** (Marketing → **Clipping**, su propio ítem del menú desde el 19-nov): enlace de YouTube **de un canal propio** (la ficha de marca
    guarda los ids de canal; si no coincide, no entra) **o** el archivo en la carpeta de Drive `Material 321/Clipping` (lo que Byron ya usa).
    Cuenta destino, marca, cuántos clips (por defecto 5) y la palabra clave por destino (SISTEMA, GUIA, PROYECTO, CASA, SUITE o TERRENO,
    según la marca de `plan-estrategico.md`). Se crea una fila `publicaciones_programadas` con `parametros.origen='largo'` en `por_generar`.
@@ -257,7 +257,7 @@ cuenta como repetitivo. Eso es **sin dato**; no se asume ni a favor ni en contra
    Nada sale sin aprobación de Byron.
 
 ### 5.3 Yapping (mismo motor, otro modo)
-1. **Qué decir** (CRM, Marketing → Animaciones, «Yapping»): Byron escribe un tema **o** sube una nota de voz. El servidor transcribe la nota
+1. **Qué decir** (CRM, Marketing → **Yapping**, su propio ítem del menú): Byron escribe un tema **o** sube una nota de voz. El servidor transcribe la nota
    y un modelo por API devuelve **puntos de conversación, no guion**: 3 ganchos posibles que cumplen las reglas de ganchos-portadas (situación
    con algo en juego), 3–5 puntos en el orden de la historia, el giro o dato (solo si el sistema lo tiene, regla C) y el cierre con la palabra
    clave de esa cuenta. Pasa la regla anti-repetición contra lo publicado.
