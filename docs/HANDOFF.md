@@ -14,6 +14,11 @@
    estudio local y eso». Rutinas, revisiones e informes van como cron del CRM o workflow de n8n, y se ven en los dashboards del CRM.
    Nada de tareas programadas de Claude nuevas.
 3. **Nada de avisos en la campana para el trabajo diario:** todo se ve en el dashboard que corresponde.
+5. **Pocos despliegues** (Byron, 19-nov: «estás mandando muchos despliegues a Vercel. Consolida y manda de tanto en tanto»). Cada
+   sesión junta sus cambios de código y sube a `main` pocas veces al día (un tramo terminado, probado, con tsc y build), no un commit
+   por arreglo. Los commits que solo tocan `docs/`, `*.md`, `sql/`, `scripts/`, `n8n/`, `supabase/` o `.github/` **no despliegan**
+   (`scripts/vercel-ignorar.sh`): los documentos se suben cuando quieras. Si tu cambio de app necesita algo de esas carpetas en
+   producción, no va ahí: va en `src/` o `public/`.
 4. **El plan es de dinero:** meta de Byron, $20.000 para él en 90 días (al 19-feb-2027). Cada área reporta su aporte en dólares.
 
 ## Áreas

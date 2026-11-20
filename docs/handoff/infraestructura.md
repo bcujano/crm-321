@@ -5,6 +5,38 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-19 (noche) · Menos despliegues en Vercel (orden de dirección general; Byron: «consolida y manda de tanto en tanto»)
+
+**Incidente encontrado y arreglado (23c9f417):** producción estaba **trabada desde las 14:43** (39 commits sin desplegar, ~20
+despliegues seguidos en «Error» en 5 s). El `ignoreCommand` del 12-nov (`git diff "$VERCEL_GIT_PREVIOUS_SHA" HEAD`) fallaba con
+`fatal: bad object` cuando el último despliegue bueno quedaba a más de 10 commits (Vercel clona solo los últimos 10), y Vercel trata
+cualquier salida distinta de 0/1 como error. Ahora el paso es `scripts/vercel-ignorar.sh`: sale **solo** con 0 (no desplegar) o 1
+(desplegar); si el commit anterior no está en el clon, intenta traerlo y, si no puede (en Vercel no puede), **despliega por si acaso**.
+
+**1. Hecho: los commits de solo documentos no despliegan.** Excluidos: `docs/`, `*.md`, `sql/`, `scripts/`, `n8n/`, `supabase/`,
+`.github/`, `.claude/`, `orquesta/`. Revisado antes de excluir: en ejecución la app solo lee `src/` y `public/` (`plantilla.html`,
+fuentes, logos); ningún archivo de `src/` importa de `scripts/` salvo una prueba, que no corre en Vercel. Compara contra el último
+despliegue bueno (no contra el commit anterior), así que si se suben juntos un commit de código y uno de documentos, despliega.
+Probado en un clon de 10 commits como el de Vercel: solo docs → 0; docs + sql → 0; con `src/` → 1; anterior fuera del clon → 1; sin
+anterior → 1. Límite conocido: tras más de ~10 commits de documentos seguidos sin despliegue, el siguiente despliega una vez (seguro).
+Regla para todas las sesiones en `docs/HANDOFF.md` → «Órdenes vigentes», punto 5.
+
+**2. Propuesta (NO aplicada; decide Byron): despliegue por tandas.**
+- **Cómo:** se apaga el despliegue automático al subir a `main` (`vercel.json` → `"git": {"deploymentEnabled": {"main": false}}`) y se
+  crea un *Deploy Hook* de Vercel (una URL secreta en GitHub y en Vercel). Una acción de GitHub corre **cada 3 horas entre 07:00 y
+  22:00 de Quito** (6 tandas al día como máximo) y llama al hook solo si: la revisión automática de ese commit de `main` está en
+  verde **y** hubo cambios de app desde el último despliegue (el mismo script). Más un botón **«Desplegar ahora»** en Panel de
+  Control (solo superadmin) para un arreglo urgente. No hace falta una rama de producción aparte: `main` sigue siendo la fuente de
+  verdad y lo que está en vivo sale de ella.
+- **Lo que ganamos:** de ~30 despliegues de código al día a 6 como máximo; nunca se despliega un `main` en rojo (hoy sí); cada tanda
+  junta el trabajo de varias sesiones; los crons de `vercel.json` siguen igual.
+- **Lo que arriesgamos:** un arreglo tarda hasta 3 h en salir si nadie aprieta el botón; si `main` queda en rojo, la tanda no sale
+  hasta que alguien lo arregle (es lo que queremos, pero hay que mirarlo); si la acción de GitHub falla en silencio no hay despliegue
+  (se cubre con el botón y con un aviso en el Panel de «último despliegue hace X h»). A verificar al aplicarlo: que el hook despliegue
+  con el automático apagado.
+- **Alternativa más simple** (si Byron no quiere cambiar nada en Vercel): quedarse con el punto 1 y la regla 5; ya corta los ~50
+  despliegues diarios de documentos.
+
 ## 2026-11-19 · Sin depender del plan de Claude: auditoría (Parte 1) — respuesta a dirección general
 Encargo (Byron, 19-nov): «lo que busco es que si me quedo sin plan Claude todo funcione sin depender de ti». Sesión «sin-plan-claude»
 (worktrees `postpro-321/.claude/worktrees/hopeful-mccarthy-2a99f1` y `crm-321/.claude/worktrees/sin-plan-claude`). Cifras medidas en
