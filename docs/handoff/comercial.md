@@ -3,6 +3,38 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-19 (7) — Kit Reels Inmo IA **publicado** (Byron: «publicamos el kit de $25»)
+
+LEER si vas a vender o promocionar el kit.
+- **Enlace de compra:** https://crm.321archlab.com/byroncujano/kit-reels-inmo. También aparece en la página
+  (https://crm.321archlab.com/byroncujano) y en `/api/publico/precios?marca=AiUDA` como «$25 + IVA», el mismo rótulo que los demás
+  sueltos. Se publicó con un solo cambio en la base, `visible_pagina = true` en `KIT_REELS_INMO`. **No hizo falta otro despliegue:** el
+  código ya estaba en producción desde `5290169a`.
+- **Cobro en producción:** PayPhone y transferencia (`GET /api/publico/pagina/comprar` → `["payphone","transferencia"]`).
+- **Palabra clave: REELS**, registrada en Marketing → Recursos. No choca con ninguna palabra ni palabra vieja del catálogo. Lleva a la
+  página del kit, es de las marcas AiUDA y Byron, y su producto es `KIT_REELS_INMO`. Trae respuesta pública, privado y 2 preguntas.
+  **Entró como «propuesta»: Byron la aprueba con un clic** en Marketing → Recursos. Hasta entonces no cambia lo que reciben los clientes.
+- **Compra de prueba de punta a punta** (19-nov, código de producción en el servidor local seguro, contra la base real):
+  1. Página del kit → «Lo quiero». Antes de pagar, «¿Cuál te conviene?» con las dos versiones
+     ([captura](../capturas/kit-reels/compra/1-antes-de-pagar-cual-te-conviene.png)).
+  2. «Revisar mi pedido»: total $25 y la regla de la versión única ([captura](../capturas/kit-reels/compra/2-resumen-y-total.png)).
+  3. Pago por transferencia: se creó la compra con su referencia ([formas de pago](../capturas/kit-reels/compra/3-formas-de-pago.png)).
+     El pago se dio por confirmado con la misma función que usa el aviso del banco. Así no se mandó a Meta un evento de compra falso.
+  4. La compra quedó «Pagado · elige tu versión». Se eligió B y se confirmó: «No se puede cambiar»
+     ([captura](../capturas/kit-reels/compra/5-confirmar-version-B.png)).
+  5. Entregada al momento, con «Versión B · Skill para Claude Code (definitiva)». El enlace de descarga respondió 200 y bajó
+     `reels-inmo-ia-claude-code.zip` (8 archivos, licencia a nombre del comprador, invitación con el WhatsApp de AiUDA)
+     ([captura](../capturas/kit-reels/compra/6-entregado-version-B.png)).
+  6. Registro en la venta: `estado = entregado`, monto $25, forma, `pagado_at`, `entregado_at` y
+     `detalle = {version_kit: "b", version_kit_at}`. Pedir la versión A después devolvió «Ya elegiste la versión B. No se puede cambiar.».
+  7. Se borraron el visitante, la compra, el ZIP de Storage y el aviso de «Venta desde tu página».
+- **No se hizo un pago real con tarjeta** (PayPhone): eso lo hace una persona. El cobro con PayPhone es el mismo motor de las demás
+  compras sueltas.
+- **⚠️ Para dirección general (no es del kit):** en la transferencia, el comprador ve como titular de la cuenta «TresDosUno Soluciones
+  Inmobiliarias SAS», aunque el producto es de AiUDA y AiUDA nunca nombra a 321 (`docs/43`). Pasa en todas las compras sueltas de la
+  página de Byron: los datos salen de la configuración de transferencia del motor de cobro. Hay que decidir la cuenta de AiUDA o de
+  Byron. No se tocó.
+
 ## 2026-11-19 (6) — Kit Reels Inmo IA: **el corazón son los motion graphics** (HyperFrames + GSAP), listo para que Byron lo vea
 
 LEER si vas a vender, entregar o cambiar el kit. Indicación de Byron (19-nov, por dirección general): «lo que de verdad es el core del producto
