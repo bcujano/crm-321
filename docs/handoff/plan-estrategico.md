@@ -8,7 +8,10 @@
 
 ---
 
-## 2026-11-19 (noche, 6) · Orden dada: bombardeo orgánico del kit de $25 (AiUDA y Byron, dentro de las 45)
+## 2026-11-19 (noche, 6) · CARGADO por CONTENIDO (comprobado, 8cd0f80a): encargos 20-nov → 13-dic, AiUDA 4+2 y Byron 2+1 al día, palabra KIT,
+precio leído del catálogo, 7 muestras reales del kit en cada pieza, todas con aprobación manual (Byron). 10 estilos nuevos pedidos (uno por
+referente), por aprobar. Primeras piezas del kit: 21–22 nov.
+### Orden dada: bombardeo orgánico del kit de $25 (AiUDA y Byron, dentro de las 45)
 Orden de dirección general («Publicamos el kit de $25, pero bombardeamos…»). La orden a CONTENIDO está en `marketing-estrategia-contenido.md`
 §«bombardeo orgánico del kit». Por día: AiUDA 4 reels y 2 carruseles, Byron 2 reels y 1 carrusel; palabra **KIT** hasta que la sesión del
 kit registre la suya. Se copian el formato y la estructura de las 10 referencias, no sus videos, música, textos ni marca. Cada referencia
