@@ -43,7 +43,8 @@ Trading sí se incluye… preparémonos para ir agregando cuentas fácilmente si
   - **El estudio local carga `a11b432` en su próximo reinicio** (regla 7: lo hace la sesión del estudio; no urge: solo afecta a marcas nuevas).
 - **Para Byron (trading):** Biblioteca → Marca → «Nueva marca», línea «trading»; conectar su Instagram después de vincularlo a su página en
   Meta (pasos en pantalla); luego turnos y estilos. No se creó ninguna marca de prueba en la base.
-- Pruebas: `src/lib/marketing/destino-referencia.test.ts` (7). `tsc`, `vitest` (754) y `next build` en verde.
+- Pruebas: `src/lib/marketing/destino-referencia.test.ts` (7). `tsc`, `vitest` (747), `next build` y CI de `main` en verde (f3ddbf1d).
+- **Falta verlo en pantalla con la sesión de Byron:** el Chrome de Byron no tenía la sesión del CRM abierta y no se escriben sesiones ni contraseñas por él. La lógica se probó con datos reales por script.
 
 ## §0.53 · 2026-11-19 — Yapping en el CRM y motor de clipping/yapping en postpro-321 (LEER si tocas Animaciones, el estudio o `motor/clipping.py`)
 
