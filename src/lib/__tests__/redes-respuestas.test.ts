@@ -265,6 +265,16 @@ describe('antes del setter (privados de 321)', () => {
     expect(noResponder('Aquí tienes la foto de mi terreno https://maps.app.goo.gl/abc')).toBe(null)
     expect(noResponder('Quiero algo como esto https://instagram.com/p/xyz')).toBe(null)
   })
+  // Caso real 2026-11-19 19:40 UTC (Byron Cujano, IG DM): llegó «¡Hola! ¿Cómo podemos ayudarte?», el saludo automático de otro negocio
+  // (un cliente no le ofrece ayuda a la marca); llegó a la IA, falló por OpenAI sin créditos y el aviso le pidió a Byron responderle a un bot.
+  it('el saludo automático de otro negocio que ofrece ayuda no se responde', () => {
+    expect(noResponder('¡Hola! ¿Cómo podemos ayudarte?')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Hola, ¿en qué te podemos ayudar?')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Gracias por comunicarte con nosotros. ¿En qué podemos servirte?')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('¿Me pueden ayudar con información?')).toBe(null)
+    expect(noResponder('¿Cómo podemos hacer para construir en mi terreno?')).toBe(null)
+    expect(noResponder('¿Ustedes cómo me pueden ayudar con un crédito?')).toBe(null)
+  })
   // Caso real 2026-11-18 22:39 UTC (Byron Cujano, IG DM): el setter de otra cuenta escribió «Acabo de ver que comentaste mi reel…»; la
   // ruta llamó a la IA antes del control fijo, OpenAI estaba sin créditos y quedó como «fallo» con aviso a Byron de responderle a un bot.
   // `/api/meta/responder` ahora mira `noResponder` antes de la IA; esto fija que el mensaje real se reconoce sin IA.
