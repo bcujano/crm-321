@@ -33,6 +33,9 @@ const CON_AGENTE = ['hyperframes', 'remotion', 'carrusel']
 const FORMATOS_ESTUDIO = ['como_hacer', 'mito_realidad', 'historia', 'pov', 'lista', 'pregunta_respuesta', 'comparacion', 'dato_curioso']
 const VISUALES = ['auto', 'fotos_reales', 'render_ia']
 const EDITABLES = ['propuesta', 'por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
+// Plan estratégico 2026-11-20 (el orgánico se mide por conversaciones): un reel o carrusel de la fábrica no se aprueba sin palabra clave
+const piezaDeFabrica = (p: { origen?: string | null; tipo?: string | null }) => p.origen === 'ia' && (p.tipo === 'reel' || p.tipo === 'carrusel')
+const SIN_PALABRA = 'Esta pieza no pide comentar ninguna palabra. Rehazla con su palabra clave en pantalla, en el cierre y en el texto: sin palabra no sale.'
 
 function parametrosDe(body: any) {
   const origen = ORIGENES.includes(body.origen) ? body.origen : body.linea === 'marca_personal' ? 'marca_personal' : 'crm'
@@ -449,7 +452,7 @@ export async function POST(request: NextRequest) {
         if (!id || !/^\d{8,25}$/.test(String(cuenta_ig || ''))) return NextResponse.json({ error: 'Elige la cuenta de Instagram' }, { status: 400 })
         const programada = !cuando || cuando === 'ahora' ? ahora : new Date(cuando).toISOString()
         if (programada === 'Invalid Date' || Number.isNaN(Date.parse(programada))) return NextResponse.json({ error: 'Fecha inválida' }, { status: 400 })
-        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption,propiedad_nombre').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
+        const { data: pz } = await db.from('publicaciones_programadas').select('parametros,estado,caption,propiedad_nombre,origen,tipo').eq('id', id).in('estado', ['por_aprobar', 'pendiente']).maybeSingle()
         if (!pz) return NextResponse.json({ error: 'La pieza ya no está lista para publicar' }, { status: 409 })
         // Referentes (2026-11-07): con fotos de una obra que no es de 321 y sin su etiqueta, su línea o parametros.referentes, no se programa
         const motivoRef = motivoReferentes(pz)
@@ -457,6 +460,7 @@ export async function POST(request: NextRequest) {
         // Si el reel pide comentar una palabra, tiene que entregar algo REAL (Byron, 2026-10-26): sin entregable no se publica
         const parPz = (pz.parametros || {}) as { palabra_clave?: string; mensaje_dm?: string; entregable?: { id: string } }
         const palabraPz = parPz.palabra_clave || palabraDelTexto(pz.caption)
+        if (!palabraPz && piezaDeFabrica(pz)) return NextResponse.json({ error: SIN_PALABRA }, { status: 400 })
         // Con un recurso aprobado para esta palabra (catálogo, SQL 114), lo que se entrega lo dice el recurso: no hace falta elegirlo aquí
         const parRec = (pz.parametros || {}) as { recurso_id?: string; marca_id?: string }
         const aprobados = palabraPz ? await listarRecursos(db, { soloAprobados: true }) : []
@@ -505,9 +509,10 @@ export async function POST(request: NextRequest) {
       }
 
       case 'aprobar': {
-        const { data: rev } = await db.from('publicaciones_programadas').select('caption,propiedad_nombre,parametros').eq('id', body.id).maybeSingle()
+        const { data: rev } = await db.from('publicaciones_programadas').select('caption,propiedad_nombre,parametros,origen,tipo').eq('id', body.id).maybeSingle()
         const motivoRef = rev ? motivoReferentes(rev) : null
         if (motivoRef) return NextResponse.json({ error: motivoRef }, { status: 400 })
+        if (rev && piezaDeFabrica(rev) && !(rev.parametros as { palabra_clave?: string } | null)?.palabra_clave && !palabraDelTexto(rev.caption)) return NextResponse.json({ error: SIN_PALABRA }, { status: 400 })
         const { data, error } = await db.from('publicaciones_programadas')
           .update({ estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, intentos: 0, updated_at: ahora })
           .eq('id', body.id).eq('estado', 'por_aprobar').select()

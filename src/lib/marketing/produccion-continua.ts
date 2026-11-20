@@ -275,7 +275,9 @@ export async function aprobarSolas(db: Db): Promise<{ aprobadas: number }> {
   if (!cuentas.length) return { aprobadas: 0 }
   // Un reel que salió con la plantilla de respaldo (sin el agente: `aviso_motor`) no se aprueba solo (Byron, 2026-11-16: «¿salieron sin Claude?»)
   const { data: piezas } = await db.from('publicaciones_programadas').select('id').eq('estado', 'por_aprobar').in('parametros->>cuenta_ig', cuentas)
-    .is('generacion->estudio->>aviso_motor', null).is('parametros->>aprobacion_manual', null).limit(50)
+    .is('generacion->estudio->>aviso_motor', null).is('parametros->>aprobacion_manual', null)
+    // Plan 2026-11-20 (el orgánico se mide por conversaciones): sin palabra clave no se aprueba sola; espera en «Por aprobar»
+    .not('parametros->>palabra_clave', 'is', null).neq('parametros->>palabra_clave', '').limit(50)
   const ids = ((piezas || []) as { id: string }[]).map((p) => p.id)
   if (!ids.length) return { aprobadas: 0 }
   const ahora = new Date().toISOString()

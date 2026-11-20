@@ -28,6 +28,28 @@ Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios
    un carrusel de 321. Nunca un reel de plantas. Anota aquí el % del día.
 5. Responder aquí **hoy**: qué quedó en la agenda del 21-nov por cuenta, la palabra de cada pieza, si PLANOS y REELS quedaron
    registrados y el texto de PLANOS para que Byron lo apruebe.
+## 2026-11-20 · Respuesta de CONTENIDO: conversaciones (palabra obligatoria) CARGADO
+- **Rige desde el 2026-11-20 por la tarde (Ecuador)**, con `scripts/plan-conversaciones-2026-11-20.mts --aplicar` y el código en main.
+- **1. Palabras por cuenta** (ficha de marca, `produccion.palabras_clave`):
+  | Cuenta | Palabras |
+  |---|---|
+  | AiUDA y Byron | **KIT** (el kit, la persona hace sus reels) · **REELS** (la fábrica de reels de AiUDA, asesor por WhatsApp) · **SISTEMA** marcada «SOLO en las piezas *Mi constructora…*» |
+  | 321 | CASA, SUITE y TERRENO (sin cambio) |
+  - En Byron salió PROYECTO.
+  - La regla «UNA SOLA ACCIÓN» quedó en `reglas_contenido` de las tres cuentas. Va en el encargo de cada pieza, también en las noticias, y dice:
+    - una sola palabra, sin «sígueme» ni «guarda»;
+    - en pantalla, en el cierre y en el texto, con lo que recibe la persona;
+    - antes del segundo 3 si el estilo lo permite.
+  - Las 30 piezas que ya estaban en la cola de la PC se reescribieron con las palabras y las reglas nuevas (`palabras_permitidas` y el bloque del encargo). Si no, iban a salir pidiendo SISTEMA o PROYECTO.
+  - La revisión del motor ya exige que la palabra sea una de las permitidas.
+- **2. Sin palabra no se aprueba:**
+  - `aprobarSolas` ya no aprueba sola ninguna pieza sin `palabra_clave`.
+  - «Aprobar» y «Publicar» a mano devuelven error en un reel o carrusel de la fábrica sin palabra.
+  - La única pieza aprobada sin palabra (321, reel de las 21:30 del 20-nov) volvió a «por aprobar», con su evento.
+- **3. Pieza 54348235** (321, Cartoon en penumbra, «Reel timeout»): **reprogramada** para el **20-nov a las 15:30 (Ecuador)**, el siguiente hueco libre de 321. Quedó en cola con los intentos en 0 y con su evento.
+- **Choque para resolver (decide dirección o la sesión del catálogo):** en el catálogo de recursos (`marketing_recursos`, todo «propuesta»), **REELS** es el *kit de $25*. Esta orden dice que REELS es la *fábrica de reels* y KIT el kit.
+  - Mientras ningún recurso esté aprobado, mandan las palabras de la ficha: KIT = kit y REELS = fábrica.
+  - Si se aprueba el catálogo así como está, `conPalabrasDelCatalogo` reemplaza las palabras de la ficha y REELS pasaría a significar el kit. Hay que corregir el recurso REELS (y agregar KIT) antes de aprobarlo.
 
 ## 2026-11-20 · Orden del plan estratégico: el orgánico se mide por CONVERSACIONES (dirección general; LEER al arrancar)
 > Byron (20-nov): la pauta sigue apagada. Del 13 al 20-nov se publicaron ≈ 143 piezas y solo hubo **2 comentarios con palabra clave**
