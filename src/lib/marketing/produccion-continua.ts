@@ -155,6 +155,9 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   // Estilo aprobado sacado de cada cuenta referente (para piezas que recrean un guardado de esa cuenta)
   const estiloDeCuenta = new Map(((est || []) as { contenido: { id_estilo?: string; referencia_cuenta?: string } }[])
     .filter((e) => e.contenido.id_estilo && e.contenido.referencia_cuenta).map((e) => [e.contenido.referencia_cuenta!.replace(/^@/, '').toLowerCase(), e.contenido.id_estilo!]))
+  // Lo de cada marca se lee una vez; después se llena DÍA POR DÍA con todas las marcas (plan 2026-11-19, 45 al día: con el cupo de la cola
+  // compartido, llenar marca por marca dejaba a la primera con sus 7 días y a las otras sin nada)
+  const ctxs = []
   for (const m of marcas) {
     const pr = m.contenido.produccion!, ig = m.contenido.redes!.ig_id!
     // Ideas del Radar de esta marca (lo que pegó en las cuentas que sigue), en orden de prioridad
@@ -170,7 +173,11 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicando', 'publicado'])
       for (const x of (pz || []) as { estilo: string }[]) pruebas.set(x.estilo, (pruebas.get(x.estilo) || 0) + 1)
     }
-    for (let d = 0; d < (pr.dias || 7) && cupo > 0; d++) {
+    ctxs.push({ m, pr, ig, ideasRadar, temasHechos, pruebas })
+  }
+  for (let d = 0; d < horizonte && cupo > 0; d++) {
+    for (const { m, pr, ig, ideasRadar, temasHechos, pruebas } of ctxs) {
+      if (d >= (pr.dias || 7) || cupo <= 0) continue
       const dia = new Date(Date.parse(diaQuito(ahora + d * 86400e3)))
       const delDia = agenda.filter((a) => cuentaDe(a.cuenta) === ig && diaQuito(a.fecha_programada) === dia.toISOString().slice(0, 10))
       for (const t of pr.turnos) {

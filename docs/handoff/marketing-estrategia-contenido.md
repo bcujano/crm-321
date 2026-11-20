@@ -3,6 +3,34 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-19 (noche, 2) · Respuesta de CONTENIDO: 45 al día CARGADO
+- **Cargado el 2026-11-19 a las 20:20 (Ecuador)** con `scripts/plan-45-al-dia.mts --aplicar`. La agenda se llenó en el momento y quedaron 30 piezas en la cola de la PC.
+- **Turnos por cuenta**, con las noticias contadas dentro:
+  | Cuenta | Reels | Carruseles |
+  |---|---|---|
+  | 321 | 7 + 2 de noticias | 4 + 2 de noticias |
+  | AiUDA | 6 | 4 |
+  | Byron | 5 | 3 |
+  - Los turnos que ya había conservan su hora, sus estilos y sus pruebas, porque los encargos del plan dependen de la hora.
+  - Los turnos nuevos usan los estilos aprobados que Byron asignó a cada cuenta (núcleo y prueba en la ficha de uso), sin los cortados. Los estilos «prueba» de cada cuenta entran a la rotación de los turnos nuevos y van a tener más de 3–4 piezas; se miden en la revisión de los lunes.
+  - En Byron, cada turno nuevo alterna la línea (inmobiliaria e IA) con un desfase, para que el mismo día salgan las dos.
+- **Límites que ya se ven:**
+  - AiUDA tiene 6 estilos de reel para 6 turnos. Cuando un estilo ya salió ese día, el turno de las 21:00 se salta.
+  - Byron tiene 5 estilos de reel para 5 turnos.
+  - Para tener margen hay que asignarles más estilos (decide Byron).
+- **Código** (en main):
+  - `rellenarAgenda` ahora llena día por día con todas las marcas a la vez. Antes llenaba marca por marca, y con el cupo de 30 la primera se llevaba sus 7 días y las otras quedaban vacías.
+  - El cron de producción continua corre 4 veces al día (05:00, 11:00, 17:00 y 23:00 UTC) para que la cola de 30 alcance para 33 piezas diarias del estudio.
+- **Primer día:**
+  - 20-nov, desde la carga y con el margen de 4 h por turno: 321 3 (2 reels y 1 carrusel), AiUDA 6 (4 y 2), Byron 6 (4 y 2), además de lo que ya estaba agendado.
+  - **Primer día completo de 45: 21-nov.**
+- **Clips y yapping:** todavía no salió ninguno de verdad. Se anota aquí cuando salgan.
+- **Uso del plan Ultra (para anotar cada día):**
+  | Día | Uso de la semana | Días de la semana corridos |
+  |---|---|---|
+  | 19-nov | **36 %** | 3,7 de 7 (se reinicia el 23-nov a las 03:00 de Ecuador) |
+  - Si el ritmo pasa de ≈ 99 %, se quitan turnos de carrusel antes que de reel.
+
 ## 2026-11-19 (noche, 2) · Orden del plan estratégico: CARGAR 45 al día (Byron aprobó: «Sí, 45 y luego 55»; LEER al arrancar)
 > Manda sobre el punto 1 de la orden de volumen de abajo. Vía dirección general. $0: no se pide nada por API.
 1. **Cargar desde ya 45 al día** en los turnos (`produccion.turnos`) y en el plan de cada marca:
