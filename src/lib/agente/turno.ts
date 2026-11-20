@@ -2,7 +2,7 @@
 // Lo usan la barra del CRM (/api/agente) y WhatsApp (/api/agente/whatsapp).
 import { getServiceClient } from '@/lib/supabase'
 import type { AuthContext } from '@/lib/auth-helpers'
-import { DEFINICIONES, ejecutar, type ResultadoAccion } from '@/lib/agente/herramientas'
+import { DEFINICIONES, ejecutar, estadoPausaPlantillas, type ResultadoAccion } from '@/lib/agente/herramientas'
 import { GERENTES, promptSistema, type Departamento } from '@/lib/agente/gerentes'
 import { agenteConHerramientas, SIN_IA } from '@/lib/ia-herramientas'
 import { HERRAMIENTAS_DIRECCION, ejecutarOrdenDireccion, esOrdenDireccion } from '@/lib/comandante'
@@ -92,6 +92,13 @@ export async function turnoAgente(p: {
       : SIN_IA
   } else {
     respuesta = frenar(r.texto || 'No alcancé a completar la respuesta. Pregúntame algo más específico.', acciones)
+  }
+  // Veracidad (control fijo): si habla de seguimientos con la pausa de plantillas activa y no lo dice, se agrega el aviso con la cifra real.
+  if (/seguimiento/i.test(respuesta) && !/pausa/i.test(respuesta)) {
+    const pausa = await estadoPausaPlantillas().catch(() => ({ activa: false, retenidos: 0 }))
+    if (pausa.activa) respuesta += `
+
+⏸️ Ojo: los seguimientos con plantilla están *en pausa hasta que se pague Meta* (${pausa.retenidos} retenidos). Solo salen los que van dentro de la ventana de 24 h.`
   }
   const costo = r.costo
 

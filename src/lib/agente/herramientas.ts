@@ -129,6 +129,14 @@ async function leadPermitido(auth: AuthContext, leadId: string) {
   return data
 }
 
+/** Pausa de plantillas de seguimiento de 321 (interruptor «plantillas_seguimiento_321» apagado) y cuántos seguimientos vencidos retiene. */
+export async function estadoPausaPlantillas(): Promise<{ activa: boolean; retenidos: number }> {
+  const { activa } = await import('@/lib/automatizaciones')
+  if (await activa('plantillas_seguimiento_321', true)) return { activa: false, retenidos: 0 }
+  const { count } = await db().from('scheduled_follow_ups').select('id', { count: 'exact', head: true }).eq('status', 'pending').lte('scheduled_at', new Date().toISOString())
+  return { activa: true, retenidos: count || 0 }
+}
+
 export async function ejecutar(nombre: string, args: any, auth: AuthContext, acciones: ResultadoAccion[]): Promise<unknown> {
   const s = db()
   const propio = <T,>(q: T): T => (auth.isAdmin ? q : (q as any).eq('agent_id', auth.agent.id))
@@ -207,12 +215,17 @@ export async function ejecutar(nombre: string, args: any, auth: AuthContext, acc
       const ini = `${desde}T00:00:00-05:00`, fin = `${hasta}T23:59:59-05:00`
       const [{ data: citas }, { data: fus }] = await Promise.all([
         propio(s.from('citas').select('fecha_hora,tipo,estado,notas,leads(nombre,telefono)').gte('fecha_hora', ini).lte('fecha_hora', fin).order('fecha_hora')),
-        s.from('scheduled_follow_ups').select('scheduled_at,sequence_id,step_number,leads!inner(nombre,agent_id)').eq('status', 'pending').gte('scheduled_at', ini).lte('scheduled_at', fin).order('scheduled_at').limit(60),
+        s.from('scheduled_follow_ups').select('scheduled_at,sequence_id,step_number,leads!inner(nombre,agent_id,ultimo_inbound_at)').eq('status', 'pending').gte('scheduled_at', ini).lte('scheduled_at', fin).order('scheduled_at').limit(60),
       ])
+      // Veracidad (control fijo): con la pausa de plantillas activa, lo que saldría por plantilla NO sale. Se marca en cada seguimiento.
+      const pausa = await estadoPausaPlantillas()
+      const enVentana = (f: any) => !!f.leads?.ultimo_inbound_at && Date.parse(f.scheduled_at) - Date.parse(f.leads.ultimo_inbound_at) < 24 * 3600e3
       return {
         citas,
+        ...(pausa.activa ? { pausa_plantillas: { retenidos_vencidos: pausa.retenidos, aviso: `Plantillas de seguimiento EN PAUSA hasta que se pague Meta: ${pausa.retenidos} seguimientos vencidos retenidos. Los marcados «en pausa» NO salen hasta reanudar.` } } : {}),
         seguimientos: (fus || []).filter((f: any) => auth.isAdmin || f.leads?.agent_id === auth.agent.id)
-          .map((f: any) => ({ cuando: f.scheduled_at, lead: f.leads?.nombre, secuencia: f.sequence_id, paso: f.step_number })),
+          .map((f: any) => ({ cuando: f.scheduled_at, lead: f.leads?.nombre, secuencia: f.sequence_id, paso: f.step_number,
+            ...(pausa.activa ? { estado: enVentana(f) ? 'sale (dentro de 24 h, sin plantilla)' : 'en pausa hasta que se pague Meta' } : {}) })),
       }
     }
 
