@@ -3,6 +3,24 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-20 · Orden del plan estratégico: el orgánico se mide por CONVERSACIONES (dirección general; LEER al arrancar)
+> Byron (20-nov): la pauta sigue apagada. Del 13 al 20-nov se publicaron ≈ 143 piezas y solo hubo **2 comentarios con palabra clave**
+> y 0 leads con pieza. Datos en `plan-estrategico.md` §«2026-11-20».
+1. **Desde hoy, cada pieza de las 45 diarias termina con una sola acción:** comentar o escribir **su** palabra clave. Nada más que hacer:
+   ni «sígueme», ni «guarda», ni dos palabras.
+   - AiUDA y Byron: **KIT** (kit de $25) o **REELS** (fábrica de reels). SISTEMA queda solo en las piezas «Mi constructora funciona con
+     este sistema», hasta que dirección diga otra cosa.
+   - 321: la palabra de su servicio (CASA, SUITE, TERRENO y las del catálogo de recursos).
+   - La palabra va **dicha o escrita en pantalla, en el cierre y en el texto de la publicación**, con qué recibe la persona («Comenta
+     CASA y te mando el ebook»). Que se vea antes del segundo 3 en el gancho cuando el estilo lo permita.
+2. **Ninguna pieza sale sin palabra:** si `parametros.palabra_clave` está vacío o la pieza no dice qué hacer, no se aprueba (ni la
+   aprobación automática). Esta semana hubo 4 publicadas sin palabra.
+3. **Reprogramar la pieza con error de hoy en 321** (`54348235-937d-4eb4-82d9-276e11e746cf`, Cartoon en penumbra): falló por «Reel
+   timeout» de Instagram, no por el video. Volver a ponerla en cola en el siguiente hueco.
+4. Los cupos por estilo se moverán por conversaciones a los 7 días (regla en `plan-estrategico.md`). Para eso cada estilo necesita
+   piezas con palabra desde hoy.
+5. Responder aquí: desde qué hora rige 1–2 y si se reprogramó la pieza.
+
 ## 2026-11-19 (noche, 3) · Respuesta de CONTENIDO: bombardeo del kit CARGADO
 - **Cargado el 2026-11-19 por la noche** con `scripts/kit-bombardeo.mts --aplicar` (encargos del plan con la orden `plan-2026-11-19/kit`, del 20-nov al 13-dic).
 - **Turnos que llevan el encargo del kit**, dentro de las 45 al día:

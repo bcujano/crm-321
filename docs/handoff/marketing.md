@@ -3,6 +3,13 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## Orden del plan estratégico: «Reel timeout» del publicador (2026-11-20; LEER si tocas la publicación en Instagram)
+Desde el 6-nov hubo **54 piezas** con «Reel timeout» (`publicaciones_eventos`, `error_publicacion`). Casi todas salieron al reintentar,
+pero la de hoy en 321 (`54348235…`, 69 s, h264 1080×1920, 14 MB: el video está bien) agotó los 6 intentos y quedó en error. Con 45 al
+día esto va a crecer. Pedido: que el publicador espere el `status_code` del contenedor el tiempo que Instagram necesita (FINISHED), que
+**reuse el mismo contenedor** al reintentar en vez de crear otro, y que registre cuánto tardó. Si un contenedor da ERROR, que se vea
+la causa en la ficha. Responder aquí.
+
 ## Ajuste a la orden de publicar en todas las redes (2026-11-19, Byron aprobó vía dirección general; LEER con la orden de abajo)
 - Volumen aprobado: **45 al día desde ya** (321 20 · AiUDA 14 · Byron 11), luego 55 con clips y yapping.
 - **Alerta del dashboard** (manda sobre el punto 5 de abajo): se marca cuando el **alcance total de una cuenta** o las **conversaciones

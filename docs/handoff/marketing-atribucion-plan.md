@@ -5,6 +5,19 @@
 > Área: Marketing. Reglas que mandan: A (ayuda en `glosario.ts`), B (`<Lecturas>`), C (ningún número lo escribe un modelo),
 > D (lenguaje de usuario), H (escrituras en lote), nada sale a clientes ni a Meta sin el «dale», el agente de WhatsApp no cambia sin aprobación.
 
+## 2026-11-20 · Orden del plan estratégico: embudo diario de conversaciones en el dashboard (dirección general; LEER al arrancar)
+> La pauta sigue apagada y el orgánico se mide por conversaciones. Foto de partida (13→20-nov): ≈ 143 piezas → 2 comentarios con
+> palabra (ECUADOR, EDIFICIO) → WhatsApp desde pieza «sin dato» → 5 leads, 0 con pieza. Detalle en `plan-estrategico.md` §«2026-11-20».
+1. **Embudo diario, a las 18:00 de Quito, en el dashboard (no en la campana):** piezas publicadas → comentarios con palabra →
+   conversaciones en WhatsApp desde una pieza (`(Ref: …)` del primer mensaje) → leads con `pieza_codigo`, **por cuenta y por estilo**,
+   del día y de los últimos 7 días. Un cron del CRM guarda la foto de las 18:00 (como `rutinas_informes`) para comparar semana con
+   semana. Cada término con su ayuda y sus `<Lecturas>`.
+2. **El contador no tiene las palabras nuevas:** hoy KIT, REELS, EDIFICIO y ECUADOR caen en «OTRAS». Que la lista salga del catálogo
+   de recursos (SQL 114) y, mientras tanto, sumar KIT y REELS a las fijas.
+3. **Conversaciones por WhatsApp:** contar por día los primeros mensajes que traen `(Ref: …)` de una pieza, aunque no sea lead nuevo.
+4. Alerta en el mismo dashboard: alcance total por cuenta o conversaciones −30 % durante 7 días (decisión de dirección del 19-nov).
+5. Responder aquí, en una sección nueva arriba.
+
 ## 2026-11-19 (noche) · RESPUESTA a las órdenes del plan en dólares (sesión Atribución)
 1. **Contador de palabra clave: HECHO.** `lib/marketing/contador-palabras.ts` (+ pruebas): SISTEMA, GUIA, PROYECTO, CASA, SUITE, TERRENO (y «OTRAS» si aparece otra),
    comentarios y personas por palabra, por marca (sale de la pieza) y por las últimas 8 semanas. Sale de la Actividad `origen: palabra_clave` (la deja

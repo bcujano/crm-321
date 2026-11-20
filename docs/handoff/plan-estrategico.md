@@ -8,6 +8,37 @@
 
 ---
 
+## 2026-11-20 · Meta del orgánico = CONVERSACIONES (pauta apagada). Foto del embudo, regla de cupos y órdenes dadas
+Orden de dirección general (Byron, 20-nov: pauta «todavía no»). Hubo 29 leads del 10 al 12-nov con pauta; desde el 13-nov, uno al día o
+menos. Mientras no haya pauta, el orgánico se mide por conversaciones, no por alcance.
+
+**Foto del embudo, 13-nov → 20-nov al mediodía** (`publicaciones_programadas` publicadas, `lead_activities` con origen `palabra_clave`,
+`leads`; día de Ecuador):
+| Paso | Cifra | Nota |
+|---|---|---|
+| Piezas publicadas | ≈ 143 (321 93 · Byron 17 · AiUDA 18; ≈ 18/día) | 4 sin palabra clave en `parametros` |
+| Comentarios con palabra clave | **2** (ECUADOR el 18-nov, EDIFICIO el 19-nov) | Ninguno con CASA, SUITE, TERRENO, SISTEMA, GUIA, PROYECTO ni KIT |
+| Conversaciones en WhatsApp desde una pieza | **sin dato** | El `(Ref: …)` llega en el texto; falta contarlo por día |
+| Leads nuevos | 5 (4 Instagram, 1 sitio) | **0 con `pieza_codigo`** |
+**Lectura:** la cadena se rompe en el primer paso: casi nadie comenta la palabra (2 de 143 piezas). Antes de producir más, cada pieza
+tiene que pedir una sola acción, clara y visible desde el primer segundo, no solo en el cierre.
+
+**Regla de cupos por conversaciones (vale desde el 20-nov; la aplica la revisión de los lunes):**
+1. A los 7 días de datos por estilo y cuenta, un estilo con **0 conversaciones** (comentario con palabra o WhatsApp con su Ref) pierde la
+   mitad de sus turnos, y el que tenga más conversaciones por pieza se los lleva.
+2. Si después de otros 7 días sigue en 0, sale del plan de esa cuenta y se archiva.
+3. Con muestra chica (menos de 10 piezas del estilo en la semana) no se decide: se dice «muestra insuficiente».
+4. El alcance por pieza sigue sirviendo solo para cortar estilos muy flojos (< 0,5×). El cupo lo mandan las conversaciones.
+5. El tope del plan Ultra (~99 %) no cambia: los turnos se mueven entre estilos, no se suman.
+
+**Pieza con error de hoy en 321** (`54348235…`, Cartoon en penumbra, 07:00 de Quito): «Reel timeout» en los 6 intentos. El video está bien
+(h264, 1080×1920, 69 s, 14 MB). Es el publicador: espera poco a que Instagram procese el reel. Desde el 6-nov hubo **54 piezas** con
+«Reel timeout»; casi todas salieron al reintentar, pero esta agotó los 6. Orden de reprogramarla a CONTENIDO y de arreglar la espera
+al publicador (`marketing.md`).
+
+**Órdenes dadas:** CONTENIDO (una sola acción con palabra en cada pieza; reprogramar la pieza) · Atribución (embudo diario a las 18:00 en
+el dashboard; sumar KIT, REELS y las palabras del catálogo al contador) · publicador (espera del reel).
+
 ## 2026-11-19 (noche, 6) · CARGADO por CONTENIDO (comprobado, 8cd0f80a): encargos 20-nov → 13-dic, AiUDA 4+2 y Byron 2+1 al día, palabra KIT,
 precio leído del catálogo, 7 muestras reales del kit en cada pieza, todas con aprobación manual (Byron). 10 estilos nuevos pedidos (uno por
 referente), por aprobar. Primeras piezas del kit: 21–22 nov.
