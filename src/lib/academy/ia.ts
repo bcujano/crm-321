@@ -3,7 +3,7 @@
 //
 // COSTO: antes de cada generación se puede pedir `estimar()` (el administrador ve cuánto costará y decide), cada llamada
 // tiene un tope de tokens de salida (el costo máximo está acotado) y todo queda en `ia_uso` con curso y acción.
-import { getServiceClient } from '@/lib/supabase'
+import { chatIA } from '@/lib/ia-chat'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import type { Modulo, LandingCurso, Diapositiva, Tarjeta } from './tipos'
 import { objetivoDe, siguientePaso } from './objetivos'
@@ -41,14 +41,6 @@ export async function estimar(accion: AccionIA, modelo: NivelModelo, caracteres:
 
 export interface OpcionesIA { modelo?: NivelModelo; cursoId?: string; agentId?: string; maxUsd?: number }
 
-async function registrar(modulo: string, o: OpcionesIA, modelo: string, usage: { prompt_tokens?: number; completion_tokens?: number } | undefined, costo: number, accion: AccionIA) {
-  const fila = { modulo, modelo, tokens_entrada: usage?.prompt_tokens || 0, tokens_salida: usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)), agent_id: o.agentId || null }
-  const db = getServiceClient()
-  const r = await db.from('ia_uso').insert({ ...fila, curso_id: o.cursoId || null, accion })
-  // Si todavía no se aplicó el SQL 044, el gasto se registra igual (sin curso ni acción): nunca se pierde el costo.
-  if (r.error) await db.from('ia_uso').insert(fila)
-}
-
 async function pedirJSON<T>(accion: AccionIA, sistema: string, usuario: string, o: OpcionesIA, imagenUrl?: string): Promise<T> {
   const nivel: NivelModelo = o.modelo || 'economico'
   const modelo = MODELOS[nivel]
@@ -58,24 +50,21 @@ async function pedirJSON<T>(accion: AccionIA, sistema: string, usuario: string, 
     // El administrador aceptó un costo; si el trabajo real es más caro de lo que vio, no se hace.
     if (est.costo_maximo_usd > o.maxUsd * 1.5) throw new Error(`El costo máximo (${est.costo_maximo_usd} USD) pasa de lo que aceptaste (${o.maxUsd} USD). Vuelve a estimar.`)
   }
-  const contenidoUsuario = imagenUrl
-    ? [{ type: 'text', text: usuario }, { type: 'image_url', image_url: { url: imagenUrl, detail: 'low' } }]
-    : usuario
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: modelo.id, temperature: 0.5, max_tokens: SALIDA_MAX[accion], response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: sistema }, { role: 'user', content: contenidoUsuario }],
-    }),
-    signal: AbortSignal.timeout(170000),
-  })
-  const d = await res.json()
-  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
-  const costo = costoDe(nivel, d.usage?.prompt_tokens || 0, d.usage?.completion_tokens || 0)
-  await registrar(`academy_${accion}`, o, modelo.id, d.usage, costo, accion).catch(() => undefined)
-  if (d.choices[0].finish_reason === 'length') throw new Error('El documento era más largo de lo permitido y se cortó. Prueba con el modelo Premium o con un curso más corto.')
-  try { return JSON.parse(d.choices[0].message.content) as T } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
+  let texto: string
+  try {
+    const r = await chatIA({
+      modulo: `academy_${accion}`, nivel: nivel === 'premium' ? 'capaz' : 'rapido', system: sistema, mensajes: [{ role: 'user', content: usuario }],
+      json: true, temperature: 0.5, maxTokens: SALIDA_MAX[accion], timeoutMs: 170000, openaiModelo: modelo.id,
+      imagenes: imagenUrl ? [imagenUrl] : undefined,
+      // Si todavía no se aplicó el SQL 044, chatIA registra el gasto igual (sin curso ni acción): nunca se pierde el costo.
+      extra: { agent_id: o.agentId || null, curso_id: o.cursoId || null, accion },
+    })
+    texto = r.texto
+  } catch (e) {
+    console.error(`[academy/ia] ${accion}:`, (e as Error).message)
+    throw new Error('La IA no respondió. Vuelve a intentar en unos minutos.')
+  }
+  try { return JSON.parse(texto) as T } catch { throw new Error('La IA devolvió un formato inesperado (o el documento era más largo de lo permitido y se cortó). Vuelve a intentar o prueba con el modelo Premium.') }
 }
 
 export interface ParametrosCurso {

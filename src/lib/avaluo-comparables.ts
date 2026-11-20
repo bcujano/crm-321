@@ -5,6 +5,7 @@
 // Costo aproximado por búsqueda: $0,03 (búsqueda web $0,02 + extracción con gpt-4.1-mini).
 import { buscarWeb } from '@/lib/busqueda-web'
 import { hoyQuito } from '@/lib/avaluo-legal'
+import { chatIA } from '@/lib/ia-chat'
 
 export class ErrorComparables extends Error { constructor(m: string, public estado = 400) { super(m) } }
 
@@ -16,6 +17,7 @@ type Crudo = {
 export interface PedidoComparables { sector: string; tipologia?: string; operacion?: 'venta' | 'arriendo'; metros?: number; segunda_vuelta?: boolean }
 export interface UsoIA { modulo: string; modelo: string; tokens_entrada: number; tokens_salida: number; costo_usd: number }
 
+/** `registrarUso` queda por compatibilidad: el uso de la IA ya lo anota chatIA en ia_uso. */
 export async function buscarComparables(b: PedidoComparables, o: { agentId?: string; registrarUso?: (u: UsoIA) => Promise<unknown> } = {}) {
   const sector = String(b.sector || '').trim()
   const tipologia = String(b.tipologia || 'departamento').trim()
@@ -42,13 +44,11 @@ y el enlace del aviso. Si un dato no está publicado, escribe "no publicado". No
   const crudos: Crudo[] = []
   const extraer = async (fuente: string) => {
   try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4.1-mini', temperature: 0,
-        response_format: { type: 'json_object' },
-        messages: [
+    // chatIA anota el uso en ia_uso (con agent_id): `registrarUso` ya no se llama para no contarlo doble.
+    const r = await chatIA({
+      modulo: 'avaluo_comparables', nivel: 'rapido', temperature: 0, json: true, openaiModelo: 'gpt-4.1-mini', maxTokens: 4000, timeoutMs: 120000,
+      extra: { agent_id: o.agentId || null },
+      mensajes: [
           { role: 'system', content: `Extraes avisos inmobiliarios de un texto de búsqueda a JSON. Devuelve {"comparables":[...]}.
 Cada elemento: {"ubicacion":"sector o urbanización","descripcion":"corta","metros":number,"precio":number,"edad":number|null,"estado":1|1.5|2|2.5|3|3.5|4|4.5|null,"dormitorios":number|null,"operacion":"venta"|"arriendo","fuente":"nombre del portal","url":"enlace"}.
 Reglas duras: SOLO avisos que estén literalmente en el texto. Si el precio o los m² no aparecen, NO incluyas ese aviso.
@@ -56,18 +56,8 @@ Nunca estimes, promedies ni completes un dato faltante. estado: 1 nuevo o como n
 edad en años (si dan el año de construcción, resta del año actual ${new Date().getFullYear()}); si no aparece, null.` },
           { role: 'user', content: fuente.slice(0, 30000) },
         ],
-      }),
-      signal: AbortSignal.timeout(120000),
     })
-    const d = await res.json()
-    if (res.ok) {
-      crudos.push(...(JSON.parse(d.choices[0].message.content || '{}').comparables || []))
-      await o.registrarUso?.({
-        modulo: 'avaluo_comparables', modelo: 'gpt-4.1-mini',
-        tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0,
-        costo_usd: ((d.usage?.prompt_tokens || 0) * 0.4 + (d.usage?.completion_tokens || 0) * 1.6) / 1e6,
-      }).then(() => {}, () => {})
-    }
+    crudos.push(...(JSON.parse(r.texto || '{}').comparables || []))
   } catch { /* si la extracción falla, se devuelve el texto para cargarlos a mano */ }
   }
   await extraer(texto)

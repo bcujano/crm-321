@@ -4,9 +4,9 @@
 import { getServiceClient } from '@/lib/supabase'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import { armarBasico, cargarBase } from './contenido'
+import { chatIA } from '@/lib/ia-chat'
 
 const MODELO = process.env.ACADEMY_MODELO_ECONOMICO || 'gpt-4.1-mini'
-const ENTRADA = 0.4, SALIDA = 1.6
 const DINERO = /\$\s?\d|\d\s?(usd|d[oó]lares)|\d+\s?%/i
 
 export interface FichaEbook {
@@ -36,7 +36,7 @@ export const CHECKLIST_PUBLICACION = [
 ]
 
 export async function generarFicha(cursoId: string, o: { agentId?: string; maxUsd?: number } = {}): Promise<FichaEbook> {
-  if (!process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
+  if (!process.env.OPENAI_API_KEY && !process.env.ANTHROPIC_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
   if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
   const est = estimarFicha()
   if (o.maxUsd != null && est.costo_maximo_usd > o.maxUsd * 1.5) throw new Error(`El costo máximo (${est.costo_maximo_usd} USD) pasa de lo que aceptaste (${o.maxUsd} USD).`)
@@ -47,20 +47,21 @@ export async function generarFicha(cursoId: string, o: { agentId?: string; maxUs
     + 'REGLAS: usa SOLO lo que dice el curso; no inventes datos, estudios, cifras, reseñas, resultados garantizados ni herramientas; no escribas precios, montos, porcentajes ni fechas; no uses «recargo».\n'
     + `Responde SOLO JSON: {"titulo":"máx. 80 caracteres","subtitulo":"máx. 140","descripcion":"3 párrafos separados por \\n\\n, máx. 1400 caracteres, empieza con el problema de la persona y termina invitando a leer","palabras_clave":["exactamente 7, máx. 45 caracteres cada una, como las escribiría quien busca el libro"],"categorias":["2 o 3 elegidas EXACTAMENTE de esta lista: ${CATEGORIAS.join(' | ')}"]}`
   const usuario = `CURSO: ${base.titulo}${base.subtitulo ? ` — ${base.subtitulo}` : ''}\nPARA: ${base.perfil || 'emprendedores y dueños de negocio'}\nTEMA: ${base.tema.slice(0, 400)}\nAPRENDERÁS: ${base.aprenderas.join('; ')}\nMÓDULOS: ${c.capitulos.map((k) => `${k.titulo} (${k.temas.slice(0, 3).join(', ')})`).join(' | ')}`
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODELO, temperature: 0.5, max_tokens: 1100, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
-    signal: AbortSignal.timeout(60000),
-  })
-  const d = await res.json()
-  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
-  const costo = ((d.usage?.prompt_tokens || 0) * ENTRADA + (d.usage?.completion_tokens || 0) * SALIDA) / 1e6
+  let texto: string, costo: number
+  try {
+    const r = await chatIA({
+      modulo: 'academy_ebook', nivel: 'rapido', system: sistema, mensajes: [{ role: 'user', content: usuario }], json: true,
+      temperature: 0.5, maxTokens: 1100, timeoutMs: 60000, openaiModelo: MODELO,
+      extra: { agent_id: o.agentId || null, curso_id: cursoId, accion: 'ebook_ficha' },
+    })
+    texto = r.texto; costo = r.costo
+  } catch (e) {
+    console.error('[ebook/ficha]', (e as Error).message)
+    throw new Error('La IA no respondió. Vuelve a intentar en unos minutos.')
+  }
   const db = getServiceClient()
-  const fila = { modulo: 'academy_ebook', modelo: MODELO, tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)), agent_id: o.agentId || null }
-  const ins = await db.from('ia_uso').insert({ ...fila, curso_id: cursoId, accion: 'ebook_ficha' })
-  if (ins.error) await db.from('ia_uso').insert(fila)
   let j: { titulo?: string; subtitulo?: string; descripcion?: string; palabras_clave?: string[]; categorias?: string[] }
-  try { j = JSON.parse(d.choices[0].message.content) } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
+  try { j = JSON.parse(texto) } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
   const limpio = (t: unknown, n: number) => { const s = typeof t === 'string' ? t.trim().slice(0, n) : ''; return s && !DINERO.test(s) ? s : '' }
   const ficha: FichaEbook = {
     titulo: limpio(j.titulo, 120) || base.titulo, subtitulo: limpio(j.subtitulo, 200) || base.subtitulo,

@@ -4,6 +4,7 @@
 // en los datos propios de la persona, o es un cálculo rotulado como ejemplo. Lo demás se descarta antes de llegar al libro.
 import { getServiceClient } from '@/lib/supabase'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
+import { chatIA } from '@/lib/ia-chat'
 import { MODELOS } from '@/lib/academy/ia'
 import type { NivelModelo } from '@/lib/academy/ia-tipos'
 import { analizarProsa, frasesDe, parrafosAReescribir, PROHIBIDAS_PROMPT } from './humanidad'
@@ -28,23 +29,28 @@ async function registrar(m: NivelModelo, uso: { prompt_tokens?: number; completi
 }
 
 async function guardia(maxUsd: number | undefined, costo: Costo) {
-  if (!process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
+  if (!process.env.OPENAI_API_KEY && !process.env.ANTHROPIC_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
   if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
   if (maxUsd != null && costo.maximo_usd > maxUsd * 1.5) throw new Error(`El costo máximo (${costo.maximo_usd} USD) pasa de lo que aceptaste (${maxUsd} USD). Vuelve a estimar.`)
 }
 
-async function chat(m: NivelModelo, sistema: string, usuario: string, maxTokens: number, temperatura = 0.6) {
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODELOS[m].id, temperature: temperatura, max_tokens: maxTokens, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
-    signal: AbortSignal.timeout(140000),
-  })
-  const d = await res.json()
-  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
-  if (d.choices[0].finish_reason === 'length') throw new Error('La respuesta salió más larga de lo permitido. Vuelve a intentar o reduce el nivel.')
+/** Pide JSON a la puerta única (Claude primero, OpenAI de respaldo con el modelo del nivel). chatIA anota el uso en ia_uso con su acción. */
+async function chat(m: NivelModelo, sistema: string, usuario: string, maxTokens: number, temperatura: number, u: { accion: string; agentId?: string }) {
+  let texto: string, costo: number
+  try {
+    const r = await chatIA({
+      modulo: MOD, nivel: m === 'premium' ? 'capaz' : 'rapido', system: sistema, mensajes: [{ role: 'user', content: usuario }], json: true,
+      temperature: temperatura, maxTokens, timeoutMs: 140000, openaiModelo: MODELOS[m].id,
+      extra: { accion: u.accion, agent_id: u.agentId || null },
+    })
+    texto = r.texto; costo = r.costo
+  } catch (e) {
+    console.error(`[ebook/estudio] ${u.accion}:`, (e as Error).message)
+    throw new Error('La IA no respondió. Vuelve a intentar en unos minutos.')
+  }
   let j: unknown
-  try { j = JSON.parse(d.choices[0].message.content) } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
-  return { j: j as Record<string, unknown>, usage: d.usage as { prompt_tokens?: number; completion_tokens?: number } }
+  try { j = JSON.parse(texto) } catch { throw new Error('La IA devolvió un formato inesperado (o la respuesta salió más larga de lo permitido). Vuelve a intentar o reduce el nivel.') }
+  return { j: j as Record<string, unknown>, costoIA: costo }
 }
 
 const txt = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
@@ -111,12 +117,12 @@ export async function planificar(b: Brief, o: { agentId?: string; maxUsd?: numbe
     + `Responde SOLO JSON: {"titulo":"título magnético y concreto, máx. 70 caracteres","subtitulo":"promesa clara, máx. 120","capitulos":[{"titulo":"máx. 70","objetivo":"qué podrá hacer o entender el lector, máx. 160","pregunta":"la pregunta que responde, máx. 140","dato_a_buscar":"qué cifra PÚBLICA y verificable respaldaría el capítulo que SEA PROBABLE que exista publicado por una fuente oficial o un informe de industria (estadísticas de INEC, MIDUVI, cámaras, bancos, organismos internacionales; evita pedir algo tan específico que nadie lo mide); vacío si no hace falta","caso":"idea del caso de estudio del capítulo, máx. 160"}]} con EXACTAMENTE ${b.capitulos} capítulos.\n`
     + 'Arco del libro: el capítulo 1 plantea el problema y por qué importa; los centrales construyen un método paso a paso; el último lleva a la acción y abre la puerta al siguiente paso. Cada capítulo debe poder leerse solo.'
   const usuario = `TEMA: ${b.tema}\nPARA: ${b.publico}\nPROMESA: ${b.promesa}\nTONO: ${b.tono}\nNIVEL: ${NIVELES_LIBRO[b.nivel].nombre}\nEXPERIENCIA Y DATOS PROPIOS DEL AUTOR (úsalos para que el libro sea único):\n${b.datos_propios.slice(0, 2500) || '(no aportó)'}`
-  const { j, usage } = await chat('economico', sistema, usuario, Math.ceil(est.maximo_usd ? 350 + b.capitulos * 280 : 1800), 0.7)
+  const { j, costoIA } = await chat('economico', sistema, usuario, Math.ceil(est.maximo_usd ? 350 + b.capitulos * 280 : 1800), 0.7, { accion: 'ebook_estudio_plan', agentId: o.agentId })
   const caps = arr<Record<string, unknown>>(j.capitulos).slice(0, b.capitulos).map((c) => ({
     titulo: txt(c.titulo, 90), objetivo: txt(c.objetivo, 200), pregunta: txt(c.pregunta, 180), dato_a_buscar: txt(c.dato_a_buscar, 200), caso: txt(c.caso, 200),
   })).filter((c) => c.titulo)
   if (caps.length < Math.min(b.capitulos, 3)) throw new Error('La IA no devolvió un esquema completo. Vuelve a intentar.')
-  const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_plan')
+  const costo = costoIA
   return { esquema: { titulo: txt(j.titulo, 100) || b.tema.slice(0, 70), subtitulo: txt(j.subtitulo, 160), capitulos: caps }, costo_usd: costo }
 }
 
@@ -265,10 +271,10 @@ export async function redactarCapitulo(b: Brief, esquema: Esquema, i: number, he
   const instr = (o.instruccion || '').trim().slice(0, 500)
   const previo = instr ? textoActual(o.actual) : ''
   const editor = instr ? `\n\nINSTRUCCIÓN DEL EDITOR PARA ESTA VERSIÓN (cúmplela sin romper las reglas de datos): ${instr}${previo ? `\n\nVERSIÓN ACTUAL (reescríbela aplicando la instrucción; conserva lo que funciona):\n${previo}` : ''}` : ''
-  const { j, usage } = await chat(m, sistema, usuario + editor, salidaMax(b), 0.65)
+  const { j, costoIA } = await chat(m, sistema, usuario + editor, salidaMax(b), 0.65, { accion: 'ebook_estudio_capitulo', agentId: o.agentId })
   const bloques = sanear(j.bloques, mios, bx)
   if (bloques.filter((x) => x.t === 'p').length < 2) throw new Error('El capítulo salió muy corto después de verificar las cifras. Vuelve a intentar.')
-  const costo = await registrar(m, usage, 0, o.agentId, 'ebook_estudio_capitulo')
+  const costo = costoIA
   return { capitulo: { titulo: cap.titulo, bajada: txt(j.bajada, 200), bloques, redactado: true, ia: bloques.flatMap((x) => (x.t === 'p' ? [x.texto] : [])), material: o.material }, costo_usd: costo }
 }
 
@@ -278,9 +284,9 @@ export async function redactarExtras(b: Brief, esquema: Esquema, capitulos: Capi
   const sistema = `Eres el autor de «${esquema.titulo}». ${REGLAS_VOZ.slice(0, 3).join(' ')} Sin cifras ni estadísticas.\n`
     + `Responde SOLO JSON: {"introduccion":"2 a 3 párrafos que enganchan: el problema, a quién ayuda este libro y qué se llevará, máx. 1100 caracteres","cierre":"máx. 600 caracteres: resume el camino, da un siguiente paso concreto${b.cta_texto ? ' relacionado con: ' + b.cta_texto : ''}, sin presionar","contraportada":"máx. 420 caracteres, promesa y para quién es"${b.nivel >= 3 ? ',"glosario":[{"termino":"máx. 30","definicion":"máx. 170"}]' : ''}}${b.nivel >= 3 ? ' El glosario con 8 a 12 términos que aparezcan en los capítulos.' : ''}`
   const resumen = capitulos.map((c, k) => `${k + 1}. ${c.titulo}: ${c.bajada}`).join('\n')
-  const { j, usage } = await chat('economico', sistema, `PÚBLICO: ${b.publico}\nPROMESA: ${b.promesa}\nCAPÍTULOS:\n${resumen}`, 1700, 0.6)
+  const { j, costoIA } = await chat('economico', sistema, `PÚBLICO: ${b.publico}\nPROMESA: ${b.promesa}\nCAPÍTULOS:\n${resumen}`, 1700, 0.6, { accion: 'ebook_estudio_extras', agentId: o.agentId })
   const glosario = b.nivel >= 3 ? arr<Record<string, unknown>>(j.glosario).map((g) => ({ termino: txt(g.termino, 40), definicion: txt(g.definicion, 200) })).filter((g) => g.termino && g.definicion).slice(0, 12) : undefined
-  const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_extras')
+  const costo = costoIA
   return { extras: { introduccion: txt(j.introduccion, 1400) || undefined, cierre: txt(j.cierre, 700) || undefined, contraportada: txt(j.contraportada, 480) || undefined, glosario }, costo_usd: costo }
 }
 
@@ -324,7 +330,7 @@ export async function humanizarCapitulo(b: Brief, esquema: Esquema, i: number, h
     + (material.length ? `Si el MATERIAL DEL AUTOR contiene una anécdota que encaje con el párrafo, úsala (sin inventar más detalles).\n` : '')
     + 'Responde SOLO JSON: {"parrafos":[{"i":<número recibido>,"texto":"párrafo reescrito"}]}'
   const usuario = `${material.length ? `MATERIAL DEL AUTOR:\n${material.map((m) => `- ${m}`).join('\n')}\n\n` : ''}PÁRRAFOS A REESCRIBIR:\n${idx.map((k) => `[${k}] ${(cap.bloques[k] as { texto: string }).texto}`).join('\n\n')}`
-  const { j, usage } = await chat('economico', sistema, usuario, Math.ceil(400 + idx.length * 520), 0.7)
+  const { j, costoIA } = await chat('economico', sistema, usuario, Math.ceil(400 + idx.length * 520), 0.7, { accion: 'ebook_estudio_humanizar', agentId: o.agentId })
   const aut = corpus(hechos, bx)
   const bloques = [...cap.bloques], nuevosIA: string[] = []
   let cambiados = 0, omitidos = 0
@@ -340,7 +346,7 @@ export async function humanizarCapitulo(b: Brief, esquema: Esquema, i: number, h
     if (!nuevo || pN < pO * 0.6 || pN > pO * 1.45 || despues.puntaje < antes.puntaje - 2 || nuevo === orig) { omitidos++; continue }
     bloques[k] = { t: 'p', texto: nuevo }; nuevosIA.push(nuevo); cambiados++
   }
-  const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_humanizar')
+  const costo = costoIA
   return { capitulo: { ...cap, bloques, ia: [...(cap.ia || []), ...nuevosIA] }, cambiados, omitidos, costo_usd: costo }
 }
 
@@ -381,10 +387,10 @@ export async function generarPromptsRegalo(b: Brief, esquema: Esquema, capitulos
   const sistema = `Eres un experto en uso práctico de IA para ${b.publico || 'profesionales y emprendedores'}. Creas prompts listos para copiar y pegar en ChatGPT o Claude que resuelvan tareas REALES del tema del libro «${esquema.titulo}».\n`
     + 'REGLAS: cada prompt es completo, con rol, contexto, tarea, formato de salida y espacios [ENTRE CORCHETES] para que la persona ponga SUS datos; no escribas cifras, precios ni datos inventados; sin relleno; español latinoamericano; cada prompt útil por sí solo. Título corto y claro (máx. 60 caracteres), prompt de 40 a 160 palabras.\n'
     + `Responde SOLO JSON: {"prompts":[{"titulo":"...","prompt":"..."}]} con EXACTAMENTE ${cant} prompts, ordenados de más básico a más avanzado.`
-  const { j, usage } = await chat('economico', sistema, `LIBRO: ${esquema.titulo} — ${esquema.subtitulo}\nPÚBLICO: ${b.publico}\nCONTENIDO BASE:\n${fuente}`, 800 + cant * 330, 0.7)
+  const { j, costoIA } = await chat('economico', sistema, `LIBRO: ${esquema.titulo} — ${esquema.subtitulo}\nPÚBLICO: ${b.publico}\nCONTENIDO BASE:\n${fuente}`, 800 + cant * 330, 0.7, { accion: 'ebook_estudio_regalo_prompts', agentId: o.agentId })
   const prompts = arr<Record<string, unknown>>(j.prompts).map((p) => ({ titulo: txt(p.titulo, 80), prompt: txt(p.prompt, 1500) })).filter((p) => p.titulo && p.prompt.length > 40).slice(0, cant)
   if (prompts.length < 3) throw new Error('La IA no devolvió suficientes prompts. Vuelve a intentar.')
-  const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_regalo_prompts')
+  const costo = costoIA
   return { prompts, costo_usd: costo }
 }
 
@@ -394,9 +400,9 @@ export async function redactarAgenteRegalo(b: Brief, esquema: Esquema, idea: str
   const sistema = `Diseñas mini-agentes de IA que se regalan a los lectores de un libro. El agente ayuda con UNA tarea concreta del tema del libro «${esquema.titulo}».\n`
     + 'Escribe las instrucciones del agente (en segunda persona, para el modelo): su rol, qué SÍ hace, qué NO hace (se mantiene en el tema; si le piden otra cosa, redirige amablemente), cómo conversa (preguntas cortas para entender el caso antes de responder, respuestas breves y accionables, español latinoamericano), y límites (no inventa cifras, precios ni normas; cuando falte un dato lo pide o aclara que es una estimación; para decisiones legales, financieras o estructurales recomienda consultar a un profesional).\n'
     + 'Responde SOLO JSON: {"nombre":"nombre corto y simpático del agente (máx. 40)","saludo":"primer mensaje del agente (máx. 260 caracteres) que invita a empezar","instrucciones":"las instrucciones (200 a 350 palabras)","sugerencias":["4 preguntas de ejemplo para tocar y empezar (máx. 90 caracteres)"]}'
-  const { j, usage } = await chat('economico', sistema, `LIBRO: ${esquema.titulo} — ${esquema.subtitulo}\nPÚBLICO: ${b.publico}\nIDEA DEL AGENTE (la da el autor): ${txt(idea, 400) || 'un asistente que aplique lo que enseña el libro a la situación de cada lector'}`, 1500, 0.7)
+  const { j, costoIA } = await chat('economico', sistema, `LIBRO: ${esquema.titulo} — ${esquema.subtitulo}\nPÚBLICO: ${b.publico}\nIDEA DEL AGENTE (la da el autor): ${txt(idea, 400) || 'un asistente que aplique lo que enseña el libro a la situación de cada lector'}`, 1500, 0.7, { accion: 'ebook_estudio_regalo_agente', agentId: o.agentId })
   const agente = { nombre: txt(j.nombre, 60) || 'Asistente', saludo: txt(j.saludo, 300), instrucciones: txt(j.instrucciones, 2500), sugerencias: arr<string>(j.sugerencias).map((x) => txt(x, 100)).filter(Boolean).slice(0, 4) }
   if (agente.instrucciones.length < 120) throw new Error('La IA no devolvió instrucciones completas. Vuelve a intentar.')
-  const costo = await registrar('economico', usage, 0, o.agentId, 'ebook_estudio_regalo_agente')
+  const costo = costoIA
   return { agente, costo_usd: costo }
 }

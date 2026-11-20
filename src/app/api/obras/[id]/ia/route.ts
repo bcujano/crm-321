@@ -7,6 +7,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { EMPRESA, postproUrl } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { chatIA } from '@/lib/ia-chat'
 
 export const maxDuration = 300
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -207,24 +208,23 @@ Cierra con "Precio de referencia:" indicando el rango y una recomendación de co
     // ── Gerente de Obra IA: responde con los datos reales de la obra.
     if (b.accion === 'consultar') {
       const ctx = await contexto(s, id)
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'gpt-4.1', temperature: 0.2,
-          messages: [
+      let respuesta: string
+      try {
+        const r = await chatIA({
+          modulo: 'obras_gerente', nivel: 'rapido', temperature: 0.2, openaiModelo: 'gpt-4.1', maxTokens: 2000, timeoutMs: 120000,
+          extra: { agent_id: auth.agent.id },
+          mensajes: [
             { role: 'system', content: `Eres el Gerente de Obra IA de ${EMPRESA.nombre} (Quito). Respondes con los datos reales de la obra que te paso.
 Nunca inventes montos, fechas ni avances: si falta un dato, dilo y pide qué registrar. Español de Ecuador, respuesta corta: conclusión primero, después máximo 5 viñetas y un siguiente paso concreto.` },
             { role: 'user', content: `PREGUNTA: ${String(b.pregunta || '').slice(0, 1000)}\n\nDATOS DE LA OBRA:\n${JSON.stringify(ctx).slice(0, 18000)}` },
           ],
-        }),
-      })
-      const d = await res.json()
-      if (!res.ok) throw new Error(d.error?.message || 'OpenAI')
-      await s.from('ia_uso').insert({
-        modulo: 'obras_gerente', modelo: 'gpt-4.1', tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0,
-        costo_usd: ((d.usage?.prompt_tokens || 0) * 2 + (d.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id,
-      })
-      return NextResponse.json({ respuesta: d.choices[0].message.content })
+        })
+        respuesta = r.texto
+      } catch (e) {
+        console.error('[obras/ia] gerente de obra:', (e as Error).message)
+        throw new Error('El Gerente de Obra IA no respondió. Intenta de nuevo en unos minutos.')
+      }
+      return NextResponse.json({ respuesta })
     }
 
     return NextResponse.json({ error: 'Acción no reconocida' }, { status: 400 })

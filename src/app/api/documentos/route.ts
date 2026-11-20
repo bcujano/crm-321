@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { EMPRESA } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { chatIA } from '@/lib/ia-chat'
 
 export const maxDuration = 120
 
@@ -55,11 +56,12 @@ export async function POST(request: NextRequest) {
   if (b.property_id) contexto.inmueble = (await s.from('properties').select('ref,tipo,ubicacion,direccion,metros_construidos,metros_terreno,dormitorios,banos,parqueaderos,precio_venta,precio_alquiler,propietario').eq('id', b.property_id).single()).data
   if (b.obra_id) contexto.obra = (await s.from('obras').select('nombre,ubicacion,metros_cuadrados,presupuesto_definitivo,presupuesto_preliminar,fecha_inicio,fecha_fin_estimada,descripcion').eq('id', b.obra_id).single()).data
 
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'gpt-4.1', temperature: 0.2,
-      messages: [
+  let doc
+  try {
+    const r = await chatIA({
+      modulo: 'documentos', nivel: 'rapido', temperature: 0.2, json: true, openaiModelo: 'gpt-4.1', maxTokens: 8000, timeoutMs: 110000,
+      extra: { agent_id: auth.agent.id },
+      mensajes: [
         { role: 'system', content: `Redactas documentos para ${EMPRESA.nombre} (Quito, Ecuador): corretaje, construcción, cargotectura y administración de inmuebles.
 Solo documentos del sector inmobiliario y de la operación de la empresa. Si te piden algo fuera de eso, respóndelo en el título como "FUERA DE ALCANCE" y explica por qué.
 
@@ -74,17 +76,12 @@ Devuelve JSON: {"titulo":"…","secciones":[{"encabezado":"…","parrafos":["…
 PEDIDO DEL USUARIO: ${instrucciones || '(sin instrucciones extra)'}
 DATOS DISPONIBLES: ${JSON.stringify(contexto).slice(0, 8000)}` },
       ],
-      response_format: { type: 'json_object' },
-    }),
-  })
-  const datos = await res.json()
-  if (!res.ok) return NextResponse.json({ error: datos.error?.message || 'OpenAI' }, { status: 500 })
-  const doc = JSON.parse(datos.choices[0].message.content)
-
-  await s.from('ia_uso').insert({
-    modulo: 'documentos', modelo: 'gpt-4.1', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
-    costo_usd: ((datos.usage?.prompt_tokens || 0) * 2 + (datos.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id,
-  })
+    })
+    doc = JSON.parse(r.texto)
+  } catch (e) {
+    console.error('[documentos] redacción con IA:', (e as Error).message)
+    return NextResponse.json({ error: 'No se pudo redactar el documento. Intenta de nuevo en unos minutos.' }, { status: 500 })
+  }
   const { data: guardado } = await s.from('documentos_generados').insert({
     titulo: doc.titulo, tipo: b.plantilla || 'libre', contenido: doc,
     datos: { lead_id: b.lead_id || null, property_id: b.property_id || null, obra_id: b.obra_id || null, instrucciones },

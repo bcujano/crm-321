@@ -6,6 +6,7 @@ import { generateSlideshowVideo } from '@/lib/video-generator'
 import { EMPRESA, appUrl } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { cuentaValida, destinoDeCampana } from '@/lib/meta-cuentas'
+import { chatIA } from '@/lib/ia-chat'
 
 const META_ADS_API = 'https://graph.facebook.com/v22.0'
 
@@ -264,7 +265,7 @@ export async function POST(request: NextRequest) {
   // ===== AI GENERATE REEL SCRIPT (GPT-4.1-mini) =====
   if (action === 'ai_generate_reel_script') {
     const { source_data, num_slides = 5 } = body
-    if (!env.openaiKey) return NextResponse.json({ error: 'No OpenAI key configured' }, { status: 400 })
+    if (!env.openaiKey && !process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: 'Falta la clave de IA en el servidor.' }, { status: 400 })
 
     const info = source_data || {}
     const sourceInfo = JSON.stringify({
@@ -281,12 +282,9 @@ export async function POST(request: NextRequest) {
     })
 
     try {
-      const aiRes = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.openaiKey}` },
-        body: JSON.stringify({
-          model: 'gpt-4.1-mini',
-          messages: [
+      const ia = await chatIA({
+        modulo: 'ads_reel_guion', nivel: 'rapido', temperature: 0.8, maxTokens: 2000, openaiModelo: 'gpt-4.1-mini',
+          mensajes: [
             {
               role: 'system',
               content: `Eres un experto en crear guiones para reels inmobiliarios virales en Ecuador. Empresa: ${EMPRESA.nombre}, Quito.
@@ -319,18 +317,15 @@ JSON formato:
 }`
             }
           ],
-          temperature: 0.8,
-        }),
       })
-      const aiData = await aiRes.json()
-      if (aiData.error) throw new Error(aiData.error.message || JSON.stringify(aiData.error))
-      const raw = aiData.choices?.[0]?.message?.content
+      const raw = ia.texto
       if (!raw) throw new Error('No se recibio respuesta de IA')
       const cleaned = raw.replace(/```json?\n?/g, '').replace(/```/g, '').trim()
       const parsed = JSON.parse(cleaned)
       return NextResponse.json({ success: true, slides: parsed.slides || [] })
     } catch (e: any) {
-      return NextResponse.json({ error: 'Error generando guion: ' + e.message }, { status: 500 })
+      console.error('[ads-manager] guion de reel:', e?.message)
+      return NextResponse.json({ error: 'No se pudo generar el guion. Intenta de nuevo en unos minutos.' }, { status: 500 })
     }
   }
 
@@ -1009,12 +1004,11 @@ JSON formato:
       OUTCOME_SALES: 'SHOP_NOW, BUY_NOW, ORDER_NOW, LEARN_MORE, SIGN_UP, SUBSCRIBE, WHATSAPP_MESSAGE, CONTACT_US, CALL_NOW, GET_QUOTE',
     }
 
-    const aiRes = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.openaiKey}` },
-      body: JSON.stringify({
-        model: 'gpt-4.1-mini',
-        messages: [
+    let texto = ''
+    try {
+      const ia = await chatIA({
+        modulo: 'ads_plan_campana', nivel: 'rapido', temperature: 0.85, maxTokens: 5000, openaiModelo: 'gpt-4.1-mini', timeoutMs: 55000,
+        mensajes: [
           {
             role: 'system',
             content: `Eres un EXPERTO MUNDIAL en neuromarketing y publicidad digital de ALTO RENDIMIENTO para el mercado inmobiliario ecuatoriano. Empresa: ${EMPRESA.nombre}, Quito, Ecuador.
@@ -1085,16 +1079,18 @@ REGLAS OBLIGATORIAS:
 Responde SOLO con el JSON, sin markdown.`
           }
         ],
-        temperature: 0.85,
-      }),
-    })
-    const aiData = await aiRes.json()
+      })
+      texto = ia.texto
+    } catch (e) {
+      console.error('[ads-manager] plan de campaña:', (e as Error).message)
+      return NextResponse.json({ error: 'No se pudo generar el plan con IA. Intenta de nuevo en unos minutos.' }, { status: 500 })
+    }
     let plan
     try {
-      const raw = aiData.choices[0].message.content.replace(/```json?\n?/g, '').replace(/```/g, '').trim()
+      const raw = texto.replace(/```json?\n?/g, '').replace(/```/g, '').trim()
       plan = JSON.parse(raw)
     } catch {
-      return NextResponse.json({ error: 'AI generation failed', raw: aiData.choices?.[0]?.message?.content }, { status: 500 })
+      return NextResponse.json({ error: 'La IA no devolvió el plan en el formato esperado. Inténtalo de nuevo.', raw: texto }, { status: 500 })
     }
 
     return NextResponse.json({

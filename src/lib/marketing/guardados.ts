@@ -8,6 +8,7 @@
 // contenido como referencia a recrear (siguienteGuardado). Todo sale de datos: otra empresa lo usa con sus cuentas.
 import type { Db as DbTablas } from '@/lib/marketing/produccion-continua'
 import { destinoDe, permitidaEn } from '@/lib/marketing/destino-referencia'
+import { chatIA } from '@/lib/ia-chat'
 
 // Cliente de Supabase: tablas y Storage (los medios se copian a nuestro almacenamiento)
 type Db = DbTablas & { storage?: any }   // eslint-disable-line @typescript-eslint/no-explicit-any -- cliente de Supabase sin tipos de tablas
@@ -58,8 +59,7 @@ export function normalizarItems(crudos: unknown): ItemGuardado[] {
 
 /** Motion graphics o contenido, y su tema: un modelo mira la miniatura y el texto (no escribe ningún número; solo etiqueta). */
 export async function clasificarGuardado(it: ItemGuardado, miniaturaPublica: string | null): Promise<{ clase: ClaseGuardado; tema: TemaGuardado; anuncio: boolean; sirve: SirveGuardado | null; motivo: string }> {
-  const clave = process.env.OPENAI_API_KEY
-  if (!clave) return { clase: 'sin_clasificar', tema: 'otro', anuncio: false, sirve: null, motivo: 'sin llave del modelo en el servidor' }
+  if (!process.env.OPENAI_API_KEY && !process.env.ANTHROPIC_API_KEY) return { clase: 'sin_clasificar', tema: 'otro', anuncio: false, sirve: null, motivo: 'sin llave del modelo en el servidor' }
   const pedido = `Clasifica una publicación de Instagram guardada como referencia de contenido.
 Cuenta: @${it.usuario}. Formato: ${it.formato}${it.segundos ? ` (${it.segundos} s)` : ''}. Texto: «${(it.texto || '').slice(0, 600)}».
 1) clase: "motion_graphics" si lo principal es animación gráfica hecha por diseño (tipografía animada, interfaces o pantallas animadas, ilustración o personajes animados 2D/3D, infografía animada, objetos 3D renderizados); "contenido" si es una persona hablando, video grabado real, fotos, o un carrusel/post de texto o diseño estático.
@@ -72,13 +72,12 @@ Cuenta: @${it.usuario}. Formato: ${it.formato}${it.segundos ? ` (${it.segundos} 
    - anuncio: es publicidad cuya forma de vender se puede replicar con la oferta de estas marcas.
 Responde solo JSON: {"clase":"…","tema":"…","anuncio":true,"sirve":{"estilo":false,"idea":true,"formato":false,"anuncio":false},"motivo":"una frase"}`
   try {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: `Bearer ${clave}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000),
-      body: JSON.stringify({ model: process.env.REDES_MODELO || 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
-        messages: [{ role: 'user', content: [{ type: 'text', text: pedido }, ...(miniaturaPublica ? [{ type: 'image_url', image_url: { url: miniaturaPublica, detail: 'low' } }] : [])] }] }),
+    const r = await chatIA({
+      modulo: 'marketing_guardados', nivel: 'rapido', json: true, temperature: 0, timeoutMs: 30000, maxTokens: 500,
+      openaiModelo: process.env.REDES_MODELO || 'gpt-4.1-mini',
+      mensajes: [{ role: 'user', content: pedido }], imagenes: miniaturaPublica ? [miniaturaPublica] : undefined,
     })
-    const j = await r.json()
-    const o = JSON.parse(j.choices?.[0]?.message?.content || '{}')
+    const o = JSON.parse(r.texto || '{}')
     const clase: ClaseGuardado = o.clase === 'motion_graphics' || o.clase === 'contenido' ? o.clase : 'sin_clasificar'
     const tema: TemaGuardado = TEMAS.includes(o.tema) ? o.tema : 'otro'
     const sv = o.sirve && typeof o.sirve === 'object' ? o.sirve : null

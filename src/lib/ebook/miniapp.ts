@@ -1,10 +1,8 @@
 // Mini-apps de regalo («juguetes» que hacen volver al PDF): calculadoras, checklists interactivos, quizzes, planificadores…
 // La IA (Claude; si falla, OpenAI) escribe UN archivo HTML con su CSS y su JavaScript. Se blinda: sin recursos externos, sin red (política CSP)
 // y se muestra en un iframe aislado (sin acceso a la sesión ni a la página). Regla C: la app no trae cifras inventadas; los valores los pone quien la usa.
-import { getServiceClient } from '@/lib/supabase'
+import { chatIA } from '@/lib/ia-chat'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
-
-const PRECIO = { anthropic: { ent: 3, sal: 15, modelo: 'claude-sonnet-5-5' }, openai: { ent: 2, sal: 8, modelo: 'gpt-4.1' } }
 
 const SISTEMA = `Eres un desarrollador front-end senior y diseñador de producto. Construyes MINI-APPS de regalo para lectores de un libro: herramientas pequeñas, útiles y muy bien hechas (calculadora, checklist interactivo, quiz con resultado, planificador, simulador, generador de textos con plantillas…).
 
@@ -42,28 +40,21 @@ function limpiar(crudo: string) {
 export async function generarMiniApp(a: { idea: string; tema?: string; publico?: string; previo?: string; ajuste?: string; agentId?: string }) {
   if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
   const usuario = `${a.tema ? `TEMA DEL LIBRO: ${a.tema}\n` : ''}${a.publico ? `PÚBLICO: ${a.publico}\n` : ''}MINI-APP QUE QUIERO: ${a.idea}` + (a.previo && a.ajuste ? `\n\nVERSIÓN ACTUAL:\n${a.previo.slice(0, 60000)}\n\nCAMBIO PEDIDO: ${a.ajuste}\nDevuelve el HTML completo actualizado.` : '')
-  const intentos = [process.env.ANTHROPIC_API_KEY ? 'anthropic' : null, process.env.OPENAI_API_KEY ? 'openai' : null].filter(Boolean) as ('anthropic' | 'openai')[]
-  if (!intentos.length) throw new Error('Falta la clave de IA en el servidor.')
-  const errores: string[] = []
-  for (const pv of intentos) {
-    try {
-      let texto = '', ent = 0, sal = 0
-      if (pv === 'anthropic') {
-        const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: PRECIO.anthropic.modelo, max_tokens: 12000, system: SISTEMA, messages: [{ role: 'user', content: usuario }] }), signal: AbortSignal.timeout(150000) })
-        const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || `Anthropic ${r.status}`)
-        texto = (j.content || []).map((c: { text?: string }) => c.text || '').join(''); ent = j.usage?.input_tokens || 0; sal = j.usage?.output_tokens || 0
-      } else {
-        const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: PRECIO.openai.modelo, max_tokens: 12000, temperature: 0.6, messages: [{ role: 'system', content: SISTEMA }, { role: 'user', content: usuario }] }), signal: AbortSignal.timeout(150000) })
-        const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || `OpenAI ${r.status}`)
-        texto = j.choices?.[0]?.message?.content || ''; ent = j.usage?.prompt_tokens || 0; sal = j.usage?.completion_tokens || 0
-      }
-      const html = limpiar(texto)
-      if (!/<html/i.test(html) || !/<script/i.test(html)) throw new Error('mini-app inválida')
-      const p = PRECIO[pv], costo = Number(((ent * p.ent + sal * p.sal) / 1e6).toFixed(5))
-      const fila = { modulo: 'academy_regalo_miniapp', modelo: p.modelo, tokens_entrada: ent, tokens_salida: sal, costo_usd: costo, agent_id: a.agentId || null }
-      const db = getServiceClient(); const ins = await db.from('ia_uso').insert({ ...fila, accion: 'miniapp' }); if (ins.error) await db.from('ia_uso').insert(fila)
-      return { html: blindarHtml(html), costo_usd: costo, modelo: p.modelo, aviso: pv !== intentos[0] ? 'Claude no respondió y se usó el modelo de respaldo.' : undefined }
-    } catch (e) { errores.push(`${pv}: ${e instanceof Error ? e.message : 'error'}`) }
+  if (!process.env.ANTHROPIC_API_KEY && !process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
+  // Puerta única: Claude primero y OpenAI de respaldo; chatIA anota el uso en ia_uso.
+  let texto: string, costo: number, modelo: string, respaldo: boolean
+  try {
+    const r = await chatIA({
+      modulo: 'academy_regalo_miniapp', nivel: 'rapido', system: SISTEMA, mensajes: [{ role: 'user', content: usuario }],
+      maxTokens: 12000, temperature: 0.6, timeoutMs: 150000, openaiModelo: 'gpt-4.1',
+      extra: { accion: 'miniapp', agent_id: a.agentId || null },
+    })
+    texto = r.texto; costo = r.costo; modelo = r.modelo; respaldo = r.proveedor === 'openai' && !!process.env.ANTHROPIC_API_KEY
+  } catch (e) {
+    console.error('[ebook/miniapp]', (e as Error).message)
+    throw new Error('No se pudo crear la mini-app (la IA no respondió). Intenta de nuevo con una idea más concreta.')
   }
-  throw new Error(`No se pudo crear la mini-app (${errores.join(' · ')}). Intenta de nuevo con una idea más concreta.`)
+  const html = limpiar(texto)
+  if (!/<html/i.test(html) || !/<script/i.test(html)) throw new Error('No se pudo crear la mini-app (la respuesta no era una mini-app válida). Intenta de nuevo con una idea más concreta.')
+  return { html: blindarHtml(html), costo_usd: costo, modelo, aviso: respaldo ? 'Claude no respondió y se usó el modelo de respaldo.' : undefined }
 }

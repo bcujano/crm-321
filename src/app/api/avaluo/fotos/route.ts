@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { chatIA } from '@/lib/ia-chat'
 
 export const maxDuration = 300
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -75,25 +76,19 @@ export async function POST(request: NextRequest) {
     const texto = (d.candidates?.[0]?.content?.parts || []).map((p: { text?: string }) => p.text).filter(Boolean).join('')
     ficha = JSON.parse(texto)
   } catch (e) {
-    // Respaldo con OpenAI: la inspección no se cae porque Gemini quede sin cuota.
+    // Respaldo con la puerta única (Claude y, si falla, OpenAI): la inspección no se cae porque Gemini quede sin cuota.
     try {
-      modelo = 'gpt-4.1-mini'
-      const r = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: modelo, temperature: 0.1, response_format: { type: 'json_object' },
-          messages: [{ role: 'user', content: [
-            { type: 'text', text: `${INSTRUCCION}\n\n${contexto}` },
-            ...fotos.map((f) => ({ type: 'image_url', image_url: { url: `data:${f.mime || 'image/jpeg'};base64,${f.base64}` } })),
-          ] }],
-        }),
-        signal: AbortSignal.timeout(180000),
+      const r = await chatIA({
+        modulo: 'avaluo_fotos', nivel: 'rapido', json: true, temperature: 0.1, openaiModelo: 'gpt-4.1-mini', timeoutMs: 110000, maxTokens: 2000,
+        mensajes: [{ role: 'user', content: `${INSTRUCCION}\n\n${contexto}` }],
+        imagenes: fotos.map((f) => `data:${f.mime || 'image/jpeg'};base64,${f.base64}`),
+        extra: { agent_id: auth.agent.id },
       })
-      const d = await r.json()
-      if (!r.ok) throw new Error(d.error?.message || `OpenAI ${r.status}`)
-      ficha = JSON.parse(d.choices[0].message.content)
+      modelo = r.modelo
+      ficha = JSON.parse(r.texto)
     } catch (e2) {
-      return NextResponse.json({ error: `No se pudieron leer las fotos: ${(e as Error).message} · respaldo: ${(e2 as Error).message}` }, { status: 502 })
+      console.error('[avaluo/fotos] visión falló:', (e as Error).message, '· respaldo:', (e2 as Error).message)
+      return NextResponse.json({ error: 'No se pudieron leer las fotos. Intenta de nuevo en unos minutos.' }, { status: 502 })
     }
   }
 
@@ -106,9 +101,10 @@ export async function POST(request: NextRequest) {
   const avance = avanceCrudo === null ? null : Math.min(100, Math.max(0, avanceCrudo))
   const mantenimiento = mantCrudo === null ? null : Math.min(100, Math.max(0, mantCrudo))
 
-  await (await clienteDe(auth)).from('ia_uso').insert({
+  // Gemini se anota aquí; el respaldo ya lo anotó chatIA.
+  if (modelo.startsWith('gemini')) await (await clienteDe(auth)).from('ia_uso').insert({
     modulo: 'avaluo_fotos', modelo, tokens_entrada: 0, tokens_salida: 0,
-    costo_usd: modelo.startsWith('gemini') ? 0.002 : 0.01, agent_id: auth.agent.id,
+    costo_usd: 0.002, agent_id: auth.agent.id,
   }).then(() => {}, () => {})
 
   return NextResponse.json({

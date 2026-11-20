@@ -12,6 +12,7 @@ import { esDeOtraEmpresa } from '@/lib/empresa-sesion'
 import { edificabilidad, normativaPredio } from '@/lib/geoquito'
 import { EMPRESA } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { chatIA } from '@/lib/ia-chat'
 
 export const maxDuration = 300
 const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximumFractionDigits: 0 })
@@ -205,24 +206,15 @@ Estructura markdown, empezando en el número 1 y SALTANDO el 3 (esa sección la 
 ## 1. Objeto y alcance · ## 2. Descripción del inmueble y su entorno · ## 4. Metodología aplicada (por qué cada método y con qué peso) · ## 5. Análisis comparativo (interpreta la homologación y la dispersión) · ## 6. Enfoque de costo (avance de obra, edad-mantenimiento o depreciación, alícuota si aplica) · ## 7. Enfoque de renta y residual (solo si se aplicaron) · ## 8. Incidencia de la normativa municipal en el valor · ## 9. Conciliación de valores · ## 10. Conclusión: valor comercial y valor de realización · ## 11. Limitaciones y supuestos.
 Omite las secciones de métodos que no se aplicaron. Español de Ecuador.`
   const pedirMemoria = async (correccion?: string): Promise<string> => {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4.1', temperature: 0.2,
-        messages: [
-          { role: 'system', content: SISTEMA },
-          { role: 'user', content: payloadJson },
-          ...(correccion ? [{ role: 'user', content: correccion }] : []),
-        ],
-      }),
+    const r = await chatIA({
+      modulo: 'avaluo', nivel: 'rapido', system: SISTEMA, temperature: 0.2, openaiModelo: 'gpt-4.1', maxTokens: 8000, timeoutMs: 120000,
+      mensajes: [
+        { role: 'user', content: payloadJson },
+        ...(correccion ? [{ role: 'user', content: correccion }] : []),
+      ],
+      extra: { agent_id: auth.agent.id },
     })
-    const datos = await res.json()
-    if (!res.ok) throw new Error(datos?.error?.message || `La IA respondió ${res.status}`)
-    await (await clienteDe(auth)).from('ia_uso').insert({
-      modulo: 'avaluo', modelo: 'gpt-4.1', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
-      costo_usd: ((datos.usage?.prompt_tokens || 0) * 2 + (datos.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id,
-    })
-    return String(datos.choices?.[0]?.message?.content || '')
+    return r.texto
   }
   let memoria = '', faltantes: number[] = SECCIONES_OBLIGATORIAS, inventadas: number[] = []
   try {
@@ -237,7 +229,8 @@ Omite las secciones de métodos que no se aplicaron. Español de Ecuador.`
       if (!faltantes.length && !inventadas.length) break
     }
   } catch (e) {
-    return NextResponse.json({ error: `No se pudo redactar la memoria técnica (${e instanceof Error ? e.message : 'la IA no respondió'}). No se emitió el informe: intenta de nuevo.` }, { status: 502 })
+    console.error('[avaluo] memoria técnica:', e instanceof Error ? e.message : e)
+    return NextResponse.json({ error: 'No se pudo redactar la memoria técnica (la IA no respondió). No se emitió el informe: intenta de nuevo.' }, { status: 502 })
   }
   if (!memoria.trim() || faltantes.length) return NextResponse.json({ error: `La memoria técnica salió incompleta (faltan las secciones ${faltantes.join(', ')}). No se emitió el informe: intenta de nuevo.` }, { status: 502 })
   if (inventadas.length) control.avisos.push(`La memoria cita cifras que no salen del cálculo (${inventadas.map((n) => usd(n)).join(', ')}): corrígelas antes de firmar.`)

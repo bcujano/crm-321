@@ -1,6 +1,6 @@
 // IA de las landings de 321: redacta los textos de venta A PARTIR DE LA FICHA del producto, servicio o propiedad. Costo mostrado antes, tope de tokens y registro en `ia_uso`.
 // Reglas duras (C): no escribe precios, cifras, fechas, medidas ni testimonios; todo número lo pone el sistema desde la ficha. No inventa características que la ficha no tenga.
-import { getServiceClient } from '@/lib/supabase'
+import { chatIA } from '@/lib/ia-chat'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import { MODELOS } from '@/lib/academy/ia'
 import type { AnguloLanding, Ficha, LandingTextos, ObjetivoLanding, TipoLanding } from './tipos'
@@ -22,7 +22,7 @@ const lista = (v: unknown, n: number, largo: number) => (Array.isArray(v) ? v.ma
 const pares = (v: unknown, n: number) => (Array.isArray(v) ? v.map((x) => ({ titulo: lim((x as { titulo?: string })?.titulo, 70), texto: lim((x as { texto?: string })?.texto, 220) })).filter((p) => p.titulo && p.texto).slice(0, n) : [])
 
 export async function generarTextos(p: { brief?: LandingTextos['brief']; tipo: TipoLanding; angulo: AnguloLanding; objetivo: ObjetivoLanding; ficha: Ficha; marca: string; agentId?: string; maxUsd?: number }): Promise<{ textos: Partial<LandingTextos>; costo_usd: number }> {
-  if (!process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
+  if (!process.env.OPENAI_API_KEY && !process.env.ANTHROPIC_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
   if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
   const est = estimarTextos(p.ficha)
   if (p.maxUsd != null && est.maximo_usd > p.maxUsd * 1.5) throw new Error(`El costo máximo (${est.maximo_usd} USD) pasa de lo que aceptaste (${p.maxUsd} USD). Vuelve a estimar.`)
@@ -37,21 +37,20 @@ export async function generarTextos(p: { brief?: LandingTextos['brief']; tipo: T
   const b = p.brief || {}
   const intake = [b.publico && `Público: ${b.publico}`, b.oferta && `Oferta: ${b.oferta}`, b.diferencial && `Qué lo hace distinto: ${b.diferencial}`, b.objecion && `Objeción principal a vencer: ${b.objecion}`, b.prueba && `Prueba real disponible: ${b.prueba}`].filter(Boolean).join('\n')
   const usuario = `${intake ? `BRIEF DE VENTA (dato del equipo, úsalo):\n${intake}\n\n` : ''}FICHA:\nNombre: ${p.ficha.titulo}\nCategoría: ${p.ficha.categoria}\nDescripción: ${p.ficha.descripcion.slice(0, 1500) || '(sin descripción)'}\nEspecificaciones: ${p.ficha.specs.map((s) => `${s.etiqueta}: ${s.valor}`).join(' | ') || '(ninguna)'}\nUbicación: ${p.ficha.ubicacion || '(no aplica)'}`
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODELOS.economico.id, temperature: 0.6, max_tokens: 2400, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
-    signal: AbortSignal.timeout(100000),
-  })
-  const d = await res.json()
-  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
-  if (d.choices[0].finish_reason === 'length') throw new Error('La respuesta salió demasiado larga. Vuelve a intentar.')
+  let texto: string, costo: number
+  try {
+    const r = await chatIA({
+      modulo: 'landing', nivel: 'rapido', system: sistema, mensajes: [{ role: 'user', content: usuario }], json: true,
+      temperature: 0.6, maxTokens: 2400, timeoutMs: 100000, openaiModelo: MODELOS.economico.id,
+      extra: { accion: 'landing', agent_id: p.agentId || null },
+    })
+    texto = r.texto; costo = r.costo
+  } catch (e) {
+    console.error('[landings/ia] textos:', (e as Error).message)
+    throw new Error('La IA no respondió. Vuelve a intentar en unos minutos.')
+  }
   let j: Record<string, unknown>
-  try { j = JSON.parse(d.choices[0].message.content) } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
-  const costo = ((d.usage?.prompt_tokens || 0) * MODELOS.economico.entrada + (d.usage?.completion_tokens || 0) * MODELOS.economico.salida) / 1e6
-  const fila = { modulo: 'landing', modelo: MODELOS.economico.id, tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)), agent_id: p.agentId || null }
-  const db = getServiceClient()
-  const ins = await db.from('ia_uso').insert({ ...fila, accion: 'landing' })
-  if (ins.error) await db.from('ia_uso').insert(fila)
+  try { j = JSON.parse(texto) } catch { throw new Error('La IA devolvió un formato inesperado (o la respuesta salió demasiado larga). Vuelve a intentar.') }
   const titulos = lista(j.hero_titulos, 3, 100)
   const faq = Array.isArray(j.faq) ? (j.faq as { q?: string; a?: string }[]).map((x) => ({ q: lim(x?.q, 140), a: lim(x?.a, 320) })).filter((x) => x.q && x.a).slice(0, 5) : []
   return {
@@ -70,32 +69,28 @@ export const COSTO_ESTILO_USD = 0.002
 
 /** Mira una pieza de referencia (flyer, anuncio, render) y sugiere el diseño de landing y los colores. Barato: imagen en baja resolución. */
 export async function sugerirEstilo(imagenUrl: string, agentId?: string): Promise<{ sugerencia: EstiloSugerido; costo_usd: number }> {
-  if (!process.env.OPENAI_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
+  if (!process.env.OPENAI_API_KEY && !process.env.ANTHROPIC_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
   if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
   if (!/^https:\/\//.test(imagenUrl)) throw new Error('La imagen debe ser un enlace https.')
   const { DISENOS } = await import('./disenos')
   const lista = DISENOS.map((d) => `${d.id} = ${d.descripcion}`).join('\n')
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: MODELOS.economico.id, temperature: 0.3, max_tokens: 300, response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: `Eres director de arte. Miras una pieza gráfica de referencia y eliges el diseño de landing que mejor la continúa y los colores que usa. Respondes SOLO JSON: {"estilo":"<id>","color_acento":"#rrggbb (el color de énfasis de la pieza)","color_primario":"#rrggbb (el color oscuro dominante)","razon":"una frase"}\nDiseños disponibles:\n${lista}` },
-        { role: 'user', content: [{ type: 'text', text: 'Analiza esta pieza de referencia.' }, { type: 'image_url', image_url: { url: imagenUrl, detail: 'low' } }] },
-      ],
-    }),
-    signal: AbortSignal.timeout(60000),
-  })
-  const d = await res.json()
-  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
+  let texto: string, costo: number
+  try {
+    const r = await chatIA({
+      modulo: 'landing', nivel: 'rapido', json: true, temperature: 0.3, maxTokens: 300, timeoutMs: 60000, openaiModelo: MODELOS.economico.id,
+      system: `Eres director de arte. Miras una pieza gráfica de referencia y eliges el diseño de landing que mejor la continúa y los colores que usa. Respondes SOLO JSON: {"estilo":"<id>","color_acento":"#rrggbb (el color de énfasis de la pieza)","color_primario":"#rrggbb (el color oscuro dominante)","razon":"una frase"}\nDiseños disponibles:\n${lista}`,
+      mensajes: [{ role: 'user', content: 'Analiza esta pieza de referencia.' }],
+      imagenes: [imagenUrl],
+      extra: { accion: 'landing_estilo', agent_id: agentId || null },
+    })
+    texto = r.texto; costo = r.costo
+  } catch (e) {
+    console.error('[landings/ia] estilo:', (e as Error).message)
+    throw new Error('La IA no respondió. Vuelve a intentar en unos minutos.')
+  }
   let j: Record<string, unknown> = {}
-  try { j = JSON.parse(d.choices[0].message.content) } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
+  try { j = JSON.parse(texto) } catch { throw new Error('La IA devolvió un formato inesperado. Vuelve a intentar.') }
   const hex = (v: unknown, def: string) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : def)
   const ids = DISENOS.map((x) => x.id)
-  const costo = ((d.usage?.prompt_tokens || 0) * MODELOS.economico.entrada + (d.usage?.completion_tokens || 0) * MODELOS.economico.salida) / 1e6
-  const fila = { modulo: 'landing', modelo: MODELOS.economico.id, tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)), agent_id: agentId || null }
-  const db = getServiceClient()
-  const ins = await db.from('ia_uso').insert({ ...fila, accion: 'landing_estilo' })
-  if (ins.error) await db.from('ia_uso').insert(fila)
   return { costo_usd: Number(costo.toFixed(5)), sugerencia: { estilo: ids.includes(String(j.estilo)) ? String(j.estilo) : 'editorial', color_acento: hex(j.color_acento, '#e8501c'), color_primario: hex(j.color_primario, '#111827'), razon: String(j.razon || '').slice(0, 240) } }
 }

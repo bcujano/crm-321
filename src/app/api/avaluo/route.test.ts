@@ -21,6 +21,9 @@ vi.mock('@/lib/cliente-empresa', () => ({
   })),
 }))
 
+vi.mock('@/lib/ia-chat', () => ({ chatIA: vi.fn() }))
+
+import { chatIA } from '@/lib/ia-chat'
 import { PATCH, POST } from '@/app/api/avaluo/route'
 import { MOTOR_VERSION, conciliar, metodoComparativo, metodoCosto } from '@/lib/avaluo'
 
@@ -36,7 +39,11 @@ const patch = (b: unknown) => PATCH(new NextRequest('http://x/api/avaluo', { met
 const PERITO = { nombre: 'Ana Perito', entidad: 'SB', registro: 'PA-2003-550', vigencia: '2999-12-31' }
 
 const MEMORIA_OK = [1, 2, 4, 9, 10, 11].map((n) => `## ${n}. Sección ${n}\nTexto de la memoria sin cifras propias.`).join('\n')
-const ia = (content: string, ok = true) => vi.stubGlobal('fetch', vi.fn(async () => ({ ok, json: async () => (ok ? { choices: [{ message: { content } }], usage: {} } : { error: { message: 'sin cuota' } }) })))
+// La memoria pasa por la puerta única de IA (chatIA): se simula su respuesta o su fallo.
+const ia = (content: string, ok = true) => vi.mocked(chatIA).mockImplementation(async () => {
+  if (!ok) throw new Error('sin cuota')
+  return { texto: content, proveedor: 'openai', modelo: 'gpt-4.1', costo: 0, entrada: 0, salida: 0 }
+})
 
 beforeEach(() => {
   estado.auth = AUTH(); estado.fila = null; estado.insertado = null; estado.actualizado = null

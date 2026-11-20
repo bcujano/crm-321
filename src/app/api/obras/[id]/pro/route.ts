@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { EMPRESA } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { chatIA } from '@/lib/ia-chat'
 
 export const maxDuration = 90
 const dia = 86400e3
@@ -208,11 +209,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   // Materiales y costos con la base de precios real (CAMICON): la IA solo elige rubros y cantidades; el precio sale de la base.
   if (b.accion === 'materiales') {
     const { data: rubros } = await s.from('catalogo_rubros').select('codigo,descripcion,unidad,costo_directo').limit(1200)
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
-        messages: [
+    let r
+    try {
+      const ia = await chatIA({
+        modulo: 'obras_materiales', nivel: 'rapido', temperature: 0, json: true, openaiModelo: 'gpt-4.1-mini', maxTokens: 4000, timeoutMs: 80000,
+        extra: { agent_id: auth.agent.id },
+        mensajes: [
           { role: 'system', content: `Traduces un pedido en lenguaje natural a rubros de construcción de una base de precios ecuatoriana (CAMICON).
 Devuelve JSON {"items":[{"codigo","descripcion","unidad","cantidad","formula"}],"supuestos":["..."]}.
 - Usa SOLO códigos que existan en la lista que te paso.
@@ -220,11 +222,12 @@ Devuelve JSON {"items":[{"codigo","descripcion","unidad","cantidad","formula"}],
 - Si falta un dato para calcular (espesor, altura, etc.), NO lo inventes: ponlo en "supuestos" indicando qué asumiste y por qué.` },
           { role: 'user', content: `PEDIDO: ${String(b.pedido || '').slice(0, 500)}\n\nRUBROS (código | descripción | unidad | costo):\n${(rubros || []).slice(0, 700).map((r: any) => `${r.codigo} | ${r.descripcion} | ${r.unidad} | ${r.costo_directo}`).join('\n').slice(0, 30000)}` },
         ],
-      }),
-    })
-    const datos = await res.json()
-    if (!res.ok) return NextResponse.json({ error: datos.error?.message || 'OpenAI' }, { status: 500 })
-    const r = JSON.parse(datos.choices[0].message.content)
+      })
+      r = JSON.parse(ia.texto)
+    } catch (e) {
+      console.error('[obras/pro] materiales con IA:', (e as Error).message)
+      return NextResponse.json({ error: 'No se pudieron calcular los materiales. Intenta de nuevo en unos minutos.' }, { status: 500 })
+    }
     // Precio determinístico desde la base: la IA no pone precios.
     const items = (r.items || []).map((it: any) => {
       const rubro = (rubros || []).find((x: any) => x.codigo === it.codigo)
@@ -232,31 +235,30 @@ Devuelve JSON {"items":[{"codigo","descripcion","unidad","cantidad","formula"}],
       const costo = rubro ? Number((cantidad * num(rubro.costo_directo)).toFixed(2)) : 0
       return { ...it, encontrado: !!rubro, unidad: rubro?.unidad || it.unidad, costo_unitario: num(rubro?.costo_directo), costo }
     })
-    await s.from('ia_uso').insert({ modulo: 'obras_materiales', modelo: 'gpt-4.1-mini', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
-      costo_usd: ((datos.usage?.prompt_tokens || 0) * 0.4 + (datos.usage?.completion_tokens || 0) * 1.6) / 1e6, agent_id: auth.agent.id })
     return NextResponse.json({ items, supuestos: r.supuestos || [], total: Number(items.reduce((t: number, i: any) => t + i.costo, 0).toFixed(2)), no_encontrados: items.filter((i: any) => !i.encontrado).length })
   }
 
   // Plan de acción de la semana, a partir de los datos reales de la obra.
   if (b.accion === 'plan_semanal') {
     const datos = await (await fetch(new URL(request.url).origin + `/api/obras/${id}/pro`, { headers: { authorization: request.headers.get('authorization') || '' } })).json()
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4.1-mini', temperature: 0.2,
-        messages: [
+    let plan: string
+    try {
+      const ia = await chatIA({
+        modulo: 'obras_plan', nivel: 'rapido', temperature: 0.2, openaiModelo: 'gpt-4.1-mini', maxTokens: 2000, timeoutMs: 80000,
+        extra: { agent_id: auth.agent.id },
+        mensajes: [
           { role: 'system', content: `Eres el Gerente de Obra IA de ${EMPRESA.nombre} (Quito). Con los datos reales de la obra, escribe el PLAN DE LA SEMANA.
 Formato markdown corto: ## Lo urgente (máx 3) · ## Tareas de la semana (con responsable y día) · ## Dinero (qué cobrar y qué pagar) · ## Riesgos.
 No inventes datos ni montos: usa solo los que te paso. Si algo falta, dilo. Español de Ecuador, directo.` },
           { role: 'user', content: JSON.stringify({ obra: datos.obra?.nombre, resumen: datos.resumen, alertas: datos.alertas, esta_semana: datos.esta_semana, por_cobrar: datos.por_cobrar }).slice(0, 10000) },
         ],
-      }),
-    })
-    const d2 = await res.json()
-    if (!res.ok) return NextResponse.json({ error: d2.error?.message || 'OpenAI' }, { status: 500 })
-    await s.from('ia_uso').insert({ modulo: 'obras_plan', modelo: 'gpt-4.1-mini', tokens_entrada: d2.usage?.prompt_tokens || 0, tokens_salida: d2.usage?.completion_tokens || 0,
-      costo_usd: ((d2.usage?.prompt_tokens || 0) * 0.4 + (d2.usage?.completion_tokens || 0) * 1.6) / 1e6, agent_id: auth.agent.id })
-    return NextResponse.json({ plan: d2.choices[0].message.content })
+      })
+      plan = ia.texto
+    } catch (e) {
+      console.error('[obras/pro] plan semanal con IA:', (e as Error).message)
+      return NextResponse.json({ error: 'No se pudo redactar el plan de la semana. Intenta de nuevo en unos minutos.' }, { status: 500 })
+    }
+    return NextResponse.json({ plan })
   }
 
   // Alta rápida de tarea o hito.

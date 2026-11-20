@@ -7,6 +7,7 @@
 // Lo que antes hacía la tarea de Claude de CORREGIR el código no es una rutina: es desarrollo. Los errores quedan en el dashboard.
 // Los lunes, además, el informe de la semana por marca. Resultado en rutinas_informes (SQL 111).
 import type { getServiceClient } from '@/lib/supabase'
+import { chatIA } from '@/lib/ia-chat'
 import { esDM, marcasRedes, pideLaPalabra, sinProhibidas, soloCortesia, whatsappAjeno, type Canal, type MarcaRedes } from '@/lib/redes-respuestas'
 
 type Db = ReturnType<typeof getServiceClient>
@@ -75,27 +76,24 @@ Responde solo JSON: {"calificaciones":[{"id":"…","nivel":"floja"|"buena","moti
 
 /** El modelo chico califica floja/buena las que no rompen reglas. Sin llave o si falla, quedan sin calificar (nunca se inventa). */
 async function calificarConIA(db: Db, xs: Calificado[]): Promise<number> {
-  if (!xs.length || !process.env.OPENAI_API_KEY) return 0
+  if (!xs.length || (!process.env.OPENAI_API_KEY && !process.env.ANTHROPIC_API_KEY)) return 0
   const entrada = xs.map((x) => ({ id: x.id, marca: x.marca, canal: esDM(x.canal) ? 'mensaje directo' : 'comentario público', publicacion: x.publicacion.slice(0, 600),
     llego: x.texto.slice(0, 500), respondio: x.respuesta.slice(0, 700), control_fijo_quito: x.quitado }))
-  const r = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: 'gpt-4.1-mini', temperature: 0.1, max_tokens: 2000, response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: SISTEMA_FLOJA }, { role: 'user', content: JSON.stringify(entrada) }] }),
-    signal: AbortSignal.timeout(60000),
-  })
-  const j = await r.json().catch(() => null)
-  if (!r.ok || !j) return 0
+  // chatIA anota el uso en ia_uso (módulo revision_redes).
+  const r = await chatIA({
+    modulo: 'revision_redes', nivel: 'rapido', system: SISTEMA_FLOJA, mensajes: [{ role: 'user', content: JSON.stringify(entrada) }],
+    json: true, temperature: 0.1, maxTokens: 2000, timeoutMs: 60000, openaiModelo: 'gpt-4.1-mini',
+  }).catch((e) => { console.error('[revision-redes] calificar:', (e as Error).message); return null })
+  if (!r) return 0
   try {
-    const o = JSON.parse(j.choices[0].message.content)
+    const o = JSON.parse(r.texto)
     const porId = new Map<string, { nivel: string; motivo: string }>((o.calificaciones || []).map((c: any) => [String(c.id), c]))
     for (const x of xs) {
       const c = porId.get(x.id)
       if (c && (c.nivel === 'floja' || c.nivel === 'buena')) { x.nivel = c.nivel; x.por = 'ia'; if (c.nivel === 'floja' && c.motivo) x.motivos = [String(c.motivo).slice(0, 300)] }
     }
   } catch { return 0 }
-  const costo = ((j.usage?.prompt_tokens || 0) * 0.4 + (j.usage?.completion_tokens || 0) * 1.6) / 1e6
-  if (costo) await db.from('ia_uso').insert({ modulo: 'revision_redes', modelo: 'gpt-4.1-mini', tokens_entrada: j.usage?.prompt_tokens || 0, tokens_salida: j.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)) }).then(() => undefined, () => undefined)
+  const costo = r.costo
   return costo
 }
 
@@ -138,22 +136,17 @@ export async function informeSemana(db: Db, dias: Calificado[][], ahora = Date.n
     const fila = { marca, respuestas: r.length, ignorados: xs.filter((x) => x.evento === 'ignorado').length, fallos: xs.filter((x) => x.evento === 'fallo').length,
       error: r.filter((x) => x.nivel === 'error').length, floja: r.filter((x) => x.nivel === 'floja').length, buena: r.filter((x) => x.nivel === 'buena').length,
       sin_calificar: r.filter((x) => !x.nivel).length, preguntas: [] as { pregunta: string; veces: number }[], falta_en_ficha: [] as string[], mejores: [] as string[] }
-    if (r.length >= 3 && process.env.OPENAI_API_KEY) {
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'gpt-4.1-mini', temperature: 0.1, max_tokens: 1500, response_format: { type: 'json_object' },
-          messages: [{ role: 'system', content: SISTEMA_SEMANA }, { role: 'user', content: JSON.stringify(r.map((x) => ({ llego: x.texto.slice(0, 400), respondio: x.respuesta.slice(0, 500), nivel: x.nivel, publicacion: x.publicacion.slice(0, 300) }))) }] }),
-        signal: AbortSignal.timeout(60000),
-      }).catch(() => null)
-      const j = res?.ok ? await res.json().catch(() => null) : null
+    if (r.length >= 3 && (process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY)) {
+      const j = await chatIA({
+        modulo: 'revision_redes', nivel: 'rapido', system: SISTEMA_SEMANA, json: true, temperature: 0.1, maxTokens: 1500, timeoutMs: 60000, openaiModelo: 'gpt-4.1-mini',
+        mensajes: [{ role: 'user', content: JSON.stringify(r.map((x) => ({ llego: x.texto.slice(0, 400), respondio: x.respuesta.slice(0, 500), nivel: x.nivel, publicacion: x.publicacion.slice(0, 300) }))) }],
+      }).catch((e) => { console.error('[revision-redes] semana:', (e as Error).message); return null })
       try {
-        const o = JSON.parse(j.choices[0].message.content)
+        const o = JSON.parse(j!.texto)
         const textos = new Set(r.map((x) => x.respuesta))
         fila.preguntas = (o.preguntas || []).slice(0, 5).map((p: any) => ({ pregunta: String(p.pregunta).slice(0, 200), veces: Math.min(Number(p.veces) || 0, r.length) }))
         fila.falta_en_ficha = (o.falta_en_ficha || []).slice(0, 3).map((x: unknown) => String(x).slice(0, 300))
         fila.mejores = (o.mejores || []).map(String).filter((x: string) => textos.has(x)).slice(0, 3)   // solo respuestas reales, copiadas tal cual
-        const costo = ((j.usage?.prompt_tokens || 0) * 0.4 + (j.usage?.completion_tokens || 0) * 1.6) / 1e6
-        if (costo) await db.from('ia_uso').insert({ modulo: 'revision_redes', modelo: 'gpt-4.1-mini', tokens_entrada: j.usage?.prompt_tokens || 0, tokens_salida: j.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)) }).then(() => undefined, () => undefined)
       } catch { /* sin agrupación: quedan los conteos */ }
     }
     marcas.push(fila)

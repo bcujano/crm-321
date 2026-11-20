@@ -4,6 +4,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { promptDiseno } from '@/lib/vectorial/conocimiento'
 import { EMPRESA } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { chatIA } from '@/lib/ia-chat'
 
 export const maxDuration = 60
 
@@ -147,11 +148,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'property_data y content_type son requeridos' }, { status: 400 })
       }
 
-      const OPENAI_API_KEY = process.env.OPENAI_API_KEY
-      if (!OPENAI_API_KEY) {
-        return NextResponse.json({ error: 'OPENAI_API_KEY no configurada' }, { status: 500 })
-      }
-
       const lengthGuide: Record<string, string> = {
         post: '150-300 caracteres',
         carrusel: '100-200 caracteres',
@@ -175,33 +171,18 @@ Requisitos:
 - Responde SOLO con un JSON array válido, sin markdown ni texto adicional
 - Formato: [{"text": "caption aquí", "hashtags": ["#hashtag1", "#hashtag2"]}, ...]`
 
-      const openaiRes = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: 'gpt-4.1-mini',
-          messages: [
-            {
-              role: 'system',
-              content: 'Eres un experto en marketing inmobiliario en Ecuador para ' + EMPRESA.nombre + '. Genera captions creativos para redes sociales (Instagram/Facebook/TikTok) en español.\n\n' + promptDiseno(),
-            },
-            { role: 'user', content: userPrompt },
-          ],
-          temperature: 0.8,
-          max_tokens: 1500,
-        }),
-      })
-
-      if (!openaiRes.ok) {
-        const errData = await openaiRes.json().catch(() => ({}))
-        throw new Error(errData.error?.message || `OpenAI API error: ${openaiRes.status}`)
+      let rawContent: string
+      try {
+        const r = await chatIA({
+          modulo: 'post_pro_captions', nivel: 'rapido', temperature: 0.8, maxTokens: 1500, openaiModelo: 'gpt-4.1-mini',
+          system: 'Eres un experto en marketing inmobiliario en Ecuador para ' + EMPRESA.nombre + '. Genera captions creativos para redes sociales (Instagram/Facebook/TikTok) en español.\n\n' + promptDiseno(),
+          mensajes: [{ role: 'user', content: userPrompt }],
+        })
+        rawContent = r.texto || '[]'
+      } catch (e) {
+        console.error('[post-pro] captions con IA:', (e as Error).message)
+        throw new Error('No se pudieron generar los textos. Intenta de nuevo en unos minutos.')
       }
-
-      const openaiData = await openaiRes.json()
-      const rawContent = openaiData.choices?.[0]?.message?.content || '[]'
 
       let captions
       try {

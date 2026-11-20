@@ -9,6 +9,7 @@ import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
 import type { Lead } from '@/types'
 import { EMPRESA } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { chatIA } from '@/lib/ia-chat'
 
 export const maxDuration = 120
 const r2 = (n: number) => Number(Number(n || 0).toFixed(2))
@@ -126,11 +127,12 @@ Cita cada dato con su enlace y su fecha.`,
       )
     } catch { /* si la búsqueda falla, el estudio sigue con los datos internos */ }
 
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4.1', temperature: 0.3,
-        messages: [
+    let texto: string
+    try {
+      const r = await chatIA({
+        modulo: 'estudio_mercado', nivel: 'rapido', temperature: 0.3, openaiModelo: 'gpt-4.1', maxTokens: 6000, timeoutMs: 100000,
+        extra: { agent_id: auth.agent.id },
+        mensajes: [
           { role: 'system', content: `Eres el analista de mercado inmobiliario de ${EMPRESA.nombre} (Quito, Ecuador). Escribes un ESTUDIO DE MERCADO de una zona o segmento.
 Usa solo los datos que te paso (fichas del CRM, comparables, Index 321, demanda de leads y noticias). No inventes cifras, proyectos ni fuentes; si un dato falta, dilo y explica qué haría falta levantar.
 Estructura markdown: ## Resumen ejecutivo (5 viñetas) · ## Oferta (qué hay y a qué precio por m², con los datos de internet y del CRM) · ## Demanda (qué buscan y con qué presupuesto, según los leads) · ## Precios y tendencia (Index, variación y lo publicado hoy) · ## Coyuntura (noticias, obra pública y servicios que cambian la plusvalía) · ## Oportunidades para 321 (3 concretas, con tipo de producto y rango de precio) · ## Riesgos · ## Fuentes (lista de enlaces usados) · ## Qué falta levantar.
@@ -139,15 +141,13 @@ El presupuesto de los leads ya viene depurado en estadistica.presupuesto_mediano
 Español de Ecuador, directo y accionable. La cargotectura de 321 usa contenedores HABITABLES (no contenedores de carga usados).` },
           { role: 'user', content: `OPERACIÓN: ${operacion}${producto ? ` · PRODUCTO: ${producto}` : ''}\n\nINVESTIGACIÓN EN INTERNET (con fuentes):\n${investigacion.texto.slice(0, 9000)}\n\nFUENTES: ${JSON.stringify(investigacion.fuentes)}\n\nDATOS INTERNOS DEL CRM:\n${JSON.stringify({ zona, segmento, estadistica, muestra_fichas: (props || []).slice(0, 30), muestra_comparables: (comps || []).slice(0, 30), index: idx, noticias, demanda: (leads || []).slice(0, 30) }).slice(0, 14000)}` },
         ],
-      }),
-    })
-    const datos = await res.json()
-    if (!res.ok) return NextResponse.json({ error: datos.error?.message || 'OpenAI' }, { status: 500 })
-    const informe = `# Estudio de mercado · ${zona}${producto ? ` · ${producto}` : ''}${operacion !== 'todas' ? ` · ${operacion}` : ''}\n\n${datos.choices[0].message.content}`
-    await s.from('ia_uso').insert({
-      modulo: 'estudio_mercado', modelo: 'gpt-4.1', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
-      costo_usd: ((datos.usage?.prompt_tokens || 0) * 2 + (datos.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id,
-    })
+      })
+      texto = r.texto
+    } catch (e) {
+      console.error('[mercado] estudio con IA:', (e as Error).message)
+      return NextResponse.json({ error: 'No se pudo redactar el estudio de mercado. Intenta de nuevo en unos minutos.' }, { status: 500 })
+    }
+    const informe = `# Estudio de mercado · ${zona}${producto ? ` · ${producto}` : ''}${operacion !== 'todas' ? ` · ${operacion}` : ''}\n\n${texto}`
     const { data: guardado } = await s.from('avaluos').insert({
       tipo: 'estudio_mercado', metodos: ['estudio'], datos: { zona, segmento, operacion, producto, estadistica, fuentes: investigacion.fuentes }, resultados: {},
       informe_md: informe, estado: 'emitido', confianza: estadistica.fichas_crm + estadistica.comparables >= 10 ? 75 : 45,

@@ -7,6 +7,7 @@ import { autorizadoSistema } from '@/lib/auth-sistema'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
 import { EMPRESA } from '@/lib/empresa'
 import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
+import { chatIA } from '@/lib/ia-chat'
 
 export const maxDuration = 180
 
@@ -86,12 +87,9 @@ async function generar(maxPorDia: number) {
   const brutos = await titulares()
   if (!brutos.length) return { revisados: 0, guardadas: 0, nota: 'Ningún titular del día toca temas del negocio' }
 
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'gpt-4.1-mini', temperature: 0.2, response_format: { type: 'json_object' },
-      messages: [
+  const r = await chatIA({
+    modulo: 'noticias', nivel: 'rapido', temperature: 0.2, json: true, openaiModelo: 'gpt-4.1-mini', maxTokens: 4000, timeoutMs: 120000,
+      mensajes: [
         { role: 'system', content: `Eres el analista de mercado de ${EMPRESA.nombre} (Quito, Ecuador): corretaje, construcción, administración de inmuebles, Airbnb y CARGOTECTURA.
 Aclaración importante: la cargotectura de 321 son **módulos y contenedores HABITABLES** (arquitectura modular), NO contenedores de carga usados. Trata como relevante todo lo de construcción modular, prefabricada e industrializada.
 De la lista elige como máximo ${maxPorDia} titulares con valor real para el negocio:
@@ -108,11 +106,8 @@ Devuelve JSON {"noticias":[{"titulo","resumen","categoria","relevancia","por_que
 Prioriza Ecuador. Incluye hasta 3 de inversión o diáspora si son accionables para captar compradores, y como mucho 1 de arquitectura modular.` },
         { role: 'user', content: JSON.stringify(brutos.slice(0, 60)) },
       ],
-    }),
   })
-  const datos = await res.json()
-  if (!res.ok) throw new Error(datos.error?.message || `OpenAI ${res.status}`)
-  const elegidas0 = JSON.parse(datos.choices[0].message.content).noticias || []
+  const elegidas0 = JSON.parse(r.texto).noticias || []
   // Cuotas por ambito: Ecuador manda, inversion hasta 3, modular hasta 1.
   const ambitoDe = (u: string) => brutos.find((b) => b.url === u)?.ambito || 'nacional'
   const cupo: Record<string, number> = { nacional: 99, inversion: 3, modular: 1 }
@@ -131,8 +126,6 @@ Prioriza Ecuador. Incluye hasta 3 de inversión o diáspora si son accionables p
   }))
   const { data, error } = await s.from('noticias').upsert(filas, { onConflict: 'fecha,titulo', ignoreDuplicates: true }).select('id')
   if (error) throw error
-  await s.from('ia_uso').insert({ modulo: 'noticias', modelo: 'gpt-4.1-mini', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
-    costo_usd: ((datos.usage?.prompt_tokens || 0) * 0.4 + (datos.usage?.completion_tokens || 0) * 1.6) / 1e6 })
   await registrarEjecucion('noticias', `${data?.length || 0} noticias de ${brutos.length} titulares revisados`)
   return { revisados: brutos.length, guardadas: data?.length || 0, noticias: filas }
 }

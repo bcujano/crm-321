@@ -8,6 +8,7 @@ import { buscarPredios, consultarSRI } from '@/lib/municipio'
 import { createLead } from '@/lib/leads-service'
 import { EMPRESA } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { chatIA } from '@/lib/ia-chat'
 
 export const maxDuration = 300
 const digitos = (t: unknown) => String(t || '').replace(/\D/g, '')
@@ -214,23 +215,24 @@ Devuelve SOLO JSON: {"prospectos":[{"nombre":"","empresa":"","telefono":"","emai
     const descripcion = b.descripcion || (prop ? `${prop.tipo} en ${prop.ubicacion}, ${prop.metros_construidos} m², $${prop.precio_venta}` : '')
     if (!descripcion) return NextResponse.json({ error: 'Elige una propiedad o descríbela' }, { status: 400 })
 
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4.1', temperature: 0.4, response_format: { type: 'json_object' },
-        messages: [
+    let texto: string
+    try {
+      const r = await chatIA({
+        modulo: 'prospeccion_perfil', nivel: 'rapido', temperature: 0.4, json: true, openaiModelo: 'gpt-4.1', maxTokens: 2500,
+        extra: { agent_id: auth.agent.id },
+        mensajes: [
           { role: 'system', content: `Eres el estratega comercial de ${EMPRESA.nombre} (Quito). Dado un inmueble, defines a QUIÉN venderlo.
 Devuelve JSON {"perfiles":[{"perfil":"","por_que":"","donde_encontrarlos":"","busqueda_sugerida":"orden lista para pegar en el buscador de prospectos","mensaje_gancho":"1 frase para el primer contacto"}],"precio_comentario":""}
 Máximo 4 perfiles, concretos y accionables para Ecuador. Nada genérico.` },
           { role: 'user', content: `INMUEBLE: ${descripcion}\n${prop ? `FICHA: ${JSON.stringify({ tipo: prop.tipo, ubicacion: prop.ubicacion, metros: prop.metros_construidos, dormitorios: prop.dormitorios, precio: prop.precio_venta, estado: prop.estado })}` : ''}` },
         ],
-      }),
-    })
-    const d = await res.json()
-    if (!res.ok) return NextResponse.json({ error: d.error?.message || 'OpenAI' }, { status: 500 })
-    await s.from('ia_uso').insert({ modulo: 'prospeccion_perfil', modelo: 'gpt-4.1', tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0,
-      costo_usd: ((d.usage?.prompt_tokens || 0) * 2 + (d.usage?.completion_tokens || 0) * 8) / 1e6, agent_id: auth.agent.id })
-    return NextResponse.json(JSON.parse(d.choices[0].message.content))
+      })
+      texto = r.texto
+    } catch (e) {
+      console.error('[prospeccion] perfil con IA:', (e as Error).message)
+      return NextResponse.json({ error: 'No se pudo armar el perfil de comprador. Intenta de nuevo en unos minutos.' }, { status: 500 })
+    }
+    return NextResponse.json(JSON.parse(texto))
   }
 
   // ── Pasar un prospecto a lead del CRM (queda trazado el origen para la LOPDP).

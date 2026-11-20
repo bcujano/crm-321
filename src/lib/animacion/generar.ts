@@ -1,6 +1,7 @@
 // Estudio de animación: Claude (o, si aún no hay clave de Anthropic, OpenAI) escribe la animación COMO CÓDIGO: un HTML autocontenido con CSS y SVG,
 // sin scripts y sin recursos externos, a 60 fps. Mismas reglas de siempre: la IA propone formas y movimiento, nunca cifras (regla C).
 import { getServiceClient } from '@/lib/supabase'
+import { chatIA } from '@/lib/ia-chat'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 
 export const FORMATOS_ANIM = {
@@ -15,10 +16,6 @@ export interface MarcaAnim { nombre: string; fondo: string; texto: string; acent
 const FUENTES: Record<MarcaAnim['tipografia'], string> = {
   moderna: "'Inter','Helvetica Neue',Arial,sans-serif", editorial: "Georgia,'Times New Roman',serif", tecnologica: "'Space Grotesk','Segoe UI',Arial,sans-serif",
 }
-
-const ANTHROPIC_MODELO = 'claude-sonnet-5-5'
-const OPENAI_MODELO = 'gpt-4.1'
-const PRECIO = { anthropic: { ent: 3, sal: 15 }, openai: { ent: 2, sal: 8 } }   // USD por millón de tokens
 
 export const proveedorAnim = () => (process.env.ANTHROPIC_API_KEY ? 'anthropic' : process.env.OPENAI_API_KEY ? 'openai' : null)
 
@@ -66,8 +63,6 @@ export function sanearHtml(html: string) {
   return h
 }
 
-export function costoAnim(prov: 'anthropic' | 'openai', ent: number, sal: number) { const p = PRECIO[prov]; return (ent * p.ent + sal * p.sal) / 1e6 }
-
 export async function generarAnimacion(a: {
   brief: string; formato: FormatoAnim; marca: MarcaAnim; textos?: string; previo?: string; ajuste?: string; agentId?: string
 }) {
@@ -83,42 +78,31 @@ ${a.textos ? `TEXTOS EXACTOS A MOSTRAR (no cambies ni inventes otros):\n${a.text
   const usuario = a.previo && a.ajuste
     ? `${datos}\n\nESTA ES LA VERSIÓN ACTUAL (HTML):\n${a.previo}\n\nCAMBIO PEDIDO: ${a.ajuste}\nDevuelve el HTML completo actualizado, conservando lo que funciona.`
     : datos
-  // Nunca se queda sin entregar: Claude primero; si falla o devuelve algo inválido, OpenAI; y si ambos fallan, una plantilla propia con tus textos.
-  const intentos: ('anthropic' | 'openai')[] = [process.env.ANTHROPIC_API_KEY ? 'anthropic' : null, process.env.OPENAI_API_KEY ? 'openai' : null].filter(Boolean) as ('anthropic' | 'openai')[]
-  let html = '', ent = 0, sal = 0, modelo = '', usado: 'anthropic' | 'openai' | 'plantilla' = 'plantilla', costo = 0
+  // Nunca se queda sin entregar: la puerta única (Claude primero; si falla, OpenAI); si la IA no responde o devuelve algo inválido, una plantilla propia con tus textos.
+  let html = '', modelo = '', usado: 'anthropic' | 'openai' | 'plantilla' = 'plantilla', costo = 0, anotado = false
   const errores: string[] = []
-  for (const pv of intentos) {
-    try {
-      let texto = ''
-      if (pv === 'anthropic') {
-        modelo = ANTHROPIC_MODELO
-        const r = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-          body: JSON.stringify({ model: modelo, max_tokens: 9000, system: SISTEMA, messages: [{ role: 'user', content: usuario }] }), signal: AbortSignal.timeout(110000),
-        })
-        const j = await r.json()
-        if (!r.ok) throw new Error(j.error?.message || `Anthropic respondió ${r.status}`)
-        texto = (j.content || []).map((c: { text?: string }) => c.text || '').join(''); ent = j.usage?.input_tokens || 0; sal = j.usage?.output_tokens || 0
-      } else {
-        modelo = OPENAI_MODELO
-        const r = await fetch('https://api.openai.com/v1/chat/completions', {
-          method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: modelo, max_tokens: 9000, temperature: 0.7, messages: [{ role: 'system', content: SISTEMA }, { role: 'user', content: usuario }] }), signal: AbortSignal.timeout(110000),
-        })
-        const j = await r.json()
-        if (!r.ok) throw new Error(j.error?.message || `OpenAI respondió ${r.status}`)
-        texto = j.choices?.[0]?.message?.content || ''; ent = j.usage?.prompt_tokens || 0; sal = j.usage?.completion_tokens || 0
-      }
-      const h = sanearHtml(limpiarHtml(texto))
-      if (!/<html/i.test(h) || !/@keyframes|animation/i.test(h)) throw new Error('animación inválida')
-      html = h; usado = pv; costo = Number(costoAnim(pv, ent, sal).toFixed(5)); break
-    } catch (e) { errores.push(`${pv}: ${e instanceof Error ? e.message : 'error'}`); console.error('[animacion]', pv, e) }
+  try {
+    const r = await chatIA({
+      modulo: 'marketing_animacion', nivel: 'rapido', system: SISTEMA, mensajes: [{ role: 'user', content: usuario }],
+      maxTokens: 9000, temperature: 0.7, timeoutMs: 110000, openaiModelo: 'gpt-4.1',
+      extra: { accion: 'animacion', agent_id: a.agentId || null },
+    })
+    anotado = true
+    modelo = r.modelo; usado = r.proveedor; costo = r.costo
+    const h = sanearHtml(limpiarHtml(r.texto))
+    if (!/<html/i.test(h) || !/@keyframes|animation/i.test(h)) throw new Error('animación inválida')
+    html = h
+  } catch (e) { errores.push(e instanceof Error ? e.message : 'error'); console.error('[animacion]', e); usado = 'plantilla' }
+  if (!html) {
+    html = plantillaRespaldo(f, m, a.textos || a.brief); modelo = 'plantilla propia'; costo = anotado ? costo : 0
+    // Si la IA ni respondió, se deja constancia del intento sin costo (si respondió, chatIA ya lo anotó).
+    if (!anotado) {
+      const fila = { modulo: 'marketing_animacion', modelo, tokens_entrada: 0, tokens_salida: 0, costo_usd: 0, agent_id: a.agentId || null }
+      const db = getServiceClient()
+      const ins = await db.from('ia_uso').insert({ ...fila, accion: 'animacion' })
+      if (ins.error) await db.from('ia_uso').insert(fila)
+    }
   }
-  if (!html) { html = plantillaRespaldo(f, m, a.textos || a.brief); modelo = 'plantilla propia'; ent = 0; sal = 0; costo = 0 }
-  const fila = { modulo: 'marketing_animacion', modelo, tokens_entrada: ent, tokens_salida: sal, costo_usd: costo, agent_id: a.agentId || null }
-  const db = getServiceClient()
-  const ins = await db.from('ia_uso').insert({ ...fila, accion: 'animacion' })
-  if (ins.error) await db.from('ia_uso').insert(fila)
   return { html, costo_usd: costo, modelo, proveedor: usado, aviso: usado === 'plantilla' ? 'La IA no respondió y se armó con la plantilla propia (puedes reintentar).' : usado !== prov ? 'Claude no respondió y se usó el modelo de respaldo.' : undefined, errores }
 }
 

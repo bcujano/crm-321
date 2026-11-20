@@ -3,11 +3,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/lib/busqueda-web', () => ({ buscarWeb: vi.fn(async () => ({ texto: 'resultados', fuentes: [] })) }))
+// La extracción pasa por la puerta única de IA (chatIA): se simula su respuesta.
+vi.mock('@/lib/ia-chat', () => ({ chatIA: vi.fn() }))
+import { chatIA } from '@/lib/ia-chat'
 import { buscarComparables } from '@/lib/avaluo-comparables'
 
-const extraccion = (comparables: unknown[]) => vi.stubGlobal('fetch', vi.fn(async () => ({
-  ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ comparables }) } }], usage: {} }),
-})))
+const extraccion = (comparables: unknown[]) => vi.mocked(chatIA).mockResolvedValue({
+  texto: JSON.stringify({ comparables }), proveedor: 'openai', modelo: 'gpt-4.1-mini', costo: 0, entrada: 0, salida: 0,
+})
 const aviso = (extra: Record<string, unknown>) => ({ ubicacion: 'Cumbayá', metros: 100, precio: 100000, operacion: 'venta', fuente: 'Portal', url: 'https://a.test/1', ...extra })
 afterEach(() => { vi.unstubAllGlobals() })
 
