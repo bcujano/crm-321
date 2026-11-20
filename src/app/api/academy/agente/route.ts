@@ -37,9 +37,13 @@ export async function POST(request: NextRequest) {
       const texto = String(b.texto || '').trim().slice(0, 2000)
       // Audios, imágenes y archivos llegan sin texto (n8n manda «[adjunto:tipo]»): audio → que lo escriba; imagen de quien
       // tiene la inscripción pendiente → comprobante de transferencia para una persona.
-      // Transcripción de audio (Whisper, hecha por n8n): costo exacto = minutos que devolvió Whisper × tarifa publicada.
+      // Transcripción de audio hecha por n8n. Desde el 19-nov con Gemini 3.1 Flash-Lite (Byron: «todo Claude, y Google si es que
+      // transcribe»): costo = tokens de audio × $0,50/M + tokens de texto × $1,50/M (precios publicados). Antes: Whisper por minuto.
+      const uso = (b.audio_uso && typeof b.audio_uso === 'object' ? b.audio_uso : {}) as { tokens_entrada?: number; tokens_salida?: number }
+      const te = Number(uso.tokens_entrada) || 0, ts = Number(uso.tokens_salida) || 0
       const seg = Number(b.audio_segundos)
-      if (seg > 0 && seg < 3600) await getServiceClient().from('ia_uso').insert({ modulo: 'academy_audio', modelo: 'whisper-1', tokens_entrada: 0, tokens_salida: 0, costo_usd: Number(((seg / 60) * 0.006).toFixed(5)) })
+      if (String(b.audio_modelo || '').startsWith('gemini') && te > 0 && te < 200000) await getServiceClient().from('ia_uso').insert({ modulo: 'academy_audio', modelo: String(b.audio_modelo).slice(0, 60), tokens_entrada: te, tokens_salida: ts, costo_usd: Number(((te * 0.5 + ts * 1.5) / 1e6).toFixed(6)) })
+      else if (seg > 0 && seg < 3600) await getServiceClient().from('ia_uso').insert({ modulo: 'academy_audio', modelo: 'whisper-1', tokens_entrada: 0, tokens_salida: 0, costo_usd: Number(((seg / 60) * 0.006).toFixed(5)) })
       const adj = texto.match(/^\[adjunto:(\w+)\]$/)
       if (adj) {
         // Lead de AiUDA (no alumno): el adjunto queda en su Actividad; el audio se pide escrito y lo demás lo ve una persona.

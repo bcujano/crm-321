@@ -5,6 +5,14 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-19 (20:35) · Aviso de la sesión de seguimientos: fotos con Claude y audios con Gemini en dos agentes de WhatsApp
+
+- **iAgente 321 INMO V2** (`kdtUTHuszghCNPQ1`): de dfa1d6e5 a **43b05958**.
+- **AiUDA · Agente de WhatsApp** (`7DJkmVdBouSXunAP`): de 7832c9eb a **59eb604b**.
+- **Qué cambió:** «Explicar Imagen» usa Claude Haiku (credencial «Anthropic 321crm»); los audios, Gemini 3.1 Flash-Lite (credencial «Gemini Aiuda», modelo `models/gemini-3.1-flash-lite`). Los nodos de OpenAI quedan desconectados.
+- **Para volver atrás:** publicar la versión anterior de cada flujo.
+- Detalle en `agente-whatsapp.md`, sección «2026-11-19 (10)».
+
 ## 2026-11-19 (20:15) · Aviso de la sesión de seguimientos: iAgente 321 INMO V2 pasa a Claude (orden de Byron vía dirección general)
 
 - **Workflow:** `kdtUTHuszghCNPQ1`. **Respaldo previo:** versión 1ab66dfc, completa en `get_workflow_details`.

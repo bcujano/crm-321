@@ -30,6 +30,29 @@
   - Vanesa Triana (Nono) → en negociación, «qué le falta para firmar».
 - **Pendiente con Byron:** el valor de Nono. La ficha dice $32.000, la cotización guardada da $23.000 y la propuesta final es de $28.000. Ya se le preguntó.
 
+## 2026-11-19 (10) — Fotos con Claude y audios con Gemini en los agentes de WhatsApp (Byron: «todo Claude, y Google si es que transcribe»)
+
+**Qué cambió en n8n** (solo esos nodos; los de OpenAI quedan desconectados en el lienzo como respaldo):
+- **iAgente 321 INMO V2** (`kdtUTHuszghCNPQ1`): respaldo previo dfa1d6e5; publicado **43b05958**.
+  - «Explicar Imagen» usa «Claude Vision» (Haiku 5.5, credencial Anthropic 321crm).
+  - Los audios van a «Transcribir Audio Gemini» (`models/gemini-3.1-flash-lite`, credencial «Gemini Aiuda» que ya estaba en n8n) y luego a «Texto del Audio», que deja el texto en `text`, como lo leía «Preparar Mensaje Final».
+- **AiUDA · Agente de WhatsApp** (`7DJkmVdBouSXunAP`; también atiende Academy): respaldo previo 7832c9eb; publicado **59eb604b**.
+  - Mismo cambio de fotos y audios.
+  - «Texto del audio» manda al CRM los tokens que gastó Gemini, con `audio_modelo` = gemini-3.1-flash-lite.
+- **CRM** (`api/academy/agente`): el costo de cada audio de AiUDA y Academy queda en `ia_uso` (módulo `academy_audio`) con los tokens reales de Gemini. El agente de 321 no anota el costo de audio en el CRM.
+
+**Prueba real, sin responder a nadie** (flujo aparte en n8n, ya archivado):
+- **Audio:** uno real de Chatwoot (conversación 261), transcrito por Gemini en 1,6 s: «Disculpe, lo que pasa como le expliqué, tengo internet satelital de Starlink y cuando hay tormentas… se cuelga por completo el internet…». Correcto y completo.
+  - Usó 574 tokens de audio y 72 de texto: **$0,0004** ese audio.
+- **Foto:** una captura real de Facebook de un reel de una vivienda. Claude Haiku la describió completa en 6,4 s: interfaz, contadores, texto visible y la escena.
+- La primera corrida falló porque el nodo de Gemini en n8n necesita el nombre del modelo con el prefijo `models/`; ya está corregido.
+
+**Costo por minuto de audio** (precio oficial de Gemini 3.1 Flash-Lite: audio $0,50/M y texto $1,50/M; un minuto ≈ 1.920 tokens de audio y ≈ 250 de texto): **≈ $0,0013 por minuto**, frente a $0,006 de Whisper (4–5 veces menos).
+
+**Siguen con OpenAI y no se tocaron:**
+- «Aiuda Empresas · Agente WhatsApp» (Gemini con respaldo OpenAI).
+- La transcripción de audios en otros flujos que no son de agentes.
+
 ## 2026-11-19 (9) — Agente de WhatsApp de 321 (n8n) con Claude; agente de redes con Sonnet (c13c6fae)
 
 **n8n · iAgente 321 INMO V2 (`kdtUTHuszghCNPQ1`):**
