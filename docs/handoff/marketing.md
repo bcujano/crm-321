@@ -4,6 +4,8 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 ## Recibido del plan estratégico: historias de Byron y AiUDA bajan a 1 al día desde el 22-nov (2026-11-20; LEER si programas historias)
+> **ANULADA (2026-11-20):** el plan estratégico retiró esta orden (CONTENIDO revisó la cola: no hay historias programadas de Byron ni de AiUDA) y Byron lo confirmó: «anulada». No hay nada que recortar; se deja la nota solo como registro.
+
 Orden de dirección general (detalle en `docs/handoff/plan-estrategico.md`, «2026-11-20 (tarde)»): las historias de Byron y AiUDA pasan a **1 al día
 por cuenta** desde el 22-nov (alcance mediano de las de Byron: 14); esa historia lleva la palabra clave de la cuenta (KIT en AiUDA y en Byron) y dice
 qué recibe la persona. Las de 321 no cambian; el cupo liberado va a reels. **Esta sesión (historias en Facebook) no programa ni cambia cuotas:**
