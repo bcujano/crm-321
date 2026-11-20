@@ -30,6 +30,91 @@
   - Vanesa Triana (Nono) → en negociación, «qué le falta para firmar».
 - **Pendiente con Byron:** el valor de Nono. La ficha dice $32.000, la cotización guardada da $23.000 y la propuesta final es de $28.000. Ya se le preguntó.
 
+## 2026-11-19 (8) — Presentación como asistente IA, como la pidió Byron (3a3fc540, 505559ff)
+
+**Lo que pidió Byron (vía dirección general):**
+- Que diga que es una IA sin asustar: «estamos a la vanguardia, soy el asistente IA de la empresa; mi objetivo contigo es saber si estás en etapa de darnos tu dinero y si nosotros somos la opción correcta».
+- No una plantilla: libertad, pero ese mensaje.
+
+**Cómo quedó** (`lib/aviso-ia.ts`):
+1. **Instrucción, no texto fijo** (`instruccionPresentacionIA`). En el primer mensaje de cada conversación, el agente recibe qué comunicar:
+   - que es el asistente de IA de la marca y que la marca está a la vanguardia;
+   - que su objetivo es ver si la persona está lista para invertir y si la marca es la opción correcta;
+   - sin disculpas, sin sonar a robot ni agresivo con el dinero;
+   - sin copiar frases de la instrucción: cada vez distinto.
+
+   Dónde llega la instrucción:
+   - 321 por WhatsApp: por `/api/agente/contexto`, que n8n lee en cada mensaje. No hubo que tocar n8n.
+   - AiUDA y Academy: en su prompt.
+   - Setter de Instagram y Facebook: en su prompt.
+   - Agente de redes (`meta/responder`): en su prompt, para cada marca (321 Negocios, Byron, etc.).
+2. **Respaldo fijo:** si esa primera respuesta no dice «IA» o «inteligencia artificial», se agrega al final la firma «— Asistente con inteligencia artificial de <marca>».
+3. **Qué cuenta como «primer mensaje»:** la primera respuesta a esa persona por ese canal, o la primera tras 30 días. Queda anotado en `trazas` (`aviso_ia`).
+
+**Prueba con primeros mensajes reales** (Claude, en producción, sin enviar nada; costó $0,07 cada vuelta):
+- 15 de 15 respuestas dicen que son una IA.
+- La firma de respaldo solo hizo falta en 3 comentarios de redes (Haiku).
+- Primera vuelta: Sonnet repetía casi igual «estamos a la vanguardia y por eso te atiendo yo». Se ajustó la instrucción y en la segunda cada respuesta lo dice distinto.
+
+**Ejemplos (segunda vuelta) para que Byron los vea:**
+
+- **321 · WhatsApp 321**
+  - Cliente: «Hola, armé mi proyecto en su página y quiero la cotización formal:
+• Glamping · acabado Lujo
+• 2 × M»
+  - Agente: «Hola, soy el asistente de IA de 321. Atendemos así para ir directo a lo importante: entender si tu proyecto está listo para arrancar y si somos la opción correcta. Tu glamping de 2 módulos M en acabado Lujo es cargotectura: se arranca con anticipo al firmar y el resto por avance de obra, sin descuentos. La cotización formal la preparamos con el diseño y el terreno. ¿En qué ciudad sería, tienes terreno propio con escrituras, con cuánto cuentas para arrancar y para cuándo lo quieres?»
+- **321 · WhatsApp 321**
+  - Cliente: «Hello! Can I get more info on this?»
+  - Agente: «Hello! I'm 321's AI assistant. We like to work at the cutting edge, so I'm the first to talk with you: I want to understand your project and whether you're ready to invest in it, and if 321 is the right fit. We build with containers and conventional systems, plus remodeling, design and more. Which project do you have in mind, and where? Do you own the land with deeds, what budget do you have, and when would you like to start?»
+- **321 · WhatsApp 321**
+  - Cliente: «¡Hola! Quiero más información»
+  - Agente: «¡Hola! Soy el asistente de inteligencia artificial (IA) de 321 Soluciones Inmobiliarias. Te atiendo yo porque nos gusta ir a la vanguardia, y mi trabajo es entender tu idea y ver si estás en momento de llevarla a cabo y si 321 es la opción para ti. Construimos casas, cabañas y remodelaciones, con contenedores o sistema convencional. ¿Qué proyecto tienes en mente, en qué ciudad, tienes terreno propio con escrituras, con cuánto cuentas y para cuándo lo quieres?»
+- **321 · Setter Instagram**
+  - Cliente: «Buenas noches disculpe las suites la puedes construir atrás de una casa ?»
+  - Agente: «Buenas noches. Soy el asistente con IA de 321: así estamos a la vanguardia, y mi objetivo es entender si ya está listo para invertir en su proyecto y si 321 es la opción correcta. Sí, una suite se puede construir en el terreno detrás de su casa, y los detalles los vemos a su medida. ¿Me comparte su nombre y su número de WhatsApp, en qué ciudad sería, si el terreno es propio con escrituras, con cuánto cuenta para arrancar y para cuándo la quiere?»
+- **321 · Setter Instagram**
+  - Cliente: «Similares a este»
+  - Agente: «¡Hola! Soy el asistente de IA de 321: apostamos por la tecnología para atenderte rápido, y mi trabajo es entender si ya estás en momento de invertir en tu proyecto y si 321 es la opción correcta. Para mostrarte algo similar, ¿me compartes tu nombre y tu WhatsApp, y me cuentas qué tipo de proyecto tienes en mente, en qué ciudad sería, si tienes terreno propio con escrituras, con cuánto cuentas y para cuándo quieres arrancar?»
+- **321 · Setter Instagram**
+  - Cliente: «cuentame para ver como te puedo ayudar
+
+estas captando propiedades por referidos, prospección en frio o anuncios»
+  - Agente: «¡Hola! Soy el asistente con IA de 321: en 321 apostamos por la tecnología, por eso te atiendo yo primero, para entender en qué punto está tu proyecto y si somos la opción correcta. Con terrenos trabajamos como aportante: el dueño nos entrega su terreno y 321 lo desarrolla. ¿Me compartes tu nombre y tu WhatsApp, y si tienes un terreno, dónde está, cuántos m² tiene, si las escrituras están a tu nombre y qué precio esperas?»
+- **AiUDA · WhatsApp AiUDA**
+  - Cliente: «¡Hola! Quiero más información del Taller de Prompting IA.»
+  - Agente: «¡Hola! Soy el asistente de inteligencia artificial (IA) de AiUDA. Nos gusta predicar con el ejemplo, por eso te atiendo así, y mi idea es entender qué buscas para ver si podemos ayudarte bien. Te muestro la info del Taller de Prompting IA ahora mismo 😊»
+- **AiUDA · WhatsApp AiUDA**
+  - Cliente: «Avise»
+  - Agente: «¡Hola! Soy el asistente de inteligencia artificial (IA) de AiUDA. Por aquí te atiendo con IA porque trabajamos justo en eso, y quiero entender si ya estás pensando en invertir en tu proyecto o empresa y si somos la opción correcta. Cuéntame, ¿a qué se dedica tu empresa?»
+- **AiUDA · WhatsApp AiUDA**
+  - Cliente: «Hola, quiero inscribirme al Taller de Prompting (21 al 23 de octubre). Quiero hacer mi diagnóstico. Ref: ACA-taller-prompting»
+  - Agente: «¡Hola! Soy el asistente de inteligencia artificial (IA) de AiUDA. Trabajamos con IA y por eso te atiende un asistente: mi objetivo es entender qué buscas y si podemos ayudarte de verdad. Para inscribirte al Taller de Prompting te muestro la información del curso ahora mismo 😊»
+- **321 Negocios Inmobiliario · Redes (comentario)**
+  - Cliente: «cuentame para ver como te puedo ayudar
+
+estas captando propiedades por referidos, prospección en frio o anuncios»
+  - Agente: «Hola, soy el asistente con IA de 321 Negocios Inmobiliario. Queremos saber si buscas invertir en propiedades o en un proyecto. Escríbenos al wa.me/593963970078 y te orientamos.»
+- **321 Negocios Inmobiliario · Redes (comentario)**
+  - Cliente: «Si a mi nombre»
+  - Agente: «Hola, no alcancé a entender del todo tu comentario. ¿Me escribes por mensaje directo o al WhatsApp wa.me/593963970078 y te respondemos? /  / — Asistente con inteligencia artificial de 321 Negocios Inmobiliario»
+- **321 Negocios Inmobiliario · Redes (comentario)**
+  - Cliente: «Está. En qué ciudad»
+  - Agente: «Hola, somos el asistente de IA de 321 Negocios Inmobiliario, así que te respondo yo. Estamos en Quito y los Valles. Si nos cuentas la ciudad, te escribe una persona del equipo por WhatsApp: wa.me/593963970078»
+- **Byron Cujano · Redes (comentario)**
+  - Cliente: «Jaja»
+  - Agente: «Jaja, qué bueno que te sacó una sonrisa 😄 /  / — Asistente con inteligencia artificial de Byron Cujano»
+- **Byron Cujano · Redes (comentario)**
+  - Cliente: «Asoma»
+  - Agente: «Hola, soy el asistente de IA de Byron Cujano. Vi tu comentario y te escribo por aquí. ¿Me cuentas un poco más de qué se trata? Así sabemos si lo tuyo es inversión en inmuebles o un proyecto de IA. Si prefieres, escríbenos directo al wa.me/593985663057.»
+- **Byron Cujano · Redes (comentario)**
+  - Cliente: «Bebe»
+  - Agente: «Hola, bebe no es una pregunta, ¿en qué te puedo ayudar? Si quieres conversar sobre tu proyecto o inversión, escríbenos a wa.me/593985663057 y te responde una persona del equipo. /  / — Asistente con inteligencia artificial de Byron Cujano»
+
+**Notas para Byron:**
+- En comentarios cortos («Jaja», «Bebe») el agente de redes (Haiku) no siempre se presenta y queda la firma. Una respuesta salió torpe («bebe no es una pregunta»).
+- Si quiere más calidad ahí, se pasa ese agente a Sonnet: los comentarios son pocos y el costo sería mínimo.
+- El agente de WhatsApp de 321 recibe la instrucción, pero sigue mudo hasta que tenga modelo: OpenAI no tiene crédito y el paso a Claude en n8n espera la credencial (ver la sección (7)).
+
 ## 2026-11-19 (7) — Respuesta a dirección general: agentes con Claude (048b6b03, 013e5e6a)
 
 **Llave:** `ANTHROPIC_API_KEY` ya existía en producción (Vercel, hace 31 días; la usa también el estudio de reels). No hizo falta pedirla.
