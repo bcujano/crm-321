@@ -426,6 +426,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Muestra en qué paso se corta la cadena. Mientras no hay pauta, las conversaciones son lo que dice si el contenido orgánico sirve.',
     ejemplo: '40 piezas → 12 comentarios → 5 conversaciones con código → 2 leads con pieza: el corte grande está entre el comentario y WhatsApp.',
   },
+  seguidores_nuevos_cuenta: {
+    titulo: 'Seguidores nuevos por cuenta',
+    que_es: 'Cuántos seguidores ganó cada cuenta de Instagram por día, sumados en los últimos 7 días y comparados con los 7 anteriores.',
+    de_donde: 'Instagram entrega los seguidores nuevos por cuenta y por día; por reel o carrusel no los entrega (por eso antes salía 0: era una falla de medición, no que nadie siguiera). Las cifras son las de Meta, sin ajustes.',
+    efecto: 'Dice si la cuenta crece, pero no qué pieza trajo al seguidor. Para saber qué pieza trae gente que escribe, mira conversaciones y leads con pieza.',
+    ejemplo: '321: +27 en 7 días contra +12 en los 7 anteriores: la cuenta está creciendo más rápido.',
+  },
   comentario_con_palabra: {
     titulo: 'Comentario con palabra',
     que_es: 'Un comentario en una pieza que trae la palabra clave que la pieza pide («Comenta CASA»).',

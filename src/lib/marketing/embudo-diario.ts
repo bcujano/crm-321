@@ -2,6 +2,8 @@
 // «(Ref: …)» → leads con pieza, por cuenta (marca) y por estilo, del día y de los últimos 7 días. Es cuenta pura sobre datos del CRM
 // (ningún número lo escribe un modelo). La foto de las 18:00 la guarda el cron en rutinas_informes para comparar semana con semana.
 
+import type { FilaSeguidores } from './seguidores-cuenta'
+
 export interface PiezaEmb { id: string; codigo: string | null; marca: string | null; estilo: string | null; publicado: string }
 export interface ComentEmb { lead_id: string; pieza: string | null; fecha: string }
 export interface RefEmb { lead_id: string; pieza: string; fecha: string }
@@ -17,6 +19,9 @@ export interface EmbudoDiario {
   porCuenta: FilaEmbudo2[]
   porEstilo: FilaEmbudo2[]
   alertas: AlertaCaida[]
+  /** Seguidores nuevos por cuenta (follower_count por día de Instagram). null si no se pudo leer; `avisosSeguidores` dice por qué. Los pone la parte con base de datos. */
+  seguidores?: FilaSeguidores[] | null
+  avisosSeguidores?: string[]
   /** Lo que se compara para las alertas; null si falta la base (no se inventa). */
   comparacion: { conversaciones: { actual: number; previo: number }; alcance: { actual: number; previo: number } | null }
 }

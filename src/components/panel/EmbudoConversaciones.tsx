@@ -64,6 +64,24 @@ export default function EmbudoConversaciones() {
             <p className="text-xs text-text-muted">{e.semana[p.k]} en 7 días{antes?.semana ? ` · antes ${antes.semana[p.k]}` : ''}</p>
           </div>))}
       </div>
+      {!!e.seguidores?.length && (
+        <div className="overflow-x-auto">
+          <p className="mb-1 flex items-center gap-1 text-xs font-medium text-text-muted">Seguidores nuevos por cuenta <Ayuda termino="seguidores_nuevos_cuenta" /></p>
+          <table className="w-full text-xs">
+            <thead><tr className="border-b border-border text-left text-text-muted">
+              <th className="py-1 pr-3 font-medium">Cuenta</th><th className="px-2 text-right font-medium">Último día</th><th className="px-2 text-right font-medium">7 días</th><th className="pl-2 text-right font-medium">7 días anteriores</th>
+            </tr></thead>
+            <tbody>{e.seguidores.map((f) => (
+              <tr key={f.cuenta} className="border-b border-border/50">
+                <td className="py-1 pr-3">{f.cuenta}</td>
+                <td className="px-2 text-right tabular-nums">{f.ultimo ?? '—'}{f.ultimoDia ? <span className="text-text-muted"> ({f.ultimoDia.slice(8, 10)}/{f.ultimoDia.slice(5, 7)})</span> : ''}</td>
+                <td className="px-2 text-right tabular-nums font-semibold">{f.semana ?? '—'}</td><td className="pl-2 text-right tabular-nums">{f.previa ?? '—'}</td>
+              </tr>))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {!!e.avisosSeguidores?.length && <p className="text-[11px] text-amber-800">No se pudieron leer los seguidores de: {e.avisosSeguidores.join(' · ')}</p>}
       <Tabla titulo="Por cuenta" filas={e.porCuenta} />
       <Tabla titulo="Por estilo" filas={e.porEstilo} />
       <p className="text-[11px] text-text-muted">Día y hora de Quito. La foto de las 18:00 se guarda sola cada día{d.semana_pasada ? ` (la de hace 7 días es del ${d.semana_pasada.fecha})` : '; la comparación aparece cuando haya una de hace 7 días'}. «Sin dato» = la pieza no está en el CRM o no trae código.</p>

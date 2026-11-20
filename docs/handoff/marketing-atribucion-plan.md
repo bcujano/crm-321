@@ -22,6 +22,13 @@ la semana da **115 piezas → 2 comentarios → 0 conversaciones → 0 leads con
 - Falta: ver la tarjeta con sesión en producción; confirmar con un mensaje real que n8n entrega el `(Ref: …)` completo (si no, conversaciones seguirá en 0);
   decidir si «piezas publicadas» debe separar historias de reels y carruseles (hoy cuentan todas); el «dale» de Byron no aplica: nada sale a clientes ni a Meta.
 
+## 2026-11-20 (noche) · RESPUESTA: seguidores por cuenta y por día en el embudo (sesión Atribución)
+HECHO. `lib/marketing/seguidores-cuenta.ts` (+ pruebas) lee `follower_count` con `period=day` de la cuenta de Instagram de cada marca (ficha de marca → `redes.ig_id`, últimos 16 días) y
+`leerEmbudoDiario` lo agrega al embudo; sale en la tarjeta de Panel de Control → Ejecución («Seguidores nuevos por cuenta»: último día, 7 días y 7 anteriores) y queda en la foto de las 18:00.
+Ayuda `seguidores_nuevos_cuenta` dice que por pieza no existe. Si una cuenta falla se avisa en la tarjeta y las demás siguen. Probado con Instagram real (solo lectura): 321 +24 (7 días) contra +27,
+Byron +9 contra +8, AiUDA 0, y La Chochería (también tiene ficha de marca) +1. El «último día» sale 0 porque el día en curso aún no cierra: se muestra con su fecha.
+Sin migración nueva. Pruebas, tsc y build limpios.
+
 ## 2026-11-20 (tarde) · Pedido del plan estratégico: seguidores por cuenta y por día en el embudo
 Comprobado contra Instagram: los reels no traen «seguidores» por pieza en la API (salen 0 o vacío). Por cuenta sí: `follower_count`
 (period=day) dio del 13 al 20-nov: 321 +27, Byron +10, AiUDA 0. Sumar esa fila al embudo diario de las 18:00, por cuenta.
