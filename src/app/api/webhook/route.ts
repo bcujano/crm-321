@@ -77,7 +77,8 @@ export async function POST(request: NextRequest) {
           const descartado = data.next_action === 'cerrar_descartado'
           delete data.next_action
           // Pieza de contenido: el mensaje del cliente trae «(Ref: R-4F7K)» cuando entró por un enlace nuestro de WhatsApp.
-          if (!data.pieza_codigo) { const c = extraerCodigo(activityDesc) ?? extraerCodigo(data.notas); if (c) { data.pieza_codigo = c; data.pieza_via = 'codigo_whatsapp' } }
+          const refEnMensaje = extraerCodigo(activityDesc) ?? extraerCodigo(data.notas)
+          if (!data.pieza_codigo && refEnMensaje) { data.pieza_codigo = refEnMensaje; data.pieza_via = 'codigo_whatsapp' }
           // Llegó desde el mensaje privado de un comentario («(Ref: … · IG-7KQ2MX)»): su lead de redes recibe el teléfono y sigue siendo el mismo.
           if (extraerRefPersonal(`${activityDesc} ${data.notas}`)) await unirTelefonoDeRedes(String(data.telefono), `${activityDesc} ${data.notas}`).catch((e) => console.error('[redes→whatsapp]', e))
 
@@ -110,12 +111,17 @@ export async function POST(request: NextRequest) {
           }
 
           // Auto-log activity if description provided
+          // Con «(Ref: …)» de una pieza, la actividad queda marcada: el embudo diario cuenta cada conversación desde una pieza, sea lead nuevo o no.
+          const metaRef = refEnMensaje ? { origen: 'ref_whatsapp', pieza: refEnMensaje } : undefined
           if (activityDesc) {
             await createActivity({
               lead_id: lead.id,
               type: 'mensaje',
               description: limpiarActividad(String(activityDesc)),
+              ...(metaRef ? { metadata: metaRef } : {}),
             })
+          } else if (metaRef) {
+            await createActivity({ lead_id: lead.id, type: 'nota', description: `Escribió por WhatsApp desde la pieza ${refEnMensaje}.`, metadata: metaRef }).catch(() => undefined)
           }
           // CRM vivo: mover etapa por señales y calificar con IA, sin demorar la respuesta a n8n.
           // Después: si vino de un anuncio a WhatsApp, Meta recibe la etapa nueva (lib/meta-eventos-whatsapp.ts).

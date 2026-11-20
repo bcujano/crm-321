@@ -2,7 +2,7 @@
 // Cuenta la Actividad de los leads con origen «palabra_clave» (la deja /api/meta/palabra-clave). Ningún número lo escribe un modelo.
 
 // Respaldo mientras el catálogo de recursos (SQL 114) no tenga palabras aprobadas: la ruta le pasa las del catálogo.
-export const PALABRAS_FIJAS: readonly string[] = ['SISTEMA', 'GUIA', 'PROYECTO', 'CASA', 'SUITE', 'TERRENO']
+export const PALABRAS_FIJAS: readonly string[] = ['SISTEMA', 'GUIA', 'PROYECTO', 'CASA', 'SUITE', 'TERRENO', 'KIT', 'REELS']
 export const SEMANAS = 8
 
 export interface ComentarioFecha { lead_id: string; palabra: string; pieza: string | null; fecha: string }

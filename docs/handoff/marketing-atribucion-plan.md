@@ -5,6 +5,23 @@
 > Área: Marketing. Reglas que mandan: A (ayuda en `glosario.ts`), B (`<Lecturas>`), C (ningún número lo escribe un modelo),
 > D (lenguaje de usuario), H (escrituras en lote), nada sale a clientes ni a Meta sin el «dale», el agente de WhatsApp no cambia sin aprobación.
 
+## 2026-11-20 (tarde) · RESPUESTA a la orden del embudo diario de conversaciones (sesión Atribución)
+Sin migración nueva (usa `rutinas_informes`, SQL 111, y la 113 de citas sigue pendiente de pegar). Pruebas 780, tsc y build limpios. Probado con datos reales:
+la semana da **115 piezas → 2 comentarios → 0 conversaciones → 0 leads con pieza**, igual que la foto de partida.
+1. **Embudo diario: HECHO.** `lib/marketing/embudo-diario.ts` (cuentas puras + pruebas), `embudo-diario-servidor.ts` (lee piezas, comentarios, Ref, leads y alcance),
+   `/api/panel/embudo` (en vivo + foto de hace 7 días) y la tarjeta «Embudo de conversaciones» al tope de **Panel de Control → Ejecución**, con ayudas
+   (`embudo_conversaciones`, `comentario_con_palabra`, `conversacion_con_ref`) y `<Lecturas>` (`lib/lecturas-embudo.ts`). Hoy y 7 días, por cuenta y por estilo, hora de Quito.
+   **Cron** `/api/cron/embudo-diario` a las 23:00 UTC = 18:00 de Quito (vercel.json) guarda la foto `embudo_diario` en `rutinas_informes`. No usa la campana.
+   «Cuenta» = marca de la pieza, con respaldo en `parametros.cuenta_nombre` (las historias no traen `reglas_marca`); lo que no se sabe queda como «sin dato».
+2. **Palabras: HECHO.** El contador ya lee el catálogo aprobado (lo dejó la sesión de Recursos, 9b085b62); mientras no haya aprobadas usa las fijas, ahora con **KIT y REELS**.
+3. **Conversaciones con Ref: HECHO en el webhook** (`create_lead`): el mensaje con `(Ref: R-…)` deja una actividad con `metadata.origen = 'ref_whatsapp'` y la pieza,
+   sea lead nuevo o existente. Se cuenta una vez por persona, pieza y día. **Solo cuenta desde que esto está en producción**: hoy sale 0 porque antes no se marcaba.
+4. **Alerta −30 %: HECHA en la misma tarjeta (no en la campana).** Compara 7 días contra los 7 anteriores, por cuenta: conversaciones (comentarios + WhatsApp con Ref; base mínima 5)
+   y alcance (piezas con más de 48 h, publicadas 2–9 días atrás contra 9–16; base mínima 1.000). Sin base no avisa y lo dice. «Sin dato» no alerta por sí solo.
+   Hoy ya salta una: conversaciones de todas las cuentas 2 contra 6 (−67 %).
+- Falta: ver la tarjeta con sesión en producción; confirmar con un mensaje real que n8n entrega el `(Ref: …)` completo (si no, conversaciones seguirá en 0);
+  decidir si «piezas publicadas» debe separar historias de reels y carruseles (hoy cuentan todas); el «dale» de Byron no aplica: nada sale a clientes ni a Meta.
+
 ## 2026-11-20 (tarde) · Pedido del plan estratégico: seguidores por cuenta y por día en el embudo
 Comprobado contra Instagram: los reels no traen «seguidores» por pieza en la API (salen 0 o vacío). Por cuenta sí: `follower_count`
 (period=day) dio del 13 al 20-nov: 321 +27, Byron +10, AiUDA 0. Sumar esa fila al embudo diario de las 18:00, por cuenta.

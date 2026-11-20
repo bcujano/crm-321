@@ -419,6 +419,27 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'El único éxito es la reserva pagada o la compra: una palabra con muchos comentarios y cero reservas no está funcionando, aunque lleve gente a WhatsApp.',
     ejemplo: 'CEO: 40 comentarios, 35 personas, 12 con teléfono, 5 videollamadas, 2 reservas pagadas ($1.200).',
   },
+  embudo_conversaciones: {
+    titulo: 'Embudo de conversaciones',
+    que_es: 'El recorrido del contenido hasta la gente que escribe: piezas publicadas → comentarios con palabra clave → conversaciones de WhatsApp que traen el código de la pieza → leads con su pieza guardada. Del día y de los últimos 7 días, por cuenta y por estilo.',
+    de_donde: 'Piezas publicadas del CRM, comentarios con palabra clave, primeros mensajes de WhatsApp con «(Ref: …)» y leads con pieza, en hora de Quito. A las 18:00 el sistema guarda la foto del día para compararla con la de hace una semana.',
+    efecto: 'Muestra en qué paso se corta la cadena. Mientras no hay pauta, las conversaciones son lo que dice si el contenido orgánico sirve.',
+    ejemplo: '40 piezas → 12 comentarios → 5 conversaciones con código → 2 leads con pieza: el corte grande está entre el comentario y WhatsApp.',
+  },
+  comentario_con_palabra: {
+    titulo: 'Comentario con palabra',
+    que_es: 'Un comentario en una pieza que trae la palabra clave que la pieza pide («Comenta CASA»).',
+    de_donde: 'Cada comentario con palabra deja una nota en el lead de esa persona, con la palabra y la pieza.',
+    efecto: 'Es el primer gesto de interés medible. Todavía no es una conversación ni una venta.',
+    ejemplo: '3 personas comentaron CASA en un reel: 3 comentarios.',
+  },
+  conversacion_con_ref: {
+    titulo: 'WhatsApp con código',
+    que_es: 'Una persona que escribió por WhatsApp y cuyo primer mensaje trae «(Ref: R-4F7K)», el código de una pieza. Cuenta una vez por persona, pieza y día, aunque no sea un lead nuevo.',
+    de_donde: 'El enlace de WhatsApp de la pieza pone el código en el mensaje; el CRM lo lee y marca esa conversación.',
+    efecto: 'Prueba que la pieza movió a alguien hasta WhatsApp. Quien borra el código antes de enviar no se cuenta: queda como origen desconocido.',
+    ejemplo: 'Ana escribe «Hola, vi tu contenido (Ref: R-4F7K)»: una conversación de la pieza R-4F7K.',
+  },
   contador_palabra_clave: {
     titulo: 'Contador de palabra clave',
     que_es: 'Cuántos comentarios y cuántas personas distintas escribieron cada palabra de los reels (SISTEMA, GUIA, PROYECTO, CASA, SUITE, TERRENO), por marca y por semana.',

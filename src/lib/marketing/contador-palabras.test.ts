@@ -26,8 +26,8 @@ describe('calcularContador', () => {
     expect(r.filas.find((f) => f.palabra === 'OTRAS')!.comentarios).toBe(1)
     expect(r.sinPieza).toBe(1)
   })
-  it('sin comentarios deja las seis palabras en cero', () => {
+  it('sin comentarios deja las ocho palabras fijas en cero', () => {
     const v = calcularContador([], marcas, ahora)
-    expect(v.filas).toHaveLength(6); expect(v.comentarios).toBe(0)
+    expect(v.filas).toHaveLength(8); expect(v.comentarios).toBe(0)
   })
 })

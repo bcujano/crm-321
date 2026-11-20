@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { Loader2 } from 'lucide-react'
 import { fetchEjecucion } from '@/lib/api'
 import Ayuda from '@/components/Ayuda'
+import EmbudoConversaciones from '@/components/panel/EmbudoConversaciones'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturasEjecucion } from '@/lib/lecturas-ejecucion'
 import type { Tablero, Tarea } from '@/lib/copiloto'
@@ -70,6 +71,8 @@ export default function TableroEjecucion() {
   const t = d.hoy, p = d.semana_pasada?.datos
   return (
     <div className="space-y-4">
+      <EmbudoConversaciones />
+
       <Lecturas items={lecturasEjecucion(t, d.semana_pasada)} />
 
       <div className="bg-white rounded-xl border border-border p-5">
