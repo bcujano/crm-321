@@ -8,6 +8,16 @@
 
 ---
 
+## 2026-11-19 (noche, 3) · Capacidad para 55 al día: lo que midió CONTENIDO y recomendación
+Fuente: `marketing-estrategia-contenido.md` §«Respuesta de CONTENIDO a la orden de volumen de 55 al día» (c3475acd). Hoy hay 11 piezas
+al día planificadas. El plan Ultra va en 36 % a los 3,7 días; las sesiones de trabajo usan ≈ 56 % de la semana. La mezcla propuesta
+(27 reels y 16 carruseles) llega a ≈ 113 %: no cabe desde el 23-nov. Lo que sobra por API cuesta ≈ US$ 660 al mes, y Byron decidió no
+pagar APIs. Clips y yapping no usan el plan (Whisper local + Gemini); su límite es el material de Byron, sin medida todavía.
+**Recomendación del plan estratégico (decide Byron):** opción (c), **45 al día desde ya** (20 reels, 13 carruseles y 12 clips o
+yapping ≈ 99 %, $0). Se llega a 55 sumando 10 clips o yapping más cuando haya material (también $0). No la (a): pasa reels a
+carruseles y en 321 el carrusel alcanza ≈ 6 veces menos (mediana 118 contra 672 del reel). La (b) recorta las sesiones de trabajo y no
+es decisión de este plan. Los US$ 660 al mes por API no se piden: primero 7 días de datos de alcance total y conversaciones con 45 al día.
+
 ## 2026-11-19 (noche, 2) · Volumen de 55 publicaciones al día: datos, reparto propuesto y órdenes dadas
 Orden de dirección general. Byron, textual: «mandamos 55 publicaciones en un día. Ese volumen quiero. No tuvimos ninguna alerta ni
 restricción ni nada de Meta. TikTok por Zernio».
