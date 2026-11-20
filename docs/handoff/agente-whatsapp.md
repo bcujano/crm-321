@@ -4,6 +4,25 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-20 (00:20) — Herramientas de contenido a Claude · control fijo de cifras del Super Agente · Google en nivel gratis
+
+- **a065ba99:** las 22 llamadas a chat/completions de las herramientas de contenido pasan por `chatIA` (Haiku; OpenAI de respaldo): avalúo
+  (y fotos y comparables), noticias, documentos, estudio de mercado, obras (gerente, materiales, plan), post-pro, prospección, regalo-agente,
+  Academy (`pedirJSON`), animación, ebooks (ficha, mini-app, redactar, estudio), landings (textos y estilo con foto), guardados, revisión de
+  redes, vectorial y los textos de ads-manager (guion y plan). Quedan con OpenAI SOLO: imágenes (gpt-image en ads-manager, marketing/estudio,
+  laboratorio y estudio de ebooks), voz tts-1 (ads-manager) y búsqueda web por /v1/responses (busqueda-web, radar, certificado municipal,
+  estudio de ebooks). Errores al usuario en español; ya no hay doble registro en `ia_uso` (lo anota chatIA). Topes de salida explícitos
+  por herramienta (chatIA corta en 800 si no se dice). Tests de avalúo ajustados (simulan `@/lib/ia-chat`).
+- **a4885d9f · control fijo de cifras:** `agenteConHerramientas({ cifrasConHerramienta: true })`: si Claude responde con números sin haber
+  usado ninguna herramienta en el turno, se repite con `tool_choice: any` (no en Sonnet 5.5, que no lo acepta). La instrucción sola no
+  bastaba con Haiku. Prueba «COMO VA TODO» (00:16): consultó 5 herramientas, $0,003. Pendiente menor: dio horas de seguimientos en UTC.
+- **Google AI Studio (GOOGLE_AI_API_KEY) está en nivel GRATIS:** texto y voz funcionan; imágenes con cupo 0 (429). En el nivel gratis Google
+  puede usar lo enviado para mejorar sus productos (hoy le mandamos audios de clientes) y los límites son bajos. Activar facturación = Byron.
+  Propuesta de imágenes y voz enviada a dirección; muestras de voz (3 modelos) enviadas a Byron. Precios: nano-banana-2.1 $0,0336/imagen 1K;
+  3.1-flash-image $0,067; voz 3.8-flash-lite-tts ≈ $0,009/min en 2026 (OpenAI tts-1 ≈ $0,013/min; gpt-image-1 media ≈ $0,042).
+- **Seguimiento V6.1:** 0 fallos por OpenAI desde el 16-nov. Los 48 vencidos los retiene el CRM por la pausa de plantillas (pago de Meta):
+  salen solos al «Ya pagué: reanudar».
+
 ## 2026-11-19 (23:55) — Un solo asistente para el dueño · Haiku por defecto en todos los agentes
 
 LEER antes de tocar el Super Agente, el «comandante» o el modelo de cualquier agente.
