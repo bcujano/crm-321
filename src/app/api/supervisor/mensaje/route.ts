@@ -7,6 +7,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
+import { avisarSiToca } from '@/lib/aviso-ia'
+import { chatIA } from '@/lib/ia-chat'
 import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
 import { EMPRESA } from '@/lib/empresa'
@@ -129,6 +131,11 @@ export async function POST(request: NextRequest) {
   }
 
   const decidir = async (decision: string, motivo: string, textoFinal = texto) => {
+    // Aviso de IA (Política de Uso de Anthropic, 19-nov): la primera respuesta del agente a cada teléfono lleva la firma. Control fijo.
+    if (vivo && !b.manual && !b.follow_up_id && (decision === 'aprobar' || decision === 'reescribir') && textoFinal.trim()) {
+      const conAviso = await avisarSiToca(textoFinal, { canal: 'whatsapp_321', marca: EMPRESA.marca, telefono: String(b.telefono || '') || null, leadId: b.telefono ? null : lead?.id }).catch(() => textoFinal)
+      if (conAviso !== textoFinal) { textoFinal = conAviso; if (decision === 'aprobar') { decision = 'reescribir'; motivo = `Primera respuesta: se agregó el aviso de IA. ${motivo}` } }
+    }
     if (decision === 'aprobar' && enlaces.motivo) { decision = 'reescribir'; motivo = `${enlaces.motivo}. ${motivo}` }
     if (decision === 'aprobar' && motivoOferta) { decision = 'reescribir'; motivo = `${motivoOferta}. ${motivo}` }
     if (b.follow_up_id && decision === 'posponer') {
@@ -187,12 +194,8 @@ export async function POST(request: NextRequest) {
 
   // 2. Revisión IA del texto (gpt-4.1-mini). Si la IA falla, no se envía: se pospone (nunca sin supervisar).
   try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
-        messages: [
+    const res = await chatIA({ modulo: 'supervisor_mensajes', nivel: 'rapido', json: true, maxTokens: 700, temperature: 0, openaiModelo: 'gpt-4.1-mini',
+        mensajes: [
           { role: 'system', content: `Eres el supervisor de mensajes de WhatsApp de ${EMPRESA.nombre} (Quito). Revisas un seguimiento automático ANTES de enviarlo.
 REGLAS DURAS (si se violan: "reescribir" si se puede corregir quitando la parte problemática, "bloquear" si no):
 - Nada de AFIRMAR precios, montos, descuentos, promociones ni plazos que no estén en la FICHA.
@@ -206,14 +209,8 @@ REGLAS DURAS (si se violan: "reescribir" si se puede corregir quitando la parte 
 Si el mensaje cumple todas las reglas, apruébalo TAL CUAL. No lo edites por estilo, gusto ni para acortarlo.
 Devuelve JSON: {"decision":"aprobar|reescribir|bloquear","texto":"texto final (igual al original si apruebas)","motivo":"máx 120 caracteres"}.` },
           { role: 'user', content: `FICHA: ${JSON.stringify(lead)}\n\nSEGUIMIENTOS ANTERIORES:\n${(previos || []).map((p) => '- ' + String(p.description).slice(0, 300)).join('\n') || '(ninguno)'}\n\nMENSAJE A REVISAR:\n${texto}` },
-        ],
-      }),
-    })
-    const datos = await res.json()
-    if (!res.ok) throw new Error(datos.error?.message || `OpenAI ${res.status}`)
-    const r = JSON.parse(datos.choices[0].message.content)
-    await s.from('ia_uso').insert({ modulo: 'supervisor_mensajes', modelo: 'gpt-4.1-mini', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0,
-      costo_usd: ((datos.usage?.prompt_tokens || 0) * 0.4 + (datos.usage?.completion_tokens || 0) * 1.6) / 1e6 })
+        ] })
+    const r = JSON.parse(res.texto)
     if (r.decision === 'reescribir' && String(r.texto || '').trim().length > 20) return decidir('reescribir', r.motivo || 'Corregido', String(r.texto).trim().slice(0, 1000))
     if (r.decision === 'bloquear') return decidir('bloquear', r.motivo || 'Viola las reglas')
     return decidir('aprobar', r.motivo || 'OK')

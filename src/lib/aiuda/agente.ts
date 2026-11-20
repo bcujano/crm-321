@@ -3,6 +3,7 @@
 // CRM y pipeline que 321, con la línea AiUDA (familia «servicios_ia», etiqueta «aiuda»). Regla dura (lib/clasificacion.ts → puedeAtender):
 // este agente nunca atiende a un lead de 321, y el de 321 nunca a uno de AiUDA. Las citas van al mismo calendario de Byron y a `citas`.
 import { getServiceClient } from '@/lib/supabase'
+import { chatIA } from '@/lib/ia-chat'
 import { lineaDeLead, puedeAtender } from '@/lib/clasificacion'
 import { createActivity } from '@/lib/leads-service'
 import { aplicarBaja, aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
@@ -185,14 +186,10 @@ async function setter(p: Entrada, existente: Lead | null, tel: string): Promise<
 
   let crudo = ''
   try {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODELO, temperature: 0.3, max_tokens: 600, response_format: { type: 'json_object' },
-        messages: [{ role: 'system', content: `${(cliente ? instruccionesClienteAiuda : instruccionesAiuda)(marca.nombre, anfitrion)}\n\nDATOS DEL SISTEMA:\n${datos}` }, ...historial.slice(-12), { role: 'user', content: texto.slice(0, 1500) }] }), signal: AbortSignal.timeout(40000) })
-    const j = await r.json()
-    if (j.error) throw new Error(j.error.message)
-    const costo = ((j.usage?.prompt_tokens || 0) * 0.4 + (j.usage?.completion_tokens || 0) * 1.6) / 1e6
-    await db().from('ia_uso').insert({ modulo: 'aiuda_agente', modelo: MODELO, tokens_entrada: j.usage?.prompt_tokens || 0, tokens_salida: j.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)) })
-    crudo = j.choices?.[0]?.message?.content || ''
+    const r = await chatIA({ modulo: 'aiuda_agente', nivel: 'capaz', json: true, maxTokens: 600, temperature: 0.3, openaiModelo: MODELO, timeoutMs: 40000, extra: { accion: `conv:${lead.id.slice(0, 8)}` },
+      system: `${(cliente ? instruccionesClienteAiuda : instruccionesAiuda)(marca.nombre, anfitrion)}\n\nDATOS DEL SISTEMA:\n${datos}`,
+      mensajes: [...historial.slice(-12), { role: 'user', content: texto.slice(0, 1500) }] })
+    crudo = r.texto
   } catch (e) {
     return responder('Gracias por tu mensaje. Una persona del equipo te responde por aquí.', { necesita_humano: true, motivo: `Falló la IA: ${(e as Error).message}` })
   }

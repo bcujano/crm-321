@@ -6,6 +6,7 @@
 // GET devuelve las cuentas propias de todas las marcas, para que n8n no se responda a sí mismo. Ver docs/43.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { chatIA } from '@/lib/ia-chat'
 import { clienteDeOServicio } from '@/lib/cliente-empresa'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { notificar } from '@/lib/notificar'
@@ -181,17 +182,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ enviado: false, marca: marca.nombre, canal, respuesta: '', quitado: ['IGNORAR', ignorar], motivo: 'spam o fuera de tema: no se responde' })
   }
 
-  const key = process.env.OPENAI_API_KEY
-  if (!key) return NextResponse.json({ enviado: false, motivo: 'falta la llave de OpenAI en el servidor' }, { status: 500 })
+  if (!process.env.ANTHROPIC_API_KEY && !process.env.OPENAI_API_KEY) return NextResponse.json({ enviado: false, motivo: 'falta la llave de IA en el servidor' }, { status: 500 })
   const { max, mensajes } = referente ? mensajesReferente(marca, { texto, nombre: String(b.nombre || ''), publicacion }, dueno)
     : mensajesIA(marca, { canal, texto, nombre: String(b.nombre || ''), publicacion }, marcas.filter((m) => m.id !== marca.id && m.empresa_id === marca.empresa_id))
   let crudo = ''
   try {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODELO(), temperature: referente && !dueno ? 0.9 : 0.7, max_tokens: 220, messages: mensajes }), signal: AbortSignal.timeout(30000) })
-    const j = await r.json()
-    if (j.error) throw new Error(j.error.message)
-    crudo = j.choices?.[0]?.message?.content || ''
+    const r = await chatIA({ modulo: 'redes_responder', nivel: 'rapido', maxTokens: 220, temperature: referente && !dueno ? 0.9 : 0.7, openaiModelo: MODELO(), timeoutMs: 30000, mensajes })
+    crudo = r.texto
   } catch (e) {
     await traza(db, marca, 'fallo', { canal, texto, error: `IA: ${(e as Error).message}` })
     // Sin IA nadie le contesta: se avisa para responder a mano (2026-11-18, OpenAI sin créditos y el comentario quedó sin respuesta ni aviso)

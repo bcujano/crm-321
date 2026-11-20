@@ -3,6 +3,7 @@
 //  - Calificación: gpt-4.1-mini lee la conversación y fija temperatura + puntajes. Nunca toca la etapa.
 //  - Secuencias de WhatsApp: solo si el lead estuvo activo en los últimos 7 días (nada de envíos masivos a leads viejos).
 import { getServiceClient } from '@/lib/supabase'
+import { chatIA } from '@/lib/ia-chat'
 import { autoActivateSequence } from '@/lib/leads-service'
 import { activa, registrarEjecucion } from '@/lib/automatizaciones'
 import { EMPRESA } from '@/lib/empresa'
@@ -72,8 +73,7 @@ export async function evaluarEtapa(leadId: string, opciones: { activarSecuencia?
 
 /** Calificación IA: temperatura + necesidad/urgencia (1-5) + motivo. Nunca cambia la etapa. */
 export async function calificarLead(leadId: string) {
-  const key = process.env.OPENAI_API_KEY
-  if (!key || !(await activa('calificacion_ia'))) return null
+  if ((!process.env.ANTHROPIC_API_KEY && !process.env.OPENAI_API_KEY) || !(await activa('calificacion_ia'))) return null
   const s = db()
   const [{ data: lead }, { data: acts }] = await Promise.all([
     s.from('leads').select('nombre,stage,temperature,source,service_type,servicio_detalle,presupuesto_estimado,ubicacion_proyecto,metros_cuadrados,tiene_terreno,tiene_financiamiento,tipo_proyecto,notas,ultimo_inbound_at,created_at').eq('id', leadId).single(),
@@ -84,34 +84,22 @@ export async function calificarLead(leadId: string) {
   // Sin la temperatura actual: si la ve, la copia (pasó en la primera corrida: 197 de 197 iguales).
   const { temperature: _t, ...resto } = lead
   const ficha = { ...resto, notas: String(lead.notas || '').slice(-1500) }
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'gpt-4.1-mini', temperature: 0, response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: `Calificas leads de ${EMPRESA.nombre} (Quito): construcción, cargotectura con contenedores, corretaje, Airbnb. Hoy: ${new Date().toISOString().slice(0, 10)}.
+  const res = await chatIA({ modulo: 'calificacion_ia', nivel: 'rapido', json: true, maxTokens: 300, temperature: 0, openaiModelo: 'gpt-4.1-mini', extra: { accion: `conv:${leadId.slice(0, 8)}` },
+    system: `Calificas leads de ${EMPRESA.nombre} (Quito): construcción, cargotectura con contenedores, corretaje, Airbnb. Hoy: ${new Date().toISOString().slice(0, 10)}.
 Devuelve JSON: {"temperatura":"frio|tibio|caliente","necesidad":1-5,"urgencia":1-5,"motivo":"máx 140 caracteres, basado SOLO en los datos"}.
 caliente = presupuesto o intención concreta y conversación activa (≤14 días); tibio = interés real pero sin datos clave o frío en el tiempo; frio = solo curiosidad, sin respuesta, spam, o sin actividad >60 días.
-No inventes nada que no esté en los datos.` },
-        { role: 'user', content: `FICHA: ${JSON.stringify(ficha)}\n\nÚLTIMAS INTERACCIONES:\n${conversacion || '(ninguna)'}` },
-      ],
-    }),
-  })
-  const datos = await res.json()
-  if (!res.ok) throw new Error(datos.error?.message || `OpenAI ${res.status}`)
+No inventes nada que no esté en los datos.`,
+    mensajes: [{ role: 'user', content: `FICHA: ${JSON.stringify(ficha)}\n\nÚLTIMAS INTERACCIONES:\n${conversacion || '(ninguna)'}` }] })
   let r: any = {}
-  try { r = JSON.parse(datos.choices[0].message.content) } catch { return null }
+  try { r = JSON.parse(res.texto) } catch { return null }
   const temp = ['frio', 'tibio', 'caliente'].includes(r.temperatura) ? r.temperatura : null
   const n = (v: unknown) => Math.max(1, Math.min(5, Math.round(Number(v) || 1)))
-  const costo = ((datos.usage?.prompt_tokens || 0) * 0.4 + (datos.usage?.completion_tokens || 0) * 1.6) / 1e6
   await Promise.all([
     s.from('leads').update({ ...(temp ? { temperature: temp } : {}), necesidad_score: n(r.necesidad), urgencia_score: n(r.urgencia) }).eq('id', leadId),
     s.from('lead_activities').insert({
       lead_id: leadId, type: 'nota', description: `🤖 Calificación IA: ${temp || lead.temperature} · necesidad ${n(r.necesidad)}/5 · urgencia ${n(r.urgencia)}/5 — ${String(r.motivo || '').slice(0, 200)}`,
       metadata: { origen: 'calificacion_ia', antes: lead.temperature, ...r },
     }),
-    s.from('ia_uso').insert({ modulo: 'calificacion_ia', modelo: 'gpt-4.1-mini', tokens_entrada: datos.usage?.prompt_tokens || 0, tokens_salida: datos.usage?.completion_tokens || 0, costo_usd: costo }),
   ])
   return { lead_id: leadId, nombre: lead.nombre, antes: lead.temperature, temperatura: temp, motivo: r.motivo }
 }

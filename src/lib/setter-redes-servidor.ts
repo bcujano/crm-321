@@ -4,6 +4,9 @@
 // Desde 2026-11-11 atiende todo privado de 321: quien escribe sin haber comentado nace como lead en su primer mensaje.
 import { after } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
+import { avisarSiToca } from '@/lib/aviso-ia'
+import { EMPRESA } from '@/lib/empresa'
+import { chatIA } from '@/lib/ia-chat'
 import { createActivity, detectServiceType, findLeadByPhone, upsertLeadByPhone } from '@/lib/leads-service'
 import { aplicarBaja } from '@/lib/cadencia'
 import { alRecibirMensaje } from '@/lib/pipeline'
@@ -133,12 +136,10 @@ export async function atenderPrivado(a: { red: Red; deId: string; texto: string;
 
   let crudo = ''
   try {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: process.env.SETTER_REDES_MODELO || 'gpt-4.1', temperature: 0.4, max_tokens: 700, response_format: { type: 'json_object' },
-        messages: [{ role: 'system', content: `${INSTRUCCIONES}\n\nFECHA (Quito): ${new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'full', timeStyle: 'short' }).format(new Date())}\n\nDATOS DEL SISTEMA (también llamados DATOS DEL CRM):\n${datos}` }, ...historial.slice(-12), { role: 'user', content: a.texto.slice(0, 1000) }] }), signal: AbortSignal.timeout(40000) })
-    const j = await r.json()
-    if (j.error) throw new Error(j.error.message)
-    crudo = j.choices?.[0]?.message?.content || ''
+    const r = await chatIA({ modulo: 'setter_redes', nivel: 'capaz', json: true, maxTokens: 700, temperature: 0.4, openaiModelo: process.env.SETTER_REDES_MODELO || 'gpt-4.1', timeoutMs: 40000, extra: { accion: `conv:${lead.id.slice(0, 8)}` },
+      system: `${INSTRUCCIONES}\n\nFECHA (Quito): ${new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'full', timeStyle: 'short' }).format(new Date())}\n\nDATOS DEL SISTEMA (también llamados DATOS DEL CRM):\n${datos}`,
+      mensajes: [...historial.slice(-12), { role: 'user', content: a.texto.slice(0, 1000) }] })
+    crudo = r.texto
   } catch (e) {
     if (!a.probar) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `setter-falla-${lead.id}-${new Date().toISOString().slice(0, 13)}`, titulo: `El setter de redes no respondió a ${lead.nombre}`, detalle: `Escribió: «${a.texto.slice(0, 200)}». Error: ${(e as Error).message}. Respóndele tú.`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
     return null
@@ -183,6 +184,8 @@ export async function atenderPrivado(a: { red: Red; deId: string; texto: string;
     motivos.push('Pidió reservar: se agregó el enlace')
   }
   respuesta = respuesta.slice(0, 950)
+  // Aviso de IA (Política de Uso de Anthropic, 19-nov): la primera respuesta del setter a cada persona lleva la firma. Control fijo.
+  respuesta = await avisarSiToca(respuesta, { canal: `redes_${a.red}`, marca: EMPRESA.marca, leadId: lead.id, probar: a.probar }).catch(() => respuesta)
 
   // Memoria y ficha: el mensaje y la respuesta en Actividad; lo que contó, en su ficha (nunca se baja la temperatura).
   {

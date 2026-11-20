@@ -1,5 +1,6 @@
 import { after } from 'next/server'
 import { programarBienvenida } from './bienvenida'
+import { chatIA } from '@/lib/ia-chat'
 import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, madurezMaximaDe, madurezMinimaDe } from './diagnostico'
 import { guardarDiagnostico, preguntasDelCurso } from './guardar-diagnostico'
 import { confirmarGratis } from './pagos'
@@ -239,20 +240,11 @@ ${foco ? foco.texto : ''}
 CATÁLOGO DE LA ACADEMIA:\n${catalogo.map((o) => o.texto).join('\n') || (foco ? '(solo el curso en conversación)' : 'No hay cursos publicados ahora. Ofrece avisarle cuando abra el próximo.')}
 Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":"","diagnostico":null,"servicios":false}`
 
-  if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) return await escalar(lead, p.texto, 'Tope mensual de IA alcanzado')
-
   let r: { respuesta?: string; necesita_humano?: boolean; motivo?: string; diagnostico?: Record<string, unknown> | null; servicios?: boolean }
   try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODELO, temperature: 0.3, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: sistema }, ...historial, { role: 'user', content: p.texto }] }),
-      signal: AbortSignal.timeout(45000),
-    })
-    const d = await res.json()
-    if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
-    const costo = ((d.usage?.prompt_tokens || 0) * 0.4 + (d.usage?.completion_tokens || 0) * 1.6) / 1e6
-    await db().from('ia_uso').insert({ modulo: 'academy_agente', modelo: MODELO, tokens_entrada: d.usage?.prompt_tokens || 0, tokens_salida: d.usage?.completion_tokens || 0, costo_usd: Number(costo.toFixed(5)) })
-    r = JSON.parse(d.choices[0].message.content)
+    const res = await chatIA({ modulo: 'academy_agente', nivel: 'rapido', json: true, maxTokens: 900, temperature: 0.3, openaiModelo: MODELO, timeoutMs: 45000, extra: { accion: `conv:${lead.id.slice(0, 8)}` },
+      system: sistema, mensajes: [...historial, { role: 'user', content: p.texto }] })
+    r = JSON.parse(res.texto)
   } catch (e) {
     return await escalar(lead, p.texto, `Falló la IA: ${e instanceof Error ? e.message : 'error'}`)
   }

@@ -11,6 +11,8 @@ import { getServiceClient } from '@/lib/supabase'
 import { enrutar, recibirAdjunto } from '@/lib/academy/agente'
 import { registrarMensajeConPersona } from '@/lib/aiuda/seguimiento'
 import { turnoAiuda } from '@/lib/aiuda/agente'
+import { avisarSiToca } from '@/lib/aviso-ia'
+import { getMarca } from '@/lib/academy/servidor'
 
 export const maxDuration = 60
 
@@ -52,6 +54,8 @@ export async function POST(request: NextRequest) {
       // Datos del anuncio Click-to-WhatsApp (si Chatwoot los trae): solo textos cortos.
       const referral = ref ? Object.fromEntries(['source_id', 'source_url', 'headline', 'body', 'source_type', 'ctwa_clid'].filter((k) => typeof ref[k] === 'string' && ref[k]).map((k) => [k, String(ref[k]).slice(0, 500)])) : null
       const turno = await turnoAiuda({ telefono, nombre: b.nombre, texto, slug: b.slug, referral })
+      // Aviso de IA (Política de Uso de Anthropic, 19-nov): la primera respuesta del agente a cada teléfono lleva la firma. Control fijo.
+      if (turno.respuesta && !turno.necesita_humano) turno.respuesta = await avisarSiToca(turno.respuesta, { canal: 'whatsapp_aiuda', marca: (await getMarca().catch(() => null))?.nombre || 'AiUDA', telefono }).catch(() => turno.respuesta)
       // Llegó desde un anuncio a WhatsApp: se guarda el clic en su lead y Meta recibe la etapa (lib/meta-eventos-whatsapp.ts).
       after(async () => {
         const lead = await findLeadByPhone(telefono).catch(() => null)
