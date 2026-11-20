@@ -54,7 +54,7 @@ sin crédito de OpenAI desde el 16-nov).
   publicar, una pieza cuya palabra tiene recurso ya no exige elegir el entregable a mano.
 - **Motor** (postpro-321 `fb1d827`, solo `_frescos` en `motor/estudio_local.py`; avisado a clipping-yapping y estudio-sin-claude): la PC
   vuelve a leer las palabras aprobadas al hacer la pieza; la revisión que ya existía (`revision._permitidas`) rechaza cualquier otra.
-  **Falta reiniciar el estudio** para que la PC lo tome: lo hace la sesión «estudio-sin-claude» entre trabajos (regla 7). 4 casos probados.
+  **Estudio reiniciado** el 19-nov 19:16:47 (Quito) por «estudio-sin-claude» con `a11b432` (incluye `fb1d827`). 4 casos probados.
 - **Contador** (`contador-palabras.ts`): la lista fija de 6 palabras queda de respaldo; con catálogo aprobado cuenta las suyas.
 - **Pantalla** `/marketing/recursos` (menú Marketing): catálogo con resultado por recurso (piezas, comentarios, personas, con WhatsApp,
   reunión, pagado), editor, aprobar / volver a propuesta / archivar (solo administradores) y «Palabras viejas: a dónde responden». Lecturas
@@ -90,7 +90,7 @@ Dudas para Byron: ¿18 palabras o menos? (se archivan las que no quiera) · PROY
   negocio con IA en 7 días» (GUIA: ni borrador), «Haz millones con IA en Ecuador» está en esquema y falta la fila del Sistema de Gestión IA en
   el catálogo. La Biblioteca no tiene ningún archivo con la etiqueta `entregable`.
 
-**Pendiente:** Byron pega SQL 114 y aprueba; la sesión del estudio reinicia la PC (motor `fb1d827`); con la tabla creada, verificar la
+**Pendiente:** Byron pega SQL 114 y aprueba; con la tabla creada, verificar la
 pantalla con datos reales y un comentario de prueba (`probar: true`) contra una pieza con recurso.
 ## §0.54 · 2026-11-19 — Byron decide cuentas de cada referente, configura sus estilos y da de alta marcas sin código (LEER si tocas Referencias, Estilos, marcas o la producción continua)
 
