@@ -105,6 +105,8 @@ export async function agenteConHerramientas(o: {
   extra?: Record<string, unknown>
 }): Promise<ResultadoAgente> {
   const maxPasos = o.maxPasos || 6, timeoutMs = o.timeoutMs || 45000, limiteSalida = o.limiteSalida || 24000, extra = o.extra || {}
+  // La conversación previa también en hora de Quito: si el modelo ve «UTC» en un mensaje viejo, intenta «corregirlo» y la frase sale rara.
+  o = { ...o, historial: o.historial.map((m) => ({ ...m, content: sinUTC(String(m.content || '')) })) }
   const cuenta = { usadas: 0 }
   const fallos: string[] = []
   if (process.env.ANTHROPIC_API_KEY && process.env.IA_PROVEEDOR !== 'openai') {
