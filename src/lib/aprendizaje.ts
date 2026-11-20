@@ -3,6 +3,7 @@
 // Regla C: los números salen de cuentas sobre datos reales; la IA solo interpreta y propone, nunca inventa cifras.
 import { randomUUID } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
+import { chatIA } from '@/lib/ia-chat'
 
 const SIN_TABLA = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || /does not exist|schema cache/i.test(e.message || ''))
 const FRUSTRACION = /dif[ií]cil|complicado|nunca (me )?(contest|respond)|no (me )?(contest|respond)|tampoco contestan|alguien que no sea|que me llamen|urgente|molest|p[eé]sim|queja|reclamo|\?\?+/i
@@ -69,15 +70,15 @@ export async function analizarYGuardar(fecha = new Date().toISOString().slice(0,
   }
   const m = await recolectar(1)
   let informe = '', hallazgos: unknown[] = [], propuestas: { id: string; tipo: string; propuesta: string; evidencia: string; riesgo: string; estado: string }[] = [], costo = 0
-  if (process.env.OPENAI_API_KEY && m.enviados + m.mensajes_del_agente > 0) {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-4.1-mini', temperature: 0.2, max_tokens: 1500, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SISTEMA }, { role: 'user', content: JSON.stringify(m) }] }), signal: AbortSignal.timeout(60000) })
-    const j = await r.json()
-    if (r.ok) {
+  if (m.enviados + m.mensajes_del_agente > 0) {
+    // Claude Haiku primero, OpenAI de respaldo (lib/ia-chat.ts). Si fallan los dos, no hay análisis ese día (nada se inventa).
+    const r = await chatIA({ modulo: 'seguimiento_aprendizaje', extra: { accion: 'aprendizaje_diario' }, nivel: 'rapido', json: true, maxTokens: 1500, temperature: 0.2, openaiModelo: 'gpt-4.1-mini', timeoutMs: 60000, system: SISTEMA, mensajes: [{ role: 'user', content: JSON.stringify(m) }] }).catch(() => null)
+    if (r) {
       try {
-        const o = JSON.parse(j.choices[0].message.content)
+        const o = JSON.parse(r.texto)
         informe = String(o.informe || '').slice(0, 1500); hallazgos = (Array.isArray(o.hallazgos) ? o.hallazgos : []).slice(0, 10)
         propuestas = (Array.isArray(o.propuestas) ? o.propuestas : []).slice(0, 5).map((p: Record<string, unknown>) => ({ id: randomUUID(), tipo: String(p.tipo || 'operacion'), propuesta: String(p.propuesta || '').slice(0, 600), evidencia: String(p.evidencia || '').slice(0, 400), riesgo: p.riesgo === 'bajo' ? 'bajo' : 'alto', estado: 'pendiente' }))
-        costo = ((j.usage?.prompt_tokens || 0) * 0.4 + (j.usage?.completion_tokens || 0) * 1.6) / 1e6
+        costo = r.costo
       } catch { /* sin análisis */ }
     }
   } else informe = 'Sin actividad suficiente para analizar hoy.'
@@ -92,7 +93,7 @@ export async function analizarYGuardar(fecha = new Date().toISOString().slice(0,
   }
   const { error } = await db.from('mejoras_diarias').upsert({ fecha, metricas: m, informe, hallazgos, propuestas, costo_usd: Number(costo.toFixed(5)) }, { onConflict: 'fecha' })
   if (error) return { ok: false, sinTabla: SIN_TABLA(error), error: error.message }
-  if (costo) await db.from('ia_uso').insert({ modulo: 'seguimiento_aprendizaje', modelo: 'gpt-4.1-mini', tokens_entrada: 0, tokens_salida: 0, costo_usd: Number(costo.toFixed(5)), accion: 'aprendizaje_diario' }).then(() => undefined, () => undefined)
+  // El costo ya queda en ia_uso desde chatIA.
   return { ok: true, informe, propuestas, metricas: m }
 }
 

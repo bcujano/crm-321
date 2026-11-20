@@ -1,0 +1,137 @@
+// Agentes con herramientas (Super Agente, gerentes del CRM, gerente IA de WhatsApp): el mismo criterio que `lib/ia-chat.ts`.
+// Primero Claude (rápido = Haiku 5.5, capaz = Sonnet 5.5) con el tope mensual de la llave; si falla ANTES de ejecutar alguna acción,
+// OpenAI de respaldo. Si ya ejecutó acciones, no se repite nada con otro modelo (se duplicarían envíos o cambios).
+// Nunca devuelve un error técnico: si fallan los dos, devuelve `fallo` con el detalle (para registrarlo) y el texto lo pone quien llama.
+import { costoDe, gastoClaudeDelMes, prepararParaClaude, TOPE_ANTHROPIC_USD, type MensajeIA, type NivelIA } from '@/lib/ia-chat'
+import { getServiceClient } from '@/lib/supabase'
+
+export type Herramienta = { name: string; description: string; parameters: Record<string, unknown> }
+export type ResultadoAgente = {
+  texto: string; proveedor: 'anthropic' | 'openai' | null; modelo: string; costo: number; entrada: number; salida: number
+  herramientasUsadas: number; fallo?: string
+}
+
+const CLAUDE: Record<NivelIA, string> = {
+  rapido: process.env.IA_CLAUDE_RAPIDO || 'claude-haiku-5-5',
+  capaz: process.env.IA_CLAUDE_CAPAZ || 'claude-sonnet-5-5',
+}
+
+/** Texto en español para el usuario cuando la IA no pudo responder. El detalle técnico queda en el registro, nunca en pantalla. */
+export const SIN_IA = 'No pude responder ahora: falló el servicio de inteligencia artificial. Quedó registrado; inténtalo de nuevo en unos minutos.'
+
+type Ejecutar = (nombre: string, args: Record<string, unknown>) => Promise<unknown>
+
+async function conClaude(modelo: string, system: string, historial: MensajeIA[], herramientas: Herramienta[], ejecutar: Ejecutar, o: { maxPasos: number; maxTokens: number; timeoutMs: number; limiteSalida: number }, cuenta: { usadas: number }) {
+  const p = prepararParaClaude(system, historial)
+  const messages: { role: 'user' | 'assistant'; content: unknown }[] = p.messages
+  const tools = herramientas.map((h, i) => ({
+    name: h.name, description: h.description, input_schema: h.parameters,
+    ...(i === herramientas.length - 1 ? { cache_control: { type: 'ephemeral' } } : {}),
+  }))
+  const sistema = [{ type: 'text', text: p.system, cache_control: { type: 'ephemeral' } }]
+  let entrada = 0, salida = 0
+  for (let paso = 0; paso < o.maxPasos; paso++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: modelo, max_tokens: o.maxTokens, system: sistema, tools, messages, thinking: { type: 'disabled' } }),
+      signal: AbortSignal.timeout(o.timeoutMs),
+    })
+    const j = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(`Claude ${r.status}: ${j?.error?.message || ''}`.slice(0, 240))
+    const u = j.usage || {}
+    entrada += Math.round(Number(u.input_tokens || 0) + Number(u.cache_creation_input_tokens || 0) * 1.25 + Number(u.cache_read_input_tokens || 0) * 0.1)
+    salida += Number(u.output_tokens || 0)
+    if (j.stop_reason === 'refusal') throw new Error('Claude rechazó responder')
+    const bloques = (j.content || []) as { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> }[]
+    messages.push({ role: 'assistant', content: bloques })
+    const llamadas = bloques.filter((b) => b.type === 'tool_use')
+    if (!llamadas.length) {
+      const texto = bloques.filter((b) => b.type === 'text').map((b) => b.text || '').join('').trim()
+      return { texto, entrada, salida }
+    }
+    const resultados = []
+    for (const ll of llamadas) {
+      let res: unknown, esError = false
+      try { res = await ejecutar(String(ll.name), ll.input || {}) } catch (e) { res = { error: (e as Error).message }; esError = true }
+      cuenta.usadas++
+      resultados.push({ type: 'tool_result', tool_use_id: ll.id, content: JSON.stringify(res ?? null).slice(0, o.limiteSalida), ...(esError ? { is_error: true } : {}) })
+    }
+    messages.push({ role: 'user', content: resultados })
+  }
+  return { texto: '', entrada, salida }
+}
+
+async function conOpenAI(modelo: string, system: string, historial: MensajeIA[], herramientas: Herramienta[], ejecutar: Ejecutar, o: { maxPasos: number; timeoutMs: number; limiteSalida: number; temperature?: number }, cuenta: { usadas: number }) {
+  const mensajes: Record<string, unknown>[] = [{ role: 'system', content: system }, ...historial]
+  const tools = herramientas.map((h) => ({ type: 'function', function: h }))
+  let entrada = 0, salida = 0
+  for (let paso = 0; paso < o.maxPasos; paso++) {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: modelo, messages: mensajes, tools, ...(o.temperature !== undefined ? { temperature: o.temperature } : {}) }),
+      signal: AbortSignal.timeout(o.timeoutMs),
+    })
+    const j = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(`OpenAI ${r.status}: ${j?.error?.code || j?.error?.message || ''}`.slice(0, 240))
+    entrada += Number(j.usage?.prompt_tokens || 0); salida += Number(j.usage?.completion_tokens || 0)
+    const msg = j.choices?.[0]?.message || {}
+    mensajes.push(msg)
+    if (!msg.tool_calls?.length) return { texto: String(msg.content || '').trim(), entrada, salida }
+    for (const ll of msg.tool_calls) {
+      let args: Record<string, unknown> = {}
+      try { args = JSON.parse(ll.function.arguments || '{}') } catch { /* sin argumentos */ }
+      let res: unknown
+      try { res = await ejecutar(ll.function.name, args) } catch (e) { res = { error: (e as Error).message } }
+      cuenta.usadas++
+      mensajes.push({ role: 'tool', tool_call_id: ll.id, content: JSON.stringify(res ?? null).slice(0, o.limiteSalida) })
+    }
+  }
+  return { texto: '', entrada, salida }
+}
+
+async function anotar(modulo: string, modelo: string, entrada: number, salida: number, costo: number, extra: Record<string, unknown>) {
+  const db = getServiceClient()
+  const fila = { modulo, modelo, tokens_entrada: entrada, tokens_salida: salida, costo_usd: costo }
+  const r = await db.from('ia_uso').insert({ ...fila, ...extra })
+  if (r.error) await db.from('ia_uso').insert(fila)
+}
+
+/** Un turno de un agente con herramientas. `historial` ya trae el mensaje nuevo al final. Nunca lanza error. */
+export async function agenteConHerramientas(o: {
+  modulo: string; nivel: NivelIA; system: string; historial: MensajeIA[]; herramientas: Herramienta[]; ejecutar: Ejecutar
+  openaiModelo?: string; maxPasos?: number; maxTokens?: number; timeoutMs?: number; limiteSalida?: number; temperature?: number
+  extra?: Record<string, unknown>
+}): Promise<ResultadoAgente> {
+  const maxPasos = o.maxPasos || 6, timeoutMs = o.timeoutMs || 45000, limiteSalida = o.limiteSalida || 24000, extra = o.extra || {}
+  const cuenta = { usadas: 0 }
+  const fallos: string[] = []
+  if (process.env.ANTHROPIC_API_KEY && process.env.IA_PROVEEDOR !== 'openai') {
+    const modelo = CLAUDE[o.nivel]
+    try {
+      if ((await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
+      const r = await conClaude(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida }, cuenta)
+      const costo = costoDe(modelo, r.entrada, r.salida)
+      await anotar(o.modulo, modelo, r.entrada, r.salida, costo, extra).catch(() => undefined)
+      return { texto: r.texto, proveedor: 'anthropic', modelo, costo, entrada: r.entrada, salida: r.salida, herramientasUsadas: cuenta.usadas }
+    } catch (e) {
+      fallos.push((e as Error).message)
+      console.warn(`[ia-herramientas] ${o.modulo}: Claude falló (${(e as Error).message})`)
+    }
+    // Ya ejecutó acciones con Claude: no se repite el turno con otro modelo.
+    if (cuenta.usadas) return { texto: '', proveedor: null, modelo: CLAUDE[o.nivel], costo: 0, entrada: 0, salida: 0, herramientasUsadas: cuenta.usadas, fallo: fallos.join(' · ') }
+  }
+  const modelo = o.openaiModelo || (o.nivel === 'capaz' ? 'gpt-4.1' : 'gpt-4.1-mini')
+  if (process.env.OPENAI_API_KEY) {
+    try {
+      const r = await conOpenAI(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, timeoutMs, limiteSalida, temperature: o.temperature }, cuenta)
+      const costo = costoDe(modelo, r.entrada, r.salida)
+      await anotar(o.modulo, modelo, r.entrada, r.salida, costo, extra).catch(() => undefined)
+      return { texto: r.texto, proveedor: 'openai', modelo, costo, entrada: r.entrada, salida: r.salida, herramientasUsadas: cuenta.usadas, ...(fallos.length ? { fallo: fallos.join(' · ') } : {}) }
+    } catch (e) {
+      fallos.push((e as Error).message)
+    }
+  } else fallos.push('sin llave de OpenAI')
+  console.error(`[ia-herramientas] ${o.modulo}: sin respuesta de IA (${fallos.join(' · ')})`)
+  return { texto: '', proveedor: null, modelo, costo: 0, entrada: 0, salida: 0, herramientasUsadas: cuenta.usadas, fallo: fallos.join(' · ') }
+}

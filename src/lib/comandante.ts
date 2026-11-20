@@ -6,6 +6,7 @@ import { enviarWhatsApp } from '@/lib/notificar'
 import { traza } from '@/lib/trazabilidad'
 import { inscribirOleada } from '@/lib/cadencia'
 import { analizarYGuardar } from '@/lib/aprendizaje'
+import { agenteConHerramientas, SIN_IA } from '@/lib/ia-herramientas'
 import { buscarLeads, fichaLead, enviarALead, fijarObjetivo, cambiarEtapa, pausarLead, bajaLead, notaLead, reglaAgente, modoHumano } from '@/lib/acciones-lead'
 
 const ult9 = (t: string) => String(t || '').replace(/\D/g, '').slice(-9)
@@ -31,9 +32,8 @@ const HERRAMIENTAS = [
   ['informe_aprendizaje', 'Genera ahora el informe de aprendizaje del seguimiento y lo devuelve.', {}],
 ] as const
 
-const tools = HERRAMIENTAS.map(([name, description, props]) => ({
-  type: 'function' as const,
-  function: { name, description, parameters: { type: 'object', properties: Object.fromEntries(Object.entries(props).map(([k, t]) => [k, { type: t }])), required: Object.keys(props), additionalProperties: false } },
+const herramientas = HERRAMIENTAS.map(([name, description, props]) => ({
+  name, description, parameters: { type: 'object', properties: Object.fromEntries(Object.entries(props).map(([k, t]) => [k, { type: t }])), required: Object.keys(props), additionalProperties: false },
 }))
 
 async function resumen() {
@@ -76,31 +76,21 @@ REGLAS: respuestas cortas, claras, en español, estilo WhatsApp (sin tablas ni m
 /** Procesa una orden de dirección y devuelve la respuesta (también la envía por WhatsApp). */
 export async function comandar(telefono: string, orden: string) {
   const db = getServiceClient()
-  const key = process.env.OPENAI_API_KEY
   const responder = async (t: string) => { await traza('comandante', ult9(telefono), 'respuesta', { texto: t.slice(0, 1500) }); await enviarWhatsApp(telefono, t.slice(0, 3800), { plantilla: false }).catch(() => undefined); return t }
-  if (!key) return responder('No tengo la clave de IA configurada, no puedo procesar órdenes todavía.')
   await traza('comandante', ult9(telefono), 'orden', { texto: orden.slice(0, 1500) })
   // Memoria corta: las últimas órdenes y respuestas de las últimas 3 horas (para «sí, confirmo»).
   const { data: previas } = await db.from('trazas').select('evento,detalle,created_at').eq('entidad', 'comandante').eq('entidad_id', ult9(telefono)).gte('created_at', new Date(Date.now() - 3 * 3600e3).toISOString()).order('created_at', { ascending: true }).limit(14)
-  const hist = (previas || []).slice(0, -1).map((p: any) => ({ role: p.evento === 'orden' ? 'user' : 'assistant', content: String(p.detalle?.texto || '') }))
-  const mensajes: any[] = [{ role: 'system', content: SISTEMA }, ...hist, { role: 'user', content: orden }]
-  try {
-    for (let i = 0; i < 6; i++) {
-      const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-4.1', temperature: 0.2, messages: mensajes, tools }), signal: AbortSignal.timeout(45000) })
-      const j = await r.json()
-      if (!r.ok) throw new Error(j.error?.message || `IA ${r.status}`)
-      const m = j.choices[0].message
-      mensajes.push(m)
-      if (!m.tool_calls?.length) return responder(String(m.content || 'Listo.'))
-      for (const t of m.tool_calls) {
-        let salida: unknown
-        try { salida = await ejecutar(t.function.name, JSON.parse(t.function.arguments || '{}')); await traza('comandante', ult9(telefono), 'accion', { herramienta: t.function.name, args: t.function.arguments?.slice(0, 500) }) }
-        catch (e) { salida = { error: e instanceof Error ? e.message : String(e) } }
-        mensajes.push({ role: 'tool', tool_call_id: t.id, content: JSON.stringify(salida).slice(0, 6000) })
-      }
-    }
-    return responder('Hice varias cosas pero no logré cerrar la orden completa; revisa el estado y dime qué falta.')
-  } catch (e) {
-    return responder(`No pude ejecutar eso: ${e instanceof Error ? e.message : String(e)}`)
+  const hist = (previas || []).slice(0, -1).filter((p: any) => p.evento === 'orden' || p.evento === 'respuesta').map((p: any) => ({ role: p.evento === 'orden' ? 'user' : 'assistant', content: String(p.detalle?.texto || '') }))
+  // Claude primero (Sonnet), OpenAI de respaldo (lib/ia-herramientas.ts).
+  const r = await agenteConHerramientas({
+    modulo: 'comandante', nivel: 'capaz', openaiModelo: 'gpt-4.1', system: SISTEMA, historial: [...hist, { role: 'user', content: orden }], herramientas,
+    ejecutar: async (nombre, args) => { const salida = await ejecutar(nombre, args); await traza('comandante', ult9(telefono), 'accion', { herramienta: nombre, args: JSON.stringify(args).slice(0, 500) }); return salida },
+    maxPasos: 6, temperature: 0.2, limiteSalida: 6000,
+  })
+  if (r.fallo && !r.texto) {
+    // Nunca un error técnico a Byron: texto corto en español; el detalle queda en trazas.
+    await traza('comandante', ult9(telefono), 'falla_ia', { error: r.fallo.slice(0, 500) })
+    return responder(r.herramientasUsadas ? 'Ejecuté parte de la orden, pero falló el servicio de inteligencia artificial antes de terminar. Quedó registrado; revisa el estado y dime qué falta.' : SIN_IA)
   }
+  return responder(r.texto || 'Hice varias cosas pero no logré cerrar la orden completa; revisa el estado y dime qué falta.')
 }

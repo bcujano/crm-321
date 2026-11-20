@@ -4,11 +4,11 @@ import { getServiceClient } from '@/lib/supabase'
 import type { AuthContext } from '@/lib/auth-helpers'
 import { DEFINICIONES, ejecutar, type ResultadoAccion } from '@/lib/agente/herramientas'
 import { GERENTES, promptSistema, type Departamento } from '@/lib/agente/gerentes'
+import { agenteConHerramientas, SIN_IA } from '@/lib/ia-herramientas'
 
-// Gerentes de departamento: rápidos y baratos. Super Agente: el modelo más capaz.
+// Gerentes de departamento: Claude Haiku (rápido). Super Agente: Claude Sonnet (capaz). OpenAI queda de respaldo (lib/ia-herramientas.ts).
 const MODELO_GERENTE = process.env.AGENTE_MODELO || 'gpt-4.1-mini'
 const MODELO_SUPER = process.env.SUPER_AGENTE_MODELO || 'gpt-4.1'
-const PRECIOS: Record<string, [number, number]> = { 'gpt-4.1': [2, 8], 'gpt-4.1-mini': [0.4, 1.6] } // USD por millón (entrada, salida)
 export const TOPE_MENSUAL_USD = Number(process.env.IA_TOPE_MENSUAL_USD || 50)
 const MAX_PASOS = 6
 
@@ -32,7 +32,7 @@ export async function turnoAgente(p: {
 }) {
   const db = getServiceClient()
   const { auth, pregunta, dep, pantalla } = p
-  const modelo = dep === 'general' ? MODELO_SUPER : MODELO_GERENTE
+  const openaiModelo = dep === 'general' ? MODELO_SUPER : MODELO_GERENTE
 
   // Conversación: se continúa la existente (solo si es del usuario) o se crea una nueva.
   let conversacionId = p.conversacionId || null
@@ -54,61 +54,43 @@ export async function turnoAgente(p: {
     conversacionId = data.id as string
   }
 
-  const mensajes: any[] = [
-    { role: 'system', content: promptSistema(dep, { nombre: auth.agent.nombre, rol: auth.agent.role }, pantalla) + (p.contexto || '') },
-    ...historial,
-    { role: 'user', content: pregunta },
-  ]
   const acciones: ResultadoAccion[] = []
   const usadas: { herramienta: string; argumentos: unknown; error?: string }[] = []
-  let entrada = 0, salida = 0, respuesta = ''
-
-  try {
-    for (let paso = 0; paso < MAX_PASOS; paso++) {
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: modelo, temperature: 0.3, messages: mensajes,
-          tools: DEFINICIONES.map((d) => ({ type: 'function', function: d })),
-        }),
-      })
-      const datos = await res.json()
-      if (!res.ok) throw new Error(datos.error?.message || `OpenAI ${res.status}`)
-      entrada += datos.usage?.prompt_tokens || 0
-      salida += datos.usage?.completion_tokens || 0
-      const msg = datos.choices[0].message
-      mensajes.push(msg)
-      if (!msg.tool_calls?.length) { respuesta = msg.content || ''; break }
-      for (const llamada of msg.tool_calls) {
-        let args: any = {}
-        try { args = JSON.parse(llamada.function.arguments || '{}') } catch {}
-        let resultado: unknown
-        try {
-          resultado = await ejecutar(llamada.function.name, args, auth, acciones)
-          usadas.push({ herramienta: llamada.function.name, argumentos: args })
-        } catch (e: any) {
-          resultado = { error: e.message }
-          usadas.push({ herramienta: llamada.function.name, argumentos: args, error: e.message })
-        }
-        mensajes.push({ role: 'tool', tool_call_id: llamada.id, content: JSON.stringify(resultado).slice(0, 24000) })
+  const r = await agenteConHerramientas({
+    modulo: dep === 'general' ? 'super_agente' : `agente_${dep}`, nivel: dep === 'general' ? 'capaz' : 'rapido', openaiModelo,
+    system: promptSistema(dep, { nombre: auth.agent.nombre, rol: auth.agent.role }, pantalla) + (p.contexto || ''),
+    historial: [...historial, { role: 'user', content: pregunta }],
+    herramientas: DEFINICIONES as unknown as { name: string; description: string; parameters: Record<string, unknown> }[],
+    ejecutar: async (nombre, args) => {
+      try {
+        const res = await ejecutar(nombre, args, auth, acciones)
+        usadas.push({ herramienta: nombre, argumentos: args })
+        return res
+      } catch (e) {
+        usadas.push({ herramienta: nombre, argumentos: args, error: (e as Error).message })
+        throw e
       }
-    }
-    if (!respuesta) respuesta = 'No alcancé a completar la respuesta. Pregúntame algo más específico.'
-    respuesta = frenar(respuesta, acciones)
-  } catch (e: any) {
-    respuesta = `No pude responder: ${e.message}`
+    },
+    maxPasos: MAX_PASOS, temperature: 0.3, extra: { agent_id: auth.agent.id },
+  })
+  let respuesta: string
+  if (r.fallo && !r.texto) {
+    // Nunca un error técnico al usuario: texto corto en español; el detalle queda guardado con el mensaje.
+    usadas.push({ herramienta: 'falla_ia', argumentos: null, error: r.fallo.slice(0, 500) })
+    respuesta = acciones.length
+      ? `Ejecuté ${acciones.length === 1 ? 'una acción' : `${acciones.length} acciones`} (${acciones.map((x) => x.detalle).join('; ').slice(0, 400)}), pero no alcancé a terminar la respuesta: falló el servicio de inteligencia artificial. Quedó registrado.`
+      : SIN_IA
+  } else {
+    respuesta = frenar(r.texto || 'No alcancé a completar la respuesta. Pregúntame algo más específico.', acciones)
   }
+  const costo = r.costo
 
-  const [pe, ps] = PRECIOS[modelo] || PRECIOS['gpt-4.1']
-  const costo = (entrada * pe + salida * ps) / 1e6
   await Promise.all([
     db.from('agente_mensajes').insert([
       { conversacion_id: conversacionId, rol: 'user', contenido: pregunta, pantalla },
       { conversacion_id: conversacionId, rol: 'assistant', contenido: respuesta, herramientas: usadas, acciones: acciones.length ? acciones : null, pantalla },
     ]),
     db.from('agente_conversaciones').update({ updated_at: new Date().toISOString() }).eq('id', conversacionId),
-    db.from('ia_uso').insert({ modulo: dep === 'general' ? 'super_agente' : `agente_${dep}`, modelo, tokens_entrada: entrada, tokens_salida: salida, costo_usd: costo, agent_id: auth.agent.id }),
   ])
 
   return { conversacion_id: conversacionId, respuesta, acciones, departamento: dep, cargo: GERENTES[dep].cargo, costo }

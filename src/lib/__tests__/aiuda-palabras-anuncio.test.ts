@@ -23,8 +23,8 @@ describe('palabras de los anuncios de AiUDA', () => {
     expect(etiquetaPalabra({ palabra: '2AM' })).toBe('palabra:2AM')
     const curso = P.find((x) => x.palabra === 'ASISTENTE')!
     expect(etiquetasDePalabra(curso, ['aiuda'])).toEqual(['aiuda', 'palabra:ASISTENTE', 'academy'])
-    const kit = P.find((x) => x.palabra === 'KIT')!
-    expect(etiquetasDePalabra(kit, null)).toEqual(['aiuda', 'palabra:KIT', 'colegas_inmobiliarios'])
+    const plano = P.find((x) => x.palabra === 'PLANO')!
+    expect(etiquetasDePalabra(plano, null)).toEqual(['aiuda', 'palabra:PLANO', 'colegas_inmobiliarios'])
     expect(palabrasDelLead(['aiuda', 'palabra:KIT'], P).map((x) => x.palabra)).toEqual(['KIT'])
   })
   it('responde con el regalo y su enlace, y la primera pregunta del setter', () => {
@@ -44,7 +44,7 @@ describe('palabras de los anuncios de AiUDA', () => {
   it('venta directa: enlace de pago y precio de promoción del catálogo', () => {
     const reels = P.find((x) => x.palabra === 'REELS')!
     const r = respuestaPalabra(reels, { nombre: 'Ana', precio: { nombre: 'Pack de 5 reels', setup: 0, mensual: 0, unitario: 50, promo: 9.99 } })
-    expect(r).toContain('Aquí pides y pagas el pack de 5 reels en línea: https://crm.321archlab.com/byroncujano/pack-reels-5')
+    expect(r).toContain('Aquí pides y pagas el Kit Reels Inmo IA en línea: https://crm.321archlab.com/byroncujano/kit-reels-inmo')
     expect(r).toContain('Precio publicado: $9,99 de promoción (normal $50).')
     expect(r).not.toMatch(/noviembre/)
     expect(lineaPrecio({ nombre: 'x', setup: 0, mensual: 0, unitario: 9, promo: null })).toBe('Precio publicado: $9.')
