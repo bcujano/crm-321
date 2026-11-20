@@ -15,6 +15,7 @@ import { FichaPieza } from './FichaPieza'
 import type { Semaforo } from '@/lib/semaforo-viral'
 import type { DatosClip } from '@/lib/marketing/clipping'
 import { textoPuntaje } from './CriteriosClip'
+import { ChipViral, useResumenViral } from '../viralidad/ChipViral'
 
 const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string; pagina_nombre: string; es_la_de_siempre: boolean }
@@ -49,6 +50,7 @@ export function ReelsPanel({ refresco, enviando = [], origenes = ['tema'], vacio
   }, [origenes.join(',')])   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { cargar() }, [cargar, refresco])
+  const viral = useResumenViral(piezas)   // qué se espera de cada pieza antes de aprobarla (modelo de viralidad propio)
   const idsPublicados = piezas.filter((p) => p.estado === 'publicado').map(idIG).filter(Boolean).join(',')
   useEffect(() => {   // semáforo de viralidad de los reels ya publicados (una sola consulta para todos)
     if (!idsPublicados) return
@@ -175,6 +177,7 @@ export function ReelsPanel({ refresco, enviando = [], origenes = ['tema'], vacio
                 if (pc?.origen === 'clip' && pc.clip) return <span className="mb-0.5 inline-block rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">Clip {pc.clip.numero} de {pc.clip.total} · {textoPuntaje(pc.clip)} <Ayuda termino="criterios_clip" /></span>
                 return null
               })()}
+              <ChipViral texto={viral[p.id]} />
               <TemaReel texto={String(p.parametros?.tema || p.propiedad_nombre || '')} />
               <button type="button" onClick={() => setFicha(p.id)} className="w-fit text-[11px] font-medium text-accent hover:underline">Ver ficha completa →</button>
               {carruseles[p.id] && <a href="/marketing/carruseles" className="w-fit rounded-full border border-accent/40 bg-accent/5 px-2 py-0.5 text-[11px] text-accent hover:underline">Su carrusel: {(ESTADOS[carruseles[p.id] as keyof typeof ESTADOS] || ESTADOS.por_generar).label.toLowerCase()} · ver vista previa →</a>}

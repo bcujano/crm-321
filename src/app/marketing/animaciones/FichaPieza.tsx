@@ -100,7 +100,7 @@ export function FichaPieza({ id, cerrar }: { id: string; cerrar: () => void }) {
               </dl>
             </Bloque>
 
-            {['por_aprobar', 'pendiente', 'propuesta', 'por_generar', 'generando'].includes(p.estado) && <PrediccionViral id={actual} />}
+            {['por_aprobar', 'pendiente', 'propuesta', 'por_generar', 'generando'].includes(p.estado) && <PrediccionViral id={actual} cuenta={par.cuenta_ig} />}
             {par.clip && <CriteriosClip clip={par.clip} enlaceFuente={par.fuente_video?.tipo === 'youtube' ? `${par.fuente_video.url}&t=${Math.floor(Number(par.clip.inicio) || 0)}s` : undefined} />}
 
             <Bloque n={2} titulo="Quién la pidió y para qué">

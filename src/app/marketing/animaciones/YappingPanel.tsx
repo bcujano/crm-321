@@ -8,6 +8,7 @@ import Ayuda from '@/components/Ayuda'
 import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { CARPETA_YAPPING } from '@/lib/marketing/yapping'
+import { PrediccionTemprana } from '../viralidad/PrediccionTemprana'
 
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
 interface Opcion { cuenta_ig: string; marca: string; palabras: { palabra: string; destino: string }[] }
@@ -106,6 +107,7 @@ export function YappingPanel({ creado }: { creado: () => void }) {
                 <div><p className="font-medium">Elige cómo abrir:</p>{c.ganchos.map((x) => <label key={x} className="mt-1 flex items-start gap-1.5"><input type="radio" checked={gancho === x} onChange={() => setGancho(x)} /> {x}</label>)}</div>
                 <div><p className="font-medium">Puntos:</p><ol className="list-decimal pl-5">{c.puntos.map((x) => <li key={x}>{x}</li>)}</ol></div>
                 <p><b>Cierre:</b> {c.cierre}</p>
+                {(c as { cuenta_ig?: string }).cuenta_ig && <PrediccionTemprana cuenta={(c as { cuenta_ig?: string }).cuenta_ig!} tipo="reel" motor="yapping" texto={gancho || c.ganchos[0] || ''} />}
                 {(c.avisos || []).length > 0 && <ul className="rounded bg-amber-50 p-2 text-amber-800">{c.avisos!.map((a) => <li key={a}>{a}</li>)}</ul>}
                 <div className="flex flex-wrap gap-2">
                   <a href={`/marketing/yapping/${g.id}?gancho=${encodeURIComponent(gancho)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-accent px-3 py-1.5 text-accent"><MonitorPlay size={13} /> Abrir el teleprompter</a>

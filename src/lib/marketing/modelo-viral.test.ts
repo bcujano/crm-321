@@ -71,3 +71,20 @@ describe('modelo', () => {
     expect(validar(con).usar).toBe(false)
   })
 })
+
+describe('modelo guardado', () => {
+  it('predice con las columnas con las que se entrenó, aunque cambie cómo se arman', async () => {
+    const { entrenarTodo: e, predecir: p } = await import('./modelo-viral')
+    const filas: FilaEntreno[] = []
+    let s = 9; const azar = () => { s = (s * 16807) % 2147483647; return s / 2147483647 }
+    for (let d = 0; d < 98; d += 0.5) {
+      const estilo = azar() < 0.5 ? 'bueno' : 'otro'
+      filas.push({ id: String(d), cuenta: 'A', tipo: 'reel', estilo, fecha: new Date(Date.UTC(2026, 6, 1) + d * 86400e3).toISOString(), alcance: Math.round(500 * (estilo === 'bueno' ? 3 : 1) * Math.exp((azar() - 0.5) * 0.6)), compartidos: 1, guardados: 1, seg_promedio: null, salto_pct: null })
+    }
+    const m = e(filas, new Date('2026-12-31'))
+    const viejo = { ...m, objetivos: { alcance: { ...m.objetivos.alcance!, ajuste: { ...m.objetivos.alcance!.ajuste, cols: [...m.objetivos.alcance!.ajuste.cols].reverse(),
+      coefs: [...m.objetivos.alcance!.ajuste.coefs].reverse(), medias: [...m.objetivos.alcance!.ajuste.medias].reverse(), escalas: [...m.objetivos.alcance!.ajuste.escalas].reverse() } } } }
+    const pz = { cuenta: 'A', tipo: 'reel', estilo: 'bueno', fecha: '2026-12-01T15:00:00Z' }
+    expect(p(viejo, pz)!.veces).toBeCloseTo(p(m, pz)!.veces, 6)   // mismo resultado con las columnas en otro orden
+  })
+})

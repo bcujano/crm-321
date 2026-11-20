@@ -18,6 +18,7 @@ import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from '../animacio
 import { EtiquetasContenido, type CuentaContenido } from '../animaciones/EtiquetasContenido'
 import { CarruselesPanel } from './CarruselesPanel'
 import { EstilosCarrusel } from './EstilosCarrusel'
+import { PrediccionTemprana } from '../viralidad/PrediccionTemprana'
 
 const campo = 'w-full rounded-lg border border-border px-3 py-2 text-sm bg-white'
 const IDEAS = ['Plantas con humor: la carrera al baño de una familia con un solo baño', 'La suite que sí funciona: dónde va el inodoro', 'IA para principiantes: pedirle algo útil a la IA',
@@ -90,6 +91,7 @@ export default function CarruselesPage() {
         <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Tema: cuéntalo como se lo contarías a un diseñador <Ayuda termino="carrusel_fabrica" /></span>
           <textarea className={campo} rows={5} value={tema} onChange={(e) => setTema(e.target.value)} maxLength={4000} placeholder="Ej.: Una familia de cuatro con un solo baño a las 7 de la mañana: todos quieren entrar a la vez. Dibuja la planta, la carrera y la solución que lo resuelve." />
           <span className="mt-0.5 block text-right text-[10px] text-text-muted">{tema.length}/4000</span></label>
+        <PrediccionTemprana cuenta={cuenta.ig} tipo="carrusel" estilo={estilo} texto={tema} />
         <div className="grid gap-2 rounded-lg border border-border bg-surface/40 p-3">
           <span className="text-xs font-medium text-text-muted">Recrear un carrusel o reel que viste <Ayuda termino="recrear_carrusel" /></span>
           {referencia ? (

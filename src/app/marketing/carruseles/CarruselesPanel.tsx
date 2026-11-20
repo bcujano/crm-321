@@ -17,6 +17,7 @@ import { EtiquetasContenido } from '../animaciones/EtiquetasContenido'
 import { FichaPieza } from '../animaciones/FichaPieza'
 import type { Semaforo } from '@/lib/semaforo-viral'
 import { lecturasCarrusel } from '@/lib/lecturas-carrusel'
+import { ChipViral, useResumenViral } from '../viralidad/ChipViral'
 
 const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string }
@@ -85,6 +86,7 @@ function Deslizable({ urls, formato, alts }: { urls: string[]; formato?: string;
 
 export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number; enviando?: string[] }) {
   const [piezas, setPiezas] = useState<PiezaContenido[]>([])
+  const viral = useResumenViral(piezas)   // qué se espera de cada carrusel antes de aprobarlo (modelo de viralidad propio)
   const [cargando, setCargando] = useState(true)
   const [ocupado, setOcupado] = useState('')
   const [cuentas, setCuentas] = useState<CuentaIG[]>([])
@@ -204,6 +206,7 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
                   {s.laminas ? <span className="text-[10px] text-text-muted">{s.laminas} láminas · {pr.formato || '4:5'}</span> : null}
                 </div>
                 {p.estado === 'publicado' && idIG(p) && <SemaforoReel s={semaforos[idIG(p)!]} de="carruseles" />}
+                <ChipViral texto={viral[p.id]} />
                 <p className="line-clamp-3 text-xs font-medium leading-snug">{pr.tema}</p>
                 <button type="button" onClick={() => setFicha(p.id)} className="w-fit text-[11px] font-medium text-accent hover:underline">Ver ficha completa →</button>
                 {pr.rehacer_indicaciones && EN_PROCESO.includes(p.estado) && <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">Rehaciéndose con: «{pr.rehacer_indicaciones}»</p>}

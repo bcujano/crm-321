@@ -18,7 +18,9 @@ import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
 import { esCanalPropio, fuenteDeVideo, palabrasDeFicha, parametrosClipping, type FuenteVideo } from '@/lib/marketing/clipping'
 import { CARPETA_YAPPING, pedirPuntos } from '@/lib/marketing/yapping'
 import { generarCodigo } from '@/lib/marketing/atribucion'
-import { modeloGuardado, prediccionesDe } from '@/lib/marketing/modelo-viral-datos'
+import { modeloGuardado } from '@/lib/marketing/modelo-viral-datos'
+import { resumenTarjeta } from '@/lib/marketing/viralidad'
+import { analisisDePiezas, leerPedido, listarPedidos, pedirAnalisis, plataformaDe, type EntradaViral } from '@/lib/marketing/viralidad-datos'
 
 const LINEAS = ['inmobiliario', 'cargotectura', 'marca_personal']
 const TIPOS = ['post', 'carrusel', 'reel', 'story']
@@ -321,12 +323,69 @@ export async function POST(request: NextRequest) {
       }
 
       case 'prediccion_viral': {
-        // Predicción del modelo propio para una pieza antes de aprobarla (docs/50 §7). Sin modelo entrenado todavía, lo dice.
-        const m = await modeloGuardado(db)
-        if (!m) return NextResponse.json({ modelo: null })
-        const { data: pz } = await db.from('publicaciones_programadas').select('id,tipo,caption,fecha_programada,parametros,generacion').eq('id', body.id).maybeSingle()
+        // Análisis de viralidad de una pieza del CRM antes de aprobarla (lib/marketing/viralidad.ts: una función para todo)
+        const { data: pz } = await db.from('publicaciones_programadas').select('id,tipo,caption,fecha_programada,parametros,generacion,media_urls').eq('id', body.id).maybeSingle()
         if (!pz) return NextResponse.json({ error: 'No encuentro esa pieza' }, { status: 404 })
-        return NextResponse.json({ modelo: { entrenado_at: m.entrenado_at, piezas: m.piezas, desde: m.desde, hasta: m.hasta }, predicciones: prediccionesDe(m, pz) })
+        const a = (await analisisDePiezas(db, [pz]))[pz.id]
+        const pedido = await leerPedido(db, `viral:pieza:${pz.id}`, null)
+        return NextResponse.json({ analisis: a, medicion: pedido ? { estado: pedido.pedido.estado, error: pedido.pedido.error } : null })
+      }
+
+      case 'prediccion_viral_lote': {
+        // Lo mismo para las tarjetas (una consulta para toda la lista)
+        const ids = (Array.isArray(body.ids) ? body.ids : []).map(String).filter((x: string) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 80)
+        if (!ids.length) return NextResponse.json({ resumen: {} })
+        const { data: pzs } = await db.from('publicaciones_programadas').select('id,tipo,caption,fecha_programada,parametros,generacion').in('id', ids)
+        const an = await analisisDePiezas(db, pzs || [])
+        return NextResponse.json({ resumen: Object.fromEntries(Object.entries(an).map(([id, a]) => [id, resumenTarjeta(a)])) })
+      }
+
+      case 'modelo_viral': {
+        // El modelo guardado (≈ 22 KB) para la predicción temprana en el navegador mientras se escribe el pedido
+        return NextResponse.json({ modelo: await modeloGuardado(db) })
+      }
+
+      case 'viralidad_pedir': {
+        // Herramienta de viralidad (Marketing → Viralidad), ficha de referencia o pieza propia: el estudio mide el video (motor/viralidad.py)
+        const fichas = await fichasDeMarca(db)
+        const cuenta = String(body.cuenta_ig || '')
+        if (!fichaPorCuenta(fichas, cuenta)) return NextResponse.json({ error: 'Elige la cuenta donde se publicaría: la predicción se compara con su mediana' }, { status: 400 })
+        let entrada: EntradaViral
+        if (body.biblioteca_id) {
+          const { data: f } = await db.from('estudio_biblioteca').select('id,contenido').eq('id', body.biblioteca_id).eq('tipo', 'archivo').maybeSingle()
+          if (!f) return NextResponse.json({ error: 'No encuentro esa referencia' }, { status: 404 })
+          const c = (f.contenido || {}) as { url?: string; enlace?: string; texto?: string; cuenta?: string; clase?: string }
+          if (!c.url && !c.enlace) return NextResponse.json({ error: 'Esa referencia no tiene video ni enlace' }, { status: 400 })
+          entrada = { tipo: 'referencia', biblioteca_id: f.id, url: c.url, enlace: c.enlace, texto: c.texto || null, cuenta_autor: c.cuenta || null }
+        } else if (body.pieza_id) {
+          const { data: pz } = await db.from('publicaciones_programadas').select('id,media_urls').eq('id', body.pieza_id).maybeSingle()
+          const url = (pz?.media_urls || []).find((u: string) => /\.(mp4|mov|webm)(\?|$)/i.test(u))
+          if (!url) return NextResponse.json({ error: 'Esa pieza todavía no tiene video para medir' }, { status: 400 })
+          entrada = { tipo: 'pieza', pieza_id: pz!.id, url }
+        } else {
+          const enlace = String(body.enlace || '').trim()
+          const pl = plataformaDe(enlace)
+          if (!pl) return NextResponse.json({ error: 'Pega un enlace de Instagram, TikTok o YouTube, o sube el video' }, { status: 400 })
+          if (pl === 'instagram') return NextResponse.json({ error: 'Los de Instagram entran como referencia (se guardan en la Biblioteca)', usar_referencia: true }, { status: 400 })
+          entrada = { tipo: 'enlace', enlace }
+        }
+        const clave = await pedirAnalisis(db, entrada, cuenta, auth.agent.id)
+        const est = await db.from('estudio_estado').select('valor,updated_at').eq('clave', 'estudio_local').maybeSingle()
+        const v = (est.data?.valor || {}) as { estado?: string; capacidades?: string[] }
+        const vivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 180000 && v.estado !== 'apagado'
+        return NextResponse.json({ clave, aviso: !(v.capacidades || []).includes('viralidad') ? 'La medición del video todavía no está instalada en tu PC: queda en cola.' : vivo ? 'Tu PC lo mide en su turno (1 a 3 minutos).' : 'Tu PC está apagada: queda en cola.' })
+      }
+
+      case 'viralidad_ver': {
+        if (!/^viral:/.test(String(body.clave || ''))) return NextResponse.json({ error: 'Pedido desconocido' }, { status: 400 })
+        const r = await leerPedido(db, String(body.clave))
+        if (!r) return NextResponse.json({ error: 'No encuentro ese análisis' }, { status: 404 })
+        return NextResponse.json(r)
+      }
+
+      case 'viralidad_lista': {
+        return NextResponse.json({ pedidos: (await listarPedidos(db)).map((x) => ({ clave: x.clave, estado: x.valor.estado, entrada: x.valor.entrada, cuenta_ig: x.valor.cuenta_ig,
+          titulo: x.valor.resultado?.primera_frase || x.valor.resultado?.texto?.split('\n')[0] || ('enlace' in x.valor.entrada ? x.valor.entrada.enlace : '') || '', updated_at: x.updated_at, error: x.valor.error })) })
       }
 
       case 'clipping_opciones': {

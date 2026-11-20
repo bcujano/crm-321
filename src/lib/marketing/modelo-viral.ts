@@ -327,7 +327,8 @@ export function predecir(m: ModeloViral, p: PiezaModelo, o: Objetivo = 'alcance'
   const mo = m.objetivos[o]
   const def = OBJETIVOS.find((x) => x.id === o)!
   if (!mo || (def.solo_reel && p.tipo !== 'reel')) return null
-  const cols = columnas(mo.esquema), x = vector(p, mo.esquema, cols)
+  // Siempre las columnas CON LAS QUE SE ENTRENÓ (si cambia la forma de armar las columnas, un modelo guardado viejo sigue alineado)
+  const cols = mo.ajuste.cols, x = vector(p, mo.esquema, cols)
   const y = predecirAjuste(mo.ajuste, x), v = mo.validacion
   // Solo lo que la pieza TIENE (una casilla en 0 no se nombra: «Estilo X» no puede bajar a una pieza que no es de ese estilo)
   const ap = aportes(mo.ajuste, x).filter((a, j) => x[j] !== 0 && Math.abs(a.aporte) >= 0.05).sort((a, b) => b.aporte - a.aporte)

@@ -11,6 +11,7 @@ import Ayuda from '@/components/Ayuda'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
 import type { ItemBiblioteca } from '@/lib/motores/biblioteca-semillas'
+import { ViralidadReferencia } from '../viralidad/ViralidadReferencia'
 
 export interface Tramo { desde?: number; hasta?: number; se_ve?: string; se_oye?: string; texto_pantalla?: string; funcion?: string }
 export interface UsoReferencia { marca?: string; cuenta?: string; tipo?: string; titulo?: string; gancho?: string; desarrollo?: string; cierre?: string }
@@ -141,6 +142,7 @@ export function FichaReferencia({ it, onCerrar, adjuntado, alternar, recrearReel
                 {g.motivo && <p className="mt-1 text-[11px] text-text-muted">{g.motivo}</p>}
               </Seccion>)}
 
+            {(it.contenido as { url?: string; enlace?: string } | undefined)?.url || (it.contenido as { enlace?: string } | undefined)?.enlace ? <ViralidadReferencia id={it.id} /> : null}
             {/* El análisis completo */}
             {!a ? (
               <Seccion titulo="Análisis completo de la pieza" ayuda="analisis_referencia">

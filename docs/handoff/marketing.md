@@ -135,6 +135,20 @@ Trading sí se incluye… preparémonos para ir agregando cuentas fácilmente si
 - Pruebas: `src/lib/marketing/destino-referencia.test.ts` (7). `tsc`, `vitest` (747), `next build` y CI de `main` en verde (f3ddbf1d).
 - **Falta verlo en pantalla con la sesión de Byron:** el Chrome de Byron no tenía la sesión del CRM abierta y no se escriben sesiones ni contraseñas por él. La lógica se probó con datos reales por script.
 
+## §0.55 · 2026-11-19 — Viralidad en todo: herramienta, referencias, tarjetas, fichas y antes de crear (LEER antes de tocar el modelo o sus pantallas)
+
+Orden de dirección general (Byron: «debe estar en todo»). Detalle y cifras: [`docs/50-clipping-y-yapping.md`](../50-clipping-y-yapping.md) §8.
+- **Una función:** `lib/marketing/viralidad.ts` `analizar()` (predicción del modelo propio + criterios con cita y fuente + sugerencias + sin dato).
+  Datos: `viralidad-datos.ts` (pedidos en `estudio_estado` `viral:*`). Vista común: `marketing/viralidad/AnalisisViral.tsx`.
+- **Dónde:** menú Marketing → **Viralidad** (enlace IG/TikTok/YouTube o MP4 + gancho para predicción instantánea) · ficha de referencia (botón) ·
+  tarjetas de Reels/Carruseles/Clipping/Yapping («Se espera: …») · ficha de pieza (análisis + «Medir el video») · antes de crear (Animaciones,
+  Carruseles, Yapping). Cuánto confiar (error y orden contra la base, remuestreos) se ve en cada predicción.
+- **Motor:** postpro `motor/viralidad.py`, capacidad `viralidad`, en el bucle del estudio antes del análisis automático de referencias.
+- **Probado** con los guardados reales de @bencorde y @ericgorriz_ (9/9 y 8/8 criterios con cita, 37–58 s, US$ 0,0016), la herramienta en
+  pantalla, las 29 tarjetas y la predicción temprana. 763 pruebas, tsc y build. Corregido: desalineación de columnas del modelo guardado.
+- **Límites (sin dato):** texto en pantalla, música y tendencia del audio no se miden; el alcance, compartidos y guardados todavía no se predicen
+  (no le ganan a la base con 287 piezas); un reel que la vía oficial de Meta no lista (colaboración o anuncio) hay que subirlo como MP4.
+
 ## §0.54 · 2026-11-19 — Clipping y Yapping con su propio ítem en Marketing (LEER si buscas dónde se piden)
 
 Byron: «clipping debe tener su item dentro de marketing, yapping también. igual que animaciones y reels». Menú Marketing → **Clipping**

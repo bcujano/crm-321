@@ -19,6 +19,7 @@ import { PanelRemotion } from './PanelRemotion'
 import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remotion-catalogo'
 import { EstilosReel } from './EstilosReel'
 import { ReelsPanel } from './ReelsPanel'
+import { PrediccionTemprana } from '../viralidad/PrediccionTemprana'
 import { Biblioteca, tomarReferenciaPendiente, type Adjunto } from './Biblioteca'
 import { RecrearReferencia } from './RecrearReferencia'
 import { EstadoEstudio } from './EstadoEstudio'
@@ -153,6 +154,7 @@ export default function AnimacionesYReelsPage() {
         <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Tu prompt: pide el reel con tus palabras, como en Claude Code' : '¿Sobre qué quieres el contenido?'} <Ayuda termino="reel_estudio" /></span>
           <textarea className={campo} rows={agente ? 6 : 3} value={tema} onChange={(e) => setTema(e.target.value)} maxLength={agente ? 4000 : 400} placeholder={agente ? 'Ej.: Un reel cinematográfico de 30 s sobre el primer día de una agente inmobiliaria en Quito: amanecer, nervios, su primera visita y el momento en que el cliente dice «sí». Estilo animación 3D cálida, música emotiva, subtítulos grandes. Cierra invitando a la Academy.' : 'Ej.: cómo hacer un huevo frito perfecto'} />
           <span className="mt-0.5 block text-right text-[10px] text-text-muted">{tema.length}/{agente ? 4000 : 400}</span></label>
+        {agente && <PrediccionTemprana cuenta={cuenta.ig} tipo="reel" estilo={estilo} segundos={duracion} texto={tema} motor={motorImagen} />}
         {agente && <RecrearReferencia referencia={referencia} cambiar={setReferencia} />}
         {agente && <EstrategiaReel valor={estrategia} cambiar={setEstrategia} />}
         {agente && (

@@ -371,3 +371,40 @@ alcance depende de cosas que la pieza no dice antes de salir. Sí ordena bien cu
 de eso es obvio (un reel más largo acumula más segundos), y lo demás lo empujan hecho con HyperFrames, gancho con pregunta y algunos estilos.
 El rango que da todavía es estrecho: en la prueba acertó 52–67 % de las veces, no 80 %; la ficha muestra ese acierto real. Cada lunes se
 reentrena con más piezas: si el alcance empieza a ganarle a la base, la ficha lo mostrará sola.
+
+---
+
+## 8. Viralidad en todo (2026-11-19)
+
+Byron, vía dirección general: «El modelo de viralidad debe ser una herramienta… pegar un URL y analizarlo todo… en referencias, en los reels
+creados, antes de crear, etc. Debe estar en todo».
+
+**Una función para todo (regla E):** `src/lib/marketing/viralidad.ts` → `analizar(modelo, pieza, medición)` junta (1) la predicción del modelo
+propio (§7, solo donde le gana a la base), (2) los criterios con cita y fuente (§5.2) y (3) sugerencias que salen de los criterios que no se
+cumplen, de las reglas de ganchos con datos propios y de lo que el modelo aprendió que baja. Lo que no se puede medir va en «Sin dato».
+
+| Dónde | Qué ve Byron |
+|---|---|
+| **Marketing → Viralidad** (`/marketing/viralidad`) | Pega un enlace de Instagram, TikTok o YouTube o sube un MP4, elige la cuenta, y su PC lo mide (1–3 min). Los de Instagram entran como referencia (vía oficial de Meta, con «me gusta», comentarios y seguidores públicos). También: escribir un gancho y ver la predicción al instante. |
+| Ficha de cada referencia | Botón «Analizar viralidad» (cuenta a elegir); queda guardado y se ve al volver a abrir. |
+| Tarjetas de Reels, Carruseles, Clipping y Yapping | «Se espera: Segundos vistos 2,8× · Tasa de salto 0,8×» en lo que está por aprobar o programado (una consulta por lista). |
+| Ficha de cada pieza | El análisis completo y «Medir el video (criterios con cita)». |
+| Antes de crear (Animaciones, Carruseles, Yapping, Viralidad) | Predicción temprana en el navegador mientras se escribe el tema o el gancho, con sugerencias. |
+
+**Motor** (postpro `motor/viralidad.py`): cola en `estudio_estado` con clave `viral:…` (`viral:ref:<id>`, `viral:pieza:<id>`, `viral:url:<id>`;
+sin tabla nueva y sin pisar la ficha de la referencia). Baja nuestra copia o el enlace (yt-dlp), transcribe con Whisper en la PC, mide los
+criterios con cita literal (los mismos del clipping), cuenta cortes por minuto (ffmpeg `scdet`, dato sin juicio), junta los números públicos
+y propone otras formas de abrir solo con lo que se dice (se descartan las que traen cifras no dichas). La PC lo anuncia como capacidad
+`viralidad` y lo hace antes del análisis automático de referencias.
+
+**Prueba con guardados reales (19-nov, cuenta Byron Cujano):**
+| Video | Duración | Criterios | Tiempo en la PC | Costo |
+|---|---|---|---|---|
+| @bencorde (reel Df7iUZYst2-) | 44 s · 6 cortes/min | 9 de 9 (2 sin dato) | 58 s | US$ 0,0016 |
+| @ericgorriz_ (reel Df2hpE6ivVk) | 57 s · 0 cortes/min (una toma) | 8 de 8 evaluables | 37 s | US$ 0,0015 |
+El enlace de @bencorde pegado en la herramienta dio un error honesto: la vía oficial de Meta no encontró ese reel entre sus publicaciones
+(puede ser colaboración o anuncio); se analizó desde nuestra copia del guardado.
+
+**Corregido en la prueba:** la predicción usaba columnas recalculadas en vez de las del entrenamiento; con un modelo guardado con otra forma de
+armar columnas, los pesos quedaban desalineados (decía «Estilo crónica vectorial» en un reel ajeno). Ahora siempre usa las columnas con las que
+se entrenó (prueba nueva) y el modelo se reentrenó (287 piezas: segundos vistos y salto SÍ; alcance, compartidos y guardados NO).

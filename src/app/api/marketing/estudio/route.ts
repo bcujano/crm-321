@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
         const { data, error } = await db.from('estudio_biblioteca').insert({
           tipo: 'archivo', motor: 'ambos', nombre: `Referencia @${ref.cuenta} · ${gancho}`, descripcion: `Carrusel de referencia (${urls.length} láminas) para recrear o sacar un estilo.`,
           preview_url: urls[0], tags: ['referencia', 'carrusel', ref.cuenta], created_by: auth.agent.id,
-          contenido: { url: urls[0], urls, clase: 'carrusel', cuenta: ref.cuenta, codigo: ref.codigo, enlace: ref.enlace, texto: ref.texto },
+          contenido: { url: urls[0], urls, clase: 'carrusel', cuenta: ref.cuenta, codigo: ref.codigo, enlace: ref.enlace, texto: ref.texto, ...(ref.metricas_publicas ? { metricas_publicas: ref.metricas_publicas } : {}) },
         }).select('id,nombre,contenido').single()
         if (error) return NextResponse.json({ error: error.message }, { status: 400 })
         return NextResponse.json({ item: data })
@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
       const { data, error } = await db.from('estudio_biblioteca').insert({
         tipo: 'archivo', motor: 'ambos', nombre: `Referencia @${ref.cuenta} · ${gancho}`, descripcion: 'Reel de referencia para recrear en un estilo nuestro.',
         preview_url: ref.miniatura, tags: ['referencia', ref.cuenta], created_by: auth.agent.id,
-        contenido: { url, clase: 'video', cuenta: ref.cuenta, codigo: ref.codigo, enlace: ref.enlace, texto: ref.texto },
+        contenido: { url, clase: 'video', cuenta: ref.cuenta, codigo: ref.codigo, enlace: ref.enlace, texto: ref.texto, ...(ref.metricas_publicas ? { metricas_publicas: ref.metricas_publicas } : {}) },
       }).select('id,nombre,contenido').single()
       if (error) return NextResponse.json({ error: error.message }, { status: 400 })
       return NextResponse.json({ item: data })
