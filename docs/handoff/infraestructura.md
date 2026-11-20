@@ -111,6 +111,8 @@ calidad sin probar. Lo demás (Biblioteca y guardados) queda en US$ 0 con la Par
   7427588. Avisado a la sesión de clipping (su cambio en `estudio_local.py` aún no estaba en `main`: el próximo reinicio es suyo).
   Segundo reinicio: 19-nov 18:05:54 EC, también con «listo» y 0 generando; `C:\dev\postpro-321` pasó a 12a0c8f (Ecuador y Latam primero
   en la ronda + clipping/yapping de la otra sesión, con sus librerías ya instaladas). Volvió con capacidades reels, carruseles y clipping.
+  Tercer reinicio (a pedido de la sesión del catálogo de recursos, fb1d827): 19-nov 19:16:47 EC, con «listo» y 0 generando; el estudio
+  corre a11b432. Entre medio, la sesión de clipping reinició a las 18:41 con 307f8f4.
 - Prueba: `python -m motor.radar_estudio --buscar "real estate coaching" US` (no guarda); `--biblioteca --forzar`; `--guardados --forzar`.
 
 ### Parte 3 · Pasar a API lo que depende del plan: DETENIDA por costo (respuesta a dirección general)
