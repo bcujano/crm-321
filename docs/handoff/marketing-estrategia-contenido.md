@@ -3,6 +3,50 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-19 (noche) · Respuesta de CONTENIDO a la orden de volumen de 55 al día
+> Medido el 2026-11-19 a las 19:07 hora de Ecuador. Fuentes: `publicaciones_programadas` (tiempos de cada paso en `generacion.costos.pasos_s`), las fichas de marca, el uso
+> del plan que muestra la app (semana del 16-nov 03:00 al 23-nov 03:00, hora de Ecuador) y los registros de Claude Code de esta PC. **No cargué el reparto:** lo decide
+> Byron, y con la mezcla tal como está no cabe en el plan desde la semana que empieza el 23-nov (ver 2).
+1. **Hoy, por día.**
+   - La fábrica tiene planificadas 11 piezas al día:
+     - 321: 7 (2 reels y 1 carrusel de turno, más 2 reels y 2 carruseles de noticias).
+     - AiUDA: 2 (1 reel y 1 carrusel).
+     - Byron: 2 (1 reel y 1 carrusel).
+   - El estudio generó de 6 a 15 piezas al día entre el 13 y el 19 de noviembre. El récord fue de 26 y 27 piezas el 9 y el 10 de noviembre.
+2. **Capacidad del plan Ultra (medida + estimada; el método va abajo).**
+   - **Uso medido:** esta semana va en 36 % a los 3,7 días, y se reinicia el 23-nov a las 03:00 de Ecuador. Esa cifra es todo el uso de la cuenta: el estudio más las sesiones de trabajo.
+     - El estudio usó el plan para 23 reels (647 min de agente) y 13 carruseles (99 min).
+     - Las sesiones de trabajo gastaron ≈ US$ 351 en precio de API (tokens de los registros de esta PC × precios de Opus 5.5).
+     - El estudio gastó ≈ US$ 82. Sale de US$ 3,10 por reel, que es la mitad del rango medido en la API (US$ 2,79–3,48), y de ≈ US$ 0,84 por carrusel, por tiempo: 7,6 min frente a 28 min.
+     - El estudio no guarda los registros de sus reels (`--no-session-persistence`). Por eso su gasto es una estimación, no una medida.
+   - **Equivalencias que salen de ahí:**
+     - 1 % de la semana ≈ US$ 12.
+     - Las sesiones gastan ≈ 8 % por día, o sea ≈ 56 % de la semana.
+     - El estudio gasta hoy ≈ 1,9 % por día.
+   - **Con la mezcla propuesta:**
+     - Son 22 reels y 13 carruseles de turno, más 8 noticias (5 reels y 3 carruseles): **27 reels y 16 carruseles al día**.
+     - Eso cuesta ≈ US$ 97 al día ≈ 8 % al día ≈ **57 % de la semana**.
+     - **Sumado a las sesiones da ≈ 113 %: no cabe.** Sobran ≈ 7 reels al día.
+   - **Esta semana sí cabe:** quedan 64 % para 3,3 días.
+   - **Tiempo de la PC:** con una pieza a la vez, son ≈ 14,6 h de trabajo al día. Cabe en 24 h.
+   - **Lo que no cabe, por API:** ≈ 7 reels al día × US$ 3,10 ≈ **US$ 22 al día ≈ US$ 660 al mes**. Byron ya decidió que no se pagan APIs (`infraestructura.md`, Parte 3). Por eso no se gasta nada.
+   - **Formas de que 55 quepa sin API** (decide Byron):
+     - (a) Misma cifra con más carruseles: 15 reels, 28 carruseles y 12 clips o yapping ≈ 41 % del estudio + 56 % de las sesiones = **97 %**.
+     - (b) La mezcla propuesta, con las sesiones de trabajo bajando a ≈ 40 % de la semana.
+     - (c) Fase 1 con 45 al día: 20 reels, 13 carruseles y 12 clips ≈ 99 %.
+   - **Clips y yapping no gastan plan.** Usan Whisper local y Gemini (`CLIP_LLM_ORDEN=gemini,…`). El límite es el material de Byron: 12 al día son ≈ 2 videos largos (hasta 10 clips cada uno) o 12 tomas de yapping. Todavía no salió ninguno, así que no hay medida de cuántos rinde un video real.
+3. **Lo que hay que cambiar para pasar de 11 a 55** (todo se hace cuando Byron fije el reparto):
+   - **Turnos, no `plan`:** el volumen lo ponen los turnos (`produccion.turnos`, 1 pieza por turno al día). `plan` solo dice qué hace cada turno. Hay que agregar turnos por cuenta y tipo con su hora.
+   - **Estilos por día:** un estilo no sale dos veces el mismo día en una cuenta (anti-repetición, ya en el código). Estilos aprobados que cada cuenta puede usar, sin los cortados:
+     - 321: 12 de reel y 4 de carrusel en turnos.
+     - AiUDA: 5 de reel en turnos y 7 más permitidos; 2 de carrusel.
+     - Byron: 5 de reel y 3 de carrusel; los demás permitidos son de otras líneas.
+     - Llegar a 10 reels (321), 7 reels (AiUDA) y 4–6 carruseles por cuenta pide asignar estilos ya aprobados a más cuentas (eso lo decide Byron en la configuración del estilo) o aprobar estilos de los 10 que están en «por aprobar». Los cortados no vuelven.
+   - **Cola de la PC:** `rellenarAgenda` corre 1 vez al día (06:00) y encarga como máximo 30 piezas (`TOPE_COLA`). Con 43 piezas al día del estudio hay que correrla cada 6 h. Es un cambio corto en `vercel.json` y en la ruta.
+   - **Revisión anti-repetición diaria:** hoy va en el encargo de cada pieza (`reglas_contenido`) y en la revisión de la palabra clave. Falta la revisión diaria de lo programado antes de que salga: un informe de las situaciones y finales repetidos en 30 días, por cuenta. Lo armo cuando se cargue el volumen.
+   - **Cuatro redes:** los reels salen en vertical 9:16 y sirven tal cual. Los carruseles salen en 4:5: sirven para Instagram, Facebook y el modo foto de TikTok, **no para YouTube Shorts**. El texto de la publicación no lleva enlaces de otra red.
+4. **Desde qué día se llega a 55:** desde el día siguiente a que Byron elija el reparto y la mezcla, con turnos, estilos y cola cambiados. Esta semana cabe completa. Desde el 23-nov se sostiene solo con (a), (b) o (c) del punto 2. Los 12 clips o yapping al día dependen de que Byron grabe y suba el material.
+
 ## 2026-11-19 (noche) · Orden del plan estratégico: volumen de 55 al día (dirección general; LEER al arrancar)
 > De `plan-estrategico.md` §«2026-11-19 (noche, 2)», donde están los datos. Byron: «mandamos 55 publicaciones en un día. Ese volumen quiero».
 1. **Volumen todos los días, 24/7**, con el reparto propuesto (lo decide Byron; si cambia, manda lo suyo): **321 25 · AiUDA 18 · Byron 12**.
