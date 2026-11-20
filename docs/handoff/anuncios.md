@@ -177,6 +177,19 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-20 · OCTAVO DÍA PARADA (leído con el conector de anuncios; 19-nov completo, 20-nov parcial)** · Le Paysage
+  `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto 17→20-nov: **$0** en los 6 anuncios,
+  sin impresiones. Campaña acumulada 10→20-nov: **$11,32** (sin cambio desde el 13-nov). Techo de $6/día: sin pasarse. Byron: ninguna
+  campaña. AiUDA: 4 campañas en pausa, $0. «321 Arquitectura» `6202275859821282` (la cuenta propuesta por dirección general): ACTIVE,
+  10 campañas viejas todas en pausa, $0 desde el 10-nov; **la campaña BF todavía no está armada ahí** (falta la confirmación de Byron).
+  Ningún anuncio rechazado. Estado igual: esperar y obra ACTIVE sin entregar; tachado, reloj, byron y modelos PAUSED. Migrantes: 3 de
+  sus 10 días perdidos.
+  - CRM desde el 10-nov: 36 leads (2 nuevos el 19-nov, ninguno con `ctwa_clid`: 1 nuevo, 1 contactado), **20 con `ctwa_clid`**
+    (ninguno desde el 13-nov). Etapas sin cambio: 15 contactado · 3 cerrado perdido · 1 calificado · 1 videollamada. `meta_eventos`:
+    20 LeadSubmitted y 2 QualifiedLead enviados, 0 sin enviar, 0 Purchase. Cobros pagados: ninguno.
+  - Quedan 7 días de BF. Si Le Paysage no se paga, la única vía es la cuenta 321 Arquitectura con creativos subidos de nuevo y el
+    «dale» de Byron. CI de `main` en verde.
+
 - **2026-11-19 · SÉPTIMO DÍA PARADA (leído con el conector de anuncios; 18-nov completo, 19-nov parcial)** · Le Paysage
   `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto de los últimos 3 días: **$0**, sin
   impresiones. Campaña acumulada 10→19-nov: **$11,32** (sin cambio desde el 13-nov). Techo de $6/día: sin pasarse. Byron: ninguna
