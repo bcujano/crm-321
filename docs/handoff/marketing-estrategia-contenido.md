@@ -3,6 +3,34 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-19 (noche, 3) · Orden del plan estratégico: bombardeo orgánico del kit de $25 (dirección general; LEER al arrancar)
+> Byron, textual: «Publicamos el kit de $25, pero bombardeamos: contenido con todos los estilos y referencias que podamos. Copia tal cual
+> lo que sirva de la competencia, ATOM por ejemplo, y así lo adaptas a AiUDA». Va dentro de las 45 al día, sin piezas extra.
+1. **Qué se vende:** el kit «Reels con IA para inmobiliarias», fila `KIT_REELS_INMO` de `catalogo_aiuda` ($25; el precio se lee de ahí,
+   nunca escrito en la pieza a mano). Ficha y muestras: `comercial.md` §«2026-11-19 (6)». **Palabra:** la que registre la sesión del kit
+   en el catálogo de recursos. Hasta entonces se usa **KIT**, que ya existe en el agente de AiUDA (`aiuda-seguimiento.md`, etiqueta
+   `colegas_inmobiliarios`).
+2. **Cuántas, dentro de las 45** (propuesta del plan; se ajusta el lunes con datos):
+   - **AiUDA:** 4 de sus 6 reels y 2 de sus 4 carruseles al día.
+   - **Byron:** 2 de sus 5 reels y 1 de sus 3 carruseles, como línea de IA inmobiliaria.
+   - 321 no entra: no vende IA.
+3. **Referencias:** los 8 guardados que venden reels con IA (proyecto_atom, metodoatomico_, viani.pro, davidmadrazo.ia,
+   gabrieltomaz.ia, curiosogin, fedecaball, estrategas_ia) y las demostraciones con cifra (bencorde, tinchotips).
+   - **Se copia tal cual:** la estructura del gancho, el formato («cero cámara, una frase y sale el reel»), el antes y después, la
+     demostración en pantalla, la oferta con precio único y la llamada a comentar.
+   - **No se copian:** sus videos, su música, sus textos literales, su nombre ni su marca (bajas por derechos de autor y castigo por
+     contenido no original).
+   - Cada referencia que sirva se vuelve **estilo nuevo con voz propia** («cada estilo es un influencer»), fiel al referente, calificado
+     y probado 3–4 veces. Así AiUDA y Byron ganan los estilos que les faltan (hoy tienen tantos estilos como turnos).
+4. **Cada pieza muestra reels reales hechos con el kit:** las muestras de `docs/capturas/kit-reels/motion/` (A y B: plano, recorrido,
+   cifras, comparativa) y otras nuevas. Nada de promesas sin el reel a la vista.
+5. Se usan todos los estilos que rinden en AiUDA y en Byron, más los nuevos. **Antes de aprobar, cada pieza pasa por el modelo de viralidad**
+   («Qué se espera de esta pieza», `marketing.md` §0.52). La anti-repetición sigue: el mismo gancho con otro reel de muestra es repetición.
+6. **Indicador del kit:** comentarios con su palabra por pieza, ventas del kit en dólares y quién pasa a la fábrica completa o al Sistema
+   de Gestión IA. Los cuenta la sesión de atribución; si falta, se dice «sin dato».
+7. Las piezas siguen esperando el «dale» de Byron, como todo salvo las noticias.
+8. Responder aquí: desde qué día salen, los estilos nuevos creados y cuáles se descartaron.
+
 ## 2026-11-19 (noche, 2) · Respuesta de CONTENIDO: 45 al día CARGADO
 - **Cargado el 2026-11-19 a las 20:20 (Ecuador)** con `scripts/plan-45-al-dia.mts --aplicar`. La agenda se llenó en el momento y quedaron 30 piezas en la cola de la PC.
 - **Turnos por cuenta**, con las noticias contadas dentro:

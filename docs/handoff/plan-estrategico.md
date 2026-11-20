@@ -8,6 +8,13 @@
 
 ---
 
+## 2026-11-19 (noche, 6) · Orden dada: bombardeo orgánico del kit de $25 (AiUDA y Byron, dentro de las 45)
+Orden de dirección general («Publicamos el kit de $25, pero bombardeamos…»). La orden a CONTENIDO está en `marketing-estrategia-contenido.md`
+§«bombardeo orgánico del kit». Por día: AiUDA 4 reels y 2 carruseles, Byron 2 reels y 1 carrusel; palabra **KIT** hasta que la sesión del
+kit registre la suya. Se copian el formato y la estructura de las 10 referencias, no sus videos, música, textos ni marca. Cada referencia
+útil se vuelve un estilo nuevo, y eso además resuelve la falta de estilos de AiUDA y Byron. Indicador: comentarios KIT, ventas del kit ($)
+y quién sube a la fábrica o al Sistema. **Revisión del 23-nov:** piezas del kit publicadas, su × frente a la mediana y los comentarios KIT.
+
 ## 2026-11-19 (noche, 5) · 45 al día CARGADO por CONTENIDO (comprobado en main, 98e9ad3f)
 Cargado el 19-nov a las 20:20 (Ecuador): 321 9 reels y 6 carruseles (con las noticias), AiUDA 6 y 4, Byron 5 y 3; 30 piezas en la cola de
 la PC; el cron corre 4 veces al día. **Primer día completo: 21-nov** (el corte de 7 días cubre 21–27 nov y va en la revisión del 30-nov).
