@@ -5,6 +5,7 @@
 import { getServiceClient } from '@/lib/supabase'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import { chatIA } from '@/lib/ia-chat'
+import { buscarWebIA } from '@/lib/busqueda-web'
 import { MODELOS } from '@/lib/academy/ia'
 import type { NivelModelo } from '@/lib/academy/ia-tipos'
 import { analizarProsa, frasesDe, parrafosAReescribir, PROHIBIDAS_PROMPT } from './humanidad'
@@ -149,18 +150,17 @@ export async function investigarCapitulo(b: Brief, esquema: Esquema, i: number, 
     + 'Si no existe exactamente ese dato, busca el dato cuantitativo más cercano y pertinente al tema del capítulo (aclarando en «dato» qué mide realmente). Prioriza fuentes oficiales o institucionales (organismos, institutos de estadística, bancos centrales, universidades, informes de consultoras reconocidas, plataformas con datos abiertos). Prefiere datos de Ecuador o América Latina si existen; si no, globales.\n'
     + 'Reglas: copia la cifra TAL CUAL aparece en la fuente (no la redondees ni la conviertas); indica año y nombre de la fuente; incluye la URL exacta de la página donde lo viste. Si no encuentras un dato fiable, devuelve la lista vacía: no inventes.\n'
     + 'Responde SOLO JSON: {"hechos":[{"dato":"qué mide, en una frase","valor":"la cifra tal cual (ej. 37 %, 4,2 millones)","unidad":"unidad o vacío","anio":"año del dato","fuente":"nombre de la fuente","url":"https://..."}]}'
-  const res = await fetch('https://api.openai.com/v1/responses', {
-    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODELOS.premium.id, tools: [{ type: 'web_search_preview', search_context_size: 'medium' }], input: entrada, max_output_tokens: 1400 }),
-    signal: AbortSignal.timeout(120000),
-  })
-  const d = await res.json()
-  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
-  const msg = arr<{ type: string; content?: { type: string; text?: string; annotations?: { type: string; url?: string }[] }[] }>(d.output).find((x) => x.type === 'message')
-  const parte = msg?.content?.find((c) => c.type === 'output_text')
-  const citadas = new Set((parte?.annotations || []).filter((a) => a.type === 'url_citation' && a.url).map((a) => norm(a.url!)))
+  // Claude con búsqueda web (OpenAI de respaldo). El costo queda en ia_uso desde buscarWebIA.
+  let busqueda: Awaited<ReturnType<typeof buscarWebIA>>
+  try {
+    busqueda = await buscarWebIA(entrada, { modulo: 'academy_ebook_estudio', crudo: true, maxUsos: 5, maxTokens: 1400, timeoutMs: 120000, openaiModelo: MODELOS.premium.id, agentId: o.agentId, extra: { accion: 'ebook_estudio_investigar' } })
+  } catch (e) {
+    console.error('[ebook/estudio] investigar:', (e as Error).message)
+    throw new Error('No se pudo buscar en internet ahora. Vuelve a intentar en unos minutos.')
+  }
+  const citadas = new Set(busqueda.citas.map((u) => norm(u)))
   let crudo: unknown = {}
-  const m = (parte?.text || '').match(/\{[\s\S]*\}/)
+  const m = (busqueda.texto || '').match(/\{[\s\S]*\}/)
   try { crudo = m ? JSON.parse(m[0]) : {} } catch { /* sin datos */ }
   // Cada dato se comprueba abriendo su página: si la cifra está escrita ahí queda «verificado»; si la página se abre y no la contiene, se descarta (lo recordó el modelo, no lo leyó);
   // si no se puede abrir, pasa marcado «sin comprobar» y la persona decide mirando el enlace. Nada entra al libro sin que la persona lo apruebe.
@@ -173,8 +173,7 @@ export async function investigarCapitulo(b: Brief, esquema: Esquema, i: number, 
     if (ok === false) continue
     hechos.push({ ...h, verificado: ok })
   }
-  const costo = await registrar('premium', d.usage, BUSQUEDA_USD, o.agentId, 'ebook_estudio_investigar')
-  return { hechos, costo_usd: costo }
+  return { hechos, costo_usd: Number(busqueda.costo.toFixed(5)) }
 }
 
 // ───────── 3. Capítulos

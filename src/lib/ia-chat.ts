@@ -3,6 +3,7 @@
 // Cada llamada queda en `ia_uso` con su modelo y costo. Tope mensual de Claude: IA_TOPE_ANTHROPIC_USD (por defecto 200, los créditos
 // de API del plan de Byron); al llegar al tope, todo pasa solo a OpenAI hasta el mes siguiente.
 import { getServiceClient } from '@/lib/supabase'
+import { sinUTC } from '@/lib/hora-quito'
 
 export type MensajeIA = { role: string; content: string } // 'system' | 'user' | 'assistant' (otro valor cuenta como usuario)
 export type NivelIA = 'rapido' | 'capaz'
@@ -77,14 +78,15 @@ function bloqueImagenClaude(img: ImagenIA) {
   return m ? { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } } : { type: 'image', source: { type: 'url', url: img } }
 }
 /** Agrega las imágenes al último mensaje del usuario (formato de cada proveedor). */
-function conImagenes<T extends { role: string; content: unknown }>(mensajes: T[], imagenes: ImagenIA[] | undefined, proveedor: 'anthropic' | 'openai'): T[] {
-  if (!imagenes?.length) return mensajes
+function conImagenes<T extends { role: string; content: unknown }>(mensajes: T[], imagenes: ImagenIA[] | undefined, proveedor: 'anthropic' | 'openai', pdfs: string[] = []): T[] {
+  if (!imagenes?.length && !pdfs.length) return mensajes
+  imagenes = imagenes || []
   const i = mensajes.map((m) => m.role).lastIndexOf('user')
   if (i < 0) return mensajes
   const texto = String(mensajes[i].content || '')
   const partes = proveedor === 'anthropic'
-    ? [...imagenes.map(bloqueImagenClaude), { type: 'text', text: texto }]
-    : [{ type: 'text', text: texto }, ...imagenes.map((url) => ({ type: 'image_url', image_url: { url } }))]
+    ? [...pdfs.map((data) => ({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } })), ...imagenes.map(bloqueImagenClaude), { type: 'text', text: texto }]
+    : [...pdfs.map((data, k) => ({ type: 'file', file: { filename: `documento-${k + 1}.pdf`, file_data: `data:application/pdf;base64,${data}` } })), { type: 'text', text: texto }, ...imagenes.map((url) => ({ type: 'image_url', image_url: { url } }))]
   return mensajes.map((m, j) => (j === i ? { ...m, content: partes } : m))
 }
 
@@ -147,6 +149,8 @@ export async function chatIA(o: {
   maxTokens?: number; temperature?: number; openaiModelo?: string; timeoutMs?: number; extra?: Record<string, unknown>
   /** Fotos que acompañan al último mensaje del usuario (URL https o data URI). */
   imagenes?: ImagenIA[]
+  /** PDF (en base64, sin el prefijo data:) que acompañan al último mensaje del usuario. */
+  pdfs?: string[]
 }): Promise<ResultadoIA> {
   const maxTokens = o.maxTokens || 800
   const timeoutMs = o.timeoutMs || 45000
@@ -157,10 +161,10 @@ export async function chatIA(o: {
       if ((await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
       const modelo = modeloClaude(o.modulo)
       const p = prepararParaClaude([o.system, o.json ? PIDE_JSON : ''].filter(Boolean).join('\n\n'), o.mensajes)
-      const r = await llamarClaude(modelo, p.system, conImagenes(p.messages, o.imagenes, 'anthropic'), maxTokens, timeoutMs)
+      const r = await llamarClaude(modelo, p.system, conImagenes(p.messages, o.imagenes, 'anthropic', o.pdfs), maxTokens, timeoutMs)
       const costo = costoDe(modelo, r.entrada, r.salida)
       await anotarUso(o.modulo, modelo, r.entrada, r.salida, costo, extra)
-      const texto = o.json ? extraerJSON(r.texto) : r.texto
+      const texto = o.json ? extraerJSON(r.texto) : sinUTC(r.texto)
       if (texto) return { texto, proveedor: 'anthropic', modelo, costo, entrada: r.entrada, salida: r.salida }
       aviso = 'Claude no devolvió JSON válido'
     } catch (e) {
@@ -169,8 +173,8 @@ export async function chatIA(o: {
     console.warn(`[ia-chat] ${o.modulo}: respaldo OpenAI (${aviso})`)
   }
   const modelo = o.openaiModelo || (o.nivel === 'capaz' ? 'gpt-4.1' : 'gpt-4.1-mini')
-  const r = await llamarOpenAI(modelo, o.system, conImagenes(o.mensajes, o.imagenes, 'openai'), { json: o.json, maxTokens, temperature: o.temperature, timeoutMs })
+  const r = await llamarOpenAI(modelo, o.system, conImagenes(o.mensajes, o.imagenes, 'openai', o.pdfs), { json: o.json, maxTokens, temperature: o.temperature, timeoutMs })
   const costo = costoDe(modelo, r.entrada, r.salida)
   await anotarUso(o.modulo, modelo, r.entrada, r.salida, costo, extra)
-  return { texto: r.texto, proveedor: 'openai', modelo, costo, entrada: r.entrada, salida: r.salida, aviso }
+  return { texto: o.json ? r.texto : sinUTC(r.texto), proveedor: 'openai', modelo, costo, entrada: r.entrada, salida: r.salida, aviso }
 }

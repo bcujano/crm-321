@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { chatIA } from '@/lib/ia-chat'
 
 export const maxDuration = 90
 const MAX = 8 * 1024 * 1024
@@ -34,18 +35,13 @@ export async function POST(request: NextRequest) {
 
   let datos: Record<string, any> | null = null, costo = 0
   try {
-    const r = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'gpt-4.1-mini', input: [{ role: 'user', content: [{ type: 'input_file', filename: 'certificado.pdf', file_data: `data:application/pdf;base64,${buf.toString('base64')}` }, { type: 'input_text', text: PROMPT }] }], text: { format: { type: 'json_object' } }, max_output_tokens: 1500, temperature: 0 }),
-      signal: AbortSignal.timeout(80000),
+    // Claude lee el PDF (OpenAI de respaldo); el costo queda en ia_uso desde chatIA.
+    const r = await chatIA({
+      modulo: 'municipio_certificado', nivel: 'rapido', json: true, temperature: 0, maxTokens: 1500, timeoutMs: 80000, openaiModelo: 'gpt-4.1-mini',
+      mensajes: [{ role: 'user', content: PROMPT }], pdfs: [buf.toString('base64')], extra: { accion: 'certificado', agent_id: a.agent.id },
     })
-    const j = await r.json()
-    if (!r.ok) throw new Error(j.error?.message || `OpenAI respondió ${r.status}`)
-    const texto = (j.output || []).flatMap((o: any) => o.content || []).map((c: any) => c.text || '').join('')
-    datos = JSON.parse(texto)
-    costo = ((j.usage?.input_tokens || 0) * 0.4 + (j.usage?.output_tokens || 0) * 1.6) / 1e6
-    const fila = { modulo: 'municipio_certificado', modelo: 'gpt-4.1-mini', tokens_entrada: j.usage?.input_tokens || 0, tokens_salida: j.usage?.output_tokens || 0, costo_usd: Number(costo.toFixed(5)), agent_id: a.agent.id }
-    const ins = await db.from('ia_uso').insert({ ...fila, accion: 'certificado' }); if (ins.error) await db.from('ia_uso').insert(fila)
+    datos = JSON.parse(r.texto)
+    costo = r.costo
   } catch (e) { datos = null; console.error('[certificado] lectura', e) }
 
   const lineas = datos ? [

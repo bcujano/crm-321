@@ -4,6 +4,7 @@
 // Nunca devuelve un error técnico: si fallan los dos, devuelve `fallo` con el detalle (para registrarlo) y el texto lo pone quien llama.
 import { costoDe, gastoClaudeDelMes, modeloClaude, prepararParaClaude, TOPE_ANTHROPIC_USD, type MensajeIA, type NivelIA } from '@/lib/ia-chat'
 import { getServiceClient } from '@/lib/supabase'
+import { aHoraQuito, sinUTC } from '@/lib/hora-quito'
 
 export type Herramienta = { name: string; description: string; parameters: Record<string, unknown> }
 export type ResultadoAgente = {
@@ -51,7 +52,7 @@ async function conClaude(modelo: string, system: string, historial: MensajeIA[],
     const resultados = []
     for (const ll of llamadas) {
       let res: unknown, esError = false
-      try { res = await ejecutar(String(ll.name), ll.input || {}) } catch (e) { res = { error: (e as Error).message }; esError = true }
+      try { res = aHoraQuito(await ejecutar(String(ll.name), ll.input || {})) } catch (e) { res = { error: (e as Error).message }; esError = true }
       cuenta.usadas++
       resultados.push({ type: 'tool_result', tool_use_id: ll.id, content: JSON.stringify(res ?? null).slice(0, o.limiteSalida), ...(esError ? { is_error: true } : {}) })
     }
@@ -80,7 +81,7 @@ async function conOpenAI(modelo: string, system: string, historial: MensajeIA[],
       let args: Record<string, unknown> = {}
       try { args = JSON.parse(ll.function.arguments || '{}') } catch { /* sin argumentos */ }
       let res: unknown
-      try { res = await ejecutar(ll.function.name, args) } catch (e) { res = { error: (e as Error).message } }
+      try { res = aHoraQuito(await ejecutar(ll.function.name, args)) } catch (e) { res = { error: (e as Error).message } }
       cuenta.usadas++
       mensajes.push({ role: 'tool', tool_call_id: ll.id, content: JSON.stringify(res ?? null).slice(0, o.limiteSalida) })
     }
@@ -118,7 +119,7 @@ export async function agenteConHerramientas(o: {
       }
       const costo = costoDe(modelo, r.entrada, r.salida)
       await anotar(o.modulo, modelo, r.entrada, r.salida, costo, extra).catch(() => undefined)
-      return { texto: r.texto, proveedor: 'anthropic', modelo, costo, entrada: r.entrada, salida: r.salida, herramientasUsadas: cuenta.usadas }
+      return { texto: sinUTC(r.texto), proveedor: 'anthropic', modelo, costo, entrada: r.entrada, salida: r.salida, herramientasUsadas: cuenta.usadas }
     } catch (e) {
       fallos.push((e as Error).message)
       console.warn(`[ia-herramientas] ${o.modulo}: Claude falló (${(e as Error).message})`)
@@ -132,7 +133,7 @@ export async function agenteConHerramientas(o: {
       const r = await conOpenAI(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, timeoutMs, limiteSalida, temperature: o.temperature }, cuenta)
       const costo = costoDe(modelo, r.entrada, r.salida)
       await anotar(o.modulo, modelo, r.entrada, r.salida, costo, extra).catch(() => undefined)
-      return { texto: r.texto, proveedor: 'openai', modelo, costo, entrada: r.entrada, salida: r.salida, herramientasUsadas: cuenta.usadas, ...(fallos.length ? { fallo: fallos.join(' · ') } : {}) }
+      return { texto: sinUTC(r.texto), proveedor: 'openai', modelo, costo, entrada: r.entrada, salida: r.salida, herramientasUsadas: cuenta.usadas, ...(fallos.length ? { fallo: fallos.join(' · ') } : {}) }
     } catch (e) {
       fallos.push((e as Error).message)
     }

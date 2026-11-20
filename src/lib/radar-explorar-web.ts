@@ -4,6 +4,7 @@
 // inglés y orientadas a USA, el resto en español (México, Colombia, España, Ecuador). Las cuentas que salen entran a la cola sin repetir
 // lo ya visto y las valida con Meta el mismo cron (virales comprobados): el modelo solo propone nombres, nunca califica ni pone cifras.
 // La Biblioteca de anuncios de Meta NO está aquí: su API no devuelve anuncios comerciales fuera de la UE (excepción documentada).
+import { buscarWebIA } from '@/lib/busqueda-web'
 import { pilaresPorMarca, proponer, type Pilar } from '@/lib/radar-descubrir'
 
 type Db = { from: (t: string) => any }
@@ -30,15 +31,9 @@ export function marcaDelDia(pilares: Record<string, Pilar[]>, ahora = Date.now()
 }
 
 async function buscar(pregunta: string): Promise<{ texto: string; costo: number }> {
-  const res = await fetch('https://api.openai.com/v1/responses', {
-    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODELO, tools: [{ type: 'web_search' }], input: pregunta }), signal: AbortSignal.timeout(120000),
-  })
-  const d = await res.json()
-  if (!res.ok) throw new Error(d.error?.message || `OpenAI ${res.status}`)
-  const texto = (d.output || []).flatMap((o: any) => o.content || []).map((c: any) => c.text).filter(Boolean).join('\n')
-  // Tokens del modelo chico más el cobro por búsqueda web (aprox. $0,025 cada una), para el Panel de Control.
-  return { texto, costo: ((d.usage?.input_tokens || 0) * 0.4 + (d.usage?.output_tokens || 0) * 1.6) / 1e6 + 0.025 }
+  // Claude con búsqueda web (OpenAI de respaldo); el costo ya queda en ia_uso.
+  const r = await buscarWebIA(pregunta, { modulo: 'radar_explorar', crudo: true, maxUsos: 4, maxTokens: 1200, timeoutMs: 120000, openaiModelo: MODELO })
+  return { texto: r.texto, costo: r.costo }
 }
 
 export async function explorarWeb(db: Db, ahora = Date.now()): Promise<{ marca: string | null; busquedas: number; encontradas: number; nuevas: number; costo: number; error?: string }> {
