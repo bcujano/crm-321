@@ -3,6 +3,35 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-20 (noche) · Mejoras de las fábricas con el video de los 10 repos de HyperFrames + reel de AiUDA (Byron: «primero pruebas»)
+- **Fuente:** short «10 GitHub Repos That Level Up HyperFrames Videos». Un agente leyó el código de los 10 con `gh api` (sin clonar ni
+  ejecutar nada).
+- **Integrado (postpro e9b8167, probado antes de subir):**
+  - **Skill `hyperframes-camara-321`** (receta de huashu-design, MIT, adaptada a 1080×1920): objeto `cam`, `zoomDur`, `camFollow` para
+    seguir un recorrido, etiquetas que no crecen con el zoom y reglas para que el render salga igual que la vista previa. Prueba: render de
+    8 s de «La carrera al baño» con `hyperframes check` sin errores; acerca, sigue la ruta, la etiqueta «Baño» mantiene su tamaño y vuelve
+    a la vista completa.
+  - **Sonido que sale del movimiento:** `herramientas sfx --x --y --w --h` aplica paneo y volumen por lugar y tamaño (idea de
+    design-engineering, MIT). Se usan SOLO sonidos reales del banco, porque su sintetizador choca con la regla «nada de efectos hechos con
+    código». Prueba con un pop del banco: chico a la izquierda −28,8/−37,9 dB (izq/der), grande al centro −19,4/−19,4, chico a la derecha
+    al revés.
+  - **Revisión de variedad** (idea de saas-motion-kit, MIT): `revision.variedad` lee `salida/movimientos.json` y anota transiciones o
+    entradas repetidas seguidas, menos de 3 transiciones, una curva en más de la mitad de los tramos o el mismo largo en más del 60 %.
+    Va como «a considerar» y no frena. Prueba: un reel repetido da 5 avisos, uno variado da 0.
+- **Pendiente, sin integrar:**
+  - Fragmentos de reelforge (Apache-2.0): hay que rehacerlos a 9:16.
+  - Tegaki (escritura a mano, MIT): requiere una dependencia fijada en el estudio.
+  - Retomas en `yapping.py`.
+  - Volumen de cada efecto frente a la voz.
+  - Descartados: motion-library y openai/plugins (ya cubiertos).
+- **Reel de AiUDA (pieza `4c11bf13`, 24-nov 16:45, aprobación manual):**
+  - Copia del short en español con la marca AiUDA: misma estructura, ritmo, orden y estética, con dibujos propios (las vistas previas
+    del original son renders de cada repo).
+  - Estrellas y licencias leídas de GitHub el 20-nov. `hyperframes-student-kit` ahora se llama `nateherkai/herk-edit-kit`.
+  - Llamada KIT (la de la cuenta), además de «los 10 enlaces están en la descripción».
+  - Original en R2: `ai-generated-ads/referencias/cookstarcode-10-repos-hyperframes.mp4`. Script:
+    `scripts/reel-aiuda-repos-hyperframes.mts`.
+
 ## 2026-11-20 (noche) · Fábrica de historias en el sistema (Byron: «sí tenemos fábrica de historias, revisa y ponla en el sistema»)
 - **Qué había:** el producto «Fábrica de carruseles e historias» (catálogo AiUDA `FABRICA_CARRUSELES`) y el publicador de historias en IG y en
   la página de FB (§0.42), pero la fábrica solo dibujaba 4:5 y 1:1: las historias de la cola eran de 321, hechas a mano por anuncios y BF.
