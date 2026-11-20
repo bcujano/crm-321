@@ -4,6 +4,30 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-19 (23:40) — El asistente interno (Super Agente) pasa a Claude; nunca más un error técnico en inglés
+
+LEER si el Super Agente, los gerentes del CRM o el gerente IA de WhatsApp «no responden».
+
+- **Qué pasó:** los audios de Byron de las 22:33 y 22:57 llegaron, Gemini los transcribió bien y n8n («Consultar Dirección») los pasó a
+  `/api/agente/whatsapp`. Ahí `lib/agente/turno.ts` llamaba directo a OpenAI (sin créditos) y devolvía «No pude responder: You have no credits…».
+- **Arreglo (a0386f82 + 060c075f):** `lib/ia-herramientas.ts`, el mismo criterio que `lib/ia-chat.ts` pero con herramientas: Claude primero
+  (Super Agente y gerente IA = Sonnet 5.5; gerentes de departamento = Haiku 5.5), mismo tope mensual de Claude, OpenAI de respaldo SOLO
+  si Claude falla antes de ejecutar alguna acción (si ya ejecutó, no se repite con otro modelo para no duplicar envíos ni cambios).
+  Sonnet 5.5 con herramientas exige `thinking: between_tools` (`disabled` da 400); Haiku usa `disabled`.
+- **Error = texto en español.** Si fallan los dos: «No pude responder ahora: falló el servicio de inteligencia artificial. Quedó registrado…».
+  El detalle técnico queda guardado: Super Agente en `agente_mensajes.herramientas` (`falla_ia`), gerente IA de WhatsApp en `trazas` (`falla_ia`).
+- **Cambiados a Claude:** `lib/agente/turno.ts` (Super Agente por WhatsApp y barra del CRM, y los gerentes), `lib/comandante.ts` (gerente IA de
+  WhatsApp de dirección), `lib/aprendizaje.ts` (informe diario de aprendizaje, vía `chatIA`), n8n «Meta Referral Capture».
+  Transcripción: ya era Gemini en n8n (321 y AiUDA); ahora con 3 reintentos.
+- **Prueba real (sin enviar nada por WhatsApp; flujo temporal archivado):** texto → «4 leads en negociación…» con Sonnet, $0,012–0,019.
+  Audio real de Byron (22:33) → Gemini → Super Agente: reporte integral con 8 herramientas en 24 s, $0,047. La primera vuelta falló por el
+  400 de `disabled` y salió el texto en español (comprobado que ya no sale el error en inglés). El gerente IA de `comandante.ts` usa el mismo bucle
+  y no lo probé en vivo porque contesta por WhatsApp a Byron.
+- **Siguen con OpenAI de principal (no son asistentes ni avisos):** herramientas de contenido y análisis del CRM: ebooks (`lib/ebook/*`),
+  landings, vectorial, animación, marketing (estudio, laboratorio, guardados), avalúos, mercado, documentos, municipio, obras (IA y pro),
+  prospección, noticias, búsqueda web y radar, revisión de redes, `academy/ia.ts`, regalo/agente y ads-manager. Fallan mientras OpenAI no tenga créditos.
+  En n8n: «Aiuda Empresas · Agente WhatsApp» (Gemini con respaldo OpenAI, no se tocó) y los flujos de Tech Montes (de un cliente, no se tocaron).
+
 ## 2026-11-19 (noche) — El audio de Byron al WhatsApp de AiUDA nunca llegó · REELS y KIT llevan al kit de $25
 
 LEER si el agente de AiUDA «no responde».

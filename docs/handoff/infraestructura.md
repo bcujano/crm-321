@@ -5,6 +5,17 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-19 (23:40) · Aviso de la sesión de seguimientos: tres flujos de n8n tocados (respaldo en el historial de cada uno)
+
+- **Meta Referral Capture** (Mduk8hFNjpJXx5H1): el análisis del anuncio pasa de OpenAI (sin créditos) a Claude Haiku por HTTP con la
+  credencial «Anthropic 321crm». Si falla, sigue guardando el referral sin análisis, como antes. Respaldo: versión 66d49535.
+- **iAgente 321 INMO V2** y **AiUDA · Agente de WhatsApp**: el nodo «Transcribir Audio Gemini» reintenta 3 veces, cada 3 s (Gemini dio
+  503 «high demand» en una prueba; sin reintento el audio se quedaba sin respuesta). En 321 también «Explicar Imagen» reintenta 2 veces.
+  Respaldos: 43b05958 (321) y 59eb604b (AiUDA).
+- **Ojo, seguridad:** «Prospector emprendimientum - OpenAI Proxy» (zo2d0zkY6DKqWKdE, webhook público con CORS *) tiene una llave de OpenAI
+  escrita en claro dentro del nodo de código. No se tocó. Byron debe revocarla en platform.openai.com y, si el flujo sigue en uso, pasarlo
+  a una credencial de n8n.
+
 ## 2026-11-19 (20:35) · Aviso de la sesión de seguimientos: fotos con Claude y audios con Gemini en dos agentes de WhatsApp
 
 - **iAgente 321 INMO V2** (`kdtUTHuszghCNPQ1`): de dfa1d6e5 a **43b05958**.
