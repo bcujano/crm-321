@@ -34,7 +34,9 @@ async function conClaude(modelo: string, system: string, historial: MensajeIA[],
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: modelo, max_tokens: o.maxTokens, system: sistema, tools, messages, thinking: { type: 'disabled' } }),
+      // Sonnet 5.5 no acepta «disabled»: su mínimo es «between_tools» (no piensa antes de responder; las notas entre herramientas
+      // vuelven como bloques de razonamiento y se devuelven tal cual en el siguiente turno, como hace este bucle).
+      body: JSON.stringify({ model: modelo, max_tokens: o.maxTokens, system: sistema, tools, messages, thinking: { type: /^claude-sonnet-5-5/.test(modelo) ? 'between_tools' : 'disabled' } }),
       signal: AbortSignal.timeout(o.timeoutMs),
     })
     const j = await r.json().catch(() => ({}))
