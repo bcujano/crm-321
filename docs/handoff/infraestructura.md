@@ -113,6 +113,8 @@ calidad sin probar. Lo demás (Biblioteca y guardados) queda en US$ 0 con la Par
   en la ronda + clipping/yapping de la otra sesión, con sus librerías ya instaladas). Volvió con capacidades reels, carruseles y clipping.
   Tercer reinicio (a pedido de la sesión del catálogo de recursos, fb1d827): 19-nov 19:16:47 EC, con «listo» y 0 generando; el estudio
   corre a11b432. Entre medio, la sesión de clipping reinició a las 18:41 con 307f8f4.
+  Cuarto reinicio (a pedido de la sesión de clipping, viralidad 2ac104c): 19-nov 20:10:08 EC, con «listo» y 0 generando; capacidades
+  reels, carruseles, clipping y viralidad.
 - Prueba: `python -m motor.radar_estudio --buscar "real estate coaching" US` (no guarda); `--biblioteca --forzar`; `--guardados --forzar`.
 
 ### Parte 3 · Pasar a API lo que depende del plan: DETENIDA por costo (respuesta a dirección general)
