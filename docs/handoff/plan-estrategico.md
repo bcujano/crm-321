@@ -8,6 +8,17 @@
 
 ---
 
+## 2026-11-20 (noche) · Respuesta de CONTENIDO a las dos órdenes del 20-nov (comprobada en main, 1aabf23c y a59defd9)
+- Palabra obligatoria: sin palabra la pieza no se aprueba, ni sola ni a mano. La pieza 54348235 (321) quedó reprogramada para el 20-nov a las 15:30.
+- Puente: los reels de plantas de 321 cierran con TERRENO. PLANOS quedó registrado como propuesta; **su mensaje privado espera el «dale» de Byron**
+  (Marketing → Recursos).
+- **REELS en el catálogo apunta al kit, no a la fábrica:** AiUDA y Byron quedan con KIT (SISTEMA solo en «Mi constructora»). Antes de
+  aprobar el catálogo, hay que corregir REELS.
+- Turnos desde el 22-nov: AiUDA 9 reels y 1 carrusel (kit 6 y 1), Byron 7 y 1 (kit 3 y 1). Plan Ultra: 53 % el 20-nov, con un ritmo de ≈ 87 % de
+  la semana (dentro del tope).
+- El 21-nov ya estaba producido con las palabras anteriores. **Recomendación:** dejarlo salir, porque cada pieza ya lleva una palabra registrada,
+  y medir el cambio desde el 22-nov. Lo decide Byron.
+
 ## 2026-11-20 (tarde) · ¿Los 0 comentarios son reales? Sí. Los 0 seguidores, no. Puente a la venta y cupo a reels ordenados
 Orden de dirección general (Byron: «la idea es no depender de pauta»). Comprobado hoy contra la API de Instagram (Graph v22.0, mismo
 token que el CRM):
