@@ -3,6 +3,14 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## Recibido del plan estratégico: historias de Byron y AiUDA bajan a 1 al día desde el 22-nov (2026-11-20; LEER si programas historias)
+Orden de dirección general (detalle en `docs/handoff/plan-estrategico.md`, «2026-11-20 (tarde)»): las historias de Byron y AiUDA pasan a **1 al día
+por cuenta** desde el 22-nov (alcance mediano de las de Byron: 14); esa historia lleva la palabra clave de la cuenta (KIT en AiUDA y en Byron) y dice
+qué recibe la persona. Las de 321 no cambian; el cupo liberado va a reels. **Esta sesión (historias en Facebook) no programa ni cambia cuotas:**
+el publicador ya saca cada historia en Instagram y, si la pieza lo marca, también en la página de Facebook (§0.42). Quien arma la agenda
+(CONTENIDO) aplica el recorte. Nota: el plan del mes (`api/marketing-ia/estrategia`) manda las historias nuevas a Instagram y Facebook; si en
+Byron/AiUDA se quiere solo Instagram, quitar `facebook` de `plataformas` de esas piezas.
+
 ## Orden del plan estratégico: «Reel timeout» del publicador (2026-11-20; LEER si tocas la publicación en Instagram)
 Desde el 6-nov hubo **54 piezas** con «Reel timeout» (`publicaciones_eventos`, `error_publicacion`). Casi todas salieron al reintentar,
 pero la de hoy en 321 (`54348235…`, 69 s, h264 1080×1920, 14 MB: el video está bien) agotó los 6 intentos y quedó en error. Con 45 al
