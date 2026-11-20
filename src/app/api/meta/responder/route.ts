@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { chatIA } from '@/lib/ia-chat'
-import { anotarAvisoIA, instruccionPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
+import { anotarAvisoIA, conFirmaIA, instruccionPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
 import { clienteDeOServicio } from '@/lib/cliente-empresa'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { notificar } from '@/lib/notificar'
@@ -204,7 +204,10 @@ export async function POST(request: NextRequest) {
       detalle: `${esDM(canal) ? 'Mensaje directo' : 'Comentario'}: «${texto.slice(0, 300)}».\nLa IA falló: ${(e as Error).message.slice(0, 200)}\nRespóndele tú.` }).catch(() => undefined)
     return NextResponse.json({ enviado: false, marca: marca.nombre, motivo: `La IA no respondió: ${(e as Error).message}` }, { status: 502 })
   }
-  const { texto: respuesta, quitado, avisar } = referente ? { ...filtrarReferente(crudo, marca, dueno), avisar: false } : filtrar(crudo, marca, publicacion, max, texto, esDM(canal))
+  const filtrado = referente ? { ...filtrarReferente(crudo, marca, dueno), avisar: false } : filtrar(crudo, marca, publicacion, max, texto, esDM(canal))
+  const { quitado, avisar } = filtrado
+  // Respaldo del aviso de IA: si en el primer contacto no lo dijo, firma corta al final (después del filtro, para que no se corte).
+  const respuesta = primeraIA && filtrado.texto ? conFirmaIA(filtrado.texto, marca.nombre) : filtrado.texto
   const base = { marca: marca.nombre, canal, respuesta, crudo, quitado, avisar, referente, publicacion: publicacion.slice(0, 300) }
   if (avisar && !probar) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `redes-${b.event_id || replyId}`,
     titulo: `${marca.nombre}: ${b.nombre ? `${b.nombre} pide` : 'Piden'} que le escriban`,

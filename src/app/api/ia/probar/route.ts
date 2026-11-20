@@ -7,7 +7,7 @@ import { INSTRUCCIONES, leerSalida } from '@/lib/setter-redes'
 import { PROMPT_AGENTE } from '@/lib/agente-prompt'
 import { instruccionesAiuda, leerSalidaAiuda } from '@/lib/aiuda/agente-reglas'
 import { marcasRedes, mensajesIA } from '@/lib/redes-respuestas'
-import { DICE_IA, instruccionPresentacionIA } from '@/lib/aviso-ia'
+import { DICE_IA, conFirmaIA, instruccionPresentacionIA } from '@/lib/aviso-ia'
 import { EMPRESA } from '@/lib/empresa'
 
 export const maxDuration = 300
@@ -62,7 +62,8 @@ export async function POST(request: NextRequest) {
     try {
       const r = await chatIA({ modulo: 'prueba_claude', nivel: c.nivel, json: c.json, maxTokens: 700, system: c.system || undefined, mensajes: c.mensajes || [{ role: 'user', content: c.cliente.slice(0, 1000) }], extra: { accion: 'presentacion_ia' } })
       costo += r.costo
-      const texto = c.leer ? c.leer(r.texto) : r.texto
+      const crudo = c.leer ? c.leer(r.texto) : r.texto
+      const texto = c.agente.startsWith('Redes') ? conFirmaIA(crudo, c.marca) : crudo
       salida.push({ marca: c.marca, agente: c.agente, cliente: c.cliente.slice(0, 300), respuesta: texto, dice_ia: DICE_IA.test(texto), proveedor: r.proveedor, modelo: r.modelo })
     } catch (e) { salida.push({ marca: c.marca, agente: c.agente, cliente: c.cliente.slice(0, 300), error: (e as Error).message }) }
   }

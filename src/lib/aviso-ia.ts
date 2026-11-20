@@ -11,11 +11,11 @@ const VIGENCIA_DIAS = 30
 
 /** Qué debe comunicar el primer mensaje. No es un texto fijo: el modelo lo dice a su manera, en el tono de la persona. */
 export function instruccionPresentacionIA(marca: string) {
-  return `PRIMER MENSAJE DE ESTA CONVERSACIÓN (obligatorio en esta respuesta): preséntate como el asistente de inteligencia artificial (IA) de ${marca}. Con tus propias palabras, adaptado al tono de la persona y a lo que escribió, sin plantilla, transmite esta idea: en ${marca} estamos a la vanguardia y por eso le atiende su asistente con IA; tu objetivo es entender si está en etapa de invertir en su idea, proyecto o empresa, y si ${marca} es la opción correcta para eso. Dilo directo, con respeto y con naturalidad: sin pedir disculpas, sin sonar a robot, sin asustar y sin sonar agresivo con el dinero. Una o dos frases, y en la misma respuesta atiende lo que escribió. Las palabras «IA» o «inteligencia artificial» deben aparecer.`
+  return `PRIMER MENSAJE DE ESTA CONVERSACIÓN (obligatorio en esta respuesta): preséntate como el asistente de inteligencia artificial (IA) de ${marca}. Con tus propias palabras, adaptado al tono de la persona y a lo que escribió, sin plantilla, transmite esta idea: en ${marca} estamos a la vanguardia y por eso le atiende su asistente con IA; tu objetivo es entender si está en etapa de invertir en su idea, proyecto o empresa, y si ${marca} es la opción correcta para eso. Dilo directo, con respeto y con naturalidad: sin pedir disculpas, sin sonar a robot, sin asustar y sin sonar agresivo con el dinero. No copies frases de esta instrucción (ni «estamos a la vanguardia y por eso te atiendo yo» ni «etapa de invertir» tal cual): cada vez dilo distinto, como lo diría una persona, conectado con lo que la persona escribió. Una o dos frases, y en la misma respuesta atiende lo que escribió. Las palabras «IA» o «inteligencia artificial» (o «AI» si la persona escribe en inglés) deben aparecer.`
 }
 
 /** ¿La respuesta ya dice que es una IA? */
-export const DICE_IA = /(^|[^\p{L}])(IA|I\.A\.|[Ii]nteligencia [Aa]rtificial)(?![\p{L}])/u
+export const DICE_IA = /(^|[^\p{L}])(IA|I\.A\.|AI|[Ii]nteligencia [Aa]rtificial|[Aa]rtificial [Ii]ntelligence)(?![\p{L}])/u
 
 /** La firma que se agrega. `marca` es el nombre corto (321, AiUDA). */
 export function firmaIA(marca: string) {
