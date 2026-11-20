@@ -12,6 +12,10 @@ const MODELO_GERENTE = process.env.AGENTE_MODELO || 'gpt-4.1-mini'
 const MODELO_SUPER = process.env.SUPER_AGENTE_MODELO || 'gpt-4.1'
 export const TOPE_MENSUAL_USD = Number(process.env.IA_TOPE_MENSUAL_USD || 50)
 const MAX_PASOS = 6
+// Regla C: cada cifra sale de una consulta hecha en ESTE mensaje (prueba con Haiku, 19-nov: repetía cifras de la conversación anterior).
+const CIFRAS_FRESCAS = `
+
+CIFRAS: toda cifra, nombre o estado que des en esta respuesta debe salir de una herramienta consultada en ESTE mensaje. No repitas datos de mensajes anteriores de la conversación (pueden estar viejos) y no menciones fallas de mensajes anteriores.`
 
 export async function gastoDelMes(db = getServiceClient()) {
   const inicio = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' }).slice(0, 8) + '01T00:00:00-05:00').toISOString()
@@ -59,7 +63,7 @@ export async function turnoAgente(p: {
   const usadas: { herramienta: string; argumentos: unknown; error?: string }[] = []
   const r = await agenteConHerramientas({
     modulo: dep === 'general' ? 'super_agente' : `agente_${dep}`, nivel: 'rapido', openaiModelo,
-    system: promptSistema(dep, { nombre: auth.agent.nombre, rol: auth.agent.role }, pantalla) + (p.contexto || ''),
+    system: promptSistema(dep, { nombre: auth.agent.nombre, rol: auth.agent.role }, pantalla) + (p.contexto || '') + CIFRAS_FRESCAS,
     historial: [...historial, { role: 'user', content: pregunta }],
     // El Super Agente es el único asistente del dueño (19-nov): además de consultar, ejecuta las órdenes de dirección (antes «comandante»).
     herramientas: [...(DEFINICIONES as unknown as { name: string; description: string; parameters: Record<string, unknown> }[]), ...(dep === 'general' && auth.isAdmin ? HERRAMIENTAS_DIRECCION : [])],
