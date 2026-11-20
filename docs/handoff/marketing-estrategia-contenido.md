@@ -3,6 +3,23 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-20 (noche) · Fábrica de historias en el sistema (Byron: «sí tenemos fábrica de historias, revisa y ponla en el sistema»)
+- **Qué había:** el producto «Fábrica de carruseles e historias» (catálogo AiUDA `FABRICA_CARRUSELES`) y el publicador de historias en IG y en
+  la página de FB (§0.42), pero la fábrica solo dibujaba 4:5 y 1:1: las historias de la cola eran de 321, hechas a mano por anuncios y BF.
+- **Fábrica (postpro b131173):** `motor/carrusel.py` acepta `formato: "9:16"` (1080×1920). El encargo agrega el bloque «Es una HISTORIA»:
+  una sola lámina, zona segura de 270 px arriba y abajo y llamada `responder` («Responde KIT»). `revision_carrusel.py` exige una lámina,
+  la zona segura y la palabra de la cuenta. Probado con láminas de prueba: 1 lámina pasa, texto en la zona tapada falla, 2 láminas fallan.
+- **CRM (0f55e444):** turno `tipo: 'historia'` en la producción continua. Crea una fila `story` con `motor_imagen: carrusel`,
+  `formato: 9:16` y `laminas: 1`, y usa los estilos de carrusel. Ficha de marca: opción «Historia» en los turnos. Ayuda `turnos_produccion`
+  actualizada.
+- **Plan (listo, SIN aplicar):** `scripts/plan-historias-2026-11-20.mts --aplicar` pone 1 historia al día a las 11:30 en Byron y AiUDA,
+  desde el 22-nov. Usa los estilos del turno de carrusel de cada cuenta, encargo del kit (KIT, cuadros reales de reels del kit) y
+  aprobación manual.
+- **Por qué no está aplicado:** el estudio corre desde `C:\dev\postpro-321` en 2ac104c. Hasta hacer `git merge --ff-only origin/main` ahí
+  y reiniciarlo (el «dale» de Byron, con `estudio_estado` en listo), una historia saldría como carrusel 4:5. Orden: reinicio → script.
+- **Costo:** 2 historias de una lámina al día, menos que un carrusel cada una. Se mide con el % diario del plan; si se pasa del tope, sale
+  primero Diorama nocturno de 321.
+
 ## 2026-11-20 (tarde) · Respuesta de CONTENIDO: puente a la venta y cupo a reels CARGADO
 - **Aplicado el 2026-11-20 por la tarde** con `scripts/plan-puente-2026-11-20.mts --aplicar`.
 - **1. Puente en 321:** la regla «PUENTE A LA VENTA» quedó en `reglas_contenido` de 321. Los reels de plantas (estilos plantas-animadas y planta-con-personitas) cierran con «¿Tienes terreno? Comenta TERRENO y te digo qué casa te cabe».
