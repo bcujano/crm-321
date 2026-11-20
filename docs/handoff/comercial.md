@@ -3,6 +3,74 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-19 (4) — Kit de reels con IA para inmobiliarias ($25): diseño corto · **Byron elige el formato antes de construir**
+
+LEER si vas a construir, vender o entregar el kit. Encargo de dirección general (Byron, 19-nov: «lo vendemos como ATOM, $25… y ya la
+fábrica real con el sistema total de reels es el precio de AiUDA»). Sesión: kit-reels-inmo. **Nada construido todavía; nada publicado.**
+
+**Qué es (formato de mercado, sin copiar marca, textos ni diseño de nadie):** el corredor escribe una frase o pega los datos de una
+propiedad, sube sus fotos y sale un reel vertical 9:16 con gancho, voz y subtítulos. Lo hace él solo, con su propia cuenta de IA.
+
+### Las tres formas que dijo Byron, comparadas
+
+| | **A · Skill para Claude Code** | **B · Proyecto para Claude o ChatGPT** (instrucciones + archivos) | **C · HTML que corre en su computadora** |
+|---|---|---|---|
+| Qué tan fácil para un corredor que no programa | Media-baja: instalar la app de Claude con la pestaña Code, aceptar permisos, que Claude instale ffmpeg. Se traba en Windows sin ayuda | Muy alta: crear un proyecto y pegar un texto | Alta: descomprimir y doble clic en `Abrir aquí.html`; todo en español y por pasos |
+| Qué necesita tener | **Claude Pro ($20/mes) obligatorio**, computadora | Cualquier ChatGPT o Claude (gratis sirve para el guion) | Computadora con Chrome o Edge + cualquier ChatGPT o Claude (gratis sirve) |
+| ¿Arma el video terminado? | Sí (ffmpeg, calidad alta) | **No.** El chat no puede producir voz ni exportar un MP4 con subtítulos: entrega guion y textos, y el reel lo arma la persona en CapCut | Sí: el navegador arma el MP4 con fotos, movimiento, voz, subtítulos y música |
+| Voz | Gratis (voz sintética) o la suya | Ninguna | La suya, grabada escena por escena en el mismo HTML (gratis y sincroniza perfecto los subtítulos), o un audio que suba. Voz sintética gratis dentro del navegador: **por probar** (modelo abierto que se descarga una vez; si no da la calidad, no se ofrece) |
+| Qué tan bueno sale | Alto, pero cada corrida es distinta (depende de cómo Claude interprete) | Solo el texto | Medio-alto y **siempre igual**: plantilla fija sobria, pensada para propiedades |
+| Nuestras llaves | No (usa su plan) | No | No: el HTML no llama a ninguna IA. La investigación y el guion los hace en su ChatGPT o Claude con nuestro prompt; pega el resultado en el HTML |
+| Costo de entregarlo | $0 por venta (archivo en Storage) | $0 | $0 por venta (archivo en Storage) |
+| Soporte esperado | Alto (instalación) | Bajo, pero reclamos de «no me hace el video» | Bajo-medio (navegador viejo, fotos pesadas) |
+| Riesgo de que lo copien | Medio | Alto (es un texto) | Medio (licencia personal; no es el motor de la fábrica) |
+
+### Recomendación: **C + el prompt de B, en una sola carpeta** (Byron decide)
+
+Un ZIP de entrega automática con:
+1. **`Abrir aquí.html`** — el armador del reel, sin internet salvo las fuentes: pega el guion, sube 5–12 fotos o clips de la propiedad,
+   graba la voz escena por escena (o sube un audio), elige 1 de 3 plantillas sobrias, ve la vista previa y descarga el MP4 vertical
+   con subtítulos quemados, precio y datos del corredor al final.
+2. **`1 · Instrucciones para tu IA.txt`** — el prompt para pegar en ChatGPT o Claude (o como proyecto): investiga la zona con fuentes
+   (servicios, accesos, plusvalía, sin inventar cifras), escribe 3 ganchos y el guion de 30–45 s en escenas, y devuelve un bloque que
+   el HTML lee tal cual. Especializado en inmobiliaria: tipos de reel por propiedad (recorrido, «lo que nadie te dice de esta zona»,
+   precio contra el mercado, error del comprador).
+3. **`Guía en 5 pasos.pdf`** y **`Licencia.txt`**.
+4. **Extra para quien ya usa Claude Code:** la misma receta como skill (`skill/`), sin soporte.
+
+Por qué: es la única forma que entrega un reel terminado sin pedirle $20/mes extra ni instalar nada técnico, y queda igual de bien en
+cualquier computadora. Que funcione con ChatGPT gratis es un argumento de venta frente a la referencia (pide Claude Pro o ChatGPT Plus).
+
+### Límites frente a la fábrica completa (AiUDA, `FABRICA_REELS` $2.200 + $390/mes)
+| Kit $25 | Fábrica |
+|---|---|
+| 3 plantillas fijas, sin estilos de referentes | Estilos propios sacados de referentes |
+| Uno por uno, a mano | Producción continua, agenda de 7 días |
+| Sin publicación | Publica sola en Instagram, Facebook, TikTok y YouTube |
+| Sin modelo de viralidad ni medición | Modelo de viralidad, medición a 72 h y ganador a pauta |
+| Una marca, sus fotos | Multicuenta, video con IA, clips de videos largos |
+
+Al terminar cada reel y en la guía: «¿Quieres que esto salga solo, todos los días? Escribe **<PALABRA>** al WhatsApp de AiUDA». La palabra
+sale del catálogo de recursos (`sql/114_recursos_palabra_clave.sql`, sesión palabra-unica) y el número de la ficha de AiUDA: el HTML se
+genera al entregar, así que no quedan escritos en el código. AiUDA nunca nombra a 321.
+
+### Cobro y entrega (motor que ya existe, sin galería nueva)
+- Fila nueva en `catalogo_aiuda`: tipo `suelto`, $25 (`precio_unitario`), marca AiUDA, `visible_pagina` para venderse desde la página de
+  Byron. El precio vive solo ahí.
+- Producto nuevo en `src/lib/pagina/pedidos.ts` con entrega `auto` y sin formulario: al confirmarse el pago (PayPhone verificado, o
+  transferencia con aviso del banco), `entregar()` arma el ZIP (con la palabra y el WhatsApp leídos en ese momento), lo guarda en Storage
+  y la persona lo baja con enlace firmado de 7 días desde `?compra=…`, más el aviso por WhatsApp de AiUDA. PayPal y Stripe entran solos
+  cuando haya credenciales.
+- Licencia: uso personal de una persona o una oficina, sin reventa ni redistribución; las cuentas de IA (ChatGPT, Claude, voces) las
+  paga el cliente; sin garantía de resultados en redes.
+
+### Prueba antes del «dale»
+Un corredor de prueba (datos ficticios, fotos propias de obras) saca 3 reels de 3 propiedades distintas con ChatGPT gratis; capturas y
+MP4 aquí. Recién ahí se pide el «dale» para vender.
+
+**Byron decide:** (1) formato (recomendado C + prompt); (2) nombre comercial (propuesta: «Reels Inmo IA · kit»); (3) si la voz sintética
+gratis entra solo si la prueba da buena calidad.
+
 ## 2026-11-19 (3) — VIP Laundry: panel «Lo que invertiste vs. lo que te trajo» (código listo; HOY no muestra cifras: la base de VIP no responde)
 
 Encargo de dirección general (aprobado por Byron el 19-nov). **Construido y probado; listo en su rama, SIN fusionar ni desplegar**
