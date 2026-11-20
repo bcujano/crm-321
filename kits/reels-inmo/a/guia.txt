@@ -1,0 +1,31 @@
+REELS INMO IA · GUÍA EN 5 PASOS (versión para tu computadora)
+
+Qué necesitas: una computadora con Google Chrome o Microsoft Edge actualizados, ChatGPT o Claude (la versión gratis sirve; con búsqueda en internet la investigación de la zona es mejor), los datos de la propiedad y, si quieres, sus fotos y un micrófono (el de los audífonos sirve).
+
+1. EL GUION
+   Abre «1 - Instrucciones para tu IA.txt», copia todo, pégalo en ChatGPT o Claude y al final escribe los datos de tu propiedad.
+   Para el plano animado, dale los metros de cada ambiente. Para la comparativa, los dos valores (por ejemplo, cuota y arriendo).
+   La IA te devuelve un bloque que empieza con === REEL ===. Cópialo.
+
+2. ABRE EL ARMADOR
+   Doble clic en «Abrir aqui.html» (se abre en tu navegador; si se abre con otro programa: clic derecho → Abrir con → Chrome o Edge).
+   Necesita internet al abrirlo (descarga la letra y las animaciones). Pega el bloque en el paso 1 y pulsa «Leer guion».
+
+3. LAS FOTOS (si el estilo las usa)
+   Sube de 4 a 12 fotos. El plano animado, las cifras y la comparativa funcionan sin fotos.
+
+4. LA VOZ
+   Pulsa 🎙 Grabar en cada escena, lee el texto y pulsa Terminar. Si te equivocas, vuelve a grabar esa escena.
+   ¿Prefieres una voz con IA? Haz un solo audio con todo el texto en tu herramienta de voz y súbelo en «Audio completo».
+
+5. ESTILO Y DESCARGA
+   Elige el estilo: Plano animado, Recorrido, Cifras o Comparativa (motion graphics), o uno de fotos. Pulsa «Ver» para revisarlo y luego
+   «Descargar el reel». Los motion graphics se arman en segundos; los de fotos se graban en tiempo real (deja la pestaña a la vista).
+   El video queda en tu carpeta de Descargas, listo para Instagram, TikTok, Facebook o WhatsApp.
+
+Problemas comunes
+- No pide el micrófono: clic en el candado junto a la dirección → Micrófono → Permitir.
+- «Tu navegador no codifica…»: actualiza Chrome o Edge.
+- Un texto se corta: acorta la frase en el paso 1 y vuelve a descargar.
+
+Límites de este kit: un reel a la vez, con tus datos y tus fotos, 4 estilos animados y 3 de fotos. No publica, no copia estilos de otras cuentas, no hace video con IA, no mide resultados.

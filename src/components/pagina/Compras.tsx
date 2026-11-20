@@ -9,6 +9,8 @@ import type { Idioma, ItemCatalogo } from '@/lib/pagina/tipos'
 import { PRODUCTOS, type Campo } from '@/lib/pagina/pedidos'
 import { formatoUSD } from '@/lib/pagina/precios'
 import type { ColoresRegistro } from './Registro'
+import { CompararKit, ElegirKit, etiquetaVersion } from './KitReels'
+import { KIT_REELS, type VersionKit } from '@/lib/kit-reels/kit'
 
 const T = {
   es: { titulo: 'Elige cómo pagar', payphone: 'Tarjeta (PayPhone)', paypal: 'PayPal', transferencia: 'Transferencia bancaria', cerrar: 'Cerrar',
@@ -131,7 +133,7 @@ function Comprobante({ pase, compra, t, colores: c }: { pase: string; compra: st
   )
 }
 
-interface Compra { id: string; codigo: string; nombre_es?: string; nombre_en?: string; monto: number; forma: string; estado: string; referencia: string; created_at: string; descarga: string | null; citas?: string[]; pendientes?: number }
+interface Compra { id: string; codigo: string; nombre_es?: string; nombre_en?: string; monto: number; forma: string; estado: string; referencia: string; created_at: string; descarga: string | null; citas?: string[]; pendientes?: number; version_kit?: VersionKit | null }
 
 export function MisCompras({ pase, idioma, colores, cerrar, enfocar }: { pase: string; idioma: Idioma; colores: ColoresRegistro; cerrar: () => void; enfocar?: string | null }) {
   const t = T[idioma], c = colores
@@ -156,7 +158,7 @@ export function MisCompras({ pase, idioma, colores, cerrar, enfocar }: { pase: s
             <div key={x.id} className="rounded-xl border p-4" style={{ borderColor: c.borde, background: '#fff' }}>
               <div className="flex items-start justify-between gap-3">
                 <div><p style={{ fontWeight: 500 }}>{(idioma === 'en' ? x.nombre_en : x.nombre_es) || t.nombres[x.codigo] || x.codigo}</p><p className="text-xs" style={{ color: c.suave }}>{x.referencia} · {formatoUSD(Number(x.monto), idioma)}</p></div>
-                <span className="shrink-0 text-xs" style={{ color: c.suave }}>{t.estado[x.estado] || x.estado}</span>
+                <span className="shrink-0 text-xs" style={{ color: c.suave }}>{x.codigo === KIT_REELS && !x.version_kit && ['pagado', 'error_entrega'].includes(x.estado) ? (idioma === 'en' ? 'Paid · choose your version' : 'Pagado · elige tu versión') : t.estado[x.estado] || x.estado}</span>
               </div>
               {AGENDABLES[x.codigo] && ['pagado', 'entregado'].includes(x.estado) && (
                 <>
@@ -167,6 +169,8 @@ export function MisCompras({ pase, idioma, colores, cerrar, enfocar }: { pase: s
                     serie={AGENDABLES[x.codigo].sesiones > 1 ? { total: AGENDABLES[x.codigo].sesiones, hechas: (x.citas || []).length, cada: AGENDABLES[x.codigo].cada_dias } : null} />}
                 </>
               )}
+              {x.codigo === KIT_REELS && x.version_kit && <p className="mt-2 text-xs" style={{ color: c.suave }}>{etiquetaVersion(x.version_kit)}</p>}
+              {x.codigo === KIT_REELS && !x.version_kit && ['pagado', 'error_entrega'].includes(x.estado) && <ElegirKit pase={pase} compra={x.id} colores={c} listo={() => void cargar()} />}
               {x.descarga && <a href={x.descarga} target="_blank" rel="noopener" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm" style={{ background: c.boton, color: c.botonTexto }}><Download size={15} /> {x.codigo === DIAGNOSTICO_IA ? TD[idioma].ver : t.descargar}</a>}
               {x.codigo === DIAGNOSTICO_IA && x.descarga && <a href={`?diagnostico=${x.id}`} className="ml-2 mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 text-sm" style={{ borderColor: c.borde }}>{TD[idioma].siguiente}</a>}
             </div>
@@ -235,6 +239,7 @@ export function Pedido({ pase, item, idioma, colores, cerrar, continuar }: {
   return (
     <Hoja titulo={idioma === 'en' ? item.nombre_en || item.nombre_es : item.nombre_es} cerrar={cerrar} colores={c}>
       <p className="-mt-2 mb-4 text-sm" style={{ color: c.suave }}>{idioma === 'en' ? item.descripcion_en || item.descripcion_es : item.descripcion_es}</p>
+      {item.codigo === KIT_REELS && <CompararKit colores={c} />}
       {revision ? (
         <div className="space-y-4">
           {revision.resumen && <p className="rounded-xl border p-3 text-sm" style={estilo}>{revision.resumen}</p>}

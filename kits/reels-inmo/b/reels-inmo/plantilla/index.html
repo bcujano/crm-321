@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<!-- Reels Inmo IA · composición de HyperFrames (licencia de uso personal: ver Licencia.txt). La arma scripts/armar_motion.py. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="motor.js"></script>
+<script src="datos.js"></script>
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #F3EFE7; }
+  canvas { display: block; font-family: Inter, sans-serif; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURACION__" data-width="1080" data-height="1920">
+  <!-- Las fotos van en la página (ocultas) para que el navegador las cargue antes de empezar a capturar. -->
+  <div id="fotos" style="display:none">__FOTOS__</div>
+  <span style="position:absolute;left:-9999px;font:800 20px Inter">Aá</span><span style="position:absolute;left:-9999px;font:600 20px Inter">Aá</span>
+  <canvas id="lienzo" class="clip" data-start="0" data-duration="__DURACION__" data-track-index="0" width="1080" height="1920"></canvas>
+</div>
+<script>
+  // Un solo timeline en pausa: HyperFrames lo salta cuadro por cuadro y cada cuadro se dibuja con el motor (función pura del tiempo).
+  const ctx = document.getElementById('lienzo').getContext('2d')
+  const reloj = { t: 0 }
+  const tl = gsap.timeline({ paused: true })
+  window.__timelines = window.__timelines || {}
+  const fotos = [...document.querySelectorAll('#fotos img')]
+  const motor = MotorReel.crear(window.DATOS, { fotos })
+  const dibujar = () => motor.dibujar(ctx, reloj.t)
+  tl.to(reloj, { t: motor.dur, duration: motor.dur, ease: 'none', onUpdate: dibujar }, 0)
+  window.__timelines['main'] = tl
+  // Las fotos y la letra llegan después: se vuelve a dibujar el cuadro actual cuando estén.
+  Promise.all([document.fonts.load('800 80px Inter'), document.fonts.load('600 40px Inter'), ...fotos.map((im) => im.decode().catch(() => null))]).then(() => { tl.seek(tl.time()); dibujar() })
+  tl.seek(0); dibujar()
+</script>
+</body>
+</html>

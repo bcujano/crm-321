@@ -1,0 +1,20 @@
+REELS INMO IA · VERSIÓN PARA CLAUDE CODE
+
+Qué necesitas: Claude Pro o superior con Claude Code (la app de escritorio de Claude con la pestaña Code, o Claude Code en la terminal), una computadora con Windows o Mac, Google Chrome y las fotos o los datos de la propiedad. Claude instala lo que falte (Node.js, ffmpeg y la voz gratis) con tu permiso.
+
+INSTALAR (una sola vez)
+1. Descomprime este archivo.
+2. Copia la carpeta «reels-inmo» dentro de la carpeta de skills de Claude:
+   - Windows: C:\Users\<tu usuario>\.claude\skills\reels-inmo
+   - Mac:     /Users/<tu usuario>/.claude/skills/reels-inmo
+   (si la carpeta «skills» no existe, créala)
+3. Abre Claude Code en una carpeta de trabajo (por ejemplo «Reels») y escribe: «Hazme un reel de esta propiedad: …», con los datos y la carpeta de fotos.
+
+QUÉ HACE
+Investiga la zona, te propone el guion con gancho y el estilo (los apruebas tú), pone voz gratis o la tuya y arma el MP4 vertical 1080x1920:
+- Motion graphics con HyperFrames (código abierto): plano animado, recorrido, cifras o comparativa. Una sola toma animada, texto palabra por palabra y cifras que cuentan.
+- O el estilo de fotos: tus fotos con movimiento lento y subtítulos (clara, elegante o ficha).
+El primer reel tarda más porque se descarga HyperFrames; después, un reel de 30 segundos tarda de 1 a 3 minutos.
+
+LÍMITES
+Un reel a la vez, con tus datos y tus fotos, 4 estilos animados y 3 de fotos. No publica en redes, no copia estilos de otras cuentas, no hace video con IA ni mide resultados.

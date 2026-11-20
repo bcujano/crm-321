@@ -3,6 +3,165 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-19 (6) — Kit Reels Inmo IA: **el corazón son los motion graphics** (HyperFrames + GSAP), listo para que Byron lo vea
+
+LEER si vas a vender, entregar o cambiar el kit. Indicación de Byron (19-nov, por dirección general): «lo que de verdad es el core del producto
+son los videos motion graphics con HyperFrames y Remotion. Eso debe estar en el kit. Nuestra fábrica de reels, en el HTML». Lo de (5)
+sigue valiendo (elección única, cobro, entrega, límites). Esto cambia **qué** hace cada versión.
+
+**Licencias (leídas el 19-nov):**
+- **Remotion queda fuera.** Es gratis solo para personas y empresas de hasta 3 personas. Una oficina más grande paga $25 al mes por cada
+  persona que lo usa. Además, su licencia prohíbe vender derivados de su código y no deja claro si se puede distribuir código que lo
+  llama. Fuentes: https://github.com/remotion-dev/remotion/blob/main/LICENSE.md, https://www.remotion.dev/license y
+  https://www.remotion.dev/docs/license/faq. La skill le dice al Claude del cliente que no lo use.
+- **HyperFrames: Apache-2.0** (https://github.com/heygen-com/hyperframes/blob/main/LICENSE). Uso comercial libre. No va dentro del ZIP: el
+  Claude del cliente lo descarga con `npx`.
+- **GSAP: gratis también en productos que se venden** (https://gsap.com/licensing/). La única prohibición que aplica es ofrecer una
+  herramienta visual de animación sin código que compita con Webflow. El kit no lo es: el cliente llena un guion y descarga un video. Se
+  carga desde el CDN y no va copiado en el ZIP.
+
+**Qué se construyó**
+- **Un solo motor de motion graphics** (`kits/reels-inmo/comun/motor.js`, escrito para el kit). Es HTML + GSAP, con un escenario y una
+  cámara, y cada cuadro es una función del tiempo (el mismo principio de nuestra fábrica). Sigue las reglas de `docs/32` y `docs/25`:
+  - el gancho ya está en el cuadro 0, y el texto queda entre 168 y 1330 px de alto;
+  - una sola toma, sin tarjetas de título;
+  - texto palabra por palabra que entra con desenfoque, y curvas power4/expo/power2;
+  - un solo color de acento, regla de continuidad y contador, grano fijo;
+  - el cierre sostiene precio, lugar y contacto.
+
+  **Ninguna cifra la inventa el motor:** salen del guion, y la diferencia de la comparativa y la suma del plano se calculan.
+
+  Cuatro plantillas inmobiliarias:
+  - **Plano animado:** los ambientes se reparten por su área, los muros se dibujan y la cámara entra al ambiente del que habla la voz.
+  - **Recorrido:** las fotos en una sola toma, con fichas de datos.
+  - **Cifras:** cada dato cuenta hasta su número.
+  - **Comparativa:** dos barras y la diferencia porcentual calculada.
+
+  El estilo de fotos de (5) queda como un estilo más.
+- **Guion:** las instrucciones para la IA ahora eligen el estilo y devuelven `ESTILO:`, `AMBIENTE: nombre | m²`, `DATO: etiqueta | número |
+  unidad` y `COMPARA: A | valor | B | valor | unidad`, solo con datos que dio el corredor. Piden de 3 a 5 escenas, para reels de 25 a 45 s.
+- **Versión A (HTML en su computadora):** el armador trae el motor adentro (un solo archivo). Exporta **cuadro por cuadro con el codificador
+  del navegador** (WebCodecs, H.264 + AAC a 30 fps fijos, empaquetado con mp4-muxer), sin grabar la pantalla. Si el navegador no tiene el
+  codificador, cae a la grabación en tiempo real. Los estilos de fotos se siguen grabando en tiempo real.
+- **Versión B (skill para Claude Code):** trae `plantilla/index.html`, una composición de HyperFrames (un lienzo y un timeline en pausa,
+  `window.__timelines['main']`), más el mismo `motor.js` y `scripts/armar_motion.py`. El script hace la voz gratis con marcas por palabra
+  (o usa la del cliente), arma `datos.js` con los tiempos, corre `npx hyperframes@0.8.188 check` y `render`, y mezcla el audio con ffmpeg.
+  Deja el proyecto editable. La receta completa está en `SKILL.md`. El estilo de fotos (`armar_reel.py`) quedó corregido con lo que
+  encontró la prueba de (5): la caja de «ficha» ahora se lee, dos frases ya no se montan, «elegante» lleva borde y el velo del cierre es
+  más firme.
+- Catálogo: la descripción y las características de `KIT_REELS_INMO` ahora dicen «motion graphics» (actualizado en producción; el
+  precio sigue igual y la fila sigue oculta).
+
+**Prueba real (19-nov, en esta PC con Windows y Chrome).** Las dos versiones salieron del ZIP que se entrega. Fotos reales de obras y
+datos de un corredor ficticio.
+- **Versión A: 4 reels motion graphics** (plano, recorrido, cifras y comparativa), con una voz de IA subida como audio completo. Todos
+  salen en MP4 H.264 + AAC, 1080 × 1920 y 30 fps fijos. El navegador tiene los dos codificadores.
+  | Estilo | Propiedad | Video | Tiempo de armado | Cuadros | Video (540p) |
+  |---|---|---|---|---|---|
+  | Plano animado | Casa de campo, Puembo | 29,9 s | 15 s | [hoja](../capturas/kit-reels/motion/A-plano.png) | [mp4](../capturas/kit-reels/motion/A-plano.mp4) |
+  | Recorrido | Cabaña, Tumbaco | 18,9 s | 10 s | [hoja](../capturas/kit-reels/motion/A-recorrido.png) | [mp4](../capturas/kit-reels/motion/A-recorrido.mp4) |
+  | Cifras | Casa de playa, Olón | 20,0 s | 9 s | [hoja](../capturas/kit-reels/motion/A-cifras.png) | [mp4](../capturas/kit-reels/motion/A-cifras.mp4) |
+  | Comparativa | Olón: cuota frente a arriendo | 23,4 s | 11 s | [hoja](../capturas/kit-reels/motion/A-comparativa.png) | [mp4](../capturas/kit-reels/motion/A-comparativa.mp4) |
+  - **¿Lo logra una computadora normal?** Esta PC tiene 16 núcleos. Con el procesador frenado 4 veces (simulación del navegador), los
+    30 s del plano se armaron en **17 s**. El dibujo es liviano y la codificación la hace el video del equipo. Pantalla del armador:
+    [captura](../capturas/kit-reels/motion/armador-A.png).
+  - Peso: unos 8 Mbps (20–31 MB por reel).
+- **Versión B: 3 reels motion graphics con HyperFrames 0.8.188**, calidad `looks`, voz gratis con marcas por palabra. Cada uno con un solo
+  comando, `armar_motion.py`, que se encarga de la voz, el `check`, el render y la mezcla:
+  | Estilo | Propiedad | Video | Tiempo total | Cuadros | Video (540p) |
+  |---|---|---|---|---|---|
+  | Plano animado | Casa de campo, Puembo | 26,9 s | 102 s | [hoja](../capturas/kit-reels/motion/B-plano.png) | [mp4](../capturas/kit-reels/motion/B-plano.mp4) |
+  | Recorrido | Cabaña, Tumbaco (dato del Chaquiñán con fuente) | 25,2 s | 103 s | [hoja](../capturas/kit-reels/motion/B-recorrido.png) | [mp4](../capturas/kit-reels/motion/B-recorrido.mp4) |
+  | Cifras | Casa de playa, Olón (escuelas de surf con fuente) | 22,4 s | 89 s | [hoja](../capturas/kit-reels/motion/B-cifras.png) | [mp4](../capturas/kit-reels/motion/B-cifras.mp4) |
+  - El primer render de una computadora descarga HyperFrames y su Chrome. En esta PC ya estaba.
+- **Versión B, estilo fotos (de la prueba de (5)):** un subagente de Claude Code siguió la skill al pie de la letra. Sacó 3 reels de 3
+  propiedades: investigó la zona con fuentes (Expreso, El Universo, El Comercio) y no usó datos sin fuente. Hojas:
+  [cabaña](../capturas/kit-reels/fotos-B1.png) · [casa de campo](../capturas/kit-reels/fotos-B2.png) ·
+  [Olón](../capturas/kit-reels/fotos-B3.png) · [Olón con la caja «ficha» corregida](../capturas/kit-reels/fotos-B3-ficha-corregida.png).
+  Sus hallazgos quedaron corregidos en el script y en la skill: la ruta completa del script, de 3 a 5 escenas para no pasar de 45 s, y
+  que el cierre también lleva foto.
+- **Prueba de la compra, la elección única y la entrega:** la de (5). No cambió.
+
+**Lo que falta o no se probó**
+- **Grabar la voz con el micrófono** (versión A): el navegador de prueba no tiene micrófono. Antes de vender, Byron graba un reel en su PC.
+- **Una computadora de verdad modesta** (4 GB de RAM, sin aceleración de video): solo se simuló con el procesador frenado. Si el navegador
+  no tiene el codificador, el armador cae solo a la grabación en tiempo real.
+- **Mac:** no se probó ninguna versión.
+- La voz gratis a veces quita signos (por ejemplo «¿»). El motor los recupera cuando puede emparejar las palabras; si no, el subtítulo sale
+  sin ese signo.
+- **La versión A necesita internet al abrirse** (letra, GSAP y el empaquetador MP4 desde el CDN). Sin conexión, el armador no carga.
+
+**Byron decide:** (1) el «dale» para mostrar el kit en la página (Mi página → Precios); (2) el nombre comercial; (3) la palabra de la
+invitación a la fábrica (cuando se pegue `sql/114` y se apruebe el recurso).
+
+## 2026-11-19 (5) — Kit Reels Inmo IA ($25): **construido y probado, listo para que Byron lo vea** · oculto en la página hasta su «dale»
+
+LEER si vas a vender, entregar o cambiar el kit. Decisión de Byron (19-nov, por dirección general): «que el usuario elija cuál le conviene.
+Una sola vez. No puede tener las dos. Se debe explicar bien eso al momento de entregarlo».
+
+**Qué hay**
+- **Precio en un solo lugar:** fila `KIT_REELS_INMO` de `catalogo_aiuda` ($25, `precio_unitario`, marca AiUDA). Ya está en producción con
+  la llave de servicio (rastro: `sql/115_catalogo_aiuda_kit_reels_inmo.sql`) y entró con `visible_pagina = false`. **Para venderlo:**
+  Mi página → Precios → mostrarlo en la página. Se vende desde la página de Byron (y desde cualquier página que muestre lo de AiUDA).
+- **Antes de pagar** (`src/components/pagina/KitReels.tsx` → `CompararKit`, dentro del pedido): las dos versiones lado a lado, con
+  para quién es cada una, qué necesita, qué sale y sus límites. Abajo, la regla: «Eliges una sola versión, después del pago, y no se
+  cambia». También dice que las cuentas de IA las paga el cliente y que la licencia es de uso personal. El resumen del pedido lo repite.
+- **Después de pagar** (`ElegirKit` en «Mis compras»): la compra queda «Pagado · elige tu versión». Primero elige, luego confirma
+  («Elegiste la versión A… No se puede cambiar. ¿Confirmas?») y recién ahí se arma y se entrega el ZIP de esa versión. La elección queda en
+  la venta (`pagina_compras.detalle.version_kit` y la fecha). Además se anota en la actividad del lead y se muestra en la compra como
+  «Versión A · … (definitiva)». Cambiarla da error en el servidor: «Ya elegiste la versión A. No se puede cambiar.». Si llegan dos clics a
+  la vez, gana el primero (escritura condicional). Por WhatsApp de AiUDA se le avisa que elija (sin plantilla, solo si la conversación
+  está abierta).
+- **Cobro:** el motor que ya existe (PayPhone y transferencia con aviso del banco; PayPal o Stripe entran solos cuando haya credenciales).
+- **Entrega automática** (`entregar()` en `src/lib/pagina/compras.ts` → `src/lib/kit-reels/servidor.ts`): arma el ZIP en el momento. La
+  licencia va a nombre de quien compró, con su referencia. La invitación a la fábrica se lee entonces: la palabra sale del catálogo de
+  recursos (el recurso aprobado cuyo producto es `FABRICA_REELS`) y el WhatsApp, de la ficha de AiUDA. Si falta la palabra, no se inventa:
+  solo «escríbenos». Va a Storage privado y se baja con enlace firmado de 7 días. Sin galería nueva.
+- **El kit** vive en `kits/reels-inmo/` (A, B y lo común). Después de editarlo: `node scripts/kit-reels/empaquetar.mjs` (regenera
+  `src/lib/kit-reels/archivos.ts`, que es lo que usa el servidor). Pruebas: `src/lib/kit-reels/kit.test.ts` (ZIP legible, cada versión trae
+  solo lo suyo, sin `{{…}}` sin reemplazar, sin llaves, sin nombrar a 321).
+  - **Versión A · en tu computadora:** `Abrir aqui.html` (armador: pega el guion, sube fotos o clips, graba su voz escena por escena o sube
+    un audio, 3 estilos y descarga un MP4 vertical 1080 × 1920 con subtítulos palabra por palabra; todo en su navegador, nada se sube),
+    `1 - Instrucciones para tu IA.txt` (el prompt guionista para su ChatGPT o Claude: investiga la zona sin inventar cifras, elige el
+    ángulo, 3 ganchos y devuelve el bloque `=== REEL ===`), guía en 5 pasos y licencia.
+  - **Versión B · skill para Claude Code:** `reels-inmo/SKILL.md` + `guionista.md` + `scripts/armar_reel.py` (ffmpeg: fotos con
+    movimiento, fundidos, voz gratis de Edge con marcas por palabra o la voz propia, subtítulos ASS, cierre con precio y contacto) +
+    `LEEME.txt` (cómo instalarla) y licencia.
+- **Límites frente a la fábrica** (dichos en el kit y en la compra): un reel a la vez, 3 estilos fijos, sin publicación, sin video con IA,
+  sin modelo de viralidad ni medición, una sola cuenta. Al terminar cada reel invita a la fábrica completa de AiUDA. **Ningún archivo
+  lleva llaves, prompts internos ni el motor de postpro-321:** el armador y el script se escribieron desde cero para el kit.
+
+**Prueba real de punta a punta (19-nov, servidor local seguro contra la base real, datos de prueba borrados al terminar)**
+- Visitante y 3 compras de prueba pagadas: se eligió A (con la pantalla), A y B (por la API). Las 3 se entregaron, las 3 rechazaron el
+  cambio de versión y una elección sin confirmar fue rechazada. Después se borraron el visitante, las compras, los 3 ZIP de Storage y los 3
+  avisos de «Venta desde tu página».
+- Capturas: [elige tu versión](../capturas/kit-reels/1-elige-tu-version.png) ·
+  [confirmar, no se cambia](../capturas/kit-reels/2-confirmar-no-se-cambia.png) ·
+  [entregado con la versión registrada](../capturas/kit-reels/3-entregado-version-registrada.png).
+- **Versión A, 3 reels de 3 propiedades** (Chromium con el ZIP entregado, fotos reales de obras, datos de un corredor ficticio, voz =
+  un audio completo hecho con voz de IA y subido en el paso 3). Salen en MP4 H.264 + AAC, 1080 × 1920:
+  | Reel | Estilo | Duración | Cuadros | Video (540p) |
+  |---|---|---|---|---|
+  | Cabaña 30 m², Tumbaco, $34.900 | Clara | 25,7 s | [hoja](../capturas/kit-reels/A1-cabana-tumbaco-clara.png) | [mp4](../capturas/kit-reels/videos/A1-cabana-tumbaco.mp4) |
+  | Casa de campo 120 m², Puembo, $168.000 | Elegante | 28,9 s | [hoja](../capturas/kit-reels/A2-casa-puembo-elegante.png) | [mp4](../capturas/kit-reels/videos/A2-casa-puembo.mp4) |
+  | Casa de playa, Olón, $89.500 | Ficha | 21,7 s | [hoja](../capturas/kit-reels/A3-casa-olon-ficha.png) | [mp4](../capturas/kit-reels/videos/A3-casa-olon.mp4) |
+  Al descargar aparece la invitación a la fábrica con la palabra y el WhatsApp. Los guiones los escribí yo siguiendo el prompt del kit,
+  sin búsqueda de zona (el prompt lo permite y lo dice).
+- **Versión B, 3 reels:** ver (6), arriba.
+
+**Lo que no se probó y queda dicho**
+- **Grabar la voz con el micrófono escena por escena** (versión A): el código está, pero el navegador de prueba no tiene micrófono. Antes de
+  vender, que Byron grabe un reel en su PC con Chrome o Edge.
+- La versión A **no trae voz sintética gratis** dentro del navegador. Las voces de Edge solo funcionan desde Edge y los modelos abiertos
+  pesan unos 60 MB y suenan peor. La voz es la del corredor o un audio que él suba. La versión B sí tiene voz gratis.
+- Peso: el MP4 de A sale a ~10 Mbps (25–38 MB por reel) y con cuadros por segundo variables. Instagram, TikTok y WhatsApp lo aceptan, pero
+  falta subir uno de verdad.
+- El cobro real con PayPhone del kit no se hizo: se probó con compras marcadas pagadas. El motor es el mismo de las demás compras sueltas.
+
+**Byron decide:** (1) el «dale» para mostrarlo en la página; (2) el nombre comercial (hoy «Kit Reels Inmo IA»); (3) la palabra de la invitación: hoy
+la tabla del catálogo de recursos (`sql/114`) no está pegada en Supabase, así que el kit sale con «escríbenos» al WhatsApp de AiUDA, sin
+palabra. Cuando se pegue y Byron apruebe en Marketing → Recursos el recurso cuyo producto es la fábrica de reels, el kit la pone solo.
+
 ## 2026-11-19 (4) — Kit de reels con IA para inmobiliarias ($25): diseño corto · **Byron elige el formato antes de construir**
 
 LEER si vas a construir, vender o entregar el kit. Encargo de dirección general (Byron, 19-nov: «lo vendemos como ATOM, $25… y ya la

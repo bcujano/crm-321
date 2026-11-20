@@ -14,6 +14,7 @@ import { buscarComparables } from '@/lib/avaluo-comparables'
 import { limpiarBrief } from '@/lib/ebook/estudio/brief'
 import { NIVELES_LIBRO, type NivelLibro } from '@/lib/ebook/estudio/tipos'
 import { LOTES_MAXIMOS, LOTES_MINIMOS, PRODUCTOS, precioLotes } from './pedidos'
+import { KIT_REELS } from '@/lib/kit-reels/kit'
 import { nuevoDocumento, usd, m2, pct } from './documento'
 
 type Detalle = Record<string, unknown>
@@ -88,6 +89,7 @@ export async function prepararPedido(codigo: string, detalle: Detalle, precioBas
     const f = await entradaFactibilidad(detalle)
     return { detalle: { ...detalle, clave: f.lote.clave }, precio: precioBase, resumen: `Lote ${f.lote.clave}: ${m2(f.entrada.area_terreno_m2)} de terreno y ${m2(f.entrada.area_computable_m2)} computables.` }
   }
+  if (codigo === KIT_REELS) return { detalle: {}, precio: precioBase, resumen: 'Después del pago eliges la versión A o B. Es una sola, definitiva, y la descargas enseguida.' }
   return { detalle, precio: precioBase, resumen: '' }
 }
 

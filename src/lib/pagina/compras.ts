@@ -14,6 +14,8 @@ import { capturarOrdenPaypal, crearOrdenPaypal, paypalConfigurado } from './payp
 import { generarInformeLote, type DatosInforme } from './informe-lote'
 import { leerCatalogo, leerPagina } from './servidor'
 import { PRODUCTOS, SIN_FORMULARIO } from './pedidos'
+import { KIT_REELS, VERSIONES_KIT, versionElegida, type VersionKit } from '@/lib/kit-reels/kit'
+import { armarKit, invitacionFabrica } from '@/lib/kit-reels/servidor'
 import { AGENDABLES } from './agenda'
 import { codigoCompra } from './aviso-banco'
 import { PAQUETE, REVISION } from './diagnostico'
@@ -153,7 +155,22 @@ export async function entregar(id: string) {
     }
 
     let archivo: string | null = null
-    if (c.codigo === 'INFORME_LOTE') {
+    // Kit Reels Inmo IA: se entrega solo la versión que la persona eligió (una sola vez). Sin elección, queda pagado y se le pide que elija.
+    if (c.codigo === KIT_REELS) {
+      const version = versionElegida(c.detalle)
+      if (!version) {
+        await db().from('pagina_compras').update({ error: null }).eq('id', id)
+        if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Compró «${nombre}» por $${c.monto} (${c.forma}, ref. ${c.referencia}). Falta que elija la versión A o B.` }).catch(() => undefined)
+        avisar(`Recibimos tu pago de «${nombre}». Elige tu versión aquí (es una sola vez y no se cambia): ${enlace}`)
+        const { data } = await db().from('pagina_compras').select('*').eq('id', id).maybeSingle()
+        return data
+      }
+      const kit = armarKit(version, { titular: v.nombre, referencia: c.referencia, fecha: new Date(c.pagado_at || Date.now()) }, await invitacionFabrica())
+      const ruta = `${CARPETA}/${c.id}/${kit.nombre}`
+      const { error } = await db().storage.from(BUCKET).upload(ruta, kit.buffer, { contentType: 'application/zip', upsert: true })
+      if (error) throw new Error(`No se pudo guardar el kit: ${error.message}`)
+      archivo = ruta
+    } else if (c.codigo === 'INFORME_LOTE') {
       const { pdf } = await generarInformeLote(c.detalle as DatosInforme, { nombre: v.nombre })
       archivo = await guardar(pdf, 'pdf', 'application/pdf')
     } else if (producto) {
@@ -172,6 +189,31 @@ export async function entregar(id: string) {
   }
   const { data } = await db().from('pagina_compras').select('*').eq('id', id).maybeSingle()
   return data
+}
+
+/**
+ * Kit Reels Inmo IA: la persona elige su versión UNA sola vez (Byron, 19-nov: «no puede tener las dos»). La elección queda en la venta
+ * (`detalle.version_kit`) y se entrega esa versión. Si dos clics llegan a la vez, gana el primero (escritura condicional).
+ */
+export async function elegirVersionKit(v: VisitantePase, compraId: string, version: VersionKit) {
+  const { data: c } = await db().from('pagina_compras').select('id,codigo,estado,detalle,referencia').eq('id', compraId).eq('visitante_id', v.id).maybeSingle()
+  if (!c || c.codigo !== KIT_REELS) throw new Error('Compra no encontrada.')
+  const ya = versionElegida(c.detalle)
+  if (ya && ya !== version) throw new Error(`Ya elegiste la versión ${VERSIONES_KIT[ya].letra}. No se puede cambiar.`)
+  if (!ya) {
+    if (!['pagado', 'error_entrega'].includes(c.estado)) throw new Error('Primero se tiene que confirmar el pago.')
+    const detalle = { ...((c.detalle as object) || {}), version_kit: version, version_kit_at: new Date().toISOString() }
+    const { data: hecho } = await db().from('pagina_compras').update({ detalle }).eq('id', c.id).is('detalle->>version_kit', null).select('id')
+    if (!hecho?.length) {
+      const { data: otra } = await db().from('pagina_compras').select('detalle').eq('id', c.id).maybeSingle()
+      const quedo = versionElegida(otra?.detalle)
+      if (quedo && quedo !== version) throw new Error(`Ya elegiste la versión ${VERSIONES_KIT[quedo].letra}. No se puede cambiar.`)
+    }
+    if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Kit Reels Inmo IA (ref. ${c.referencia}): eligió la versión ${VERSIONES_KIT[version].letra} · ${VERSIONES_KIT[version].nombre}.` }).catch(() => undefined)
+  }
+  const { data: actual } = await db().from('pagina_compras').select('estado').eq('id', c.id).maybeSingle()
+  if (actual && ['pagado', 'error_entrega'].includes(actual.estado)) return entregar(c.id)
+  return actual
 }
 
 /**

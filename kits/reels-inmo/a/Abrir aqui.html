@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reels Inmo IA · armador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@600;700&family=Archivo+Black&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+<script data-motor src="../comun/motor.js"></script>
+<style>
+  :root { --fondo:#f6f4ef; --tarjeta:#fff; --texto:#1d1d1b; --suave:#6b6860; --borde:#e2ded4; --acento:#1f5f4a; --acento-t:#fff; --aviso:#9a3412; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; font-family: Inter, system-ui, sans-serif; background:var(--fondo); color:var(--texto); }
+  header { padding:20px 24px 8px; max-width:1200px; margin:0 auto; }
+  header h1 { margin:0; font-size:22px; }
+  header p { margin:4px 0 0; color:var(--suave); font-size:14px; }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 340px; gap:24px; max-width:1200px; margin:0 auto; padding:12px 24px 48px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } .vista { position: static !important; } }
+  .paso { background:var(--tarjeta); border:1px solid var(--borde); border-radius:16px; padding:18px 20px; margin-bottom:16px; }
+  .paso h2 { margin:0 0 4px; font-size:17px; display:flex; gap:10px; align-items:center; }
+  .num { display:inline-flex; width:26px; height:26px; border-radius:50%; background:var(--acento); color:var(--acento-t); font-size:14px; align-items:center; justify-content:center; }
+  .ayuda { color:var(--suave); font-size:13px; margin:2px 0 12px; line-height:1.45; }
+  textarea, input[type=text], select { width:100%; font:inherit; font-size:15px; padding:10px 12px; border:1px solid var(--borde); border-radius:10px; background:#fff; color:var(--texto); }
+  textarea { resize: vertical; }
+  button, .boton { font:inherit; font-size:15px; font-weight:600; border:0; border-radius:10px; padding:11px 16px; background:var(--acento); color:var(--acento-t); cursor:pointer; min-height:44px; display:inline-flex; gap:8px; align-items:center; text-decoration:none; }
+  button.sec { background:#fff; color:var(--texto); border:1px solid var(--borde); }
+  button.rojo { background:#b42318; }
+  button:disabled { opacity:.5; cursor:default; }
+  .fila { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .escena { border:1px solid var(--borde); border-radius:12px; padding:12px; margin-top:12px; display:grid; grid-template-columns: 96px minmax(0,1fr); gap:12px; }
+  .escena .mini { width:96px; height:170px; border-radius:8px; background:#ece8de center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:var(--suave); font-size:12px; text-align:center; overflow:hidden; }
+  .escena .mini video { width:100%; height:100%; object-fit:cover; }
+  .escena .tit { font-size:13px; font-weight:600; color:var(--suave); margin-bottom:6px; }
+  .estado { font-size:13px; color:var(--suave); }
+  .ok { color:var(--acento); font-weight:600; }
+  .err { color:#b42318; font-size:14px; margin-top:8px; }
+  .vista { position: sticky; top:16px; align-self:start; }
+  canvas { width:100%; aspect-ratio: 9/16; border-radius:14px; background:#111; display:block; }
+  .plantillas { display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; }
+  .plantillas label { border:1px solid var(--borde); border-radius:10px; padding:10px; font-size:14px; cursor:pointer; }
+  .plantillas input { margin-right:6px; }
+  .barra { height:8px; background:#e9e5da; border-radius:6px; overflow:hidden; margin-top:10px; }
+  .barra i { display:block; height:100%; width:0; background:var(--acento); }
+  .fabrica { background:#13221c; color:#f3efe6; border-radius:16px; padding:18px 20px; margin-top:16px; }
+  .fabrica a { color:#ffe3a3; }
+  .pie { color:var(--suave); font-size:12px; text-align:center; padding:0 24px 24px; }
+  details summary { cursor:pointer; font-weight:600; font-size:14px; }
+  .chip { font-size:12px; border:1px solid var(--borde); border-radius:999px; padding:2px 8px; color:var(--suave); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Reels Inmo IA · armador de reels</h1>
+  <p>Un reel vertical por propiedad: tu guion, tus fotos, tu voz y subtítulos. Todo pasa en tu computadora; nada se sube a internet.</p>
+</header>
+<main>
+<div>
+  <section class="paso">
+    <h2><span class="num">1</span> Pega el guion</h2>
+    <p class="ayuda">Abre el archivo «1 - Instrucciones para tu IA», pégalo en ChatGPT o Claude con los datos de la propiedad y copia aquí el bloque que te devuelve (empieza con <b>=== REEL ===</b>). También puedes escribirlo tú mismo con el mismo formato.</p>
+    <textarea id="guion" rows="9" placeholder="=== REEL ===
+GANCHO: ¿Vivir a 10 minutos del parque por menos de lo que pagas de arriendo?
+ESCENA: Esta casa en Cumbayá tiene tres dormitorios y un jardín de 80 metros.
+ESCENA: La cocina abierta da al comedor y entra sol toda la mañana.
+ESTILO: plano
+AMBIENTE: Sala y comedor | 38
+AMBIENTE: Cocina | 14
+AMBIENTE: Dormitorio principal | 18
+DATO: Terreno | 240 | m²
+CIERRE: Escríbeme y te mando el recorrido completo.
+PRECIO: $189.000
+LUGAR: Cumbayá, Quito
+CONTACTO: Ana Pérez · 099 123 4567
+=== FIN ==="></textarea>
+    <div class="fila" style="margin-top:10px"><button id="leer">Leer guion</button><span id="leido" class="estado"></span></div>
+    <div id="errGuion" class="err" hidden></div>
+  </section>
+
+  <section class="paso">
+    <h2><span class="num">2</span> Fotos y videos de la propiedad</h2>
+    <p class="ayuda">Sube de 4 a 12 fotos (verticales u horizontales; se recortan solos). Se reparten en orden entre las escenas; en cada escena puedes cambiarla. Los estilos «Plano», «Cifras» y «Comparativa» funcionan sin fotos. Los clips de video solo se usan en los estilos de fotos.</p>
+    <input type="file" id="medios" accept="image/*,video/*" multiple>
+    <div id="escenas"></div>
+  </section>
+
+  <section class="paso">
+    <h2><span class="num">3</span> La voz</h2>
+    <p class="ayuda">Lo más simple y gratis: graba tu voz escena por escena con el botón 🎙 de cada escena (lee el texto en voz alta; si te equivocas, vuelve a grabar). Los subtítulos quedan exactos. Si ya tienes un audio con todo el texto (por ejemplo de una voz con IA), súbelo aquí y los subtítulos se reparten solos.</p>
+    <div class="fila"><label class="chip">Audio completo (opcional)</label><input type="file" id="audioTodo" accept="audio/*"><button class="sec" id="quitarAudio" hidden>Quitar</button></div>
+    <p id="estadoAudio" class="estado"></p>
+    <details style="margin-top:10px"><summary>Música de fondo (opcional)</summary>
+      <p class="ayuda">Usa solo música que puedas usar (la biblioteca de audio de YouTube o tu propia licencia). Va baja, debajo de la voz.</p>
+      <div class="fila"><input type="file" id="musica" accept="audio/*"><label>Volumen <input type="range" id="volMusica" min="0" max="100" value="25"></label></div>
+    </details>
+  </section>
+
+  <section class="paso">
+    <h2><span class="num">4</span> Estilo</h2>
+    <p class="ayuda"><b>Motion graphics</b>: una sola toma animada, texto que entra palabra por palabra, cifras que cuentan y un plano que se dibuja. Usan los datos del guion (AMBIENTE, DATO, COMPARA).</p>
+    <div class="plantillas">
+      <label><input type="radio" name="plantilla" value="plano" checked>Plano animado<br><span class="estado">Los ambientes se dibujan y la cámara entra a cada uno</span></label>
+      <label><input type="radio" name="plantilla" value="recorrido">Recorrido<br><span class="estado">Tus fotos en una sola toma, con los datos encima</span></label>
+      <label><input type="radio" name="plantilla" value="cifras">Cifras<br><span class="estado">Cada dato cuenta hasta su número</span></label>
+      <label><input type="radio" name="plantilla" value="comparativa">Comparativa<br><span class="estado">Dos barras y la diferencia calculada</span></label>
+    </div>
+    <div class="fila" style="margin-top:10px"><span class="estado">Color de acento</span>
+      <label class="estado"><input type="radio" name="acento" value="#B5543B" checked> Terracota</label>
+      <label class="estado"><input type="radio" name="acento" value="#2F5D50"> Verde</label>
+      <label class="estado"><input type="radio" name="acento" value="#1F4E8C"> Azul</label>
+    </div>
+    <p class="ayuda" style="margin-top:14px"><b>Fotos</b>: tus fotos o clips con movimiento lento y subtítulos.</p>
+    <div class="plantillas">
+      <label><input type="radio" name="plantilla" value="clara">Clara<br><span class="estado">Subtítulo grande, palabra resaltada</span></label>
+      <label><input type="radio" name="plantilla" value="elegante">Elegante<br><span class="estado">Letra serif, franja oscura</span></label>
+      <label><input type="radio" name="plantilla" value="ficha">Ficha<br><span class="estado">Precio y lugar siempre a la vista</span></label>
+    </div>
+    <div class="fila" style="margin-top:12px"><label class="estado"><input type="checkbox" id="mostrarPrecio" checked> Mostrar el precio en el cierre</label></div>
+  </section>
+
+  <section class="paso">
+    <h2><span class="num">5</span> Ver y descargar</h2>
+    <p class="ayuda">«Ver» lo reproduce aquí. «Descargar» arma el MP4 cuadro por cuadro en tu computadora (los estilos de fotos lo graban en tiempo real: un reel de 40 s tarda 40 s). Deja esta pestaña abierta mientras tanto.</p>
+    <div class="fila"><button id="ver" class="sec" disabled>▶ Ver</button><button id="descargar" disabled>⬇ Descargar el reel</button><button id="parar" class="rojo" hidden>Detener</button><span id="duracion" class="estado"></span></div>
+    <div class="barra"><i id="progreso"></i></div>
+    <p id="estadoRender" class="estado"></p>
+  </section>
+
+  <section class="fabrica" id="fabrica" hidden>
+    <h2 style="margin:0 0 6px;font-size:17px">¿Y si salieran solos, todos los días?</h2>
+    <p style="margin:0 0 6px;font-size:14px;line-height:1.5">Este kit hace un reel a la vez, a mano y con tus fotos. La fábrica completa de AiUDA produce cada semana en tus cuentas, con estilos propios, videos con IA, publicación automática en Instagram, Facebook, TikTok y YouTube, y mide qué funciona.</p>
+    <p style="margin:0;font-size:14px" id="ctaFabrica"></p>
+  </section>
+</div>
+
+<aside class="vista">
+  <canvas id="lienzo" width="1080" height="1920"></canvas>
+  <p class="estado" style="text-align:center">Vista previa 9:16 (1080 × 1920)</p>
+</aside>
+</main>
+<p class="pie">{{LICENCIA}} · Uso personal, sin reventa. Las cuentas de IA (ChatGPT, Claude, voces) las paga quien usa el kit.</p>
+
+<script>
+'use strict'
+// ── Datos que pone el sistema al entregar ──
+const PALABRA = '{{PALABRA}}'
+const WHATSAPP = '{{WHATSAPP}}'
+
+const $ = (id) => document.getElementById(id)
+const W = 1080, H = 1920, FPS = 30, FUNDIDO = 0.45
+const lienzo = $('lienzo'), ctx2 = lienzo.getContext('2d')
+let proyecto = { escenas: [], precio: '', lugar: '', contacto: '' }
+let medios = []          // { url, tipo: 'imagen'|'video', el }
+let audioTodo = null     // AudioBuffer
+let musica = null        // AudioBuffer
+let actx = null
+const audioCtx = () => (actx ||= new (window.AudioContext || window.webkitAudioContext)())
+
+// ── 1. Guion ──
+function leerGuion(texto) {
+  const lineas = texto.replace(/\r/g, '').split('\n').map((l) => l.trim().replace(/^[*\-•\s]+/, '').replace(/\*\*/g, ''))
+  const p = { escenas: [], precio: '', lugar: '', contacto: '', estilo: '', ambientes: [], datos: [], compara: null }
+  const num = (x) => { const n = MotorReel.leerNumero(String(x || '').trim()); return n ? n : null }
+  for (const l of lineas) {
+    const d = l.match(/^(ESTILO|AMBIENTE|DATO|COMPARA)\s*[:：]\s*(.+)$/i)
+    if (d) {
+      const clave = d[1].toUpperCase(), partes = d[2].split('|').map((x) => x.trim())
+      if (clave === 'ESTILO') p.estilo = partes[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/)[0]
+      else if (clave === 'AMBIENTE') { const n = num(partes[1]); if (partes[0] && n && n.valor > 0) p.ambientes.push({ nombre: partes[0], m2: n.valor }) }
+      else if (clave === 'DATO') { const n = num(partes[1]); if (partes[0] && n) p.datos.push({ etq: partes[0], valor: n.valor, prefijo: n.prefijo.trim(), unidad: partes[2] || n.sufijo.trim() }) }
+      else if (clave === 'COMPARA') { const a = num(partes[1]), b = num(partes[3]); if (a && b) p.compara = { etqA: partes[0], a: a.valor, etqB: partes[2], b: b.valor, unidad: partes[4] || '', prefijo: a.prefijo.trim() } }
+      continue
+    }
+    const m = l.match(/^(GANCHO|ESCENA(?:\s*\d+)?|CIERRE|PRECIO|LUGAR|CONTACTO)\s*[:：]\s*(.+)$/i)
+    if (!m) continue
+    const clave = m[1].toUpperCase().replace(/\s*\d+$/, ''), valor = m[2].trim().replace(/^["«]|["»]$/g, '')
+    if (clave === 'GANCHO') p.escenas.unshift({ tipo: 'gancho', texto: valor })
+    else if (clave === 'ESCENA') p.escenas.push({ tipo: 'escena', texto: valor })
+    else if (clave === 'CIERRE') p.escenas.push({ tipo: 'cierre', texto: valor })
+    else if (clave === 'PRECIO') p.precio = valor
+    else if (clave === 'LUGAR') p.lugar = valor
+    else if (clave === 'CONTACTO') p.contacto = valor
+  }
+  // El gancho va primero y el cierre al final, aunque la IA los ponga en otro orden.
+  const g = p.escenas.filter((e) => e.tipo === 'gancho').slice(0, 1), c = p.escenas.filter((e) => e.tipo === 'cierre').slice(-1)
+  p.escenas = [...g, ...p.escenas.filter((e) => e.tipo === 'escena'), ...c]
+  return p
+}
+
+$('leer').onclick = () => {
+  const p = leerGuion($('guion').value)
+  const err = $('errGuion')
+  if (p.escenas.length < 2) { err.hidden = false; err.textContent = 'No encontré escenas. El bloque debe tener líneas que empiezan con GANCHO:, ESCENA: y CIERRE:.'; return }
+  if (p.escenas.length > 14) { err.hidden = false; err.textContent = 'Son muchas escenas: el kit admite hasta 14 (un reel de 60 s como máximo).'; return }
+  err.hidden = true
+  const viejas = proyecto.escenas
+  proyecto = { ...p, escenas: p.escenas.map((e, i) => ({ ...e, medio: viejas[i]?.medio ?? (medios.length ? i % medios.length : null), voz: null })) }
+  try { localStorage.setItem('reels-inmo-guion', $('guion').value) } catch {}
+  const extra = [p.ambientes.length && `${p.ambientes.length} ambientes`, p.datos.length && `${p.datos.length} datos`, p.compara && 'comparativa'].filter(Boolean).join(' · ')
+  $('leido').innerHTML = `<span class="ok">✓ ${p.escenas.length} escenas</span>${p.precio ? ' · ' + p.precio : ''}${p.lugar ? ' · ' + p.lugar : ''}${extra ? ' · ' + extra : ''}`
+  const valido = ['plano', 'recorrido', 'cifras', 'comparativa', 'clara', 'elegante', 'ficha']
+  if (valido.includes(p.estilo)) { const r = document.querySelector(`input[name=plantilla][value=${p.estilo}]`); if (r) r.checked = true }
+  pintarEscenas(); listo()
+}
+try { const g = localStorage.getItem('reels-inmo-guion'); if (g) $('guion').value = g } catch {}
+
+// ── 2. Medios ──
+$('medios').onchange = async (e) => {
+  const archivos = [...e.target.files].slice(0, 24)
+  for (const f of archivos) {
+    const url = URL.createObjectURL(f)
+    if (f.type.startsWith('video/')) {
+      const v = document.createElement('video'); v.src = url; v.muted = true; v.playsInline = true; v.preload = 'auto'; v.loop = true
+      await new Promise((r) => { v.onloadeddata = r; v.onerror = r })
+      medios.push({ url, tipo: 'video', el: v, nombre: f.name })
+    } else {
+      const im = new Image(); im.src = url
+      await im.decode().catch(() => null)
+      medios.push({ url, tipo: 'imagen', el: im, nombre: f.name })
+    }
+  }
+  proyecto.escenas.forEach((s, i) => { if (s.medio == null && medios.length) s.medio = i % medios.length })
+  pintarEscenas(); listo()
+}
+
+function pintarEscenas() {
+  const cont = $('escenas'); cont.innerHTML = ''
+  proyecto.escenas.forEach((s, i) => {
+    const m = medios[s.medio]
+    const d = document.createElement('div'); d.className = 'escena'
+    const nombre = s.tipo === 'gancho' ? 'Gancho' : s.tipo === 'cierre' ? 'Cierre' : `Escena ${i}`
+    d.innerHTML = `
+      <div class="mini">${m ? (m.tipo === 'video' ? `<video src="${m.url}" muted></video>` : '') : 'Sin foto'}</div>
+      <div>
+        <div class="tit">${nombre}${s.voz ? ` · <span class="ok">voz ${s.voz.duration.toFixed(1)} s</span>` : ''}</div>
+        <textarea rows="2" data-i="${i}" class="txt"></textarea>
+        <div class="fila" style="margin-top:8px">
+          <select data-i="${i}" class="sel" style="width:auto;max-width:220px">${medios.map((x, j) => `<option value="${j}" ${j === s.medio ? 'selected' : ''}>${j + 1}. ${x.nombre.slice(0, 24)}</option>`).join('')}</select>
+          <button class="sec grabar" data-i="${i}">🎙 Grabar</button>
+          ${s.voz ? `<button class="sec oir" data-i="${i}">▶ Oír</button><button class="sec borrar" data-i="${i}">✕</button>` : ''}
+        </div>
+      </div>`
+    if (m && m.tipo === 'imagen') d.querySelector('.mini').style.backgroundImage = `url("${m.url}")`
+    d.querySelector('.txt').value = s.texto
+    cont.appendChild(d)
+  })
+  cont.querySelectorAll('.txt').forEach((t) => t.oninput = () => { proyecto.escenas[+t.dataset.i].texto = t.value; listo() })
+  cont.querySelectorAll('.sel').forEach((t) => t.onchange = () => { proyecto.escenas[+t.dataset.i].medio = +t.value; pintarEscenas() })
+  cont.querySelectorAll('.grabar').forEach((b) => b.onclick = () => grabar(+b.dataset.i, b))
+  cont.querySelectorAll('.oir').forEach((b) => b.onclick = () => oir(proyecto.escenas[+b.dataset.i].voz))
+  cont.querySelectorAll('.borrar').forEach((b) => b.onclick = () => { proyecto.escenas[+b.dataset.i].voz = null; pintarEscenas(); listo() })
+}
+
+// ── 3. Voz ──
+let grabando = null
+async function grabar(i, boton) {
+  if (grabando) { grabando.stop(); return }
+  let stream
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }) }
+  catch { alert('No pude usar el micrófono. Revisa que el navegador tenga permiso (el candado junto a la dirección).'); return }
+  const rec = new MediaRecorder(stream), trozos = []
+  rec.ondataavailable = (e) => trozos.push(e.data)
+  rec.onstop = async () => {
+    stream.getTracks().forEach((t) => t.stop()); grabando = null
+    const buf = await new Blob(trozos).arrayBuffer()
+    try { proyecto.escenas[i].voz = recortarSilencio(await audioCtx().decodeAudioData(buf)) } catch { alert('No se pudo leer la grabación. Intenta otra vez.') }
+    pintarEscenas(); listo()
+  }
+  rec.start(); grabando = rec
+  boton.textContent = '■ Terminar'; boton.classList.add('rojo')
+}
+function oir(buf) { if (!buf) return; const s = audioCtx().createBufferSource(); s.buffer = buf; s.connect(audioCtx().destination); s.start() }
+
+// Quita el silencio del principio y del final de cada toma (el clic del botón).
+function recortarSilencio(b) {
+  const d = b.getChannelData(0), umbral = 0.02, sr = b.sampleRate
+  let a = 0, z = d.length - 1
+  while (a < z && Math.abs(d[a]) < umbral) a++
+  while (z > a && Math.abs(d[z]) < umbral) z--
+  a = Math.max(0, a - Math.round(sr * 0.08)); z = Math.min(d.length, z + Math.round(sr * 0.15))
+  if (z - a < sr * 0.3) return b
+  const n = audioCtx().createBuffer(b.numberOfChannels, z - a, sr)
+  for (let c = 0; c < b.numberOfChannels; c++) n.copyToChannel(b.getChannelData(c).slice(a, z), c)
+  return n
+}
+
+$('audioTodo').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return
+  try { audioTodo = await audioCtx().decodeAudioData(await f.arrayBuffer()); $('estadoAudio').innerHTML = `<span class="ok">✓ Audio de ${audioTodo.duration.toFixed(1)} s</span>. Se usa en lugar de las grabaciones por escena.`; $('quitarAudio').hidden = false }
+  catch { $('estadoAudio').textContent = 'No pude leer ese audio. Prueba con MP3, WAV o M4A.' }
+  listo()
+}
+$('quitarAudio').onclick = () => { audioTodo = null; $('audioTodo').value = ''; $('estadoAudio').textContent = ''; $('quitarAudio').hidden = true; listo() }
+$('musica').onchange = async (e) => { const f = e.target.files[0]; musica = f ? await audioCtx().decodeAudioData(await f.arrayBuffer()).catch(() => null) : null }
+
+// ── Tiempos: cuánto dura cada escena y cuándo sale cada palabra ──
+const palabras = (t) => t.split(/\s+/).filter(Boolean)
+function tiempos() {
+  const es = proyecto.escenas
+  const largo = es.map((s) => Math.max(8, s.texto.length))
+  let dur
+  if (audioTodo) { const total = largo.reduce((a, b) => a + b, 0); dur = largo.map((l) => audioTodo.duration * l / total) }
+  else dur = es.map((s, i) => s.voz ? s.voz.duration + 0.25 : Math.max(2.2, largo[i] / 15))
+  // El cierre se queda un poco más para que se lea el precio y el contacto.
+  if (dur.length) dur[dur.length - 1] += 1.4
+  let t = 0
+  return es.map((s, i) => {
+    const ini = t; t += dur[i]
+    const ps = palabras(s.texto), voz = audioTodo ? dur[i] : (s.voz ? s.voz.duration : dur[i] * 0.92)
+    const pesos = ps.map((p) => p.length + 2), suma = pesos.reduce((a, b) => a + b, 0) || 1
+    let acc = 0
+    const marcas = ps.map((p, k) => { const a = acc; acc += pesos[k]; return { p, ini: ini + voz * a / suma, fin: ini + voz * acc / suma } })
+    return { ini, fin: t, marcas }
+  })
+}
+
+// ── Dibujo ──
+const plantilla = () => document.querySelector('input[name=plantilla]:checked').value
+function cubrir(el, escala, dx, dy, alfa) {
+  const ew = el.videoWidth || el.naturalWidth, eh = el.videoHeight || el.naturalHeight
+  if (!ew || !eh) return
+  const s = Math.max(W / ew, H / eh) * escala
+  const w = ew * s, h = eh * s
+  ctx2.globalAlpha = alfa
+  ctx2.drawImage(el, (W - w) / 2 + dx, (H - h) / 2 + dy, w, h)
+  ctx2.globalAlpha = 1
+}
+function fondoEscena(i, local, durEsc, alfa) {
+  const m = medios[proyecto.escenas[i].medio]
+  if (!m) { ctx2.fillStyle = '#1b1b1b'; ctx2.globalAlpha = alfa; ctx2.fillRect(0, 0, W, H); ctx2.globalAlpha = 1; return }
+  const p = Math.min(1, local / Math.max(1, durEsc))
+  const dir = i % 4
+  const escala = dir % 2 ? 1.14 - 0.1 * p : 1.04 + 0.1 * p
+  const dx = (dir === 1 ? -1 : dir === 3 ? 1 : 0) * 50 * (p - 0.5), dy = (dir === 2 ? -1 : 0) * 50 * (p - 0.5)
+  cubrir(m.el, m.tipo === 'video' ? 1 : escala, m.tipo === 'video' ? 0 : dx, m.tipo === 'video' ? 0 : dy, alfa)
+}
+function envolver(texto, maxAncho) {
+  const ps = palabras(texto), lineas = []; let l = ''
+  for (const p of ps) { const prueba = l ? l + ' ' + p : p; if (ctx2.measureText(prueba).width > maxAncho && l) { lineas.push(l); l = p } else l = prueba }
+  if (l) lineas.push(l)
+  return lineas
+}
+function cajaRedonda(x, y, w, h, r) { ctx2.beginPath(); ctx2.roundRect ? ctx2.roundRect(x, y, w, h, r) : ctx2.rect(x, y, w, h) }
+
+function grupoActual(marcas, t) {
+  // Grupos de hasta 4 palabras (o ~24 letras): se muestra el grupo de la palabra que suena.
+  const grupos = []; let g = []
+  for (const m of marcas) { if (g.length && (g.length >= 4 || g.map((x) => x.p).join(' ').length + m.p.length > 24)) { grupos.push(g); g = [] } g.push(m); if (/[.,;:!?]$/.test(m.p) && g.length >= 2) { grupos.push(g); g = [] } }
+  if (g.length) grupos.push(g)
+  return grupos.find((x) => t >= x[0].ini && t < x[x.length - 1].fin + 0.05) || null
+}
+
+function subtitulo(marcas, t) {
+  const g = grupoActual(marcas, t); if (!g) return
+  const pl = plantilla()
+  const fuente = pl === 'elegante' ? '700 76px "Playfair Display", serif' : pl === 'ficha' ? '800 66px Inter, sans-serif' : '400 84px "Archivo Black", Inter, sans-serif'
+  ctx2.font = fuente; ctx2.textBaseline = 'middle'
+  const texto = g.map((x) => x.p).join(' ')
+  const lineas = envolver(pl === 'clara' ? texto.toUpperCase() : texto, W - 160)
+  const alto = pl === 'ficha' ? 84 : 96, y0 = pl === 'elegante' ? 1500 : 1320
+  if (pl === 'elegante') { const gr = ctx2.createLinearGradient(0, y0 - 220, 0, H); gr.addColorStop(0, 'rgba(10,10,10,0)'); gr.addColorStop(0.35, 'rgba(10,10,10,.72)'); gr.addColorStop(1, 'rgba(10,10,10,.85)'); ctx2.fillStyle = gr; ctx2.fillRect(0, y0 - 220, W, H - y0 + 220) }
+  let k = 0
+  lineas.forEach((ln, li) => {
+    const y = y0 + li * alto, ancho = ctx2.measureText(ln).width
+    if (pl === 'ficha') { ctx2.fillStyle = 'rgba(255,255,255,.94)'; cajaRedonda(W / 2 - ancho / 2 - 28, y - alto / 2 - 4, ancho + 56, alto + 8, 18); ctx2.fill() }
+    let x = W / 2 - ancho / 2
+    for (const p of ln.split(' ')) {
+      const m = g[k++]; const activa = m && t >= m.ini && t < m.fin + 0.05
+      const w = ctx2.measureText(p + ' ').width
+      if (pl === 'clara') { ctx2.lineWidth = 14; ctx2.strokeStyle = '#000'; ctx2.lineJoin = 'round'; ctx2.strokeText(p, x, y); ctx2.fillStyle = activa ? '#ffd23f' : '#fff' }
+      else if (pl === 'elegante') ctx2.fillStyle = activa ? '#e9c98b' : '#f5efe3'
+      else ctx2.fillStyle = activa ? '#1f5f4a' : '#1d1d1b'
+      ctx2.fillText(p, x, y); x += w
+    }
+  })
+}
+
+function textoGrande(texto, y, opciones = {}) {
+  const pl = plantilla()
+  ctx2.font = pl === 'elegante' ? '700 88px "Playfair Display", serif' : '800 86px Inter, sans-serif'
+  ctx2.textBaseline = 'middle'
+  const lineas = envolver(texto, W - 180), alto = 104
+  const total = lineas.length * alto + 60, ancho = Math.max(...lineas.map((l) => ctx2.measureText(l).width)) + 90
+  ctx2.fillStyle = opciones.fondo || (pl === 'elegante' ? 'rgba(15,15,15,.78)' : pl === 'ficha' ? '#1f5f4a' : '#fff')
+  cajaRedonda(W / 2 - ancho / 2, y - total / 2, ancho, total, 28); ctx2.fill()
+  ctx2.fillStyle = opciones.color || (pl === 'clara' ? '#111' : '#fff')
+  lineas.forEach((l, i) => ctx2.fillText(l, W / 2 - ctx2.measureText(l).width / 2, y - total / 2 + 30 + alto / 2 + i * alto))
+}
+
+function cierre(alfa, frase) {
+  ctx2.globalAlpha = alfa
+  ctx2.fillStyle = 'rgba(8,8,8,.55)'; ctx2.fillRect(0, 0, W, H)
+  const pl = plantilla(), serif = pl === 'elegante'
+  ctx2.textBaseline = 'middle'
+  if (frase) { ctx2.font = serif ? '600 58px "Playfair Display", serif' : '600 54px Inter, sans-serif'; ctx2.fillStyle = '#fff'; envolver(frase, W - 200).slice(0, 4).forEach((l, k) => ctx2.fillText(l, W / 2 - ctx2.measureText(l).width / 2, 330 + k * 70)) }
+  let y = 700
+  if ($('mostrarPrecio').checked && proyecto.precio) {
+    ctx2.font = serif ? '700 150px "Playfair Display", serif' : '800 150px Inter, sans-serif'; ctx2.fillStyle = serif ? '#e9c98b' : '#fff'
+    ctx2.fillText(proyecto.precio, W / 2 - ctx2.measureText(proyecto.precio).width / 2, y); y += 150
+  }
+  if (proyecto.lugar) { ctx2.font = serif ? '600 64px "Playfair Display", serif' : '600 60px Inter, sans-serif'; ctx2.fillStyle = '#f2efe8'; for (const l of envolver(proyecto.lugar, W - 160)) { ctx2.fillText(l, W / 2 - ctx2.measureText(l).width / 2, y); y += 76 } }
+  if (proyecto.contacto) {
+    y += 40; ctx2.font = '600 54px Inter, sans-serif'
+    const lineas = envolver(proyecto.contacto, W - 220), ancho = Math.max(...lineas.map((l) => ctx2.measureText(l).width)) + 80
+    ctx2.fillStyle = pl === 'ficha' ? '#1f5f4a' : '#fff'; cajaRedonda(W / 2 - ancho / 2, y - 48, ancho, lineas.length * 70 + 26, 22); ctx2.fill()
+    ctx2.fillStyle = pl === 'ficha' ? '#fff' : '#111'; lineas.forEach((l, i) => ctx2.fillText(l, W / 2 - ctx2.measureText(l).width / 2, y + 2 + i * 70))
+  }
+  ctx2.globalAlpha = 1
+}
+
+function etiquetaFicha() {
+  if (plantilla() !== 'ficha' || (!proyecto.precio && !proyecto.lugar)) return
+  ctx2.font = '800 50px Inter, sans-serif'; ctx2.textBaseline = 'middle'
+  const t = [proyecto.precio, proyecto.lugar].filter(Boolean).join(' · ')
+  const w = Math.min(W - 120, ctx2.measureText(t).width + 60)
+  ctx2.fillStyle = '#1f5f4a'; cajaRedonda(60, 120, w, 90, 45); ctx2.fill()
+  ctx2.fillStyle = '#fff'; ctx2.save(); ctx2.beginPath(); ctx2.rect(60, 120, w - 20, 90); ctx2.clip(); ctx2.fillText(t, 90, 166); ctx2.restore()
+}
+
+let T = []
+const MOTION = ['plano', 'recorrido', 'cifras', 'comparativa']
+const esMotion = () => MOTION.includes(plantilla())
+let motor = null
+function armarMotor() {
+  const acento = document.querySelector('input[name=acento]:checked')?.value
+  const fotos = medios.filter((m) => m.tipo === 'imagen').map((m) => m.el)
+  // En el recorrido, las fotos van en el orden de las escenas (la que eligió en cada una).
+  const orden = proyecto.escenas.map((s) => medios[s.medio]).filter((m) => m && m.tipo === 'imagen').map((m) => m.el)
+  motor = MotorReel.crear({
+    estilo: plantilla(), acento, precio: $('mostrarPrecio').checked ? proyecto.precio : '', lugar: proyecto.lugar, contacto: proyecto.contacto,
+    ambientes: proyecto.ambientes || [], datos: proyecto.datos || [], compara: proyecto.compara,
+    escenas: proyecto.escenas.map((s, i) => ({ tipo: s.tipo, texto: s.texto, ini: T[i].ini, fin: T[i].fin, marcas: T[i].marcas })),
+  }, { fotos: orden.length ? orden : fotos })
+  return motor
+}
+document.querySelectorAll('input[name=plantilla], input[name=acento]').forEach((r) => r.addEventListener('change', () => listo()))
+function cuadro(t) {
+  if (esMotion()) { (motor || armarMotor()).dibujar(ctx2, t); return }
+  ctx2.fillStyle = '#000'; ctx2.fillRect(0, 0, W, H)
+  if (!T.length) return
+  let i = T.findIndex((x) => t < x.fin)
+  if (i < 0) i = T.length - 1
+  const e = T[i], local = t - e.ini, d = e.fin - e.ini
+  fondoEscena(i, local, d, 1)
+  // Fundido con la escena anterior.
+  if (i > 0 && local < FUNDIDO) { const a = T[i - 1]; ctx2.save(); fondoEscena(i - 1, a.fin - a.ini, a.fin - a.ini, 1 - local / FUNDIDO); ctx2.restore() }
+  const s = proyecto.escenas[i]
+  // Viñeta suave para que el texto se lea sobre cualquier foto.
+  const v = ctx2.createLinearGradient(0, H * 0.55, 0, H); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.35)'); ctx2.fillStyle = v; ctx2.fillRect(0, H * 0.55, W, H * 0.45)
+  if (s.tipo !== 'cierre') etiquetaFicha()
+  if (s.tipo === 'gancho') textoGrande(s.texto, 560)
+  if (s.tipo === 'cierre') cierre(Math.min(1, local / 0.5), s.texto)
+  else if (s.tipo !== 'gancho') subtitulo(e.marcas, t)
+}
+
+// ── Reproducir y grabar ──
+let corriendo = null
+function duracionTotal() { return T.length ? T[T.length - 1].fin : 0 }
+function listo() {
+  T = proyecto.escenas.length ? tiempos() : []
+  motor = T.length && esMotion() ? armarMotor() : null
+  if (motor && motor.estilo !== plantilla()) $('estadoRender').textContent = `Faltan datos para «${plantilla()}» en el guion: se usa «${motor.estilo}».`
+  const hay = T.length && (medios.length || (esMotion() && plantilla() !== 'recorrido'))
+  $('ver').disabled = !hay; $('descargar').disabled = !hay
+  $('duracion').textContent = T.length ? `Duración: ${duracionTotal().toFixed(1)} s` : ''
+  const sinVoz = proyecto.escenas.filter((s) => !s.voz).length
+  if (T.length && !audioTodo && sinVoz) $('estadoAudio').textContent = `${sinVoz} de ${proyecto.escenas.length} escenas sin voz grabada (saldrán solo con subtítulos y música).`
+  else if (!audioTodo) $('estadoAudio').textContent = T.length ? '✓ Todas las escenas tienen voz.' : ''
+  if (!corriendo) document.fonts.ready.then(() => cuadro(T.length ? Math.min(1.2, duracionTotal()) : 0))
+}
+
+async function reproducir(grabarVideo) {
+  if (corriendo) return
+  await document.fonts.ready
+  T = tiempos()
+  const ac = audioCtx(); await ac.resume()
+  const destino = ac.createMediaStreamDestination()
+  const salida = ac.createGain(); salida.connect(destino); salida.connect(ac.destination)
+  const t0 = ac.currentTime + 0.35, fuentes = []
+  const sonar = (buf, cuando, vol = 1, bucle = false, hasta = 0) => {
+    const s = ac.createBufferSource(); s.buffer = buf; s.loop = bucle
+    const g = ac.createGain(); g.gain.value = vol; s.connect(g).connect(salida); s.start(cuando); if (hasta) s.stop(hasta); fuentes.push(s)
+  }
+  if (audioTodo) sonar(audioTodo, t0)
+  else proyecto.escenas.forEach((s, i) => { if (s.voz) sonar(s.voz, t0 + T[i].ini) })
+  const total = duracionTotal()
+  if (musica) sonar(musica, t0, (+$('volMusica').value / 100) * 0.5, true, t0 + total)
+
+  let rec = null, trozos = [], tipo = ''
+  if (grabarVideo) {
+    const opciones = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+    tipo = opciones.find((x) => window.MediaRecorder && MediaRecorder.isTypeSupported(x)) || ''
+    const stream = new MediaStream([...lienzo.captureStream(FPS).getVideoTracks(), ...destino.stream.getAudioTracks()])
+    rec = new MediaRecorder(stream, { mimeType: tipo || undefined, videoBitsPerSecond: 10_000_000, audioBitsPerSecond: 160_000 })
+    rec.ondataavailable = (e) => e.data.size && trozos.push(e.data)
+    rec.start(500)
+  }
+  let videoActivo = null
+  corriendo = { parar: false }
+  $('ver').disabled = $('descargar').disabled = true; $('parar').hidden = false
+  $('fabrica').hidden = true
+  await new Promise((fin) => {
+    const paso = () => {
+      const t = ac.currentTime - t0
+      if (corriendo.parar || t > total) return fin()
+      const tt = Math.max(0, t)
+      const i = T.findIndex((x) => tt < x.fin), m = medios[proyecto.escenas[Math.max(0, i)]?.medio]
+      if (m && m.tipo === 'video' && videoActivo !== m.el) { videoActivo?.pause(); videoActivo = m.el; m.el.currentTime = 0; m.el.play().catch(() => {}) }
+      cuadro(tt)
+      $('progreso').style.width = `${Math.min(100, (tt / total) * 100)}%`
+      if (grabarVideo) $('estadoRender').textContent = `Grabando… ${tt.toFixed(0)} de ${total.toFixed(0)} s. No cambies de pestaña.`
+      requestAnimationFrame(paso)
+    }
+    requestAnimationFrame(paso)
+  })
+  videoActivo?.pause()
+  fuentes.forEach((s) => { try { s.stop() } catch {} })
+  const parado = corriendo.parar
+  corriendo = null; $('parar').hidden = true; listo()
+  if (rec) {
+    await new Promise((r) => { rec.onstop = r; rec.stop() })
+    if (parado) { $('estadoRender').textContent = 'Grabación detenida.'; return }
+    const ext = tipo.includes('mp4') ? 'mp4' : 'webm'
+    const blob = new Blob(trozos, { type: tipo || 'video/webm' })
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob)
+    a.download = `reel-${(proyecto.lugar || 'propiedad').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'propiedad'}.${ext}`
+    document.body.appendChild(a); a.click(); a.remove()
+    $('estadoRender').innerHTML = `<span class="ok">✓ Listo: ${a.download} (${(blob.size / 1e6).toFixed(1)} MB)</span>${ext === 'webm' ? ' · Tu navegador grabó en WEBM: Instagram y TikTok lo aceptan; si alguno no, usa Chrome o Edge actualizados para obtener MP4.' : ''}`
+    mostrarFabrica()
+  }
+}
+$('ver').onclick = () => reproducir(false)
+$('descargar').onclick = () => (esMotion() ? exportarCuadros() : reproducir(true))
+
+// ── Exportar motion graphics: cuadro por cuadro con el codificador del navegador (sin grabar la pantalla) ──
+async function mezclaAudio(total) {
+  const sr = 48000, off = new OfflineAudioContext(2, Math.ceil(total * sr), sr)
+  const sonar = (buf, cuando, vol = 1, bucle = false) => { const s = off.createBufferSource(); s.buffer = buf; s.loop = bucle; const g = off.createGain(); g.gain.value = vol; s.connect(g).connect(off.destination); s.start(cuando) }
+  if (audioTodo) sonar(audioTodo, 0)
+  else proyecto.escenas.forEach((s, i) => { if (s.voz) sonar(s.voz, T[i].ini) })
+  if (musica) sonar(musica, 0, (+$('volMusica').value / 100) * 0.5, true)
+  return off.startRendering()
+}
+async function exportarCuadros() {
+  if (corriendo) return
+  if (!window.VideoEncoder || !window.Mp4Muxer) { $('estadoRender').textContent = 'Tu navegador no codifica video cuadro por cuadro: se graba en tiempo real.'; return reproducir(true) }
+  await document.fonts.load('800 80px Inter'); await document.fonts.load('600 40px Inter'); await document.fonts.ready
+  T = tiempos(); armarMotor()
+  const total = duracionTotal(), cuadros = Math.ceil(total * FPS), inicio = performance.now()
+  const vconf = { codec: 'avc1.640028', width: W, height: H, bitrate: 8_000_000, framerate: FPS }
+  if (!(await VideoEncoder.isConfigSupported(vconf)).supported) { $('estadoRender').textContent = 'Tu navegador no tiene el codificador H.264: se graba en tiempo real.'; return reproducir(true) }
+  const hayAudio = audioTodo || musica || proyecto.escenas.some((s) => s.voz)
+  let aconf = null
+  if (hayAudio) for (const c of [{ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 }, { codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 }]) {
+    if (window.AudioEncoder && (await AudioEncoder.isConfigSupported(c)).supported) { aconf = c; break }
+  }
+  if (hayAudio && !aconf) { $('estadoRender').textContent = 'Tu navegador no codifica el audio: se graba en tiempo real.'; return reproducir(true) }
+  corriendo = { parar: false }
+  $('ver').disabled = $('descargar').disabled = true; $('parar').hidden = false; $('fabrica').hidden = true
+  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory',
+    video: { codec: 'avc', width: W, height: H, frameRate: FPS },
+    ...(aconf ? { audio: { codec: aconf.codec === 'opus' ? 'opus' : 'aac', numberOfChannels: 2, sampleRate: 48000 } } : {}) })
+  let fallo = null
+  const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { fallo = e } })
+  venc.configure(vconf)
+  try {
+    for (let f = 0; f < cuadros; f++) {
+      if (corriendo.parar || fallo) break
+      motor.dibujar(ctx2, f / FPS)
+      const vf = new VideoFrame(lienzo, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) })
+      venc.encode(vf, { keyFrame: f % (FPS * 2) === 0 }); vf.close()
+      if (venc.encodeQueueSize > 8) await new Promise((r) => venc.addEventListener('dequeue', r, { once: true }))
+      if (f % 10 === 0) { $('progreso').style.width = `${(f / cuadros) * 100}%`; $('estadoRender').textContent = `Armando el video… cuadro ${f} de ${cuadros}`; await new Promise((r) => setTimeout(r, 0)) }
+    }
+    await venc.flush()
+    if (aconf && !corriendo.parar && !fallo) {
+      $('estadoRender').textContent = 'Mezclando el audio…'
+      const buf = await mezclaAudio(total)
+      const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: (e) => { fallo = e } })
+      aenc.configure(aconf)
+      const L = buf.getChannelData(0), R = buf.getChannelData(1), paso = 4800
+      for (let i = 0; i < buf.length; i += paso) {
+        const n = Math.min(paso, buf.length - i), plano = new Float32Array(n * 2)
+        plano.set(L.subarray(i, i + n), 0); plano.set(R.subarray(i, i + n), n)
+        const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data: plano })
+        aenc.encode(ad); ad.close()
+      }
+      await aenc.flush()
+    }
+    if (fallo) throw fallo
+    if (corriendo.parar) { $('estadoRender').textContent = 'Detenido.'; return }
+    muxer.finalize()
+    const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' })
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob)
+    a.download = `reel-${(proyecto.lugar || 'propiedad').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'propiedad'}-${motor.estilo}.mp4`
+    document.body.appendChild(a); a.click(); a.remove()
+    const seg = (performance.now() - inicio) / 1000
+    window.__ultimoRender = { segundos: seg, cuadros, duracion: total, mb: blob.size / 1e6, audio: aconf?.codec || null }
+    $('progreso').style.width = '100%'
+    $('estadoRender').innerHTML = `<span class="ok">✓ Listo: ${a.download} (${(blob.size / 1e6).toFixed(1)} MB, ${total.toFixed(1)} s de video armados en ${seg.toFixed(0)} s)</span>${aconf?.codec === 'opus' ? ' · El audio salió en Opus: si una red no lo acepta, usa Chrome o Edge actualizados.' : ''}`
+    mostrarFabrica()
+  } catch (e) {
+    $('estadoRender').textContent = 'No se pudo armar el video: ' + (e?.message || e) + '. Prueba con Chrome o Edge actualizados.'
+  } finally {
+    try { venc.close() } catch {}
+    corriendo = null; $('parar').hidden = true; listo()
+  }
+}
+$('parar').onclick = () => { if (corriendo) corriendo.parar = true }
+
+function mostrarFabrica() {
+  const tieneWa = /^\d{9,15}$/.test(WHATSAPP), tienePalabra = /^[A-Z0-9Ñ]{2,20}$/.test(PALABRA)
+  if (!tieneWa) return
+  const texto = tienePalabra ? PALABRA : 'Quiero la fábrica de reels'
+  $('ctaFabrica').innerHTML = `${tienePalabra ? `Escribe <b>${PALABRA}</b>` : 'Escríbenos'} al WhatsApp de AiUDA: <a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">wa.me/${WHATSAPP}</a>`
+  $('fabrica').hidden = false
+}
+listo()
+</script>
+</body>
+</html>

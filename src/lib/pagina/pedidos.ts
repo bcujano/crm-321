@@ -8,6 +8,8 @@
 //  · encargo  — se cobra y se abre el encargo en el sistema (ebook en el Estudio, reels); Byron lo produce,
 //               lo aprueba y lo entrega con su enlace desde Mi página → Compras. Nada sale sin su «dale».
 
+import { KIT_REELS } from '@/lib/kit-reels/kit'
+
 export type Entrega = 'auto' | 'revision' | 'encargo'
 export type TipoCampo = 'texto' | 'largo' | 'numero' | 'opciones' | 'parroquia' | 'si_no'
 export interface Campo {
@@ -98,6 +100,8 @@ export const PRODUCTOS: Record<string, Producto> = {
       { id: 'marca', tipo: 'texto', es: 'Marca o cuenta de Instagram (opcional)', en: 'Brand or Instagram account (optional)' },
     ],
   },
+  // Kit Reels Inmo IA (lib/kit-reels): sin formulario; después del pago la persona elige la versión A o B, una sola vez.
+  [KIT_REELS]: { entrega: 'auto', campos: [] },
 }
 
 /** Precio de la lista de lotes: el publicado cubre el mínimo y cada lote extra suma su parte. */

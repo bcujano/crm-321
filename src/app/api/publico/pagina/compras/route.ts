@@ -6,6 +6,7 @@ import { visitanteDelPase } from '@/lib/pagina/acceso'
 import { enlaceArchivo } from '@/lib/pagina/compras'
 import { leerCatalogo } from '@/lib/pagina/servidor'
 import { AGENDABLES, citasDe } from '@/lib/pagina/agenda'
+import { KIT_REELS, versionElegida } from '@/lib/kit-reels/kit'
 
 /** Fechas ya agendadas y cuántas sesiones faltan por elegir (la mentoría tiene 6; el diagnóstico y la visita, 1). */
 function sesionesDe(codigo: string, detalle: Record<string, unknown> | null) {
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
   const catalogo = await leerCatalogo(false)
   const compras = await Promise.all((data || []).map(async (c) => {
     const item = catalogo.find((x) => x.codigo === c.codigo)
-    return { ...c, archivo: undefined, detalle: undefined, ...sesionesDe(c.codigo, c.detalle), nombre_es: item?.nombre_es || c.codigo, nombre_en: item?.nombre_en || item?.nombre_es || c.codigo, descarga: c.estado === 'entregado' ? await enlaceArchivo(c.archivo) : null }
+    return { ...c, archivo: undefined, detalle: undefined, ...sesionesDe(c.codigo, c.detalle), version_kit: c.codigo === KIT_REELS ? versionElegida(c.detalle) : null, nombre_es: item?.nombre_es || c.codigo, nombre_en: item?.nombre_en || item?.nombre_es || c.codigo, descarga: c.estado === 'entregado' ? await enlaceArchivo(c.archivo) : null }
   }))
   return NextResponse.json({ compras })
 }
