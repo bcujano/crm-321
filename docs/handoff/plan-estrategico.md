@@ -16,7 +16,7 @@
   aprobar el catálogo, hay que corregir REELS.
 - Turnos desde el 22-nov: AiUDA 9 reels y 1 carrusel (kit 6 y 1), Byron 7 y 1 (kit 3 y 1). Plan Ultra: 53 % el 20-nov, con un ritmo de ≈ 87 % de
   la semana (dentro del tope).
-- **Historias (1 al día en Byron y AiUDA) no son de CONTENIDO:** la orden se mandó por mensaje a la sesión de historias (`historias-ig-fb`, 20-nov). Diorama nocturno sigue en 321 porque el plan no pasa del tope.
+- **Historias de Byron y AiUDA: anulado.** No hay ninguna en la cola (todas las del 20 al 28-nov son de 321), y la producción continua no hace historias. Agregar un turno de historia con KIT sería construir algo nuevo: no se ordena (D4). El cupo útil ya pasó a reels. Se le avisó a la sesión de historias.
 - El 21-nov ya estaba producido con las palabras anteriores. **Recomendación:** dejarlo salir, porque cada pieza ya lleva una palabra registrada,
   y medir el cambio desde el 22-nov. Lo decide Byron.
 
