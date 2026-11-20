@@ -64,12 +64,14 @@ export function prepararParaClaude(system: string | undefined, mensajes: Mensaje
 }
 
 async function llamarClaude(modelo: string, system: string, messages: { role: string; content: string }[], maxTokens: number, timeoutMs: number) {
+  // Caché de las instrucciones: dentro de la misma conversación (turnos a minutos) se cobran al 10 %.
+  const sistema = [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }]
   const pedir = (sinPensar: boolean) => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify(sinPensar
-      ? { model: modelo, max_tokens: maxTokens, system, messages, thinking: { type: 'disabled' } }
-      : { model: modelo, max_tokens: maxTokens + 2000, system, messages, output_config: { effort: 'low' } }),
+      ? { model: modelo, max_tokens: maxTokens, system: sistema, messages, thinking: { type: 'disabled' } }
+      : { model: modelo, max_tokens: maxTokens + 2000, system: sistema, messages, output_config: { effort: 'low' } }),
     signal: AbortSignal.timeout(timeoutMs),
   })
   let r = await pedir(true)
@@ -80,7 +82,10 @@ async function llamarClaude(modelo: string, system: string, messages: { role: st
   if (j.stop_reason === 'refusal') throw new Error('Claude rechazó responder')
   const texto = (j.content || []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('').trim()
   if (!texto) throw new Error(`Claude sin texto (${j.stop_reason || '?'})`)
-  return { texto, entrada: Number(j.usage?.input_tokens || 0), salida: Number(j.usage?.output_tokens || 0) }
+  // Lo leído del caché cuesta 0,1× y lo escrito 1,25×: se cuenta como tokens de entrada equivalentes, para que el costo sea el real.
+  const u = j.usage || {}
+  const entrada = Math.round(Number(u.input_tokens || 0) + Number(u.cache_creation_input_tokens || 0) * 1.25 + Number(u.cache_read_input_tokens || 0) * 0.1)
+  return { texto, entrada, salida: Number(u.output_tokens || 0) }
 }
 
 async function llamarOpenAI(modelo: string, system: string | undefined, mensajes: MensajeIA[], o: { json?: boolean; maxTokens: number; temperature?: number; timeoutMs: number }) {
