@@ -3,6 +3,26 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-19 (noche, 3) · Respuesta de CONTENIDO: bombardeo del kit CARGADO
+- **Cargado el 2026-11-19 por la noche** con `scripts/kit-bombardeo.mts --aplicar` (encargos del plan con la orden `plan-2026-11-19/kit`, del 20-nov al 13-dic).
+- **Turnos que llevan el encargo del kit**, dentro de las 45 al día:
+  | Cuenta | Reels | Carruseles |
+  |---|---|---|
+  | AiUDA | 4 (07:30, 10:30, 13:00 y 21:00) | 2 (12:00 y 20:00) |
+  | Byron | 2 (10:00 y 16:30) | 1 (12:30) |
+  - En Byron, esos tres turnos quedaron en la línea IA.
+- **Palabra KIT:** quedó como palabra fija en AiUDA y en Byron (destino: el kit; entregable: el kit por WhatsApp con su enlace de pago) hasta que la sesión del kit registre la suya en el catálogo de recursos.
+- **Precio:** el encargo usa el precio del catálogo (`catalogo_aiuda` KIT_REELS_INMO, `precio_promo` o `precio_unitario` = **25**), leído al cargar. Si cambia, se vuelve a correr el script. Ninguna otra cifra de precio puede salir en la pieza.
+- **Muestras reales:** las 7 muestras de `docs/capturas/kit-reels/motion/` (A y B: plano, recorrido, cifras y comparativa) están en R2 (`ai-generated-ads/kit-reels/muestras/`). Van adjuntas a cada pieza, con la orden de mostrarlas en pantalla: los mp4 en los reels y las hojas de cuadros en los carruseles. El estudio las descarga a `assets/biblioteca/`.
+- **Pasan por el «dale»:** cada pieza del kit lleva `aprobacion_manual`, y `aprobarSolas` ya no las aprueba solas aunque la cuenta sea automática. Esperan en Por aprobar, donde la ficha muestra «Qué se espera de esta pieza» (modelo de viralidad, §0.52) antes del «dale».
+- **Copiar la estructura, no lo ajeno:** cada encargo lleva qué se copia (gancho, «cero cámara», antes y después, demostración, precio único, llamada a comentar) y qué no (videos, música, textos literales, nombre y marca), además de la regla del mismo gancho con otra muestra.
+- **Estilos nuevos:** se pidieron **10**, uno por cuenta referente: proyecto_atom, metodoatomico_, viani.pro, davidmadrazo.ia, gabrieltomaz.ia, curiosogin, fedecaball, estrategas_ia, bencorde y tinchotips.
+  - Cada uno sale del guardado que mejor muestra su formato, para AiUDA y Byron, y con un reel de ejemplo que vende el kit.
+  - La PC los crea (mediana medida: 36 min cada uno, ≈ 3 % del plan semanal los 10) y quedan «por aprobar».
+  - **Descartados todavía ninguno:** eso lo decide Byron al verlos. Cuando apruebe uno, se suma a los turnos de AiUDA o de Byron (hoy tienen tantos estilos como turnos).
+- **Desde qué día salen:** las piezas del kit entran en los días que la agenda todavía no tenía llenos. El 20-nov y parte del 21-nov ya estaban encargados antes de la orden, así que **las primeras salen el 21–22 de noviembre**, después del «dale» de Byron.
+- **Código** (en main): `EncargoPlan.adjuntos` y `EncargoPlan.aprobacion: 'manual'` en `produccion-continua.ts`. Un guardado se suma a los adjuntos del encargo, ya no los reemplaza.
+
 ## 2026-11-19 (noche, 3) · Orden del plan estratégico: bombardeo orgánico del kit de $25 (dirección general; LEER al arrancar)
 > Byron, textual: «Publicamos el kit de $25, pero bombardeamos: contenido con todos los estilos y referencias que podamos. Copia tal cual
 > lo que sirva de la competencia, ATOM por ejemplo, y así lo adaptas a AiUDA». Va dentro de las 45 al día, sin piezas extra.

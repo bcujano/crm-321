@@ -48,7 +48,11 @@ export interface PalabraDestino { palabra: string; destino: string; entregable?:
 /** Encargo del plan estratégico (2026-11-16). Vale entre `desde` y `hasta` (YYYY-MM-DD de Quito), en los turnos de esa `hora`/`tipo` (sin el
  *  campo, todos). `fechas`: solo esos días; si no, 1 de cada `cada` días contados desde `desde` (1 = todos). `estilo`: ese estilo aprobado
  *  en vez del de la rotación. `texto`: lo que la pieza tiene que hacer; manda sobre el tema libre. */
-export interface EncargoPlan { desde: string; hasta: string; hora?: string; tipo?: 'reel' | 'carrusel'; fechas?: string[]; cada?: number; estilo?: string; texto?: string; orden?: string }
+export interface EncargoPlan { desde: string; hasta: string; hora?: string; tipo?: 'reel' | 'carrusel'; fechas?: string[]; cada?: number; estilo?: string; texto?: string; orden?: string
+  // Material que la pieza debe mostrar (kit de $25, 2026-11-19: reels reales hechos con el kit); el motor los descarga a assets/biblioteca/
+  adjuntos?: { tipo: string; nombre: string; url: string; texto?: string }[]
+  // 'manual': la pieza espera el «dale» de Byron aunque la cuenta tenga aprobación automática (lo que vende un producto)
+  aprobacion?: 'manual' }
 /** El encargo del plan que le toca a un turno de un día, o null. */
 export function encargoDelPlan(plan: EncargoPlan[] | undefined, dia: string, t: Pick<TurnoProduccion, 'hora' | 'tipo'>): EncargoPlan | null {
   for (const e of plan || []) {
@@ -220,7 +224,8 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           ((fc) => fc ? `FECHA DEL AÑO CERCANA: ${fc.f.nombre} (${fc.f.fecha}, ${fc.faltan === 0 ? 'es hoy' : fc.faltan === 1 ? 'es mañana' : `faltan ${fc.faltan} días`}).${fc.f.enfoque ? ` ${fc.f.enfoque}` : ''} Úsala como ángulo si encaja con el público; si la marca tiene una campaña de esa fecha, alinéate con ella y no inventes ofertas.` : '')(fechaCercana(pr.fechas, diaQuito(cuando.getTime()), kTurno)),
           deturno ? `PIEZA DE PRUEBA DEL ESTILO (${(pruebas.get(deturno) || 1)} de ${PRUEBAS_POR_ESTILO}): se mide para decidir si el estilo se queda, se optimiza o se archiva. Hazla con todo.` : '',
           contextoMarca(m, linea, temasHechos)].filter(Boolean).join('\n')
-        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}) }
+        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}),
+          ...(encargo?.adjuntos?.length ? { adjuntos: encargo.adjuntos } : {}), ...(encargo?.aprobacion === 'manual' ? { aprobacion_manual: true } : {}) }
         // Guardados de Instagram (Byron, 2026-11-08): si hay uno sin usar que le sirve a esta cuenta, la pieza lo recrea con su estilo y su voz
         const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
         // Radar con el mismo peso (Byron, 2026-11-11): un turno toma primero un guardado y el siguiente primero una idea del Radar; si una
@@ -230,7 +235,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         let idea = radarPrimero ? siguienteIdeaRadar(ideasRadar, t.tipo, radarUsadas) : null
         const g = idea ? null : await buscarGuardado()
         if (!g && !idea) idea = siguienteIdeaRadar(ideasRadar, t.tipo, radarUsadas)
-        if (g) Object.assign(p, { adjuntos: [adjuntoDeGuardado(g)], recrear_referencia: true, guardado_id: g.id })
+        if (g) Object.assign(p, { adjuntos: [...((p.adjuntos as unknown[]) || []), adjuntoDeGuardado(g)], recrear_referencia: true, guardado_id: g.id })
         // Tema y dibujo alineados (Byron, 2026-11-11: «si el tema y el estilo se alinean con mis marcas, ¿lo vuelves a diluir?»): si ya hay un
         // estilo aprobado sacado de la cuenta del guardado, la pieza usa ESE estilo, no el de la rotación.
         const estiloRef = g && g.tema !== 'otro' ? estiloDeCuenta.get(g.cuenta.toLowerCase()) : undefined
@@ -270,7 +275,7 @@ export async function aprobarSolas(db: Db): Promise<{ aprobadas: number }> {
   if (!cuentas.length) return { aprobadas: 0 }
   // Un reel que salió con la plantilla de respaldo (sin el agente: `aviso_motor`) no se aprueba solo (Byron, 2026-11-16: «¿salieron sin Claude?»)
   const { data: piezas } = await db.from('publicaciones_programadas').select('id').eq('estado', 'por_aprobar').in('parametros->>cuenta_ig', cuentas)
-    .is('generacion->estudio->>aviso_motor', null).limit(50)
+    .is('generacion->estudio->>aviso_motor', null).is('parametros->>aprobacion_manual', null).limit(50)
   const ids = ((piezas || []) as { id: string }[]).map((p) => p.id)
   if (!ids.length) return { aprobadas: 0 }
   const ahora = new Date().toISOString()
