@@ -4,7 +4,7 @@
 // Desde 2026-11-11 atiende todo privado de 321: quien escribe sin haber comentado nace como lead en su primer mensaje.
 import { after } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
-import { avisarSiToca } from '@/lib/aviso-ia'
+import { avisarSiToca, instruccionPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
 import { EMPRESA } from '@/lib/empresa'
 import { chatIA } from '@/lib/ia-chat'
 import { createActivity, detectServiceType, findLeadByPhone, upsertLeadByPhone } from '@/lib/leads-service'
@@ -137,7 +137,7 @@ export async function atenderPrivado(a: { red: Red; deId: string; texto: string;
   let crudo = ''
   try {
     const r = await chatIA({ modulo: 'setter_redes', nivel: 'capaz', json: true, maxTokens: 700, temperature: 0.4, openaiModelo: process.env.SETTER_REDES_MODELO || 'gpt-4.1', timeoutMs: 40000, extra: { accion: `conv:${lead.id.slice(0, 8)}` },
-      system: `${INSTRUCCIONES}\n\nFECHA (Quito): ${new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'full', timeStyle: 'short' }).format(new Date())}\n\nDATOS DEL SISTEMA (también llamados DATOS DEL CRM):\n${datos}`,
+      system: `${INSTRUCCIONES}\n\nFECHA (Quito): ${new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'full', timeStyle: 'short' }).format(new Date())}\n\nDATOS DEL SISTEMA (también llamados DATOS DEL CRM):\n${datos}${await tocaAvisoIA(`redes_${a.red}`, lead.id).catch(() => false) ? `\n\n${instruccionPresentacionIA(EMPRESA.marca)} (Aquí la respuesta va dentro del campo "respuesta" del JSON.)` : ''}`,
       mensajes: [...historial.slice(-12), { role: 'user', content: a.texto.slice(0, 1000) }] })
     crudo = r.texto
   } catch (e) {

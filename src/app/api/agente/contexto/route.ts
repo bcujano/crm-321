@@ -13,6 +13,8 @@ import { bloqueBonos, bloqueCondiciones } from '@/lib/bonos-agente'
 import { bloquePalabra, detectarPalabra } from '@/lib/palabras-whatsapp'
 import { listaDePrecios } from '@/lib/precios/servidor'
 import { SERVICIO_DE_FAMILIA } from '@/lib/clasificacion'
+import { clavePersona, instruccionPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
+import { EMPRESA } from '@/lib/empresa'
 
 function secretoValido(request: NextRequest) {
   const s = request.headers.get('x-webhook-secret') || ''
@@ -45,6 +47,10 @@ ${bloquePalabra(palabra, Date.now(), precios)}`
           .eq('id', hist.lead_id).in('familia', ['sin_clasificar', palabra.familia]).then(() => undefined, () => undefined)
       }
     }
+    // Primer mensaje de la conversación: el agente se presenta como el asistente IA de 321 (Byron, 19-nov). El supervisor pone la firma si no lo dijo.
+    if (b.telefono && await tocaAvisoIA('whatsapp_321', clavePersona({ telefono: String(b.telefono) })).catch(() => false)) ctx.instrucciones += `
+
+${instruccionPresentacionIA(EMPRESA.marca)}`
     return NextResponse.json(hist ? { ...ctx, historial_seguimiento: hist.texto, lead: { id: hist.lead_id, nombre: hist.nombre, etapa: hist.etapa, proyecto: hist.proyecto, no_contactar: hist.no_contactar } } : ctx)
   } catch (e) {
     // Si el CRM falla, el agente sigue atendiendo sin precios: mejor ofrecer cotizar que inventar.

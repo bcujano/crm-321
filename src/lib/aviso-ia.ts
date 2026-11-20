@@ -1,10 +1,21 @@
-// Aviso de IA (Política de Uso de Anthropic, vigente desde el 12-nov-2026; orden de dirección general del 19-nov): quien conversa con un
-// agente sabe desde el primer mensaje que le responde una inteligencia artificial. Es un control fijo del sistema, no una instrucción
-// al modelo: la primera respuesta del agente a cada persona (o la primera tras 30 días sin hablar) lleva una firma corta al final.
+// Aviso de IA (Política de Uso de Anthropic, vigente desde el 12-nov-2026). Byron, 19-nov: «que diga que es una IA pero sin asustar…
+// estamos a la vanguardia, soy el asistente IA de la empresa; mi objetivo contigo es saber si estás en etapa de darnos tu dinero y si
+// nosotros somos la opción correcta… No quiero que sea una plantilla». Dos capas:
+// 1. `instruccionPresentacionIA`: en el primer mensaje de cada conversación el agente recibe QUÉ comunicar y lo dice con sus palabras.
+// 2. Respaldo fijo (`avisarSiToca`): si esa primera respuesta no dice que es una IA, se agrega una firma corta al final.
+// La primera respuesta = la primera a esa persona por ese canal, o la primera tras 30 días sin hablar.
 // Nunca en mensajes escritos por una persona ni en seguimientos programados (esos no son el inicio de una conversación).
 import { getServiceClient } from '@/lib/supabase'
 
 const VIGENCIA_DIAS = 30
+
+/** Qué debe comunicar el primer mensaje. No es un texto fijo: el modelo lo dice a su manera, en el tono de la persona. */
+export function instruccionPresentacionIA(marca: string) {
+  return `PRIMER MENSAJE DE ESTA CONVERSACIÓN (obligatorio en esta respuesta): preséntate como el asistente de inteligencia artificial (IA) de ${marca}. Con tus propias palabras, adaptado al tono de la persona y a lo que escribió, sin plantilla, transmite esta idea: en ${marca} estamos a la vanguardia y por eso le atiende su asistente con IA; tu objetivo es entender si está en etapa de invertir en su idea, proyecto o empresa, y si ${marca} es la opción correcta para eso. Dilo directo, con respeto y con naturalidad: sin pedir disculpas, sin sonar a robot, sin asustar y sin sonar agresivo con el dinero. Una o dos frases, y en la misma respuesta atiende lo que escribió. Las palabras «IA» o «inteligencia artificial» deben aparecer.`
+}
+
+/** ¿La respuesta ya dice que es una IA? */
+export const DICE_IA = /(^|[^\p{L}])(IA|I\.A\.|[Ii]nteligencia [Aa]rtificial)(?![\p{L}])/u
 
 /** La firma que se agrega. `marca` es el nombre corto (321, AiUDA). */
 export function firmaIA(marca: string) {
@@ -13,7 +24,7 @@ export function firmaIA(marca: string) {
 
 export function conFirmaIA(texto: string, marca: string) {
   const t = texto.trim()
-  if (!t || /inteligencia artificial de /i.test(t.slice(-80))) return t
+  if (!t || DICE_IA.test(t)) return t
   return `${t}\n\n${firmaIA(marca)}`
 }
 
@@ -39,7 +50,7 @@ export async function anotarAvisoIA(canal: string, clave: string | null) {
   await getServiceClient().from('trazas').insert({ entidad: 'aviso_ia', entidad_id: clave, evento: canal, actor: 'sistema', detalle: {} }).then(() => undefined, () => undefined)
 }
 
-/** Atajo: agrega la firma si toca y lo anota. Devuelve el texto final. */
+/** Respaldo: si toca y la respuesta no dijo que es una IA, agrega la firma. Anota el aviso. Devuelve el texto final. */
 export async function avisarSiToca(texto: string, o: { canal: string; marca: string; leadId?: string | null; telefono?: string | null; deId?: string | null; probar?: boolean }) {
   if (!texto.trim()) return texto
   const clave = clavePersona(o)

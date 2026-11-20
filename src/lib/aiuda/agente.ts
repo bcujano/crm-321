@@ -4,6 +4,7 @@
 // este agente nunca atiende a un lead de 321, y el de 321 nunca a uno de AiUDA. Las citas van al mismo calendario de Byron y a `citas`.
 import { getServiceClient } from '@/lib/supabase'
 import { chatIA } from '@/lib/ia-chat'
+import { clavePersona, instruccionPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
 import { lineaDeLead, puedeAtender } from '@/lib/clasificacion'
 import { createActivity } from '@/lib/leads-service'
 import { aplicarBaja, aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
@@ -187,7 +188,7 @@ async function setter(p: Entrada, existente: Lead | null, tel: string): Promise<
   let crudo = ''
   try {
     const r = await chatIA({ modulo: 'aiuda_agente', nivel: 'capaz', json: true, maxTokens: 600, temperature: 0.3, openaiModelo: MODELO, timeoutMs: 40000, extra: { accion: `conv:${lead.id.slice(0, 8)}` },
-      system: `${(cliente ? instruccionesClienteAiuda : instruccionesAiuda)(marca.nombre, anfitrion)}\n\nDATOS DEL SISTEMA:\n${datos}`,
+      system: `${(cliente ? instruccionesClienteAiuda : instruccionesAiuda)(marca.nombre, anfitrion)}\n\nDATOS DEL SISTEMA:\n${datos}${!cliente && await tocaAvisoIA('whatsapp_aiuda', clavePersona({ telefono: p.telefono })).catch(() => false) ? `\n\n${instruccionPresentacionIA(marca.nombre)}` : ''}`,
       mensajes: [...historial.slice(-12), { role: 'user', content: texto.slice(0, 1500) }] })
     crudo = r.texto
   } catch (e) {

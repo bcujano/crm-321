@@ -32,3 +32,14 @@ describe('costo y aviso de IA', () => {
     expect(clavePersona({ telefono: '+593 99 972 7747' })).toBe('tel:999727747')
   })
 })
+
+describe('presentación como IA', () => {
+  it('no pone la firma si el agente ya dijo que es una IA', async () => {
+    const { DICE_IA, conFirmaIA: firma } = await import('@/lib/aviso-ia')
+    expect(DICE_IA.test('Hola, soy el asistente de IA de 321.')).toBe(true)
+    expect(DICE_IA.test('Trabajamos con inteligencia artificial')).toBe(true)
+    expect(DICE_IA.test('Hola, ¿en qué ciudad sería tu proyecto?')).toBe(false)
+    expect(DICE_IA.test('La idea es buena')).toBe(false)
+    expect(firma('Soy el asistente IA de AiUDA.', 'AiUDA')).toBe('Soy el asistente IA de AiUDA.')
+  })
+})

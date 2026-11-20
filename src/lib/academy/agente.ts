@@ -1,6 +1,7 @@
 import { after } from 'next/server'
 import { programarBienvenida } from './bienvenida'
 import { chatIA } from '@/lib/ia-chat'
+import { clavePersona, instruccionPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
 import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, madurezMaximaDe, madurezMinimaDe } from './diagnostico'
 import { guardarDiagnostico, preguntasDelCurso } from './guardar-diagnostico'
 import { confirmarGratis } from './pagos'
@@ -243,7 +244,7 @@ Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":"","diag
   let r: { respuesta?: string; necesita_humano?: boolean; motivo?: string; diagnostico?: Record<string, unknown> | null; servicios?: boolean }
   try {
     const res = await chatIA({ modulo: 'academy_agente', nivel: 'rapido', json: true, maxTokens: 900, temperature: 0.3, openaiModelo: MODELO, timeoutMs: 45000, extra: { accion: `conv:${lead.id.slice(0, 8)}` },
-      system: sistema, mensajes: [...historial, { role: 'user', content: p.texto }] })
+      system: `${sistema}${await tocaAvisoIA('whatsapp_aiuda', clavePersona({ telefono: p.telefono })).catch(() => false) ? `\n\n${instruccionPresentacionIA(marca.nombre)} (Aquí la respuesta va dentro del campo "respuesta" del JSON.)` : ''}`, mensajes: [...historial, { role: 'user', content: p.texto }] })
     r = JSON.parse(res.texto)
   } catch (e) {
     return await escalar(lead, p.texto, `Falló la IA: ${e instanceof Error ? e.message : 'error'}`)

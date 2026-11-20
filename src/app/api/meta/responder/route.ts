@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { chatIA } from '@/lib/ia-chat'
+import { anotarAvisoIA, instruccionPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
 import { clienteDeOServicio } from '@/lib/cliente-empresa'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { notificar } from '@/lib/notificar'
@@ -186,9 +187,15 @@ export async function POST(request: NextRequest) {
   const { max, mensajes } = referente ? mensajesReferente(marca, { texto, nombre: String(b.nombre || ''), publicacion }, dueno)
     : mensajesIA(marca, { canal, texto, nombre: String(b.nombre || ''), publicacion }, marcas.filter((m) => m.id !== marca.id && m.empresa_id === marca.empresa_id))
   let crudo = ''
+  let primeraIA = false
   try {
-    const r = await chatIA({ modulo: 'redes_responder', nivel: 'rapido', maxTokens: 220, temperature: referente && !dueno ? 0.9 : 0.7, openaiModelo: MODELO(), timeoutMs: 30000, mensajes })
+    // Primer contacto de esa persona con esta marca: se presenta como su asistente IA (Byron, 19-nov). No con referentes.
+    const clavePersona = !referente && b.nombre ? `${marca.id}:${String(b.nombre).toLowerCase()}` : null
+    primeraIA = !!clavePersona && await tocaAvisoIA('redes_responder', clavePersona).catch(() => false)
+    const r = await chatIA({ modulo: 'redes_responder', nivel: 'rapido', maxTokens: primeraIA ? 320 : 220, temperature: referente && !dueno ? 0.9 : 0.7, openaiModelo: MODELO(), timeoutMs: 30000,
+      mensajes: primeraIA ? [...mensajes, { role: 'system', content: instruccionPresentacionIA(marca.nombre) }] : mensajes })
     crudo = r.texto
+    if (primeraIA && !probar) await anotarAvisoIA('redes_responder', clavePersona)
   } catch (e) {
     await traza(db, marca, 'fallo', { canal, texto, error: `IA: ${(e as Error).message}` })
     // Sin IA nadie le contesta: se avisa para responder a mano (2026-11-18, OpenAI sin créditos y el comentario quedó sin respuesta ni aviso)
