@@ -46,7 +46,7 @@
 - **Siguen con OpenAI** (fallarán mientras no haya crédito): «OpenAI Vision», que describe las imágenes que mandan, y «Transcribir Audio» (Whisper). Pasar Vision a Claude es el mismo cambio; el audio no tiene equivalente en Claude.
 - **No se escribió a Cristian, Marcelo ni Francisco.**
 
-**Agente de redes (`api/meta/responder`):** pasa a Sonnet 5.5, aprobado por Byron. Con lo medido, un comentario cuesta unos $0,005, frente a $0,0003 con Haiku; con el volumen actual son centavos al mes.
+**Agente de redes (`api/meta/responder`):** se pasó a Sonnet (c13c6fae) y **se volvió a Haiku**: dirección general corrigió que Byron no lo había aprobado. La pregunta sigue abierta: con Sonnet, un comentario cuesta unos $0,005, frente a $0,0003 con Haiku.
 
 ## 2026-11-19 (8) — Presentación como asistente IA, como la pidió Byron (3a3fc540, 505559ff)
 

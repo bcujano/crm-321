@@ -192,7 +192,7 @@ export async function POST(request: NextRequest) {
     // Primer contacto de esa persona con esta marca: se presenta como su asistente IA (Byron, 19-nov). No con referentes.
     const clavePersona = !referente && b.nombre ? `${marca.id}:${String(b.nombre).toLowerCase()}` : null
     primeraIA = !!clavePersona && await tocaAvisoIA('redes_responder', clavePersona).catch(() => false)
-    const r = await chatIA({ modulo: 'redes_responder', nivel: 'capaz', maxTokens: primeraIA ? 320 : 220, temperature: referente && !dueno ? 0.9 : 0.7, openaiModelo: MODELO(), timeoutMs: 30000,
+    const r = await chatIA({ modulo: 'redes_responder', nivel: 'rapido', maxTokens: primeraIA ? 320 : 220, temperature: referente && !dueno ? 0.9 : 0.7, openaiModelo: MODELO(), timeoutMs: 30000,
       mensajes: primeraIA ? [...mensajes, { role: 'system', content: instruccionPresentacionIA(marca.nombre) }] : mensajes })
     crudo = r.texto
     if (primeraIA && !probar) await anotarAvisoIA('redes_responder', clavePersona)
