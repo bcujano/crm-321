@@ -3,6 +3,13 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## Ajuste a la orden de publicar en todas las redes (2026-11-19, Byron aprobó vía dirección general; LEER con la orden de abajo)
+- Volumen aprobado: **45 al día desde ya** (321 20 · AiUDA 14 · Byron 11), luego 55 con clips y yapping.
+- **Alerta del dashboard** (manda sobre el punto 5 de abajo): se marca cuando el **alcance total de una cuenta** o las **conversaciones
+  por palabra clave** caen más de un 30 % durante 7 días, comparado con los 7 días anteriores. El alcance por pieza se muestra, pero no
+  dispara la alerta: sirve para cortar estilos. Va en el dashboard, no en la campana.
+- Mostrar también el **% de uso semanal del plan Ultra** si se puede leer sin Claude. Si no se puede, se escribe «sin dato» y lo anota CONTENIDO.
+
 ## Orden del plan estratégico: publicar en todas las redes (2026-11-19, dirección general; LEER si tocas publicación, Zernio, YouTube o límites)
 > De `plan-estrategico.md` §«2026-11-19 (noche, 2)». Meta: unas 55 publicaciones al día entre las tres cuentas, y cada pieza original en
 > todas las redes de su cuenta. Entra en D4 por orden de dirección general.

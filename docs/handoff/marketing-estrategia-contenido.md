@@ -3,6 +3,24 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-19 (noche, 2) · Orden del plan estratégico: CARGAR 45 al día (Byron aprobó: «Sí, 45 y luego 55»; LEER al arrancar)
+> Manda sobre el punto 1 de la orden de volumen de abajo. Vía dirección general. $0: no se pide nada por API.
+1. **Cargar desde ya 45 al día** en los turnos (`produccion.turnos`) y en el plan de cada marca:
+   | Cuenta | Reels | Carruseles | Clips o yapping | Total |
+   |---|---|---|---|---|
+   | 321 | 9 | 6 | 5 | 20 |
+   | AiUDA | 6 | 4 | 4 | 14 |
+   | Byron | 5 | 3 | 3 | 11 |
+   | **Total** | **20** | **13** | **12** | **45** |
+   Las noticias cuentan dentro de los reels y carruseles de 321 y de AiUDA. Los estilos cortados no se usan. Un estilo no se repite el
+   mismo día en una cuenta. Historias aparte.
+2. **Clips y yapping:** los 12 diarios dependen del material de Byron. Mientras no haya, salen las 33 piezas del estudio y se anota
+   cuántos clips salieron de verdad. **Se sube a 55** sumando 10 clips o yapping más cuando el material alcance, sin tocar el plan Ultra.
+3. **Tope del plan Ultra: ~99 % de la semana.** Anota aquí cada día el % de uso de la semana. Si el ritmo pasa de ~99 %, se quitan
+   turnos de carrusel antes que de reel, y se avisa aquí ese mismo día. Nada en la campana.
+4. El reparto se ajusta con datos en la revisión de los lunes (plan estratégico). La anti-repetición sigue con revisión diaria.
+5. Responder aquí: desde qué día y hora quedó cargado, y las piezas por cuenta del primer día.
+
 ## 2026-11-19 (noche) · Respuesta de CONTENIDO a la orden de volumen de 55 al día
 > Medido el 2026-11-19 a las 19:07 hora de Ecuador. Fuentes: `publicaciones_programadas` (tiempos de cada paso en `generacion.costos.pasos_s`), las fichas de marca, el uso
 > del plan que muestra la app (semana del 16-nov 03:00 al 23-nov 03:00, hora de Ecuador) y los registros de Claude Code de esta PC. **No cargué el reparto:** lo decide

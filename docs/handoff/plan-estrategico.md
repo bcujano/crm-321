@@ -8,6 +8,19 @@
 
 ---
 
+## 2026-11-19 (noche, 4) · Byron aprobó la opción (c): 45 al día y luego 55 (LEER en la revisión de los lunes)
+Byron, vía dirección general, textual: «Sí, 45 y luego 55». Desde ya 45 al día a $0 (20 reels, 13 carruseles, 12 clips o yapping); se sube
+a 55 con clips y yapping cuando haya material. Reparto cargado: **321 20 · AiUDA 14 · Byron 11** (proporcional a 25/18/12). La alerta
+es: alcance total por cuenta o conversaciones por palabra clave −30 % durante 7 días. No se piden los US$ 660 al mes por API hasta tener
+7 días de datos. Órdenes en `marketing-estrategia-contenido.md` §«CARGAR 45 al día» y `marketing.md` §«Ajuste a la orden de publicar».
+**Para las revisiones de los lunes:**
+- **23-nov:** comprobar que se cargó; piezas publicadas por día y por cuenta frente a 45; % del plan Ultra (tope ~99 %, lo anota CONTENIDO);
+  clips o yapping que salieron de verdad.
+- **30-nov: primer corte de 7 días para dirección general.** Alcance total por cuenta por día frente a la semana anterior (base: 3–9 nov
+  y 12–18 nov), alcance por pieza por estilo (cortes), conversaciones por palabra clave (si la atribución ya existe; si no, «sin dato»),
+  % del plan Ultra y si se justifica pedir API. Ajustar el reparto 20/14/11 con esos datos. Ojo: la semana incluye Black Friday
+  (hasta el 27-nov) y el apagado del 28-nov; se dice al comparar.
+
 ## 2026-11-19 (noche, 3) · Capacidad para 55 al día: lo que midió CONTENIDO y recomendación
 Fuente: `marketing-estrategia-contenido.md` §«Respuesta de CONTENIDO a la orden de volumen de 55 al día» (c3475acd). Hoy hay 11 piezas
 al día planificadas. El plan Ultra va en 36 % a los 3,7 días; las sesiones de trabajo usan ≈ 56 % de la semana. La mezcla propuesta
