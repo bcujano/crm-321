@@ -18,12 +18,17 @@ Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios
   - **Revisión de variedad** (idea de saas-motion-kit, MIT): `revision.variedad` lee `salida/movimientos.json` y anota transiciones o
     entradas repetidas seguidas, menos de 3 transiciones, una curva en más de la mitad de los tramos o el mismo largo en más del 60 %.
     Va como «a considerar» y no frena. Prueba: un reel repetido da 5 avisos, uno variado da 0.
-- **Pendiente, sin integrar:**
-  - Fragmentos de reelforge (Apache-2.0): hay que rehacerlos a 9:16.
-  - Tegaki (escritura a mano, MIT): requiere una dependencia fijada en el estudio.
-  - Retomas en `yapping.py`.
-  - Volumen de cada efecto frente a la voz.
-  - Descartados: motion-library y openai/plugins (ya cubiertos).
+- **Segunda tanda (Byron: «¿por qué no integraste los demás?»), todo probado (postpro c036d5b y 5110227):**
+  - **Escritura a mano** (`hyperframes-escritura-321`): Tegaki 1.1.0 (MIT) desde el CDN con tiempo controlado, sin instalar nada.
+    Render real de «¡Comenta KIT!» trazo a trazo; la versión fija (`time: 999`) sale completa.
+  - **Fragmentos en 9:16** (`hyperframes-fragmentos-321`): 8 de reelforge (Apache-2.0, con LICENSE y NOTICE), rehechos en español.
+    Los 8 pasan `hyperframes check` y renderizan.
+  - **Efectos que no se oyen** (`revision.efectos_audibles`, idea de product-launch-motion): como mucho 2 líneas «a considerar». Probado
+    en 3 reels reales del 20-nov, en los que muchos golpes quedaban 4–19 dB bajo la voz y algunos no se oían.
+  - **Retomas y tartamudeos en yapping:** `detectar_retomas` (idea de herk-edit-kit, MIT). 15 pruebas, incluidos énfasis que no se cortan;
+    en una toma real limpia, 0 cortes. El modo literal de Whisper (`YAP_WHISPER_LITERAL`) queda apagado: ve más retomas, pero ensucia
+    los subtítulos.
+  - **No se integran:** motion-library (lo cubre el registry) y openai/plugins (versión vieja de nuestras skills).
 - **Reel de AiUDA (pieza `4c11bf13`, 24-nov 16:45, aprobación manual):**
   - Copia del short en español con la marca AiUDA: misma estructura, ritmo, orden y estética, con dibujos propios (las vistas previas
     del original son renders de cada repo).
