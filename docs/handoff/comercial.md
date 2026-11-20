@@ -20,7 +20,16 @@ final WhatsApp. Mi prueba anterior no lo vio porque ese navegador ya tenía su p
 **Prueba como comprador** (servidor local contra la base real, Pixel bloqueado): celular (390 px) y computadora (1366 px), desde
 `/byroncujano/kit-reels-inmo?utm_source=instagram&utm_campaign=kit-reels` (el enlace de los reels) y desde la página → el formulario
 corto → «¿Cuál te conviene?» → resumen → formas de pago. En local solo sale transferencia porque la llave de PayPhone vive solo en
-producción; PayPhone se probó en producción tras el despliegue (abajo). Datos de prueba borrados.
+producción.
+
+**En producción** (desplegado con `bc3519e9`): celular desde el enlace de los reels y computadora entrando desde `/byroncujano` →
+tarjeta del kit → «Lo quiero» → formulario corto → «¿Cuál te conviene?» → resumen de $25 → «Tarjeta (PayPhone)» / «Transferencia
+bancaria» → **pantalla de PayPhone con $25,00**, sin pagar. Para no mandarle a Meta un Lead falso, en producción se siguió con el pase
+de la prueba local en vez de volver a llenar el formulario (el formulario en producción sí se vio). Capturas:
+`docs/capturas/kit-reels/compra-directa/1…8`. Borrados: 2 visitantes, 3 compras sin pagar, el lead y su actividad; ningún aviso quedó.
+
+**Sigue abierto:** PayPhone también muestra «Pay to Tresdosuno Soluciones Inmobiliarias Sas» en un producto de AiUDA (además de la
+transferencia). Lo decide dirección / el dueño de pagos.
 
 ## 2026-11-19 (7) — Kit Reels Inmo IA **publicado** (Byron: «publicamos el kit de $25»)
 
