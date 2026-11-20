@@ -3,8 +3,8 @@
 // ¿llegó?, ¿lo leyeron?, ¿falló y por qué?, ¿respondió y cuánto tardó? No envía nada ni responde a nadie.
 import { createHmac, timingSafeEqual } from 'crypto'
 import { after, NextRequest, NextResponse } from 'next/server'
-import { comandar, esDireccion } from '@/lib/comandante'
-import { etiquetarConversacion } from '@/lib/acciones-lead'
+import { esDireccion } from '@/lib/comandante'
+import { quitarEtiqueta } from '@/lib/acciones-lead'
 import { confirmaCita, fechaQuito } from '@/lib/citas-calendario'
 import { marcarEstadoEvento } from '@/lib/google-calendar'
 import { getServiceClient } from '@/lib/supabase'
@@ -71,18 +71,14 @@ export async function POST(request: NextRequest) {
     // 2) El cliente escribió: se marca la respuesta del último seguimiento y, si fue un botón, cuál
     if (evento === 'message_created' && (tipo === 'incoming' || tipo === '0')) {
       const tel = String(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number || '').replace(/\D/g, '')
-      // Dirección le escribe al número de ventas: es una ORDEN para el gerente IA (no un lead). Se silencia al agente en esa conversación y se ejecuta.
+      // Dirección escribe (a 321 o a AiUDA): la atiende SOLO el Super Agente, desde n8n, y responde por el mismo número por el que escribió
+      // (Byron, 19-nov: antes contestaban dos asistentes y el segundo siempre por 321). Aquí solo se entregan los avisos en cola y se quita
+      // la etiqueta «humano» de su conversación, que si no detiene el flujo de n8n antes de llegar al Super Agente.
       if (tel.length >= 9 && esDireccion(tel)) {
-        const idMsg = String(b.id || '')
-        const dbc = getServiceClient()
-        const { data: visto } = idMsg ? await dbc.from('trazas').select('id').eq('entidad', 'comandante_msg').eq('entidad_id', idMsg).limit(1) : { data: [] }
-        if (!visto?.length && String(b.content || '').trim()) {
-          await traza('comandante_msg', idMsg, 'recibido', {})
-          const conv = Number(b.conversation?.id ?? b.conversation_id) || null
-          if (conv && !((b.conversation?.labels || []) as string[]).includes('humano')) await etiquetarConversacion(conv, 'humano').catch(() => undefined)
-          after(async () => { await entregarColaDireccion(tel).catch(() => 0); await comandar(tel, String(b.content)) })
-        }
-        return NextResponse.json({ ok: true, comandante: true })
+        const conv = Number(b.conversation?.id ?? b.conversation_id) || null
+        if (conv && ((b.conversation?.labels || []) as string[]).includes('humano')) await quitarEtiqueta(conv, 'humano').catch(() => undefined)
+        after(async () => { await entregarColaDireccion(tel).catch(() => 0) })
+        return NextResponse.json({ ok: true, direccion: true })
       }
       if (tel.length >= 9) {
         const { data: lead } = await getServiceClient().from('leads').select('id,nombre,es_prueba,stage').like('telefono', `%${tel.slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()

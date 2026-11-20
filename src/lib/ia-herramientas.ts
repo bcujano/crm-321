@@ -1,8 +1,8 @@
 // Agentes con herramientas (Super Agente, gerentes del CRM, gerente IA de WhatsApp): el mismo criterio que `lib/ia-chat.ts`.
-// Primero Claude (rápido = Haiku 5.5, capaz = Sonnet 5.5) con el tope mensual de la llave; si falla ANTES de ejecutar alguna acción,
+// Primero Claude (modelo según `modeloClaude`: Haiku salvo prueba) con el tope mensual de la llave; si falla ANTES de ejecutar alguna acción,
 // OpenAI de respaldo. Si ya ejecutó acciones, no se repite nada con otro modelo (se duplicarían envíos o cambios).
 // Nunca devuelve un error técnico: si fallan los dos, devuelve `fallo` con el detalle (para registrarlo) y el texto lo pone quien llama.
-import { costoDe, gastoClaudeDelMes, prepararParaClaude, TOPE_ANTHROPIC_USD, type MensajeIA, type NivelIA } from '@/lib/ia-chat'
+import { costoDe, gastoClaudeDelMes, modeloClaude, prepararParaClaude, TOPE_ANTHROPIC_USD, type MensajeIA, type NivelIA } from '@/lib/ia-chat'
 import { getServiceClient } from '@/lib/supabase'
 
 export type Herramienta = { name: string; description: string; parameters: Record<string, unknown> }
@@ -11,10 +11,6 @@ export type ResultadoAgente = {
   herramientasUsadas: number; fallo?: string
 }
 
-const CLAUDE: Record<NivelIA, string> = {
-  rapido: process.env.IA_CLAUDE_RAPIDO || 'claude-haiku-5-5',
-  capaz: process.env.IA_CLAUDE_CAPAZ || 'claude-sonnet-5-5',
-}
 
 /** Texto en español para el usuario cuando la IA no pudo responder. El detalle técnico queda en el registro, nunca en pantalla. */
 export const SIN_IA = 'No pude responder ahora: falló el servicio de inteligencia artificial. Quedó registrado; inténtalo de nuevo en unos minutos.'
@@ -109,7 +105,7 @@ export async function agenteConHerramientas(o: {
   const cuenta = { usadas: 0 }
   const fallos: string[] = []
   if (process.env.ANTHROPIC_API_KEY && process.env.IA_PROVEEDOR !== 'openai') {
-    const modelo = CLAUDE[o.nivel]
+    const modelo = modeloClaude(o.modulo)
     try {
       if ((await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
       const r = await conClaude(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida }, cuenta)
@@ -121,7 +117,7 @@ export async function agenteConHerramientas(o: {
       console.warn(`[ia-herramientas] ${o.modulo}: Claude falló (${(e as Error).message})`)
     }
     // Ya ejecutó acciones con Claude: no se repite el turno con otro modelo.
-    if (cuenta.usadas) return { texto: '', proveedor: null, modelo: CLAUDE[o.nivel], costo: 0, entrada: 0, salida: 0, herramientasUsadas: cuenta.usadas, fallo: fallos.join(' · ') }
+    if (cuenta.usadas) return { texto: '', proveedor: null, modelo: modeloClaude(o.modulo), costo: 0, entrada: 0, salida: 0, herramientasUsadas: cuenta.usadas, fallo: fallos.join(' · ') }
   }
   const modelo = o.openaiModelo || (o.nivel === 'capaz' ? 'gpt-4.1' : 'gpt-4.1-mini')
   if (process.env.OPENAI_API_KEY) {

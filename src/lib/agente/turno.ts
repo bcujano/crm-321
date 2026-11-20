@@ -5,6 +5,7 @@ import type { AuthContext } from '@/lib/auth-helpers'
 import { DEFINICIONES, ejecutar, type ResultadoAccion } from '@/lib/agente/herramientas'
 import { GERENTES, promptSistema, type Departamento } from '@/lib/agente/gerentes'
 import { agenteConHerramientas, SIN_IA } from '@/lib/ia-herramientas'
+import { HERRAMIENTAS_DIRECCION, ejecutarOrdenDireccion, esOrdenDireccion } from '@/lib/comandante'
 
 // Gerentes de departamento: Claude Haiku (rápido). Super Agente: Claude Sonnet (capaz). OpenAI queda de respaldo (lib/ia-herramientas.ts).
 const MODELO_GERENTE = process.env.AGENTE_MODELO || 'gpt-4.1-mini'
@@ -57,13 +58,18 @@ export async function turnoAgente(p: {
   const acciones: ResultadoAccion[] = []
   const usadas: { herramienta: string; argumentos: unknown; error?: string }[] = []
   const r = await agenteConHerramientas({
-    modulo: dep === 'general' ? 'super_agente' : `agente_${dep}`, nivel: dep === 'general' ? 'capaz' : 'rapido', openaiModelo,
+    modulo: dep === 'general' ? 'super_agente' : `agente_${dep}`, nivel: 'rapido', openaiModelo,
     system: promptSistema(dep, { nombre: auth.agent.nombre, rol: auth.agent.role }, pantalla) + (p.contexto || ''),
     historial: [...historial, { role: 'user', content: pregunta }],
-    herramientas: DEFINICIONES as unknown as { name: string; description: string; parameters: Record<string, unknown> }[],
+    // El Super Agente es el único asistente del dueño (19-nov): además de consultar, ejecuta las órdenes de dirección (antes «comandante»).
+    herramientas: [...(DEFINICIONES as unknown as { name: string; description: string; parameters: Record<string, unknown> }[]), ...(dep === 'general' && auth.isAdmin ? HERRAMIENTAS_DIRECCION : [])],
     ejecutar: async (nombre, args) => {
       try {
-        const res = await ejecutar(nombre, args, auth, acciones)
+        let res: unknown
+        if (dep === 'general' && auth.isAdmin && esOrdenDireccion(nombre)) {
+          res = await ejecutarOrdenDireccion(nombre, args)
+          acciones.push({ tipo: nombre, lead_id: typeof args.lead_id === 'string' ? args.lead_id : undefined, detalle: `${nombre.replace(/_/g, ' ')}${args.lead_id ? ` (${String(args.lead_id).slice(0, 8)})` : ''}` })
+        } else res = await ejecutar(nombre, args, auth, acciones)
         usadas.push({ herramienta: nombre, argumentos: args })
         return res
       } catch (e) {

@@ -36,6 +36,15 @@ const herramientas = HERRAMIENTAS.map(([name, description, props]) => ({
   name, description, parameters: { type: 'object', properties: Object.fromEntries(Object.entries(props).map(([k, t]) => [k, { type: t }])), required: Object.keys(props), additionalProperties: false },
 }))
 
+/** Órdenes de dirección que el Super Agente (lib/agente/turno.ts) suma a sus herramientas: un solo asistente para el dueño. */
+const SOLO_ORDENES = new Set(['enviar_mensaje', 'fijar_objetivo', 'pausar_seguimiento', 'dar_de_baja', 'modo_humano', 'regla_agente', 'lanzar_oleada', 'informe_aprendizaje'])
+export const HERRAMIENTAS_DIRECCION = herramientas.filter((h) => SOLO_ORDENES.has(h.name))
+export const esOrdenDireccion = (nombre: string) => SOLO_ORDENES.has(nombre)
+export async function ejecutarOrdenDireccion(nombre: string, args: Record<string, unknown>) {
+  if (!SOLO_ORDENES.has(nombre)) throw new Error(`Herramienta desconocida: ${nombre}`)
+  return ejecutar(nombre, args)
+}
+
 async function resumen() {
   const db = getServiceClient()
   const hoy = new Date(); hoy.setUTCHours(5, 0, 0, 0); if (hoy > new Date()) hoy.setUTCDate(hoy.getUTCDate() - 1)
@@ -83,7 +92,7 @@ export async function comandar(telefono: string, orden: string) {
   const hist = (previas || []).slice(0, -1).filter((p: any) => p.evento === 'orden' || p.evento === 'respuesta').map((p: any) => ({ role: p.evento === 'orden' ? 'user' : 'assistant', content: String(p.detalle?.texto || '') }))
   // Claude primero (Sonnet), OpenAI de respaldo (lib/ia-herramientas.ts).
   const r = await agenteConHerramientas({
-    modulo: 'comandante', nivel: 'capaz', openaiModelo: 'gpt-4.1', system: SISTEMA, historial: [...hist, { role: 'user', content: orden }], herramientas,
+    modulo: 'comandante', nivel: 'rapido', openaiModelo: 'gpt-4.1-mini', system: SISTEMA, historial: [...hist, { role: 'user', content: orden }], herramientas,
     ejecutar: async (nombre, args) => { const salida = await ejecutar(nombre, args); await traza('comandante', ult9(telefono), 'accion', { herramienta: nombre, args: JSON.stringify(args).slice(0, 500) }); return salida },
     maxPasos: 6, temperature: 0.2, limiteSalida: 6000,
   })

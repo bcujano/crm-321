@@ -8,9 +8,16 @@ export type MensajeIA = { role: string; content: string } // 'system' | 'user' |
 export type NivelIA = 'rapido' | 'capaz'
 export type ResultadoIA = { texto: string; proveedor: 'anthropic' | 'openai'; modelo: string; costo: number; entrada: number; salida: number; aviso?: string }
 
-const CLAUDE: Record<NivelIA, string> = {
-  rapido: process.env.IA_CLAUDE_RAPIDO || 'claude-haiku-5-5',
-  capaz: process.env.IA_CLAUDE_CAPAZ || 'claude-sonnet-5-5',
+// Regla de modelo (Byron, 19-nov: «el más económico necesario para que funcione bien el agente»). UN SOLO LUGAR para todos los agentes:
+// Haiku por defecto. Un agente sube a Sonnet solo si una prueba con conversaciones reales demuestra que Haiku falla en algo que importa
+// (calificar mal, inventar datos, no seguir las reglas): se agrega su módulo a IA_AGENTES_SONNET (variable de entorno, separada por comas)
+// y la prueba se anota en docs/handoff/agente-whatsapp.md. Opus nunca en agentes. El agente de 321 en n8n («Claude Arqui») sigue la misma regla.
+const HAIKU = process.env.IA_CLAUDE_RAPIDO || 'claude-haiku-5-5'
+const SONNET = process.env.IA_CLAUDE_CAPAZ || 'claude-sonnet-5-5'
+const AGENTES_SONNET = new Set((process.env.IA_AGENTES_SONNET || '').split(',').map((s) => s.trim()).filter(Boolean))
+/** Modelo de Claude de un módulo (agente). `nivel` ya no decide el modelo de Claude: solo el de respaldo en OpenAI. */
+export function modeloClaude(modulo: string) {
+  return AGENTES_SONNET.has(modulo) ? SONNET : HAIKU
 }
 // USD por millón de tokens (entrada, salida). Haiku 5.5 cobra más sobre 100 mil tokens de entrada; aquí nunca llegamos.
 const PRECIOS: Record<string, [number, number]> = {
@@ -128,7 +135,7 @@ export async function chatIA(o: {
   if (process.env.ANTHROPIC_API_KEY && process.env.IA_PROVEEDOR !== 'openai') {
     try {
       if ((await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
-      const modelo = CLAUDE[o.nivel]
+      const modelo = modeloClaude(o.modulo)
       const p = prepararParaClaude([o.system, o.json ? PIDE_JSON : ''].filter(Boolean).join('\n\n'), o.mensajes)
       const r = await llamarClaude(modelo, p.system, p.messages, maxTokens, timeoutMs)
       const costo = costoDe(modelo, r.entrada, r.salida)
