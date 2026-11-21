@@ -8,6 +8,56 @@
 
 ---
 
+## 2026-11-20 (noche, 2) · PROPUESTA para Byron: mezcla de intenciones por cuenta, cierre por estilo y tabla del lunes (decide Byron)
+Orden de dirección general (`direccion-general.md` §«2026-11-20 (noche)»): lo obligatorio es la **intención** de cada pieza; la palabra
+clave va solo en las piezas «Captar». Aquí está la propuesta; **Byron decide la mezcla**.
+
+**Datos de partida** (`metricas_piezas`, reels y carruseles con 48 h o más y alcance de 50 o más, desde el 1-oct; por cada 1.000 de alcance):
+| Cuenta · tipo | Piezas | Alcance | Comentarios | Guardados | Compartidos |
+|---|---|---|---|---|---|
+| 321 · reel | 112 | 91.282 | 0,3 | 6,6 | 1,5 |
+| 321 · carrusel | 50 | 10.767 | 1,5 | 4,1 | 3,6 |
+| 321 · reel Plantas animadas | 24 | 38.261 | 0,5 | **12,0** | **2,8** |
+| 321 · reel Maqueta en corte | 9 | 3.376 | 0,6 | 8,0 | 0,6 |
+| 321 · carrusel sin estilo (ofertas de BF) | 21 | 5.844 | 2,7 | 5,0 | **6,5** |
+| Byron · reel | 15 | 4.618 | 0,4 | 3,5 | 1,1 |
+| AiUDA · reel | 14 | 3.209 | 0,0 | 6,2 | 1,2 |
+Seguidores nuevos por día (`follower_count`, 13–20 nov): 321 3–5, Byron 0–4, AiUDA 0.
+**Lectura:** guardar es lo que la gente ya hace (sobre todo con plantas); comentar casi no; compartir solo en 321. AiUDA no gana
+audiencia propia. Con 0 comentarios de base, la meta de «Conversar» arranca en **1 comentario por pieza**, no en la mediana (que es 0).
+
+**Mezcla propuesta (porcentaje de las piezas del día de cada cuenta):**
+| Intención | 321 (20/día) | Byron (11/día) | AiUDA (14/día) | Por qué |
+|---|---|---|---|---|
+| **Captar** (entrega + palabra) | 25 % (5) · TERRENO/PLANOS, CASA, SUITE | 35 % (4) · KIT; SISTEMA en «Mi constructora» | 45 % (6) · KIT | El kit es lo que se vende hoy; 321 capta dueños de terreno |
+| **Guardar** | 35 % (7) | 15 % (2) | 20 % (3) | Es la métrica más fuerte (plantas: 12 por 1.000) |
+| **Conversar** (pregunta abierta) | 25 % (5) · las noticias | 20 % (2) · opinión | 20 % (3) · noticias | Las noticias no llevan palabra: llevan pregunta |
+| **Compartir** | 10 % (2) | 5 % (1) | 5 % (1) | En 321 los carruseles se comparten (3,6–6,5 por 1.000) |
+| **Seguir** (series, partes) | 5 % (1) · serie «construyo mi casa» | 25 % (2–3) | 10 % (1) | Byron y AiUDA necesitan audiencia propia (AiUDA: 0 nuevos) |
+
+**Cierre tipo por estilo** (la intención por defecto; la pieza puede usar otra si la mezcla del día lo pide):
+| Estilo | Cuenta | Intención | Cierre tipo |
+|---|---|---|---|
+| Plantas animadas | 321 | **Guardar**; 1 al día **Captar** | «Guárdalo para cuando diseñes tu casa» · «¿Tienes terreno? Comenta PLANOS (o TERRENO) y te digo qué casa te cabe» |
+| Planta con personitas | 321 | Compartir | «Envíaselo a quien siempre llega tarde al baño» |
+| Maestro José · Por dentro en 3D | 321 | Captar · Guardar | «Comenta TERRENO y te digo qué se puede construir en el tuyo» · «Guárdalo antes de construir» |
+| Dúo de pizarra | 321, AiUDA | Conversar | «¿Tú con quién estás? Dímelo en comentarios» |
+| Cartoon en penumbra (serie) | 321 | Seguir | «Sígueme: mañana la parte 2» |
+| Noticias (todas las cuentas) | todas | Conversar | «¿Cómo te afecta esto? Te leo» (sin palabra) |
+| Carruseles de 321 | 321 | Compartir · Guardar | «Mándaselo a quien está por comprar» |
+| Piezas del kit (todas) | AiUDA, Byron | Captar | «Comenta KIT y te mando el kit con un reel de muestra» |
+| «Mi constructora funciona con este sistema» | Byron, AiUDA | Captar | «Comenta SISTEMA y te muestro el mío por dentro» |
+| Interfaz nocturna · Interfaz tutorial | AiUDA | Guardar | «Guárdalo: lo vas a usar el lunes» |
+| Crónica vectorial nocturna | Byron | Seguir · Conversar | «Sígueme, mañana cuento cómo terminó» · «¿Tú qué habrías hecho?» |
+
+**Tabla de cada lunes** (por cuenta e intención; la arma el dashboard de atribución y la lee la revisión del lunes):
+| Cuenta | Intención | Piezas | Alcance total | Métrica por 1.000 (mediana) | Meta (mediana de las 4 semanas previas) | Mejor pieza | Peor pieza | Semanas bajo la meta | Decisión |
+|---|---|---|---|---|---|---|---|---|---|
+Métrica de cada intención: Captar → comentarios con palabra, privados enviados, leads con pieza y $ cobrados · Conversar → comentarios ·
+Guardar → guardados · Compartir → compartidos · Seguir → seguidores nuevos de la cuenta el día de la pieza.
+**Regla:** 2 semanas seguidas bajo la meta → cambia el cierre o la intención de ese estilo; sobre la meta → se repite y gana cupo.
+Con menos de 5 piezas por celda: «muestra insuficiente», no se decide.
+
 ## 2026-11-20 (noche) · Respuesta de CONTENIDO a las dos órdenes del 20-nov (comprobada en main, 1aabf23c y a59defd9)
 - Palabra obligatoria: sin palabra la pieza no se aprueba, ni sola ni a mano. La pieza 54348235 (321) quedó reprogramada para el 20-nov a las 15:30.
 - Puente: los reels de plantas de 321 cierran con TERRENO. PLANOS quedó registrado como propuesta; **su mensaje privado espera el «dale» de Byron**
