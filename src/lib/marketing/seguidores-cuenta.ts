@@ -43,3 +43,12 @@ export async function seguidoresPorMarca(cuentas: { nombre: string; ig_id: strin
   }
   return { filas, avisos }
 }
+
+/** Seguidores nuevos por día de cada cuenta: nombre → { AAAA-MM-DD (end_time de Instagram) → valor }. Para «Seguir» en resultados por intención. */
+export async function seguidoresPorDia(cuentas: { nombre: string; ig_id: string }[], ahora = Date.now()): Promise<Record<string, Record<string, number>>> {
+  const out: Record<string, Record<string, number>> = {}
+  for (const c of cuentas) {
+    try { out[c.nombre] = Object.fromEntries((await leerSeguidoresDia(c.ig_id, ahora)).map((v) => [v.end_time.slice(0, 10), v.value])) } catch { /* sin dato de esa cuenta: «Seguir» no se mide en ella */ }
+  }
+  return out
+}

@@ -7,10 +7,12 @@ import { AlertTriangle, Loader2 } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { acaFetch } from '@/lib/academy/cliente'
+import ResultadosPorIntencion from '@/components/panel/ResultadosPorIntencion'
 import { lecturasEmbudo } from '@/lib/lecturas-embudo'
 import type { EmbudoDiario, FilaEmbudo2, Paso } from '@/lib/marketing/embudo-diario'
+import type { FilaIntencion } from '@/lib/marketing/por-intencion'
 
-type Datos = { hoy: EmbudoDiario; semana_pasada: { fecha: string; datos: EmbudoDiario } | null }
+type Datos = { hoy: EmbudoDiario; intenciones?: { filas: FilaIntencion[]; sinIntencion: number } | null; semana_pasada: { fecha: string; datos: EmbudoDiario } | null }
 
 const PASOS: { k: keyof Paso; t: string; ayuda?: string }[] = [
   { k: 'piezas', t: 'Piezas publicadas' }, { k: 'comentarios', t: 'Comentarios con palabra', ayuda: 'comentario_con_palabra' },
@@ -84,6 +86,7 @@ export default function EmbudoConversaciones() {
       {!!e.avisosSeguidores?.length && <p className="text-[11px] text-amber-800">No se pudieron leer los seguidores de: {e.avisosSeguidores.join(' · ')}</p>}
       <Tabla titulo="Por cuenta" filas={e.porCuenta} />
       <Tabla titulo="Por estilo" filas={e.porEstilo} />
+      <ResultadosPorIntencion datos={d.intenciones ?? null} />
       <p className="text-[11px] text-text-muted">Día y hora de Quito. La foto de las 18:00 se guarda sola cada día{d.semana_pasada ? ` (la de hace 7 días es del ${d.semana_pasada.fecha})` : '; la comparación aparece cuando haya una de hace 7 días'}. «Sin dato» = la pieza no está en el CRM o no trae código.</p>
     </section>
   )

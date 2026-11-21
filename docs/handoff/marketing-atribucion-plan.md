@@ -22,6 +22,17 @@ la semana da **115 piezas → 2 comentarios → 0 conversaciones → 0 leads con
 - Falta: ver la tarjeta con sesión en producción; confirmar con un mensaje real que n8n entrega el `(Ref: …)` completo (si no, conversaciones seguirá en 0);
   decidir si «piezas publicadas» debe separar historias de reels y carruseles (hoy cuentan todas); el «dale» de Byron no aplica: nada sale a clientes ni a Meta.
 
+## 2026-11-23 · RESPUESTA a la orden de Dirección general: resultados por intención de pieza (sesión Atribución)
+HECHO en el dashboard (Panel de Control → Ejecución, debajo del embudo de conversaciones; no usa la campana). Sin migración. Pruebas, tsc y build limpios.
+- **Qué muestra:** por cuenta e intención (Captar, Conversar, Guardar, Compartir, Seguir): piezas (esta semana · anterior), **mediana de su métrica por 1.000 de alcance** (esta y la anterior, con el % de cambio),
+  la mejor y la peor. Métrica de cada una: Captar = comentarios con palabra (con la cadena comentarios → mensajes privados enviados → leads con `pieza_codigo` → cobros pagados al lado);
+  Conversar = comentarios; Guardar = guardados; Compartir = compartidos; Seguir = seguidores nuevos de la cuenta el día de la pieza (`follower_count` por día; por pieza Instagram no lo da).
+- **Reglas de muestra:** una pieza se mide con ≥ 48 h y alcance ≥ 100; mediana/mejor/peor solo con ≥ 3 piezas medidas, si no dice «muestra insuficiente». Semana = últimos 7 días de Quito.
+  Lecturas (`lib/lecturas-intencion.ts`) y ayuda (`resultados_por_intencion`). Código: `lib/marketing/por-intencion.ts` (+ `-servidor`), `components/panel/ResultadosPorIntencion.tsx`.
+- **ACUERDO CON CONTENIDO (importante):** la intención se lee de **`parametros.intencion`** con uno de estos valores: `captar`, `conversar`, `guardar`, `compartir`, `seguir` (sin tildes o con ellas, da igual).
+  Hoy **ninguna pieza la trae**: las 287 piezas de las últimas 2 semanas salen en «Sin intención» y la tabla se llena sola cuando CONTENIDO empiece a guardarla. No hice la regla de aprobación ni la meta por pieza: es de CONTENIDO.
+- **No incluido:** la revisión «2 semanas seguidas bajo la mediana» por pieza (hoy compara la mediana del grupo contra la semana anterior); la meta guardada en cada pieza.
+
 ## 2026-11-20 (noche) · RESPUESTA: seguidores por cuenta y por día en el embudo (sesión Atribución)
 HECHO. `lib/marketing/seguidores-cuenta.ts` (+ pruebas) lee `follower_count` con `period=day` de la cuenta de Instagram de cada marca (ficha de marca → `redes.ig_id`, últimos 16 días) y
 `leerEmbudoDiario` lo agrega al embudo; sale en la tarjeta de Panel de Control → Ejecución («Seguidores nuevos por cuenta»: último día, 7 días y 7 anteriores) y queda en la foto de las 18:00.

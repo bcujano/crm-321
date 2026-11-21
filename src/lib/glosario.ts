@@ -426,6 +426,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Muestra en qué paso se corta la cadena. Mientras no hay pauta, las conversaciones son lo que dice si el contenido orgánico sirve.',
     ejemplo: '40 piezas → 12 comentarios → 5 conversaciones con código → 2 leads con pieza: el corte grande está entre el comentario y WhatsApp.',
   },
+  resultados_por_intencion: {
+    titulo: 'Resultados por intención de pieza',
+    que_es: 'Cada pieza se hace para algo: Captar (que escriban y se vuelvan lead), Conversar (que comenten), Guardar, Compartir o Seguir. Aquí se mide cada una con la métrica de lo que quería lograr, por cada 1.000 personas alcanzadas, y se compara esta semana con la anterior.',
+    de_donde: 'La intención la trae la ficha de la pieza. Los comentarios, guardados, compartidos y el alcance salen de Instagram (medidos por pieza); los comentarios con palabra, mensajes privados, leads y cobros salen del CRM; los seguidores, de la cuenta el día de la pieza.',
+    efecto: 'Lo que queda bajo la mediana dos semanas seguidas cambia de cierre o de intención; lo que la supera se repite. Una pieza sin intención no se puede juzgar.',
+    ejemplo: 'Guardar en 321: mediana 12 guardados por 1.000 de alcance, mejor R-4F7K con 31, peor R-9QXA con 2.',
+  },
   seguidores_nuevos_cuenta: {
     titulo: 'Seguidores nuevos por cuenta',
     que_es: 'Cuántos seguidores ganó cada cuenta de Instagram por día, sumados en los últimos 7 días y comparados con los 7 anteriores.',
