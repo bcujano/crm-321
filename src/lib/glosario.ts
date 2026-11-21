@@ -2592,6 +2592,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Con la producción encendida, la fábrica encarga una pieza por turno para los próximos días.',
     ejemplo: '18:00 · reel · Interfaz nocturna y Dúo de pizarra: cada día sale uno, alternando.',
   },
+  intencion_pieza: {
+    titulo: 'Intención de la pieza',
+    que_es: 'Para qué se hace cada publicación: Captar, Conversar, Guardar, Compartir o Seguir. Solo «Captar» pide comentar una palabra clave.',
+    de_donde: 'La pone la producción al encargar la pieza (por ahora: noticias = Conversar; lo demás = Captar hasta que apruebes la mezcla por cuenta).',
+    efecto: 'Una pieza sin intención no se aprueba. Cada intención se mide con lo suyo: Captar con conversaciones, Conversar con comentarios, Guardar con guardados, Compartir con envíos, Seguir con seguidores nuevos.',
+    ejemplo: 'Una noticia cierra con «¿Cómo te afecta?» (Conversar); un reel del kit cierra con «Comenta KIT y te lo mando» (Captar).',
+  },
   recurso_palabra: {
     titulo: 'Recurso y su palabra clave',
     que_es: 'Lo que recibe quien comenta: un ebook, un curso, una página de regalo, un archivo, un diagnóstico o una reunión. Cada recurso tiene UNA palabra que no se repite.',

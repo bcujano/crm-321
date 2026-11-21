@@ -10,6 +10,7 @@ import { ideasRadarDeMarca, ideasRadarUsadas, siguienteIdeaRadar, textoIdeaRadar
 import type { Linea } from '@/lib/marketing/marcas'
 import { permitidaEn } from '@/lib/marketing/destino-referencia'
 import { conPalabrasDelCatalogo, listarRecursos } from '@/lib/marketing/recursos'
+import { type Intencion, motivoIntencion, textoIntencion } from '@/lib/marketing/intencion'
 
 // prueba: estilos en prueba en este turno (Byron, 2026-11-11: «probar si funciona cada estilo 3-4 pruebas, se optimiza con base en resultados y
 // si no funciona se archiva»). 1 de cada 3 turnos toma el estilo en prueba con menos piezas hasta que cada uno llega a PRUEBAS_POR_ESTILO.
@@ -98,7 +99,7 @@ export const enQuito = (dia: Date, hora: string) => { const [h, m] = hora.split(
 export const diaQuito = (iso: string | number) => new Date(new Date(iso).getTime() + QUITO_MS).toISOString().slice(0, 10)
 
 /** Lo que el agente debe saber de la marca para escribir una pieza: pilares, público, qué hace, tono, cierre, línea y temas ya hechos. */
-export function contextoMarca(m: Marca, linea: Linea | undefined, temasHechos: string[]) {
+export function contextoMarca(m: Marca, linea: Linea | undefined, temasHechos: string[], intencion: Intencion = 'captar') {
   const pr = m.contenido.produccion!, red = m.contenido.redes || {}
   return [linea ? `LÍNEA DE ESTA PIEZA: ${linea === 'ia' ? 'IA (consultoría y sistemas de IA, con AiUDA). Nada de cursos: los vende AiUDA' : 'DESARROLLO INMOBILIARIO (lo que hace con 321 Soluciones Inmobiliarias SAS)'}.` : '',
     `PILARES: ${pr.pilares}`, `PÚBLICO: ${pr.publico}`,
@@ -107,26 +108,27 @@ export function contextoMarca(m: Marca, linea: Linea | undefined, temasHechos: s
     // El tono, el humor y el cierre NO vienen de la marca: los pone el estilo (su VOZ.md, sacada de la referencia). La marca solo dice de qué
     // se habla y qué no se puede decir (Byron, 2026-11-01: «cada estilo es como un influencer: le digo qué comunicar y para quién»).
     'TONO, HUMOR Y CIERRE: los del estilo elegido (su sección «Voz del estilo»); no uses el tono de la marca.',
-    pr.palabras_clave?.length ? `PALABRA CLAVE (obligatoria, UNA por pieza, la del destino que toca esta pieza; va en el cierre y en el texto de la publicación):\n${
+    intencion !== 'captar' ? textoIntencion(intencion) : pr.palabras_clave?.length ? `PALABRA CLAVE (obligatoria, UNA por pieza, la del destino que toca esta pieza; va en el cierre y en el texto de la publicación):\n${
       pr.palabras_clave.map((x) => `- ${x.palabra.toUpperCase()} → ${x.destino}${x.entregable ? ` (entregable: ${x.entregable})` : ''}`).join('\n')}` : '',
     pr.reglas_contenido ? `REGLAS DE CONTENIDO DE ESTA CUENTA (dirección; se revisan antes de publicar):\n${pr.reglas_contenido}` : '',
     temasHechos.length ? `NO REPITAS ESTOS TEMAS YA HECHOS EN LA CUENTA:\n- ${temasHechos.slice(0, 40).join('\n- ')}` : ''].filter(Boolean).join('\n')
 }
 
 /** Los parámetros de fábrica de una pieza de producción (reel con HyperFrames o carrusel), sin el tema. */
-export function parametrosBase(m: Marca, tipo: TipoTurno, estilo: string, herramienta: string): Record<string, unknown> {
+// `intencion` (dirección 2026-11-20 noche): «captar» lleva palabra clave; las demás no (su cierre lo escribe el motor en parametros.cierre).
+export function parametrosBase(m: Marca, tipo: TipoTurno, estilo: string, herramienta: string, intencion: Intencion = 'captar'): Record<string, unknown> {
   const pr = m.contenido.produccion!, red = m.contenido.redes!
   return {
-    origen: 'tema', motor: 'estudio', herramienta, motor_imagen: tipo === 'reel' ? 'hyperframes' : 'carrusel', estilo,
+    origen: 'tema', motor: 'estudio', herramienta, intencion, motor_imagen: tipo === 'reel' ? 'hyperframes' : 'carrusel', estilo,
     imagenes: 'codigo', nivel: 'estandar',   // sin duracion_s: la duración la da el estilo (su referencia); el motor usa 30 s solo si el estilo no la tiene etiquetas: ['organico'], cuenta_ig: red.ig_id, ...(red.pagina_id ? { pagina_id: red.pagina_id } : {}),
-    estrategia: { objetivo: pr.objetivo === 'libre' ? '' : pr.objetivo || 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: tipo === 'historia' ? 'responder' : 'comentar' },
+    estrategia: { objetivo: pr.objetivo === 'libre' ? '' : pr.objetivo || 'educar', angulo: '', publico: pr.publico.slice(0, 200), dolor: '', llamada: intencion !== 'captar' ? intencion : tipo === 'historia' ? 'responder' : 'comentar' },
     // Co-publicación (Byron, 2026-11-08): cuentas de Instagram invitadas a cada pieza de esta marca (hasta 3; cada una acepta en su app)
     ...(red.colaboradores?.length ? { colaboradores: red.colaboradores.map((x) => x.replace(/^@/, '').trim().toLowerCase()).filter((x) => /^[a-z0-9._]{1,30}$/.test(x)).slice(0, 3) } : {}),
     ...(tipo === 'carrusel' ? { solo_local: true, formato: '4:5', laminas: '5 a 8', cuenta_nombre: m.nombre } : {}),
     ...(tipo === 'historia' ? { solo_local: true, formato: '9:16', laminas: '1', cuenta_nombre: m.nombre } : {}),
     ...(pr.personajes?.[estilo]?.length ? { personajes: pr.personajes[estilo].slice(0, 3) } : {}),
     // La PC deja que estas palabras se repitan y exige una de ellas (motor: estudio_local._frescos, agente.escribir_entregables, revision)
-    ...(pr.palabras_clave?.length ? { palabras_permitidas: pr.palabras_clave.map((x) => ({ palabra: x.palabra.toUpperCase(), destino: x.destino })) } : {}),
+    ...(intencion === 'captar' && pr.palabras_clave?.length ? { palabras_permitidas: pr.palabras_clave.map((x) => ({ palabra: x.palabra.toUpperCase(), destino: x.destino })) } : {}),
   }
 }
 
@@ -280,10 +282,9 @@ export async function aprobarSolas(db: Db): Promise<{ aprobadas: number }> {
   if (!cuentas.length) return { aprobadas: 0 }
   // Un reel que salió con la plantilla de respaldo (sin el agente: `aviso_motor`) no se aprueba solo (Byron, 2026-11-16: «¿salieron sin Claude?»)
   const { data: piezas } = await db.from('publicaciones_programadas').select('id').eq('estado', 'por_aprobar').in('parametros->>cuenta_ig', cuentas)
-    .is('generacion->estudio->>aviso_motor', null).is('parametros->>aprobacion_manual', null)
-    // Plan 2026-11-20 (el orgánico se mide por conversaciones): sin palabra clave no se aprueba sola; espera en «Por aprobar»
-    .not('parametros->>palabra_clave', 'is', null).neq('parametros->>palabra_clave', '').limit(50)
-  const ids = ((piezas || []) as { id: string }[]).map((p) => p.id)
+    .is('generacion->estudio->>aviso_motor', null).is('parametros->>aprobacion_manual', null).select('id,parametros').limit(80)
+  // Dirección 2026-11-20 noche: sin intención no se aprueba sola; «captar» necesita su palabra y las demás no la llevan (motivoIntencion)
+  const ids = ((piezas || []) as { id: string; parametros: Record<string, unknown> | null }[]).filter((p) => !motivoIntencion(p.parametros)).slice(0, 50).map((p) => p.id)
   if (!ids.length) return { aprobadas: 0 }
   const ahora = new Date().toISOString()
   const { data: hechas } = await db.from('publicaciones_programadas').update({ estado: 'pendiente', aprobado_at: ahora, intentos: 0, updated_at: ahora })

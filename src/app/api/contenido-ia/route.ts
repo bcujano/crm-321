@@ -4,6 +4,7 @@ import { clienteDe } from '@/lib/cliente-empresa'
 import { config } from '@/lib/automatizaciones'
 import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
 import { palabraDelTexto } from '@/lib/palabra-clave'
+import { motivoIntencion } from '@/lib/marketing/intencion'
 import { dmConEnlace, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
@@ -35,7 +36,6 @@ const VISUALES = ['auto', 'fotos_reales', 'render_ia']
 const EDITABLES = ['propuesta', 'por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
 // Plan estratégico 2026-11-20 (el orgánico se mide por conversaciones): un reel o carrusel de la fábrica no se aprueba sin palabra clave
 const piezaDeFabrica = (p: { origen?: string | null; tipo?: string | null }) => p.origen === 'ia' && (p.tipo === 'reel' || p.tipo === 'carrusel')
-const SIN_PALABRA = 'Esta pieza no pide comentar ninguna palabra. Rehazla con su palabra clave en pantalla, en el cierre y en el texto: sin palabra no sale.'
 
 function parametrosDe(body: any) {
   const origen = ORIGENES.includes(body.origen) ? body.origen : body.linea === 'marca_personal' ? 'marca_personal' : 'crm'
@@ -460,7 +460,9 @@ export async function POST(request: NextRequest) {
         // Si el reel pide comentar una palabra, tiene que entregar algo REAL (Byron, 2026-10-26): sin entregable no se publica
         const parPz = (pz.parametros || {}) as { palabra_clave?: string; mensaje_dm?: string; entregable?: { id: string } }
         const palabraPz = parPz.palabra_clave || palabraDelTexto(pz.caption)
-        if (!palabraPz && piezaDeFabrica(pz)) return NextResponse.json({ error: SIN_PALABRA }, { status: 400 })
+        // Dirección 2026-11-20 noche: intención obligatoria; palabra solo en «captar»
+        const motivoInt = piezaDeFabrica(pz) ? motivoIntencion(pz.parametros as Record<string, unknown>, palabraDelTexto(pz.caption)) : null
+        if (motivoInt) return NextResponse.json({ error: motivoInt }, { status: 400 })
         // Con un recurso aprobado para esta palabra (catálogo, SQL 114), lo que se entrega lo dice el recurso: no hace falta elegirlo aquí
         const parRec = (pz.parametros || {}) as { recurso_id?: string; marca_id?: string }
         const aprobados = palabraPz ? await listarRecursos(db, { soloAprobados: true }) : []
@@ -512,7 +514,8 @@ export async function POST(request: NextRequest) {
         const { data: rev } = await db.from('publicaciones_programadas').select('caption,propiedad_nombre,parametros,origen,tipo').eq('id', body.id).maybeSingle()
         const motivoRef = rev ? motivoReferentes(rev) : null
         if (motivoRef) return NextResponse.json({ error: motivoRef }, { status: 400 })
-        if (rev && piezaDeFabrica(rev) && !(rev.parametros as { palabra_clave?: string } | null)?.palabra_clave && !palabraDelTexto(rev.caption)) return NextResponse.json({ error: SIN_PALABRA }, { status: 400 })
+        const motivoInt = rev && piezaDeFabrica(rev) ? motivoIntencion(rev.parametros as Record<string, unknown>, palabraDelTexto(rev.caption)) : null
+        if (motivoInt) return NextResponse.json({ error: motivoInt }, { status: 400 })
         const { data, error } = await db.from('publicaciones_programadas')
           .update({ estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, intentos: 0, updated_at: ahora })
           .eq('id', body.id).eq('estado', 'por_aprobar').select()

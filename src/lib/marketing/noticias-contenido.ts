@@ -82,8 +82,9 @@ export async function noticiasAContenido(db: Db, op: { soloMarca?: string; ahora
           `LO QUE DICE: ${n.resumen}`,
           'Cuenta esta noticia y qué significa para el público de la cuenta, desde lo que la marca sabe y hace. Usa SOLO los datos de la noticia: ninguna cifra inventada ni más precisa que la fuente.',
           `Nombra el medio en el caption («según ${n.fuente}»). No pongas enlaces (en Instagram no se abren).`,
-          contextoMarca(m, lineas.length > 1 ? 'inmobiliaria' : undefined, [])].join('\n')
-        const p: Record<string, unknown> = { ...parametrosBase(m, tipo, estilo, 'noticias'), tema,
+          // Noticias = Conversar (dirección 2026-11-20 noche): cierran con pregunta abierta, sin palabra clave
+          contextoMarca(m, lineas.length > 1 ? 'inmobiliaria' : undefined, [], 'conversar')].join('\n')
+        const p: Record<string, unknown> = { ...parametrosBase(m, tipo, estilo, 'noticias', 'conversar'), tema,
           noticia: { id: n.id, titulo: n.titulo, fuente: n.fuente, url: n.url, fecha: n.fecha } }
         // Aprobada de antemano si la ficha lo dice para este tipo: el motor la publica apenas pasa la revisión (no espera su hora ni «Por aprobar»)
         const pre = cfg.publicar_al_terminar
