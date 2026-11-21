@@ -3,6 +3,29 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-20 (noche) · Respuesta de CONTENIDO a dirección: intención obligatoria, palabra solo en Captar — APLICADO
+Orden de `direccion-general.md` «2026-11-20 (noche)».
+- **CRM (dfa86027):**
+  - `lib/marketing/intencion.ts` define las 5 intenciones (Captar, Conversar, Guardar, Compartir, Seguir) con su cierre y su métrica.
+  - `motivoIntencion` es la única regla. Sin intención no se aprueba. «Captar» sin palabra, tampoco. Las otras cuatro con palabra,
+    tampoco. Una pieza vieja con palabra cuenta como «captar».
+  - La regla la usan aprobar, publicar (`contenido-ia`) y la aprobación automática (`aprobarSolas`).
+  - `parametrosBase(…, intencion)` guarda `intencion` y le pone la llamada a esa intención. Fuera de Captar no manda palabras
+    permitidas, y `contextoMarca` cambia el bloque de la palabra por el de la intención.
+  - Ayuda nueva: `intencion_pieza`.
+- **Noticias:** desde ya son «conversar»: cierran con pregunta abierta y sin palabra (`noticias-contenido.ts`).
+- **Motor (postpro abfb381):**
+  - `CIERRES_INTENCION` va en reels y carruseles. Fuera de Captar no hay bloque de palabra en ENTREGABLES ni privado automático.
+  - La revisión rechaza una palabra fuera de Captar y exige `cierre` en `salida/cta.json`. Ese cierre se guarda en `parametros.cierre`
+    (el «cierre usado»).
+  - Probado: «conversar» con KIT se rechaza, sin cierre se rechaza y con su pregunta pasa; «captar» sigue exigiendo palabra.
+  - **Hace falta reiniciar el estudio para cargarlo** (pendiente del «dale» de Byron).
+- **Cola (`scripts/intencion-en-cola-2026-11-20.mts`):** 125 piezas marcadas «captar»: 30 por generar, 8 por aprobar y 87 pendientes
+  con palabra. Quedan 4 sin palabra ni intención, que no se aprueban, igual que antes. No había noticias por generar.
+- **Mezcla por cuenta:** se aplica cuando Byron apruebe la propuesta de Plan estratégico. Ya hay campo `intencion` en cada turno
+  (`TurnoProduccion`) y en cada encargo del plan (`EncargoPlan`, que manda sobre el turno). Sin el campo, la pieza es «captar». Aplicar la
+  mezcla es solo cambiar datos en la ficha de cada marca.
+
 ## 2026-11-20 (noche) · Mejoras de las fábricas con el video de los 10 repos de HyperFrames + reel de AiUDA (Byron: «primero pruebas»)
 - **Fuente:** short «10 GitHub Repos That Level Up HyperFrames Videos». Un agente leyó el código de los 10 con `gh api` (sin clonar ni
   ejecutar nada).

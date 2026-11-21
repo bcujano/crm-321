@@ -18,7 +18,8 @@ import { type Intencion, motivoIntencion, textoIntencion } from '@/lib/marketing
 // historia de Instagram (y de la página de Facebook). Sus estilos son los de carrusel. En la agenda la fila es tipo «story».
 export type TipoTurno = 'reel' | 'carrusel' | 'historia'
 export const tipoFila = (t: TipoTurno) => (t === 'historia' ? 'story' : t)
-export interface TurnoProduccion { hora: string; tipo: TipoTurno; estilos: string[]; lineas?: Linea[]; prueba?: string[] }
+// intencion (dirección 2026-11-20 noche): la de las piezas de este turno; sin el campo, «captar». Un encargo del plan puede cambiarla.
+export interface TurnoProduccion { hora: string; tipo: TipoTurno; estilos: string[]; lineas?: Linea[]; prueba?: string[]; intencion?: Intencion }
 export const PRUEBAS_POR_ESTILO = 4
 /** Ficha de uso de un estilo (la aprueba Byron; vive en el estilo: contenido.uso). `marcas` va por id de marca. */
 export interface UsoEstilo { que_es?: string; emocion?: string; habla?: string; entrega?: string; para?: string; duracion?: string; v2?: string
@@ -53,7 +54,7 @@ export interface PalabraDestino { palabra: string; destino: string; entregable?:
 /** Encargo del plan estratégico (2026-11-16). Vale entre `desde` y `hasta` (YYYY-MM-DD de Quito), en los turnos de esa `hora`/`tipo` (sin el
  *  campo, todos). `fechas`: solo esos días; si no, 1 de cada `cada` días contados desde `desde` (1 = todos). `estilo`: ese estilo aprobado
  *  en vez del de la rotación. `texto`: lo que la pieza tiene que hacer; manda sobre el tema libre. */
-export interface EncargoPlan { desde: string; hasta: string; hora?: string; tipo?: TipoTurno; fechas?: string[]; cada?: number; estilo?: string; texto?: string; orden?: string
+export interface EncargoPlan { desde: string; hasta: string; hora?: string; tipo?: TipoTurno; intencion?: Intencion; fechas?: string[]; cada?: number; estilo?: string; texto?: string; orden?: string
   // Material que la pieza debe mostrar (kit de $25, 2026-11-19: reels reales hechos con el kit); el motor los descarga a assets/biblioteca/
   adjuntos?: { tipo: string; nombre: string; url: string; texto?: string }[]
   // 'manual': la pieza espera el «dale» de Byron aunque la cuenta tenga aprobación automática (lo que vende un producto)
@@ -205,6 +206,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const kTurno = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
         // Encargo del plan estratégico para este turno (si su estilo está aprobado y libre ese día, manda sobre la rotación y la prueba)
         const encargo = encargoDelPlan(pr.plan, diaQuito(cuando.getTime()), t)
+        const intencion: Intencion = encargo?.intencion || t.intencion || 'captar'
         const estiloPlan = encargo?.estilo && aprobados.has(encargo.estilo) && !usados.has(encargo.estilo) && estiloPara(encargo.estilo, m.id) ? encargo.estilo : undefined
         // 1 de cada 3 turnos: el estilo en prueba aprobado con menos piezas que todavía no completa sus pruebas
         const deturno = !estiloPlan && kTurno % 3 === 2 ? (t.prueba || []).filter((e) => aprobados.has(e) && estiloPara(e, m.id) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
@@ -230,8 +232,8 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
             usoMarca?.para && `en esta cuenta sirve para ${usoMarca.para}`, uso.duracion && `duración ${uso.duracion}`, uso.v2 && `mejoras de su v2: ${uso.v2}`].filter(Boolean).join('; ')}.` : '',
           ((fc) => fc ? `FECHA DEL AÑO CERCANA: ${fc.f.nombre} (${fc.f.fecha}, ${fc.faltan === 0 ? 'es hoy' : fc.faltan === 1 ? 'es mañana' : `faltan ${fc.faltan} días`}).${fc.f.enfoque ? ` ${fc.f.enfoque}` : ''} Úsala como ángulo si encaja con el público; si la marca tiene una campaña de esa fecha, alinéate con ella y no inventes ofertas.` : '')(fechaCercana(pr.fechas, diaQuito(cuando.getTime()), kTurno)),
           deturno ? `PIEZA DE PRUEBA DEL ESTILO (${(pruebas.get(deturno) || 1)} de ${PRUEBAS_POR_ESTILO}): se mide para decidir si el estilo se queda, se optimiza o se archiva. Hazla con todo.` : '',
-          contextoMarca(m, linea, temasHechos)].filter(Boolean).join('\n')
-        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua'), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}),
+          contextoMarca(m, linea, temasHechos, intencion)].filter(Boolean).join('\n')
+        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua', intencion), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}),
           ...(encargo?.adjuntos?.length ? { adjuntos: encargo.adjuntos } : {}), ...(encargo?.aprobacion === 'manual' ? { aprobacion_manual: true } : {}) }
         // Guardados de Instagram (Byron, 2026-11-08): si hay uno sin usar que le sirve a esta cuenta, la pieza lo recrea con su estilo y su voz
         const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
