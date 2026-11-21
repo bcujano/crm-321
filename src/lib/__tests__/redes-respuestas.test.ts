@@ -330,3 +330,32 @@ describe('lista de marcas cuando la base falla', () => {
     expect(b.veces()).toBe(1)
   })
 })
+
+// Casos reales 321, 2026-11-21 (revisión de redes)
+describe('presentación de IA y razonamiento interno', () => {
+  const m321 = marca('321 Negocios Inmobiliario', 'P3', 'I3', { enlaces: ['wa.me/593963970078'] })
+  it('comentario: la presentación de IA no se come la respuesta («En Guayaquil ??», 01:54 UTC)', () => {
+    const pub = 'Una oficina de lujo de 60 m² en planta libre, con baño y cocineta, cuesta $34.015 + IVA en Quito y los valles: 4 semanas de fábrica y 1 de instalación.'
+    const r = filtrar('Hola, soy el asistente de IA de 321 Negocios Inmobiliario: aquí te atiendo con inteligencia artificial para ver si una oficina en contenedor encaja con lo que buscas. Sobre Guayaquil: por ahora trabajamos en Quito y los valles, así que para confirmar si llegamos hasta allá escríbenos al wa.me/593963970078.', m321, pub, 280, 'En Guayaquil ??', false)
+    expect(r.texto).toBe('Sobre Guayaquil: por ahora trabajamos en Quito y los valles, así que para confirmar si llegamos hasta allá escríbenos al wa.me/593963970078.')
+  })
+  it('comentario: con 3 frases sale la respuesta y el cierre, no la presentación («Información», 03:24 UTC)', () => {
+    const r = filtrar('Hola Camila, soy el asistente de IA de 321 Negocios Inmobiliario. Te cuento que Le Paysage en Puente 5 tiene 4 departamentos con acabados premium y plusvalía. Para la información completa escríbenos al wa.me/593963970078 o mándanos un mensaje directo.', m321, 'Le Paysage es un edificio de 709 m² con 4 departamentos', 280, 'Información', false)
+    expect(r.texto).toBe('Te cuento que Le Paysage en Puente 5 tiene 4 departamentos con acabados premium y plusvalía. Para la información completa escríbenos al wa.me/593963970078 o mándanos un mensaje directo.')
+  })
+  it('comentario corto: la presentación se queda si cabe', () => {
+    const r = filtrar('Soy el asistente de IA de 321, aquí te ayudo. Escríbenos al wa.me/593963970078 y te paso los detalles.', m321, '', 280, '¿Dónde queda?', false)
+    expect(r.texto).toContain('asistente de IA')
+  })
+  it('privado: no sale el razonamiento de la IA sobre el mensaje («si estas abiert a escuchar te cuento como», 04:16 UTC)', () => {
+    const r = filtrar('Canal: mensaje directo. El mensaje dice: "si estas abiert a escuchar te cuento como". Respondo como asesor de 321, sin mencionar "interno" y sin dar datos que no tengo.\n\nClaro que sí, con gusto te cuento. Cuéntame primero qué tienes en mente: ¿buscas comprar, vender, arrendar, o te interesa un proyecto con contenedores habitables? Según lo que me digas te explico cómo trabajamos. Si prefieres que lo veamos con más detalle, escríbenos directo al WhatsApp wa.me/593963970078 y una persona del equipo te responde.', m321, '', 500, 'si estas abiert a escuchar te cuento como', true)
+    expect(r.texto).toMatch(/^Claro que sí, con gusto te cuento\./)
+    expect(r.texto).not.toMatch(/Canal:|El mensaje dice|Respondo como|interno/)
+    expect(r.texto).toContain('wa.me/593963970078')
+    expect(r.quitado).toContain('razonamiento interno de la IA')
+  })
+  it('una respuesta normal que habla de un mensaje no se toca', () => {
+    const r = filtrar('Respondo tus dudas por aquí. El canal de pedidos es el WhatsApp wa.me/593963970078.', m321, '', 500, '¿Cómo pido?', true)
+    expect(r.texto).toBe('Respondo tus dudas por aquí. El canal de pedidos es el WhatsApp wa.me/593963970078.')
+  })
+})

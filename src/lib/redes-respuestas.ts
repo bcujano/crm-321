@@ -121,7 +121,12 @@ export function pideLaPalabra(entrante: string, publicacion: string): boolean {
   return !!p && new RegExp(`(^|[^\\p{L}\\d])${p}([^\\p{L}\\d]|$)`, 'u').test(sinTildes(publicacion)) && trae(entrante, p)
 }
 // Palabras que no pueden cerrar una frase: si el corte de la cortesía termina en una, se quita («…la info completa por»)
-const COLGADA = /[\s,;:]+(por|al?|del?|en|con|para|sin|sobre|y|e|o|u|que|si|el|la|los|las|un|una|unos|unas|mi|tu|su|nuestr[oa]s?|te|me|se|lo|le|nos)$/i
+// La IA narra el encargo antes de responder («Canal: mensaje directo. El mensaje dice: "…". Respondo como asesor de 321, sin mencionar
+// "interno"…», 321, 2026-11-21): esas frases son su razonamiento, no la respuesta
+const RAZONA = /^(canal|mensaje|quien escribe|texto de la publicaci[oó]n|instrucci[oó]n(es)?)\s*:|^(el|este|su) (mensaje|comentario) (dice|es|pide|pregunta)\s*:|^respondo (como|en (tono|calidad)|sin|con (la voz|el tono))\b|\bsin (mencionar|decir) [«"“']?(por )?interno|\b(seg[uú]n|cumpliendo|siguiendo) (las|mis) (reglas|instrucciones)\b/i
+// Frase que presenta al agente como asistente de IA (aviso del primer contacto, lib/aviso-ia.ts)
+const PRESENTA_IA = /\basistente\b[^.?!]{0,80}(\bIA\b|inteligencia artificial)|(\bIA\b|inteligencia artificial)[^.?!]{0,60}\basistente\b/i
+const COLGADA =/[\s,;:]+(por|al?|del?|en|con|para|sin|sobre|y|e|o|u|que|si|el|la|los|las|un|una|unos|unas|mi|tu|su|nuestr[oa]s?|te|me|se|lo|le|nos)$/i
 // Una frase termina en . ! ? seguido de espacio (así «wa.me/…» o «4.50» no se parten)
 const frases = (t: string) => t.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean)
 
@@ -262,6 +267,7 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
   const enPublicacion = (x: string) => publicacion.replace(/\s/g, '').includes(x.replace(/\s/g, ''))
   const buenas = frases(t).filter((s) => {
     const baja = s.toLowerCase()
+    if (RAZONA.test(s)) { if (!quitado.includes('razonamiento interno de la IA')) quitado.push('razonamiento interno de la IA'); return false }
     const mala = [...PROHIBIDAS, ...m.redes.prohibido.map((x) => x.toLowerCase())].find((p) => p && baja.includes(p))
     if (mala) { quitado.push(`frase prohibida «${mala}»`); return false }
     if (AFIRMA_PERMISO.test(s)) { quitado.push('habla de permisos o legalidad'); return false }
@@ -298,6 +304,15 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     if (!sinVenta.length && buenas[0]) { let corte = buenas[0].split(VENTA)[0].trim().replace(/[,;:]$/, ''); while (COLGADA.test(corte)) corte = corte.replace(COLGADA, ''); if (corte.length >= 10 && !(sinPalabras && SOLO_SI.test(corte))) sinVenta = [corte] }
     if (!sinVenta.length && sinPalabras && buenas.some((s) => SOLO_SI.test(s))) sinVenta = ['¡Gracias por comentar!']
     if (sinVenta.length && (sinVenta.length < buenas.length || sinVenta[0] !== buenas[0])) { quitado.push('cortesía: una frase y sin venta'); buenas.splice(0, buenas.length, ...sinVenta) }
+  }
+  // Comentario público con la presentación de IA (primer contacto): si no cabe junto a la respuesta, la presentación es lo que sale y la
+  // ruta pone la firma corta de IA (`conFirmaIA`). Casos 321, 2026-11-21: «En Guayaquil ??» y «Información» quedaron solo con «Soy el
+  // asistente de IA…» y sin la respuesta
+  if (!dm) {
+    const util = buenas.filter((s) => !(PRESENTA_IA.test(s) && !/(wa\.me\/|https?:\/\/|www\.)/i.test(s)))
+    if (util.length && util.length < buenas.length && (buenas.length > 2 || buenas.join(' ').length > max)) {
+      buenas.splice(0, buenas.length, ...util); quitado.push('comentario: la presentación de IA pasa a la firma corta')
+    }
   }
   // Comentario público: máximo 2 frases (caso 321, 2026-11-08: «Que? No se entiende nada XD» → 3 frases). Queda la primera y, si la IA
   // lo puso, el cierre con el enlace de la ficha
