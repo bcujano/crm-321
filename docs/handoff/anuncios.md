@@ -177,6 +177,18 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-11-22 · DÉCIMO DÍA PARADA (leído con el conector de anuncios; 21-nov completo, 22-nov parcial)** · Le Paysage
+  `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto 19→22-nov: **$0**, sin impresiones.
+  Campaña acumulada 10→22-nov: **$11,32** (sin cambio desde el 13-nov): tachado $4,97 · 14 conv. ($0,36) · esperar $3,78 · 4 ($0,95) ·
+  reloj $2,04 · 8 ($0,26) · obra $0,48 · 2 ($0,24) · byron $0,05 · 0 · modelos $0. Techo de $6/día: sin pasarse. Byron: ninguna campaña.
+  AiUDA: 4 campañas en pausa, $0. «321 Arquitectura» `6202275859821282`: ACTIVE, 10 campañas viejas en pausa, $0; la campaña BF sigue
+  sin armarse ahí (falta la confirmación de Byron). Ningún anuncio rechazado. Estado igual: esperar y obra ACTIVE sin entregar; tachado,
+  reloj, byron y modelos PAUSED. Migrantes: 5 de sus 10 días perdidos.
+  - CRM desde el 10-nov: 40 leads (2 nuevos el 21-nov, ninguno con `ctwa_clid`, los dos en etapa nuevo), **20 con `ctwa_clid`** (el
+    último del 13-nov). Por anuncio: tachado 12 · esperar 4 · reloj 3 · obra 1. Etapas sin cambio: 15 contactado · 3 cerrado perdido ·
+    1 calificado · 1 videollamada. `meta_eventos`: 20 LeadSubmitted y 2 QualifiedLead enviados, 0 sin enviar, 0 Purchase. Cobros: ninguno.
+  - Quedan 5 días de BF (hasta el 27-nov 23:59): con $5/día desde el 23-nov serían ≤ $25. CI de `main` en verde.
+
 - **2026-11-21 · NOVENO DÍA PARADA (leído con el conector de anuncios; 20-nov completo, 21-nov parcial)** · Le Paysage
   `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto 18→21-nov: **$0** en los 6 anuncios,
   sin impresiones. Campaña acumulada 10→21-nov: **$11,32** (sin cambio desde el 13-nov). Techo de $6/día: sin pasarse. Byron: ninguna
