@@ -8,6 +8,88 @@
 
 ---
 
+## 2026-11-22 · Colaboraciones de Instagram: 15 candidatas por marca (punto C de dirección; las invitaciones las envía Byron o salen con su «dale», una por una)
+**Fuente:** cuentas del Radar y de los guardados de Byron (`radar_cuentas`, `radar_candidatos`). Seguidores y biografía leídos hoy con la API
+de Instagram (`business_discovery`, solo lectura). Nuestras cuentas: 321 7.357 · Byron 2.702 · AiUDA 1.630.
+**Criterio:** misma audiencia, en español, sin competir en Quito y mejor si es más grande. **Superposición de audiencias: sin dato**
+(Instagram no la entrega). Se estima por país y tema: ninguna candidata es de Quito salvo RE/MAX Ecuador.
+**Descartadas:** Uribe Schwarzkopf (51.722, compite en Quito), arq.weber (en portugués), houseplans y las grandes de EE. UU. (en inglés, otra
+audiencia) y las cuentas que venden kits de reels con IA (ATOM y similares: compiten con el kit).
+**Falta en el Radar:** casi no hay cuentas de Ecuador (bancos, notarías, decoración, constructoras de Quito). Si Byron conoce aliados locales,
+se suman: son los de menor tamaño pero los de audiencia más parecida.
+
+### 321 · @tresdosuno.inmo (dueños de terreno, compradores y diseño de casas; español)
+| # | Cuenta | Seguidores | Por qué encaja | Idea de pieza (una línea) |
+|---|---|---|---|---|
+| 1 | @vistaenplantamx | 92.195 | Arquitectura ilustrada en planta: el estilo que más rinde en 321 | «La misma planta, dos vidas»: su ilustración y nuestras personitas viviéndola |
+| 2 | @arquilogica | 234.208 | Arquitectura y diseño explicados para el público general | «3 errores de distribución que se ven en Quito»: él explica, nosotros animamos |
+| 3 | @stupy.doo | 385.158 | Obra explicada con humor (México); ya es referente de 321 | «Construir en México o en Ecuador: lo que cambia en la obra» |
+| 4 | @ingdanielrg | 288.594 | Ingeniero civil con videos de obra para el público general | «El error de obra que más plata cuesta», con su voz y nuestra planta |
+| 5 | @natural_arquitectura | 380.877 | Arquitectura, diseño y construcción de casas | «Casa de campo: contenedor o tradicional», lado a lado |
+| 6 | @leonardo_rogel._ | 419.977 | Espacios habitables (CDMX) | «Una casa pequeña que se siente grande»: su diseño en nuestra planta animada |
+| 7 | @sofiaherfon | 118.029 | Arquitecta y renders; público de diseño | «De la planta al render»: una suite de 321 en su estilo |
+| 8 | @urbania3d | 13.622 | Showroom virtual para desarrolladores de Latinoamérica: complementa «primero se vende, después se construye» | «Cómo se vende un proyecto antes de construirlo» |
+| 9 | @primerhogar_rd | 11.244 | Primer hogar en República Dominicana: mismo público, otro país | «Primer hogar: cuánto necesitas de entrada en RD y en Ecuador» |
+| 10 | @cronicas_stickman | 18.756 | Historias con palitos que el público elige; referente del estilo «Noche en palitos» | Episodio «Sobrevive a construir tu casa: tú decides» |
+| 11 | @gntconstrucciones | 465.476 | Casas listas en 30–60 días (Chile): el mismo argumento que el contenedor | «Casa en 60 días: Chile y Ecuador con contenedor» |
+| 12 | @reformandocasas | 1.225.602 | Historias de familias que reforman (apuesta grande) | «Antes y después de un Split: un departamento grande convertido en suites» |
+| 13 | @casitamx | 934.853 | Las casas más bonitas de México para reservar (apuesta grande; público de Airbnb de lujo) | «La cabaña en contenedor de Tumbaco frente a una casa icónica de México» |
+| 14 | @arqalejandroguzman | 2.137 | Arquitecto con humor de obra (guardado de Byron); tamaño parecido | «Lo que el cliente pidió y lo que se construyó» |
+| 15 | @remaxecuador | 249 | Único aliado de Ecuador en el Radar: corretaje, mismo mercado | «Comprar o construir en Quito: lo que te conviene en 2027» |
+
+### Byron Cujano · @soybyroncujano (dueños de negocio y constructoras que usan IA; IA inmobiliaria)
+| # | Cuenta | Seguidores | Por qué encaja | Idea de pieza (una línea) |
+|---|---|---|---|---|
+| 1 | @sebastiankra.ia | 47.896 | Ingeniero que armó su departamento de marketing con IA | «Mi constructora y tu marketing: dos sistemas con IA por dentro» |
+| 2 | @santiremedio | 18.435 | Marketing con IA, más de 5 millones de vistas al mes | «De cero a conversaciones con contenido hecho con IA» |
+| 3 | @danielbrown.ia | 12.059 | IA aplicada a marketing y negocios | «El agente que contesta mis WhatsApp a las 2 a. m.» |
+| 4 | @jaimejjat | 17.184 | Ingeniero de IA: agentes y apps para negocios | «Un agente que agenda citas, por dentro» |
+| 5 | @saas_in_house | 12.130 | Comunidad de fundadores que venden software | «Vender un sistema de gestión a una constructora: lo que funcionó» |
+| 6 | @clacus_ | 70.274 | Historias donde el público decide (formato «Seguir») | «Tú decides: ¿construyo o vendo primero?» |
+| 7 | @mytechceo | 368.395 | Comedia de tecnología y negocios (apuesta grande, en inglés) | «El CEO que no confiaba en la IA», sketch bilingüe |
+| 8 | @deepzerr | 4.312 | Herramienta de IA para anuncios de Meta | «Pauta u orgánico: qué funcionó en una constructora» |
+| 9 | @nextai.pro | 6.295 | Apps y agentes para empresas | «Tres tareas de una inmobiliaria que ya no hace una persona» |
+| 10 | @sincro.ar | 3.832 | Negocio sincronizado: agendas, pedidos y procesos | «Mi agenda de obra se llena sola» |
+| 11 | @innovacode.cl | 3.947 | Software para empresas en Chile (bodega en 3D) | «Inventario de obra en 3D, sin Excel» |
+| 12 | @zelta.dev | 3.392 | Tecnología a medida para empresas | «Lo que una constructora pide al software, y lo que de verdad usa» |
+| 13 | @anthonysurfermx | 3.037 | Usuarios para apps hechas con IA | «Hice el sistema con IA: ¿y ahora quién lo usa?» |
+| 14 | @annderrey | 2.683 | IA y automatización: «experiencia × IA»; tamaño parecido | «Experiencia de obra × IA: lo que no se automatiza» |
+| 15 | @michelle_renee_vega | 86.006 | Agente inmobiliaria latina en EE. UU. con 2.500 casas vendidas | «Cómo una agente usa IA para sus listados» (línea IA inmobiliaria) |
+
+### AiUDA · @aiuda.ia (IA fácil para dueños de negocio; kit de reels para inmobiliarias)
+| # | Cuenta | Seguidores | Por qué encaja | Idea de pieza (una línea) |
+|---|---|---|---|---|
+| 1 | @dotcsv | 106.465 | Divulgador de IA de referencia en español (apuesta grande) | «Qué IA usa de verdad un negocio pequeño» |
+| 2 | @nategentile7 | 589.036 | Divulgador de tecnología (apuesta grande) | «Un reel inmobiliario hecho en 1 minuto con IA» |
+| 3 | @antonspain_ia | 35.033 | IA para todos, explicada fácil; recibe colaboraciones | «La herramienta de IA que ahorra un sueldo» |
+| 4 | @roger_genmagic | 75.395 | Educación e IA, recursos gratis | «IA para enseñar a tu equipo en 10 minutos» |
+| 5 | @mauritenss | 195.411 | Motion graphics, más de 3.000 alumnos: el núcleo del kit | «El mismo reel: a mano en 3 horas y con el kit en 3 minutos» |
+| 6 | @viajatech | 32.288 | Herramientas de IA en español (guardado de Byron) | «Tres apps de IA para vender una casa» |
+| 7 | @santaia.lab | 11.230 | Datos para empresas | «Tu Excel ya sabe quién te va a comprar» |
+| 8 | @elbecariodemurphy.ia | 9.086 | IA y automatización explicadas fácil | «El becario que nunca se cansa: un agente de WhatsApp» |
+| 9 | @ya.lo.entiendo | 7.125 | Explica en 1 minuto cómo funciona lo cotidiano | «Cómo una IA hace un video de tu casa, en 1 minuto» |
+| 10 | @lasiasdelinfinito | 5.817 | Videos y webs para negocios; recibe colaboraciones | «La web y el reel que se hacen solos» |
+| 11 | @eltelar_es | 4.428 | Guías prácticas de IA y prompts | «El prompt que escribe la ficha de una propiedad» |
+| 12 | @lalo.construye | 1.559 | Planos y cantidades en Revit con IA; tamaño parecido | «De la planta al reel: IA en construcción» |
+| 13 | @sovera.ia | 166.424 | Mitos y ciencia, un reel diario (formato) | «Mitos de la IA en tu negocio» |
+| 14 | @faro.sobrevive | 70.509 | Serie de supervivencia (formato «Seguir») | «Sobrevive a un lunes sin IA», episodio |
+| 15 | @hipertextual | 122.083 | Medio de tecnología que publica colaboraciones (probablemente pagadas: preguntar antes) | «La IA que ya usan las inmobiliarias en Latinoamérica» |
+
+**Mensajes de invitación** (los envía Byron por mensaje directo; se cambia solo la línea de la idea):
+- **321:** «Hola, [nombre]. Soy Byron, de 321 Soluciones Inmobiliarias en Quito: hacemos casas y proyectos, y en redes explicamos plantas con
+  humor. Me encanta lo que haces con [tema de la cuenta]. Te propongo una colaboración: [idea en una línea]. Nosotros producimos el reel
+  completo; tú lo revisas, lo apruebas y sale en las dos cuentas a la vez. ¿Te interesa que te mande el guion?»
+- **Byron:** «Hola, [nombre]. Soy Byron Cujano: construyo en Ecuador y mi constructora funciona con un sistema hecho con IA. Sigo tu contenido
+  sobre [tema]. Te propongo un reel juntos: [idea]. Yo pongo la producción; tú, tu mirada. Sale en las dos cuentas. ¿Te mando la idea completa?»
+- **AiUDA:** «Hola, [nombre]. Te escribe Byron, de AiUDA: enseñamos IA fácil a dueños de negocio y hacemos reels con IA para inmobiliarias.
+  Tu contenido sobre [tema] encaja con lo que buscamos. Idea: [idea]. Producimos el reel y sale como colaboración en las dos cuentas.
+  ¿Lo conversamos?»
+
+**Orden sugerido para Byron:** empezar por las de tamaño parecido o hasta 20 veces el nuestro (aceptan más): en 321, la 1, 8, 9, 10 y 14;
+en Byron, la 2, 3, 4, 5 y 14; en AiUDA, la 7, 8, 9, 10 y 12. Cinco por marca a la semana. Cuando una acepte, CONTENIDO produce la pieza y se
+publica con `collaborators`. **Indicador:** invitaciones enviadas y aceptadas, y por cada colaboración: alcance a no seguidores, seguidores
+nuevos ese día y conversaciones.
+
 ## 2026-11-20 (noche, 2) · PROPUESTA para Byron: mezcla de intenciones por cuenta, cierre por estilo y tabla del lunes (decide Byron)
 Orden de dirección general (`direccion-general.md` §«2026-11-20 (noche)»): lo obligatorio es la **intención** de cada pieza; la palabra
 clave va solo en las piezas «Captar». Aquí está la propuesta; **Byron decide la mezcla**.
