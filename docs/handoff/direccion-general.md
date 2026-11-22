@@ -10,6 +10,25 @@
 
 ---
 
+## 2026-11-21 — Decisión de Byron: ninguna «parte 1» suelta; toda serie sale completa
+
+**Byron (textual):** «quiero que las piezas que salen como parte 1 tengan continuación y final, no puede quedar parte 1 sueltas».
+
+**Sueltas hoy (Supabase, `publicaciones_programadas`, 21-nov):**
+- Byron, 11-nov, publicada: «Formas poco obvias de ganar con un terreno, parte 1» — sin parte 2 en 10 días.
+- AiUDA, 20-nov, publicada: «Llegó una foto al grupo… seis dedos… Parte 1. Like para la parte 2» — sin parte 2.
+- AiUDA, 23-nov, pendiente: «Parte 1 de la ferretería La Tuerca» — sin parte 2 hecha.
+
+**Orden a CONTENIDO:**
+1. Una serie se produce completa (parte 1 … final) antes de publicar la parte 1, con las fechas de todas las partes ya en la cola
+   (máx. 48 h entre partes). La aprobación de la parte 1 exige que las demás existan y estén aprobables; si se rechaza o cancela una
+   parte, la serie entera vuelve a «por aprobar».
+2. Cada parte dice en el texto cuál es y dónde está la anterior; la final lo dice («Final»).
+3. Las tres sueltas de arriba: hacer su continuación y final y programarlas; la del 23-nov no sale sin sus partes.
+4. Intención «Seguir» = solo series completas.
+
+---
+
 ## 2026-11-20 (noche) — Decisión de Byron: la palabra clave deja de ser obligatoria; lo obligatorio es la intención
 
 **Byron (textual):** «quiero que sea obligatoria la palabra clave solo si el contenido amerita… una noticia no sé si debería tener
