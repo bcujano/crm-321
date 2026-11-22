@@ -10,6 +10,57 @@
 
 ---
 
+## 2026-11-22 — Decisión de Byron («dale»): orgánico desde cero, cartera de apuestas, reels de prueba, historias, colaboraciones, indicadores
+
+**Byron (textual):** «olvídate de los leads existentes… necesito de aquí para adelante como si empezáramos de cero en leads… quiero reels
+de prueba… historias de ley… seguir inventando hasta encontrar el camino definitivo… medimos conversaciones pero no podemos dejar de
+medir lo demás, necesitamos indicadores… meter todos los huevos en una sola canasta me parece de novato… dale».
+
+**Fuentes de método** (investigación del 22-nov, enlaces en esta sesión): Trial Reels — Instagram 10-dic-2024; API `trial_params`
+(`graduation_strategy` MANUAL | SS_PERFORMANCE, solo `media_type=REELS`) y métrica de salto 3 s en la API — Meta 3-dic-2025; señales
+Mosseri ene-2025 (tiempo de visualización, me gusta/alcance, envíos/alcance: envíos pesan más para no seguidores); Collab por API
+`collaborators` hasta 3 cuentas (no historias); respuesta privada a comentario: 1 mensaje en 7 días; Hormozi $100M Leads (regalo =
+diagnóstico, muestra o un paso). **Aviso:** Instagram limita el alcance de un reel de prueba si detecta contenido ya publicado → no 30
+copias; variaciones con arranque distinto hecho aparte.
+
+**Órdenes:**
+
+**A. CONTENIDO — reels de prueba (nuevo):**
+1. Verificar elegibilidad de las 3 cuentas (profesional, ≥200 seguidores, recomendable) y que el publicador mande `trial_params`.
+2. Toda idea nueva sale primero como reel de prueba en **2–4 variantes de gancho** (primeros 3 s distintos, generados aparte; mismo
+   cuerpo permitido solo si el arranque es otro), `graduation_strategy: SS_PERFORMANCE`.
+3. A las 24–72 h: ganador = menor salto 3 s + mayor tiempo promedio + envíos/alcance. El ganador pasa a seguidores y se replica (otro
+   ambiente, otro gancho del mismo tipo). Registrar cada prueba en `parametros` (grupo de prueba, variante, ganador).
+4. **Cartera 70/20/10** por cuenta: 70 % estilos/ofertas que ya rinden, 20 % variaciones de ganadores, 10 % apuestas nuevas
+   (formatos, temas, ofertas sin probar). Nada de una sola canasta: ninguna oferta o estilo pasa del 40 % del día.
+
+**B. CONTENIDO (fábrica de historias) — historias de ley, todas las cuentas, todos los días** (estructura de embudo, SME/Beadon):
+1. Detrás de escena (obra/contenedor en 321; Byron trabajando con IA; pantalla del kit/curso en AiUDA).
+2. Encuesta de calificación (321: «¿Tienes terreno? Sí / Aún no / Busco»; AiUDA: «¿Ya usas IA? Nada / ChatGPT / Más»).
+3. Prueba (dato real, obra, mensaje de cliente solo con permiso).
+4. Sticker de pregunta con la objeción («¿Qué te frena para construir?»).
+5. Llamado con la oferta estrella de la cuenta.
+Quien vota o responde = conversación: el agente de redes le escribe ese día por privado mencionando lo que eligió (dentro de las
+reglas de Meta). Destacadas ordenadas por etapa (Conócenos, Obras/Resultados, Precios, Preguntas).
+
+**C. Plan estratégico — colaboraciones:** lista de 15 cuentas candidatas por marca (misma audiencia, poca superposición, mejor si son
+más grandes; del radar y guardados), con idea de pieza en una línea y el mensaje de invitación. **Las invitaciones las envía Byron o se
+envían con su «dale» uno por uno.** El sistema produce la pieza y la publica con `collaborators` cuando el socio acepte.
+
+**D. Atribución — tablero de indicadores por cuenta y día** (además de conversaciones): alcance total y a no seguidores, salto 3 s,
+tiempo promedio de visualización, envíos/1.000, guardados/1.000, me gusta/1.000, comentarios, visitas al perfil, seguidores nuevos,
+respuestas a historias y votos de encuesta, conversaciones iniciadas, conversaciones con datos (calificadas), citas, ventas y $.
+Más una tabla de reels de prueba (grupo, variantes, ganador, si pasó a seguidores). Lectura cada lunes.
+
+**E. Ofertas estrella:** opciones presentadas a Byron el 22-nov; **espera su elección**. No se cambia la oferta de ninguna cuenta hasta
+entonces.
+
+**Lo que Byron pidió revisar y no se encontró:** la página de «30 variaciones de un mismo reel para reels de prueba» no está entre los
+559 guardados en el CRM; el más cercano es @autopsia.viral (reel DfaIjaDIbaV, «Claude sube reels de prueba, hasta 10 por día»). La
+sesión de Instagram no está abierta en Chrome para mirar los guardados nuevos.
+
+---
+
 ## 2026-11-21 — Decisión de Byron: ninguna «parte 1» suelta; toda serie sale completa
 
 **Byron (textual):** «quiero que las piezas que salen como parte 1 tengan continuación y final, no puede quedar parte 1 sueltas».
