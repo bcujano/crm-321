@@ -159,6 +159,16 @@ Trading sí se incluye… preparémonos para ir agregando cuentas fácilmente si
 - Pruebas: `src/lib/marketing/destino-referencia.test.ts` (7). `tsc`, `vitest` (747), `next build` y CI de `main` en verde (f3ddbf1d).
 - **Falta verlo en pantalla con la sesión de Byron:** el Chrome de Byron no tenía la sesión del CRM abierta y no se escriben sesiones ni contraseñas por él. La lógica se probó con datos reales por script.
 
+## §0.57 · 2026-11-22 — Los 10 clips se PUBLICARON SOLOS en @aiuda.ia (error mío); corregido (LEER antes de tocar la aprobación automática)
+
+- **Qué pasó:** la ficha de AiUDA tiene `produccion.aprobacion = 'automatica'` (Byron, 16-nov). `aprobarSolas` (publicador, cada hora)
+  aprobó los 10 clips en cuanto quedaron por aprobar y, como heredaron la fecha del pedido (20-nov), salieron todos entre 02:46 y 03:27
+  (Quito) del 22-nov en Instagram y Facebook de @aiuda.ia. **Sin aprobador.** La pantalla de Clipping prometía «nada se publica solo».
+  El video es de un canal ajeno (ConquerAI).
+- **Corregido (CRM `7559dbda`):** `aprobarSolas` excluye `origen` clip, largo y yapping, y esos pedidos llevan `aprobacion_manual` (pasa a
+  cada pieza). La lista de Marketing → Clipping se caía (`toFixed` sobre un costo que los clips 2…N no tienen): arreglado.
+- **Pendiente de Byron:** si se borran las 10 publicaciones de Instagram y Facebook (no se tocaron: es irreversible y es su decisión).
+
 ## §0.56 · 2026-11-22 — Primer clipping real de Byron: 10 clips por aprobar (LEER si tocas el entorno del estudio o `motor/clipping.py`)
 
 - Pedido del 20-nov: «Así usa la IA una ingeniera de SpaceX» (YouTube, canal **ConquerAI, no propio**; Byron marcó que tiene permiso),
