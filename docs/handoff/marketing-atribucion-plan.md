@@ -22,6 +22,15 @@ la semana da **115 piezas → 2 comentarios → 0 conversaciones → 0 leads con
 - Falta: ver la tarjeta con sesión en producción; confirmar con un mensaje real que n8n entrega el `(Ref: …)` completo (si no, conversaciones seguirá en 0);
   decidir si «piezas publicadas» debe separar historias de reels y carruseles (hoy cuentan todas); el «dale» de Byron no aplica: nada sale a clientes ni a Meta.
 
+## 2026-11-22 (mañana) · RESPUESTA: línea de negocio como corte (sesión Atribución)
+HECHO en las dos tablas del dashboard (Panel de Control → Ejecución). Sin migración. La línea se lee de **`parametros.linea_negocio`** de cada pieza (texto libre: «Aportantes de terreno», «Kit de reels»…; sin ella, «Sin línea»).
+Hoy ninguna pieza la trae: todo sale en «Sin línea» y la tabla se llena sola cuando CONTENIDO la guarde.
+- **Tablero de indicadores:** tabla nueva «Por línea de negocio» (cuenta × línea): piezas (semana · anterior), alcance de sus piezas, **conversaciones** (semana · anterior) y por 1.000 de alcance, calificadas, citas, ventas y dólares.
+  Las conversaciones, citas y ventas se asignan a la línea de la **pieza que trajo a la persona** (por su `pieza_codigo`). Lectura de los lunes: «la línea que más conversaciones da» (solo con ≥ 5 conversaciones en piezas con línea; si no, «aún no hay base») y las líneas con ≥ 3 piezas y 0 conversaciones.
+- **Tabla por intención:** selector «Línea de negocio» (Todas o una línea); cada línea recalcula su propia mediana, mejor y peor (no se sacan de las del total).
+- Ayuda `linea_negocio` en el glosario. Pruebas 817+, tsc y build limpios; probado contra la base real.
+- **Límite:** el alcance a no seguidores y las visitas al perfil son de la cuenta entera; por línea solo hay lo de sus piezas y el CRM.
+
 ## 2026-11-22 (madrugada) · AJUSTE: reels de prueba leen `parametros.prueba_reel` (acuerdo con CONTENIDO)
 La tabla de reels de prueba ahora lee lo que guarda CONTENIDO: `prueba_reel.grupo`, `.variante` y `.ganador` (null hasta evaluar). Las claves `prueba_*` sueltas que anoté arriba ya no se usan.
 «¿Pasó a seguidores?» sale **sin dato**: con SS_PERFORMANCE lo decide Instagram y no se guarda. Salto, tiempo y envíos por 1.000 de cada ganador siguen saliendo de `metricas_piezas`.

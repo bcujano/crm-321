@@ -8,7 +8,7 @@ import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { acaFetch } from '@/lib/academy/cliente'
 import { lecturasIndicadores } from '@/lib/lecturas-indicadores'
-import type { GrupoPrueba, Indicadores, Tablero } from '@/lib/marketing/indicadores'
+import type { FilaLinea, GrupoPrueba, Indicadores, Tablero } from '@/lib/marketing/indicadores'
 
 type Datos = Tablero & { pruebas: GrupoPrueba[]; calculado: string }
 
@@ -35,6 +35,33 @@ const FILAS: { k: keyof Indicadores; t: string; f: (v: never) => string; ayuda?:
 ]
 const valor = (v: Indicadores, k: keyof Indicadores, f: (x: never) => string) => (v[k] == null ? <span className="text-text-muted" title="Sin dato">sin dato</span> : f(v[k] as never))
 const diaCorto = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`
+
+function PorLinea({ filas }: { filas: FilaLinea[] }) {
+  return (
+    <div className="overflow-x-auto">
+      <p className="mb-1 flex items-center gap-1 text-xs font-medium text-text-muted">Por línea de negocio <Ayuda termino="linea_negocio" /></p>
+      {!filas.length
+        ? <p className="text-xs text-text-muted">Aún no hay piezas con línea de negocio. Cuando CONTENIDO guarde la línea en cada pieza, aparece aquí qué línea da conversaciones.</p>
+        : <table className="w-full text-xs">
+            <thead><tr className="border-b border-border text-left text-text-muted">
+              <th className="py-1 pr-3 font-medium">Cuenta</th><th className="px-2 font-medium">Línea</th><th className="px-2 text-right font-medium">Piezas<span className="block font-normal">semana · anterior</span></th>
+              <th className="px-2 text-right font-medium">Alcance</th><th className="px-2 text-right font-medium">Conversaciones<span className="block font-normal">semana · anterior</span></th>
+              <th className="px-2 text-right font-medium">Por 1.000</th><th className="px-2 text-right font-medium">Calificadas</th><th className="px-2 text-right font-medium">Citas</th><th className="px-2 text-right font-medium">Ventas</th><th className="pl-2 text-right font-medium">Dólares</th>
+            </tr></thead>
+            <tbody>{filas.map((f) => (
+              <tr key={`${f.cuenta}|${f.linea}`} className="border-b border-border/50">
+                <td className="py-1 pr-3">{f.cuenta}</td><td className="px-2">{f.linea}</td>
+                <td className="px-2 text-right tabular-nums">{f.semana.piezas} · {f.anterior.piezas}</td><td className="px-2 text-right tabular-nums">{f.semana.alcance.toLocaleString('es-EC')}</td>
+                <td className="px-2 text-right tabular-nums"><span className="font-semibold">{f.semana.conversaciones}</span> · {f.anterior.conversaciones}</td>
+                <td className="px-2 text-right tabular-nums">{f.semana.conversacionesPor1000 != null ? n1(f.semana.conversacionesPor1000) : 'sin dato'}</td>
+                <td className="px-2 text-right tabular-nums">{f.semana.conDatos}</td><td className="px-2 text-right tabular-nums">{f.semana.citas ?? 'sin dato'}</td>
+                <td className="px-2 text-right tabular-nums">{f.semana.ventas}</td><td className="pl-2 text-right tabular-nums">{f.semana.dolares ? '$' + Math.round(f.semana.dolares).toLocaleString('es-EC') : '—'}</td>
+              </tr>))}
+            </tbody>
+          </table>}
+    </div>
+  )
+}
 
 function Pruebas({ grupos }: { grupos: GrupoPrueba[] }) {
   return (
@@ -97,6 +124,7 @@ export default function TableroIndicadores() {
       </>}
       {!!d.sinDato.length && <p className="text-[11px] text-amber-800">Sin dato: {d.sinDato.join(' · ')}.</p>}
       <p className="text-[11px] text-text-muted">Día de Quito. El alcance, las visitas al perfil y los seguidores son de la cuenta (Instagram, día del Pacífico); las tasas por 1.000 y el salto son de lo publicado ese día y los últimos 2 días aún se están llenando. Conversaciones, calificadas, citas, ventas y dólares salen del CRM por la pieza de origen. Leído {new Date(d.calculado).toLocaleTimeString('es-EC', { timeZone: 'America/Guayaquil', hour: '2-digit', minute: '2-digit' })}.</p>
+      <PorLinea filas={d.lineas || []} />
       <Pruebas grupos={d.pruebas} />
     </section>
   )

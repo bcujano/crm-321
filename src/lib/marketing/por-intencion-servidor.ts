@@ -1,6 +1,6 @@
 // Resultados por intención (parte con base de datos). Cuentas en lib/marketing/por-intencion.ts. Solo lee; lotes chicos (regla H).
 import type { clienteDe } from '@/lib/cliente-empresa'
-import { calcularPorIntencion, type ActividadInt, type CobroInt, type LeadInt, type MetricaInt, type PiezaInt } from './por-intencion'
+import { calcularPorIntencionConLineas, type ActividadInt, type CobroInt, type LeadInt, type MetricaInt, type PiezaInt } from './por-intencion'
 import { seguidoresPorDia } from './seguidores-cuenta'
 
 type Db = Awaited<ReturnType<typeof clienteDe>>
@@ -9,11 +9,11 @@ const DIA = 86400e3
 export async function leerPorIntencion(db: Db, ahora = Date.now()) {
   const desde = new Date(ahora - 16 * DIA).toISOString()
   const { data: filas, error } = await db.from('publicaciones_programadas')
-    .select('id,fecha_programada,codigo:parametros->>codigo_pieza,tema:parametros->>tema,intencion:parametros->>intencion,marca:parametros->reglas_marca->>marca,cuenta:parametros->>cuenta_nombre')
+    .select('id,fecha_programada,codigo:parametros->>codigo_pieza,tema:parametros->>tema,intencion:parametros->>intencion,linea:parametros->>linea_negocio,marca:parametros->reglas_marca->>marca,cuenta:parametros->>cuenta_nombre')
     .eq('estado', 'publicado').gte('fecha_programada', desde).order('fecha_programada', { ascending: false }).limit(1500)
   if (error) throw new Error(error.message)
-  const piezas: PiezaInt[] = ((filas || []) as { id: string; fecha_programada: string; codigo: string | null; tema: string | null; intencion: string | null; marca: string | null; cuenta: string | null }[])
-    .map((f) => ({ id: f.id, codigo: f.codigo, cuenta: f.marca || f.cuenta, tema: (f.tema || '').slice(0, 120), intencion: f.intencion, publicado: f.fecha_programada }))
+  const piezas: PiezaInt[] = ((filas || []) as { id: string; fecha_programada: string; codigo: string | null; tema: string | null; intencion: string | null; linea: string | null; marca: string | null; cuenta: string | null }[])
+    .map((f) => ({ id: f.id, codigo: f.codigo, cuenta: f.marca || f.cuenta, tema: (f.tema || '').slice(0, 120), intencion: f.intencion, linea: f.linea, publicado: f.fecha_programada }))
   const ids = piezas.map((p) => p.id)
   const metricas: MetricaInt[] = []
   for (let i = 0; i < ids.length; i += 200) {
@@ -52,5 +52,5 @@ export async function leerPorIntencion(db: Db, ahora = Date.now()) {
     const { data: ms } = await db.from('estudio_biblioteca').select('nombre,contenido').eq('tipo', 'marca')
     seguidores = await seguidoresPorDia(((ms || []) as { nombre: string; contenido?: { redes?: { ig_id?: string } } }[]).map((m) => ({ nombre: m.nombre, ig_id: m.contenido?.redes?.ig_id || '' })).filter((c) => c.ig_id), ahora)
   }
-  return calcularPorIntencion({ piezas, metricas: [...mejorPorPieza.values()], actividades, leads, cobros, seguidores }, ahora)
+  return calcularPorIntencionConLineas({ piezas, metricas: [...mejorPorPieza.values()], actividades, leads, cobros, seguidores }, ahora)
 }

@@ -2,6 +2,7 @@
 
 // Panel de Control → Ejecución → Resultados por intención de pieza (decisión de Byron, 2026-11-20 noche): por cuenta e intención, las piezas,
 // la mediana de su métrica por 1.000 de alcance, la mejor y la peor, semana actual contra la anterior.
+import { useState } from 'react'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturasIntencion } from '@/lib/lecturas-intencion'
@@ -17,11 +18,23 @@ function Celda({ g, antes }: { g: GrupoInt; antes?: GrupoInt }) {
   return <span className="tabular-nums"><span className="font-semibold">{num(g.mediana)}</span>{d != null && <span className={d >= 0 ? 'text-emerald-700' : 'text-red-600'}> {d >= 0 ? '+' : ''}{Math.round(d * 100)} %</span>}</span>
 }
 
-export default function ResultadosPorIntencion({ datos }: { datos: { filas: FilaIntencion[]; sinIntencion: number } | null }) {
-  if (!datos || !datos.filas.length) return null
+type Resultado = { filas: FilaIntencion[]; sinIntencion: number }
+
+export default function ResultadosPorIntencion({ datos: total }: { datos: (Resultado & { lineas?: Record<string, Resultado>; nombres?: string[] }) | null }) {
+  const [linea, setLinea] = useState('')
+  if (!total || !total.filas.length) return null
+  const datos: Resultado = (linea && total.lineas?.[linea]) || total
   return (
     <div className="space-y-3">
       <p className="eyebrow flex items-center gap-1">Resultados por intención de pieza <Ayuda termino="resultados_por_intencion" /></p>
+      {!!total.nombres?.length && (
+        <label className="flex items-center gap-2 text-xs text-text-muted">Línea de negocio <Ayuda termino="linea_negocio" />
+          <select value={linea} onChange={(e) => setLinea(e.target.value)} className="rounded-lg border border-border bg-white px-2 py-1 text-xs text-text">
+            <option value="">Todas</option>{total.nombres.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </label>
+      )}
+      {!datos.filas.length && <p className="text-xs text-text-muted">Esa línea no tiene piezas en las últimas 2 semanas.</p>}
       <Lecturas items={lecturasIntencion(datos.filas, datos.sinIntencion)} titulo="¿Qué hago con esto?" className="rounded-xl border border-border bg-white" />
       <div className="overflow-x-auto">
         <table className="w-full text-xs">

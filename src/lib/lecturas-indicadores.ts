@@ -1,6 +1,6 @@
 // Lecturas del tablero de indicadores por cuenta y día (regla B; lectura de los lunes). Cuentas sobre lib/marketing/indicadores.ts; ninguna la escribe un modelo.
 import type { Lectura } from './hoy-lectura'
-import { type Indicadores, type Tablero } from './marketing/indicadores'
+import { SIN_LINEA, type Indicadores, type Tablero } from './marketing/indicadores'
 
 const num = (n: number) => n.toLocaleString('es-EC', { maximumFractionDigits: 1 })
 const cambio = (a: number | null, b: number | null) => (a != null && b != null && b > 0 ? (a - b) / b : null)
@@ -41,6 +41,28 @@ export function lecturasIndicadores(t: Tablero): Lectura[] {
       cruzar: { texto: 'Ver el embudo de conversaciones', href: '/panel' },
     })
   }
+  // Qué línea de negocio da conversaciones (la que da gana espacio; la que publica y no da, cambia de regalo o de cierre)
+  const ls = (t.lineas || []).filter((f) => f.linea !== SIN_LINEA)
+  const total = ls.reduce((x, f) => x + f.semana.conversaciones, 0)
+  if (ls.length && total >= 5) {
+    const orden = [...ls].sort((a, b) => b.semana.conversaciones - a.semana.conversaciones), m = orden[0]
+    c.push({
+      titulo: `La línea que más conversaciones da esta semana: ${m.linea} (${m.cuenta}), ${m.semana.conversaciones} de ${total}`,
+      texto: 'Dale más espacio en la cartera de esa cuenta, sin pasar del 40 % del día, y revisa que sus ventas y citas lleguen: una línea que conversa pero no cierra necesita otro regalo.',
+      fuente: orden.slice(0, 4).map((f) => `${f.linea} (${f.cuenta}): ${f.semana.conversaciones}`).join(' · ') + `; piezas con línea de la semana: ${ls.reduce((x, f) => x + f.semana.piezas, 0)}`,
+      tono: 'oportunidad', para: 'Marketing y dirección',
+    })
+  } else if (ls.length) c.push({
+    titulo: 'Aún no hay base para decir qué línea de negocio da conversaciones',
+    texto: 'Hace falta que las piezas traigan su línea y que entre al menos 5 conversaciones en la semana entre todas las líneas; con menos, el orden sería azar.',
+    fuente: `Conversaciones de la semana en piezas con línea: ${total}`, tono: 'dato', para: 'Marketing',
+  })
+  const mudas = ls.filter((f) => f.semana.piezas >= 3 && f.semana.conversaciones === 0)
+  if (mudas.length) c.push({
+    titulo: `${mudas.length === 1 ? 'Una línea publicó' : mudas.length + ' líneas publicaron'} 3 o más piezas esta semana y no trajo ninguna conversación`,
+    texto: 'Cambia el regalo, la palabra o el cierre de esa línea antes de producir más de lo mismo.',
+    fuente: mudas.map((f) => `${f.linea} (${f.cuenta}): ${f.semana.piezas} piezas`).join(' · '), tono: 'alerta', para: 'Marketing',
+  })
   if (t.sinDato.length) c.push({
     titulo: `Hay ${t.sinDato.length === 1 ? 'un indicador' : t.sinDato.length + ' indicadores'} sin dato`,
     texto: 'No se rellenan ni se estiman: donde dice «sin dato», Instagram no lo entrega por la API o falta activar algo en el CRM.',

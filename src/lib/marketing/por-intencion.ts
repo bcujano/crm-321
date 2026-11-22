@@ -20,7 +20,7 @@ export const MIN_HORAS = 48
 export const MIN_ALCANCE = 100
 const DIA = 86400e3
 
-export interface PiezaInt { id: string; codigo: string | null; cuenta: string | null; tema: string; intencion: string | null; publicado: string }
+export interface PiezaInt { linea?: string | null; id: string; codigo: string | null; cuenta: string | null; tema: string; intencion: string | null; publicado: string }
 export interface MetricaInt { pieza_id: string; alcance: number | null; comentarios: number | null; guardados: number | null; compartidos: number | null }
 export interface ActividadInt { pieza: string; dm: boolean }
 export interface LeadInt { pieza_codigo: string; id: string }
@@ -109,4 +109,12 @@ export function calcularPorIntencion(
   const filas = [...grupos.values()].map((g) => ({ cuenta: g.cuenta, intencion: g.intencion, actual: armar(g.a, g.intencion), anterior: armar(g.b, g.intencion) }))
     .sort((x, y) => x.cuenta.localeCompare(y.cuenta) || orden(x.intencion) - orden(y.intencion))
   return { filas, sinIntencion }
+}
+
+/** El mismo cálculo por cada línea de negocio (`parametros.linea_negocio`) además del total: la mediana de una línea no se puede sacar de las medianas del total. */
+export function calcularPorIntencionConLineas(d: Parameters<typeof calcularPorIntencion>[0], ahora = Date.now()) {
+  const nombres = [...new Set(d.piezas.map((p) => (p.linea && p.linea.trim()) || '').filter(Boolean))].sort()
+  const lineas: Record<string, ReturnType<typeof calcularPorIntencion>> = {}
+  for (const n of nombres) lineas[n] = calcularPorIntencion({ ...d, piezas: d.piezas.filter((p) => (p.linea || '').trim() === n) }, ahora)
+  return { ...calcularPorIntencion(d, ahora), lineas, nombres }
 }

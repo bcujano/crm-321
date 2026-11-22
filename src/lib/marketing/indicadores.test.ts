@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agruparPruebas, calcularTablero, type MedidaPieza } from './indicadores'
+import { agruparPruebas, calcularPorLinea, calcularTablero, type MedidaPieza } from './indicadores'
 
 const ahora = Date.parse('2026-11-22T20:00:00Z')
 const hace = (d: number) => new Date(ahora - d * 86400e3).toISOString()
@@ -39,5 +39,27 @@ describe('agruparPruebas', () => {
     const g = agruparPruebas([p('g1'), p('g1', { ganador: true, graduada: true, codigo: 'R-2' }), p(null)])
     expect(g).toHaveLength(1); expect(g[0].variantes).toBe(2); expect(g[0].ganador!.codigo).toBe('R-2'); expect(g[0].graduada).toBe(true)
     expect(agruparPruebas([p('g2')])[0].graduada).toBeNull() // no se guarda: sin dato
+  })
+})
+
+describe('calcularPorLinea', () => {
+  const ahoraL = Date.parse('2026-11-22T20:00:00Z')
+  const haceL = (d: number) => new Date(ahoraL - d * 86400e3).toISOString()
+  const pz = (linea: string | null, d: number): MedidaPieza => ({ linea, cuenta_ig: 'ig1', tipo: 'reel', publicado_at: haceL(d), alcance: 2000, vistas: 0, me_gusta: 0, comentarios: 0, guardados: 0, compartidos: 0, seg_promedio: null, salto_pct: null, respuestas: null })
+  const f = calcularPorLinea({
+    cuentas: [{ cuenta: '321', ig: 'ig1' }],
+    piezas: [pz('Aportantes', 1), pz('Aportantes', 2), pz('Inversionistas', 1), pz(null, 1), pz('Aportantes', 9)],
+    eventos: [{ cuenta: '321', fecha: haceL(1), linea: 'Aportantes' }, { cuenta: '321', fecha: haceL(2), linea: 'Aportantes' }, { cuenta: '321', fecha: haceL(1), linea: null }],
+    leads: [{ cuenta: '321', linea: 'Aportantes', creado: haceL(1), stage: 'cerrado_ganado', fechaCierre: haceL(1), monto: 3000 }],
+    citas: [{ cuenta: '321', creada: haceL(1), linea: 'Aportantes' }],
+  }, ahoraL)
+  const ap = f.find((x) => x.linea === 'Aportantes')!
+  it('separa por línea, semana y anterior', () => { expect(ap.semana.piezas).toBe(2); expect(ap.anterior.piezas).toBe(1); expect(f.map((x) => x.linea).sort()).toEqual(['Aportantes', 'Inversionistas', 'Sin línea']) })
+  it('conversaciones por 1.000 de alcance, calificadas, citas, ventas y dólares de la línea', () => {
+    expect(ap.semana.conversaciones).toBe(2); expect(ap.semana.conversacionesPor1000).toBeCloseTo(0.5)
+    expect(ap.semana.conDatos).toBe(1); expect(ap.semana.citas).toBe(1); expect(ap.semana.ventas).toBe(1); expect(ap.semana.dolares).toBe(3000)
+  })
+  it('lo que no trae línea queda en «Sin línea» y una línea sin conversaciones muestra cero', () => {
+    expect(f.find((x) => x.linea === 'Sin línea')!.semana.conversaciones).toBe(1); expect(f.find((x) => x.linea === 'Inversionistas')!.semana.conversaciones).toBe(0)
   })
 })

@@ -447,6 +447,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Muestra en qué paso se corta la cadena. Mientras no hay pauta, las conversaciones son lo que dice si el contenido orgánico sirve.',
     ejemplo: '40 piezas → 12 comentarios → 5 conversaciones con código → 2 leads con pieza: el corte grande está entre el comentario y WhatsApp.',
   },
+  linea_negocio: {
+    titulo: 'Línea de negocio',
+    que_es: 'El negocio concreto al que apunta una pieza dentro de una marca: en 321, aportantes de terreno, inversionistas, captación de propiedades, administración o Airbnb, cargotectura y construcción o servicios; en Byron, sistemas de IA, desarrollo inmobiliario y socios; en AiUDA, sistemas de IA, Academy, kit y ebooks.',
+    de_donde: 'La guarda CONTENIDO en cada pieza al crearla. Las conversaciones, citas y ventas se asignan a la línea de la pieza que trajo a la persona; lo que no trae línea queda en «Sin línea».',
+    efecto: 'Dice qué línea da conversaciones y dinero. La que da gana espacio en la cartera (sin pasar del 40 % del día); la que publica y no da, cambia de regalo o de cierre.',
+    ejemplo: '321, aportantes de terreno: 4 piezas, 3 conversaciones, 1 cita; inversionistas: 4 piezas, 0 conversaciones.',
+  },
   indicadores_cuenta_dia: {
     titulo: 'Indicadores por cuenta y día',
     que_es: 'Todo lo que se mide de cada cuenta además de las conversaciones: a cuánta gente llegó (y a cuánta que no la seguía), si los reels enganchan, cuánto guardan, envían y reaccionan, visitas al perfil, seguidores nuevos, y lo que el CRM sabe de quienes escribieron: conversaciones, calificadas, citas, ventas y dólares.',

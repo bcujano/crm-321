@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcularPorIntencion, normalizarIntencion } from './por-intencion'
+import { calcularPorIntencion, calcularPorIntencionConLineas, normalizarIntencion } from './por-intencion'
 
 const ahora = Date.parse('2026-11-23T15:00:00Z')
 const hace = (dias: number) => new Date(ahora - dias * 86400e3).toISOString()
@@ -42,4 +42,15 @@ describe('calcularPorIntencion', () => {
     expect(f.mediana).toBeCloseTo(4)
   })
   it('una pieza sin intención queda en su propio grupo', () => { expect(r.filas.some((f) => f.intencion === 'sin_intencion')).toBe(true) })
+})
+
+describe('calcularPorIntencionConLineas', () => {
+  it('calcula aparte cada línea y el total', () => {
+    const ps = [{ ...pieza('a', 'guardar', 3), linea: 'Aportantes' }, { ...pieza('b', 'guardar', 4), linea: 'Aportantes' }, { ...pieza('c', 'guardar', 5), linea: 'Aportantes' }, { ...pieza('d', 'guardar', 3), linea: 'Inversionistas' }]
+    const r = calcularPorIntencionConLineas({ piezas: ps, metricas: ps.map((p) => met(p.id, 1000, 0, 10)), actividades: [], leads: [], cobros: [], seguidores: {} }, ahora)
+    expect(r.nombres).toEqual(['Aportantes', 'Inversionistas'])
+    expect(r.filas[0].actual.piezas).toBe(4)
+    expect(r.lineas['Aportantes'].filas[0].actual.piezas).toBe(3); expect(r.lineas['Aportantes'].filas[0].actual.mediana).toBeCloseTo(10)
+    expect(r.lineas['Inversionistas'].filas[0].actual.mediana).toBeNull() // 1 pieza: muestra insuficiente
+  })
 })
