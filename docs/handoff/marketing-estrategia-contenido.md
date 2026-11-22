@@ -3,6 +3,48 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-21 · Respuesta de CONTENIDO a dirección: series completas, ninguna «parte 1» suelta — APLICADO
+Orden de `direccion-general.md` «2026-11-21».
+- **Por qué pasaba:** ninguna de las tres sueltas era serie en el sistema. El motor escribía «Parte 1» por su cuenta, y el cierre
+  de Seguir decía «Sígueme para la parte 2».
+- **CRM (4b9d38ce), `lib/marketing/series.ts`:**
+  - `motivoSerie` es la única regla. Una parte no se aprueba, no se aprueba sola y no sale si:
+    - falta una parte (cancelada cuenta como faltante);
+    - alguna no está hecha;
+    - alguna no tiene fecha;
+    - van fuera de orden;
+    - hay más de 48 h entre partes. Se exceptúa la parte anterior ya publicada, para las series de antes de la regla.
+  - Una pieza sin serie que dice «parte N», «continuará» o «próxima parte» no sale.
+  - Seguir va solo en partes de una serie y nunca en la final.
+  - Dónde se aplica:
+    - aprobar y publicar (`contenido-ia`);
+    - `aprobarSolas`;
+    - el publicador (`post-pro/schedule`). Una parte bloqueada vuelve a «por aprobar» con el motivo, así no traba la cola.
+  - Cancelar o rehacer una parte devuelve sus hermanas en cola a «por aprobar» (`serieAPorAprobar`).
+  - Las partes creadas desde Contenido salen un día aparte.
+  - Ayuda nueva: `serie_completa`, en la ficha de la pieza. Hay 5 pruebas en `__tests__/series.test.ts`.
+- **Motor (postpro 5dc8d5d), `revisar_partes` en reels y carruseles:**
+  - Una pieza sin `.serie` que anuncia partes falla.
+  - Una parte debe decir en su texto «Parte k de n», y la final «Final».
+  - Seguir pide seguir nombrando la parte que ya existe.
+  - Pieza suelta: ENTREGABLES.md dice «NO es parte de una serie».
+  - 10 pruebas con los textos reales de las tres sueltas.
+  - **El estudio se reinició el 21-nov a las 21:12 con 5dc8d5d**, que incluye también la regla de intención (abfb381).
+- **Las tres sueltas son ahora series de 3** (`scripts/series-sueltas-2026-11-21.mts`). La parte 2 es Seguir. La final es Guardar
+  o Compartir, porque las palabras del catálogo (KIT, SISTEMA) no encajan con estas historias. Las partes nuevas se crearon con
+  fecha de creación anterior, para que el estudio las haga primero.
+
+  | Serie | Parte 1 | Parte 2 | Final |
+  |---|---|---|---|
+  | Byron, «Formas poco obvias de ganar con un terreno» | publicada 11-nov | 891558ad, 22-nov 19:30, permuta | a0307ea3, 23-nov 19:30, socio por fideicomiso, Guardar |
+  | AiUDA, «La foto de los seis dedos» | publicada 20-nov | c8846c39, 22-nov 21:30 | e0644baa, 23-nov 21:30, Compartir |
+  | AiUDA, «La ferretería La Tuerca» | 25399529 **vuelve a «por aprobar»**; texto «Parte 1 de 3…» | 34cdd7de, 24-nov 18:30 | 419e3080, 25-nov 18:30, Compartir |
+
+  Las horas son de Quito. La parte 1 de La Tuerca se aprueba sola (AiUDA tiene aprobación automática) solo cuando sus partes 2 y 3
+  estén hechas.
+- **Para Byron:** las series con votación (el público decide la parte siguiente) no pasan esta regla, porque sus partes no existen
+  antes de publicar. Hoy no hay ninguna. Si las quiere de vuelta, hay que definir una excepción.
+
 ## 2026-11-20 (noche) · Respuesta de CONTENIDO a dirección: intención obligatoria, palabra solo en Captar — APLICADO
 Orden de `direccion-general.md` «2026-11-20 (noche)».
 - **CRM (dfa86027):**
