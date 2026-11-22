@@ -10,6 +10,49 @@
 
 ---
 
+## 2026-11-22 (2) — Decisión de Byron: ofertas por LÍNEA de negocio (aprobadas: «Sí, ordénalas»)
+
+Reemplaza el punto E de la sección siguiente. Byron corrigió: «321 es desarrollo inmobiliario en Quito y valles y cargotectura de lujo.
+además tenemos un montón de servicios… necesito aportantes de terreno, inversionistas, captar propiedades. y así todas las marcas».
+**Regla:** cada marca tiene una oferta de captación por línea; la cartera rota las líneas en la semana; ninguna línea pasa del 40 % del
+día; los indicadores se leen también por línea y la que da conversaciones gana espacio.
+
+**321**
+| Línea | Público | Regalo / oferta | Palabra |
+|---|---|---|---|
+| Aportantes de terreno | dueños de terreno parado en Quito y valles | revisión gratis: qué se puede construir y cómo ganaría asociándose (formato «formas en que te pagan tu terreno», ref. @felipefurze CANJE) | POTENCIAL (existe) |
+| Inversionistas | capital que busca rendimiento | números de un proyecto real: costo, venta, plazo, retorno (flipping, Split, Airbnb) — **regalo por crear, solo con cifras del catálogo y fuente** | SOCIO (nueva en 321) |
+| Captación de propiedades | quien vende o arrienda | estimación de valor gratis → corretaje con exclusiva (gancho «¿más de 3 meses sin vender?», ref. @growinginmobiliario) | VALOR (existe) |
+| Administración / Airbnb | dueño de depa vacío o mal arrendado | cuánto facturaría en Airbnb (AirROI, con fuente) → administración | RENTA (nueva) |
+| Cargotectura de lujo | dueño de terreno, ecuatoriano afuera, inversionista de playa | precio de tu casa de lujo en tu terreno | TERRENO / ECUADOR / AIRBNB (existen) |
+| Construcción y servicios | quien va a construir o remodelar | lista de qué revisar antes de construir → presupuesto 72 h, diseño, crédito acompañado | OBRA (nueva en ficha 321) |
+
+**Byron**
+| Línea | Público | Regalo / oferta | Palabra |
+|---|---|---|---|
+| Sistemas IA para constructoras e inmobiliarias | dueños de constructora/inmobiliaria | te muestro por dentro el sistema de mi constructora → diagnóstico → sistema | SISTEMA (existe) |
+| Desarrollo inmobiliario | quien quiere empezar o crecer como desarrollador | 30 ideas + plan de lanzamiento de preventa (regalo-lanzamiento) → mentoría 90 días / factibilidad | IDEAS (existe) |
+| Socios de proyecto | inversionistas que buscan desarrollador | preguntas antes de poner tu dinero con un desarrollador (regalo-inversionistas) | SOCIO / PREGUNTAS (existen) |
+
+**AiUDA**
+| Línea | Público | Regalo / oferta | Palabra |
+|---|---|---|---|
+| Sistemas IA a medida | dueños de negocio | diagnóstico gratis → iAgente / CRM | DIAGNOSTICO (existe) |
+| Academy | nivel básico | curso gratis «Tu primer asistente de WhatsApp con IA» → Taller de Prompting | ASISTENTE (existe) |
+| Kit de reels | corredores inmobiliarios | 1 plantilla gratis → kit $25 | KIT (existe) |
+| Ebooks | autodidactas | 1 capítulo gratis → ebook | EBOOK (existe) |
+
+**Órdenes:**
+- **CONTENIDO:** cargar las líneas en la ficha de cada marca (línea, público, palabra, regalo); rotación semanal por línea dentro de la
+  cartera 70/20/10; cada pieza Captar guarda `parametros.linea_negocio`; las historias usan la encuesta de la línea del día. Registrar
+  SOCIO, RENTA y OBRA en 321 y escribir el mensaje privado de cada palabra nueva → **mostrar los textos a Byron antes de activarlos**.
+  Mientras una palabra no esté aprobada, esa línea sale con intención Guardar/Conversar (sin palabra).
+- **Plan estratégico:** peso inicial de cada línea por cuenta con los datos que haya, y el regalo de inversionistas de 321 (números de
+  un proyecto con cifras del catálogo y su fuente, nada estimado en silencio) → a Byron para aprobar.
+- **Atribución:** agregar «línea de negocio» como corte en el tablero de indicadores y en la tabla por intención.
+
+---
+
 ## 2026-11-22 — Decisión de Byron («dale»): orgánico desde cero, cartera de apuestas, reels de prueba, historias, colaboraciones, indicadores
 
 **Byron (textual):** «olvídate de los leads existentes… necesito de aquí para adelante como si empezáramos de cero en leads… quiero reels
