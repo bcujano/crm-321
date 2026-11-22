@@ -8,6 +8,88 @@
 
 ---
 
+## 2026-11-22 (2) · PROPUESTA para Byron: peso de cada línea de negocio por cuenta y regalo de inversionistas de 321 (decide Byron)
+Orden de dirección general (`direccion-general.md` §«2026-11-22 (2)»): una oferta por línea, rotación semanal, ninguna línea pasa del
+40 % del día.
+
+### 1. Peso inicial por línea
+**Datos que hay** (todos en `leads` y en `lead_activities` con origen `palabra_clave`):
+- **Leads históricos (262) por servicio:** cargotectura 194 · otro 38 · agente IA 14 · construcción 10 · corretaje 6.
+- **Leads de los últimos 90 días (66):** otro 24 · cargotectura 21 · agente IA 14 · construcción 5 · corretaje 2.
+- **Comentarios con palabra en toda la historia (17):** AIRBNB 3 · PRECIO 2 · ECUADOR 2. Con 1 cada una: SUITE, PLAYA, CONTENEDOR,
+  SEMANAS, TERRENO, EDIFICIO, VALLE, MARCO, RUBRO y SISTEMA.
+- Casi todos los leads de cargotectura vinieron con pauta. **No hay conversaciones por línea de las líneas nuevas** (SOCIO, RENTA,
+  OBRA): son apuestas.
+
+**Peso propuesto:**
+
+| Cuenta | Línea | Peso | Piezas/día | Por qué |
+|---|---|---|---|---|
+| **321** (20/día) | Cargotectura de lujo | 30 % | 6 | La línea con más leads (194) y el producto con precio en el catálogo |
+| | Aportantes de terreno (POTENCIAL) | 20 % | 4 | Prioridad de Byron; TERRENO, EDIFICIO y VALLE ya trajeron comentarios |
+| | Inversionistas (SOCIO) | 15 % | 3 | Línea nueva; el regalo está abajo |
+| | Captación de propiedades (VALOR) | 15 % | 3 | Prioridad de Byron; corretaje tiene pocos leads (6): es apuesta |
+| | Administración / Airbnb (RENTA) | 10 % | 2 | AIRBNB es la palabra más comentada (3), pero se cruza con cargotectura |
+| | Construcción y servicios (OBRA) | 10 % | 2 | Construcción: 10 leads en la historia |
+| **Byron** (11/día) | Sistemas IA para constructoras e inmobiliarias (SISTEMA) | 40 % | 4 | Producto estrella ($3.500 + $150 al mes); llega al tope |
+| | Desarrollo inmobiliario (IDEAS) | 35 % | 4 | Su autoridad como desarrollador |
+| | Socios de proyecto (SOCIO / PREGUNTAS) | 25 % | 3 | Complementa a inversionistas de 321 sin cruzar marcas |
+| **AiUDA** (14/día) | Kit de reels (KIT) | 35 % | 5 | Lo que se vende hoy ($25) |
+| | Sistemas IA a medida (DIAGNOSTICO) | 30 % | 4 | La señal más fuerte de AiUDA: 14 leads de agente IA en 90 días |
+| | Academy (ASISTENTE) | 20 % | 3 | Curso gratis que lleva al taller |
+| | Ebooks (EBOOK) | 15 % | 2 | Embudo de gratis a pagado |
+
+**Dos choques con lo que ya está cargado (decide Byron):**
+- **Kit en AiUDA:** hoy salen 6 reels y 1 carrusel al día (50 %), por encima del tope del 40 %. Propuesta: bajar a 5 por día.
+- **Kit en Byron:** hoy salen 3 reels y 1 carrusel al día, pero el kit no es una de sus 3 líneas. Propuesta: el kit queda solo en
+  AiUDA (las marcas no se cruzan) y esas 4 piezas pasan a SISTEMA e IDEAS.
+
+**Regla:** la línea que da conversaciones gana peso cada lunes (hasta el 40 %); la que pasa 2 semanas en 0 baja a la mitad, nunca por
+debajo de 1 pieza al día, para seguir midiéndola.
+
+### 2. Regalo de inversionistas de 321 («los números de un proyecto»): solo cifras con fuente
+**Caso que sí se puede armar entero con fuentes: cabaña en contenedor para Airbnb en Olón (Costa), producto «Cargotectura de lujo ·
+Módulo 30 · 1 suite».**
+
+| Concepto | Cifra | Fuente |
+|---|---|---|
+| Precio de la cabaña (30 m², lujo, Costa) | $22.809,94 + IVA | `catalogo_321`, CARGO_M30_SUITE (cálculo de 321, `cargotectura.py`, 2-nov-2026) |
+| IVA 15 % | $3.421,49 | SRI (tarifa general del IVA desde abril de 2024) |
+| Flete (fuera de Quito y los valles) | $1.200 | `calculadora-proyecto.json` (321, Byron, 30-oct-2026) |
+| **Inversión total sin terreno** | **$27.431,43** | Suma |
+| Terreno | **Sin dato:** es el del inversionista o se suma aparte | — |
+| Plazo hasta la primera reserva | 6 semanas: 3 en taller, 1 de instalación y 2 de fotos y publicación | `calculadora-proyecto.json` (`tiempos`) |
+| Ocupación en Olón | 20,9 % → 76,3 noches al año | AirROI, agosto 2025–julio 2026 (`index_series`, `turismo_ocupacion_olon`) |
+| Tarifa media por noche en Olón | $163 | AirROI, mismo periodo (`turismo_tarifa_olon`) |
+| **Ingreso bruto al año** | **$12.434,45** | 76,3 × $163 |
+| Comisión de Airbnb (15,5 %) | −$1.927,34 | Centro de ayuda de Airbnb (`calculadora-proyecto.json`) |
+| Limpieza ($15 por noche) | −$1.144,27 | Costos de operación de 321 en sus cabañas |
+| Servicios ($80 al mes) | −$960,00 | Ídem |
+| Mantenimiento ($50 al mes) | −$600,00 | Ídem |
+| Administración de 321 (30 % de las reservas) | −$3.730,34 | `catalogo_321`, ADMIN_AIRBNB |
+| **Ganancia neta al año** | **$4.072,50** | Resta |
+| **Retorno anual sobre la inversión** | **14,85 %** | $4.072,50 ÷ $27.431,43 |
+| **Recuperación** | **6,7 años** | $27.431,43 ÷ $4.072,50 |
+Con el Módulo 60 · 2 suites de 30 (lujo, Costa: $41.940 + IVA y 2 fletes; 7 semanas de plazo) y la misma ocupación y tarifa: inversión
+$50.631,00, neto $8.145,01 al año, **retorno 16,09 %** y recuperación en 6,2 años.
+
+**Advertencias que van en el regalo, tal cual:**
+- La tarifa y la ocupación son el promedio de todos los anuncios de Olón en AirROI. No son de una cabaña de 321 en operación: de eso no
+  hay dato.
+- No incluye terreno, impuesto a la renta ni financiamiento.
+- Son números de un año promedio. Ninguna cifra está estimada a mano.
+
+**Lo que NO se puede armar todavía (sin dato, no se inventa):**
+- **Quito y los valles (Tumbaco, Cumbayá):** no hay ocupación ni tarifa con fuente en `index_series`. El simulador las investiga
+  (`/api/simulador`, acción «fuentes»). Se pide antes de usar un caso en los valles.
+- **Flipping:** el catálogo tiene las reglas (FLIPPING: el inversionista recupera su capital + 10 % y después la utilidad se reparte
+  50/50), pero no un caso real con compra, remodelación y venta. Byron tiene que dar un proyecto real con sus cifras.
+- **Split:** el catálogo tiene las reglas (SPLIT: diseño por la tabla del CAE + 50 %; obra a costo directo × 1,12 × 1,20; venta de las
+  unidades al 5 % o renta corta administrada al 30 %), pero no el precio de compra de un departamento grande ni la renta por suite con
+  fuente. Mismo caso: falta un proyecto real.
+**Propuesta:** el regalo SOCIO sale con el caso Olón (Módulo 30 y Módulo 60) y las reglas de flipping y Split explicadas, sin cifras
+inventadas. Cuando Byron dé un caso real de flipping o Split, se suma.
+
 ## 2026-11-22 · Colaboraciones de Instagram: 15 candidatas por marca (punto C de dirección; las invitaciones las envía Byron o salen con su «dale», una por una)
 **Fuente:** cuentas del Radar y de los guardados de Byron (`radar_cuentas`, `radar_candidatos`). Seguidores y biografía leídos hoy con la API
 de Instagram (`business_discovery`, solo lectura). Nuestras cuentas: 321 7.357 · Byron 2.702 · AiUDA 1.630.
