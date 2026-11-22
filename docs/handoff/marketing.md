@@ -159,6 +159,24 @@ Trading sí se incluye… preparémonos para ir agregando cuentas fácilmente si
 - Pruebas: `src/lib/marketing/destino-referencia.test.ts` (7). `tsc`, `vitest` (747), `next build` y CI de `main` en verde (f3ddbf1d).
 - **Falta verlo en pantalla con la sesión de Byron:** el Chrome de Byron no tenía la sesión del CRM abierta y no se escriben sesiones ni contraseñas por él. La lógica se probó con datos reales por script.
 
+## §0.56 · 2026-11-22 — Primer clipping real de Byron: 10 clips por aprobar (LEER si tocas el entorno del estudio o `motor/clipping.py`)
+
+- Pedido del 20-nov: «Así usa la IA una ingeniera de SpaceX» (YouTube, canal **ConquerAI, no propio**; Byron marcó que tiene permiso),
+  cuenta @aiuda.ia, 10 clips, SISTEMA. Falló dos veces por el **entorno del estudio**, no por el motor:
+  1. `No module named 'yaml'`: PyYAML estaba solo en el site-packages del usuario de Windows y el estudio no lo ve → instalado en `.venv`
+     con `python -s -m pip` y explícito en `requirements-estudio.txt` (postpro `c5ff592`). **Regla:** instalar en el estudio siempre con `-s`.
+  2. `cv2 has no attribute CascadeClassifier`: OpenCV 5 sacó el detector Haar → `opencv-python 4.14` en `.venv`, fijado `<5`, y el reencuadre
+     nunca tumba un clip (postpro `8a16cf8`). Reinicio mío el 22-nov 02:37 (Quito), en la pausa entre piezas (vigilante cada 5 s).
+- **Resultado:** los 10 clips en `por_aprobar` (R-8BGV, R-DUSF, R-XKPP, R-8QCB, R-PG55, R-VC94, R-RZ8U, R-ZKVK, R-YY55, R-UD53), 20–56 s,
+  9:16 con la cara centrada, subtítulos y marca @aiuda.ia; **US$ 0,0139** de IA (Gemini, 2 llamadas) y ~5 min en la PC.
+- **Revisado cuadro a cuadro y corregido para los próximos** (postpro `eb6ec0f`, entra en el próximo reinicio del estudio): el cierre
+  «Comenta SISTEMA» tapaba la cara (ahora va arriba), los hashtags salían dos veces y 2 ganchos eran de explicador («Cómo…») pese a la
+  instrucción (ahora el código los reemplaza por lo que se dice). Los 10 de este pedido conservan esos tres defectos.
+- **Honestidad:** los 10 dicen 10/10 criterios: la IA fue indulgente con los criterios que juzga (todos con cita literal verificada). El
+  puntaje separa poco entre tramos de un mismo video bueno; se calibra con el semáforo cuando haya clips publicados.
+- **Derechos:** el video es de un canal ajeno. Antes de publicar en @aiuda.ia, Byron debe tener el permiso por escrito (YouTube y Meta
+  quitan monetización por contenido reutilizado de otros).
+
 ## §0.55 · 2026-11-19 — Viralidad en todo: herramienta, referencias, tarjetas, fichas y antes de crear (LEER antes de tocar el modelo o sus pantallas)
 
 Orden de dirección general (Byron: «debe estar en todo»). Detalle y cifras: [`docs/50-clipping-y-yapping.md`](../50-clipping-y-yapping.md) §8.
