@@ -11,6 +11,7 @@ import type { Linea } from '@/lib/marketing/marcas'
 import { permitidaEn } from '@/lib/marketing/destino-referencia'
 import { conPalabrasDelCatalogo, listarRecursos } from '@/lib/marketing/recursos'
 import { type Intencion, motivoIntencion, textoIntencion } from '@/lib/marketing/intencion'
+import { motivoSerie } from '@/lib/marketing/series'
 
 // prueba: estilos en prueba en este turno (Byron, 2026-11-11: «probar si funciona cada estilo 3-4 pruebas, se optimiza con base en resultados y
 // si no funciona se archiva»). 1 de cada 3 turnos toma el estilo en prueba con menos piezas hasta que cada uno llega a PRUEBAS_POR_ESTILO.
@@ -284,9 +285,12 @@ export async function aprobarSolas(db: Db): Promise<{ aprobadas: number }> {
   if (!cuentas.length) return { aprobadas: 0 }
   // Un reel que salió con la plantilla de respaldo (sin el agente: `aviso_motor`) no se aprueba solo (Byron, 2026-11-16: «¿salieron sin Claude?»)
   const { data: piezas } = await db.from('publicaciones_programadas').select('id').eq('estado', 'por_aprobar').in('parametros->>cuenta_ig', cuentas)
-    .is('generacion->estudio->>aviso_motor', null).is('parametros->>aprobacion_manual', null).select('id,parametros').limit(80)
+    .is('generacion->estudio->>aviso_motor', null).is('parametros->>aprobacion_manual', null).select('id,parametros,caption').limit(80)
   // Dirección 2026-11-20 noche: sin intención no se aprueba sola; «captar» necesita su palabra y las demás no la llevan (motivoIntencion)
-  const ids = ((piezas || []) as { id: string; parametros: Record<string, unknown> | null }[]).filter((p) => !motivoIntencion(p.parametros)).slice(0, 50).map((p) => p.id)
+  const conIntencion = ((piezas || []) as { id: string; parametros: Record<string, unknown> | null; caption: string | null }[]).filter((p) => !motivoIntencion(p.parametros))
+  // Series (2026-11-21): una parte se aprueba sola solo con la serie completa; una pieza suelta que anuncia «parte 1» no
+  const ids: string[] = []
+  for (const p of conIntencion) { if (ids.length >= 50) break; if (!(await motivoSerie(db, p))) ids.push(p.id) }
   if (!ids.length) return { aprobadas: 0 }
   const ahora = new Date().toISOString()
   const { data: hechas } = await db.from('publicaciones_programadas').update({ estado: 'pendiente', aprobado_at: ahora, intentos: 0, updated_at: ahora })

@@ -5,6 +5,7 @@ import { config } from '@/lib/automatizaciones'
 import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
 import { palabraDelTexto } from '@/lib/palabra-clave'
 import { motivoIntencion } from '@/lib/marketing/intencion'
+import { motivoSerie, serieAPorAprobar } from '@/lib/marketing/series'
 import { dmConEnlace, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
@@ -224,7 +225,8 @@ export async function POST(request: NextRequest) {
           estado: 'por_generar',
           linea,
           tipo,
-          fecha_programada,
+          // Una parte por día (series completas, 2026-11-21: máximo 48 h entre partes)
+          fecha_programada: k && !Number.isNaN(Date.parse(fecha_programada)) ? new Date(Date.parse(fecha_programada) + k * 86400e3).toISOString() : fecha_programada,
           plataformas: plataformas?.length ? plataformas : ['instagram', 'facebook'],
           propiedad_source: fuente.source,
           propiedad_id: fuente.id,
@@ -463,6 +465,9 @@ export async function POST(request: NextRequest) {
         // Dirección 2026-11-20 noche: intención obligatoria; palabra solo en «captar»
         const motivoInt = piezaDeFabrica(pz) ? motivoIntencion(pz.parametros as Record<string, unknown>, palabraDelTexto(pz.caption)) : null
         if (motivoInt) return NextResponse.json({ error: motivoInt }, { status: 400 })
+        // Dirección 2026-11-21: ninguna «parte 1» suelta; la serie sale completa (lib/marketing/series.ts)
+        const motivoSer = await motivoSerie(db, pz)
+        if (motivoSer) return NextResponse.json({ error: motivoSer }, { status: 400 })
         // Con un recurso aprobado para esta palabra (catálogo, SQL 114), lo que se entrega lo dice el recurso: no hace falta elegirlo aquí
         const parRec = (pz.parametros || {}) as { recurso_id?: string; marca_id?: string }
         const aprobados = palabraPz ? await listarRecursos(db, { soloAprobados: true }) : []
@@ -516,6 +521,8 @@ export async function POST(request: NextRequest) {
         if (motivoRef) return NextResponse.json({ error: motivoRef }, { status: 400 })
         const motivoInt = rev && piezaDeFabrica(rev) ? motivoIntencion(rev.parametros as Record<string, unknown>, palabraDelTexto(rev.caption)) : null
         if (motivoInt) return NextResponse.json({ error: motivoInt }, { status: 400 })
+        const motivoSer = rev ? await motivoSerie(db, rev) : null   // serie completa o no sale (2026-11-21)
+        if (motivoSer) return NextResponse.json({ error: motivoSer }, { status: 400 })
         const { data, error } = await db.from('publicaciones_programadas')
           .update({ estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, intentos: 0, updated_at: ahora })
           .eq('id', body.id).eq('estado', 'por_aprobar').select()
@@ -548,6 +555,7 @@ export async function POST(request: NextRequest) {
           .eq('id', body.id).eq('origen', 'ia').in('estado', EDITABLES).select()
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'Esta pieza no se puede regenerar' }, { status: 409 })
+        await serieAPorAprobar(db, data[0].parametros, body.id)   // una parte se rehace: las demás de su serie vuelven a «por aprobar»
         const a = actual as { media_urls?: string[]; caption?: string; estado?: string; error_mensaje?: string; guion?: unknown } | null
         await registrarEvento(db, body.id, 'rehacer', { indicaciones: indicaciones || null, estado_anterior: a?.estado || null,
           version_anterior: { media_urls: a?.media_urls || [], caption: a?.caption || null, guion: typeof a?.guion === 'string' ? a.guion.slice(0, 2000) : null, error: a?.error_mensaje || null } }, { id: auth.agent.id })
@@ -640,6 +648,7 @@ export async function POST(request: NextRequest) {
           .eq('id', body.id).in('estado', EDITABLES).select()
         if (error) throw error
         if (!data?.length) return NextResponse.json({ error: 'Esta pieza ya no se puede cancelar' }, { status: 409 })
+        await serieAPorAprobar(db, data[0].parametros, body.id)   // una parte cancelada: las demás de su serie vuelven a «por aprobar»
         await registrarEvento(db, body.id, 'cancelada', {}, { id: auth.agent.id })
         return NextResponse.json({ pieza: data[0] })
       }

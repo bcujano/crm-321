@@ -398,6 +398,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Solo se encarga la parte 1. Cada parte siguiente se encarga sola con el resultado del voto, sale un día después y llega a «Por aprobar». Si hay empate o nadie votó, se espera hasta 48 h y sigue la opción A.',
     ejemplo: 'Parte 1: «¿Firma o pide revisar?». 23 personas votan B y 9 A: la parte 2 empieza revisando los papeles.',
   },
+  serie_completa: {
+    titulo: 'Serie completa',
+    que_es: 'Una historia en varias partes que se hace entera (parte 1 … final) antes de publicar la primera. Ninguna «parte 1» sale suelta.',
+    de_donde: 'Decisión de Byron del 21-nov. Las partes de una serie comparten su nombre y cada una sabe qué número es; el sistema las revisa juntas.',
+    efecto: 'Una parte no se aprueba ni sale si falta otra, si alguna no está hecha o si entre dos partes hay más de 48 h. Si cancelas o rehaces una parte, las demás vuelven a «Por aprobar». Cada parte dice en su texto «Parte 2 de 3» y la última «Final». Una pieza que no es serie no puede decir «parte 1» ni «continuará». La intención Seguir es solo para partes de una serie. Las series con votación no se pueden aprobar con esta regla: sus partes no existen antes de publicar.',
+    ejemplo: '«La ferretería La Tuerca», 3 partes: martes, miércoles y jueves. Si rehaces la parte 2, la 1 y la 3 vuelven a «Por aprobar» hasta que la apruebes de nuevo.',
+  },
   noticias_contenido: {
     titulo: 'Noticias del día',
     que_es: 'Reels y carruseles que cuentan las noticias del sector y qué significan para el público de la cuenta.',

@@ -8,6 +8,7 @@ import { fichaPorCuenta, fichasDeMarca, puedeSalirPor } from '@/lib/marketing/ma
 import { propagarACuentasExtra } from '@/lib/marketing/cuentas-extra'
 import { siguientesPartes } from '@/lib/marketing/series-votacion'
 import { motivoReferentes } from '@/lib/marketing/referentes'
+import { motivoSerie } from '@/lib/marketing/series'
 import { aprobarSolas } from '@/lib/marketing/produccion-continua'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage
@@ -132,6 +133,14 @@ export async function GET(request: NextRequest) {
       await db.from('publicaciones_programadas').update({ estado: 'error', error_mensaje: `No se publicó: ${motivoMarca}`, updated_at: new Date().toISOString() }).eq('id', post.id).eq('estado', 'pendiente')
       await registrarEvento(db, post.id, 'error_publicacion', { error: motivoMarca, control: motivoMarca === motivoRef ? 'referentes' : 'marca' }, { nombre: 'publicador', empresa_id: post.empresa_id })
       results.push({ id: post.id, status: 'bloqueada', error: motivoMarca })
+      continue
+    }
+    // Series (dirección 2026-11-21): una parte no sale si su serie no está completa; vuelve a «por aprobar» con el motivo (no se queda trabando la cola)
+    const motivoSer = await motivoSerie(db, post)
+    if (motivoSer) {
+      await db.from('publicaciones_programadas').update({ estado: 'por_aprobar', error_mensaje: `No se publicó: ${motivoSer}`, updated_at: new Date().toISOString() }).eq('id', post.id).eq('estado', 'pendiente')
+      await registrarEvento(db, post.id, 'error_publicacion', { error: motivoSer, control: 'serie' }, { nombre: 'publicador', empresa_id: post.empresa_id })
+      results.push({ id: post.id, status: 'bloqueada', error: motivoSer })
       continue
     }
     // Toma atómica: si otra ejecución (n8n o el cron de Vercel) ya la tomó, se salta.

@@ -119,7 +119,7 @@ export function FichaPieza({ id, cerrar }: { id: string; cerrar: () => void }) {
                 <Fila k="Dolor">{par.estrategia?.dolor}</Fila>
                 <Fila k="Llamada">{par.estrategia?.llamada === 'whatsapp' ? 'Escribir por WhatsApp' : par.estrategia?.llamada === 'enlace' ? 'Ir al enlace' : par.estrategia?.llamada === 'comentar' ? 'Comentar una palabra' : null}</Fila>
                 <Fila k="Aprobada de antemano">{par.publicar_al_terminar?.aprobado_por ? `Sí, por ${quien(par.publicar_al_terminar.aprobado_por)}: sale apenas pase la revisión` : null}</Fila>
-                <Fila k="Serie">{par.serie?.total > 1 ? `${par.serie.nombre || ''} · parte ${par.serie.parte} de ${par.serie.total}${par.serie.votacion ? ' · el público decide' : ''}` : null}</Fila>
+                <Fila k="Serie">{par.serie?.total > 1 ? `${par.serie.nombre || ''} · parte ${par.serie.parte} de ${par.serie.total}${par.serie.votacion ? ' · el público decide' : ''}${par.serie.parte === par.serie.total ? ' · Final' : ''}` : null}{par.serie?.total > 1 ? <> <Ayuda termino="serie_completa" /></> : null}</Fila>
                 <Fila k="Lo que votó el público">{par.serie?.voto ? <>Opción {par.serie.voto.ganadora}{par.serie.voto.texto ? ` («${par.serie.voto.texto}»)` : ''} · A {par.serie.voto.conteo?.A} – B {par.serie.voto.conteo?.B} en la parte {par.serie.voto.de_parte} · {par.serie.voto.motivo} <Ayuda termino="serie_votacion" /></> : null}</Fila>
                 <Fila k="Opciones para votar">{p.generacion?.estudio?.votacion?.A ? `A: ${p.generacion.estudio.votacion.A} · B: ${p.generacion.estudio.votacion.B || ''}` : null}</Fila>
                 <Fila k={p.tipo === 'carrusel' ? 'Su reel' : 'Su carrusel'}>
