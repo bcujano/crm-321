@@ -58,7 +58,12 @@ export interface ProduccionMarca {
   cartera?: Partial<CarteraMarca>
   // Historias de embudo todos los días (detrás de escena → encuesta → prueba → objeción → llamado). Reemplazan los turnos de historia sueltos.
   historias_embudo?: HistoriasEmbudo
+  // Ofertas de captación por línea de negocio (dirección 2026-11-22 (2), aprobado por Byron). Las piezas «captar» rotan las líneas (ninguna
+  // pasa del 40 % del día) y piden la palabra de su línea; una línea con `activa: false` (palabra sin aprobar) sale como Guardar o Conversar.
+  lineas_negocio?: LineaNegocio[]
 }
+/** Una línea de negocio de la marca y su oferta de captación. `palabras`: la primera es la principal; varias rotan entre sí. */
+export interface LineaNegocio { id: string; nombre: string; publico: string; regalo: string; palabras: string[]; encuesta?: string; activa: boolean }
 /** Historias diarias con estructura de embudo. Cada paso: su hora (Quito), su intención y lo que la historia tiene que hacer. Instagram no
  *  deja poner encuestas ni preguntas por su API: la historia pide responderla con una opción y la respuesta llega por privado. */
 export interface HistoriasEmbudo { activa: boolean; estilos?: string[]; pasos: { id: string; hora: string; intencion: Intencion; texto: string }[] }
@@ -103,7 +108,7 @@ export interface NoticiasMarca { activa: boolean; reels: number; carruseles: num
   publicar_al_terminar?: { reel?: boolean; carrusel?: boolean; aprobado_por: string; desde?: string } }
 export interface Marca { id: string; nombre: string; empresa_id?: string; contenido: { cuenta?: string; produccion?: ProduccionMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[]; colaboradores?: string[] } } }
 /** Lo que la producción continua mira de cada pieza ya agendada. */
-interface FilaAgenda { fecha_programada: string; tipo: string; cuenta: string | null; estilo: string | null; intencion?: string | null; palabra?: string | null; grupo?: string | null; variante?: number }
+interface FilaAgenda { fecha_programada: string; tipo: string; cuenta: string | null; estilo: string | null; intencion?: string | null; palabra?: string | null; grupo?: string | null; variante?: number; linea_negocio?: string | null }
 export type Db = { from: (t: string) => any }   // cliente de Supabase (de servicio en el cron, con sesión en el botón)
 
 const QUITO_MS = -5 * 3600e3
@@ -129,6 +134,12 @@ export function contextoMarca(m: Marca, linea: Linea | undefined, temasHechos: s
     pr.reglas_contenido ? `REGLAS DE CONTENIDO DE ESTA CUENTA (dirección; se revisan antes de publicar):\n${pr.reglas_contenido}` : '',
     temasHechos.length ? `NO REPITAS ESTOS TEMAS YA HECHOS EN LA CUENTA:\n- ${temasHechos.slice(0, 40).join('\n- ')}` : ''].filter(Boolean).join('\n')
 }
+
+/** Lo que la pieza sabe de su línea de negocio: a quién le habla y qué regala (sin inventar cifras ni regalos que no están aquí). */
+export const textoLinea = (l: LineaNegocio) =>
+  `LÍNEA DE NEGOCIO DE ESTA PIEZA: ${l.nombre}. Le habla a: ${l.publico}. Oferta de captación: ${l.regalo}.` +
+  (l.activa ? '' : ' Esta línea todavía no tiene palabra aprobada: la pieza NO pide comentar palabra; aporta valor de esta línea y cierra con su intención.') +
+  ' No inventes cifras, plazos ni regalos que no estén aquí.'
 
 /** Los parámetros de fábrica de una pieza de producción (reel con HyperFrames o carrusel), sin el tema. */
 // `intencion` (dirección 2026-11-20 noche): «captar» lleva palabra clave; las demás no (su cierre lo escribe el motor en parametros.cierre).
@@ -172,7 +183,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   if (!cupo) return { creadas: [], omitidos: [`Ya hay ${enCola} piezas esperando en la cola de la PC`] }
   // Lo que ya está agendado (o haciéndose) en el horizonte, por cuenta, día y hora
   const horizonte = Math.max(...marcas.map((m) => m.contenido.produccion!.dias || 7))
-  const { data: ag } = await db.from('publicaciones_programadas').select('fecha_programada,tipo,estado,cuenta:parametros->>cuenta_ig,estilo:parametros->>estilo,intencion:parametros->>intencion,palabra:parametros->>palabra_asignada,palabra_clave:parametros->>palabra_clave,grupo:parametros->prueba_reel->>grupo,variante:parametros->prueba_reel->>variante')
+  const { data: ag } = await db.from('publicaciones_programadas').select('fecha_programada,tipo,estado,cuenta:parametros->>cuenta_ig,estilo:parametros->>estilo,intencion:parametros->>intencion,palabra:parametros->>palabra_asignada,palabra_clave:parametros->>palabra_clave,grupo:parametros->prueba_reel->>grupo,variante:parametros->prueba_reel->>variante,linea_negocio:parametros->>linea_negocio')
     .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicando', 'publicado'])
     .gte('fecha_programada', new Date(ahora - 86400e3).toISOString()).lte('fecha_programada', new Date(ahora + (horizonte + 1) * 86400e3).toISOString())
   const agenda = ((ag || []) as (FilaAgenda & { palabra_clave?: string | null; variante?: string | number | null })[])
@@ -218,7 +229,29 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
       const usadasDia = () => { const u: Record<string, number> = {}; for (const a of delDia) if (a.palabra) u[a.palabra] = (u[a.palabra] || 0) + 1; return u }
       const vecesEstilo = (e: string) => delDia.filter((a) => a.estilo === e).length
       /** La oferta de una pieza «captar» dentro del tope; si todas están en el tope, la pieza cambia a una intención sin palabra. */
-      const ofertaDe = (intencion: Intencion, k: number, fija?: string | null): { intencion: Intencion; palabra: string | null; marca: Marca; topada: boolean } => {
+      // Líneas de negocio (dirección 2026-11-22 (2)): la pieza «captar» toma la línea que toca (rotación por día y turno, sin pasar del tope)
+      // y pide la palabra de esa línea. Línea sin palabra aprobada → Guardar o Conversar, sin palabra.
+      const lineas = pr.lineas_negocio?.length ? pr.lineas_negocio : undefined
+      const diaN = Math.floor(Date.parse(dia.toISOString().slice(0, 10)) / 86400e3)
+      // Las historias del día van con una línea activa (su llamado pide la palabra); si ninguna está activa, cualquiera
+      const lineasH = lineas?.some((l) => l.activa) ? lineas.filter((l) => l.activa) : lineas
+      const lineaDelDia = lineasH ? lineasH[((diaN % lineasH.length) + lineasH.length) % lineasH.length] : undefined
+      const ofertaDe = (intencion: Intencion, k: number, fija?: string | null, lineaFija?: string | null): { intencion: Intencion; palabra: string | null; marca: Marca; topada: boolean; linea?: LineaNegocio } => {
+        // Una variante o una historia con su línea fija la conserva, sea cual sea su intención
+        const fijaL = lineas && lineaFija ? lineas.find((l) => l.id === lineaFija) : undefined
+        if (fijaL && intencion !== 'captar') return { intencion, palabra: null, marca: m, topada: false, linea: fijaL }
+        if (intencion === 'captar' && lineas) {
+          const veces = (id: string) => delDia.filter((a) => a.linea_negocio === id && a.intencion === 'captar').length
+          // Una línea sin palabra aprobada sale como mucho una vez al día (sin palabra): no le quita espacio a las que captan
+          const vecesSin = (id: string) => delDia.filter((a) => a.linea_negocio === id && a.tipo !== 'story').length
+          const n = lineas.length, ini = ((k % n) + n) % n
+          const orden = fijaL ? [fijaL] : [...lineas.slice(ini), ...lineas.slice(0, ini)].filter((l) => l.activa ? veces(l.id) < tope : vecesSin(l.id) < 1)
+          const l = orden[0]
+          if (!l) return { intencion: INTENCIONES_SIN_OFERTA[((k % 3) + 3) % 3], palabra: null, marca: m, topada: true }
+          if (!l.activa || !l.palabras.length) return { intencion: k % 2 ? 'conversar' : 'guardar', palabra: null, marca: m, topada: false, linea: l }
+          const palabra = (fija && l.palabras.map((x) => x.toUpperCase()).includes(fija) ? fija : l.palabras[Math.floor(k / n) % l.palabras.length]).toUpperCase()
+          return { intencion, palabra, topada: false, linea: l, marca: { ...m, contenido: { ...m.contenido, produccion: { ...pr, palabras_clave: [{ palabra, destino: `${l.nombre}: ${l.regalo}` }] } } } }
+        }
         if (intencion !== 'captar' || !palabrasCuenta.length) return { intencion, palabra: null, marca: m, topada: false }
         const palabra = fija && palabrasCuenta.includes(fija) ? fija : palabraConTope(palabrasCuenta, usadasDia(), piezasDia, k)
         if (!palabra) return { intencion: INTENCIONES_SIN_OFERTA[((k % 3) + 3) % 3], palabra: null, marca: m, topada: true }
@@ -235,17 +268,19 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           if (!estilosH.length) { omitidos.push(`${m.nombre} historias: ningún estilo de historia aprobado`); break }
           const kH = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * embudo.pasos.length + i
           const estiloH = estilosH[kH % estilosH.length]
-          const of = ofertaDe(paso.intencion, kH)
+          // Las historias del día hablan de la línea del día: su encuesta y su llamado (dirección 2026-11-22 (2))
+          const of = ofertaDe(paso.intencion, kH, null, lineaDelDia?.id)
+          const textoPaso = paso.id === 'encuesta' && lineaDelDia?.encuesta ? `Encuesta de calificación: ${lineaDelDia.encuesta} Opciones grandes, una debajo de otra; «Responde a esta historia con tu opción».` : paso.texto
           const tema = [`HISTORIA DE EMBUDO de ${m.nombre} (${m.contenido.cuenta || ''}), paso ${i + 1} de ${embudo.pasos.length} del día («${paso.id}»). Una sola lámina 9:16, se lee en 3 segundos.`,
-            `LO QUE HACE ESTA HISTORIA: ${paso.texto}`,
+            `LO QUE HACE ESTA HISTORIA: ${textoPaso}`, lineaDelDia ? textoLinea(lineaDelDia) : '',
             'Instagram no deja poner encuestas ni cajas de pregunta desde el sistema: si la historia pide elegir o preguntar, escribe las opciones grandes y pide «Responde a esta historia con…» (la respuesta llega por privado y se contesta ese día).',
-            contextoMarca(of.marca, undefined, temasHechos, of.intencion)].join('\n')
-          const p: Record<string, unknown> = { ...parametrosBase(of.marca, 'historia', estiloH, 'continua', of.intencion), tema, historia_embudo: { paso: paso.id, orden: i + 1, de: embudo.pasos.length },
+            contextoMarca(of.marca, undefined, temasHechos, of.intencion)].filter(Boolean).join('\n')
+          const p: Record<string, unknown> = { ...parametrosBase(of.marca, 'historia', estiloH, 'continua', of.intencion), tema, historia_embudo: { paso: paso.id, orden: i + 1, de: embudo.pasos.length }, ...(lineaDelDia ? { linea_negocio: lineaDelDia.id } : {}),
             ...(of.palabra ? { palabra_asignada: of.palabra } : {}), ...(of.topada ? { tope_oferta: true } : {}) }
           const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 } })
           if (err) { omitidos.push(`${m.nombre} historia ${paso.id}: ${err}`); continue }
           filas.push(filaPieza(m, 'historia', cuando, p))
-          delDia.push({ fecha_programada: cuando.toISOString(), tipo: 'story', cuenta: ig, estilo: estiloH, intencion: of.intencion, palabra: of.palabra, grupo: null, variante: 0 })
+          delDia.push({ fecha_programada: cuando.toISOString(), tipo: 'story', cuenta: ig, estilo: estiloH, intencion: of.intencion, palabra: of.palabra, grupo: null, variante: 0, linea_negocio: lineaDelDia?.id || null })
           cupo--
         }
       }
@@ -277,7 +312,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           const g = new Map<string, FilaAgenda[]>()
           for (const a of delDia) if (a.grupo) g.set(a.grupo, [...(g.get(a.grupo) || []), a])
           const x = [...g.values()].find((v) => v.length < nVar && v[0].estilo && vecesEstilo(v[0].estilo) < tope)
-          return x ? { grupo: x[0].grupo!, variante: Math.max(...x.map((a) => a.variante || 1)) + 1, estilo: x[0].estilo!, intencion: (x[0].intencion || 'captar') as Intencion, palabra: x[0].palabra } : undefined
+          return x ? { grupo: x[0].grupo!, variante: Math.max(...x.map((a) => a.variante || 1)) + 1, estilo: x[0].estilo!, intencion: (x[0].intencion || 'captar') as Intencion, palabra: x[0].palabra, linea: x[0].linea_negocio } : undefined
         })() : undefined
         // Apuesta (10 %): el estilo en prueba aprobado con menos piezas que todavía no completa sus pruebas
         const deturno = !estiloPlan && !abierto && !ganador && ranura === 'apuesta' ? (t.prueba || []).filter((e) => aprobados.has(e) && estiloPara(e, m.id) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
@@ -287,7 +322,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         if (deturno) pruebas.set(deturno, (pruebas.get(deturno) || 0) + 1)
         if (ganador) ganador.replicas++
         // Oferta dentro del tope del 40 % (las variantes de un grupo comparten la de su variante 1)
-        const of = ofertaDe(abierto?.intencion || (ganador?.intencion as Intencion | undefined) || encargo?.intencion || t.intencion || 'captar', kTurno, abierto?.palabra)
+        const of = ofertaDe(abierto?.intencion || (ganador?.intencion as Intencion | undefined) || encargo?.intencion || t.intencion || 'captar', kTurno, abierto?.palabra, abierto?.linea)
         const intencion = of.intencion
         const uso = usos.get(estilo), usoMarca = uso?.marcas?.[m.id]
         // Línea de esta pieza: la única de la marca, o la que toca hoy en una marca con dos (Byron: desarrollo inmobiliario e IA)
@@ -306,6 +341,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           encargo?.texto ? `ENCARGO DEL PLAN ESTRATÉGICO PARA ESTA PIEZA (lo aprobó dirección; manda sobre el tema libre, con la voz del estilo): ${encargo.texto}` : '',
           esPrueba && !abierto ? `REEL DE PRUEBA (variante 1 de ${nVar}): sale primero a personas que NO siguen la cuenta; se entiende sin conocerla. Los primeros 3 segundos deciden: después se harán otros arranques de esta misma idea.` : '',
           !abierto && !ganador && ranura === 'apuesta' && !deturno ? 'APUESTA NUEVA (10 % de la cartera de la cuenta): prueba un formato, un tema o un ángulo que esta cuenta todavía no ha probado, con la voz del estilo.' : '',
+          of.linea ? textoLinea(of.linea) : '',
           of.topada ? 'La oferta de la cuenta ya está en el tope del día (ninguna oferta pasa del 40 % de las piezas): esta pieza no pide palabra clave.' : '',
           !abierto && prueba ? `FORMA DE GANCHO A PROBAR EN ESTA PIEZA (prueba medida; úsala, con la voz del estilo): ${prueba.texto}. Escribe en salida/viral.json "tipo_gancho": "${prueba.id}".` : '',
           // Ficha de uso del estilo aprobada por Byron (qué es, qué entrega, para qué en esta marca y qué mejorar en su v2)
@@ -317,7 +353,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const gancho = abierto ? formaVar : prueba
         const p: Record<string, unknown> = { ...parametrosBase(of.marca, t.tipo, estilo, 'continua', intencion), tema, ...(gancho ? { gancho_prueba: gancho.id } : {}), cartera: ganador ? 'variacion' : ranura === 'variacion' ? 'rinde' : ranura,
           ...(esPrueba ? { prueba_reel: { grupo: abierto?.grupo || crypto.randomUUID(), variante: abierto?.variante || 1, ranura: ranura === 'apuesta' ? 'apuesta' : 'rinde', estrategia: 'SS_PERFORMANCE' } } : {}),
-          ...(ganador ? { replica_de: ganador.id } : {}), ...(of.palabra ? { palabra_asignada: of.palabra } : {}), ...(of.topada ? { tope_oferta: true } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}),
+          ...(ganador ? { replica_de: ganador.id } : {}), ...(of.palabra ? { palabra_asignada: of.palabra } : {}), ...(of.topada ? { tope_oferta: true } : {}), ...(of.linea ? { linea_negocio: of.linea.id } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}),
           ...(encargo?.adjuntos?.length ? { adjuntos: encargo.adjuntos } : {}), ...(encargo?.aprobacion === 'manual' ? { aprobacion_manual: true } : {}) }
         // Guardados de Instagram (Byron, 2026-11-08): si hay uno sin usar que le sirve a esta cuenta, la pieza lo recrea con su estilo y su voz
         const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
@@ -342,16 +378,16 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         filas.push(filaPieza(m, t.tipo, cuando, p))
         if (g) usosGuardados.push({ guardado_id: g.id, pieza_id: '' })
         const pr2 = p.prueba_reel as { grupo: string; variante: number } | undefined
-        delDia.push({ fecha_programada: cuando.toISOString(), tipo: tipoFila(t.tipo), cuenta: ig, estilo: String(p.estilo || estilo), intencion, palabra: of.palabra, grupo: pr2?.grupo || null, variante: pr2?.variante || 0 })
+        delDia.push({ fecha_programada: cuando.toISOString(), tipo: tipoFila(t.tipo), cuenta: ig, estilo: String(p.estilo || estilo), intencion, palabra: of.palabra, grupo: pr2?.grupo || null, variante: pr2?.variante || 0, linea_negocio: of.linea?.id || null })
         cupo--
       }
     }
   }
   omitidos.splice(0, omitidos.length, ...new Set(omitidos.map((o) => o.replace(/ \d{4}-\d{2}-\d{2} /, ' '))))   // un aviso por turno, no uno por día
   if (!filas.length) return { creadas: [], omitidos }
-  if (op.simular) return { creadas: filas.map((x) => { const q = x.parametros as { estilo?: string; cartera?: string; intencion?: string; palabra_asignada?: string; prueba_reel?: { grupo: string; variante: number }; historia_embudo?: { paso: string } }
+  if (op.simular) return { creadas: filas.map((x) => { const q = x.parametros as { estilo?: string; cartera?: string; intencion?: string; palabra_asignada?: string; prueba_reel?: { grupo: string; variante: number }; historia_embudo?: { paso: string }; linea_negocio?: string }
     return { id: '(simulación)', marca: String(x.propiedad_nombre), fecha: String(x.fecha_programada), tipo: String(x.tipo), estilo: String(q.estilo || ''),
-      detalle: [q.cartera, q.intencion, q.palabra_asignada, q.prueba_reel ? `prueba ${q.prueba_reel.grupo.slice(0, 4)}·v${q.prueba_reel.variante}` : '', q.historia_embudo?.paso].filter(Boolean).join(' ') } }), omitidos }
+      detalle: [q.cartera, q.intencion, q.palabra_asignada, q.prueba_reel ? `prueba ${q.prueba_reel.grupo.slice(0, 4)}·v${q.prueba_reel.variante}` : '', q.historia_embudo?.paso, q.linea_negocio && `línea:${q.linea_negocio}`].filter(Boolean).join(' ') } }), omitidos }
   // Una sola escritura (disco limitado, regla H), en orden de fecha: la PC hace primero lo que sale antes
   filas.sort((a, b) => String(a.fecha_programada).localeCompare(String(b.fecha_programada)))
   const { data: ins, error } = await db.from('publicaciones_programadas').insert(filas).select('id,tipo,fecha_programada,propiedad_nombre,parametros')

@@ -3,6 +3,44 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-22 (2) · Ofertas por línea de negocio — APLICADO; SOCIO, RENTA y OBRA de 321 esperan a Byron
+Orden de `direccion-general.md` «2026-11-22 (2)».
+- **Ficha de cada marca** (`produccion.lineas_negocio`, script `scripts/lineas-negocio-2026-11-22.mts`, aplicado): 321 tiene 6 líneas,
+  Byron 3 y AiUDA 4, con su línea, público, regalo, palabras y encuesta. En 321, inversionistas (SOCIO), administración (RENTA) y
+  construcción (OBRA) están con `activa: false`.
+- **Producción continua:**
+  - Cada pieza «captar» toma la línea que le toca: rota por turno y se corre un lugar cada día, así que en la semana pasan todas.
+  - Ninguna línea pasa del 40 % de las piezas «captar» posibles del día.
+  - La pieza pide la palabra de su línea; si la línea tiene varias, rotan.
+  - Se guarda `parametros.linea_negocio`, y el encargo dice el público y el regalo, sin inventar cifras.
+  - Una línea sin activar sale como Guardar o Conversar, sin palabra.
+  - Las historias del día hablan de «la línea del día»: usan su encuesta y su llamado.
+  - Las variantes de un reel de prueba comparten la línea.
+  - La ficha de la pieza muestra la línea, con su ayuda `linea_negocio`.
+- **Lo que encontré:**
+  - El catálogo de recursos (Marketing → Recursos) tiene sus 20 palabras en «propuesta»; ninguna está aprobada.
+  - Hasta hoy las fábricas usaban las palabras de la ficha (321: CASA/SUITE/TERRENO; Byron y AiUDA: KIT/SISTEMA). Desde este cambio
+    usan las de cada línea.
+  - Una palabra «funciona» cuando la pieza la pide y trae su entregable. La respuesta al comentario sale del texto que escribe la pieza,
+    o del recurso del catálogo si existe.
+  - **Choques en el catálogo:** OBRA ya es un recurso de Byron («Lista de control para arrancar la obra») y SOCIO es palabra vieja de
+    INVERSIONISTAS (Byron). El catálogo no deja repetir una palabra, aunque las respuestas sí se buscan por marca. Por eso no registré
+    nada en el catálogo: Byron decide.
+- **Textos propuestos para Byron** (privado y preguntas; no se usan hasta su «dale»):
+  - **SOCIO (321, inversionistas):** «¡Hola! Gracias por escribir SOCIO 🙌 En 321 armamos proyectos en Quito y los valles con números
+    claros: costo, precio de venta, plazo y retorno, con su fuente. Para mostrarte el que te calza, dos preguntas:» → «¿Con qué monto
+    aproximado te gustaría invertir?» · «¿Buscas renta mensual (Airbnb) o ganancia al vender (preventa)?» (El documento con los números
+    lo hace Plan estratégico; mientras no exista, el privado no lo promete.)
+  - **RENTA (321, Airbnb):** «¡Hola! Gracias por escribir RENTA 🙌 Te calculamos cuánto podría facturar tu departamento en Airbnb, con
+    datos públicos de tu zona y su fuente. Para hacerlo:» → «¿En qué sector está y cuántas habitaciones tiene?» · «¿Hoy está vacío,
+    arrendado o lo usas tú?»
+  - **OBRA (321, construcción):** «¡Hola! Gracias por escribir OBRA 🙌 Te mando la lista de lo que hay que revisar antes de construir:
+    permisos, suelo, presupuesto y crédito. Y si quieres, te damos un presupuesto en 72 horas.» → «¿Vas a construir desde cero o
+    remodelar?» · «¿En qué ciudad o sector está el terreno?» (La lista puede ser la de Byron, `/byroncujano/regalo-arranque-obra`, si
+    él la quiere también para 321.)
+  - **Cómo se activan:** con su «dale», se registran en el catálogo, por marca o con otra palabra si él prefiere evitar el choque, y la
+    línea pasa a `activa: true`.
+
 ## 2026-11-22 · Respuesta de CONTENIDO a dirección: reels de prueba, cartera 70/20/10 e historias de embudo — APLICADO
 Orden de `direccion-general.md` «2026-11-22», puntos A y B («dale» de Byron).
 - **Elegibilidad (Graph API, 22-nov):** las 3 cuentas son profesionales (la API solo responde para esas) y pasan de 200 seguidores:

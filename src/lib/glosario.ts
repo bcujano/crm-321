@@ -412,6 +412,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Ninguna oferta ni ningún estilo pasa del 40 % de las piezas del día. Cuando una oferta llega a ese tope, la pieza siguiente pide guardar, compartir u opinar en vez de comentar una palabra.',
     ejemplo: 'Una cuenta con 15 piezas al día y dos ofertas (KIT y SISTEMA): cada oferta sale en 6 piezas como mucho; las otras 3 cierran con «guárdalo» o «envíaselo a…».',
   },
+  linea_negocio: {
+    titulo: 'Línea de negocio',
+    que_es: 'Cada cosa que vende la marca, con su público, su regalo para empezar la conversación y su palabra clave. 321 tiene 6 (terrenos, inversionistas, captación, Airbnb, cargotectura, construcción); Byron 3; AiUDA 4.',
+    de_donde: 'Decisión de Byron del 22-nov. Están en la ficha de cada marca; la producción continua las reparte en la semana.',
+    efecto: 'Las piezas que piden comentar una palabra rotan las líneas y ninguna pasa del 40 % del día. Las historias de cada día hablan de una línea. Una línea cuya palabra todavía no aprobaste sale sin palabra (pide guardar u opinar).',
+    ejemplo: 'Martes en 321: dos reels de cargotectura (TERRENO), uno de aportantes (POTENCIAL) y uno de captación (VALOR); las historias del día preguntan «¿Tienes una propiedad para vender o arrendar?».',
+  },
   historias_embudo: {
     titulo: 'Historias de embudo',
     que_es: 'Cinco historias al día en cada cuenta, en orden: detrás de escena, una encuesta para saber quién es, una prueba real, la duda que frena y el llamado a la oferta.',
