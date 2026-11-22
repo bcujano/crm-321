@@ -6,7 +6,7 @@ const dias = (n: number, f: (i: number) => number) => Array.from({ length: n }, 
 describe('resumirSeguidores', () => {
   it('suma los últimos 7 días y los 7 anteriores, y da el último día', () => {
     const r = resumirSeguidores('321', dias(14, (i) => (i < 7 ? 1 : 3)))
-    expect(r.semana).toBe(21); expect(r.previa).toBe(7); expect(r.ultimo).toBe(3); expect(r.ultimoDia).toBe('2026-11-14')
+    expect(r.semana).toBe(21); expect(r.previa).toBe(7); expect(r.ultimo).toBe(3); expect(r.ultimoDia).toBe('2026-11-13')
   })
   it('con menos de 14 días no inventa la semana anterior', () => {
     const r = resumirSeguidores('AiUDA', dias(9, () => 0))

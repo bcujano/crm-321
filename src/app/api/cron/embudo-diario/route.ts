@@ -5,6 +5,7 @@ import { getServiceClient } from '@/lib/supabase'
 import { clienteDeEmpresa } from '@/lib/cliente-empresa'
 import { guardarFoto } from '@/lib/copiloto'
 import { leerEmbudoDiario } from '@/lib/marketing/embudo-diario-servidor'
+import { leerIndicadores } from '@/lib/marketing/indicadores-servidor'
 
 export const maxDuration = 120
 
@@ -18,6 +19,8 @@ export async function GET(request: NextRequest) {
       const db = await clienteDeEmpresa(e.id)
       const embudo = await leerEmbudoDiario(db)
       const g = await guardarFoto(db, 'embudo_diario', embudo)
+      // La foto del tablero de indicadores (por cuenta y día): la lectura de los lunes la compara con la de la semana anterior
+      await guardarFoto(db, 'indicadores_cuenta', await leerIndicadores(db, Date.now(), true)).catch(() => undefined)
       out.push({ empresa: e.nombre, hoy: embudo.hoy, alertas: embudo.alertas.length, guardada: g })
     } catch (err) { out.push({ empresa: e.nombre, error: (err as Error).message }) }
   }

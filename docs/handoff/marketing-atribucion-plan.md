@@ -22,6 +22,19 @@ la semana da **115 piezas → 2 comentarios → 0 conversaciones → 0 leads con
 - Falta: ver la tarjeta con sesión en producción; confirmar con un mensaje real que n8n entrega el `(Ref: …)` completo (si no, conversaciones seguirá en 0);
   decidir si «piezas publicadas» debe separar historias de reels y carruseles (hoy cuentan todas); el «dale» de Byron no aplica: nada sale a clientes ni a Meta.
 
+## 2026-11-22 (noche) · RESPUESTA a la orden de Dirección general: tablero de indicadores por cuenta y día (punto D, sesión Atribución)
+HECHO en el dashboard (Panel de Control → Ejecución, debajo del embudo y de la tabla por intención; no usa la campana). Sin migración nueva. Pruebas 809, tsc y build limpios. Probado con Instagram y la base reales (5,5 s).
+- **Qué hay:** una pestaña por cuenta (321 Negocios Inmobiliario, 321 Soluciones, Byron Cujano, AiUDA Academy y La Chochería, que también tiene ficha de marca) con los últimos 7 días, el total de 7 días y los 7 anteriores.
+  Indicadores: piezas, **alcance de la cuenta y a no seguidores** (`reach` con `breakdown=follow_type`, un pedido por día), **salto 3 s** y **tiempo promedio** (mediana de los reels, `salto_pct`/`seg_promedio` ya guardados en `metricas_piezas`),
+  **envíos, guardados y me gusta por 1.000** (de lo publicado ese día), comentarios, **visitas al perfil** (cuenta), **seguidores nuevos** (cuenta, `follower_count`), **respuestas a historias**, conversaciones iniciadas (comentarios con palabra + WhatsApp con Ref),
+  **conversaciones con datos** (leads del día con pieza que llegaron a «calificado» o más), **citas** (pieza heredada, SQL 113 ya está pegada), **ventas y dólares** (leads con pieza cerrados ese día).
+- **SIN DATO (lo dice la tarjeta):** **votos de encuesta** — la API de Instagram no los entrega (solo respuestas a historias). Los días en que Instagram aún no entrega seguidores o alcance salen «sin dato», no en cero.
+- **Reglas:** día de Quito para lo publicado y el CRM; alcance, visitas y seguidores son del día del Pacífico de Instagram (puede correrse unas horas). Los últimos 2 días de tasas aún se llenan. Lectura de los lunes (`lib/lecturas-indicadores.ts`): lo que más cambió contra la semana anterior con base mínima, y alcance sin conversaciones.
+  Se recuerda 20 min en memoria; el cron de las 18:00 guarda la foto `indicadores_cuenta` en `rutinas_informes` para comparar semana con semana.
+- **Reels de prueba (tabla lista, vacía hoy):** lee de `parametros` de cada pieza: **`prueba_grupo`** (id del grupo), **`prueba_variante`** (A/B/C), **`prueba_ganador`** (`true`/`false`) y **`prueba_graduada`** (`true` cuando pasó a seguidores). CONTENIDO debe guardar esas cuatro claves; muestra variantes, ganador con su salto, tiempo y envíos por 1.000, y si pasó a seguidores.
+- **Corrección aparte:** el día que mide cada valor de `follower_count` era el de su `end_time` (un día adelantado); ahora usa el día medido. Afecta «Seguidores nuevos por cuenta» y «Seguir» en la tabla por intención.
+- Falta: ver la pantalla con sesión; los votos de encuesta solo si Meta los habilita; con 5 cuentas el pedido a Instagram toma ~5 s (se recuerda 20 min).
+
 ## 2026-11-23 · RESPUESTA a la orden de Dirección general: resultados por intención de pieza (sesión Atribución)
 HECHO en el dashboard (Panel de Control → Ejecución, debajo del embudo de conversaciones; no usa la campana). Sin migración. Pruebas, tsc y build limpios.
 - **Qué muestra:** por cuenta e intención (Captar, Conversar, Guardar, Compartir, Seguir): piezas (esta semana · anterior), **mediana de su métrica por 1.000 de alcance** (esta y la anterior, con el % de cambio),

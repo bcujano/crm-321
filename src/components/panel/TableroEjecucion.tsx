@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react'
 import { fetchEjecucion } from '@/lib/api'
 import Ayuda from '@/components/Ayuda'
 import EmbudoConversaciones from '@/components/panel/EmbudoConversaciones'
+import TableroIndicadores from '@/components/panel/TableroIndicadores'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturasEjecucion } from '@/lib/lecturas-ejecucion'
 import type { Tablero, Tarea } from '@/lib/copiloto'
@@ -72,6 +73,8 @@ export default function TableroEjecucion() {
   return (
     <div className="space-y-4">
       <EmbudoConversaciones />
+
+      <TableroIndicadores />
 
       <Lecturas items={lecturasEjecucion(t, d.semana_pasada)} />
 

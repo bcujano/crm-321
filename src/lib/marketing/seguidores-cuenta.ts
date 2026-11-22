@@ -13,12 +13,15 @@ export interface FilaSeguidores {
   dias: number
 }
 
+/** Día que mide un valor de Instagram: su end_time marca el final del día (medianoche del Pacífico = 08:00 UTC), así que el día medido es el anterior. */
+export const diaDeValor = (end_time: string) => new Date(Date.parse(end_time) - 12 * 3600e3).toISOString().slice(0, 10)
+
 export function resumirSeguidores(cuenta: string, valores: ValorDia[]): FilaSeguidores {
   const v = [...valores].filter((x) => typeof x.value === 'number').sort((a, b) => a.end_time.localeCompare(b.end_time))
   const suma = (xs: ValorDia[]) => xs.reduce((s, x) => s + x.value, 0)
   const ult = v[v.length - 1]
   return {
-    cuenta, dias: v.length, ultimo: ult ? ult.value : null, ultimoDia: ult ? ult.end_time.slice(0, 10) : null,
+    cuenta, dias: v.length, ultimo: ult ? ult.value : null, ultimoDia: ult ? diaDeValor(ult.end_time) : null,
     semana: v.length >= 7 ? suma(v.slice(-7)) : null,
     previa: v.length >= 14 ? suma(v.slice(-14, -7)) : null,
   }
@@ -48,7 +51,7 @@ export async function seguidoresPorMarca(cuentas: { nombre: string; ig_id: strin
 export async function seguidoresPorDia(cuentas: { nombre: string; ig_id: string }[], ahora = Date.now()): Promise<Record<string, Record<string, number>>> {
   const out: Record<string, Record<string, number>> = {}
   for (const c of cuentas) {
-    try { out[c.nombre] = Object.fromEntries((await leerSeguidoresDia(c.ig_id, ahora)).map((v) => [v.end_time.slice(0, 10), v.value])) } catch { /* sin dato de esa cuenta: «Seguir» no se mide en ella */ }
+    try { out[c.nombre] = Object.fromEntries((await leerSeguidoresDia(c.ig_id, ahora)).map((v) => [diaDeValor(v.end_time), v.value])) } catch { /* sin dato de esa cuenta: «Seguir» no se mide en ella */ }
   }
   return out
 }
