@@ -167,7 +167,9 @@ Trading sí se incluye… preparémonos para ir agregando cuentas fácilmente si
   El video es de un canal ajeno (ConquerAI).
 - **Corregido (CRM `7559dbda`):** `aprobarSolas` excluye `origen` clip, largo y yapping, y esos pedidos llevan `aprobacion_manual` (pasa a
   cada pieza). La lista de Marketing → Clipping se caía (`toFixed` sobre un costo que los clips 2…N no tienen): arreglado.
-- **Pendiente de Byron:** si se borran las 10 publicaciones de Instagram y Facebook (no se tocaron: es irreversible y es su decisión).
+- **Borrado (Byron: «Sí, bórralas», 22-nov):** Facebook, las 10 borradas por API con el token de la página de AiUDA. Instagram: la API no
+  permite borrar («Unsupported delete request»), pero las 10 ya no estaban (la más reciente de @aiuda.ia es del 21-nov 22:07; los ids no
+  existen: no se sabe si las quitó Byron en la app o Instagram). Los 10 clips quedaron `cancelado` en el CRM con el motivo y su evento.
 
 ## §0.56 · 2026-11-22 — Primer clipping real de Byron: 10 clips por aprobar (LEER si tocas el entorno del estudio o `motor/clipping.py`)
 
