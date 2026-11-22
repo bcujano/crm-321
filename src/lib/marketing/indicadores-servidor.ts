@@ -54,9 +54,9 @@ async function armar(db: Db, ahora: number) {
 
   // Piezas del CRM por código (para saber de qué cuenta es cada conversación, lead o cita)
   const { data: pub } = await db.from('publicaciones_programadas')
-    .select('id,fecha_programada,codigo:parametros->>codigo_pieza,tema:parametros->>tema,marca:parametros->reglas_marca->>marca,cuenta:parametros->>cuenta_nombre,grupo:parametros->>prueba_grupo,variante:parametros->>prueba_variante,ganador:parametros->>prueba_ganador,graduada:parametros->>prueba_graduada')
+    .select('id,fecha_programada,codigo:parametros->>codigo_pieza,tema:parametros->>tema,marca:parametros->reglas_marca->>marca,cuenta:parametros->>cuenta_nombre,grupo:parametros->prueba_reel->>grupo,variante:parametros->prueba_reel->>variante,ganador:parametros->prueba_reel->>ganador')
     .eq('estado', 'publicado').order('fecha_programada', { ascending: false }).limit(2000)
-  type Pub = { id: string; codigo: string | null; tema: string | null; marca: string | null; cuenta: string | null; grupo: string | null; variante: string | null; ganador: string | null; graduada: string | null }
+  type Pub = { id: string; codigo: string | null; tema: string | null; marca: string | null; cuenta: string | null; grupo: string | null; variante: string | null; ganador: string | null }
   const publicadas = (pub || []) as Pub[]
   const cuentaDe = new Map(publicadas.filter((p) => p.codigo).map((p) => [p.codigo!, p.marca || p.cuenta || '']))
 
@@ -89,7 +89,7 @@ async function armar(db: Db, ahora: number) {
 
   const tablero = calcularTablero({ cuentas, ig: Object.fromEntries(igPorCuenta), piezas: (medidas.data || []) as MedidaPieza[], eventos, leads, citas }, ahora)
 
-  // Reels de prueba: grupo, variantes, ganador y si pasó a seguidores (los registra CONTENIDO en parametros.prueba_*)
+  // Reels de prueba: grupo, variantes, ganador (los registra CONTENIDO en parametros.prueba_reel). «Pasó a seguidores» no se guarda: con SS_PERFORMANCE lo decide Instagram y aún no se lee, así que sale «sin dato»
   const conPrueba = publicadas.filter((p) => p.grupo)
   const mp = new Map<string, { salto_pct: number | null; seg_promedio: number | null; alcance: number | null; compartidos: number | null }>()
   const ids = conPrueba.map((p) => p.id)
@@ -100,7 +100,7 @@ async function armar(db: Db, ahora: number) {
   const si = (x: string | null) => x === 'true'
   const pruebas = agruparPruebas(conPrueba.map((p): PiezaPrueba => {
     const m = mp.get(p.id)
-    return { codigo: p.codigo, cuenta: p.marca || p.cuenta, tema: (p.tema || '').slice(0, 100), grupo: p.grupo, variante: p.variante, ganador: si(p.ganador), graduada: si(p.graduada),
+    return { codigo: p.codigo, cuenta: p.marca || p.cuenta, tema: (p.tema || '').slice(0, 100), grupo: p.grupo, variante: p.variante, ganador: si(p.ganador), graduada: null,
       saltoPct: m?.salto_pct ?? null, tiempoSeg: m?.seg_promedio ?? null, enviosPor1000: m?.alcance && m.alcance >= 100 && m.compartidos != null ? (m.compartidos / m.alcance) * 1000 : null }
   }))
   return { ...tablero, pruebas, calculado: new Date(ahora).toISOString() }

@@ -98,13 +98,13 @@ export function calcularTablero(d: {
   return { dias, cuentas, sinDato }
 }
 
-/** Reels de prueba: la ficha de cada pieza trae su grupo, variante, si ganó y si pasó a seguidores (los registra CONTENIDO en `parametros`). */
-export interface PiezaPrueba { codigo: string | null; cuenta: string | null; tema: string; grupo: string | null; variante: string | null; ganador: boolean; graduada: boolean; saltoPct: number | null; tiempoSeg: number | null; enviosPor1000: number | null }
-export interface GrupoPrueba { grupo: string; cuenta: string; variantes: number; ganador: PiezaPrueba | null; graduada: boolean; piezas: PiezaPrueba[] }
+/** Reels de prueba: la ficha de cada pieza trae su grupo, variante, si ganó y si pasó a seguidores (CONTENIDO registra grupo, variante y ganador en `parametros.prueba_reel`; «pasó» no se guarda y sale sin dato). */
+export interface PiezaPrueba { codigo: string | null; cuenta: string | null; tema: string; grupo: string | null; variante: string | null; ganador: boolean; graduada: boolean | null; saltoPct: number | null; tiempoSeg: number | null; enviosPor1000: number | null }
+export interface GrupoPrueba { grupo: string; cuenta: string; variantes: number; ganador: PiezaPrueba | null; graduada: boolean | null; piezas: PiezaPrueba[] }
 export function agruparPruebas(ps: PiezaPrueba[]): GrupoPrueba[] {
   const m = new Map<string, PiezaPrueba[]>()
   for (const p of ps) if (p.grupo) (m.get(p.grupo) || m.set(p.grupo, []).get(p.grupo)!).push(p)
   return [...m.entries()].map(([grupo, piezas]) => ({
-    grupo, cuenta: piezas[0].cuenta || 'sin dato', variantes: piezas.length, ganador: piezas.find((p) => p.ganador) || null, graduada: piezas.some((p) => p.graduada), piezas,
+    grupo, cuenta: piezas[0].cuenta || 'sin dato', variantes: piezas.length, ganador: piezas.find((p) => p.ganador) || null, graduada: piezas.some((p) => p.graduada) ? true : piezas.every((p) => p.graduada === null) ? null : false, piezas,
   }))
 }

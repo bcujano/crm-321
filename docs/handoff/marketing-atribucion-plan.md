@@ -22,6 +22,10 @@ la semana da **115 piezas → 2 comentarios → 0 conversaciones → 0 leads con
 - Falta: ver la tarjeta con sesión en producción; confirmar con un mensaje real que n8n entrega el `(Ref: …)` completo (si no, conversaciones seguirá en 0);
   decidir si «piezas publicadas» debe separar historias de reels y carruseles (hoy cuentan todas); el «dale» de Byron no aplica: nada sale a clientes ni a Meta.
 
+## 2026-11-22 (madrugada) · AJUSTE: reels de prueba leen `parametros.prueba_reel` (acuerdo con CONTENIDO)
+La tabla de reels de prueba ahora lee lo que guarda CONTENIDO: `prueba_reel.grupo`, `.variante` y `.ganador` (null hasta evaluar). Las claves `prueba_*` sueltas que anoté arriba ya no se usan.
+«¿Pasó a seguidores?» sale **sin dato**: con SS_PERFORMANCE lo decide Instagram y no se guarda. Salto, tiempo y envíos por 1.000 de cada ganador siguen saliendo de `metricas_piezas`.
+
 ## 2026-11-22 (noche) · RESPUESTA a la orden de Dirección general: tablero de indicadores por cuenta y día (punto D, sesión Atribución)
 HECHO en el dashboard (Panel de Control → Ejecución, debajo del embudo y de la tabla por intención; no usa la campana). Sin migración nueva. Pruebas 809, tsc y build limpios. Probado con Instagram y la base reales (5,5 s).
 - **Qué hay:** una pestaña por cuenta (321 Negocios Inmobiliario, 321 Soluciones, Byron Cujano, AiUDA Academy y La Chochería, que también tiene ficha de marca) con los últimos 7 días, el total de 7 días y los 7 anteriores.

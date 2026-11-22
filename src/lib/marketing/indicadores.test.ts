@@ -34,9 +34,10 @@ describe('calcularTablero', () => {
 })
 
 describe('agruparPruebas', () => {
-  const p = (grupo: string | null, o = {}) => ({ codigo: 'R-1', cuenta: '321', tema: 't', grupo, variante: 'A', ganador: false, graduada: false, saltoPct: null, tiempoSeg: null, enviosPor1000: null, ...o })
+  const p = (grupo: string | null, o = {}) => ({ codigo: 'R-1', cuenta: '321', tema: 't', grupo, variante: 'A', ganador: false, graduada: null as boolean | null, saltoPct: null, tiempoSeg: null, enviosPor1000: null, ...o })
   it('agrupa por grupo de prueba con su ganador y si pasó a seguidores', () => {
     const g = agruparPruebas([p('g1'), p('g1', { ganador: true, graduada: true, codigo: 'R-2' }), p(null)])
     expect(g).toHaveLength(1); expect(g[0].variantes).toBe(2); expect(g[0].ganador!.codigo).toBe('R-2'); expect(g[0].graduada).toBe(true)
+    expect(agruparPruebas([p('g2')])[0].graduada).toBeNull() // no se guarda: sin dato
   })
 })

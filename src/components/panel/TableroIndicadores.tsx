@@ -54,7 +54,7 @@ function Pruebas({ grupos }: { grupos: GrupoPrueba[] }) {
                 <td className="px-2 text-right tabular-nums">{g.ganador?.saltoPct != null ? n1(g.ganador.saltoPct) + ' %' : 'sin dato'}</td>
                 <td className="px-2 text-right tabular-nums">{g.ganador?.tiempoSeg != null ? n1(g.ganador.tiempoSeg) + ' s' : 'sin dato'}</td>
                 <td className="px-2 text-right tabular-nums">{g.ganador?.enviosPor1000 != null ? n1(g.ganador.enviosPor1000) : 'sin dato'}</td>
-                <td className="pl-2">{g.graduada ? 'Sí' : g.ganador ? 'Aún no' : '—'}</td>
+                <td className="pl-2">{g.graduada === null ? <span className="text-text-muted">sin dato</span> : g.graduada ? 'Sí' : 'Aún no'}</td>
               </tr>))}
             </tbody>
           </table>}
