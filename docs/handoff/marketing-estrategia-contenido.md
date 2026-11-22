@@ -3,6 +3,39 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-22 · Respuesta de CONTENIDO a dirección: reels de prueba, cartera 70/20/10 e historias de embudo — APLICADO
+Orden de `direccion-general.md` «2026-11-22», puntos A y B («dale» de Byron).
+- **Elegibilidad (Graph API, 22-nov):** las 3 cuentas son profesionales (la API solo responde para esas) y pasan de 200 seguidores:
+  tresdosuno.inmo 7.359, soybyroncujano 2.703, aiuda.ia 1.631. Lo de «recomendable» Instagram no lo da por API: si una cuenta no puede
+  hacer reels de prueba, Meta rechaza `trial_params` y el publicador sale normal y anota el motivo en `prueba_reel.sin_prueba`.
+- **Publicador** (`api/post-pro/schedule`): reel con `parametros.prueba_reel` → contenedor con `trial_params: {graduation_strategy:
+  'SS_PERFORMANCE'}` (también el plan B por enlace). Cada hora `evaluarPruebas` (lib/marketing/reels-prueba.ts) elige el ganador del
+  grupo entre 24 y 72 h después de la última variante: por cada señal (salto 3 s menor, tiempo promedio mayor, envíos/100 de alcance
+  mayor) la mejor suma 0 puntos; gana la de menos puntos. Con alcance < 100 espera hasta las 72 h. Guarda en `prueba_reel`: evaluado_at,
+  ganador, puntos, motivo y métricas; evento «editada» en el historial.
+- **Producción continua** (lib/marketing/produccion-continua.ts + cartera.ts):
+  - Cartera por turno: de cada 10, 7 «rinde» (rotación), 2 «variación» (réplica de un ganador de prueba de la cuenta, otro ambiente,
+    mismo tipo de gancho, hasta 3 réplicas por ganador; sin ganador el turno va a «rinde») y 1 «apuesta» (estilo en prueba o, si no hay,
+    formato/tema nuevo). Reemplaza el «1 de cada 3 turnos para estilos en prueba». `parametros.cartera`.
+  - Reels de prueba: un reel «rinde» o «apuesta» abre un grupo; el siguiente reel del mismo día en la cuenta es su variante 2 (mismo
+    estilo, misma intención y oferta, otra forma de gancho). `parametros.prueba_reel = {grupo, variante, ranura, estrategia}`.
+  - Tope del 40 %: por cuenta y día, ningún estilo ni oferta (palabra clave) pasa de `floor(piezas del día × 0,4)`. Cada pieza «captar»
+    recibe UNA palabra (`palabra_asignada`, la menos usada del día); si todas están en el tope, la pieza pasa a compartir/guardar/conversar
+    (`tope_oferta`). Con dos ofertas (KIT y SISTEMA) y casi todo en «captar», esto obliga a ~20 % de piezas sin palabra.
+  - Historias de embudo (`produccion.historias_embudo`, datos en la ficha de cada marca): 08:30 detrás de escena (conversar), 11:30
+    encuesta (321: SÍ/AÚN NO/BUSCO; AiUDA y Byron: NADA/CHATGPT/MÁS), 14:30 prueba (compartir), 17:30 objeción (conversar), 20:30
+    llamado (captar, con la palabra asignada). Reemplazan los turnos de historia sueltos. Estilos: los de carrusel/historia de la cuenta.
+- **Motor** (postpro): la variante k espera a que la 1 esté hecha y recibe su guion (`_texto_prueba`): misma idea, otros 3 primeros
+  segundos, todo hecho de nuevo. Si la 1 no se hizo, la variante hace una idea propia.
+- **Ficha de pieza:** filas «Reel de prueba», «Cartera» e «Historia de embudo» con ayuda (`reel_de_prueba`, `cartera_contenido`,
+  `historias_embudo`). Script de datos: `scripts/cartera-pruebas-historias-2026-11-22.mts` (aplicado).
+- **Límites que no se pueden saltar:** la API de Instagram no pone encuestas, stickers de pregunta ni destacadas: la historia muestra
+  las opciones y pide responderla (la respuesta llega por privado). Los votos de encuesta no se pueden leer. Ordenar destacadas es a mano.
+  Que el agente de redes mencione lo que eligió quien responde es del área de agentes, no de contenido.
+- **Cuándo se ve:** solo en los días que la agenda todavía no tiene llenos (hoy está llena 7 días y la cola de la PC en el tope de 30):
+  las historias y los primeros grupos de prueba entran a medida que se vacía la cola.
+- **Carga del estudio:** +15 historias al día (5 × 3 cuentas, menos las 2 sueltas que ya había). Se vigila que no atrase los reels.
+
 ## 2026-11-21 · Respuesta de CONTENIDO a dirección: series completas, ninguna «parte 1» suelta — APLICADO
 Orden de `direccion-general.md` «2026-11-21».
 - **Por qué pasaba:** ninguna de las tres sueltas era serie en el sistema. El motor escribía «Parte 1» por su cuenta, y el cierre

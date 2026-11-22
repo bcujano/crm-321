@@ -12,6 +12,8 @@ import { permitidaEn } from '@/lib/marketing/destino-referencia'
 import { conPalabrasDelCatalogo, listarRecursos } from '@/lib/marketing/recursos'
 import { type Intencion, motivoIntencion, textoIntencion } from '@/lib/marketing/intencion'
 import { motivoSerie } from '@/lib/marketing/series'
+import { type CarteraMarca, INTENCIONES_SIN_OFERTA, palabraConTope, ranuraCartera, topeDelDia } from '@/lib/marketing/cartera'
+import { type Ganador, ganadoresDeCuenta, textoReplica, textoVariante, VARIANTES_DEFECTO, VARIANTES_MAX } from '@/lib/marketing/reels-prueba'
 
 // prueba: estilos en prueba en este turno (Byron, 2026-11-11: «probar si funciona cada estilo 3-4 pruebas, se optimiza con base en resultados y
 // si no funciona se archiva»). 1 de cada 3 turnos toma el estilo en prueba con menos piezas hasta que cada uno llega a PRUEBAS_POR_ESTILO.
@@ -49,7 +51,17 @@ export interface ProduccionMarca {
   palabras_clave?: PalabraDestino[]
   // Reglas de contenido de la cuenta (orden 3, anti-repetición): van en el encargo de cada pieza, también las de noticias
   reglas_contenido?: string
+  // Dirección 2026-11-22 («dale» de Byron). Reels de prueba: cada idea nueva de reel sale en `variantes` (2–4) con arranques distintos, como
+  // reel de prueba de Instagram (lib/marketing/reels-prueba.ts). Cartera: de cada 10 turnos, cuántos a lo que rinde, a variaciones de
+  // ganadores y a apuestas nuevas (lib/marketing/cartera.ts; sin el campo, 7/2/1).
+  pruebas_reel?: { activa: boolean; variantes?: number }
+  cartera?: Partial<CarteraMarca>
+  // Historias de embudo todos los días (detrás de escena → encuesta → prueba → objeción → llamado). Reemplazan los turnos de historia sueltos.
+  historias_embudo?: HistoriasEmbudo
 }
+/** Historias diarias con estructura de embudo. Cada paso: su hora (Quito), su intención y lo que la historia tiene que hacer. Instagram no
+ *  deja poner encuestas ni preguntas por su API: la historia pide responderla con una opción y la respuesta llega por privado. */
+export interface HistoriasEmbudo { activa: boolean; estilos?: string[]; pasos: { id: string; hora: string; intencion: Intencion; texto: string }[] }
 /** Palabra clave fija y a qué lleva (destino y entregable real de `lib/entregables.ts`). */
 export interface PalabraDestino { palabra: string; destino: string; entregable?: string; recurso_id?: string }
 /** Encargo del plan estratégico (2026-11-16). Vale entre `desde` y `hasta` (YYYY-MM-DD de Quito), en los turnos de esa `hora`/`tipo` (sin el
@@ -90,6 +102,8 @@ const PRUEBA_DE_10 = 3
 export interface NoticiasMarca { activa: boolean; reels: number; carruseles: number; horas_reel?: string[]; horas_carrusel?: string[]
   publicar_al_terminar?: { reel?: boolean; carrusel?: boolean; aprobado_por: string; desde?: string } }
 export interface Marca { id: string; nombre: string; empresa_id?: string; contenido: { cuenta?: string; produccion?: ProduccionMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[]; colaboradores?: string[] } } }
+/** Lo que la producción continua mira de cada pieza ya agendada. */
+interface FilaAgenda { fecha_programada: string; tipo: string; cuenta: string | null; estilo: string | null; intencion?: string | null; palabra?: string | null; grupo?: string | null; variante?: number }
 export type Db = { from: (t: string) => any }   // cliente de Supabase (de servicio en el cron, con sesión en el botón)
 
 const QUITO_MS = -5 * 3600e3
@@ -140,7 +154,7 @@ export const filaPieza = (m: Marca, tipo: TipoTurno, cuando: Date, p: Record<str
   plataformas: tipo === 'carrusel' ? ['instagram'] : ['instagram', 'facebook'], propiedad_source: 'marca_personal', propiedad_id: 'marca_personal',
   propiedad_nombre: m.nombre, parametros: p, requiere_aprobacion: true, ...(m.empresa_id ? { empresa_id: m.empresa_id } : {}) })
 
-export interface ResultadoRelleno { creadas: { id: string; marca: string; fecha: string; tipo: string; estilo: string }[]; omitidos: string[] }
+export interface ResultadoRelleno { creadas: { id: string; marca: string; fecha: string; tipo: string; estilo: string; detalle?: string }[]; omitidos: string[] }
 
 export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: number; simular?: boolean } = {}): Promise<ResultadoRelleno> {
   const ahora = op.ahora ?? Date.now(), omitidos: string[] = []
@@ -154,14 +168,15 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   const estiloPara = (e: string, marcaId: string) => permitidaEn(cuentasEstilo.get(e), marcaId) !== false
   const usos = new Map(((est || []) as { contenido: { id_estilo?: string; uso?: UsoEstilo } }[]).filter((e) => e.contenido.id_estilo && e.contenido.uso).map((e) => [e.contenido.id_estilo!, e.contenido.uso!]))
   const { count: enCola } = await db.from('publicaciones_programadas').select('id', { count: 'exact', head: true }).eq('estado', 'por_generar')
-  let cupo = Math.max(0, TOPE_COLA - (enCola || 0))
+  let cupo = op.simular ? 200 : Math.max(0, TOPE_COLA - (enCola || 0))   // la simulación muestra el reparto completo, sin el tope de la cola
   if (!cupo) return { creadas: [], omitidos: [`Ya hay ${enCola} piezas esperando en la cola de la PC`] }
   // Lo que ya está agendado (o haciéndose) en el horizonte, por cuenta, día y hora
   const horizonte = Math.max(...marcas.map((m) => m.contenido.produccion!.dias || 7))
-  const { data: ag } = await db.from('publicaciones_programadas').select('fecha_programada,tipo,estado,cuenta:parametros->>cuenta_ig,estilo:parametros->>estilo,tema:parametros->>tema')
+  const { data: ag } = await db.from('publicaciones_programadas').select('fecha_programada,tipo,estado,cuenta:parametros->>cuenta_ig,estilo:parametros->>estilo,intencion:parametros->>intencion,palabra:parametros->>palabra_asignada,palabra_clave:parametros->>palabra_clave,grupo:parametros->prueba_reel->>grupo,variante:parametros->prueba_reel->>variante')
     .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicando', 'publicado'])
     .gte('fecha_programada', new Date(ahora - 86400e3).toISOString()).lte('fecha_programada', new Date(ahora + (horizonte + 1) * 86400e3).toISOString())
-  const agenda = (ag || []) as { fecha_programada: string; tipo: string; cuenta: string | null; estilo: string | null }[]
+  const agenda = ((ag || []) as (FilaAgenda & { palabra_clave?: string | null; variante?: string | number | null })[])
+    .map((a) => ({ ...a, palabra: (a.palabra || a.palabra_clave || '').toUpperCase() || null, variante: Number(a.variante) || 0 }))
   const cuentaDe = (c: string | null) => c || process.env.META_INSTAGRAM_USER_ID || ''
   const filas: Record<string, unknown>[] = [], usosGuardados: { guardado_id: string; pieza_id: string }[] = []
   const radarUsadas = await ideasRadarUsadas(db)
@@ -186,35 +201,94 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente', 'publicando', 'publicado'])
       for (const x of (pz || []) as { estilo: string }[]) pruebas.set(x.estilo, (pruebas.get(x.estilo) || 0) + 1)
     }
-    ctxs.push({ m, pr, ig, ideasRadar, temasHechos, pruebas })
+    // Reels de prueba ganadores de esta cuenta que todavía se replican (ranuras de «variación» de la cartera)
+    const ganadores = pr.pruebas_reel?.activa ? await ganadoresDeCuenta(db, ig).catch(() => [] as Ganador[]) : []
+    ctxs.push({ m, pr, ig, ideasRadar, temasHechos, pruebas, ganadores })
   }
   for (let d = 0; d < horizonte && cupo > 0; d++) {
-    for (const { m, pr, ig, ideasRadar, temasHechos, pruebas } of ctxs) {
+    for (const { m, pr, ig, ideasRadar, temasHechos, pruebas, ganadores } of ctxs) {
       if (d >= (pr.dias || 7) || cupo <= 0) continue
       const dia = new Date(Date.parse(diaQuito(ahora + d * 86400e3)))
       const delDia = agenda.filter((a) => cuentaDe(a.cuenta) === ig && diaQuito(a.fecha_programada) === dia.toISOString().slice(0, 10))
+      const embudo = pr.historias_embudo?.activa && pr.historias_embudo.pasos?.length ? pr.historias_embudo : undefined
+      // Piezas que tiene el día de esta cuenta (para el tope del 40 % por oferta y por estilo)
+      const piezasDia = pr.turnos.filter((t) => !(embudo && t.tipo === 'historia')).length + (embudo?.pasos.length || 0)
+      const tope = topeDelDia(piezasDia)
+      const palabrasCuenta = (pr.palabras_clave || []).map((x) => x.palabra.toUpperCase())
+      const usadasDia = () => { const u: Record<string, number> = {}; for (const a of delDia) if (a.palabra) u[a.palabra] = (u[a.palabra] || 0) + 1; return u }
+      const vecesEstilo = (e: string) => delDia.filter((a) => a.estilo === e).length
+      /** La oferta de una pieza «captar» dentro del tope; si todas están en el tope, la pieza cambia a una intención sin palabra. */
+      const ofertaDe = (intencion: Intencion, k: number, fija?: string | null): { intencion: Intencion; palabra: string | null; marca: Marca; topada: boolean } => {
+        if (intencion !== 'captar' || !palabrasCuenta.length) return { intencion, palabra: null, marca: m, topada: false }
+        const palabra = fija && palabrasCuenta.includes(fija) ? fija : palabraConTope(palabrasCuenta, usadasDia(), piezasDia, k)
+        if (!palabra) return { intencion: INTENCIONES_SIN_OFERTA[((k % 3) + 3) % 3], palabra: null, marca: m, topada: true }
+        return { intencion, palabra, topada: false, marca: { ...m, contenido: { ...m.contenido, produccion: { ...pr, palabras_clave: pr.palabras_clave!.filter((x) => x.palabra.toUpperCase() === palabra) } } } }
+      }
+      // Historias de embudo del día (dirección 2026-11-22): un paso por hora, todos los días
+      if (embudo) {
+        const estilosH = (embudo.estilos?.length ? embudo.estilos : pr.turnos.filter((t) => t.tipo !== 'reel').flatMap((t) => t.estilos)).filter((e, i, a) => a.indexOf(e) === i && aprobados.has(e) && estiloPara(e, m.id))
+        for (const [i, paso] of embudo.pasos.entries()) {
+          if (cupo <= 0) break
+          const cuando = enQuito(dia, paso.hora)
+          if (cuando.getTime() < ahora + MARGEN_H * 3600e3) continue
+          if (delDia.some((a) => a.tipo === 'story' && Math.abs(new Date(a.fecha_programada).getTime() - cuando.getTime()) <= 45 * 60e3)) continue
+          if (!estilosH.length) { omitidos.push(`${m.nombre} historias: ningún estilo de historia aprobado`); break }
+          const kH = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * embudo.pasos.length + i
+          const estiloH = estilosH[kH % estilosH.length]
+          const of = ofertaDe(paso.intencion, kH)
+          const tema = [`HISTORIA DE EMBUDO de ${m.nombre} (${m.contenido.cuenta || ''}), paso ${i + 1} de ${embudo.pasos.length} del día («${paso.id}»). Una sola lámina 9:16, se lee en 3 segundos.`,
+            `LO QUE HACE ESTA HISTORIA: ${paso.texto}`,
+            'Instagram no deja poner encuestas ni cajas de pregunta desde el sistema: si la historia pide elegir o preguntar, escribe las opciones grandes y pide «Responde a esta historia con…» (la respuesta llega por privado y se contesta ese día).',
+            contextoMarca(of.marca, undefined, temasHechos, of.intencion)].join('\n')
+          const p: Record<string, unknown> = { ...parametrosBase(of.marca, 'historia', estiloH, 'continua', of.intencion), tema, historia_embudo: { paso: paso.id, orden: i + 1, de: embudo.pasos.length },
+            ...(of.palabra ? { palabra_asignada: of.palabra } : {}), ...(of.topada ? { tope_oferta: true } : {}) }
+          const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 } })
+          if (err) { omitidos.push(`${m.nombre} historia ${paso.id}: ${err}`); continue }
+          filas.push(filaPieza(m, 'historia', cuando, p))
+          delDia.push({ fecha_programada: cuando.toISOString(), tipo: 'story', cuenta: ig, estilo: estiloH, intencion: of.intencion, palabra: of.palabra, grupo: null, variante: 0 })
+          cupo--
+        }
+      }
       for (const t of pr.turnos) {
         if (cupo <= 0) break
+        if (embudo && t.tipo === 'historia') continue   // el embudo reemplaza las historias sueltas
         const cuando = enQuito(dia, t.hora)
         if (cuando.getTime() < ahora + MARGEN_H * 3600e3) continue
         // ¿Ya hay una pieza de este tipo a esta hora (±45 min) en esta cuenta?
         if (delDia.some((a) => a.tipo === tipoFila(t.tipo) && Math.abs(new Date(a.fecha_programada).getTime() - cuando.getTime()) <= 45 * 60e3)) continue
         // Estilo: aprobado, en rotación por día y sin repetir el mismo día en la cuenta
-        const usados = new Set(delDia.map((a) => a.estilo))
+        // Las historias de embudo usan estilos de carrusel en 9:16: no le quitan el estilo a un carrusel del mismo día
+        const usados = new Set(delDia.filter((a) => t.tipo === 'historia' || a.tipo !== 'story').map((a) => a.estilo))
         const lista = t.estilos.filter((e) => aprobados.has(e) && estiloPara(e, m.id))
         if (!lista.length) { omitidos.push(`${m.nombre} ${t.hora} ${t.tipo}: ningún estilo de este turno está aprobado todavía`); continue }
         const giro = Math.floor(cuando.getTime() / 86400e3)
         const kTurno = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
         // Encargo del plan estratégico para este turno (si su estilo está aprobado y libre ese día, manda sobre la rotación y la prueba)
         const encargo = encargoDelPlan(pr.plan, diaQuito(cuando.getTime()), t)
-        const intencion: Intencion = encargo?.intencion || t.intencion || 'captar'
+        // Cartera 70/20/10 (dirección 2026-11-22): qué le toca a este turno
+        const ranura = ranuraCartera(kTurno, pr.cartera)
         const estiloPlan = encargo?.estilo && aprobados.has(encargo.estilo) && !usados.has(encargo.estilo) && estiloPara(encargo.estilo, m.id) ? encargo.estilo : undefined
-        // 1 de cada 3 turnos: el estilo en prueba aprobado con menos piezas que todavía no completa sus pruebas
-        const deturno = !estiloPlan && kTurno % 3 === 2 ? (t.prueba || []).filter((e) => aprobados.has(e) && estiloPara(e, m.id) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
+        // Variación: réplica de un reel de prueba ganador de la cuenta (si no hay ganador, el turno va a lo que rinde)
+        const ganador = t.tipo === 'reel' && ranura === 'variacion' && !encargo ? ganadores.find((g) => g.replicas < 3 && aprobados.has(g.estilo) && estiloPara(g.estilo, m.id) && !usados.has(g.estilo)) : undefined
+        // Reel de prueba: si el día ya tiene un grupo abierto (menos variantes que las pedidas), esta pieza es su siguiente variante
+        const nVar = Math.min(VARIANTES_MAX, Math.max(2, pr.pruebas_reel?.variantes || VARIANTES_DEFECTO))
+        const esPrueba = t.tipo === 'reel' && !!pr.pruebas_reel?.activa && !ganador
+        const abierto = esPrueba && !encargo ? (() => {
+          const g = new Map<string, FilaAgenda[]>()
+          for (const a of delDia) if (a.grupo) g.set(a.grupo, [...(g.get(a.grupo) || []), a])
+          const x = [...g.values()].find((v) => v.length < nVar && v[0].estilo && vecesEstilo(v[0].estilo) < tope)
+          return x ? { grupo: x[0].grupo!, variante: Math.max(...x.map((a) => a.variante || 1)) + 1, estilo: x[0].estilo!, intencion: (x[0].intencion || 'captar') as Intencion, palabra: x[0].palabra } : undefined
+        })() : undefined
+        // Apuesta (10 %): el estilo en prueba aprobado con menos piezas que todavía no completa sus pruebas
+        const deturno = !estiloPlan && !abierto && !ganador && ranura === 'apuesta' ? (t.prueba || []).filter((e) => aprobados.has(e) && estiloPara(e, m.id) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
           .sort((a, b) => (pruebas.get(a) || 0) - (pruebas.get(b) || 0))[0] : undefined
-        const estilo = estiloPlan || deturno || [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
+        const estilo = abierto?.estilo || ganador?.estilo || estiloPlan || deturno || [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
         if (!estilo) { omitidos.push(`${m.nombre} ${dia.toISOString().slice(0, 10)} ${t.hora}: todos sus estilos ya salen ese día`); continue }
         if (deturno) pruebas.set(deturno, (pruebas.get(deturno) || 0) + 1)
+        if (ganador) ganador.replicas++
+        // Oferta dentro del tope del 40 % (las variantes de un grupo comparten la de su variante 1)
+        const of = ofertaDe(abierto?.intencion || (ganador?.intencion as Intencion | undefined) || encargo?.intencion || t.intencion || 'captar', kTurno, abierto?.palabra)
+        const intencion = of.intencion
         const uso = usos.get(estilo), usoMarca = uso?.marcas?.[m.id]
         // Línea de esta pieza: la única de la marca, o la que toca hoy en una marca con dos (Byron: desarrollo inmobiliario e IA)
         const lineasT = t.lineas?.length ? t.lineas : undefined
@@ -223,28 +297,39 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         // Contador de turnos de la cuenta (día × turnos + turno): 3 de cada 10 seguidos, y cada prueba usa la forma siguiente
         const formas = (pr.ganchos_prueba || []).flatMap((g) => Array<GanchoPrueba>(Math.min(3, Math.max(1, Math.round(g.peso || 1)))).fill(g)), k = Math.floor(Date.parse(diaQuito(cuando.getTime())) / 86400e3) * pr.turnos.length + pr.turnos.indexOf(t)
         const prueba = formas.length && k % 10 < PRUEBA_DE_10 ? formas[(Math.floor(k / 10) * PRUEBA_DE_10 + (k % 10)) % formas.length] : undefined
-        const tema = [pr.direccion_creativa
+        const formaVar = abierto && formas.length ? formas[(kTurno + abierto.variante) % formas.length] : undefined
+        const tema = [abierto ? textoVariante(abierto.variante, formaVar?.texto)
+          : ganador ? textoReplica(ganador)
+          : pr.direccion_creativa
           ? `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú el tema, la forma y el ángulo con libertad creativa (lee la DIRECCIÓN CREATIVA de abajo): lo que más gente de este público querría ver hasta el final, guardar o mandarle a alguien.`
           : `TEMA LIBRE para ${m.nombre} (${m.contenido.cuenta || ''}). Elige tú un tema nuevo y concreto dentro de sus pilares, el que más le sirva a su público hoy.`,
           encargo?.texto ? `ENCARGO DEL PLAN ESTRATÉGICO PARA ESTA PIEZA (lo aprobó dirección; manda sobre el tema libre, con la voz del estilo): ${encargo.texto}` : '',
-          prueba ? `FORMA DE GANCHO A PROBAR EN ESTA PIEZA (prueba medida; úsala, con la voz del estilo): ${prueba.texto}. Escribe en salida/viral.json "tipo_gancho": "${prueba.id}".` : '',
+          esPrueba && !abierto ? `REEL DE PRUEBA (variante 1 de ${nVar}): sale primero a personas que NO siguen la cuenta; se entiende sin conocerla. Los primeros 3 segundos deciden: después se harán otros arranques de esta misma idea.` : '',
+          !abierto && !ganador && ranura === 'apuesta' && !deturno ? 'APUESTA NUEVA (10 % de la cartera de la cuenta): prueba un formato, un tema o un ángulo que esta cuenta todavía no ha probado, con la voz del estilo.' : '',
+          of.topada ? 'La oferta de la cuenta ya está en el tope del día (ninguna oferta pasa del 40 % de las piezas): esta pieza no pide palabra clave.' : '',
+          !abierto && prueba ? `FORMA DE GANCHO A PROBAR EN ESTA PIEZA (prueba medida; úsala, con la voz del estilo): ${prueba.texto}. Escribe en salida/viral.json "tipo_gancho": "${prueba.id}".` : '',
           // Ficha de uso del estilo aprobada por Byron (qué es, qué entrega, para qué en esta marca y qué mejorar en su v2)
           uso ? `FICHA DE USO DEL ESTILO (aprobada por Byron; síguela con la voz del estilo): ${[uso.que_es && `es ${uso.que_es}`, uso.entrega && `entrega ${uso.entrega}`,
             usoMarca?.para && `en esta cuenta sirve para ${usoMarca.para}`, uso.duracion && `duración ${uso.duracion}`, uso.v2 && `mejoras de su v2: ${uso.v2}`].filter(Boolean).join('; ')}.` : '',
           ((fc) => fc ? `FECHA DEL AÑO CERCANA: ${fc.f.nombre} (${fc.f.fecha}, ${fc.faltan === 0 ? 'es hoy' : fc.faltan === 1 ? 'es mañana' : `faltan ${fc.faltan} días`}).${fc.f.enfoque ? ` ${fc.f.enfoque}` : ''} Úsala como ángulo si encaja con el público; si la marca tiene una campaña de esa fecha, alinéate con ella y no inventes ofertas.` : '')(fechaCercana(pr.fechas, diaQuito(cuando.getTime()), kTurno)),
           deturno ? `PIEZA DE PRUEBA DEL ESTILO (${(pruebas.get(deturno) || 1)} de ${PRUEBAS_POR_ESTILO}): se mide para decidir si el estilo se queda, se optimiza o se archiva. Hazla con todo.` : '',
-          contextoMarca(m, linea, temasHechos, intencion)].filter(Boolean).join('\n')
-        const p: Record<string, unknown> = { ...parametrosBase(m, t.tipo, estilo, 'continua', intencion), tema, ...(prueba ? { gancho_prueba: prueba.id } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}),
+          contextoMarca(of.marca, linea, temasHechos, intencion)].filter(Boolean).join('\n')
+        const gancho = abierto ? formaVar : prueba
+        const p: Record<string, unknown> = { ...parametrosBase(of.marca, t.tipo, estilo, 'continua', intencion), tema, ...(gancho ? { gancho_prueba: gancho.id } : {}), cartera: ganador ? 'variacion' : ranura === 'variacion' ? 'rinde' : ranura,
+          ...(esPrueba ? { prueba_reel: { grupo: abierto?.grupo || crypto.randomUUID(), variante: abierto?.variante || 1, ranura: ranura === 'apuesta' ? 'apuesta' : 'rinde', estrategia: 'SS_PERFORMANCE' } } : {}),
+          ...(ganador ? { replica_de: ganador.id } : {}), ...(of.palabra ? { palabra_asignada: of.palabra } : {}), ...(of.topada ? { tope_oferta: true } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}),
           ...(encargo?.adjuntos?.length ? { adjuntos: encargo.adjuntos } : {}), ...(encargo?.aprobacion === 'manual' ? { aprobacion_manual: true } : {}) }
         // Guardados de Instagram (Byron, 2026-11-08): si hay uno sin usar que le sirve a esta cuenta, la pieza lo recrea con su estilo y su voz
         const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
         // Radar con el mismo peso (Byron, 2026-11-11): un turno toma primero un guardado y el siguiente primero una idea del Radar; si una
         // fuente no tiene nada, se usa la otra.
         const buscarGuardado = () => m.contenido.cuenta ? siguienteGuardado(db, { cuentaMarca: m.contenido.cuenta, marcaId: m.id, lineas: linea ? [linea] : lineasMarca, tipo: t.tipo === 'reel' ? 'reel' : 'carrusel', excluir: usosGuardados.map((u) => u.guardado_id) }) : Promise.resolve(null)
+        // Una variante (misma idea que su variante 1) o una réplica de un ganador no toma guardado ni idea del Radar
+        const conFuente = !abierto && !ganador
         const radarPrimero = kTurno % 2 === 1
-        let idea = radarPrimero ? siguienteIdeaRadar(ideasRadar, t.tipo === 'reel' ? 'reel' : 'carrusel', radarUsadas) : null
-        const g = idea ? null : await buscarGuardado()
-        if (!g && !idea) idea = siguienteIdeaRadar(ideasRadar, t.tipo === 'reel' ? 'reel' : 'carrusel', radarUsadas)
+        let idea = conFuente && radarPrimero ? siguienteIdeaRadar(ideasRadar, t.tipo === 'reel' ? 'reel' : 'carrusel', radarUsadas) : null
+        const g = idea || !conFuente ? null : await buscarGuardado()
+        if (conFuente && !g && !idea) idea = siguienteIdeaRadar(ideasRadar, t.tipo === 'reel' ? 'reel' : 'carrusel', radarUsadas)
         if (g) Object.assign(p, { adjuntos: [...((p.adjuntos as unknown[]) || []), adjuntoDeGuardado(g)], recrear_referencia: true, guardado_id: g.id })
         // Tema y dibujo alineados (Byron, 2026-11-11: «si el tema y el estilo se alinean con mis marcas, ¿lo vuelves a diluir?»): si ya hay un
         // estilo aprobado sacado de la cuenta del guardado, la pieza usa ESE estilo, no el de la rotación.
@@ -256,14 +341,17 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
         filas.push(filaPieza(m, t.tipo, cuando, p))
         if (g) usosGuardados.push({ guardado_id: g.id, pieza_id: '' })
-        delDia.push({ fecha_programada: cuando.toISOString(), tipo: tipoFila(t.tipo), cuenta: ig, estilo: String(p.estilo || estilo) })
+        const pr2 = p.prueba_reel as { grupo: string; variante: number } | undefined
+        delDia.push({ fecha_programada: cuando.toISOString(), tipo: tipoFila(t.tipo), cuenta: ig, estilo: String(p.estilo || estilo), intencion, palabra: of.palabra, grupo: pr2?.grupo || null, variante: pr2?.variante || 0 })
         cupo--
       }
     }
   }
   omitidos.splice(0, omitidos.length, ...new Set(omitidos.map((o) => o.replace(/ \d{4}-\d{2}-\d{2} /, ' '))))   // un aviso por turno, no uno por día
   if (!filas.length) return { creadas: [], omitidos }
-  if (op.simular) return { creadas: filas.map((x) => ({ id: '(simulación)', marca: String(x.propiedad_nombre), fecha: String(x.fecha_programada), tipo: String(x.tipo), estilo: String((x.parametros as { estilo?: string }).estilo || '') })), omitidos }
+  if (op.simular) return { creadas: filas.map((x) => { const q = x.parametros as { estilo?: string; cartera?: string; intencion?: string; palabra_asignada?: string; prueba_reel?: { grupo: string; variante: number }; historia_embudo?: { paso: string } }
+    return { id: '(simulación)', marca: String(x.propiedad_nombre), fecha: String(x.fecha_programada), tipo: String(x.tipo), estilo: String(q.estilo || ''),
+      detalle: [q.cartera, q.intencion, q.palabra_asignada, q.prueba_reel ? `prueba ${q.prueba_reel.grupo.slice(0, 4)}·v${q.prueba_reel.variante}` : '', q.historia_embudo?.paso].filter(Boolean).join(' ') } }), omitidos }
   // Una sola escritura (disco limitado, regla H), en orden de fecha: la PC hace primero lo que sale antes
   filas.sort((a, b) => String(a.fecha_programada).localeCompare(String(b.fecha_programada)))
   const { data: ins, error } = await db.from('publicaciones_programadas').insert(filas).select('id,tipo,fecha_programada,propiedad_nombre,parametros')

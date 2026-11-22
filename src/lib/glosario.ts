@@ -405,6 +405,20 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Una parte no se aprueba ni sale si falta otra, si alguna no está hecha o si entre dos partes hay más de 48 h. Si cancelas o rehaces una parte, las demás vuelven a «Por aprobar». Cada parte dice en su texto «Parte 2 de 3» y la última «Final». Una pieza que no es serie no puede decir «parte 1» ni «continuará». La intención Seguir es solo para partes de una serie. Las series con votación no se pueden aprobar con esta regla: sus partes no existen antes de publicar.',
     ejemplo: '«La ferretería La Tuerca», 3 partes: martes, miércoles y jueves. Si rehaces la parte 2, la 1 y la 3 vuelven a «Por aprobar» hasta que la apruebes de nuevo.',
   },
+  cartera_contenido: {
+    titulo: 'Cartera de contenido (70/20/10)',
+    que_es: 'Cómo se reparten las piezas de cada cuenta: 7 de cada 10 a lo que ya funciona, 2 a repetir reels ganadores y 1 a una apuesta nueva.',
+    de_donde: 'Decisión de Byron del 22-nov («no todos los huevos en una sola canasta»). La reparte sola la producción continua de cada cuenta.',
+    efecto: 'Ninguna oferta ni ningún estilo pasa del 40 % de las piezas del día. Cuando una oferta llega a ese tope, la pieza siguiente pide guardar, compartir u opinar en vez de comentar una palabra.',
+    ejemplo: 'Una cuenta con 15 piezas al día y dos ofertas (KIT y SISTEMA): cada oferta sale en 6 piezas como mucho; las otras 3 cierran con «guárdalo» o «envíaselo a…».',
+  },
+  historias_embudo: {
+    titulo: 'Historias de embudo',
+    que_es: 'Cinco historias al día en cada cuenta, en orden: detrás de escena, una encuesta para saber quién es, una prueba real, la duda que frena y el llamado a la oferta.',
+    de_donde: 'Decisión de Byron del 22-nov. Las hace la fábrica de historias; el orden y los textos de cada paso están en la ficha de cada marca.',
+    efecto: 'Instagram no deja poner encuestas ni cajas de pregunta desde el sistema: la historia muestra las opciones y pide responderla. La respuesta llega por privado y se contesta ese día.',
+    ejemplo: '321, 11:30: «¿Tienes terreno? Responde: SÍ · AÚN NO · BUSCO». Quien responde «BUSCO» recibe ese día un mensaje sobre cómo buscar un terreno con papeles.',
+  },
   noticias_contenido: {
     titulo: 'Noticias del día',
     que_es: 'Reels y carruseles que cuentan las noticias del sector y qué significan para el público de la cuenta.',

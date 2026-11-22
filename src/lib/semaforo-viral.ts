@@ -104,6 +104,14 @@ export async function semaforosDe(mediaIds: string[]): Promise<Record<string, Se
   return salida
 }
 
+/** Las métricas de un reel por su id (también un reel de prueba, que no siempre sale en la lista de la cuenta). Si Instagram no da la tasa
+ *  de salto de ese reel, se piden las demás sin ella. */
+export async function metricasDeReel(mediaId: string, cuenta = ''): Promise<MetricasReel> {
+  const base = await graph(mediaId, { fields: 'timestamp,permalink' })
+  const ins = await graph(`${mediaId}/insights`, { metric: METRICAS }).catch(() => graph(`${mediaId}/insights`, { metric: METRICAS.replace(',reels_skip_rate', '') }))
+  return leerInsights(mediaId, cuenta, { timestamp: base.timestamp, permalink: base.permalink, insights: ins })
+}
+
 const METRICAS_CARRUSEL = 'reach,saved,shares,likes,comments,views'
 
 /** Los reels de una cuenta con sus métricas, paginados hasta `maximo` (rendimiento por estilo, 2026-10-30). Una consulta por página de 50. */

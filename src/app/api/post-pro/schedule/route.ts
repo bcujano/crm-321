@@ -10,6 +10,7 @@ import { siguientesPartes } from '@/lib/marketing/series-votacion'
 import { motivoReferentes } from '@/lib/marketing/referentes'
 import { motivoSerie } from '@/lib/marketing/series'
 import { aprobarSolas } from '@/lib/marketing/produccion-continua'
+import { errorDePrueba, evaluarPruebas, paramsPrueba, pruebaDe } from '@/lib/marketing/reels-prueba'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage
 async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
@@ -102,6 +103,8 @@ export async function GET(request: NextRequest) {
 
   // Series con votación (2026-11-01): una vez por hora se cuentan los votos de las partes publicadas y se encarga la siguiente.
   // Va después de responder (no frena la publicación) y nunca rompe el publicador.
+  // Reels de prueba (2026-11-22): una vez por hora se eligen los ganadores de los grupos que ya cumplieron 24–72 h
+  if (new Date().getUTCMinutes() < 10) after(() => evaluarPruebas(db).then((r) => { if (r.evaluados) console.log('[Reels de prueba]', JSON.stringify(r)) }).catch((e) => console.error('[Reels de prueba]', e.message)))
   if (new Date().getUTCMinutes() < 10) after(() => siguientesPartes(db).then((r) => { if (r.creadas.length || r.omitidos.length) console.log('[Series]', JSON.stringify(r)) }).catch((e) => console.error('[Series]', e.message)))
 
   // Aprobación automática (Byron, 2026-11-16: «no quiero tener nada retenido»): lo «por aprobar» de las cuentas que la tienen pasa a la cola
@@ -308,7 +311,7 @@ export async function GET(request: NextRequest) {
               if (trabado) {
                 const b = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ media_type: 'REELS', video_url: videoUrl, caption: post.caption, access_token: META_TOKEN,
-                    ...(portadaDe(post) ? { cover_url: portadaDe(post) } : {}),
+                    ...(portadaDe(post) ? { cover_url: portadaDe(post) } : {}), ...paramsPrueba(post.parametros),
                     ...(Array.isArray(post.parametros?.colaboradores) && post.parametros.colaboradores.length ? { collaborators: post.parametros.colaboradores.slice(0, 3) } : {}) }) }).then((r) => r.json())
                 if (b.error) throw new Error(`Reel container (plan B): ${b.error.message}`)
                 containerId = b.id; via = 'url'
@@ -318,17 +321,25 @@ export async function GET(request: NextRequest) {
             if (!containerId) {
             via = undefined
             // Step 1: Create resumable container
-            const createRes = await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
+            const crear = async () => (await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               // Portada (2026-10-26): la que eligió Byron en el panel; si no eligió, la del estilo (2026-10-27: sin elegir salía sin portada e
               // Instagram ponía el primer cuadro del video, a veces una palabra suelta). JPG público, se manda como cover_url.
               body: JSON.stringify({ media_type: 'REELS', upload_type: 'resumable', caption: post.caption, access_token: META_TOKEN,
                 ...(portadaDe(post) ? { cover_url: portadaDe(post) } : {}),
+                // Reel de prueba (dirección 2026-11-22): solo lo ven quienes no siguen la cuenta; si rinde, Instagram lo pasa a los seguidores
+                ...paramsPrueba(post.parametros),
                 // Colaboradores elegidos al publicar (hasta 3 usuarios de Instagram; cada uno recibe la invitación y la acepta en su app)
                 ...(Array.isArray(post.parametros?.colaboradores) && post.parametros.colaboradores.length ? { collaborators: post.parametros.colaboradores.slice(0, 3) } : {}) })
-            })
-            const createData = await createRes.json()
+            })).json()
+            let createData = await crear()
+            // Si Instagram no acepta la pieza como reel de prueba (cuenta no elegible, colaboradores…), sale normal y queda anotado por qué
+            if (createData.error && pruebaDe(post.parametros) && errorDePrueba(createData.error.message || '')) {
+              post.parametros = { ...post.parametros, prueba_reel: { ...pruebaDe(post.parametros)!, sin_prueba: String(createData.error.message).slice(0, 200) } }
+              await db.from('publicaciones_programadas').update({ parametros: post.parametros }).eq('id', post.id)
+              createData = await crear()
+            }
             if (createData.error) throw new Error(`Reel container: ${createData.error.message}`)
             containerId = createData.id
 
