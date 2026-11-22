@@ -408,8 +408,11 @@ export async function aprobarSolas(db: Db): Promise<{ aprobadas: number }> {
   const cuentas = ((marcas || []) as Marca[]).filter((m) => m.contenido?.produccion?.aprobacion === 'automatica' && m.contenido.redes?.ig_id).map((m) => String(m.contenido.redes!.ig_id))
   if (!cuentas.length) return { aprobadas: 0 }
   // Un reel que salió con la plantilla de respaldo (sin el agente: `aviso_motor`) no se aprueba solo (Byron, 2026-11-16: «¿salieron sin Claude?»)
+  // Clips de un video largo y yapping NUNCA se aprueban solos (2026-11-22: los 10 primeros clips de Byron, de un video de un canal ajeno, salieron
+  // solos en @aiuda.ia porque la cuenta tiene aprobación automática). Su video puede no ser propio y cada uno necesita el «dale» de Byron.
   const { data: piezas } = await db.from('publicaciones_programadas').select('id').eq('estado', 'por_aprobar').in('parametros->>cuenta_ig', cuentas)
-    .is('generacion->estudio->>aviso_motor', null).is('parametros->>aprobacion_manual', null).select('id,parametros,caption').limit(80)
+    .is('generacion->estudio->>aviso_motor', null).is('parametros->>aprobacion_manual', null).not('parametros->>origen', 'in', '(clip,largo,yapping)')
+    .select('id,parametros,caption').limit(80)
   // Dirección 2026-11-20 noche: sin intención no se aprueba sola; «captar» necesita su palabra y las demás no la llevan (motivoIntencion)
   const conIntencion = ((piezas || []) as { id: string; parametros: Record<string, unknown> | null; caption: string | null }[]).filter((p) => !motivoIntencion(p.parametros))
   // Series (2026-11-21): una parte se aprueba sola solo con la serie completa; una pieza suelta que anuncia «parte 1» no

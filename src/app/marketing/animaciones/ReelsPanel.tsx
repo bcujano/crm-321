@@ -21,6 +21,8 @@ const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string; pagina_nombre: string; es_la_de_siempre: boolean }
 const campo = 'w-full rounded-md border border-border px-1.5 py-1 text-[11px] bg-white'
 // El id de Instagram de un reel publicado (no la historia que sale con él)
+// Costos guardados por el estudio: un campo puede faltar (p. ej. los clips 2…N guardan solo el total y una nota): nunca debe tumbar la lista
+const usd3 = (v: unknown) => (Number(v) || 0).toFixed(3).replace('.', ',')
 const idIG = (p: PiezaContenido) => ((p as unknown as { resultado?: { media_id?: string; platform?: string; tipo?: string }[] }).resultado || []).find((r) => r.platform === 'instagram' && r.media_id && r.tipo !== 'story')?.media_id
 
 // `origenes`: qué piezas muestra la lista. Animaciones: reels de tema libre; Clipping: el pedido y sus clips; Yapping: las tomas editadas.
@@ -187,9 +189,9 @@ export function ReelsPanel({ refresco, enviando = [], origenes = ['tema'], vacio
               <summary className="cursor-pointer font-medium text-text-muted">{['por_aprobar', 'pendiente'].includes(p.estado) && url ? 'Detalles y publicar' : 'Detalles'}</summary>
               <div className="grid gap-1.5 pt-1.5">
               {(() => {
-                const g =(p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number }; estudio?: { segundos?: number; escenas?: number } } }).generacion
+                const g =(p as unknown as { generacion?: { costos?: { ia_usd: number; render_usd_estimado: number; total_usd: number; proveedores_texto?: string[]; voz_segundos?: number; nota?: string }; estudio?: { segundos?: number; escenas?: number } } }).generacion
                 if (!g?.costos) return null
-                return <p className="rounded-md bg-surface-alt px-2 py-1 text-[11px] text-text-muted">Costo real: <b>US$ {g.costos.total_usd.toFixed(3).replace('.', ',')}</b> (IA {g.costos.ia_usd.toFixed(3).replace('.', ',')} + render {g.costos.render_usd_estimado.toFixed(3).replace('.', ',')}){g.estudio?.segundos ? ` · ${Math.round(g.estudio.segundos)} s${g.estudio.escenas ? ` · ${g.estudio.escenas} escenas` : ''}` : ''}{g.costos.proveedores_texto?.length ? ` · texto: ${g.costos.proveedores_texto.join(' + ')}` : ''}</p>
+                return <p className="rounded-md bg-surface-alt px-2 py-1 text-[11px] text-text-muted">Costo real: <b>US$ {usd3(g.costos.total_usd)}</b> (IA {usd3(g.costos.ia_usd)} + render {usd3(g.costos.render_usd_estimado)}){g.costos.nota ? ` · ${g.costos.nota}` : ''}{g.estudio?.segundos ? ` · ${Math.round(g.estudio.segundos)} s${g.estudio.escenas ? ` · ${g.estudio.escenas} escenas` : ''}` : ''}{g.costos.proveedores_texto?.length ? ` · texto: ${g.costos.proveedores_texto.join(' + ')}` : ''}</p>
               })()}
               {(() => {
                 type Esc = { plantilla?: string; habla?: string; personaje?: string; voz?: string; titulo?: string; texto?: string; sfx?: { n: string; t?: number }[]; ambiente?: string }

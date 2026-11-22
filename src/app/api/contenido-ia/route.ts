@@ -308,7 +308,7 @@ export async function POST(request: NextRequest) {
         const fuente = fuenteDeVideo(body.archivo)
         if ('error' in fuente || fuente.tipo !== 'drive') return NextResponse.json({ error: 'Escribe el nombre del archivo que dejaste en la carpeta Material 321/Yapping de tu Drive' }, { status: 400 })
         const gancho = typeof body.gancho === 'string' && c.ganchos.includes(body.gancho) ? body.gancho : c.ganchos[0] || c.situacion
-        const parametros: Record<string, unknown> = { origen: 'yapping', motor: 'yapping', motor_imagen: 'yapping', solo_local: true, herramienta: 'animaciones',
+        const parametros: Record<string, unknown> = { origen: 'yapping', motor: 'yapping', motor_imagen: 'yapping', solo_local: true, aprobacion_manual: true, herramienta: 'animaciones',
           tema: gancho, fuente_video: { ...fuente, carpeta: CARPETA_YAPPING }, guion_id: g.id, guion: { gancho, puntos: c.puntos, cierre: c.cierre },
           palabra_clave: c.palabra, destino: c.destino, cuenta_ig: c.cuenta_ig, derechos: { declarado_por: auth.agent.id, cuando: new Date().toISOString(), propio: true } }
         const errMarca = await aplicarMarca(db, parametros, {})

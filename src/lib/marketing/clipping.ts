@@ -116,7 +116,7 @@ export function parametrosClipping(b: PedidoClipping, ficha: FichaMarca | null, 
   const clips = Number.isFinite(n) && n >= CLIPS_MIN ? Math.min(CLIPS_MAX, n) : CLIPS_POR_DEFECTO
   const nombre = fuente.tipo === 'youtube' ? fuente.url : fuente.archivo
   return { parametros: {
-    origen: 'largo', motor: 'clipping', motor_imagen: 'clipping', solo_local: true,
+    origen: 'largo', motor: 'clipping', motor_imagen: 'clipping', solo_local: true, aprobacion_manual: true,   // nunca se aprueba solo (ver aprobarSolas)
     tema: `Clips de un video largo: ${nombre}`.slice(0, 400),
     fuente_video: fuente, clips, duracion_clip: DURACION_CLIP,
     palabra_clave: palabra.palabra.toUpperCase(), destino: palabra.destino, ...(palabra.entregable ? { entregable_texto: palabra.entregable } : {}),
