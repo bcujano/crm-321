@@ -3,6 +3,11 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## Para dirección: historias de Facebook (2026-11-22)
+- **Nada pendiente de Byron.** Las historias de foto y de video 9:16 ya salen en Instagram y en la página de Facebook desde el publicador (§0.42); probado con datos reales el 4-nov.
+- Las dos historias de prueba quedan publicadas en la página (orden de Byron: no borrarlas). Un video de historia huérfano del primer intento caduca solo.
+- Falta solo comprobar la primera historia de video que salga por el publicador programado (la de la prueba terminó a mano el último paso, ya corregido en el código). Si falla, el error exacto queda en la ficha de la pieza.
+
 ## Para dirección · Clipping, Yapping y Viralidad (2026-11-22)
 
 **Estado de los clips de «Así usa la IA una ingeniera de SpaceX»:** 10 clips hechos en el estudio (video de 11 min de un canal
