@@ -4,7 +4,7 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
-## §0.55 · 2026-11-23 — Guardados y referencias de Instagram se suben a R2, no a Supabase (LEER si tocas `guardados.ts` o la acción `referencia`)
+## §0.58 · 2026-11-23 — Guardados y referencias de Instagram se suben a R2, no a Supabase (LEER si tocas `guardados.ts` o la acción `referencia`)
 
 Orden de dirección general (Infraestructura midió el Storage de Supabase en 958 MB de 1 GB; 685 MB eran `estudio/guardados` desde el 13-nov).
 - **`src/lib/r2.ts`** (nuevo, un solo lugar en el CRM): firma S3 v4 con `crypto` de Node, igual que `postpro-321/motor/r2.py`; llave
