@@ -94,7 +94,7 @@ menos de 10 piezas, así que no se decide nada (va al 30-nov).
 ### 3. Pauta propuesta (NADA se gasta sin el «dale» expreso de Byron; se suma a lo de Black Friday que ya está en dirección)
 | # | Pieza | Objetivo | Público | Presupuesto propuesto | Por qué |
 |---|---|---|---|---|---|
-| 1 | AiUDA R-ZV8U (SISTEMA) | Mensajes a WhatsApp de AiUDA | Dueños de negocio en Ecuador, de 25 a 65 años (Advantage+) | $3 al día del 1 al 7-dic = **$21** | Es la única pieza con 2 leads en la semana; la pauta prueba si convierte fuera de la audiencia propia |
+| 1 | AiUDA R-ZV8U (en la pauta va con DIAGNOSTICO, la oferta de AiUDA) | Mensajes a WhatsApp de AiUDA | Dueños de negocio en Ecuador, de 25 a 65 años (Advantage+) | $3 al día del 1 al 7-dic = **$21** | Es la única pieza con 2 leads en la semana; la pauta prueba si convierte fuera de la audiencia propia |
 | 2 | 321 C-JPKB (carrusel AIRBNB) | Mensajes a WhatsApp de 321, con la palabra de la oferta aprobada (RENTA o PRECIO) | Ecuador y ecuatorianos en EE. UU. y España, de 25 a 65 años | $3 al día del 1 al 7-dic = **$21** | 7,9×, se comparte y guarda, y ya trajo una conversación |
 Total: **$42**, dentro de los $200 que fijó dirección (Black Friday tiene aparte su tope de $40). Black Friday (TACHADO, RELOJ y
 migrantes, con un máximo de $25) sigue esperando a que se elija la cuenta y a su «dale». Si se arma, C-JPKB puede rotar ahí sin subir el tope.
@@ -106,6 +106,19 @@ Byron: ninguno de sus ganadores trajo conversación, así que no se propone paut
 | 24–30 nov | Cierre de Black Friday del 25 al 27 · apagado el 28-nov · carrusel de oferta diario · Plantas y personitas a las 20:00 | Crónica y 3D: 1 de cada 3 con SISTEMA | Variantes de R-ZV8U · el kit sigue en medición |
 | 30-nov | **Primer corte de 7 días** (alcance total, conversaciones por estilo, kit, % del plan Ultra) | ← | ← |
 | 1–7 dic | Aportantes (POTENCIAL) y Fiestas de Quito · pauta 2 si hay «dale» | SISTEMA con «mi constructora funciona con este sistema» | Pauta 1 si hay «dale» · SISTEMA: el dolor del dueño |
+
+### Respuesta de CONTENIDO (comprobada en main, 82383d9e)
+1. **Carruseles:** AiUDA y Byron ya tenían un solo turno de carrusel al día. Lo que sobraba eran 8 piezas viejas, creadas del 9 al 19-nov,
+   y se cancelaron. Ningún turno pasó a reel.
+2. **R-ZV8U:** 2 variantes de prueba para el 24-nov (b397c68a y 2475a0f6), con **DIAGNOSTICO**, que es la oferta aprobada de AiUDA.
+   SISTEMA es de Byron en la matriz. Corregí la pauta 1 para que use esa palabra.
+3. **Byron:** 1 de cada 3 piezas es Captar y las demás Guardar. Seguir queda solo para series completas, por la regla del 21-nov.
+4. **321:** los turnos de reel rotan entre los estilos que rinden y Por dentro en 3D, que sigue en observación. Ficha técnica oscura y Por
+   dentro en 3D (carrusel) quedaron fuera. **Corrección a mi lectura:** las piezas de Infografía de papel eran de AiUDA, no de 321. La
+   producción no podía excluir un estilo cortado; ahora puede (`estilos_fuera`). Se cancelaron 5 piezas de ese estilo.
+5. **321:** carrusel de oferta diario a las 10:00. Mientras CASA y PRECIO no estén aprobadas en la matriz, sale sin palabra.
+6. Se cancelaron los 3 carruseles de AiUDA que estaban en error.
+7. Los datos del corte llegan el 30-nov. En total se cancelaron 20 piezas, con respaldo.
 
 ### 5. Órdenes dadas hoy
 - **CONTENIDO:** `marketing-estrategia-contenido.md` §«Órdenes del plan estratégico (2026-11-23)». Ajustes 1 a 5 y lo que hay que medir el 30-nov.

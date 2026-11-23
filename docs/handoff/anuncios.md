@@ -14,7 +14,8 @@
    - **AiUDA:** R-ZV8U (Interfaz nocturna, SISTEMA: 9,6× y 2 leads), R-PEKU (Dúo de pizarra, 8,89×) y R-A3VA (SISTEMA, 8,11×).
    - **Byron:** R-EMV7, R-DDRF, R-8DHQ y R-AGDE, de 8× a 9×. **Ninguno trajo conversación:** no se proponen para pauta.
 2. **Pautas propuestas para diciembre.** Se pueden dejar listas **en pausa** solo si la cuenta lo permite. El «dale» lo pide dirección:
-   - **AiUDA R-ZV8U:** mensajes a WhatsApp de AiUDA, dueños de negocio en Ecuador, de 25 a 65 años, $3 al día del 1 al 7-dic ($21).
+   - **AiUDA R-ZV8U:** mensajes a WhatsApp de AiUDA, dueños de negocio en Ecuador, de 25 a 65 años, $3 al día del 1 al 7-dic ($21). La palabra en el texto es **DIAGNOSTICO**, la oferta aprobada de AiUDA para
+     sistemas IA (SISTEMA es de Byron en la matriz; corrección del 23-nov).
    - **321 C-JPKB:** mensajes a WhatsApp de 321, Ecuador y ecuatorianos en EE. UU. y España, de 25 a 65 años, $3 al día del 1 al 7-dic
      ($21). La palabra en el texto es la de la oferta aprobada en «Líneas y ofertas» (RENTA o PRECIO). AIRBNB es una palabra vieja.
    - Total $42, dentro de los $200 que fijó dirección. Si Black Friday se arma antes del 27-nov, C-JPKB puede rotar ahí sin subir el tope de $25.
