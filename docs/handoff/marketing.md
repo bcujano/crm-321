@@ -145,6 +145,8 @@ se la pasa dirección a Byron. Las 6 que ya corrían: activadas (arriba).
 - **Reels:** 5 de AiUDA sobre el video (fuente: ConquerAI, con el minuto). Para la línea Sistemas (DIAGNOSTICO): «de 3–5 a 50 agentes»,
   «el agente comprueba su trabajo» y «orden y reglas fijas». Para Academy (ASISTENTE): «comprueba su trabajo» y «agentes que examinan
   a otros». Entraron 2 (`d4489034`, `8c41c9b9`). Los otros 3 esperan cupo en la cola de la PC (tope 30) y se encargan solos.
+- **Estudio reiniciado** (regla 7, mío) el 23-nov 13:05:59 (Quito), con estado «listo», sobre postpro `61bad68` (incluye `3b08de1` de la
+  sesión del estudio, subidas solo a R2). El vigilante lo relanzó 13:06:11 y a las 13:06:33 ya estaba «trabajando» de nuevo.
 
 ## Para dirección · Clipping, Yapping y Viralidad (2026-11-22)
 
