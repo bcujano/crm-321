@@ -1,6 +1,7 @@
 // Cobro con PayPhone. Cada etapa de precio puede tener su link fijo (respaldo manual); si hay token y
 // tienda, el sistema crea un link NUEVO por inscripción con el monto exacto y lo reconoce solo al pagar.
 // Variables de entorno (en Vercel, nunca en el repo): PAYPHONE_TOKEN, PAYPHONE_NOTIF_SECRET (y PAYPHONE_STORE_ID solo si PayPhone confirma el identificador de la tienda).
+import { igualSeguro } from '@/lib/auth-sistema'
 import { randomBytes } from 'crypto'
 import { desglosePayphone } from './precios'
 
@@ -54,4 +55,4 @@ export async function consultaVenta(referencia: string): Promise<{ http: number 
 }
 
 export const secretoNotificacionValido = (k: string | null) =>
-  !!process.env.PAYPHONE_NOTIF_SECRET && k === process.env.PAYPHONE_NOTIF_SECRET
+  igualSeguro(k, process.env.PAYPHONE_NOTIF_SECRET)

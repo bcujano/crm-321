@@ -1,6 +1,7 @@
 // Apagado programado de la campaña de temporada (vercel.json: 28-nov 00:00 y 06:00 de Ecuador; la segunda es respaldo y no repite nada).
 // Reemplaza la tarea programada de Claude «apagar-black-friday-cargotectura» (Byron, 2026-11-19). Lógica en lib/apagar-campana.ts.
 // El cron entra con CRON_SECRET y aplica (solo si ya pasó la hora). El superadmin con sesión ve lo que haría (?vista=1) sin cambiar nada.
+import { esCron as esCronSecreto } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDeOServicio } from '@/lib/cliente-empresa'
@@ -12,7 +13,7 @@ export const maxDuration = 120
 
 export async function GET(request: NextRequest) {
   const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
-  const esCron = !!bearer && bearer === process.env.CRON_SECRET
+  const esCron = esCronSecreto(bearer)
   const auth = esCron ? null : await verifyAuth(request)
   if (!esCron && auth?.agent.role !== 'superadmin') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const cfg = (await config('apagar_campana')) as Partial<ConfigApagado>

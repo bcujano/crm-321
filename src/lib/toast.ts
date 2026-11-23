@@ -3,6 +3,8 @@
 //        toast.success('Mensaje enviado')
 //        toast.error('Error al guardar')
 
+import { explicarError } from './errores-ia'
+
 export type ToastType = 'success' | 'error' | 'warning' | 'info'
 
 export interface ToastItem {
@@ -28,7 +30,8 @@ function emit(type: ToastType, message: string) {
 
 export const toast = {
   success: (message: string) => emit('success', message),
-  error: (message: string) => emit('error', message),
+  // Todo aviso de error dice qué tipo de error es si viene de un servicio (crédito, límite del plan, llave…): lib/errores-ia.ts
+  error: (message: string) => emit('error', explicarError(message)),
   warning: (message: string) => emit('warning', message),
   info: (message: string) => emit('info', message),
   /** Internal: called by <Toaster> component to register the listener */

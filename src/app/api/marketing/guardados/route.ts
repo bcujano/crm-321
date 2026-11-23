@@ -3,6 +3,7 @@
 //   POST { cuenta: 'soybyroncujano', items: [...], probar?: true }  → con probar no escribe nada (cuenta nuevos y ya vistos)
 //   POST { reclasificar: true, cuenta?, tope? }  → vuelve a etiquetar tema y anuncio de los de contenido sin usar
 //   GET  → resumen por cuenta (cuántos, de qué tipo, usados y estilos pedidos) y los códigos ya vistos de una cuenta (?codigos=cuenta)
+import { igualSeguro } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { autorizadoSistema } from '@/lib/auth-sistema'
@@ -16,7 +17,7 @@ async function acceso(request: NextRequest) {
   if (auth?.isAdmin) return { ok: true, auth }
   // Scripts del equipo: la tarea programada usa la llave de servicio (la misma que ya tiene quien corre los scripts del repo)
   const llave = request.headers.get('x-service-key')
-  if (llave && process.env.SUPABASE_SERVICE_ROLE_KEY && llave === process.env.SUPABASE_SERVICE_ROLE_KEY) return { ok: true, auth: null }
+  if (igualSeguro(llave, process.env.SUPABASE_SERVICE_ROLE_KEY)) return { ok: true, auth: null }
   return { ok: await autorizadoSistema(request), auth: null }
 }
 

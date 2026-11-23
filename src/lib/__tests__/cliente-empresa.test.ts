@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { acotar, ponerEmpresa } from '@/lib/cliente-empresa'
 
 // Constructor falso: anota cada llamada para ver qué se le pide a la base.
@@ -57,3 +57,33 @@ describe('dos empresas a la vez (paso 4 de las demos)', () => {
   })
 })
 
+
+describe('falla cerrado (traído de montestechec)', () => {
+  const sesion = (empresa_id: string | null) => ({ agent: { id: 'a', empresa_id }, isAdmin: true }) as never
+  it('sin empresa en la sesión lanza error, salvo EMPRESA_UNICA=1', async () => {
+    vi.resetModules()
+    vi.doMock('@/lib/supabase', () => ({ getServiceClient: () => ({ from: () => ({}), rpc: async () => ({ data: ['leads'], error: null }) }) }))
+    const m = await import('@/lib/cliente-empresa')
+    delete process.env.EMPRESA_UNICA
+    await expect(m.clienteDe(sesion(null))).rejects.toThrow(/aislar los datos por empresa/)
+    process.env.EMPRESA_UNICA = '1'
+    await expect(m.clienteDe(sesion(null))).resolves.toBeTruthy()
+    delete process.env.EMPRESA_UNICA
+  })
+  it('sin la función de la 061 lanza error, salvo EMPRESA_UNICA=1', async () => {
+    vi.resetModules()
+    vi.doMock('@/lib/supabase', () => ({ getServiceClient: () => ({ from: () => ({}), rpc: async () => ({ data: null, error: { message: 'no existe' } }) }) }))
+    const m = await import('@/lib/cliente-empresa')
+    delete process.env.EMPRESA_UNICA
+    await expect(m.clienteDe(sesion('E1'))).rejects.toThrow(/migración 061/)
+    process.env.EMPRESA_UNICA = '1'
+    await expect(m.clienteDe(sesion('E1'))).resolves.toBeTruthy()
+    delete process.env.EMPRESA_UNICA
+  })
+  it('con empresa y con la función, acota', async () => {
+    vi.resetModules()
+    vi.doMock('@/lib/supabase', () => ({ getServiceClient: () => ({ from: () => ({}), rpc: async () => ({ data: ['leads'], error: null }) }) }))
+    const m = await import('@/lib/cliente-empresa')
+    await expect(m.clienteDe(sesion('E1'))).resolves.toBeTruthy()
+  })
+})

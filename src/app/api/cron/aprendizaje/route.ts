@@ -1,4 +1,5 @@
 // Aprendizaje diario (8:00 hora de Ecuador): mide lo de ayer, la IA analiza y propone, y le llega a dirección un resumen corto por WhatsApp.
+import { esCron } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { analizarYGuardar } from '@/lib/aprendizaje'
@@ -9,7 +10,7 @@ export const maxDuration = 120
 
 export async function GET(request: NextRequest) {
   const bearer = request.headers.get('authorization')?.replace('Bearer ', '')
-  const ok = (bearer && bearer === process.env.CRON_SECRET) || (await verifyAuth(request))?.agent.role === 'superadmin'
+  const ok = esCron(bearer) || (await verifyAuth(request))?.agent.role === 'superadmin'
   if (!ok) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   await sincronizarEstados().catch(() => undefined)   // primero se actualiza qué llegó y qué se leyó
   const r = await analizarYGuardar()

@@ -4,6 +4,7 @@
 //   - arma la respuesta con la ficha de esa marca (Biblioteca → Marca → Respuestas en redes) y la pasa por el control fijo;
 //   - la envía con el token de ESA página y deja traza. Con `probar: true` no envía nada (pruebas y pantalla).
 // GET devuelve las cuentas propias de todas las marcas, para que n8n no se responda a sí mismo. Ver docs/43.
+import { secretoN8n } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { chatIA } from '@/lib/ia-chat'
@@ -24,7 +25,7 @@ const tokenUsuario = () => process.env.META_REDES_TOKEN || process.env.META_PAGE
 
 function autorizadoN8n(request: NextRequest) {
   const cabecera = request.headers.get('x-webhook-secret')
-  return !!cabecera && [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].filter(Boolean).includes(cabecera)
+  return secretoN8n(cabecera)
 }
 
 // Permisos que necesita el token para responder en las 4 superficies y suscribir las páginas

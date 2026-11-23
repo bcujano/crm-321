@@ -1,5 +1,6 @@
 // Embudo diario de conversaciones (18:00 de Quito = 23:00 UTC, vercel.json). Cuenta el día y la semana por cuenta y por estilo y guarda la foto
 // en rutinas_informes (SQL 111) para comparar semana con semana. Se ve en Panel de Control → Ejecución; no avisa en la campana (orden del 20-nov).
+import { esCron } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { clienteDeEmpresa } from '@/lib/cliente-empresa'
@@ -11,7 +12,7 @@ export const maxDuration = 120
 
 export async function GET(request: NextRequest) {
   const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
-  if (!bearer || bearer !== process.env.CRON_SECRET) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!esCron(bearer)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const { data: empresas } = await getServiceClient().from('empresas').select('id,nombre').eq('activa', true)
   const out: Record<string, unknown>[] = []
   for (const e of empresas || []) {

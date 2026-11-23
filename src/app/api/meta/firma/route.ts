@@ -9,6 +9,7 @@
 // Uso desde n8n: el nodo webhook se configura con «Raw Body», un nodo Code manda el
 // cuerpo crudo en base64 y esta ruta responde si la firma cuadra. Nunca devuelve la firma
 // esperada: solo sí o no, para no convertir el endpoint en un oráculo.
+import { secretoN8n } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { createHmac, timingSafeEqual } from 'crypto'
 
@@ -22,7 +23,7 @@ const SECRETOS: Record<string, string | undefined> = {
 
 function autorizado(request: NextRequest) {
   const cabecera = request.headers.get('x-webhook-secret')
-  return !!cabecera && [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].includes(cabecera)
+  return secretoN8n(cabecera)
 }
 
 function firmaCuadra(cuerpo: Buffer, firma: string, secreto: string) {

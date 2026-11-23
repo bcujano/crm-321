@@ -2,7 +2,7 @@
 // Si la tabla todavía no existe (SQL 037 sin aplicar), todo queda ENCENDIDO: nada se rompe.
 import { getServiceClient } from '@/lib/supabase'
 
-export type Clave = 'pipeline_auto' | 'calificacion_ia' | 'supervisor' | 'reactivacion' | 'noticias' | 'avaluo_auto' | 'vigia' | 'llamadas_gerente' | 'estudio_reels' | 'radar_referentes' | 'radar_descubrir' | 'oferta_agente' | 'redes_lead' | 'seguimiento_aiuda' | 'bienvenida_aiuda' | 'plantillas_seguimiento_321' | 'copiloto' | 'lectura_anuncios' | 'apagar_campana' | 'revision_redes' | 'radar_explorar'
+export type Clave = 'pipeline_auto' | 'calificacion_ia' | 'supervisor' | 'reactivacion' | 'noticias' | 'avaluo_auto' | 'vigia' | 'llamadas_gerente' | 'estudio_reels' | 'radar_referentes' | 'radar_descubrir' | 'oferta_agente' | 'redes_lead' | 'seguimiento_aiuda' | 'bienvenida_aiuda' | 'plantillas_seguimiento_321' | 'copiloto' | 'lectura_anuncios' | 'apagar_campana' | 'revision_redes' | 'radar_explorar' | 'aviso_estudio'
 
 let cache: { en: number; mapa: Record<string, { activa: boolean; config: any }> } | null = null
 const VIGENCIA = 60_000

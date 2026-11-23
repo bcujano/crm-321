@@ -8,6 +8,7 @@
 // queda un lead creado o actualizado con su pieza y su palabra (lib/redes-lead*.ts) y, si algo falla, se avisa a Byron.
 // `probar: true` (pruebas): no llama a Meta y el lead queda marcado como prueba.
 // Los textos los aprueba Byron al publicar el reel (panel → Publicar → Palabra clave del reel).
+import { secretoN8n } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { tokenDePagina } from '@/lib/meta-pagina'
@@ -26,7 +27,7 @@ export const maxDuration = 60
 
 function autorizado(request: NextRequest) {
   const cabecera = request.headers.get('x-webhook-secret')
-  return !!cabecera && [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].filter(Boolean).includes(cabecera)
+  return secretoN8n(cabecera)
 }
 
 export async function POST(request: NextRequest) {

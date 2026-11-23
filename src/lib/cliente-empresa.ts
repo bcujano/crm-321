@@ -4,8 +4,11 @@ import { empresaDe } from '@/lib/empresa-sesion'
 
 // Cliente de base de datos que solo ve y escribe filas de la empresa de la sesión (multiempresa).
 // Lee con .eq('empresa_id'), y en insert/upsert fija el empresa_id de la sesión (lo que mande el navegador se descarta).
-// Solo aísla las tablas que ya tienen la columna (función tablas_con_empresa de la migración 061); si esa función aún no
-// existe, devuelve el cliente normal y todo sigue como antes. Los .rpc() y los datos públicos/webhooks no se acotan aquí.
+// Solo aísla las tablas que ya tienen la columna (función tablas_con_empresa de la migración 061). Los .rpc() y los datos
+// públicos/webhooks no se acotan aquí.
+// Falla cerrado (traído de montestechec, 2026-11): si no puede acotar (la sesión no trae empresa o falta la función de la 061),
+// lanza un error en vez de devolver el cliente sin filtro, que vería las filas de todas las empresas. Una instalación de UNA sola
+// empresa puede conservar el comportamiento anterior declarándolo con EMPRESA_UNICA=1.
 
 type Cliente = ReturnType<typeof getServiceClient>
 
@@ -18,9 +21,10 @@ async function tablasConEmpresa(db: Cliente): Promise<Set<string> | null> {
   try {
     const { data, error } = await db.rpc('tablas_con_empresa')
     if (!error && Array.isArray(data)) tablas = new Set(data as string[])
-    else console.warn('[multiempresa] falta la migración 061: sin aislamiento por empresa fuera de leads')
-  } catch { /* sin función: aislamiento apagado */ }
-  cache = { tablas, hasta: Date.now() + VIGENCIA_MS }
+    else console.warn('[multiempresa] falta la migración 061 (tablas_con_empresa)')
+  } catch { /* sin función o la base no respondió */ }
+  // Solo se guarda una respuesta buena: una falla pasajera no deja el aislamiento apagado 5 minutos.
+  if (tablas) cache = { tablas, hasta: Date.now() + VIGENCIA_MS }
   return tablas
 }
 
@@ -64,18 +68,31 @@ export async function clienteDeOServicio(auth: AuthContext | null): Promise<Clie
   return auth ? clienteDe(auth) : getServiceClient()
 }
 
-/** Cliente de servicio acotado a la empresa de quien inició sesión. */
-export async function clienteDe(auth: AuthContext): Promise<Cliente> {
-  const db = getServiceClient()
-  const empresaId = empresaDe(auth)
-  if (!empresaId) return db
-  const tablas = await tablasConEmpresa(db)
-  return tablas ? acotar(db, empresaId, tablas) : db
+/** Instalación de una sola empresa declarada a propósito (EMPRESA_UNICA=1): ahí no acotar no expone datos de otra. */
+export const esEmpresaUnica = () => (process.env.EMPRESA_UNICA || '').trim() === '1'
+
+export class SinAislamientoError extends Error {
+  constructor(motivo: string) {
+    super(`No se pudo aislar los datos por empresa (${motivo}). Avisa a soporte.`)
+    this.name = 'SinAislamientoError'
+  }
 }
 
-/** Cliente de servicio acotado a una empresa dada (crons que recorren todas las empresas sin sesión). */
+/** Cliente de servicio acotado a la empresa de quien inició sesión. Falla cerrado si no puede acotar (salvo EMPRESA_UNICA=1). */
+export async function clienteDe(auth: AuthContext): Promise<Cliente> {
+  const empresaId = empresaDe(auth)
+  if (!empresaId) {
+    if (esEmpresaUnica()) return getServiceClient()
+    throw new SinAislamientoError('la sesión no trae empresa')
+  }
+  return clienteDeEmpresa(empresaId)
+}
+
+/** Cliente de servicio acotado a una empresa dada (crons que recorren todas las empresas sin sesión). Falla cerrado igual. */
 export async function clienteDeEmpresa(empresaId: string): Promise<Cliente> {
   const db = getServiceClient()
   const tablas = await tablasConEmpresa(db)
-  return tablas ? acotar(db, empresaId, tablas) : db
+  if (tablas) return acotar(db, empresaId, tablas)
+  if (esEmpresaUnica()) return db
+  throw new SinAislamientoError('falta la función tablas_con_empresa de la migración 061')
 }

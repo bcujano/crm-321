@@ -1,6 +1,7 @@
 // Acciones de dirección sobre leads, para el CRM y para usarlas desde un script (Bearer CRON_SECRET o superadmin).
 //   POST { accion: 'enviar' | 'objetivo' | 'etapa' | 'pausar' | 'nota', lead_id, texto?, objetivo?, etapa?, dias? }
 //   POST { orden: '…' }  → el gerente IA la ejecuta como si dirección la hubiera escrito por WhatsApp (responde por WhatsApp al teléfono de dirección).
+import { esCron } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { comandar } from '@/lib/comandante'
@@ -10,7 +11,7 @@ export const maxDuration = 120
 
 export async function POST(request: NextRequest) {
   const bearer = request.headers.get('authorization')?.replace('Bearer ', '')
-  const ok = (bearer && bearer === process.env.CRON_SECRET) || (await verifyAuth(request))?.agent.role === 'superadmin'
+  const ok = esCron(bearer) || (await verifyAuth(request))?.agent.role === 'superadmin'
   if (!ok) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const b = await request.json().catch(() => ({}))
   try {

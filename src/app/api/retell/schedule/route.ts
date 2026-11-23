@@ -1,3 +1,4 @@
+import { igualSeguro } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { findLeadByPhone, upsertLeadByPhone, createCita, updateCita, createActivity } from '@/lib/leads-service'
 import { createCalendarEvent, checkAvailability } from '@/lib/google-calendar'
@@ -7,7 +8,7 @@ export async function POST(request: NextRequest) {
   try {
     // Verify shared secret
     const secret = request.headers.get('x-retell-schedule-secret')
-    if (secret !== process.env.RETELL_SCHEDULE_SECRET) {
+    if (!igualSeguro(secret, process.env.RETELL_SCHEDULE_SECRET)) {
       return NextResponse.json({ success: false, message: 'No autorizado' }, { status: 401 })
     }
 

@@ -1,4 +1,5 @@
 // Revisión diaria del Radar de referentes: lee las cuentas activas de todas las empresas con la vía oficial de Meta (src/lib/radar.ts).
+import { esCron } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth, type AuthContext } from '@/lib/auth-helpers'
 import { activa, registrarEjecucion } from '@/lib/automatizaciones'
@@ -12,7 +13,7 @@ export const maxDuration = 300
 /** El cron entra con CRON_SECRET (todas las empresas); un admin con sesión, acotado a la suya. */
 async function autorizado(request: NextRequest): Promise<{ ok: boolean; auth: AuthContext | null }> {
   const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
-  if (bearer && bearer === process.env.CRON_SECRET) return { ok: true, auth: null }
+  if (esCron(bearer)) return { ok: true, auth: null }
   const auth = await verifyAuth(request)
   return { ok: !!auth?.isAdmin, auth }
 }

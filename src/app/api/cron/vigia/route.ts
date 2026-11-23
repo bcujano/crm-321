@@ -1,3 +1,4 @@
+import { esCron, secretoN8n } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
@@ -14,8 +15,8 @@ const TOPE_IA = Number(process.env.IA_TOPE_MENSUAL_USD || 50)
 export async function GET(request: NextRequest) {
   const bearer = request.headers.get('authorization')?.replace('Bearer ', '')
   const cabecera = request.headers.get('x-webhook-secret')
-  const valido = (bearer && bearer === process.env.CRON_SECRET) ||
-    (cabecera && [process.env.N8N_WEBHOOK_SECRET, process.env.N8N_WEBHOOK_SECRET_NUEVO].includes(cabecera))
+  const valido = esCron(bearer) ||
+    secretoN8n(cabecera)
   if (!valido) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const s = getServiceClient()

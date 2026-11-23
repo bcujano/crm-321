@@ -1,6 +1,7 @@
 // Revisión de las respuestas del agente de redes (8:00, 14:00 y 20:00 de Ecuador, vercel.json). Reemplaza la tarea programada de Claude
 // «revision-redes» (Byron, 2026-11-19). Califica lo del día sin repetir lo ya calificado; el lunes de la primera corrida, además, el
 // informe de la semana. Se ve en Marketing → Respuestas en redes → Revisión. No envía, no borra ni cambia nada en Meta ni en las fichas.
+import { esCron } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { activa, registrarEjecucion } from '@/lib/automatizaciones'
@@ -11,7 +12,7 @@ export const maxDuration = 120
 
 export async function GET(request: NextRequest) {
   const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
-  if (!bearer || bearer !== process.env.CRON_SECRET) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!esCron(bearer)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (!(await activa('revision_redes'))) return NextResponse.json({ apagada: true })
   const db = getServiceClient()
   try {

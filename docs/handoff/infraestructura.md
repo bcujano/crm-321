@@ -5,6 +5,42 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-23 · Mejoras traídas de montestechec — Ola 1 (seguridad y avisos)
+
+Byron eligió en el tablero de comparación (https://claude.ai/artifact/BscgygY75VQB8o2LQEJUvY) qué mejoras de `bcujano/montestechec`
+pasan a 321. Ola 1 hecha (sin migraciones):
+
+- **S1 · Aislamiento por empresa falla cerrado** (`lib/cliente-empresa.ts`): si la sesión no trae empresa o falta `tablas_con_empresa`
+  (061), lanza `SinAislamientoError` en vez de devolver la base sin filtro. `clienteDeEmpresa` igual. Escape: `EMPRESA_UNICA=1`.
+  Todo agente tiene `empresa_id` (060: `not null default`), así que en producción no debería saltar. Una falla pasajera del rpc ya no
+  deja el aislamiento apagado 5 min (no se guarda en caché).
+- **S2/S3 · Secretos en tiempo constante**: `lib/auth-sistema.ts` exporta `igualSeguro`, `esCron`, `secretoN8n`. Reemplazadas todas
+  las comparaciones `===`/`includes` de CRON_SECRET, N8N_WEBHOOK_SECRET(_NUEVO), service role (guardados), Retell y PayPhone (22 archivos).
+- **S5** · `agente/herramientas.ts`: no manda `Authorization: Bearer` con llaves `sb_secret_…` (solo con JWT `eyJ…`).
+- **S4 no aplica todavía**: el motor de 321 (`postpro-321`) no firma material con MOTOR_SECRET; traerlo solo tiene sentido si se cambia el motor.
+- **S6** · `instrumentation.ts`: al arrancar registra en el log si faltan NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY o
+  CRON_SECRET. En 321 solo avisa, no detiene el arranque (en montestechec sí lo detiene).
+- **I3** · `lib/errores-ia.ts` (copia de montestechec) + `toast.error` lo usa: todo aviso de error de un servicio dice qué pasó
+  (crédito, límite de 5 h, llave, token de Meta vencido…) y qué hacer. Falta el gemelo Python del motor (`motor/errores.py`): Ola 3 (E3).
+- **E1** · `lib/agente/aviso-estudio.ts` + `/api/cron/estudio`: si el estudio local lleva 30 min sin señal (o se cerró), `notificar`
+  nivel importante a dirección (campana + WhatsApp); otro aviso cuando vuelve; de noche espera a las 7:00. Cron de Vercel cada hora
+  :20 de 7:20 a 21:20 de Ecuador (14 entradas en `vercel.json`). Se apaga con la automatización `aviso_estudio`. Vista previa sin
+  avisar: `GET /api/cron/estudio?vista=1` con CRON_SECRET.
+
+Pruebas: `auth-sistema.test.ts`, `cliente-empresa.test.ts` (falla cerrado), `errores-ia.test.ts`, `aviso-estudio.test.ts`. Suite 882/882, build OK.
+
+### Siguiente (orden aprobado por Byron)
+- Ola 2: C2 enmascarar datos hacia la IA · C3 registro de decisiones de la IA · I4 medidor de Claude · A1 niveles de autonomía · A2 montos y vigía.
+- Ola 3: E3 cola del motor (`postpro-321`, solo con el estudio en `listo`) · M1 · M2 · M4 TikTok.
+- Ola 4: U3 roles · U2 ficha única de personas (plan de fusión antes de tocar datos) · V1.
+- Quizá: U4 panel de dirección, P1 licenciamiento. No: P2.
+
+### Para dirección
+- **M4 TikTok**: falta elegir vía (Zernio, Upload-Post o directo) y cuenta. Recomendación: Upload-Post (una llave, sin revisión de app
+  de TikTok). Hace falta antes de la Ola 3.
+- **C3/I4** necesitarán migración SQL que pega Byron; se avisará con el número reservado.
+
+
 ## 2026-11-22 · Para dirección: tareas programadas que le preguntan a Byron (regla 12) — propuesta, NADA cambiado
 
 Revisé los textos de las seis tareas programadas (en `~/.claude/scheduled-tasks/<tarea>/SKILL.md`). Cuatro terminan pidiéndole algo a Byron

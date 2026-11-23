@@ -1,5 +1,6 @@
 // Cron diario de la cadencia perpetua: renueva el horizonte de cada lead y, en oleadas pequeñas, inscribe a los que aún no tienen cadencia.
 // Nada se envía aquí: solo se programa. El envío lo hace el flujo de seguimiento (n8n) con las plantillas de Meta.
+import { esCron } from '@/lib/auth-sistema'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
@@ -10,7 +11,7 @@ export const maxDuration = 120
 
 async function autorizado(request: NextRequest) {
   const bearer = request.headers.get('authorization')?.replace('Bearer ', '')
-  if (bearer && bearer === process.env.CRON_SECRET) return true
+  if (esCron(bearer)) return true
   return (await verifyAuth(request))?.agent.role === 'superadmin'
 }
 

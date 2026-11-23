@@ -317,7 +317,8 @@ export async function ejecutar(nombre: string, args: any, auth: AuthContext, acc
     case 'listar_tablas': {
       if (!auth.isAdmin) throw new Error('Solo administradores')
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
-      const spec = await (await fetch(`${url}/rest/v1/`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })).json()
+      // Las llaves nuevas (sb_secret_…) no son JWT: van solo en «apikey». Las antiguas (JWT) también en Authorization.
+      const spec = await (await fetch(`${url}/rest/v1/`, { headers: { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}) } })).json()
       return Object.entries(spec.definitions || {})
         .filter(([t]) => !TABLAS_LEGIBLES_EXCLUIDAS.has(t))
         .map(([t, d]: [string, any]) => `${t}: ${Object.keys(d.properties || {}).filter((c) => !PROHIBIDAS.has(c)).join(', ')}`)
