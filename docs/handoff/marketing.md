@@ -4,6 +4,25 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-23 · Decisiones en Hoy: carrusel por urgencia y «Preguntar» con el Super Agente (LEER si tocas Dirección → Decisiones)
+Byron, vía dirección: «más pequeñas y en fila horizontal, como un carrusel… categorizado… poder preguntar algo que no entienda… y que me responda».
+- **Hoy (`/`)**: debajo del saludo y de las 4 tarjetas, solo administradores. Chips Hoy (rojo), Decidir (ámbar) y Sin apuro (verde) con su
+  conteo (por defecto Hoy; si al abrir está vacío, la primera con algo). Carrusel de tarjetas de 220 px con scroll-snap (dedo en el celular,
+  flechas en escritorio), por urgencia y número: número, título, una línea de contexto, «Recomiendo», Sí / No / Después y «Preguntar».
+  Lo respondido en Hoy queda tachado hasta salir. `/direccion/decisiones` usa la misma tarjeta en cuadrícula, con lo resuelto y sus lecturas.
+- **Preguntar** (`/api/direccion/decisiones/preguntar`, `lib/direccion/preguntar.ts`): panel lateral (hoja desde abajo en el celular). Responde
+  el Super Agente con modelo rápido (módulo `direccion_decisiones` → Haiku) y la decisión como contexto (título, contexto, recomendación,
+  sesión, HANDOFF y **detalle**). Solo herramientas de lectura (sin mover etapa, notas ni WhatsApp). Cifras solo del detalle o de una
+  herramienta. Costo en gris bajo cada respuesta. La conversación queda en la decisión (máx. 40 mensajes).
+  - Respuesta libre de Byron («sí, pero con $3») → el agente la marca **«Respondida con nota»** (estado `con_nota`, sale del conteo;
+    en la vista completa va en su grupo). Dirección la lee y la cierra.
+  - Si no puede responder (o falla la IA) → chip **«Para dirección»** (`para_direccion`), sigue pendiente.
+- **Detalle**: campo nuevo de la decisión («Qué es / Opciones / Costo / Riesgo / Si no se decide»). Lleno para las 18 abiertas (1, 2, 7–22)
+  desde los HANDOFF que cita cada una; donde el HANDOFF no da la cifra dice «sin dato en el HANDOFF» (2, 9, 10, 13, 14, 15, 18, 22).
+  La ruta de registrar acepta `detalle`: cada sesión puede mandar ahí el texto de su «Para dirección».
+- **Lectura** cada 60 s con la pestaña a la vista y al volver a ella.
+- ListaPro: la cuadrícula de tarjetas ya no se ensancha en el celular con textos largos (`grid-cols-1` + `min-w-0`).
+
 ## 2026-11-23 · Decisiones arriba de Hoy y ofertas colgadas de su línea (sql/116 aplicada)
 Byron, vía dirección: «en mi sistema [el tablero de decisiones] debe estar en Hoy».
 - **Hoy (`/`)**: arriba de todo, solo para administradores, el tablero de decisiones: las 3 tarjetas (Hoy, Decidir, Sin apuro) y debajo
