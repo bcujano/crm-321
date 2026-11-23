@@ -4,6 +4,28 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## Para dirección (pendientes de Byron, actualizado 2026-11-22)
+
+1. **Pagar Meta y pulsar «Ya pagué: reanudar».** 99 seguimientos de 321 retenidos por la pausa de plantillas (eran 48 el 19-nov). No se
+   pierden: salen en su turno al reanudar. Hasta entonces, «Redactar con Claude» de Seguimiento V6.1 no tiene qué redactar.
+2. **Activar la facturación de Google AI Studio** (llave GOOGLE_AI_API_KEY del CRM; revisar también la credencial de n8n «Gemini Aiuda»).
+   En el nivel gratis: imágenes con cupo 0, Google puede usar lo enviado (audios de clientes) y los límites son bajos.
+3. **Elegir voz** para los reels de anuncios (3 muestras enviadas el 20-nov: Flash-Lite ≈ $0,009/min, Flash ≈ $0,0135/min, 2.5).
+4. **Imágenes:** con la facturación activa, nano-banana-2.1 ($0,0336/imagen) o 3.1-flash-image ($0,067). Hay 3 encargos reales listos para
+   compararlas.
+5. **Pago de WhatsApp de AiUDA (131042) y nombre visible no aprobado** (WhatsApp Manager): pendiente de confirmar; no se puede leer desde el CRM.
+
+## 2026-11-22 — Evidencia con tráfico real (desde el cambio a Claude/Haiku, 20-nov 00:40 → 22-nov 21:00)
+
+- **`ia_uso`:** 42 llamadas, TODAS Claude o Gemini, ninguna OpenAI. Haiku: redes_responder 8, marketing_guardados 7, noticias 3,
+  setter_redes 3, seguimiento_aprendizaje 2, super_agente 2, revision_redes 1 (total Haiku ≈ $0,02). estudio_reels (Claude, de otra área) 15.
+- **Super Agente con Byron (real):** 20-nov 08:02 y 08:37 (Quito) por el número de 321, una sola respuesta, Claude Haiku con datos del sistema.
+- **Agente de clientes de 321 (n8n, Haiku):** ningún cliente escribió desde el cambio (18 ejecuciones, todas de Byron o eventos sin texto;
+  la pauta lleva 10 días parada). Sin evidencia todavía: se verifica con el primer cliente.
+- **Seguimiento V6.1:** cada 10 min el CRM responde `follow_ups: []` y `plantillas_en_pausa: 99`; «Redactar con Claude» aún no corrió.
+- **714a0e08 (desplegado hoy):** control fijo de veracidad de la pausa en el Super Agente (agenda marca «en pausa hasta que se pague Meta»
+  con el total; si la respuesta habla de seguimientos sin decirlo, el sistema agrega el aviso).
+
 ## 2026-11-20 (00:35) — Búsqueda web y certificado municipal con Claude · control fijo de hora de Quito
 
 - **b14a241e · búsqueda web:** `buscarWebIA()` en `lib/busqueda-web.ts`: Claude (Haiku por `modeloClaude`) con `web_search_20250305`
