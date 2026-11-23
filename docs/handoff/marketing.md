@@ -4,6 +4,39 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-23 · Ebook GUIA de AiUDA «Tu negocio con IA en 7 días», publicado con 5 regalos con QR (LEER si tocas la oferta GUIA o los ebooks del Estudio)
+Byron, decisión #23: «sí, nivel estándar, y que dentro del ebook tenga regalos con QR, como ya funciona actualmente».
+- **Libro** `ebook_libros` `30578c8e-6284-4b1b-b380-a3975e5eafff` · nivel Estándar · estilo Alta conversión (colores de AiUDA) · autor Byron
+  Cujano, Fundador y CEO de AiUDA · 7 capítulos (un día cada uno) · 47 páginas · estado **Listo** · IA $0,0085 (Claude, en producción).
+  Se ve en Academy → Ebooks → Biblioteca / Crear libro. PDF (enlace propio, responde 200):
+  https://academy.321archlab.com/descarga/academy-medios/ebooks/estudio/30578c8e-6284-4b1b-b380-a3975e5eafff/pdf-mwtw8n3s.pdf
+- **Regalos** (mismo mecanismo que el ebook de contenedores: caja «Regalo para ti» con botón y QR → `/regalo/<libro>/<regalo>`, pide nombre y
+  WhatsApp, deja el lead en Academy y abre el enlace). Tipo «enlace»; los 5 QR se leyeron con un lector (jsQR) y cada uno abre su regalo:
+  | Bloque | Pág. | Regalo | Enlace |
+  |---|---|---|---|
+  | Día 1–2 (en el Día 2) | 15 | Curso gratis ASISTENTE | academy…/tu-primer-asistente-de-whatsapp-con-ia |
+  | Día 3–4 (en el Día 3) | 21 | Curso gratis MADRUGADA | academy…/responde-en-minutos-tambien-a-las-2-a-m |
+  | Día 5 | 31 | Curso gratis FICHAS | academy…/fichas-y-descripciones-que-venden |
+  | Día 6 | 37 | Curso gratis CLIENTES | academy…/ordena-tus-clientes-sin-excel |
+  | Día 7 | 43 | Diagnóstico gratis (DIAGNOSTICO) | WhatsApp de AiUDA con el texto «…quiero mi DIAGNOSTICO gratis» |
+  Los cursos llevan `utm_source=ebook&utm_medium=qr&utm_campaign=guia-7-dias`. Además, los 5 en la «Zona de regalos» (págs. 44–45) y el
+  botón «Tu siguiente paso» al diagnóstico. Títulos ≤ 33 caracteres y descripciones ≤ 75: es lo que cabe en la caja sin cortarse.
+- **Regla C**: el libro no trae cifras de datos. La IA metió números en casos ilustrativos («30 y 40 mensajes», «lona de 400 gramos»,
+  «cuarenta y tantas líneas»), una anécdota como real, «Quilmes» y un «próximo capítulo» en el último día: corregidos a mano (29 cambios)
+  antes de generar. Quedan solo horas de las escenas («2 a. m.») y cantidades de los ejercicios («copia tus últimos 10 mensajes»).
+- **Cómo se hizo** (repetible): `scripts/ebooks/guia-aiuda-7-dias.mts --preparar` (brief, esquema de 7 días, material de cada día sacado de la
+  malla de cada curso, regalos) y `scripts/ebooks/estudio-produccion.mjs <libro> [--sin-generar | --solo-generar]` (redactar, extras y
+  generar con la ruta del Estudio en producción, con un administrador temporal que se borra al terminar). En local no hay llave de Claude
+  y la de OpenAI no tiene crédito; la de Vercel es sensible y no se baja: la IA del Estudio solo corre en producción.
+- **Oferta GUIA** (`marketing_recursos` `d4e3999a`): entregable `ebook:30578c8e-…` y estado aprobado, avisado a «Palabra clave única», dueña
+  de la tabla. Capturas: `docs/handoff/img/guia-aiuda-portada.png` y `guia-aiuda-qr-dia2.png`.
+- **Observaciones** (no tocadas): (1) MADRUGADA y FICHAS son cursos con ejemplos inmobiliarios; la caja del regalo lo dice. (2) MADRUGADA,
+  FICHAS y CLIENTES siguen en «propuesta» en `marketing_recursos` (el ebook enlaza a los cursos publicados, no depende de eso).
+  (3) Los libros del Estudio no quedan en `academy_medios` (el insert de `generarArchivos` falla callado; tampoco está el de contenedores);
+  la Biblioteca los lista igual desde `ebook_libros`. (4) `lib/entregables.ts` busca `extras.regalos` y los regalos viven en
+  `extras.pro.regalos`: el entregable «Regalos del ebook» nunca aparece.
+
+
 ## 2026-11-23 · Decisiones en Hoy: carrusel por urgencia y «Preguntar» con el Super Agente (LEER si tocas Dirección → Decisiones)
 Byron, vía dirección: «más pequeñas y en fila horizontal, como un carrusel… categorizado… poder preguntar algo que no entienda… y que me responda».
 - **Hoy (`/`)**: debajo del saludo y de las 4 tarjetas, solo administradores. Chips Hoy (rojo), Decidir (ámbar) y Sin apuro (verde) con su
