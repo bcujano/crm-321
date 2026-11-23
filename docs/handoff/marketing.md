@@ -181,6 +181,13 @@ Trading sí se incluye… preparémonos para ir agregando cuentas fácilmente si
   Meta (pasos en pantalla); luego turnos y estilos. No se creó ninguna marca de prueba en la base.
 - Pruebas: `src/lib/marketing/destino-referencia.test.ts` (7). `tsc`, `vitest` (747), `next build` y CI de `main` en verde (f3ddbf1d).
 - **Falta verlo en pantalla con la sesión de Byron:** el Chrome de Byron no tenía la sesión del CRM abierta y no se escriben sesiones ni contraseñas por él. La lógica se probó con datos reales por script.
+- **Para dirección** (regla 12: Byron habla solo con dirección general; enviado a DIRECTOR EJECUTIVO el 22-nov):
+  1. Que Byron abra con su sesión las tres pantallas y diga si van: Biblioteca → Referencias (botones de cuenta y filtro), «Crear estilo»
+     (panel) y Biblioteca → Marca (tarjetas y «Nueva marca»). Si prefiere, que deje su sesión abierta en su Chrome y esta área las revisa.
+  2. Referencias: las guardadas están «sin decidir»; mientras no decida, la fábrica las reparte sola como antes. Decide en cada tarjeta.
+  3. Marca de trading: la crea Byron en «Nueva marca» (línea «trading»). Antes, en Meta: su Instagram profesional vinculado a su página de
+     Facebook, y página e Instagram agregados al portafolio y asignados (pasos en la misma pantalla). Lo de Meta solo lo puede hacer él.
+  4. Nada de esta área espera aprobación de estilos: esta sesión no tiene un tablero de estilos por aprobar.
 
 ## §0.57 · 2026-11-22 — Los 10 clips se PUBLICARON SOLOS en @aiuda.ia (error mío); corregido (LEER antes de tocar la aprobación automática)
 
