@@ -28,6 +28,7 @@ import { ComposicionCartera } from '@/components/ComposicionCartera'
 import { Lecturas } from '@/components/Lecturas'
 import { SeguimientoHoy } from '@/components/seguimientos/ResumenSeguimiento'
 import CierreTarjeta from '@/components/seguimientos/CierreTarjeta'
+import TableroDecisiones from '@/components/direccion/TableroDecisiones'
 import { fetchNoticias, fetchPanel } from '@/lib/api'
 
 function MetricCard({
@@ -361,7 +362,7 @@ function LeadsTrend({ leads }: { leads: Lead[] }) {
 }
 
 export default function DashboardPage() {
-  const { agent } = useAuth()
+  const { agent, isAdmin } = useAuth()
   const [leads, setLeads] = useState<Lead[]>([])
   const [loading, setLoading] = useState(true)
   // El estado del resto de la empresa (operación, marketing, IA, salud) vive en /api/panel, que es
@@ -400,6 +401,8 @@ export default function DashboardPage() {
 
   return (
     <div>
+      {/* Decisiones de dirección arriba de todo (Byron, 2026-11-23: «en mi sistema debe estar en Hoy»); solo administradores */}
+      {isAdmin && <TableroDecisiones modo="hoy" />}
       <PageHeader
         eyebrow={`HOY · ${new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })}`}
         title={saludo(agent?.nombre)}

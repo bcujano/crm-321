@@ -4,6 +4,19 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-23 · Decisiones arriba de Hoy y ofertas colgadas de su línea (sql/116 aplicada)
+Byron, vía dirección: «en mi sistema [el tablero de decisiones] debe estar en Hoy».
+- **Hoy (`/`)**: arriba de todo, solo para administradores, el tablero de decisiones: las 3 tarjetas (Hoy, Decidir, Sin apuro) y debajo
+  las pendientes con Sí, No y Después. Lo que se responde ahí queda tachado hasta salir de la página. Se actualiza solo cada 20 s.
+  Es el mismo componente de `/direccion/decisiones` (`components/direccion/TableroDecisiones.tsx`, modo `hoy` o `completo`); la vista
+  completa conserva el historial de lo resuelto y sus lecturas. En `src/app/page.tsx` el cambio son 3 líneas.
+- **sql/116 aplicada**: las 25 ofertas quedaron colgadas de su línea (`scripts/lineas-ofertas-2026-11-22.mts --lineas --aplicar
+  --solo-activar`, sin reescribir textos). Ninguna oferta sin línea. Líneas y ofertas ya lee de las tablas (fuente «matriz»): 321 tiene
+  6 líneas, Byron 3 y AiUDA 4, cada una con su mezcla.
+- **Para dirección**: las líneas Inversionistas, Administración y Airbnb, y Construcción y servicios (321) siguen en «propuesta», aunque
+  sus ofertas (RETORNO, RENTA, PRESUPUESTO) ya están activas. Se aprueban con un toque en la pantalla. La línea Ebooks de AiUDA está
+  activa sin oferta aprobada (GUIA espera la decisión #23).
+
 ## 2026-11-23 · Palabras coherentes: ofertas activas, recursos construidos y palabras retiradas (LEER si tocas palabras, ofertas o la cola)
 «Dale» de Byron, vía dirección: «coherente con el contenido y recurso».
 - **Activadas 10 ofertas con regalo real** (`scripts/activar-ofertas-2026-11-23.mts`): CASA (ebook), PRECIO (videollamada con cotización),
