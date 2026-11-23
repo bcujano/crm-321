@@ -3,6 +3,12 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-23 — Black Friday: Byron dice NO al empuje final (vía dirección general)
+Byron, desde su WhatsApp: «eso ya murió, solo faltan 4 días». No se preparan más mensajes de Black Friday para Byron. Los 66 leads de
+`docs/privado/bf-lista-diaria-2026-11-10.csv` siguen su seguimiento normal. Llamar a Bolívar Sánchez: queda para después.
+De la lista «Para dirección» del 2026-11-22 (más abajo) se cierran los puntos 3 (escribir a la lista), 4 (enlace de reserva en la bio y la
+firma) y 8 (videollamada grupal). La oferta en la web y en el agente sigue hasta el 27 a las 23:59 y se apaga sola el 28.
+
 ## 2026-11-22 — Kit: solo en AiUDA con la palabra KIT · **Para dirección**
 
 **Hecho** (orden de Byron por dirección: «el kit queda solo en AiUDA, con la palabra KIT»). En Marketing → Recursos, el recurso del kit
