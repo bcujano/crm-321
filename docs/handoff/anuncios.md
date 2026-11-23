@@ -24,6 +24,21 @@
 4. **Informe del lunes 30-nov:** por anuncio, el gasto, las conversaciones, los leads con `anuncio_id` y los $ cobrados. Si falta un dato,
    «sin dato». Responder en este archivo, en una sección nueva arriba.
 
+## Para dirección (2026-11-23) — aportantes: hay ganadores por alcance, cero mensajes
+Lectura completa en `docs/handoff/anuncios-aportantes.md` §7 (Instagram y CRM, leído el 22-nov).
+- **Dato:** cuatro reels superan 2× la mediana de reels de 321 (362): PROYECTO 4,4× (1 584 de alcance a 72 h), OBRA 3,3×, SOCIO 3,2×,
+  PARADO 2,9×. APORTE 0,6×, carrusel POTENCIAL 0,65×, historias entre 15 y 37 de alcance. **Respuestas, comentarios con palabra,
+  mensajes y leads de aportante: 0.**
+- **Lo que significa:** el alcance orgánico llega a seguidores de la cuenta, no a dueños de terreno de 600 m² en Quito. La vara
+  «ganador = 2× de alcance» se cumple, pero no prueba que la pieza venda.
+- **Decisión que se pide a Byron (una):** ¿se prueba en pauta a los dos mejores (PROYECTO y SOCIO)?
+  - Opción A (recomendada): sí, $2/día × 7 días = $14 de los $200, objetivo conversaciones de WhatsApp, Quito y valles, en «321
+    Arquitectura» `6202275859821282` (Le Paysage sigue bloqueada). Corte a los 7 días: si no hay ninguna conversación de aportante, se
+    apaga y se cambia el ángulo. Es la única forma barata de saber si el mensaje llega al dueño de terreno.
+  - Opción B: no pautar todavía; seguir en orgánico con ángulos nuevos hasta que una pieza traiga al menos un mensaje.
+- **No se pide ahora:** OBRA no entra a la prueba (el publicado lleva el nombre viejo; el corregido AP2-11B sigue por aprobar).
+  La frase del fideicomiso de APORTE sigue sin confirmación expresa (pieza ya publicada).
+
 ## 2026-11-23 · Black Friday en pauta: cerrado por Byron (vía dirección general)
 Byron, textual: «no black friday, eso ya murió, solo faltan 4 días». Respondió NO a usar otra cuenta para los anuncios de BF.
 - **No se arma** TACHADO, RELOJ ni el carrusel de migrantes en «321 Arquitectura». **No se toca Meta.** Todo queda como está.
