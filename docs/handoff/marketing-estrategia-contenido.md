@@ -3,6 +3,23 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-23 · Publicador: «Reel timeout» en n8n (orden de dirección) — CORREGIDO
+- **Qué pasaba:** desde el 21-nov 21:00 UTC hubo 26 errores en 13 piezas. 10 son reels, cada uno con 2 o 4 «Reel timeout», y los 10
+  terminaron **publicados**: no se perdió ninguna. Cada reel salía unos 20 min tarde y n8n («Publicar Vencidas», EUOjH9vDVTkvaGnl)
+  marcaba error por cada intento. Hoy los contenedores de la subida por archivo siguen «IN_PROGRESS» en Meta: se trababan siempre, y
+  todos salieron con el plan B por enlace.
+- **Causa:** la subida por archivo (rupload) se queda procesando en Meta, y el plan B solo entraba después de 8 min. Además, «Meta
+  sigue procesando» se contaba como error: gastaba intentos, registraba `error_publicacion` y la ruta respondía 500.
+- **Corrección** (`api/post-pro/schedule`):
+  - Si el video tiene enlace público (R2), el reel va primero por enlace (`video_url`). Probado con el video real de 891558ad, sin
+    publicar: el contenedor quedó listo en 44 s.
+  - Si Meta lo rechaza por formato, queda `ig_contenedor_reel.via = 'url_error'` y la vuelta siguiente lo sube como archivo, recodificado.
+  - Cuando Meta sigue procesando, la pieza vuelve a «pendiente» sin sumar intento ni error, y responde 200. Solo después de 45 min es
+    «Reel timeout».
+- **Historias (3 errores, también publicadas al reintentar):** «(#200) Unpublished posts must be posted to a page as the page» (fff9a7df,
+  historia de Facebook), «The requested resource does not exist» y «Media ID is not available» (6852210f, db561776, Instagram). Fueron
+  pasajeros y no los toqué. Si se repiten, se revisa el token de la página.
+
 ## Para dirección (2026-11-22, regla 12: nada se le pregunta directo a Byron)
 Pendientes de CONTENIDO, cada uno con su recomendación:
 1. **Textos de SOCIO, RENTA y OBRA (321)**: están más abajo, en «2026-11-22 (2)».

@@ -69,6 +69,10 @@ function portadaDe(post: any): string | null {
 }
 
 // Max duration for serverless function (60s for Hobby, 300s for Pro)
+/** Instagram sigue procesando el reel: la pieza espera la vuelta siguiente (no es error ni gasta intento). */
+class SigueProcesando extends Error {}
+const REEL_ESPERA_MAX_MS = 45 * 60e3
+
 export const maxDuration = 300   // un reel de Instagram puede tardar más de 60 s en procesarse (2026-10-25: 504 → correo de fallo)
 
 // Cron endpoint: processes scheduled publications
@@ -318,15 +322,19 @@ export async function GET(request: NextRequest) {
                 console.log(`[Schedule] Reel: subida trabada en ${previo.id}; plan B por enlace → ${b.id}`)
               } else if (st?.status_code === 'FINISHED' || st?.status_code === 'IN_PROGRESS') { containerId = previo.id; console.log(`[Schedule] Reel: retoma el contenedor ${previo.id} (${st.status_code})`) }
             }
+            // Por enlace primero (2026-11-23, orden de dirección: 10 reels del 21 y 22-nov con 2 «Reel timeout» cada uno). La subida por archivo
+            // dejaba el contenedor «procesando» para siempre y todos salían recién con el plan B por enlace, ~20 min tarde. Si el video tiene enlace
+            // público (R2), Meta lo descarga solo; si Meta lo rechaza por formato (`url_error`), la vuelta siguiente lo sube como archivo recodificado.
+            const porEnlace = /^https:\/\//.test(videoUrl) && !/drive\.google\.com|lh3\.googleusercontent\.com/.test(videoUrl) && previo?.via !== 'url_error'
             if (!containerId) {
-            via = undefined
-            // Step 1: Create resumable container
+            via = porEnlace ? 'url' : undefined
+            // Step 1: Create container (por enlace o resumable)
             const crear = async () => (await fetch(`https://graph.facebook.com/v22.0/${IG_USER_ID}/media`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               // Portada (2026-10-26): la que eligió Byron en el panel; si no eligió, la del estilo (2026-10-27: sin elegir salía sin portada e
               // Instagram ponía el primer cuadro del video, a veces una palabra suelta). JPG público, se manda como cover_url.
-              body: JSON.stringify({ media_type: 'REELS', upload_type: 'resumable', caption: post.caption, access_token: META_TOKEN,
+              body: JSON.stringify({ media_type: 'REELS', ...(porEnlace ? { video_url: videoUrl } : { upload_type: 'resumable' }), caption: post.caption, access_token: META_TOKEN,
                 ...(portadaDe(post) ? { cover_url: portadaDe(post) } : {}),
                 // Reel de prueba (dirección 2026-11-22): solo lo ven quienes no siguen la cuenta; si rinde, Instagram lo pasa a los seguidores
                 ...paramsPrueba(post.parametros),
@@ -342,7 +350,7 @@ export async function GET(request: NextRequest) {
             }
             if (createData.error) throw new Error(`Reel container: ${createData.error.message}`)
             containerId = createData.id
-
+            if (!porEnlace) {
             // Step 2: Download video
             let videoBuffer: Buffer
             const isDriveUrl = /drive\.google\.com|lh3\.googleusercontent\.com/.test(videoUrl)
@@ -374,6 +382,7 @@ export async function GET(request: NextRequest) {
             const upData = await upRes.json()
             if (upData.error) throw new Error(`Reel upload: ${upData.error.message}`)
             }
+            }
 
             // Step 4: Poll
             let reelReady = false
@@ -381,13 +390,23 @@ export async function GET(request: NextRequest) {
               const s = await fetch(`https://graph.facebook.com/v22.0/${containerId}?fields=status_code,status&access_token=${META_TOKEN}`)
               const sd = await s.json()
               if (sd.status_code === 'FINISHED') { reelReady = true; break }
-              if (sd.status_code === 'ERROR') throw new Error(`Reel processing: ${sd.status}`)
+              if (sd.status_code === 'ERROR') {
+                // Meta no aceptó el video por enlace (formato): la vuelta siguiente lo sube como archivo, recodificado
+                if (via === 'url') {
+                  post.parametros = { ...(post.parametros || {}), ig_contenedor_reel: { via: 'url_error', at: new Date().toISOString() } }
+                  await db.from('publicaciones_programadas').update({ parametros: post.parametros }).eq('id', post.id)
+                }
+                throw new Error(`Reel processing: ${sd.status}`)
+              }
               await new Promise(r => setTimeout(r, 2000))
             }
             if (!reelReady) {
-              const parametros = { ...(post.parametros || {}), ig_contenedor_reel: { id: containerId, at: previo?.id === containerId ? previo.at : new Date().toISOString(), ...(via ? { via } : {}) } }
+              const desde = previo?.id === containerId && previo.at ? previo.at : new Date().toISOString()
+              const parametros = { ...(post.parametros || {}), ig_contenedor_reel: { id: containerId, at: desde, ...(via ? { via } : {}) } }
               await db.from('publicaciones_programadas').update({ parametros }).eq('id', post.id)
               post.parametros = parametros
+              // Meta sigue procesando: no es un fallo. La pieza espera la vuelta siguiente sin gastar intentos; pasados 45 min, sí es error.
+              if (Date.now() - Date.parse(desde) < REEL_ESPERA_MAX_MS) throw new SigueProcesando(containerId)
               throw new Error('Reel timeout')
             }
 
@@ -495,6 +514,13 @@ export async function GET(request: NextRequest) {
       }
 
     } catch (err: any) {
+      if (err instanceof SigueProcesando) {
+        // Vuelve a la cola sin sumar intento ni error: la vuelta siguiente retoma el mismo contenedor
+        await db.from('publicaciones_programadas').update({ estado: 'pendiente', intentos: post.intentos, updated_at: new Date().toISOString() }).eq('id', post.id)
+        results.push({ id: post.id, status: 'procesando', contenedor: err.message })
+        for (const p of tempPaths) { try { await db.storage.from('post-pro-temp').remove([p]) } catch {} }
+        continue
+      }
       console.error(`[Schedule] Error publishing ${post.id}:`, err.message)
       const currentAttempts = post.intentos + 1
       // Si una red ya publicó y la otra agotó sus intentos, la pieza SÍ salió: se marca publicada y el fallo queda como aviso, no como error.
