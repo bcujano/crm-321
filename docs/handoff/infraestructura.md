@@ -156,6 +156,18 @@ reemplazo (Antigravity CLI) no publica cupo gratis y se reporta en ≈ 20 pedido
 holgura de US$ 20 al mes (**US$ 800–1.300 con Opus**). La única vía cerca de US$ 20 es **Haiku 5.5** (≈ US$ 15–30 con todo), con su
 calidad sin probar. Lo demás (Biblioteca y guardados) queda en US$ 0 con la Parte 2.
 
+### Para dirección (22-nov, sesión «sin-plan-claude»; regla 12: Byron habla solo con dirección general)
+1. **Guardados de Instagram:** Byron todavía no inició sesión en los perfiles del estudio (`postpro-321/.perfiles/instagram` no existe).
+   Una vez por cuenta, en PowerShell: `cd C:\dev\postpro-321; .\.venv\Scripts\python.exe -m motor.radar_estudio --iniciar-instagram soybyroncujano`
+   (y `tresdosuno.inmo`, `aiuda.ia`); se abre Chrome, inicia sesión, «Guardar», cierra la ventana. Mientras tanto la tarea de Claude
+   `guardados-instagram-diario` debe seguir encendida.
+2. **Biblioteca de anuncios:** del 20 al 22-nov el estudio no guardó nada: Meta empezó a responder 403 a la página aunque sí trae los
+   anuncios, y el estudio lo tomaba como bloqueo. Arreglado en postpro 03696f7 (probado: «departamentos Quito» en EC, 12 anuncios). Entra
+   con el reinicio que hace la sesión de clipping. **La tarea de Claude `radar-explorar-cuentas-y-anuncios` sigue encendida y es la que
+   llenó el Radar esos días: no apagar su parte de anuncios hasta que el Radar muestre «Biblioteca de anuncios: al día» dos días seguidos.**
+3. **Parte 3 cerrada** por decisión de Byron (la API solo como respaldo del plan). Opcional: bajar el tope mensual de la nube
+   (`automatizaciones.estudio_reels.tope_mes_usd`, hoy 50) en Panel de Control → Automatizaciones.
+
 ### Parte 2 · Biblioteca de anuncios y guardados de Instagram en el estudio (respuesta a dirección general)
 **Hecho y en `main`** (postpro `motor/radar_estudio.py` + gancho al final del bucle de `motor/estudio_local.py`; CRM Marketing → Radar →
 «Lo que trae tu PC cada día»). Sin Claude, sin modelo, US$ 0.
