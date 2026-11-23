@@ -2,7 +2,7 @@
 // Instagram: alcance de la cuenta con y sin seguidores, visitas al perfil y seguidores nuevos, un pedido por día y cuenta (lotes chicos, regla H);
 // el resultado se guarda en memoria 20 min para no repetir los pedidos cada vez que se abre la pantalla.
 import type { clienteDe } from '@/lib/cliente-empresa'
-import { agruparPruebas, calcularTablero, diaQuito, type CitaCrm, type DiaCuentaIg, type EventoCrm, type LeadCrm, type MedidaPieza, type PiezaPrueba } from './indicadores'
+import { agruparPruebas, calcularTablero, diaQuito, type CitaCrm, type DiaCuentaIg, type EventoCrm, type FilaLinea, type LeadCrm, type MedidaPieza, type PiezaPrueba } from './indicadores'
 import { diaDeValor, leerSeguidoresDia } from './seguidores-cuenta'
 
 type Db = Awaited<ReturnType<typeof clienteDe>>
@@ -45,7 +45,7 @@ export async function leerIndicadores(db: Db, ahora = Date.now(), forzar = false
   return valor
 }
 
-async function armar(db: Db, ahora: number) {
+async function armar(db: Db, ahora: number, conInstagram = true) {
   const desde = new Date(ahora - 16 * DIA).toISOString()
   const { data: ms } = await db.from('estudio_biblioteca').select('nombre,contenido').eq('tipo', 'marca')
   const vistas = new Set<string>()
@@ -54,13 +54,15 @@ async function armar(db: Db, ahora: number) {
 
   // Piezas del CRM por código (para saber de qué cuenta es cada conversación, lead o cita)
   const { data: pub } = await db.from('publicaciones_programadas')
-    .select('id,fecha_programada,codigo:parametros->>codigo_pieza,tema:parametros->>tema,marca:parametros->reglas_marca->>marca,cuenta:parametros->>cuenta_nombre,linea:parametros->>linea_negocio,grupo:parametros->prueba_reel->>grupo,variante:parametros->prueba_reel->>variante,ganador:parametros->prueba_reel->>ganador')
+    .select('id,fecha_programada,codigo:parametros->>codigo_pieza,tema:parametros->>tema,marca:parametros->reglas_marca->>marca,cuenta:parametros->>cuenta_nombre,linea:parametros->>linea_negocio,palabra:parametros->>palabra_clave,grupo:parametros->prueba_reel->>grupo,variante:parametros->prueba_reel->>variante,ganador:parametros->prueba_reel->>ganador')
     .eq('estado', 'publicado').order('fecha_programada', { ascending: false }).limit(2000)
-  type Pub = { id: string; codigo: string | null; tema: string | null; marca: string | null; cuenta: string | null; grupo: string | null; variante: string | null; ganador: string | null; linea: string | null }
+  type Pub = { id: string; codigo: string | null; tema: string | null; marca: string | null; cuenta: string | null; grupo: string | null; variante: string | null; ganador: string | null; linea: string | null; palabra: string | null }
   const publicadas = (pub || []) as Pub[]
   const cuentaDe = new Map(publicadas.filter((p) => p.codigo).map((p) => [p.codigo!, p.marca || p.cuenta || '']))
   const lineaDe = new Map(publicadas.filter((p) => p.codigo && p.linea).map((p) => [p.codigo!, p.linea!]))
   const lineaDePieza = new Map(publicadas.filter((p) => p.linea).map((p) => [p.id, p.linea!]))
+  const ofertaDe = new Map(publicadas.filter((p) => p.codigo && p.palabra).map((p) => [p.codigo!, p.palabra!]))
+  const ofertaDePieza = new Map(publicadas.filter((p) => p.palabra).map((p) => [p.id, p.palabra!]))
 
   const [medidas, coms, refs, leadsData, citasData, igPorCuenta] = await Promise.all([
     db.from('metricas_piezas').select('pieza_id,cuenta_ig,tipo,publicado_at,alcance,vistas,me_gusta,comentarios,guardados,compartidos,seg_promedio,salto_pct,respuestas').gte('publicado_at', desde).limit(5000),
@@ -68,7 +70,7 @@ async function armar(db: Db, ahora: number) {
     db.from('lead_activities').select('lead_id,created_at,metadata').eq('metadata->>origen', 'ref_whatsapp').gte('created_at', desde).limit(5000),
     db.from('leads').select('id,pieza_codigo,stage,monto_cerrado,fecha_cierre,created_at').eq('es_prueba', false).not('pieza_codigo', 'is', null).limit(5000),
     db.from('citas').select('created_at,pieza_codigo').not('pieza_codigo', 'is', null).gte('created_at', desde).limit(5000),
-    Promise.all(cuentas.map(async (c) => [c.ig!, await leerCuentaPorDia(c.ig!, ahora, 14).catch(() => ({}))] as const)),
+    conInstagram ? Promise.all(cuentas.map(async (c) => [c.ig!, await leerCuentaPorDia(c.ig!, ahora, 14).catch(() => ({}))] as const)) : Promise.resolve([] as (readonly [string, Record<string, never>])[]),
   ])
 
   type Act = { lead_id: string; created_at: string; metadata: { pieza?: string | null } }
@@ -80,16 +82,16 @@ async function armar(db: Db, ahora: number) {
     for (const l of data || []) reales.add((l as { id: string }).id)
   }
   const eventos: EventoCrm[] = []
-  for (const a of (coms.data || []) as Act[]) { const c = a.metadata?.pieza && cuentaDe.get(a.metadata.pieza); if (reales.has(a.lead_id) && c) eventos.push({ cuenta: c, fecha: a.created_at, linea: lineaDe.get(a.metadata.pieza as string) }) }
+  for (const a of (coms.data || []) as Act[]) { const c = a.metadata?.pieza && cuentaDe.get(a.metadata.pieza); if (reales.has(a.lead_id) && c) eventos.push({ cuenta: c, fecha: a.created_at, tipo: 'comentario', linea: lineaDe.get(a.metadata.pieza as string), oferta: ofertaDe.get(a.metadata.pieza as string) }) }
   const vistasRef = new Set<string>()
   for (const a of (refs.data || []) as Act[]) {
     const c = a.metadata?.pieza && cuentaDe.get(a.metadata.pieza), k = `${a.lead_id}|${a.metadata?.pieza}|${diaQuito(a.created_at)}`
-    if (reales.has(a.lead_id) && c && !vistasRef.has(k)) { vistasRef.add(k); eventos.push({ cuenta: c, fecha: a.created_at, linea: lineaDe.get(a.metadata.pieza as string) }) }
+    if (reales.has(a.lead_id) && c && !vistasRef.has(k)) { vistasRef.add(k); eventos.push({ cuenta: c, fecha: a.created_at, tipo: 'whatsapp', linea: lineaDe.get(a.metadata.pieza as string), oferta: ofertaDe.get(a.metadata.pieza as string) }) }
   }
-  const leads: LeadCrm[] = [...leadsReales.values()].flatMap((l) => { const c = cuentaDe.get(l.pieza_codigo); return c ? [{ cuenta: c, linea: lineaDe.get(l.pieza_codigo), creado: l.created_at, stage: l.stage, fechaCierre: l.fecha_cierre, monto: l.monto_cerrado }] : [] })
-  const citas: CitaCrm[] | null = citasData.error ? null : ((citasData.data || []) as { created_at: string; pieza_codigo: string }[]).flatMap((c) => { const cu = cuentaDe.get(c.pieza_codigo); return cu ? [{ cuenta: cu, creada: c.created_at, linea: lineaDe.get(c.pieza_codigo) }] : [] })
+  const leads: LeadCrm[] = [...leadsReales.values()].flatMap((l) => { const c = cuentaDe.get(l.pieza_codigo); return c ? [{ cuenta: c, linea: lineaDe.get(l.pieza_codigo), oferta: ofertaDe.get(l.pieza_codigo), creado: l.created_at, stage: l.stage, fechaCierre: l.fecha_cierre, monto: l.monto_cerrado }] : [] })
+  const citas: CitaCrm[] | null = citasData.error ? null : ((citasData.data || []) as { created_at: string; pieza_codigo: string }[]).flatMap((c) => { const cu = cuentaDe.get(c.pieza_codigo); return cu ? [{ cuenta: cu, creada: c.created_at, linea: lineaDe.get(c.pieza_codigo), oferta: ofertaDe.get(c.pieza_codigo) }] : [] })
 
-  const tablero = calcularTablero({ cuentas, ig: Object.fromEntries(igPorCuenta), piezas: ((medidas.data || []) as (MedidaPieza & { pieza_id: string | null })[]).map((m) => ({ ...m, linea: m.pieza_id ? lineaDePieza.get(m.pieza_id) ?? null : null })), eventos, leads, citas }, ahora)
+  const tablero = calcularTablero({ cuentas, ig: Object.fromEntries(igPorCuenta), piezas: ((medidas.data || []) as (MedidaPieza & { pieza_id: string | null })[]).map((m) => ({ ...m, linea: m.pieza_id ? lineaDePieza.get(m.pieza_id) ?? null : null, oferta: m.pieza_id ? ofertaDePieza.get(m.pieza_id) ?? null : null })), eventos, leads, citas }, ahora)
 
   // Reels de prueba: grupo, variantes, ganador (los registra CONTENIDO en parametros.prueba_reel). «Pasó a seguidores» no se guarda: con SS_PERFORMANCE lo decide Instagram y aún no se lee, así que sale «sin dato»
   const conPrueba = publicadas.filter((p) => p.grupo)
@@ -106,4 +108,13 @@ async function armar(db: Db, ahora: number) {
       saltoPct: m?.salto_pct ?? null, tiempoSeg: m?.seg_promedio ?? null, enviosPor1000: m?.alcance && m.alcance >= 100 && m.compartidos != null ? (m.compartidos / m.alcance) * 1000 : null }
   }))
   return { ...tablero, pruebas, calculado: new Date(ahora).toISOString() }
+}
+
+/** Resultados por línea de negocio y por oferta (la palabra) de la última semana contra la anterior: piezas, alcance, comentarios con palabra, conversaciones, citas y ventas.
+ *  Solo CRM e historial de métricas (no pide nada a Instagram: responde rápido). `cuenta`: el nombre de la marca (ficha de marca) para ver solo esa; sin ella, todas.
+ *  La usa Marketing → Líneas y ofertas, al lado de cada línea y de cada oferta. */
+export async function resultadosLineasOfertas(db: Db, o: { cuenta?: string; ahora?: number } = {}) {
+  const r = await armar(db, o.ahora ?? Date.now(), false)
+  const de = (xs: FilaLinea[] | undefined) => (xs || []).filter((f) => !o.cuenta || f.cuenta === o.cuenta)
+  return { dias: r.dias, lineas: de(r.lineas), ofertas: de(r.ofertas), lineasOfertas: de(r.lineasOfertas) }
 }

@@ -54,3 +54,11 @@ describe('calcularPorIntencionConLineas', () => {
     expect(r.lineas['Inversionistas'].filas[0].actual.mediana).toBeNull() // 1 pieza: muestra insuficiente
   })
 })
+
+describe('calcularPorIntencionConLineas (ofertas)', () => {
+  it('calcula aparte cada oferta (palabra) sin importar mayúsculas ni tildes', () => {
+    const ps = [{ ...pieza('a', 'captar', 3), oferta: 'casa' }, { ...pieza('b', 'captar', 4), oferta: 'CASA' }, { ...pieza('c', 'captar', 5), oferta: 'Casa' }, { ...pieza('d', 'captar', 3), oferta: 'PRECIO' }]
+    const r = calcularPorIntencionConLineas({ piezas: ps, metricas: ps.map((p) => met(p.id, 1000)), actividades: [], leads: [], cobros: [], seguidores: {} }, ahora)
+    expect(r.nombresOfertas).toEqual(['CASA', 'PRECIO']); expect(r.ofertas['CASA'].filas[0].actual.piezas).toBe(3); expect(r.ofertas['PRECIO'].filas[0].actual.piezas).toBe(1)
+  })
+})

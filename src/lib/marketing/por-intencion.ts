@@ -20,7 +20,7 @@ export const MIN_HORAS = 48
 export const MIN_ALCANCE = 100
 const DIA = 86400e3
 
-export interface PiezaInt { linea?: string | null; id: string; codigo: string | null; cuenta: string | null; tema: string; intencion: string | null; publicado: string }
+export interface PiezaInt { linea?: string | null; oferta?: string | null; id: string; codigo: string | null; cuenta: string | null; tema: string; intencion: string | null; publicado: string }
 export interface MetricaInt { pieza_id: string; alcance: number | null; comentarios: number | null; guardados: number | null; compartidos: number | null }
 export interface ActividadInt { pieza: string; dm: boolean }
 export interface LeadInt { pieza_codigo: string; id: string }
@@ -111,10 +111,15 @@ export function calcularPorIntencion(
   return { filas, sinIntencion }
 }
 
-/** El mismo cálculo por cada línea de negocio (`parametros.linea_negocio`) además del total: la mediana de una línea no se puede sacar de las medianas del total. */
+/** El mismo cálculo por cada línea de negocio (`parametros.linea_negocio`) y por cada oferta (la palabra clave, `parametros.palabra_clave`) además del total:
+ *  la mediana de una línea u oferta no se puede sacar de las medianas del total. */
 export function calcularPorIntencionConLineas(d: Parameters<typeof calcularPorIntencion>[0], ahora = Date.now()) {
+  const ofe = (x?: string | null) => (x && x.trim() ? x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim() : '')
   const nombres = [...new Set(d.piezas.map((p) => (p.linea && p.linea.trim()) || '').filter(Boolean))].sort()
+  const nombresOfertas = [...new Set(d.piezas.map((p) => ofe(p.oferta)).filter(Boolean))].sort()
   const lineas: Record<string, ReturnType<typeof calcularPorIntencion>> = {}
+  const ofertas: Record<string, ReturnType<typeof calcularPorIntencion>> = {}
   for (const n of nombres) lineas[n] = calcularPorIntencion({ ...d, piezas: d.piezas.filter((p) => (p.linea || '').trim() === n) }, ahora)
-  return { ...calcularPorIntencion(d, ahora), lineas, nombres }
+  for (const n of nombresOfertas) ofertas[n] = calcularPorIntencion({ ...d, piezas: d.piezas.filter((p) => ofe(p.oferta) === n) }, ahora)
+  return { ...calcularPorIntencion(d, ahora), lineas, nombres, ofertas, nombresOfertas }
 }

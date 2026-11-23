@@ -12,7 +12,7 @@ import { lecturasEmbudo } from '@/lib/lecturas-embudo'
 import type { EmbudoDiario, FilaEmbudo2, Paso } from '@/lib/marketing/embudo-diario'
 import type { FilaIntencion } from '@/lib/marketing/por-intencion'
 
-type Datos = { hoy: EmbudoDiario; intenciones?: { filas: FilaIntencion[]; sinIntencion: number; lineas?: Record<string, { filas: FilaIntencion[]; sinIntencion: number }>; nombres?: string[] } | null; semana_pasada: { fecha: string; datos: EmbudoDiario } | null }
+type Datos = { hoy: EmbudoDiario; intenciones?: { filas: FilaIntencion[]; sinIntencion: number; lineas?: Record<string, { filas: FilaIntencion[]; sinIntencion: number }>; nombres?: string[]; ofertas?: Record<string, { filas: FilaIntencion[]; sinIntencion: number }>; nombresOfertas?: string[] } | null; semana_pasada: { fecha: string; datos: EmbudoDiario } | null }
 
 const PASOS: { k: keyof Paso; t: string; ayuda?: string }[] = [
   { k: 'piezas', t: 'Piezas publicadas' }, { k: 'comentarios', t: 'Comentarios con palabra', ayuda: 'comentario_con_palabra' },

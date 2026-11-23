@@ -22,6 +22,21 @@ la semana da **115 piezas → 2 comentarios → 0 conversaciones → 0 leads con
 - Falta: ver la tarjeta con sesión en producción; confirmar con un mensaje real que n8n entrega el `(Ref: …)` completo (si no, conversaciones seguirá en 0);
   decidir si «piezas publicadas» debe separar historias de reels y carruseles (hoy cuentan todas); el «dale» de Byron no aplica: nada sale a clientes ni a Meta.
 
+## 2026-11-22 (tarde) · RESPUESTA a la ORDEN 3: corte por oferta (palabra) y función para «Líneas y ofertas» (sesión Atribución)
+HECHO. Sin migración. Pruebas 826, tsc y build limpios; probado contra la base real (192 palabras distintas en 7 días: es el desorden que la matriz va a limpiar).
+- **Oferta = `parametros.palabra_clave` de la pieza** (sin tildes ni mayúsculas, así «casa», «CASA» y «Casa» son la misma). Las conversaciones, citas y ventas van a la oferta de la pieza que trajo a la persona; lo que no la trae, «Sin oferta».
+- **Tablero de indicadores:** la tabla «Por línea de negocio» pasó a «Por línea de negocio y por oferta», con tres botones: **Línea**, **Oferta** y **Línea y oferta**. Columnas: piezas (semana · anterior), alcance, **comentarios con palabra**, conversaciones, por 1.000, calificadas, citas, ventas y dólares.
+  Muestra las 40 filas con más conversaciones (hay cientos de palabras sueltas hasta que se limpie la cola). Lectura del lunes: la oferta que más conversa (≥ 5 conversaciones) y las ofertas con ≥ 3 piezas y 0 conversaciones. Ayuda `oferta_palabra`.
+- **Tabla por intención:** segundo selector «Oferta (palabra)» junto al de línea; cada uno recalcula su mediana, mejor y peor (elegir uno deja el otro en «Todas»).
+- **PARA PALABRA ÚNICA (`local_257a6c61`), la función que pidió Dirección:** `resultadosLineasOfertas(db, { cuenta?, ahora? })` en `src/lib/marketing/indicadores-servidor.ts`. Devuelve `{ dias, lineas, ofertas, lineasOfertas }`; cada fila es
+  `{ cuenta, linea, oferta, semana, anterior }` y cada periodo trae `{ piezas, alcance, comentarios, conversaciones, conversacionesPor1000, conDatos, citas, ventas, dolares }` (`citas` es null si falta la 113).
+  `cuenta` = nombre de la marca en la ficha (por ejemplo «AiUDA Academy»; sin ella, todas). Solo lee la base (no pide nada a Instagram, ~3 s). Semana = últimos 7 días de Quito. Para cada línea de la matriz: filtra `lineas` por `linea`; para cada oferta: filtra `ofertas` por `oferta` en MAYÚSCULAS sin tildes (usa `normalizarOferta` de `indicadores.ts`).
+  La línea sale de `parametros.linea_negocio` de la pieza: la matriz debe guardar el **mismo texto** de línea en las piezas y en la ficha, o no coinciden.
+- Límite: una pieza sin `palabra_clave` o sin `linea_negocio` no puede asignarse; mientras la cola no se limpie, la mayoría quedará en «Sin línea» o con palabras sueltas.
+
+### Para dirección
+- Ninguna duda pendiente que bloquee. Solo un aviso: hoy casi todas las piezas publicadas traen palabra pero ninguna línea; los cortes por línea se llenarán cuando CONTENIDO guarde `linea_negocio`.
+
 ## 2026-11-22 (mañana) · RESPUESTA: línea de negocio como corte (sesión Atribución)
 HECHO en las dos tablas del dashboard (Panel de Control → Ejecución). Sin migración. La línea se lee de **`parametros.linea_negocio`** de cada pieza (texto libre: «Aportantes de terreno», «Kit de reels»…; sin ella, «Sin línea»).
 Hoy ninguna pieza la trae: todo sale en «Sin línea» y la tabla se llena sola cuando CONTENIDO la guarde.

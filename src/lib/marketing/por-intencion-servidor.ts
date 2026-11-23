@@ -9,11 +9,11 @@ const DIA = 86400e3
 export async function leerPorIntencion(db: Db, ahora = Date.now()) {
   const desde = new Date(ahora - 16 * DIA).toISOString()
   const { data: filas, error } = await db.from('publicaciones_programadas')
-    .select('id,fecha_programada,codigo:parametros->>codigo_pieza,tema:parametros->>tema,intencion:parametros->>intencion,linea:parametros->>linea_negocio,marca:parametros->reglas_marca->>marca,cuenta:parametros->>cuenta_nombre')
+    .select('id,fecha_programada,codigo:parametros->>codigo_pieza,tema:parametros->>tema,intencion:parametros->>intencion,linea:parametros->>linea_negocio,palabra:parametros->>palabra_clave,marca:parametros->reglas_marca->>marca,cuenta:parametros->>cuenta_nombre')
     .eq('estado', 'publicado').gte('fecha_programada', desde).order('fecha_programada', { ascending: false }).limit(1500)
   if (error) throw new Error(error.message)
-  const piezas: PiezaInt[] = ((filas || []) as { id: string; fecha_programada: string; codigo: string | null; tema: string | null; intencion: string | null; linea: string | null; marca: string | null; cuenta: string | null }[])
-    .map((f) => ({ id: f.id, codigo: f.codigo, cuenta: f.marca || f.cuenta, tema: (f.tema || '').slice(0, 120), intencion: f.intencion, linea: f.linea, publicado: f.fecha_programada }))
+  const piezas: PiezaInt[] = ((filas || []) as { id: string; fecha_programada: string; codigo: string | null; tema: string | null; intencion: string | null; linea: string | null; palabra: string | null; marca: string | null; cuenta: string | null }[])
+    .map((f) => ({ id: f.id, codigo: f.codigo, cuenta: f.marca || f.cuenta, tema: (f.tema || '').slice(0, 120), intencion: f.intencion, linea: f.linea, oferta: f.palabra, publicado: f.fecha_programada }))
   const ids = piezas.map((p) => p.id)
   const metricas: MetricaInt[] = []
   for (let i = 0; i < ids.length; i += 200) {

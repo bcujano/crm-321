@@ -1,6 +1,6 @@
 // Lecturas del tablero de indicadores por cuenta y día (regla B; lectura de los lunes). Cuentas sobre lib/marketing/indicadores.ts; ninguna la escribe un modelo.
 import type { Lectura } from './hoy-lectura'
-import { SIN_LINEA, type Indicadores, type Tablero } from './marketing/indicadores'
+import { SIN_LINEA, SIN_OFERTA, type Indicadores, type Tablero } from './marketing/indicadores'
 
 const num = (n: number) => n.toLocaleString('es-EC', { maximumFractionDigits: 1 })
 const cambio = (a: number | null, b: number | null) => (a != null && b != null && b > 0 ? (a - b) / b : null)
@@ -56,6 +56,24 @@ export function lecturasIndicadores(t: Tablero): Lectura[] {
     titulo: 'Aún no hay base para decir qué línea de negocio da conversaciones',
     texto: 'Hace falta que las piezas traigan su línea y que entre al menos 5 conversaciones en la semana entre todas las líneas; con menos, el orden sería azar.',
     fuente: `Conversaciones de la semana en piezas con línea: ${total}`, tono: 'dato', para: 'Marketing',
+  })
+  // Qué oferta (palabra) da conversaciones
+  const os = (t.ofertas || []).filter((f) => f.oferta !== SIN_OFERTA)
+  const totalO = os.reduce((x, f) => x + f.semana.conversaciones, 0)
+  if (os.length && totalO >= 5) {
+    const orden = [...os].sort((a, b) => b.semana.conversaciones - a.semana.conversaciones), m = orden[0]
+    c.push({
+      titulo: `La oferta que más conversaciones da esta semana: ${m.oferta} (${m.cuenta}), ${m.semana.conversaciones} de ${totalO}`,
+      texto: 'Una palabra = un regalo: si esta oferta conversa, dale más piezas de esa línea; si además cierra citas y ventas, es la que hay que repetir.',
+      fuente: orden.slice(0, 4).map((f) => `${f.oferta} (${f.cuenta}): ${f.semana.conversaciones} conversaciones, ${f.semana.comentarios} comentarios con palabra`).join(' · '),
+      tono: 'oportunidad', para: 'Marketing y dirección',
+    })
+  }
+  const ofMudas = os.filter((f) => f.semana.piezas >= 3 && f.semana.conversaciones === 0)
+  if (ofMudas.length) c.push({
+    titulo: `${ofMudas.length === 1 ? 'Una oferta tuvo' : ofMudas.length + ' ofertas tuvieron'} 3 o más piezas esta semana y ninguna conversación`,
+    texto: 'Revisa su regalo, su mensaje privado y su cierre antes de seguir publicándola: la palabra no está moviendo a nadie.',
+    fuente: ofMudas.map((f) => `${f.oferta} (${f.cuenta}): ${f.semana.piezas} piezas`).join(' · '), tono: 'alerta', para: 'Marketing',
   })
   const mudas = ls.filter((f) => f.semana.piezas >= 3 && f.semana.conversaciones === 0)
   if (mudas.length) c.push({

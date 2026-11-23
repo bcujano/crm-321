@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agruparPruebas, calcularPorLinea, calcularTablero, type MedidaPieza } from './indicadores'
+import { agruparPruebas, calcularCorte, calcularTablero, type MedidaPieza } from './indicadores'
 
 const ahora = Date.parse('2026-11-22T20:00:00Z')
 const hace = (d: number) => new Date(ahora - d * 86400e3).toISOString()
@@ -42,17 +42,17 @@ describe('agruparPruebas', () => {
   })
 })
 
-describe('calcularPorLinea', () => {
+describe('calcularCorte (línea)', () => {
   const ahoraL = Date.parse('2026-11-22T20:00:00Z')
   const haceL = (d: number) => new Date(ahoraL - d * 86400e3).toISOString()
   const pz = (linea: string | null, d: number): MedidaPieza => ({ linea, cuenta_ig: 'ig1', tipo: 'reel', publicado_at: haceL(d), alcance: 2000, vistas: 0, me_gusta: 0, comentarios: 0, guardados: 0, compartidos: 0, seg_promedio: null, salto_pct: null, respuestas: null })
-  const f = calcularPorLinea({
+  const f = calcularCorte({
     cuentas: [{ cuenta: '321', ig: 'ig1' }],
     piezas: [pz('Aportantes', 1), pz('Aportantes', 2), pz('Inversionistas', 1), pz(null, 1), pz('Aportantes', 9)],
     eventos: [{ cuenta: '321', fecha: haceL(1), linea: 'Aportantes' }, { cuenta: '321', fecha: haceL(2), linea: 'Aportantes' }, { cuenta: '321', fecha: haceL(1), linea: null }],
     leads: [{ cuenta: '321', linea: 'Aportantes', creado: haceL(1), stage: 'cerrado_ganado', fechaCierre: haceL(1), monto: 3000 }],
     citas: [{ cuenta: '321', creada: haceL(1), linea: 'Aportantes' }],
-  }, ahoraL)
+  }, 'linea', ahoraL)
   const ap = f.find((x) => x.linea === 'Aportantes')!
   it('separa por línea, semana y anterior', () => { expect(ap.semana.piezas).toBe(2); expect(ap.anterior.piezas).toBe(1); expect(f.map((x) => x.linea).sort()).toEqual(['Aportantes', 'Inversionistas', 'Sin línea']) })
   it('conversaciones por 1.000 de alcance, calificadas, citas, ventas y dólares de la línea', () => {
@@ -61,5 +61,28 @@ describe('calcularPorLinea', () => {
   })
   it('lo que no trae línea queda en «Sin línea» y una línea sin conversaciones muestra cero', () => {
     expect(f.find((x) => x.linea === 'Sin línea')!.semana.conversaciones).toBe(1); expect(f.find((x) => x.linea === 'Inversionistas')!.semana.conversaciones).toBe(0)
+  })
+})
+
+describe('calcularCorte (oferta)', () => {
+  const ahoraO = Date.parse('2026-11-22T20:00:00Z')
+  const haceO = (d: number) => new Date(ahoraO - d * 86400e3).toISOString()
+  const pz = (linea: string | null, oferta: string | null, d: number): MedidaPieza => ({ linea, oferta, cuenta_ig: 'ig1', tipo: 'reel', publicado_at: haceO(d), alcance: 1000, vistas: 0, me_gusta: 0, comentarios: 0, guardados: 0, compartidos: 0, seg_promedio: null, salto_pct: null, respuestas: null })
+  const base = {
+    cuentas: [{ cuenta: '321', ig: 'ig1' }],
+    piezas: [pz('Cargotectura', 'casa', 1), pz('Cargotectura', 'CASA', 2), pz('Cargotectura', 'PRECIO', 1), pz('Aportantes', 'POTENCIAL', 1), pz(null, null, 1)],
+    eventos: [{ cuenta: '321', fecha: haceO(1), linea: 'Cargotectura', oferta: 'CASA', tipo: 'comentario' as const }, { cuenta: '321', fecha: haceO(1), linea: 'Cargotectura', oferta: 'Casa', tipo: 'whatsapp' as const }],
+    leads: [{ cuenta: '321', linea: 'Cargotectura', oferta: 'CASA', creado: haceO(1), stage: 'cerrado_ganado', fechaCierre: haceO(1), monto: 3000 }],
+    citas: [{ cuenta: '321', creada: haceO(1), linea: 'Cargotectura', oferta: 'CASA' }],
+  }
+  it('por oferta: la palabra se une sin importar mayúsculas ni tildes y la línea no separa', () => {
+    const f = calcularCorte(base, 'oferta', ahoraO), casa = f.find((x) => x.oferta === 'CASA')!
+    expect(casa.semana.piezas).toBe(2); expect(casa.semana.comentarios).toBe(1); expect(casa.semana.conversaciones).toBe(2); expect(casa.semana.citas).toBe(1); expect(casa.semana.ventas).toBe(1); expect(casa.semana.dolares).toBe(3000)
+    expect(f.some((x) => x.oferta === 'Sin oferta')).toBe(true)
+  })
+  it('línea y oferta juntas', () => {
+    const f = calcularCorte(base, 'linea_oferta', ahoraO)
+    expect(f.find((x) => x.linea === 'Cargotectura' && x.oferta === 'PRECIO')!.semana.conversaciones).toBe(0)
+    expect(f.find((x) => x.linea === 'Aportantes' && x.oferta === 'POTENCIAL')!.semana.piezas).toBe(1)
   })
 })

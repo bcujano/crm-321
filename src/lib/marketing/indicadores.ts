@@ -8,15 +8,15 @@ const AVANZO = ['calificado', 'cotizado', 'videollamada', 'negociacion', 'cerrad
 
 /** Una publicación o historia medida (metricas_piezas). */
 export interface MedidaPieza {
-  linea?: string | null; cuenta_ig: string; tipo: string; publicado_at: string | null
+  linea?: string | null; oferta?: string | null; cuenta_ig: string; tipo: string; publicado_at: string | null
   alcance: number | null; vistas: number | null; me_gusta: number | null; comentarios: number | null; guardados: number | null; compartidos: number | null
   seg_promedio: number | null; salto_pct: number | null; respuestas: number | null
 }
 /** Lo que Instagram da por cuenta y por día (insights de la cuenta). */
 export interface DiaCuentaIg { alcance: number | null; noSeguidores: number | null; visitasPerfil: number | null; seguidoresNuevos: number | null }
-export interface EventoCrm { cuenta: string; fecha: string; linea?: string | null } // conversación iniciada (comentario con palabra o WhatsApp con Ref)
-export interface LeadCrm { linea?: string | null; cuenta: string; creado: string; stage: string; fechaCierre: string | null; monto: number | null }
-export interface CitaCrm { cuenta: string; creada: string; linea?: string | null }
+export interface EventoCrm { cuenta: string; fecha: string; linea?: string | null; oferta?: string | null; /** comentario con palabra o WhatsApp con Ref (por omisión, conversación de WhatsApp) */ tipo?: 'comentario' | 'whatsapp' } // conversación iniciada (comentario con palabra o WhatsApp con Ref)
+export interface LeadCrm { linea?: string | null; oferta?: string | null; cuenta: string; creado: string; stage: string; fechaCierre: string | null; monto: number | null }
+export interface CitaCrm { cuenta: string; creada: string; linea?: string | null; oferta?: string | null }
 
 export interface Indicadores {
   piezas: number
@@ -39,7 +39,7 @@ export interface Indicadores {
   dolares: number
 }
 export interface CuentaTablero { cuenta: string; ig: string | null; dias: { dia: string; v: Indicadores }[]; semana: Indicadores; anterior: Indicadores }
-export interface Tablero { dias: string[]; cuentas: CuentaTablero[]; sinDato: string[]; lineas?: FilaLinea[] }
+export interface Tablero { dias: string[]; cuentas: CuentaTablero[]; sinDato: string[]; lineas?: FilaLinea[]; ofertas?: FilaLinea[]; lineasOfertas?: FilaLinea[] }
 
 export const diaQuito = (t: number | string) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
 const mediana = (xs: number[]) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
@@ -95,7 +95,8 @@ export function calcularTablero(d: {
   const todas = cuentas.flatMap((c) => c.dias.map((x) => x.v))
   if (!todas.some((v) => v.saltoPct != null)) sinDato.push('Salto de 3 s (ningún reel medido en estos días)')
   if (!todas.some((v) => v.alcance != null)) sinDato.push('Alcance de la cuenta (Instagram no respondió)')
-  return { dias, cuentas, sinDato, lineas: calcularPorLinea({ cuentas: d.cuentas, piezas: d.piezas, eventos: d.eventos, leads: d.leads, citas: d.citas }, ahora) }
+  const base = { cuentas: d.cuentas, piezas: d.piezas, eventos: d.eventos, leads: d.leads, citas: d.citas }
+  return { dias, cuentas, sinDato, lineas: calcularCorte(base, 'linea', ahora), ofertas: calcularCorte(base, 'oferta', ahora), lineasOfertas: calcularCorte(base, 'linea_oferta', ahora) }
 }
 
 /** Reels de prueba: la ficha de cada pieza trae su grupo, variante, si ganó y si pasó a seguidores (CONTENIDO registra grupo, variante y ganador en `parametros.prueba_reel`; «pasó» no se guarda y sale sin dato). */
@@ -109,33 +110,42 @@ export function agruparPruebas(ps: PiezaPrueba[]): GrupoPrueba[] {
   }))
 }
 
-/** Corte por línea de negocio (orden de Dirección general, 2026-11-22 (2)): la línea sale de `parametros.linea_negocio` de la pieza; lo que no la trae queda en «Sin línea». */
+/** Corte por línea de negocio y por oferta (la palabra clave) (órdenes de Dirección general, 2026-11-22 (2) y (3)): la línea sale de `parametros.linea_negocio` de la pieza y la oferta
+ *  de su `parametros.palabra_clave`; lo que no las trae queda en «Sin línea» y «Sin oferta». Conversaciones, citas y ventas van a la pieza que trajo a la persona. */
 export const SIN_LINEA = 'Sin línea'
-export interface GrupoLinea { piezas: number; alcance: number; conversaciones: number; conDatos: number; citas: number | null; ventas: number; dolares: number; conversacionesPor1000: number | null }
-export interface FilaLinea { cuenta: string; linea: string; semana: GrupoLinea; anterior: GrupoLinea }
+export const SIN_OFERTA = 'Sin oferta'
+export type Corte = 'linea' | 'oferta' | 'linea_oferta'
+export interface GrupoLinea { piezas: number; alcance: number; comentarios: number; conversaciones: number; conDatos: number; citas: number | null; ventas: number; dolares: number; conversacionesPor1000: number | null }
+export interface FilaLinea { cuenta: string; linea: string; oferta: string; semana: GrupoLinea; anterior: GrupoLinea }
 
-export function calcularPorLinea(d: { cuentas: { cuenta: string; ig: string | null }[]; piezas: MedidaPieza[]; eventos: EventoCrm[]; leads: LeadCrm[]; citas: CitaCrm[] | null }, ahora = Date.now()): FilaLinea[] {
+export const normalizarOferta = (x?: string | null) => (x && x.trim() ? x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim() : '')
+
+export function calcularCorte(d: { cuentas: { cuenta: string; ig: string | null }[]; piezas: MedidaPieza[]; eventos: EventoCrm[]; leads: LeadCrm[]; citas: CitaCrm[] | null }, corte: Corte, ahora = Date.now()): FilaLinea[] {
   const sem = new Set(Array.from({ length: DIAS_TABLERO }, (_, i) => diaQuito(ahora - i * DIA)))
   const ant = new Set(Array.from({ length: DIAS_TABLERO }, (_, i) => diaQuito(ahora - (DIAS_TABLERO + i) * DIA)))
   const lin = (x?: string | null) => (x && x.trim() ? x.trim() : SIN_LINEA)
-  const grupo = (dias: Set<string>, cuenta: string, ig: string | null, linea: string): GrupoLinea => {
+  const ofe = (x?: string | null) => normalizarOferta(x) || SIN_OFERTA
+  // La clave del grupo: solo lo que el corte pide (si es por oferta, la línea no separa)
+  const k = (x: { linea?: string | null; oferta?: string | null }) => `${corte === 'oferta' ? '' : lin(x.linea)}|${corte === 'linea' ? '' : ofe(x.oferta)}`
+  const grupo = (dias: Set<string>, cuenta: string, ig: string | null, clave: string): GrupoLinea => {
     const dentro = (f: string) => dias.has(diaQuito(f))
-    const ps = d.piezas.filter((p) => ig && p.cuenta_ig === ig && lin(p.linea) === linea && p.publicado_at && dentro(p.publicado_at))
+    const ps = d.piezas.filter((p) => ig && p.cuenta_ig === ig && k(p) === clave && p.publicado_at && dentro(p.publicado_at))
     const alcance = suma(ps.filter((p) => p.tipo !== 'historia').map((p) => p.alcance))
-    const ev = d.eventos.filter((e) => e.cuenta === cuenta && lin(e.linea) === linea && dentro(e.fecha)).length
-    const ls = d.leads.filter((l) => l.cuenta === cuenta && lin(l.linea) === linea), ganados = ls.filter((l) => l.stage === 'cerrado_ganado' && l.fechaCierre && dentro(l.fechaCierre))
+    const evs = d.eventos.filter((e) => e.cuenta === cuenta && k(e) === clave && dentro(e.fecha))
+    const ls = d.leads.filter((l) => l.cuenta === cuenta && k(l) === clave), ganados = ls.filter((l) => l.stage === 'cerrado_ganado' && l.fechaCierre && dentro(l.fechaCierre))
     return {
-      piezas: ps.length, alcance, conversaciones: ev, conversacionesPor1000: por1000(ev, alcance),
+      piezas: ps.length, alcance, comentarios: evs.filter((e) => e.tipo === 'comentario').length, conversaciones: evs.length, conversacionesPor1000: por1000(evs.length, alcance),
       conDatos: ls.filter((l) => dentro(l.creado) && AVANZO.includes(l.stage)).length,
-      citas: d.citas ? d.citas.filter((c) => c.cuenta === cuenta && lin(c.linea) === linea && dentro(c.creada)).length : null,
+      citas: d.citas ? d.citas.filter((c) => c.cuenta === cuenta && k(c) === clave && dentro(c.creada)).length : null,
       ventas: ganados.length, dolares: ganados.reduce((s, l) => s + (Number(l.monto) || 0), 0),
     }
   }
   const filas: FilaLinea[] = []
   for (const c of d.cuentas) {
-    const lineas = new Set<string>([...d.piezas.filter((p) => c.ig && p.cuenta_ig === c.ig).map((p) => lin(p.linea)), ...d.eventos.filter((e) => e.cuenta === c.cuenta).map((e) => lin(e.linea)), ...d.leads.filter((l) => l.cuenta === c.cuenta).map((l) => lin(l.linea))])
-    for (const linea of lineas) {
-      const f = { cuenta: c.cuenta, linea, semana: grupo(sem, c.cuenta, c.ig, linea), anterior: grupo(ant, c.cuenta, c.ig, linea) }
+    const claves = new Set<string>([...d.piezas.filter((p) => c.ig && p.cuenta_ig === c.ig).map(k), ...d.eventos.filter((e) => e.cuenta === c.cuenta).map(k), ...d.leads.filter((l) => l.cuenta === c.cuenta).map(k)])
+    for (const clave of claves) {
+      const [linea, oferta] = clave.split('|')
+      const f = { cuenta: c.cuenta, linea, oferta, semana: grupo(sem, c.cuenta, c.ig, clave), anterior: grupo(ant, c.cuenta, c.ig, clave) }
       if (f.semana.piezas || f.anterior.piezas || f.semana.conversaciones || f.anterior.conversaciones || f.semana.ventas) filas.push(f)
     }
   }

@@ -20,21 +20,28 @@ function Celda({ g, antes }: { g: GrupoInt; antes?: GrupoInt }) {
 
 type Resultado = { filas: FilaIntencion[]; sinIntencion: number }
 
-export default function ResultadosPorIntencion({ datos: total }: { datos: (Resultado & { lineas?: Record<string, Resultado>; nombres?: string[] }) | null }) {
+export default function ResultadosPorIntencion({ datos: total }: { datos: (Resultado & { lineas?: Record<string, Resultado>; nombres?: string[]; ofertas?: Record<string, Resultado>; nombresOfertas?: string[] }) | null }) {
   const [linea, setLinea] = useState('')
+  const [oferta, setOferta] = useState('')
   if (!total || !total.filas.length) return null
-  const datos: Resultado = (linea && total.lineas?.[linea]) || total
+  // La línea y la oferta no se combinan aquí (cada corte se recalcula entero): elegir una deja la otra en «Todas»
+  const datos: Resultado = (oferta && total.ofertas?.[oferta]) || (linea && total.lineas?.[linea]) || total
   return (
     <div className="space-y-3">
       <p className="eyebrow flex items-center gap-1">Resultados por intención de pieza <Ayuda termino="resultados_por_intencion" /></p>
-      {!!total.nombres?.length && (
-        <label className="flex items-center gap-2 text-xs text-text-muted">Línea de negocio <Ayuda termino="linea_negocio" />
-          <select value={linea} onChange={(e) => setLinea(e.target.value)} className="rounded-lg border border-border bg-white px-2 py-1 text-xs text-text">
-            <option value="">Todas</option>{total.nombres.map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </label>
+      {(!!total.nombres?.length || !!total.nombresOfertas?.length) && (
+        <div className="flex flex-wrap items-center gap-4 text-xs text-text-muted">
+          {!!total.nombres?.length && <label className="flex items-center gap-2">Línea de negocio <Ayuda termino="linea_negocio" />
+            <select value={linea} onChange={(e) => { setLinea(e.target.value); setOferta('') }} className="rounded-lg border border-border bg-white px-2 py-1 text-xs text-text">
+              <option value="">Todas</option>{total.nombres.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select></label>}
+          {!!total.nombresOfertas?.length && <label className="flex items-center gap-2">Oferta (palabra) <Ayuda termino="oferta_palabra" />
+            <select value={oferta} onChange={(e) => { setOferta(e.target.value); setLinea('') }} className="rounded-lg border border-border bg-white px-2 py-1 text-xs text-text">
+              <option value="">Todas</option>{total.nombresOfertas.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select></label>}
+        </div>
       )}
-      {!datos.filas.length && <p className="text-xs text-text-muted">Esa línea no tiene piezas en las últimas 2 semanas.</p>}
+      {!datos.filas.length && <p className="text-xs text-text-muted">Esa línea u oferta no tiene piezas en las últimas 2 semanas.</p>}
       <Lecturas items={lecturasIntencion(datos.filas, datos.sinIntencion)} titulo="¿Qué hago con esto?" className="rounded-xl border border-border bg-white" />
       <div className="overflow-x-auto">
         <table className="w-full text-xs">

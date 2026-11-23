@@ -447,6 +447,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Muestra en qué paso se corta la cadena. Mientras no hay pauta, las conversaciones son lo que dice si el contenido orgánico sirve.',
     ejemplo: '40 piezas → 12 comentarios → 5 conversaciones con código → 2 leads con pieza: el corte grande está entre el comentario y WhatsApp.',
   },
+  oferta_palabra: {
+    titulo: 'Oferta (palabra clave)',
+    que_es: 'Lo que se regala o entrega a cambio de una palabra: un ebook, una guía, un diagnóstico, un curso. Cada oferta tiene su propia palabra («Comenta CASA»), que no se repite en otra oferta ni en otra marca.',
+    de_donde: 'La palabra de cada pieza. Los comentarios con palabra, conversaciones, citas y ventas se asignan a la oferta de la pieza que trajo a la persona; lo que no tiene palabra queda en «Sin oferta».',
+    efecto: 'Dice qué regalo mueve gente de verdad. Una oferta con muchas piezas y ninguna conversación no está funcionando; una que conversa y cierra se repite.',
+    ejemplo: 'CASA: 6 piezas, 14 comentarios con palabra, 9 conversaciones, 2 citas; PRECIO: 4 piezas, 0 conversaciones.',
+  },
   linea_negocio: {
     titulo: 'Línea de negocio',
     que_es: 'El negocio concreto al que apunta una pieza dentro de una marca: en 321, aportantes de terreno, inversionistas, captación de propiedades, administración o Airbnb, cargotectura y construcción o servicios; en Byron, sistemas de IA, desarrollo inmobiliario y socios; en AiUDA, sistemas de IA, Academy, kit y ebooks.',
