@@ -23,9 +23,24 @@ from pathlib import Path
 
 import httpx
 
-import r2
-
 CAMPANA = "black-friday-2026"
+
+
+def cargar_r2():
+    """r2.py vive junto a este archivo; la tarea del 28-nov copia solo apagar.py a una carpeta temporal, así que se lee de GitHub."""
+    import importlib.util
+    import subprocess
+    import sys
+    import types
+    if importlib.util.find_spec("r2"):
+        import r2
+        return r2
+    fuente = subprocess.run(["git", "-C", r"C:\dev\crm-321", "show", "origin/main:scripts/redes/black-friday-2026/r2.py"],
+                            capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    modulo = types.ModuleType("r2")
+    exec(fuente, modulo.__dict__)  # noqa: S102  (código del propio repo, rama main)
+    sys.modules["r2"] = modulo
+    return modulo
 EC = dt.timezone(dt.timedelta(hours=-5))
 FIN = dt.datetime(2026, 11, 28, 0, 0, tzinfo=EC)
 GRAPH = "https://graph.facebook.com/v22.0"
@@ -116,7 +131,11 @@ def main() -> int:
                "", f"Historias publicadas en total: {len(historias)} (las anteriores al 27 ya vencieron solas)."]
     texto = "\n".join(lineas) + "\n"
     print(texto)
-    r2.subir(v, f"campanas/{CAMPANA}/apagado.md", texto.encode("utf-8"), "text/markdown; charset=utf-8")
+    try:   # la lista también queda en R2; si falla, el apagado ya se hizo y la lista está arriba
+        cargar_r2().subir(v, f"campanas/{CAMPANA}/apagado.md", texto.encode("utf-8"), "text/markdown; charset=utf-8")
+        print(f"Lista guardada en R2: campanas/{CAMPANA}/apagado.md")
+    except Exception as err:  # noqa: BLE001
+        print(f"No se pudo guardar la lista en R2 ({err}); queda en este informe.")
     return 0
 
 
