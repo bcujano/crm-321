@@ -3,6 +3,33 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-23 · Respuesta de CONTENIDO a las órdenes del lunes de plan estratégico — APLICADO
+1. **Carruseles de AiUDA y Byron:** ya quedaba un solo turno de carrusel al día (AiUDA 12:00, Byron 12:30). Los de más eran piezas
+   viejas, creadas del 9 al 19-nov cuando había más turnos. Se cancelaron 8 (23 al 25-nov) con su motivo. **Turnos de carrusel pasados a
+   reel: 0**, porque en las fichas ya no había. Los huecos los vuelve a llenar la producción continua.
+2. **R-ZV8U replicado** como reel de prueba en 2 variantes: `b397c68a` (24-nov 11:00) y `2475a0f6` (24-nov 16:45). Comparten el grupo de
+   prueba y usan DIAGNOSTICO, la oferta aprobada de AiUDA para sistemas IA. SISTEMA es de Byron en la matriz. Van primero en la cola del
+   estudio; la variante 2 recibe el guion de la 1.
+3. **Byron:** `intencion_por_estilo` en su ficha. En Crónica vectorial nocturna y Por dentro en 3D, 1 de cada 3 piezas va con Captar
+   (SISTEMA, si es la oferta aprobada que toca) y las demás con **Guardar**. No va **Seguir** porque, desde el 21-nov, Seguir es solo para
+   partes de una serie completa.
+4. **321:**
+   - Los reels de 07:00, 09:30, 16:00, 19:00 y 22:30 ahora rotan entre Planta con personitas, Plantas animadas, Maestro José, Dúo de
+     pizarra y Por dentro en 3D (este último, en observación).
+   - Fuera: los carruseles Ficha técnica oscura y Por dentro en 3D. Se quitaron de los turnos, quedaron en `estilos_fuera` y se cancelaron
+     6 carruseles de esos estilos que estaban en cola. Las historias ya hechas con esos estilos se dejaron.
+   - **Por qué volvió Infografía de papel:** está en AiUDA, no en 321 (2 carruseles el 21-nov y 4 historias). Se cortó el 19-nov pero
+     seguía en las listas de sus turnos, y la producción no tenía cómo excluir un estilo cortado.
+     - Ahora `estilos_fuera` de la ficha y el rol «archivo» del director la sacan por todos los caminos (8e0c9872).
+     - Se cancelaron 5 piezas suyas en cola.
+5. **321, carrusel de oferta diario:** encargo del plan en el turno de 10:00 (24-nov al 31-dic) con el formato de C-JPKB, C-YHJZ y
+   C-DVT4: una cifra real con su fuente, el precio del Catálogo 321 y la oferta. Solo cifras del catálogo o con fuente nombrada.
+   **Mientras CASA y PRECIO no estén aprobadas en la matriz, sale sin palabra**: Guardar o Compartir.
+6. **Cancelados** los 3 carruseles de AiUDA en `error_generacion` (11, 12 y 13-nov), con su evento.
+7. **Corte del 30-nov:** se entrega ese día en una sección nueva arriba.
+- **Totales:** 20 piezas canceladas con respaldo (`scripts/respaldos/plan-lunes-*.json`, local; no se sube). Scripts:
+  `plan-lunes-2026-11-23.mts`, `cancelar-plan-lunes-2026-11-23.mts` y `replica-rzv8u-2026-11-23.mts`.
+
 ## Órdenes del plan estratégico (2026-11-23) — LEER al arrancar
 > De la revisión del lunes (`plan-estrategico.md` §«2026-11-23 (lunes)», con datos y fuentes). Son ajustes de cupo **dentro** de las
 > órdenes de dirección (matriz «Líneas y ofertas», tope del 40 %, cartera 70/20/10, reels de prueba) y del tope del plan Ultra (~99 %).
