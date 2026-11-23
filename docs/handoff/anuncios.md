@@ -5,6 +5,33 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## Para dirección (2026-11-22) — todo lo que ADS tiene pendiente de Byron, en orden de urgencia
+Enviado también por mensaje a DIRECTOR EJECUTIVO. Cifras: conector de Meta y CRM, leídas el 22-nov.
+
+1. **La pauta lleva 10 días en $0 y Black Friday termina el 27-nov (quedan 5 días).** Le Paysage `459024445362530` sigue con saldo sin
+   pagar (también Eccentric, Artelocuencia y SIP MEDICAL). Acumulado BF: $11,32 · 28 conversaciones · $0,40 · 1 lead calificado con
+   videollamada · 0 ventas. Opciones: (a) Byron paga el saldo en Facebook → Facturación; (b) confirma «321 Arquitectura»
+   `6202275859821282` como cuenta de 321 (ACTIVE, con medio de pago; página 321 e Instagram @tresdosuno.inmo disponibles; verificado
+   el 19-nov, §«Respuesta de ADS a dirección general»). **Recomiendo (b) hoy**: es lo único que salva días de BF. Con (b) armo en pausa
+   TACHADO, RELOJ y el carrusel de migrantes a $5/día (≤ $25 por los días que quedan) y se enciende con su «dale».
+2. **«dale» para encender BF** una vez armada (depende de 1). Sin él no se enciende nada.
+3. **Compartir el dataset `1708446220938385`** (leads de WhatsApp del CRM) con «321 Arquitectura» en el Business Manager, si se usa esa
+   cuenta. Sin eso la campaña corre y el CRM atribuye por anuncio, pero Meta no cruza los leads calificados. No bloquea; lo hace Byron
+   o quien tenga administración del negocio.
+4. **Aportantes de terreno (orgánico primero, decisión del 16-nov):** salieron 5 reels, 1 carrusel y 6 historias entre el 16 y el
+   22-nov. **Leads de aportante en el CRM: 0** (9 leads desde el 16-nov: 8 sin clasificar, 1 de IA; ninguno con anuncio). Pendientes de
+   Byron: (a) «dale» al mensaje privado automático en los 4 reels del 16-nov (hoy quien comenta la palabra no recibe nada: puede estar
+   costando leads); (b) el reel OBRA corregido (AP2-11B) sigue por aprobar y no salió el 20-nov; (c) confirmar la frase legal de la
+   pieza APORTE, ya publicada: «tu terreno no pasa a nombre de 321: entra a un fideicomiso que administra una fiduciaria».
+   **Falta de mi lado:** la lectura a 72 h de alcance contra la mediana (prometida para el 19-nov, no hecha); encargada hoy a la subsesión.
+5. **Presupuesto:** dirección fijó $200 en total y BF ≤ $40; antes había dos techos sin resolver ($5 y $6/día). Tomo el de dirección
+   salvo que Byron diga otra cosa. Aportantes ($2/día) y las pruebas del 1 al 7-dic no están aprobadas.
+6. **Sin decidir desde antes (no urgente):** borradores de venta rápida en Meta esperando «dale»; número de WhatsApp para los anuncios
+   de la marca Byron; campañas de AiUDA (4 en pausa) y de Byron (ninguna publicada); el reel PROYECTO lleva el filtro de 600 m² solo
+   al final (se rehace solo si gana y va a pauta); página de Meta todavía llamada «321 Negocios Inmobiliario».
+7. **Órdenes del plan estratégico del 19-nov (palabra por destino, indicador en dólares, creativos solo de ganadores, anti-repetición):**
+   recibidas; se aplican al armar la campaña del punto 1. No necesitan nada de Byron.
+
 ## 2026-11-19 (noche) · Órdenes del plan estratégico (plan en dólares aprobado por dirección general; LEER al arrancar)
 > De la sesión «Plan estratégico» (`docs/handoff/plan-estrategico.md`, §«2026-11-19 (tarde)»). No cambian el presupuesto ni la cuenta:
 > eso lo deciden dirección general y Byron (abajo). Nada se enciende sin el «dale» de Byron.
