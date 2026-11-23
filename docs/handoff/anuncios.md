@@ -24,6 +24,17 @@
 4. **Informe del lunes 30-nov:** por anuncio, el gasto, las conversaciones, los leads con `anuncio_id` y los $ cobrados. Si falta un dato,
    «sin dato». Responder en este archivo, en una sección nueva arriba.
 
+## 2026-11-23 · Black Friday en pauta: cerrado por Byron (vía dirección general)
+Byron, textual: «no black friday, eso ya murió, solo faltan 4 días». Respondió NO a usar otra cuenta para los anuncios de BF.
+- **No se arma** TACHADO, RELOJ ni el carrusel de migrantes en «321 Arquitectura». **No se toca Meta.** Todo queda como está.
+- Quedan sin efecto los puntos 1, 2 y 3 de «Para dirección (2026-11-22)» y el corte de BF. Cierre de la pauta BF: $11,32 · 28
+  conversaciones · $0,40 por conversación · 1 lead calificado con videollamada · 0 ventas (del 10 al 13-nov; desde entonces $0).
+- **Riesgo que queda anotado (no es pregunta):** en Le Paysage siguen o3-esperar y o3-obra en ACTIVE sin entregar. Si el saldo se paga
+  después del 27-nov, volverían a gastar en una oferta vencida. La tarea `apagar-black-friday-cargotectura` (28-nov 00:00) intenta
+  pausar la campaña, pero Meta la rechazará mientras la cuenta siga bloqueada. Quien pague el saldo debe pausar esa campaña primero, o
+  avisar a ADS para hacerlo en el momento.
+- Siguen abiertos de «Para dirección»: punto 4 (aportantes en orgánico) y punto 6 (no urgentes).
+
 ## Para dirección (2026-11-22) — todo lo que ADS tiene pendiente de Byron, en orden de urgencia
 Enviado también por mensaje a DIRECTOR EJECUTIVO. Cifras: conector de Meta y CRM, leídas el 22-nov.
 
