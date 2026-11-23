@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { chatIA } from '@/lib/ia-chat'
-import { anotarAvisoIA, conFirmaIA, instruccionPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
+import { anotarAvisoIA, instruccionPresentacionIA, normalizarPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
 import { clienteDeOServicio } from '@/lib/cliente-empresa'
 import { tokenDePagina } from '@/lib/meta-pagina'
 import { notificar } from '@/lib/notificar'
@@ -206,8 +206,9 @@ export async function POST(request: NextRequest) {
   }
   const filtrado = referente ? { ...filtrarReferente(crudo, marca, dueno), avisar: false } : filtrar(crudo, marca, publicacion, max, texto, esDM(canal))
   const { quitado, avisar } = filtrado
-  // Respaldo del aviso de IA: si en el primer contacto no lo dijo, firma corta al final (después del filtro, para que no se corte).
-  const respuesta = primeraIA && filtrado.texto ? conFirmaIA(filtrado.texto, marca.nombre) : filtrado.texto
+  // Control fijo de la presentación como IA (después del filtro, para que no se corte): «Soy el asistente IA de {marca}» en el saludo del
+  // primer contacto; nunca formas secas ni repetida en los siguientes (Byron, 23-nov). Referentes: no se toca.
+  const respuesta = filtrado.texto && !referente ? normalizarPresentacionIA(filtrado.texto, marca.nombre, { primera: primeraIA }) : filtrado.texto
   const base = { marca: marca.nombre, canal, respuesta, crudo, quitado, avisar, referente, publicacion: publicacion.slice(0, 300) }
   if (avisar && !probar) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `redes-${b.event_id || replyId}`,
     titulo: `${marca.nombre}: ${b.nombre ? `${b.nombre} pide` : 'Piden'} que le escriban`,

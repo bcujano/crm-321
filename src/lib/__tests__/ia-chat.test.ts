@@ -25,9 +25,9 @@ describe('costo y aviso de IA', () => {
     expect(costoDe('claude-haiku-5-5', 10000, 1000)).toBeCloseTo(0.0015, 6)
     expect(costoDe('claude-sonnet-5-5', 10000, 1000)).toBeCloseTo(0.03, 6)
   })
-  it('agrega la firma una sola vez y usa el teléfono como clave', () => {
+  it('mete la presentación en el saludo una sola vez y usa el teléfono como clave', () => {
     const t = conFirmaIA('Hola, ¿en qué zona sería?', '321')
-    expect(t).toBe('Hola, ¿en qué zona sería?\n\n— Asistente con inteligencia artificial de 321')
+    expect(t).toBe('¡Hola! Soy el asistente IA de 321. ¿en qué zona sería?')
     expect(conFirmaIA(t, '321')).toBe(t)
     expect(clavePersona({ telefono: '+593 99 972 7747' })).toBe('tel:999727747')
   })
@@ -41,5 +41,29 @@ describe('presentación como IA', () => {
     expect(DICE_IA.test('Hola, ¿en qué ciudad sería tu proyecto?')).toBe(false)
     expect(DICE_IA.test('La idea es buena')).toBe(false)
     expect(firma('Soy el asistente IA de AiUDA.', 'AiUDA')).toBe('Soy el asistente IA de AiUDA.')
+  })
+
+  it('control fijo (Byron, 23-nov): formato bueno en el saludo; las formas secas nunca salen', async () => {
+    const { normalizarPresentacionIA: n, instruccionPresentacionIA } = await import('@/lib/aviso-ia')
+    const primera = { primera: true }, despues = { primera: false }
+    // Sin presentación: se mete en el saludo.
+    expect(n('¡Hola, Ana! Cuéntame, ¿en qué zona está tu terreno?', '321', primera)).toBe('¡Hola, Ana! Soy el asistente IA de 321. Cuéntame, ¿en qué zona está tu terreno?')
+    expect(n('Buenas tardes, ¿tienes terreno propio?', '321', primera)).toBe('¡Buenas tardes! Soy el asistente IA de 321. ¿tienes terreno propio?')
+    expect(n('¿Tienes terreno propio?', 'AiUDA', primera)).toBe('¡Hola! Soy el asistente IA de AiUDA. ¿Tienes terreno propio?')
+    // Formas secas → la buena.
+    for (const seca of ['Hola, soy una IA. ¿En qué te ayudo?', 'Hola, soy un bot. ¿En qué te ayudo?', 'Hola, soy el asistente con inteligencia artificial de 321. ¿En qué te ayudo?', 'Hola, soy el asistente de IA de 321. ¿En qué te ayudo?', 'Hola, soy un asistente virtual. ¿En qué te ayudo?']) {
+      const r = n(seca, '321', primera)
+      expect(r).toMatch(/Soy el asistente IA de 321/i)
+      expect(r).not.toMatch(/soy una IA|soy un bot|inteligencia artificial|asistente virtual|asistente (?:de|con) IA/i)
+    }
+    // La firma vieja al final se quita y la presentación va en el saludo.
+    expect(n('Hola, ¿en qué zona sería?\n\n— Asistente con inteligencia artificial de 321', '321', primera)).toBe('¡Hola! Soy el asistente IA de 321. ¿en qué zona sería?')
+    // Una sola vez: si ya se presentó en la conversación, no se repite.
+    expect(n('Soy el asistente IA de 321. ¿Ya tienes los papeles del terreno?', '321', despues)).toBe('¿Ya tienes los papeles del terreno?')
+    expect(n('¡Hola! Soy el asistente IA de 321, cuéntame qué buscas. Soy el asistente IA de 321.', '321', primera)).toBe('¡Hola! Soy el asistente IA de 321, cuéntame qué buscas.')
+    // Hablar de la IA como producto (AiUDA) no se toca.
+    expect(n('Tu iAgente responde con IA las 24 horas.', 'AiUDA', despues)).toBe('Tu iAgente responde con IA las 24 horas.')
+    // La instrucción pide la frase exacta y prohíbe las secas.
+    expect(instruccionPresentacionIA('321')).toContain('«Soy el asistente IA de 321»')
   })
 })

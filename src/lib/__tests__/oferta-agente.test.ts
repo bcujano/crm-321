@@ -268,6 +268,7 @@ describe('reglas de voz y plazos (fuera de la oferta también)', () => {
     expect(reglasDeVoz('Hola, soy el asistente de IA de 321 y te ayudo con tu proyecto.').texto).toBe('Hola, soy el asistente de IA de 321 y te ayudo con tu proyecto.')
     expect(reglasDeVoz('Te escribe el asistente con inteligencia artificial de 321.').texto).toBe('Te escribe el asistente con inteligencia artificial de 321.')
     expect(reglasDeVoz('Soy una IA.').texto).toBe('Soy una IA.')
+    expect(reglasDeVoz('¡Hola! Soy el asistente IA de 321, cuéntame qué buscas.').texto).toBe('¡Hola! Soy el asistente IA de 321, cuéntame qué buscas.')
     expect(reglasDeVoz('— Asistente con inteligencia artificial de 321 Soluciones Inmobiliarias').texto).toBe('— Asistente con inteligencia artificial de 321 Soluciones Inmobiliarias')
     expect(reglasDeVoz('Diseñamos tu casa con IA y planos en 48 horas.').texto).toBe('Diseñamos tu casa con sistema propio y planos en 48 horas.')
     expect(reglasDeVoz('Soy el asistente de IA de 321. Usamos una inteligencia artificial para cotizar.').texto).toBe('Soy el asistente de IA de 321. Usamos nuestro sistema propio para cotizar.')

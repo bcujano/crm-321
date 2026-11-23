@@ -4,6 +4,22 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-23 (2) — Presentación única «Soy el asistente IA de {marca}» en todos los agentes (orden de Byron vía dirección)
+
+- Byron: «ningún agente se presenta como IA así seco, debe ser más sutil, tipo soy el asistente IA de blablabla».
+- `lib/aviso-ia.ts`: `presentacionIA(marca)` = «Soy el asistente IA de {marca}» (marca de la ficha o de `NEXT_PUBLIC_EMPRESA_MARCA`, nunca
+  escrita en el código). `instruccionPresentacionIA` pide esa frase EXACTA metida en el saludo y prohíbe «soy una IA», «soy un bot»,
+  «inteligencia artificial» y «asistente virtual».
+- **Control fijo `normalizarPresentacionIA(texto, marca, { primera })` en CADA respuesta de agente** (`avisarSiToca`: WhatsApp 321 vía
+  supervisor, AiUDA/Academy, setter de IG/FB; `meta/responder`: comentarios y privados de 321, Byron y AiUDA): formas secas → la buena;
+  sin presentación en el primer mensaje → se mete en el saludo («¡Hola, Ana! Soy el asistente IA de 321. …»); en los siguientes se quita
+  (una sola vez); la firma vieja «— Asistente con inteligencia artificial de …» ya no sale. Hablar de la IA como producto no se toca.
+  `reglasDeVoz` protege «asistente IA de …». Pruebas en `ia-chat.test.ts` y `oferta-agente.test.ts`.
+- Ejemplo (el caso real del 23-nov, docs/43 §8): el modelo escribe «¡Hola! Soy el asistente de IA de 321: en 321 trabajamos con IA…» →
+  sale «¡Hola! Soy el asistente IA de 321: en 321 trabajamos con sistema propio y yo te atiendo… ¿Ya tienes terreno propio?».
+- Fuera de este cambio: el agente de clientes de n8n escribe su texto y el control se aplica en el supervisor; las respuestas fijas por
+  palabra clave (`meta/palabra-clave`) no presentan al asistente.
+
 ## 2026-11-23 — `reglasDeVoz` ya no cambia la presentación del asistente como IA
 
 - Caso real (docs/43 §8, 2bec2646): el setter de 321 respondió por DM de Instagram «Soy el asistente de sistema propio de 321…». La regla

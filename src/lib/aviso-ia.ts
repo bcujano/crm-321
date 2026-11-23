@@ -2,30 +2,75 @@
 // estamos a la vanguardia, soy el asistente IA de la empresa; mi objetivo contigo es saber si estás en etapa de darnos tu dinero y si
 // nosotros somos la opción correcta… No quiero que sea una plantilla». Dos capas:
 // 1. `instruccionPresentacionIA`: en el primer mensaje de cada conversación el agente recibe QUÉ comunicar y lo dice con sus palabras.
-// 2. Respaldo fijo (`avisarSiToca`): si esa primera respuesta no dice que es una IA, se agrega una firma corta al final.
+// 2. Control fijo (`avisarSiToca` → `normalizarPresentacionIA`): «Soy el asistente IA de {marca}» metido en el saludo, una sola vez;
+//    las formas secas («soy una IA», «soy un bot», «inteligencia artificial») nunca salen (Byron, 23-nov).
 // La primera respuesta = la primera a esa persona por ese canal, o la primera tras 30 días sin hablar.
 // Nunca en mensajes escritos por una persona ni en seguimientos programados (esos no son el inicio de una conversación).
 import { getServiceClient } from '@/lib/supabase'
 
 const VIGENCIA_DIAS = 30
 
-/** Qué debe comunicar el primer mensaje. No es un texto fijo: el modelo lo dice a su manera, en el tono de la persona. */
-export function instruccionPresentacionIA(marca: string) {
-  return `PRIMER MENSAJE DE ESTA CONVERSACIÓN (obligatorio en esta respuesta): preséntate como el asistente de inteligencia artificial (IA) de ${marca}. Con tus propias palabras, adaptado al tono de la persona y a lo que escribió, sin plantilla, transmite esta idea: en ${marca} estamos a la vanguardia y por eso le atiende su asistente con IA; tu objetivo es entender si está en etapa de invertir en su idea, proyecto o empresa, y si ${marca} es la opción correcta para eso. Dilo directo, con respeto y con naturalidad: sin pedir disculpas, sin sonar a robot, sin asustar y sin sonar agresivo con el dinero. No copies frases de esta instrucción (ni «estamos a la vanguardia y por eso te atiendo yo» ni «etapa de invertir» tal cual): cada vez dilo distinto, como lo diría una persona, conectado con lo que la persona escribió. Una o dos frases, y en la misma respuesta atiende lo que escribió. Las palabras «IA» o «inteligencia artificial» (o «AI» si la persona escribe en inglés) deben aparecer.`
+/** La única presentación permitida (Byron, 23-nov: «ningún agente se presenta como IA así seco, debe ser más sutil, tipo soy el asistente
+ *  IA de blablabla»). `marca` sale de la ficha de la marca o de la variable de entorno, nunca escrita aquí. */
+export function presentacionIA(marca: string) {
+  return `Soy el asistente IA de ${marca}`
 }
 
-/** ¿La respuesta ya dice que es una IA? */
+/** Qué debe hacer el primer mensaje. La presentación es una frase fija metida en el saludo; lo demás, con sus palabras. */
+export function instruccionPresentacionIA(marca: string) {
+  return `PRIMER MENSAJE DE ESTA CONVERSACIÓN (obligatorio en esta respuesta): empieza con el saludo y, en esa misma frase, preséntate EXACTAMENTE así: «${presentacionIA(marca)}». Ejemplo de forma: «¡Hola! ${presentacionIA(marca)}, cuéntame…». Una sola vez, dentro del saludo, nunca como mensaje o frase suelta. NUNCA digas «soy una IA», «soy un bot», «inteligencia artificial» ni «asistente virtual». Después, con tus propias palabras y en el tono de la persona, deja claro tu objetivo (entender si está en etapa de invertir en su idea, proyecto o empresa y si ${marca} es la opción correcta), sin plantilla, sin asustar y sin sonar agresivo con el dinero, y atiende lo que escribió.`
+}
+
+/** ¿La respuesta ya dice que es una IA (en cualquier forma)? */
 export const DICE_IA = /(^|[^\p{L}])(IA|I\.A\.|AI|[Ii]nteligencia [Aa]rtificial|[Aa]rtificial [Ii]ntelligence)(?![\p{L}])/u
 
-/** La firma que se agrega. `marca` es el nombre corto (321, AiUDA). */
-export function firmaIA(marca: string) {
-  return `— Asistente con inteligencia artificial de ${marca}`
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+// Formas secas o largas de presentarse que nunca salen: se reescriben a la presentación buena.
+const FIRMA_VIEJA = /\n*\s*—\s*Asistente (?:con|de) (?:inteligencia artificial|IA) de [^\n]+\s*$/i
+const SOY_SECO = /\b[Ss]oy\s+(?:una|un|tu)\s+(?:IA|I\.A\.|inteligencia\s+artificial|bot|chatbot|robot|asistente\s+virtual)(?![\p{L}])(?:\s+de\s+[^\s,.!?]+)?/gu
+const ASISTENTE_LARGO = /\b(el\s+|un\s+|tu\s+)?asistente\s+(?:virtual\s+)?(?:de|con)\s+(?:la\s+)?(?:inteligencia\s+artificial|IA)(?![\p{L}])(?:\s*\((?:IA|AI)\))?/giu
+const PALABRA_SALUDO = String.raw`¡?\s*(?:hola|buen(?:os|as)\s+(?:d[ií]as|tardes|noches)|qu[eé]\s+tal|saludos)(?![\p{L}])`
+// Saludo completo hasta el primer «!» o «.» («¡Hola, Ana!»); si no, solo la palabra del saludo y su coma («Buenas tardes,»).
+const SALUDO_LARGO = new RegExp(String.raw`^(${PALABRA_SALUDO}[^.!?¿\n]{0,40}[!.])(\s*)`, 'iu')
+const SALUDO_CORTO = new RegExp(String.raw`^(${PALABRA_SALUDO}),?(\s*)`, 'iu')
+
+/**
+ * Control fijo de la presentación como IA. Siempre: reescribe las formas secas («soy una IA», «soy un bot», «asistente con inteligencia
+ * artificial»…) a «Soy el asistente IA de {marca}» y deja la presentación una sola vez. Si `primera` (inicio de la conversación) y no se
+ * presentó, la mete en el saludo. Si no es la primera, la quita (va una sola vez por conversación).
+ */
+export function normalizarPresentacionIA(texto: string, marca: string, o: { primera: boolean }): string {
+  let t = String(texto || '').replace(FIRMA_VIEJA, '').trim()
+  if (!t) return t
+  const frase = presentacionIA(marca)
+  t = t.replace(SOY_SECO, (m) => (m[0] === 's' ? frase[0].toLowerCase() + frase.slice(1) : frase)).replace(ASISTENTE_LARGO, (_m, art: string | undefined) => `${art || ''}asistente IA`)
+  // «asistente IA» sin la marca → con la marca.
+  t = t.replace(/\b(asistente IA)(?!\s+de\b)/g, `$1 de ${marca}`)
+  const PRES = new RegExp(`\\s*(?:[Ss]oy|[Tt]e (?:escribe|habla|atiende)|[Ee]s)\\s+(?:el|tu)\\s+asistente IA de ${esc(marca)}[,.]?`, 'g')
+  const yaEsta = new RegExp(`asistente IA de ${esc(marca)}`, 'i').test(t)
+  if (!o.primera) {
+    // Ya se presentó antes en esta conversación: no se repite.
+    const sin = t.replace(PRES, '').replace(/^[,.\s]+/, '').replace(/([!¡?¿])\s*[,.]\s*/g, '$1 ').replace(/\s{2,}/g, ' ').trim()
+    return sin || t
+  }
+  if (yaEsta) {
+    // Una sola vez: se conserva la primera aparición.
+    let visto = false
+    return t.replace(PRES, (m) => { if (visto) return ''; visto = true; return m }).replace(/\s{2,}/g, ' ').trim()
+  }
+  const s = SALUDO_LARGO.exec(t) || SALUDO_CORTO.exec(t)
+  if (s) {
+    const saludo = s[1].replace(/[.,]$/, '').trim()
+    const conAbre = /^¡/.test(saludo) ? saludo : `¡${saludo}`
+    const conCierra = /!$/.test(conAbre) ? conAbre : `${conAbre}!`
+    return `${conCierra} ${frase}. ${t.slice(s[0].length)}`.replace(/\s{2,}/g, ' ').trim()
+  }
+  return `¡Hola! ${frase}. ${t}`
 }
 
+/** Compatibilidad: primer mensaje con la presentación buena. */
 export function conFirmaIA(texto: string, marca: string) {
-  const t = texto.trim()
-  if (!t || DICE_IA.test(t)) return t
-  return `${t}\n\n${firmaIA(marca)}`
+  return normalizarPresentacionIA(texto, marca, { primera: true })
 }
 
 /** Clave estable de la persona en un canal: el lead si existe, si no los últimos 9 dígitos del teléfono o el id de la red. */
@@ -50,11 +95,11 @@ export async function anotarAvisoIA(canal: string, clave: string | null) {
   await getServiceClient().from('trazas').insert({ entidad: 'aviso_ia', entidad_id: clave, evento: canal, actor: 'sistema', detalle: {} }).then(() => undefined, () => undefined)
 }
 
-/** Respaldo: si toca y la respuesta no dijo que es una IA, agrega la firma. Anota el aviso. Devuelve el texto final. */
+/** Control fijo en CADA respuesta de un agente: presentación buena al iniciar la conversación (y se anota), nunca formas secas ni repetida. */
 export async function avisarSiToca(texto: string, o: { canal: string; marca: string; leadId?: string | null; telefono?: string | null; deId?: string | null; probar?: boolean }) {
   if (!texto.trim()) return texto
   const clave = clavePersona(o)
-  if (!(await tocaAvisoIA(o.canal, clave).catch(() => true))) return texto
-  if (!o.probar) await anotarAvisoIA(o.canal, clave)
-  return conFirmaIA(texto, o.marca)
+  const primera = await tocaAvisoIA(o.canal, clave).catch(() => true)
+  if (primera && !o.probar) await anotarAvisoIA(o.canal, clave)
+  return normalizarPresentacionIA(texto, o.marca, { primera })
 }
