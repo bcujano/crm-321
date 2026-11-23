@@ -80,7 +80,8 @@ export async function POST(request: NextRequest) {
   const pedido = (par as { entregable?: Entregable }).entregable
   const resuelto = recursos.length ? resolverRecurso(recursos, { recursoId: par.recurso_id, palabra, entregableId: pedido?.id, marcaId: par.marca_id }) : null
   const rec = resuelto?.recurso
-  const entregableDePieza = rec ? entregableDeRecurso(rec, rec.entregable_id ? await listarEntregables(db) : []) || undefined : pedido
+  // Lo que entrega el recurso; si el recurso no tiene enlace (reunión, diagnóstico por conversación), lo que prometía la pieza (como hasta hoy)
+  const entregableDePieza = (rec ? entregableDeRecurso(rec, rec.entregable_id ? await listarEntregables(db) : []) || undefined : undefined) || pedido
   // Las preguntas van antes del enlace: en 321 el agente de redes las hace en el privado y entrega después (plan estratégico §5).
   const retener = !!rec && atiendeElAgente && rec.entrega_tras_preguntas && rec.preguntas.length > 0
   const entregable = retener || (atiendeElAgente && entregableDePieza?.tipo === 'whatsapp') ? undefined : entregableDePieza
@@ -88,7 +89,8 @@ export async function POST(request: NextRequest) {
   // «regalo», «guía», «te envío»…) y no hay entregable, NO se inventa: se responde el comentario y se avisa a Byron para que él lo mande.
   const sinEntregableQuePromete = !rec && !entregableDePieza && prometeAlgo(caption || par.tema)
   const publicaRecurso = rec?.respuesta_publica && !textoInterno(rec.respuesta_publica) ? rec.respuesta_publica : ''
-  let respuesta = sinEntregableQuePromete ? '¡Hola! Ya te escribo por mensaje directo 🙌' : publicaRecurso || (par.respuesta_comentario && !textoInterno(par.respuesta_comentario) && !(atiendeElAgente && mandaAWhatsapp(par.respuesta_comentario)) ? par.respuesta_comentario : def.respuesta)
+  // Textos (2026-11-22, «lo que ya funciona sigue activo»): los de la pieza, aprobados con ella, mandan; el recurso reemplaza al texto por defecto
+  let respuesta = sinEntregableQuePromete ? '¡Hola! Ya te escribo por mensaje directo 🙌' : (par.respuesta_comentario && !textoInterno(par.respuesta_comentario) && !(atiendeElAgente && mandaAWhatsapp(par.respuesta_comentario)) ? par.respuesta_comentario : publicaRecurso || def.respuesta)
   // Atribución: el enlace del DM lleva el código de la pieza (WhatsApp «(Ref: …)», páginas con utm). Los archivos no: su enlace firmado no se modifica.
   const conCodigo = (e: Entregable): Entregable => {
     const c = par.codigo_pieza
@@ -98,7 +100,7 @@ export async function POST(request: NextRequest) {
   // Un privado de la pieza que trae texto de trabajo (encargo, gancho…) no sale: va el de por defecto
   // Y en 321 tampoco uno que mande a WhatsApp o anuncie «te atiendo por aquí»: el agente atiende y ya.
   const dmRecurso = rec?.mensaje_privado && !textoInterno(rec.mensaje_privado) && !(atiendeElAgente && mandaAWhatsapp(rec.mensaje_privado)) ? rec.mensaje_privado : ''
-  const dmBase = dmRecurso || (par.mensaje_dm && !textoInterno(par.mensaje_dm) && !(atiendeElAgente && mandaAWhatsapp(par.mensaje_dm)) ? par.mensaje_dm : def.dm)
+  const dmBase = (par.mensaje_dm && !textoInterno(par.mensaje_dm) && !(atiendeElAgente && mandaAWhatsapp(par.mensaje_dm)) ? par.mensaje_dm : '') || dmRecurso || def.dm
   let mensajeDm = sinEntregableQuePromete ? '' : entregable ? dmConEnlace(entregable.url !== conCodigo(entregable).url ? dmBase.split(entregable.url).join(conCodigo(entregable).url) : dmBase, conCodigo(entregable)) : dmBase
   // Sin perder a la persona: quién comentó (id de su red) y su código personal en el WhatsApp del mensaje privado.
   const deLead = conLead && !esMarcaAcademy(par.marca)

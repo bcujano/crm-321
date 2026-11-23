@@ -5,7 +5,7 @@ import { listarEntregables } from '@/lib/entregables'
 import { aplicarMarca, type Linea } from '@/lib/marketing/marcas'
 import { generarCodigo, tipoDeParametros } from '@/lib/marketing/atribucion'
 import { destinoDe, permitidaEn } from '@/lib/marketing/destino-referencia'
-import { entregableDeRecurso, listarRecursos, palabrasDeMarca } from '@/lib/marketing/recursos'
+import { entregableDeRecurso, listarRecursos, palabrasParaPieza } from '@/lib/marketing/recursos'
 
 export const MOTORES_FABRICA = ['hyperframes', 'remotion', 'carrusel']
 export const esDeFabrica = (p: { motor_imagen?: unknown }) => MOTORES_FABRICA.includes(String(p.motor_imagen || ''))
@@ -39,8 +39,10 @@ export async function prepararParaFabrica(db: Db, parametros: Record<string, unk
     const elegido = parametros.recurso_id ? recursos.find((r) => r.id === parametros.recurso_id) : undefined
     if (parametros.recurso_id && !elegido) return 'Ese recurso no está aprobado en el catálogo (Marketing → Recursos)'
     if (elegido && elegido.marcas.length && !elegido.marcas.includes(String(parametros.marca_id))) return `La palabra ${elegido.palabra} no es de esta marca: elige un recurso de su marca`
-    const palabras = elegido ? palabrasDeMarca([elegido], null) : palabrasDeMarca(recursos, String(parametros.marca_id || ''))
-    if (palabras.length) parametros.palabras_permitidas = palabras.map((x) => ({ palabra: x.palabra, destino: x.destino }))
+    const captar = !parametros.intencion || parametros.intencion === 'captar'
+    if (elegido && !captar) return `Esta pieza es para ${String(parametros.intencion)}: no lleva palabra clave. Quita el recurso o hazla para Captar.`
+    const palabras = palabrasParaPieza(recursos, parametros)
+    if (palabras) parametros.palabras_permitidas = palabras.map((x) => ({ palabra: x.palabra, destino: x.destino }))
     if (elegido) {
       parametros.palabra_clave = elegido.palabra
       const e = entregableDeRecurso(elegido, Array.isArray(parametros.entregables) ? parametros.entregables as never : [])

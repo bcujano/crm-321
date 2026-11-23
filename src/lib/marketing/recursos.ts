@@ -88,6 +88,27 @@ export function palabrasDeMarca(recursos: Recurso[], marcaId: string | null | un
     .map((r) => ({ palabra: r.palabra, destino: r.nombre, entregable: r.nombre, recurso_id: r.id }))
 }
 
+/**
+ * Las palabras que una pieza de fábrica puede pedir según el catálogo aprobado, o null = no se toca lo que trae la pieza.
+ *  · Una pieza con intención que no es «captar» no lleva palabra (dirección 2026-11-20): null.
+ *  · Con un recurso elegido: solo esa palabra (si está aprobado).
+ *  · Con una palabra ya asignada por su línea (`palabra_asignada`, producción continua): solo esa, si es de una oferta aprobada; si no, null
+ *    (la producción decide, como hasta hoy).
+ *  · Sin nada de eso: las aprobadas de su marca (o null si no hay).
+ * El motor (postpro motor/estudio_local._palabras_del_catalogo) aplica la misma regla al hacer la pieza.
+ */
+export function palabrasParaPieza(recursos: Recurso[], p: { intencion?: unknown; recurso_id?: unknown; palabra_asignada?: unknown; marca_id?: unknown }): PalabraDestino[] | null {
+  if (typeof p.intencion === 'string' && p.intencion && p.intencion !== 'captar') return null
+  const aprobados = recursos.filter((r) => r.estado === 'aprobado')
+  if (p.recurso_id) { const r = aprobados.find((x) => x.id === p.recurso_id); return r ? palabrasDeMarca([r], null) : null }
+  if (p.palabra_asignada) {
+    const r = resolverRecurso(aprobados, { palabra: String(p.palabra_asignada), marcaId: p.marca_id ? String(p.marca_id) : null })
+    return r && r.via !== 'mismo entregable' ? palabrasDeMarca([r.recurso], null) : null
+  }
+  const deMarca = palabrasDeMarca(aprobados, p.marca_id ? String(p.marca_id) : null)
+  return deMarca.length ? deMarca : null
+}
+
 /** Lo que falta para usar el recurso (aprobar) y los choques con otros. Vacío = se puede aprobar. */
 export function problemasDe(r: Partial<Recurso>, todos: Recurso[], op: { paraAprobar?: boolean } = {}): string[] {
   const out: string[] = []
