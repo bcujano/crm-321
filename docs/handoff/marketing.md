@@ -81,6 +81,22 @@ se la pasa dirección a Byron. Las 6 que ya corrían: activadas (arriba).
 - Las dos historias de prueba quedan publicadas en la página (orden de Byron: no borrarlas). Un video de historia huérfano del primer intento caduca solo.
 - Falta solo comprobar la primera historia de video que salga por el publicador programado (la de la prueba terminó a mano el último paso, ya corregido en el código). Si falla, el error exacto queda en la ficha de la pieza.
 
+## §0.58 · 2026-11-23 — Clips de SpaceX rehechos y 5 reels del tema (orden de dirección con el «dale» de Byron; LEER si tocas clipping o Generar)
+
+- **Clips:** pedido nuevo `93561ea3` (10 clips, @aiuda.ia, `aprobacion_manual`). Palabra **DIAGNOSTICO** (oferta aprobada «Diagnóstico gratis
+  de tu negocio», línea Sistemas IA a medida, con su `recurso_id` para atribuir). Derechos con nota: video ajeno, «dale» vía dirección.
+- **Motor (postpro `61bad68`):** el texto de cada clip de un video ajeno lleva «Video original: <canal> · <enlace>». Sin palabra aprobada
+  no hay «Comenta» ni en el texto ni en el video. Pruebas: 19, 0 fallas.
+- **CRM (`d1e4ff57`):** la palabra de los clips sale de las ofertas aprobadas de «Líneas y ofertas» (`clipping.palabrasDeMarca`; sin matriz,
+  la ficha). Se puede pedir «sin palabra», y el clip sale para Guardar. Antes la sacaba de la ficha, y por eso los clips de SpaceX
+  llevaron SISTEMA, que es la palabra de Byron. Yapping sigue leyendo la ficha (pendiente).
+- **Generar con material:** `generarDesdeLinea` acepta `material` (tema con sus ideas y fuentes). Cada pieza del lote toma una idea
+  distinta, con la voz del estilo, sin copiar, y cada dato con su fuente. Por ahora solo por la API (`/api/marketing/recursos`, acción
+  `generar`); el botón aún no tiene el campo.
+- **Reels:** 5 de AiUDA sobre el video (fuente: ConquerAI, con el minuto). Para la línea Sistemas (DIAGNOSTICO): «de 3–5 a 50 agentes»,
+  «el agente comprueba su trabajo» y «orden y reglas fijas». Para Academy (ASISTENTE): «comprueba su trabajo» y «agentes que examinan
+  a otros». Entraron 2 (`d4489034`, `8c41c9b9`). Los otros 3 esperan cupo en la cola de la PC (tope 30) y se encargan solos.
+
 ## Para dirección · Clipping, Yapping y Viralidad (2026-11-22)
 
 **Estado de los clips de «Así usa la IA una ingeniera de SpaceX»:** 10 clips hechos en el estudio (video de 11 min de un canal
