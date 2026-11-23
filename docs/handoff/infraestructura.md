@@ -163,7 +163,7 @@ calidad sin probar. Lo demás (Biblioteca y guardados) queda en US$ 0 con la Par
    `guardados-instagram-diario` debe seguir encendida.
 2. **Biblioteca de anuncios:** del 20 al 22-nov el estudio no guardó nada: Meta empezó a responder 403 a la página aunque sí trae los
    anuncios, y el estudio lo tomaba como bloqueo. Arreglado en postpro 03696f7 (probado: «departamentos Quito» en EC, 12 anuncios). Entra
-   con el reinicio que hace la sesión de clipping. **La tarea de Claude `radar-explorar-cuentas-y-anuncios` sigue encendida y es la que
+   con el reinicio de la sesión de clipping: **en el estudio desde el 22-nov 21:11:46** (carpeta en 70daa48). **La tarea de Claude `radar-explorar-cuentas-y-anuncios` sigue encendida y es la que
    llenó el Radar esos días: no apagar su parte de anuncios hasta que el Radar muestre «Biblioteca de anuncios: al día» dos días seguidos.**
 3. **Parte 3 cerrada** por decisión de Byron (la API solo como respaldo del plan). Opcional: bajar el tope mensual de la nube
    (`automatizaciones.estudio_reels.tope_mes_usd`, hoy 50) en Panel de Control → Automatizaciones.
