@@ -13,9 +13,10 @@ Byron, vía dirección: «en mi sistema [el tablero de decisiones] debe estar en
 - **sql/116 aplicada**: las 25 ofertas quedaron colgadas de su línea (`scripts/lineas-ofertas-2026-11-22.mts --lineas --aplicar
   --solo-activar`, sin reescribir textos). Ninguna oferta sin línea. Líneas y ofertas ya lee de las tablas (fuente «matriz»): 321 tiene
   6 líneas, Byron 3 y AiUDA 4, cada una con su mezcla.
-- **Para dirección**: las líneas Inversionistas, Administración y Airbnb, y Construcción y servicios (321) siguen en «propuesta», aunque
-  sus ofertas (RETORNO, RENTA, PRESUPUESTO) ya están activas. Se aprueban con un toque en la pantalla. La línea Ebooks de AiUDA está
-  activa sin oferta aprobada (GUIA espera la decisión #23).
+- **Líneas de 321 activas** (dirección, 2026-11-23: «una oferta activa en una línea en propuesta no tiene sentido»): Inversionistas (15 %),
+  Administración y Airbnb (10 %) y Construcción y servicios (10 %) pasaron a «activa» con los pesos de la matriz. Las 6 líneas de 321
+  están activas y suman 100 %.
+- **Ebooks de AiUDA queda como está** (activa, sin oferta aprobada) hasta la decisión #23 (GUIA).
 
 ## 2026-11-23 · Palabras coherentes: ofertas activas, recursos construidos y palabras retiradas (LEER si tocas palabras, ofertas o la cola)
 «Dale» de Byron, vía dirección: «coherente con el contenido y recurso».
