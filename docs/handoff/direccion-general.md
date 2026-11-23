@@ -10,6 +10,142 @@
 
 ---
 
+## 2026-11-22 (3) — Órdenes: «Líneas y ofertas», la matriz única de la fábrica, y palabras clave sin cruces
+
+**Byron:** «necesito esas tablas/matrices de lo que establecemos como líneas y contenido en mi sistema. La idea es que desde ahí pueda
+mandar a generar contenido… no quiero que sea una herramienta extra, quiero que sea utilidad para toda la fábrica de contenido, y que
+pueda editar para agregar o eliminar líneas, ofertas, etc., y con eso trabaja la fábrica. Asegúrate de que las palabras clave no se
+crucen; si tienes palabras clave ya usadas que deberían establecerse desde hoy, debes borrar las viejas y vamos bien coherentes palabras
+clave → pieza → recurso/regalo». Y: «necesito hablar solo contigo» (regla 12 nueva en `CLAUDE.md`).
+
+### Lo que encontré (2026-11-22, lectura de la base)
+- **Hoy hay tres lugares para las palabras, y se contradicen (rompe la regla E):**
+  1. `marketing_recursos` (SQL 114, Marketing → Recursos): 20 recursos con palabra única, regalo, mensaje privado, preguntas y producto.
+     **Los 20 siguen en «propuesta»: ninguno está activo.**
+  2. La ficha de cada marca, `contenido.produccion.lineas_negocio[].palabras`: las líneas del 22-nov (c78fc82f).
+  3. La ficha de cada marca, `contenido.produccion.palabras_clave`: la lista vieja (321: CASA, SUITE, TERRENO; Byron: KIT, SISTEMA;
+     AiUDA: KIT, SISTEMA).
+- **Cruces:**
+  - **SOCIO** está en 321 (inversionistas) y en Byron (socios). También es palabra vieja del recurso INVERSIONISTAS.
+  - **SISTEMA** está en Byron y en AiUDA, que comparten número de WhatsApp.
+  - **KIT** está en Byron y en AiUDA. En la cola hay 19 piezas de Byron con KIT, aunque el kit no es línea de Byron.
+  - **OBRA** es de 321 (construcción) y de Byron (recurso «arrancar la obra»).
+  - **TERRENO** es de cargotectura en la ficha y de aportantes en Recursos.
+  - **DIAGNOSTICO** es palabra principal de AiUDA y a la vez palabra vieja de SISTEMA.
+  - **IDEAS** (línea de Byron) y **LANZAMIENTO** (recurso con página) son el mismo regalo con dos palabras.
+- **Palabras improvisadas:** desde el 1-nov se publicaron más de 200 palabras distintas, casi todas usadas una vez. Ejemplos: SIFÓN,
+  CANGREJERA, NIEVE, ESPÍA.
+  - **En la cola de 321** hay 12 piezas con palabras sueltas, como CABAÑA, MARGEN, HUMEDAD y SUEGRA.
+  - **En la cola de AiUDA hay 30 piezas con KIT**, por encima del tope del 40 %.
+- **Lo publicado no se rompe al limpiar:** la respuesta a comentarios contesta con el privado de cada pieza
+  (`/api/meta/palabra-clave`), así que las piezas viejas siguen respondiendo lo suyo.
+
+### La matriz propuesta (se carga como PROPUESTA; Byron la edita y la aprueba en la pantalla)
+Regla: **una palabra = un regalo = una línea = una marca.** Ninguna palabra se repite entre las tres marcas, ni como principal ni como
+palabra vieja. Cada palabra vieja apunta a una sola palabra nueva.
+
+**321** (WhatsApp 593963970078) · 20 piezas al día
+
+| Línea | Peso | A quién | Regalo (lo que se entrega) | Palabra | Palabras viejas que apuntan aquí | Termina en | Estado |
+|---|---|---|---|---|---|---|---|
+| Cargotectura de lujo | 30 % | Dueños de terreno, ecuatorianos afuera, playa | a) Ebook «Construye tu casa con contenedores en Ecuador» | **CASA** | ECUADOR, CONTENEDOR | Reserva de cargotectura | Ebook existe |
+| | | | b) Qué casa te cabe en tu terreno y cuánto cuesta | **PRECIO** | TERRENO, AIRBNB, SUITE, GLAMPING, PLANOS, PLANO | Cotización y reserva | Falta tu «dale» al privado (era el de PLANOS) |
+| Aportantes de terreno | 20 % | Dueños de terreno parado en Quito y valles | Revisión de qué se construye en tu terreno y cómo te pagan si te asocias (videollamada de 20 min) | **POTENCIAL** | APORTE, LOTE, PREDIO, PARADO | Aporte a un proyecto de 321 | Activa |
+| Inversionistas | 15 % | Gente con capital | Números de un proyecto real: cabaña Airbnb en Olón, 14,85 % y 16,09 % al año, con fuentes (Plan estratégico, bc343ba9) | **RETORNO** (antes SOCIO, que chocaba con Byron) | INVERSIÓN, LIQUIDEZ | Inversión en proyecto de 321 | Falta tu «dale» al privado |
+| Captación | 15 % | Quien vende o arrienda | Estimación de valor gratis | **VALOR** | — | Venta o arriendo con exclusiva | Activa |
+| Administración y Airbnb | 10 % | Depto vacío o mal arrendado | Cuánto facturaría en Airbnb, con datos públicos y fuente | **RENTA** | ARRIENDO, OCUPACIÓN, ANFITRIÓN | Administración (30 %) | Falta tu «dale». **Sin dato de Quito y valles**: solo zonas con fuente |
+| Construcción y servicios | 10 % | Va a construir o remodelar | Qué revisar antes de construir → presupuesto en 72 h | **PRESUPUESTO** (antes OBRA, que chocaba con Byron) | REMODELA | Construcción, diseño, crédito acompañado | Falta tu «dale» |
+
+**Byron** (WhatsApp 593985663057, el mismo de AiUDA) · 11 al día
+
+| Línea | Peso | A quién | Regalo | Palabra | Palabras viejas | Termina en | Estado |
+|---|---|---|---|---|---|---|---|
+| Sistemas IA para constructoras e inmobiliarias | 40 % | Dueños de constructora o inmobiliaria | Diagnóstico del área comercial (página /byroncujano/regalo-diagnostico, responde 200) | **SISTEMA** | SINEXCEL, SEGUIMIENTO | CRM IA · Básico ($3.500 + $250 en el catálogo; el plan decía $150: hay que corregir uno de los dos) | Página existe |
+| Desarrollo inmobiliario | 35 % | Quien desarrolla o quiere empezar | Plan de lanzamiento en 30 días + 30 ideas de contenido | **LANZAMIENTO** | IDEAS, PREVENTA | Mentoría de 90 días o factibilidad | Página existe |
+| | | | Estudio de mercado: 20 prompts | **MERCADO** | — | Ídem | Página existe |
+| | | | Lo que pide el banco para el crédito puente | **CREDITO** | PUENTE | Ídem | Página existe |
+| | | | Lista de control del anteproyecto | **ANTEPROYECTO** | CROQUIS, CABIDA | Ídem | Página existe |
+| | | | Lista para arrancar la obra | **OBRA** | ARRANQUE | Ídem | Página existe |
+| | | | Lista de entrega y cierre | **ENTREGA** | — | Ídem | Página existe |
+| | | | Guion de llamada para la preventa | **PROYECTO** | GUION | Proyecto con 321 | Página existe |
+| | | | Guion para presentar tu proyecto a inversionistas | **INVERSIONISTAS** | INVERSIONISTA | Mentoría | Página existe |
+| Socios de proyecto | 25 % | Inversionistas que buscan desarrollador | Las preguntas antes de poner tu dinero con un desarrollador | **PREGUNTAS** | FIDEICOMISO | Proyecto de 321 | **Falta la página** |
+Byron deja de usar **KIT** (es de AiUDA) y **SOCIO** (retirada: era ambigua entre marcas).
+
+**AiUDA** (WhatsApp 593985663057) · 14 al día
+
+| Línea | Peso | A quién | Regalo | Palabra | Palabras viejas | Termina en | Estado |
+|---|---|---|---|---|---|---|---|
+| Kit de reels | 35 % | Corredores inmobiliarios | 1 plantilla de reel gratis | **KIT** | REELS, VERTICAL | Kit de $25 | Activa |
+| Sistemas IA a medida | 30 % | Dueños de negocio (no inmobiliario) | Diagnóstico gratis | **DIAGNOSTICO** | IAGENTE | iAgente o CRM | Activa. Hoy usa la página de diagnóstico de Byron |
+| Academy | 20 % | Nivel básico de IA | Curso gratis «Tu primer asistente de WhatsApp» | **ASISTENTE** | AGENTE, WHATSAPP | Taller de Prompting | Curso existe |
+| | | | Curso gratis «Fichas que venden» | **FICHAS** | VITRINA, PRODUCTO, DETALLE | Ídem | Curso existe |
+| | | | Curso gratis «Responde a las 2 a. m.» | **MADRUGADA** | 2AM | Ídem | Curso existe |
+| | | | Curso gratis «Ordena tus clientes sin Excel» | **CLIENTES** | CUADERNO | Ídem | Curso existe |
+| | | | Taller de Prompting (pagado) | **PROMPTING** | TECLADO, DATOS, PROMPT | — | Curso existe |
+| Ebooks | 15 % | Aprenden solos | Ebook «Tu negocio con IA en 7 días» | **GUIA** | EBOOK | Ebook pagado | **Falta el enlace de entrega** |
+AiUDA deja de usar **SISTEMA**, que pasa a ser solo de Byron.
+
+**Mezcla de intenciones por cuenta.** Es la propuesta de Plan estratégico (38368a66), todavía sin el «dale» de Byron, y va en la misma
+pantalla:
+
+| Cuenta | Captar | Guardar | Conversar | Compartir | Seguir |
+|---|---|---|---|---|---|
+| 321 | 25 % | 35 % | 25 % | 10 % | 5 % |
+| Byron | 35 % | 15 % | 20 % | 5 % | 25 % |
+| AiUDA | 45 % | 20 % | 20 % | 5 % | 10 % |
+
+### ORDEN 1 → «Palabra clave única» (`local_257a6c61`, dueña de Marketing → Recursos)
+Convierte **Marketing → Recursos** en **«Líneas y ofertas»**: la matriz única de la fábrica. Es la misma pantalla, mejorada, no una
+herramienta nueva.
+1. **Un solo lugar.**
+   - Cada marca tiene sus líneas: nombre, público, peso %, encuesta de historias, estado.
+   - Cada línea tiene sus ofertas, que son las filas de `marketing_recursos` con su `linea`: palabra, regalo o entregable, privado,
+     preguntas, producto del catálogo que vende al final y estado.
+   - Cada marca tiene su mezcla de intenciones.
+   - Las líneas dejan de guardar palabras propias. `produccion.palabras_clave` y `lineas_negocio[].palabras` se retiran **después** de
+     que la fábrica lea de aquí (orden 2), para no dejarla ciega.
+   - Si hace falta migración: `node scripts/nuevo-sql.mjs`, y Byron la pega.
+2. **Se edita desde el CRM:** agregar, editar, archivar o borrar líneas y ofertas, cambiar pesos y mezcla.
+   - El sistema **no deja guardar una palabra que ya exista** en otra oferta de cualquier marca, ni como principal ni como palabra vieja.
+   - Avisa si los pesos de una marca no suman 100 % o si una línea pasa del 40 %.
+3. **Botón «Generar» en cada línea y en cada oferta:** elige cuántas piezas (reel, carrusel, historia) y la cuenta, y las manda a la
+   fábrica con su línea y su oferta. Las piezas llegan a «por aprobar» como siempre. Usa el mismo camino de encargos de la producción
+   continua; no se arma una fábrica aparte.
+4. **Una sola aprobación:**
+   - Byron aprueba cada oferta (palabra, privado y preguntas) desde ahí. Una oferta sin aprobar no pide palabra en ninguna pieza.
+   - Carga la matriz de arriba como **propuesta**: crea las ofertas que faltan (POTENCIAL, RETORNO, VALOR, RENTA, PRESUPUESTO, PRECIO,
+     KIT, DIAGNOSTICO, PREGUNTAS) y reasigna las palabras viejas según las tablas.
+   - Las líneas y ofertas que ya estaban activas en la producción (POTENCIAL, VALOR, KIT, DIAGNOSTICO, ASISTENTE, SISTEMA) quedan
+     activas tal como funcionan hoy.
+5. **Resultados al lado de cada línea y oferta:** piezas publicadas, alcance, comentarios con palabra, conversaciones, citas y ventas,
+   leídos de la atribución. Lleva su bloque `<Lecturas>` (qué línea subir o bajar el lunes) y `<Ayuda>` en cada término.
+6. Prueba con datos reales, tsc, build, sube a `main` y anota en tu HANDOFF.
+7. Avísame cuando esté la función de lectura, por ejemplo `lineasYOfertas(db, marcaId)`, para soltar la orden 2.
+
+### ORDEN 2 → CONTENIDO (`local_da0fa639`), cuando la orden 1 avise
+1. Producción continua, historias, fábrica y los paneles de reels y carruseles leen líneas, ofertas, pesos y mezcla **solo** de
+   «Líneas y ofertas». Al crear una pieza a mano se elige línea y oferta; no se escribe una palabra libre. Después se retiran
+   `palabras_clave` y `lineas_negocio[].palabras` de las fichas.
+2. **Limpieza de la cola** (todo lo no publicado):
+   - Si la pieza todavía no se genera, pásala a la palabra de su línea según la matriz, o déjala sin palabra si su oferta no está
+     aprobada.
+   - Si la pieza ya está hecha y su palabra no está en la matriz (por ejemplo las 19 de Byron con KIT, CABAÑA o MARGEN), corrige el texto
+     si la palabra solo va en el texto. Si va dentro del video, rehazla o cancélala con motivo y súmalas en tu informe.
+   - Respaldo antes y en lote (regla H).
+3. KIT en AiUDA baja al tope del 40 %.
+4. Ninguna pieza nueva pide una palabra fuera de la matriz. Agrega un control fijo en el camino, con prueba.
+
+### ORDEN 3 → Atribución (`local_b5207b78`)
+El tablero y la tabla por intención cortan también por **oferta** (palabra), no solo por línea. Le entrega a la orden 1 la función de
+resultados por línea y oferta.
+
+### Regla nueva para todas las sesiones (`CLAUDE.md`, punto 12)
+Nadie le pregunta a Byron. Las preguntas van a la sección «Para dirección» del HANDOFF propio y en un mensaje a DIRECTOR EJECUTIVO
+(`local_9f45e1a6`). Dirección junta todo y se lo lleva a Byron.
+
+---
+
 ## 2026-11-22 (2) — Decisión de Byron: ofertas por LÍNEA de negocio (aprobadas: «Sí, ordénalas»)
 
 Reemplaza el punto E de la sección siguiente. Byron corrigió: «321 es desarrollo inmobiliario en Quito y valles y cargotectura de lujo.

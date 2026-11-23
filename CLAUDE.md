@@ -56,6 +56,13 @@ local reiniciado por dos sesiones a la vez (una hora apagado). Para que no vuelv
     (pisados) y marcas de conflicto sin resolver. Si falla, el choque es real: se compara con la otra sesión, no se borra lo ajeno.
 11. **Nunca** `git reset --hard`, `git push --force`, `git checkout -- .` ni `git clean` sobre trabajo que no sea tuyo. Para alinearte con
     `main`: `git pull --rebase origin main` (o `git merge --ff-only origin/main` si no tienes nada propio).
+12. **Byron habla solo con dirección general** (Byron, 2026-11-22: «me estoy haciendo bolas con todas las sesiones y subsesiones que cada
+    una me pregunta cosas, necesito yo hablar solo contigo»). Ninguna sesión, subsesión ni rutina programada le pregunta nada a Byron ni le
+    pide aprobaciones directamente. Si necesitas una decisión, un «dale», un dato o una acción suya: (a) escríbelo en tu HANDOFF en una
+    sección «Para dirección» con lo que necesitas, las opciones y tu recomendación; (b) manda mensaje (SendMessage) a la sesión
+    **DIRECTOR EJECUTIVO** (`local_9f45e1a6-33ad-4dca-860a-4420b839101c`). Dirección lo junta con lo demás y se lo lleva a Byron. Mientras
+    esperas, sigue con lo que no depende de esa respuesta. Tu mensaje final de cada turno es un informe (qué hiciste, qué falta), sin
+    preguntas ni botones para Byron. Las órdenes de Byron te llegan por dirección (HANDOFF + mensaje).
 
 ## Reglas de producto que no se negocian
 
