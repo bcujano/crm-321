@@ -68,7 +68,7 @@ Byron, vía dirección: «en mi sistema [el tablero de decisiones] debe estar en
 - **Líneas de 321 activas** (dirección, 2026-11-23: «una oferta activa en una línea en propuesta no tiene sentido»): Inversionistas (15 %),
   Administración y Airbnb (10 %) y Construcción y servicios (10 %) pasaron a «activa» con los pesos de la matriz. Las 6 líneas de 321
   están activas y suman 100 %.
-- **Ebooks de AiUDA queda como está** (activa, sin oferta aprobada) hasta la decisión #23 (GUIA).
+- **Ebooks de AiUDA ya tiene oferta** (actualizado el 23-nov): GUIA quedó aprobada con su PDF (decisión #23, ver la sección «Ebook GUIA…»). Revisé la matriz: las 4 marcas salen sin avisos y las 16 líneas activas tienen su oferta aprobada.
 
 ## 2026-11-23 · Palabras coherentes: ofertas activas, recursos construidos y palabras retiradas (LEER si tocas palabras, ofertas o la cola)
 «Dale» de Byron, vía dirección: «coherente con el contenido y recurso».
