@@ -6,6 +6,7 @@ import { estimarCostoReel, TOPE_POR_DEFECTO, usd } from '@/lib/costo-reel'
 import { palabraDelTexto } from '@/lib/palabra-clave'
 import { motivoIntencion } from '@/lib/marketing/intencion'
 import { motivoSerie, serieAPorAprobar } from '@/lib/marketing/series'
+import { motivoPalabra } from '@/lib/marketing/palabra-matriz'
 import { dmConEnlace, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
@@ -468,6 +469,9 @@ export async function POST(request: NextRequest) {
         // Dirección 2026-11-21: ninguna «parte 1» suelta; la serie sale completa (lib/marketing/series.ts)
         const motivoSer = await motivoSerie(db, pz)
         if (motivoSer) return NextResponse.json({ error: motivoSer }, { status: 400 })
+        // Orden 2 de dirección (2026-11-23): solo palabras que son oferta aprobada de su marca en Líneas y ofertas
+        const motivoPal = piezaDeFabrica(pz) ? await motivoPalabra(db, pz) : null
+        if (motivoPal) return NextResponse.json({ error: motivoPal }, { status: 400 })
         // Con un recurso aprobado para esta palabra (catálogo, SQL 114), lo que se entrega lo dice el recurso: no hace falta elegirlo aquí
         const parRec = (pz.parametros || {}) as { recurso_id?: string; marca_id?: string }
         const aprobados = palabraPz ? await listarRecursos(db, { soloAprobados: true }) : []
@@ -523,6 +527,8 @@ export async function POST(request: NextRequest) {
         if (motivoInt) return NextResponse.json({ error: motivoInt }, { status: 400 })
         const motivoSer = rev ? await motivoSerie(db, rev) : null   // serie completa o no sale (2026-11-21)
         if (motivoSer) return NextResponse.json({ error: motivoSer }, { status: 400 })
+        const motivoPal = rev && piezaDeFabrica(rev) ? await motivoPalabra(db, rev) : null   // palabra dentro de la matriz (2026-11-23)
+        if (motivoPal) return NextResponse.json({ error: motivoPal }, { status: 400 })
         const { data, error } = await db.from('publicaciones_programadas')
           .update({ estado: 'pendiente', aprobado_por: auth.agent.id, aprobado_at: ahora, intentos: 0, updated_at: ahora })
           .eq('id', body.id).eq('estado', 'por_aprobar').select()

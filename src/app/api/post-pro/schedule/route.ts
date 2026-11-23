@@ -11,6 +11,8 @@ import { motivoReferentes } from '@/lib/marketing/referentes'
 import { motivoSerie } from '@/lib/marketing/series'
 import { aprobarSolas } from '@/lib/marketing/produccion-continua'
 import { errorDePrueba, evaluarPruebas, paramsPrueba, pruebaDe } from '@/lib/marketing/reels-prueba'
+import { motivoPalabra } from '@/lib/marketing/palabra-matriz'
+import { esDeFabrica } from '@/lib/marketing/fabrica'
 
 // Convert Google Drive URL to direct download, upload to Supabase Storage
 async function ensureDirectVideoUrl(url: string, db: any): Promise<{ url: string; tempPath?: string }> {
@@ -148,6 +150,14 @@ export async function GET(request: NextRequest) {
       await db.from('publicaciones_programadas').update({ estado: 'por_aprobar', error_mensaje: `No se publicó: ${motivoSer}`, updated_at: new Date().toISOString() }).eq('id', post.id).eq('estado', 'pendiente')
       await registrarEvento(db, post.id, 'error_publicacion', { error: motivoSer, control: 'serie' }, { nombre: 'publicador', empresa_id: post.empresa_id })
       results.push({ id: post.id, status: 'bloqueada', error: motivoSer })
+      continue
+    }
+    // Palabra fuera de Líneas y ofertas (orden 2 de dirección, 2026-11-23): vuelve a «por aprobar» con el motivo
+    const motivoPal = esDeFabrica(post.parametros || {}) ? await motivoPalabra(db, post) : null
+    if (motivoPal) {
+      await db.from('publicaciones_programadas').update({ estado: 'por_aprobar', error_mensaje: `No se publicó: ${motivoPal}`, updated_at: new Date().toISOString() }).eq('id', post.id).eq('estado', 'pendiente')
+      await registrarEvento(db, post.id, 'error_publicacion', { error: motivoPal, control: 'palabra' }, { nombre: 'publicador', empresa_id: post.empresa_id })
+      results.push({ id: post.id, status: 'bloqueada', error: motivoPal })
       continue
     }
     // Toma atómica: si otra ejecución (n8n o el cron de Vercel) ya la tomó, se salta.

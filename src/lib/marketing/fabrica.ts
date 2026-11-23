@@ -41,8 +41,15 @@ export async function prepararParaFabrica(db: Db, parametros: Record<string, unk
     if (elegido && elegido.marcas.length && !elegido.marcas.includes(String(parametros.marca_id))) return `La palabra ${elegido.palabra} no es de esta marca: elige un recurso de su marca`
     const captar = !parametros.intencion || parametros.intencion === 'captar'
     if (elegido && !captar) return `Esta pieza es para ${String(parametros.intencion)}: no lleva palabra clave. Quita el recurso o hazla para Captar.`
+    // Control fijo (orden 2 de dirección, 2026-11-23): una palabra asignada que no es de una oferta aprobada se quita
+    if (parametros.palabra_asignada && !palabrasParaPieza(recursos, { ...parametros, recurso_id: undefined })) delete parametros.palabra_asignada
     const palabras = palabrasParaPieza(recursos, parametros)
     if (palabras) parametros.palabras_permitidas = palabras.map((x) => ({ palabra: x.palabra, destino: x.destino }))
+    // Sin ninguna oferta aprobada que pueda pedir, la pieza no inventa palabra: pasa a Guardar (una oferta sin aprobar sale sin palabra)
+    else if (captar) {
+      delete parametros.palabras_permitidas; parametros.intencion = 'guardar'; parametros.sin_oferta_aprobada = true
+      if (parametros.estrategia && typeof parametros.estrategia === 'object') parametros.estrategia = { ...(parametros.estrategia as object), llamada: 'guardar' }
+    }
     if (elegido) {
       parametros.palabra_clave = elegido.palabra
       const e = entregableDeRecurso(elegido, Array.isArray(parametros.entregables) ? parametros.entregables as never : [])

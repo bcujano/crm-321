@@ -10,7 +10,9 @@ import { ideasRadarDeMarca, ideasRadarUsadas, siguienteIdeaRadar, textoIdeaRadar
 import type { Linea } from '@/lib/marketing/marcas'
 import { permitidaEn } from '@/lib/marketing/destino-referencia'
 import { conPalabrasDelCatalogo, listarRecursos } from '@/lib/marketing/recursos'
-import { type Intencion, motivoIntencion, textoIntencion } from '@/lib/marketing/intencion'
+import { INTENCIONES, type Intencion, motivoIntencion, textoIntencion } from '@/lib/marketing/intencion'
+import { lineasYOfertas, type MatrizMarca, type Mezcla } from '@/lib/marketing/lineas-ofertas'
+import { motivoPalabraCon } from '@/lib/marketing/palabra-matriz'
 import { motivoSerie } from '@/lib/marketing/series'
 import { type CarteraMarca, INTENCIONES_SIN_OFERTA, palabraConTope, ranuraCartera, topeDelDia } from '@/lib/marketing/cartera'
 import { type Ganador, ganadoresDeCuenta, textoReplica, textoVariante, VARIANTES_DEFECTO, VARIANTES_MAX } from '@/lib/marketing/reels-prueba'
@@ -61,9 +63,45 @@ export interface ProduccionMarca {
   // Ofertas de captación por línea de negocio (dirección 2026-11-22 (2), aprobado por Byron). Las piezas «captar» rotan las líneas (ninguna
   // pasa del 40 % del día) y piden la palabra de su línea; una línea con `activa: false` (palabra sin aprobar) sale como Guardar o Conversar.
   lineas_negocio?: LineaNegocio[]
+  // Estilos cortados en esta cuenta (plan estratégico): no entran por ningún camino aunque sigan en la lista de un turno
+  estilos_fuera?: string[]
+  // Cierre por estilo (plan estratégico 2026-11-23): 1 de cada `cada` piezas de ese estilo va con `intencion`; las demás con `resto`
+  intencion_por_estilo?: Record<string, { cada: number; intencion: Intencion; resto: Intencion }>
 }
 /** Una línea de negocio de la marca y su oferta de captación. `palabras`: la primera es la principal; varias rotan entre sí. */
-export interface LineaNegocio { id: string; nombre: string; publico: string; regalo: string; palabras: string[]; encuesta?: string; activa: boolean }
+export interface LineaNegocio { id: string; nombre: string; publico: string; regalo: string; palabras: string[]; encuesta?: string; activa: boolean
+  peso?: number; recursos?: { palabra: string; id: string; nombre: string }[] }
+
+/** Las líneas de una marca leídas de «Líneas y ofertas» (orden 2 de dirección, 2026-11-23): la única fuente de líneas, ofertas, pesos y
+ *  encuestas. Una línea solo pide palabra con sus ofertas APROBADAS; sin ninguna aprobada sale sin palabra. */
+export function lineasDeMatriz(mm: MatrizMarca | undefined): LineaNegocio[] {
+  return (mm?.lineas || []).filter((l) => l.estado !== 'archivada').map((l) => ({
+    id: l.clave, nombre: l.nombre, publico: l.publico || '', regalo: (l.activas[0] || l.ofertas[0])?.nombre || '', encuesta: l.encuesta || undefined,
+    palabras: l.activas.map((o) => o.palabra.toUpperCase()), activa: l.estado === 'activa' && l.activas.length > 0, peso: l.peso,
+    recursos: l.activas.map((o) => ({ palabra: o.palabra.toUpperCase(), id: o.id, nombre: o.nombre })) }))
+}
+
+/** La rotación de líneas según su peso (cada 10 % = una vuelta). Sin pesos (líneas leídas de la ficha), todas una vez. */
+export function rotacionPorPeso(lineas: LineaNegocio[]): LineaNegocio[] {
+  if (!lineas.some((l) => (l.peso || 0) > 0)) return lineas
+  const cupos = lineas.map((l) => Math.max(1, Math.round((l.peso || 0) / 10)))
+  const out: LineaNegocio[] = []
+  for (let v = 0; v < Math.max(...cupos); v++) lineas.forEach((l, i) => { if (v < cupos[i]) out.push(l) })   // intercaladas, no en bloque
+  return out
+}
+
+/** La intención de un turno según la mezcla APROBADA de la marca (porcentajes por intención). null = sin mezcla aprobada. */
+export function intencionDeMezcla(mezcla: Mezcla | null | undefined, k: number): Intencion | null {
+  if (!mezcla || mezcla.estado !== 'aprobada') return null
+  const seq: Intencion[] = []
+  for (const i of INTENCIONES) for (let n = 0; n < Math.round((Number(mezcla[i]) || 0) / 5); n++) seq.push(i)
+  if (!seq.length) return null
+  // repartidas: se recorre con un paso coprimo con el largo para que no salgan todas las de una intención seguidas
+  let paso = 7; while (seq.length % paso === 0 || gcd(seq.length, paso) !== 1) paso++
+  const orden = seq.map((_, j) => seq[(j * paso) % seq.length])
+  return orden[((k % orden.length) + orden.length) % orden.length]
+}
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 /** Historias diarias con estructura de embudo. Cada paso: su hora (Quito), su intención y lo que la historia tiene que hacer. Instagram no
  *  deja poner encuestas ni preguntas por su API: la historia pide responderla con una opción y la respuesta llega por privado. */
 export interface HistoriasEmbudo { activa: boolean; estilos?: string[]; pasos: { id: string; hora: string; intencion: Intencion; texto: string }[] }
@@ -176,7 +214,12 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
   const aprobados = new Set(((est || []) as { contenido: { id_estilo?: string } }[]).map((e) => e.contenido.id_estilo).filter(Boolean))
   // Cuentas que Byron eligió para cada estilo (2026-11-19, configuración del estilo): fuera de ellas no entra en la rotación
   const cuentasEstilo = new Map(((est || []) as { contenido: { id_estilo?: string; cuentas?: string[] } }[]).filter((e) => e.contenido.id_estilo && e.contenido.cuentas?.length).map((e) => [e.contenido.id_estilo!, e.contenido.cuentas!]))
-  const estiloPara = (e: string, marcaId: string) => permitidaEn(cuentasEstilo.get(e), marcaId) !== false
+  // Un estilo cortado en una cuenta no vuelve a entrar por ningún camino (turno, historia, prueba, encargo, guardado o réplica): ni el que la
+  // ficha lista en `estilos_fuera` ni el que el director archivó en esa marca (2026-11-23: Infografía de papel volvió a salir en AiUDA
+  // cuatro días después de cortarse, porque seguía en las listas de sus turnos).
+  const fuera = new Map(marcas.map((m) => [m.id, new Set(m.contenido.produccion?.estilos_fuera || [])]))
+  const estiloPara = (e: string, marcaId: string) => permitidaEn(cuentasEstilo.get(e), marcaId) !== false && !fuera.get(marcaId)?.has(e)
+    && usos.get(e)?.marcas?.[marcaId]?.rol !== 'archivo'
   const usos = new Map(((est || []) as { contenido: { id_estilo?: string; uso?: UsoEstilo } }[]).filter((e) => e.contenido.id_estilo && e.contenido.uso).map((e) => [e.contenido.id_estilo!, e.contenido.uso!]))
   const { count: enCola } = await db.from('publicaciones_programadas').select('id', { count: 'exact', head: true }).eq('estado', 'por_generar')
   let cupo = op.simular ? 200 : Math.max(0, TOPE_COLA - (enCola || 0))   // la simulación muestra el reparto completo, sin el tope de la cola
@@ -196,6 +239,8 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
     .filter((e) => e.contenido.id_estilo && e.contenido.referencia_cuenta).map((e) => [e.contenido.referencia_cuenta!.replace(/^@/, '').toLowerCase(), e.contenido.id_estilo!]))
   // Lo de cada marca se lee una vez; después se llena DÍA POR DÍA con todas las marcas (plan 2026-11-19, 45 al día: con el cupo de la cola
   // compartido, llenar marca por marca dejaba a la primera con sus 7 días y a las otras sin nada)
+  // «Líneas y ofertas» (orden 2 de dirección): líneas, ofertas aprobadas, pesos, encuestas y mezcla salen solo de aquí
+  const matriz = new Map((await lineasYOfertas(db)).map((x) => [x.marca_id, x]))
   const ctxs = []
   for (const m of marcas) {
     const pr = m.contenido.produccion!, ig = m.contenido.redes!.ig_id!
@@ -214,10 +259,13 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
     }
     // Reels de prueba ganadores de esta cuenta que todavía se replican (ranuras de «variación» de la cartera)
     const ganadores = pr.pruebas_reel?.activa ? await ganadoresDeCuenta(db, ig).catch(() => [] as Ganador[]) : []
-    ctxs.push({ m, pr, ig, ideasRadar, temasHechos, pruebas, ganadores })
+    // Piezas de cada estilo ya agendadas en la cuenta (para el cierre por estilo: 1 de cada N)
+    const nEstilo = new Map<string, number>()
+    for (const a of agenda) if (cuentaDe(a.cuenta) === ig && a.estilo) nEstilo.set(a.estilo, (nEstilo.get(a.estilo) || 0) + 1)
+    ctxs.push({ m, pr, ig, ideasRadar, temasHechos, pruebas, ganadores, nEstilo })
   }
   for (let d = 0; d < horizonte && cupo > 0; d++) {
-    for (const { m, pr, ig, ideasRadar, temasHechos, pruebas, ganadores } of ctxs) {
+    for (const { m, pr, ig, ideasRadar, temasHechos, pruebas, ganadores, nEstilo } of ctxs) {
       if (d >= (pr.dias || 7) || cupo <= 0) continue
       const dia = new Date(Date.parse(diaQuito(ahora + d * 86400e3)))
       const delDia = agenda.filter((a) => cuentaDe(a.cuenta) === ig && diaQuito(a.fecha_programada) === dia.toISOString().slice(0, 10))
@@ -225,18 +273,23 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
       // Piezas que tiene el día de esta cuenta (para el tope del 40 % por oferta y por estilo)
       const piezasDia = pr.turnos.filter((t) => !(embudo && t.tipo === 'historia')).length + (embudo?.pasos.length || 0)
       const tope = topeDelDia(piezasDia)
-      const palabrasCuenta = (pr.palabras_clave || []).map((x) => x.palabra.toUpperCase())
+      const mm = matriz.get(m.id)
+      // Sin líneas en la matriz, solo las ofertas aprobadas de la marca que no cuelgan de ninguna línea (nunca la lista vieja de la ficha)
+      const sueltas = (mm?.sinLinea || []).filter((r) => r.estado === 'aprobado')
+      const palabrasCuenta = sueltas.map((r) => r.palabra.toUpperCase())
       const usadasDia = () => { const u: Record<string, number> = {}; for (const a of delDia) if (a.palabra) u[a.palabra] = (u[a.palabra] || 0) + 1; return u }
       const vecesEstilo = (e: string) => delDia.filter((a) => a.estilo === e).length
       /** La oferta de una pieza «captar» dentro del tope; si todas están en el tope, la pieza cambia a una intención sin palabra. */
       // Líneas de negocio (dirección 2026-11-22 (2)): la pieza «captar» toma la línea que toca (rotación por día y turno, sin pasar del tope)
       // y pide la palabra de esa línea. Línea sin palabra aprobada → Guardar o Conversar, sin palabra.
-      const lineas = pr.lineas_negocio?.length ? pr.lineas_negocio : undefined
+      const lineasM = lineasDeMatriz(mm)
+      const lineas = lineasM.length ? lineasM : undefined
+      const giroLineas = lineas ? rotacionPorPeso(lineas) : []
       const diaN = Math.floor(Date.parse(dia.toISOString().slice(0, 10)) / 86400e3)
       // Las historias del día van con una línea activa (su llamado pide la palabra); si ninguna está activa, cualquiera
       const lineasH = lineas?.some((l) => l.activa) ? lineas.filter((l) => l.activa) : lineas
       const lineaDelDia = lineasH ? lineasH[((diaN % lineasH.length) + lineasH.length) % lineasH.length] : undefined
-      const ofertaDe = (intencion: Intencion, k: number, fija?: string | null, lineaFija?: string | null): { intencion: Intencion; palabra: string | null; marca: Marca; topada: boolean; linea?: LineaNegocio } => {
+      const ofertaDe = (intencion: Intencion, k: number, fija?: string | null, lineaFija?: string | null): { intencion: Intencion; palabra: string | null; marca: Marca; topada: boolean; linea?: LineaNegocio; recurso_id?: string } => {
         // Una variante o una historia con su línea fija la conserva, sea cual sea su intención
         const fijaL = lineas && lineaFija ? lineas.find((l) => l.id === lineaFija) : undefined
         if (fijaL && intencion !== 'captar') return { intencion, palabra: null, marca: m, topada: false, linea: fijaL }
@@ -244,18 +297,22 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           const veces = (id: string) => delDia.filter((a) => a.linea_negocio === id && a.intencion === 'captar').length
           // Una línea sin palabra aprobada sale como mucho una vez al día (sin palabra): no le quita espacio a las que captan
           const vecesSin = (id: string) => delDia.filter((a) => a.linea_negocio === id && a.tipo !== 'story').length
-          const n = lineas.length, ini = ((k % n) + n) % n
-          const orden = fijaL ? [fijaL] : [...lineas.slice(ini), ...lineas.slice(0, ini)].filter((l) => l.activa ? veces(l.id) < tope : vecesSin(l.id) < 1)
+          const n = giroLineas.length, ini = ((k % n) + n) % n
+          const orden = fijaL ? [fijaL] : [...new Set([...giroLineas.slice(ini), ...giroLineas.slice(0, ini)])].filter((l) => l.activa ? veces(l.id) < tope : vecesSin(l.id) < 1)
           const l = orden[0]
           if (!l) return { intencion: INTENCIONES_SIN_OFERTA[((k % 3) + 3) % 3], palabra: null, marca: m, topada: true }
           if (!l.activa || !l.palabras.length) return { intencion: k % 2 ? 'conversar' : 'guardar', palabra: null, marca: m, topada: false, linea: l }
-          const palabra = (fija && l.palabras.map((x) => x.toUpperCase()).includes(fija) ? fija : l.palabras[Math.floor(k / n) % l.palabras.length]).toUpperCase()
-          return { intencion, palabra, topada: false, linea: l, marca: { ...m, contenido: { ...m.contenido, produccion: { ...pr, palabras_clave: [{ palabra, destino: `${l.nombre}: ${l.regalo}` }] } } } }
+          const palabra = (fija && l.palabras.includes(fija) ? fija : l.palabras[Math.floor(k / n) % l.palabras.length]).toUpperCase()
+          const rec = l.recursos?.find((r) => r.palabra === palabra)
+          return { intencion, palabra, topada: false, linea: l, recurso_id: rec?.id, marca: { ...m, contenido: { ...m.contenido, produccion: { ...pr, palabras_clave: [{ palabra, destino: `${l.nombre}: ${rec?.nombre || l.regalo}` }] } } } }
         }
-        if (intencion !== 'captar' || !palabrasCuenta.length) return { intencion, palabra: null, marca: m, topada: false }
+        // Sin oferta aprobada en la matriz, una pieza «captar» no puede pedir palabra: sale para guardar o conversar
+        if (intencion === 'captar' && !palabrasCuenta.length) return { intencion: k % 2 ? 'conversar' : 'guardar', palabra: null, marca: m, topada: false }
+        if (intencion !== 'captar') return { intencion, palabra: null, marca: m, topada: false }
         const palabra = fija && palabrasCuenta.includes(fija) ? fija : palabraConTope(palabrasCuenta, usadasDia(), piezasDia, k)
         if (!palabra) return { intencion: INTENCIONES_SIN_OFERTA[((k % 3) + 3) % 3], palabra: null, marca: m, topada: true }
-        return { intencion, palabra, topada: false, marca: { ...m, contenido: { ...m.contenido, produccion: { ...pr, palabras_clave: pr.palabras_clave!.filter((x) => x.palabra.toUpperCase() === palabra) } } } }
+        const rec = sueltas.find((r) => r.palabra.toUpperCase() === palabra)
+        return { intencion, palabra, topada: false, recurso_id: rec?.id, marca: { ...m, contenido: { ...m.contenido, produccion: { ...pr, palabras_clave: [{ palabra, destino: rec?.nombre || palabra }] } } } }
       }
       // Historias de embudo del día (dirección 2026-11-22): un paso por hora, todos los días
       if (embudo) {
@@ -276,7 +333,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
             'Instagram no deja poner encuestas ni cajas de pregunta desde el sistema: si la historia pide elegir o preguntar, escribe las opciones grandes y pide «Responde a esta historia con…» (la respuesta llega por privado y se contesta ese día).',
             contextoMarca(of.marca, undefined, temasHechos, of.intencion)].filter(Boolean).join('\n')
           const p: Record<string, unknown> = { ...parametrosBase(of.marca, 'historia', estiloH, 'continua', of.intencion), tema, historia_embudo: { paso: paso.id, orden: i + 1, de: embudo.pasos.length }, ...(lineaDelDia ? { linea_negocio: lineaDelDia.id } : {}),
-            ...(of.palabra ? { palabra_asignada: of.palabra } : {}), ...(of.topada ? { tope_oferta: true } : {}) }
+            ...(of.palabra ? { palabra_asignada: of.palabra } : {}), ...(of.recurso_id ? { recurso_id: of.recurso_id } : {}), ...(of.topada ? { tope_oferta: true } : {}) }
           const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 } })
           if (err) { omitidos.push(`${m.nombre} historia ${paso.id}: ${err}`); continue }
           filas.push(filaPieza(m, 'historia', cuando, p))
@@ -322,7 +379,10 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         if (deturno) pruebas.set(deturno, (pruebas.get(deturno) || 0) + 1)
         if (ganador) ganador.replicas++
         // Oferta dentro del tope del 40 % (las variantes de un grupo comparten la de su variante 1)
-        const of = ofertaDe(abierto?.intencion || (ganador?.intencion as Intencion | undefined) || encargo?.intencion || t.intencion || 'captar', kTurno, abierto?.palabra, abierto?.linea)
+        // Cierre por estilo (ficha): 1 de cada `cada` piezas de ese estilo con su intención, las demás con `resto`
+        const regla = pr.intencion_por_estilo?.[estilo]
+        const porEstilo = regla && !abierto && !encargo?.intencion ? ((n) => (n % Math.max(1, regla.cada) === 0 ? regla.intencion : regla.resto))(nEstilo.get(estilo) || 0) : undefined
+        const of = ofertaDe(abierto?.intencion || porEstilo || (ganador?.intencion as Intencion | undefined) || encargo?.intencion || t.intencion || intencionDeMezcla(mm?.mezcla, kTurno) || 'captar', kTurno, abierto?.palabra, abierto?.linea)
         const intencion = of.intencion
         const uso = usos.get(estilo), usoMarca = uso?.marcas?.[m.id]
         // Línea de esta pieza: la única de la marca, o la que toca hoy en una marca con dos (Byron: desarrollo inmobiliario e IA)
@@ -353,7 +413,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const gancho = abierto ? formaVar : prueba
         const p: Record<string, unknown> = { ...parametrosBase(of.marca, t.tipo, estilo, 'continua', intencion), tema, ...(gancho ? { gancho_prueba: gancho.id } : {}), cartera: ganador ? 'variacion' : ranura === 'variacion' ? 'rinde' : ranura,
           ...(esPrueba ? { prueba_reel: { grupo: abierto?.grupo || crypto.randomUUID(), variante: abierto?.variante || 1, ranura: ranura === 'apuesta' ? 'apuesta' : 'rinde', estrategia: 'SS_PERFORMANCE' } } : {}),
-          ...(ganador ? { replica_de: ganador.id } : {}), ...(of.palabra ? { palabra_asignada: of.palabra } : {}), ...(of.topada ? { tope_oferta: true } : {}), ...(of.linea ? { linea_negocio: of.linea.id } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}),
+          ...(ganador ? { replica_de: ganador.id } : {}), ...(of.palabra ? { palabra_asignada: of.palabra } : {}), ...(of.recurso_id ? { recurso_id: of.recurso_id } : {}), ...(of.topada ? { tope_oferta: true } : {}), ...(of.linea ? { linea_negocio: of.linea.id } : {}), ...(encargo?.orden ? { plan_orden: encargo.orden } : {}), ...(deturno ? { prueba_estilo: true } : {}),
           ...(encargo?.adjuntos?.length ? { adjuntos: encargo.adjuntos } : {}), ...(encargo?.aprobacion === 'manual' ? { aprobacion_manual: true } : {}) }
         // Guardados de Instagram (Byron, 2026-11-08): si hay uno sin usar que le sirve a esta cuenta, la pieza lo recrea con su estilo y su voz
         const lineasMarca = ((m.contenido as { identidad?: { lineas?: string[] } }).identidad?.lineas || []) as string[]
@@ -376,6 +436,7 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         const err = await prepararParaFabrica(db, p, { marca_agua: { marca_id: m.id, modo: 'texto', cada: 5 }, linea })
         if (err) { omitidos.push(`${m.nombre} ${t.hora}: ${err}`); continue }
         filas.push(filaPieza(m, t.tipo, cuando, p))
+        nEstilo.set(String(p.estilo || estilo), (nEstilo.get(String(p.estilo || estilo)) || 0) + 1)
         if (g) usosGuardados.push({ guardado_id: g.id, pieza_id: '' })
         const pr2 = p.prueba_reel as { grupo: string; variante: number } | undefined
         delDia.push({ fecha_programada: cuando.toISOString(), tipo: tipoFila(t.tipo), cuenta: ig, estilo: String(p.estilo || estilo), intencion, palabra: of.palabra, grupo: pr2?.grupo || null, variante: pr2?.variante || 0, linea_negocio: of.linea?.id || null })
@@ -417,7 +478,9 @@ export async function aprobarSolas(db: Db): Promise<{ aprobadas: number }> {
   const conIntencion = ((piezas || []) as { id: string; parametros: Record<string, unknown> | null; caption: string | null }[]).filter((p) => !motivoIntencion(p.parametros))
   // Series (2026-11-21): una parte se aprueba sola solo con la serie completa; una pieza suelta que anuncia «parte 1» no
   const ids: string[] = []
-  for (const p of conIntencion) { if (ids.length >= 50) break; if (!(await motivoSerie(db, p))) ids.push(p.id) }
+  // Orden 2 de dirección (2026-11-23): tampoco se aprueba sola una pieza que pide una palabra fuera de Líneas y ofertas
+  const aprobadas = await listarRecursos(db, { soloAprobados: true })
+  for (const p of conIntencion) { if (ids.length >= 50) break; if (!motivoPalabraCon(aprobadas, p) && !(await motivoSerie(db, p))) ids.push(p.id) }
   if (!ids.length) return { aprobadas: 0 }
   const ahora = new Date().toISOString()
   const { data: hechas } = await db.from('publicaciones_programadas').update({ estado: 'pendiente', aprobado_at: ahora, intentos: 0, updated_at: ahora })
