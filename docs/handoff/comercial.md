@@ -411,6 +411,25 @@ Encargo de dirección general (Byron, 19-nov: «pauta mínima aprobada», «dale
 - ~~Las propuestas ya aceptadas también mostrarán la cláusula al regenerarse~~: corregido en (3), lo aceptado no cambia. Ninguna
   propuesta se envía a clientes sin el «dale» de Byron.
 
+## Para dirección (pendientes de Byron, al 2026-11-22; regla 12: Byron habla solo con dirección general)
+Black Friday de cargotectura termina el viernes 27 a las 23:59. Reservas pagadas desde el 3-nov: **0** (`cobros`, solo la prueba de Byron
+del 3-nov pendiente).
+1. **Meta Le Paysage con saldo pendiente:** la pauta de BF no entrega desde el 13-nov (`anuncios.md`). Sin pago no hay anuncios hasta el 27.
+2. **Crédito de OpenAI:** agentes caídos desde el 16-nov (ya en `direccion-general.md` (8)). En BF es el cuello de botella: el lead que
+   escribe no recibe respuesta.
+3. **Escribir a los leads de la lista diaria desde su WhatsApp** (`docs/privado/bf-lista-diaria-2026-11-10.csv`, 66 leads; mensajes en
+   `docs/privado/bf-mensajes-byron-2026-11-06.md`). Prioridad: Mafer (terreno, $135.314, 2027), CESAR ($29.900, 1 mes), The Endless Summer y
+   MENESES-BRAZ (calientes, con terreno). Coco: se le escribió el 11-nov y no respondió.
+4. **Enlace de reserva en la bio de Instagram y en la firma de su WhatsApp** (crm.321archlab.com/cargotectura/black-friday), hasta el 27.
+5. **Revisar la lista de papeles del terreno** (bono «¿Mi terreno sirve?» en /cargotectura): se escribió con lo general de Ecuador.
+6. **Comisión para aliados** (corredores, lotizadoras, arquitectos) por contrato firmado: sin monto. Sin eso no sale el mensaje.
+7. **Tope de anuncios:** ¿$5/día solo 321 o el total de las tres cuentas (hoy $6 sumadas)?
+8. **Videollamada grupal BF:** se propuso para el jueves 20 y nunca se fijó la hora; esa fecha ya pasó. Si la quiere, la última opción
+   útil es el martes 25 o el miércoles 26 (con el enlace de reserva al final).
+9. **Obras:** si quiere que el dueño comente, sugiera y pregunte en su obra (como dijo), hay que construirlo; hoy el enlace solo muestra.
+   Por D4 es un módulo: queda después del 28-nov.
+10. Viejos: Meta de 321 debe $18,03; Stripe (cobro internacional) sin abrir.
+
 ## 2026-11-19 — Respuesta de COMERCIAL a dirección general: pauta mínima
 - **Hecho (dato + API):** fila `PAUTA_MINIMA` en `catalogo_aiuda` (aplicada en producción con la llave de servicio; rastro en
   `sql/112_catalogo_aiuda_pauta_minima.sql`). Va con `categoria = 'condicion'`, `precio_unitario = 150` USD/mes y `unidad_es = 'mes'`. Su tipo es
