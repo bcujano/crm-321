@@ -8,6 +8,32 @@
 
 ---
 
+## Para dirección (lo que espera a Byron; vigente desde 2026-11-22, regla 12 de CLAUDE.md: Byron habla solo con dirección general)
+Esta lista se actualiza aquí. Dirección se la lleva a Byron; nadie de esta área le pregunta directamente.
+**Decisiones**
+1. **El kit, solo en AiUDA y con 5 piezas al día.** Hoy salen 6 reels y 1 carrusel en AiUDA (50 %, sobre el tope del 40 %) y 3 reels
+   y 1 carrusel en Byron, donde el kit no es una de sus líneas. Propuesta: dejarlo en AiUDA con 5 al día y pasar las 4 de Byron a SISTEMA
+   e IDEAS (§«2026-11-22 (2)»).
+2. **Regalo SOCIO de 321:** aprobar el caso Olón (cabaña de 30 m²: 14,85 % de retorno; Módulo 60: 16,09 %; todo con fuente) y **dar un
+   proyecto real de flipping y uno de Split** con sus cifras (el catálogo solo tiene las reglas).
+3. **Mensaje privado de PLANOS** (está en `marketing-estrategia-contenido.md`): aprobarlo o cambiarlo. Mientras tanto, los reels de
+   plantas cierran con TERRENO.
+4. **REELS en el catálogo apunta al kit, no a la fábrica:** corregir antes de aprobar el catálogo de recursos.
+**Acciones de Byron**
+5. **Prueba real del agente:** comentar KIT en una pieza de AiUDA, KIT en una de Byron y TERRENO en una de 321, y ver que llegue la
+   respuesta pública y el privado.
+6. **Estilos:** aprobar o descartar los 10 estilos nuevos de las referencias (están por aprobar) y darles más estilos de reel a AiUDA y a
+   Byron. Hoy tienen tantos estilos como turnos, así que no hay margen para variar ni para cortar el que rinda poco.
+7. **Piezas del kit:** todas salen con aprobación manual; sin su visto bueno no se publican.
+8. **Colaboraciones:** enviar las invitaciones, 5 por marca a la semana, empezando por las de tamaño parecido (lista en §«2026-11-22»).
+   Y decir si tiene aliados de Ecuador para sumar: el Radar casi no tiene cuentas de aquí.
+9. **Material para clips y yapping:** sin videos ni notas de voz suyos, los 12 clips diarios no salen (hoy se publican 33 de 45).
+10. **Publicar en todas las redes:** abrir la sesión propuesta («Publicar en todas las redes: Facebook ×3, Shorts, TikTok»); decir si
+    existen los canales de YouTube y las cuentas de TikTok de las marcas; pegar la llave de Zernio en Vercel.
+11. **Pegar el SQL 113** (citas con la pieza de origen; lo dejó atribución).
+**Sin dueño (lo asigna dirección)**
+12. **«Reel timeout» del publicador:** 54 piezas desde el 6-nov. El arreglo está escrito en `marketing.md` y ninguna sesión lo tiene.
+
 ## 2026-11-22 (2) · PROPUESTA para Byron: peso de cada línea de negocio por cuenta y regalo de inversionistas de 321 (decide Byron)
 Orden de dirección general (`direccion-general.md` §«2026-11-22 (2)»): una oferta por línea, rotación semanal, ninguna línea pasa del
 40 % del día.
