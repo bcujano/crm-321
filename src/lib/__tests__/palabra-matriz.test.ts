@@ -12,10 +12,14 @@ describe('control fijo de palabras (orden 2)', () => {
     expect(motivoPalabraCon(aprobadas, { parametros: { palabra_clave: 'kit', marca_id: 'aiuda' } }, true)).toBeNull()
     expect(motivoPalabraCon(aprobadas, { parametros: { marca_id: 'aiuda' } }, true)).toBeNull()
   })
-  it('frena una palabra inventada, una de otra marca y una vieja', () => {
+  it('acepta la palabra vieja de una oferta aprobada de su marca', () => {
+    expect(motivoPalabraCon([rec('PRECIO', ['321'], 'aprobado', ['TERRENO'])], { parametros: { palabra_clave: 'terreno', marca_id: '321' } }, true)).toBeNull()
+  })
+  it('frena una palabra inventada, una de otra marca y la vieja de una oferta sin aprobar o de otra marca', () => {
     expect(motivoPalabraCon(aprobadas, { parametros: { palabra_clave: 'SUEGRA', marca_id: 'aiuda' } }, true)).toMatch(/no es una oferta aprobada/)
     expect(motivoPalabraCon(aprobadas, { parametros: { palabra_clave: 'KIT', marca_id: 'byron' } }, true)).toMatch(/otra marca/)
-    expect(motivoPalabraCon([rec('PRECIO', ['321'], 'aprobado', ['TERRENO'])], { parametros: { palabra_clave: 'TERRENO', marca_id: '321' } }, true)).toMatch(/no es una oferta aprobada/)
+    expect(motivoPalabraCon([rec('PRECIO', ['321'], 'propuesta', ['TERRENO'])], { parametros: { palabra_clave: 'TERRENO', marca_id: '321' } }, true)).toMatch(/no es una oferta aprobada/)
+    expect(motivoPalabraCon([rec('PRECIO', ['321'], 'aprobado', ['TERRENO'])], { parametros: { palabra_clave: 'TERRENO', marca_id: 'byron' } }, true)).toMatch(/otra marca/)
   })
   it('no toca las piezas de una campaña', () => {
     expect(motivoPalabraCon(aprobadas, { parametros: { palabra_clave: 'ECUADOR', marca_id: '321', campana: 'black_friday' } }, true)).toBeNull()

@@ -3,6 +3,31 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-23 (tarde) · Orden 2 «Líneas y ofertas» cerrada — APLICADO
+La limpieza de la cola la hizo la sesión Palabra única: 44 canceladas, con respaldo en `C:\dev\respaldos-crm`. Mi script
+`limpiar-cola-matriz-2026-11-23.mts` **no se corre**. A CONTENIDO le quedaban los pasos 1, 3 y 4:
+1. **Leer solo de la matriz:** en vivo desde 8e0c9872. La producción continua y las historias leen líneas y ofertas aprobadas con
+   `lineasYOfertas`.
+3. **KIT en AiUDA ≤ 40 % por día** (`scripts/kit-aiuda-tope-2026-11-23.mts`, respaldo en `scripts/respaldos/`):
+   - Contando lo publicado, ningún día pasaba del tope.
+   - Las 5 de más eran KIT por aprobar con la fecha vencida (20 al 22-nov). Al aprobarse habrían salido todas hoy.
+   - El 24-nov tenía 6 KIT de 14 piezas, con tope 5.
+   - Las 6 se movieron, sin cancelarlas, a horas libres del 25 al 27-nov: `4ae288e6`, `b901dc92`, `cabff8b8`, `54c8e8fa`, `43d340ce` y
+     `3a9b0b8a`. Siguen por aprobar y cada una tiene su evento `editada` con el motivo.
+   - Quedan dentro del tope: 23-nov 5 de 14, 24-nov 5 de 13, 25-nov 4 de 17.
+4. **Control de palabras al aprobar y publicar ENCENDIDO** (`CONTROL_PALABRA_ACTIVO = true`):
+   - Acepta la palabra de una oferta aprobada de su marca y también sus palabras viejas (TERRENO responde con PRECIO).
+   - Frena solo las palabras sin oferta aprobada ni palabra vieja, y las de otra marca. Las campañas (Black Friday) no entran.
+   - Sobre la cola real (117 piezas) frenó 2: `25399529` (DETALLE, hoy 18:00) y `2dce6289` (DATOS, 24-nov 18:00), ambas de AiUDA. Son
+     palabras viejas de FICHAS y PROMPTING, que siguen en propuesta. Al llegar su hora vuelven a por aprobar con el motivo.
+   - Si dirección aprueba FICHAS y PROMPTING, pasan solas.
+- **Pendiente, después de una semana sin choques:** retirar `palabras_clave` y `lineas_negocio[].palabras` de las fichas. Hoy solo se leen
+  cuando la matriz no responde.
+- **Reel timeout (falla del publicador):** arreglado y en vivo desde el 22-nov.
+  - El reel sube por enlace (`video_url`), sin bajar ni resubir el archivo; la prueba terminó en 44 s.
+  - Si Meta sigue procesando, la pieza espera sin gastar intentos, hasta 45 min. Recién ahí cuenta como «Reel timeout».
+  - Si el enlace falla, vuelve a la subida por partes.
+
 ## 2026-11-23 · Respuesta de CONTENIDO a las órdenes del lunes de plan estratégico — APLICADO
 1. **Carruseles de AiUDA y Byron:** ya quedaba un solo turno de carrusel al día (AiUDA 12:00, Byron 12:30). Los de más eran piezas
    viejas, creadas del 9 al 19-nov cuando había más turnos. Se cancelaron 8 (23 al 25-nov) con su motivo. **Turnos de carrusel pasados a
