@@ -6,7 +6,50 @@
 > AGENTE Y CITAS»).
 > Regla: **nada se activa, gasta ni sale a clientes sin el «dale» de Byron.** Todo lo de abajo está en borrador.
 
-## §6 · 2026-11-16 (noche) — Orgánico primero: lo que ya salió y el calendario por aprobar (LEER PRIMERO)
+## §7 · 2026-11-22 — Lectura del orgánico de aportantes (LEER PRIMERO)
+
+Solo lectura (`medir.py` → `medicion.json`). Leído el 22-nov a las 21:10. Fuente: Instagram (Graph, token de la página, como
+`scripts/copiloto-ganchos.mjs`); la cifra a 72 h sale de la foto diaria que guarda el CRM (`metricas_piezas_dia`); las historias, de
+`metricas_piezas` (medidas mientras estaban vivas).
+
+**Mediana de alcance de 321 por formato** (últimas 60 publicaciones, desde el 16-nov, con las de aportantes dentro): reel **362** (34 reels) ·
+carrusel **52** (26 carruseles). Historias: no hay mediana comparable.
+
+| Pieza | Formato | Publicada | Alcance 72 h | × mediana | Alcance hoy | Reprod. | Guard. | Comp. | Coment. | Coment. con la palabra |
+|---|---|---|---|---|---|---|---|---|---|---|
+| AP2-03 PROYECTO | reel | 16-nov 06:30 | 1 584 | **4,4×** | 1 607 | 1 888 | 2 | 0 | 0 | 0 |
+| AP2-11 OBRA (con el nombre viejo) | reel | 16-nov 12:30 | 1 193 | **3,3×** | 1 198 | 1 434 | 5 | 0 | 0 | 0 |
+| AP2-09 SOCIO | reel | 16-nov 08:00 | 1 154 | **3,2×** | 1 164 | 1 462 | 1 | 1 | 0 | 0 |
+| AP2-10 PARADO | reel | 16-nov 10:22 | 1 038 | **2,9×** | 1 039 | 1 177 | 0 | 0 | 0 | 0 |
+| AP2-12 APORTE | reel | 18-nov 16:30 | 216 | 0,6× | 218 | 275 | 2 | 1 | 0 | 0 |
+| AP2-08 POTENCIAL | carrusel | 19-nov 16:30 | 34 | 0,65× | 34 | 71 | 0 | 0 | 0 | 0 |
+
+| Historia | Publicada | Alcance | Vistas | Respuestas | Compartidos |
+|---|---|---|---|---|---|
+| AP2-06-H CALIFICA | 17-nov 10:00 | 28 | 33 | 0 | 0 |
+| AP2-04-H APORTE | 18-nov 10:00 | 37 | 48 | 0 | 0 |
+| AP2-01-H SOCIO | 19-nov 10:00 | 27 | 32 | 0 | 0 |
+| AP2-02-H PARADO | 20-nov 10:00 | 36 | 42 | 0 | 0 |
+| AP2-05-H OPCIONES | 21-nov 10:00 | 20 | 25 | 0 | 0 |
+| AP2-07-H OBRA | 22-nov 10:00 | 15 | 17 | 0 | 0 (aún viva al leer) |
+
+**CRM desde el 16-nov:** 9 leads nuevos, **0 de aportantes de terreno** (confirmado: no hay ninguno con esa familia en toda la base, ni nuevo ni
+antiguo que haya escrito); 0 leads con código de pieza AP2; 0 mensajes de clientes con alguna de las ocho palabras; 0 comentarios con la palabra.
+Mensajes directos por WhatsApp que no hayan entrado al CRM: sin dato.
+
+**Lectura.** Superan 2× la mediana de reels, por alcance: **PROYECTO, OBRA, SOCIO y PARADO** (los cuatro del 16-nov). APORTE y POTENCIAL quedan por
+debajo. Ninguna pieza trajo una sola respuesta, comentario con palabra, mensaje ni lead: el alcance dice que el reel se ve, no que el dueño de
+terreno escriba. Los cuatro salieron el mismo día y los cuatro que ganan son de ese día; APORTE salió solo, dos días después.
+OBRA (AP2-11) es el que salió con el nombre viejo: para pauta se usaría el corregido AP2-11B, que sigue `por_aprobar` y sin publicar.
+Los cuatro reels del 16-nov no tienen privado automático (§6): un comentario con la palabra no habría recibido respuesta, pero no hubo ninguno.
+
+### Para dirección
+- Los cuatro reels del 16-nov pasan la vara de alcance (2,9× a 4,4×) con cero respuestas. Falta decidir si la vara para ir a pauta es solo el
+  alcance o si también se exige al menos un mensaje.
+- AP2-11B (OBRA corregido) sigue por aprobar en el CRM.
+- La frase del fideicomiso de APORTE sigue sin confirmación expresa de Byron (la pieza ya salió con ella).
+
+## §6 · 2026-11-16 (noche) — Orgánico primero: lo que ya salió y el calendario por aprobar
 
 Byron, 16-nov: «ahorita no vamos a mandar anuncios, los creativos los vamos a usar como orgánico primero y de ahí lanzamos pauta a los
 ganadores» · «reels carruseles historias». Reels y carrusel van al feed de 321; los seis carteles, a historias. Esto reemplaza el §5.
