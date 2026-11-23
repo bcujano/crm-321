@@ -5,6 +5,45 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-22 · Para dirección: tareas programadas que le preguntan a Byron (regla 12) — propuesta, NADA cambiado
+
+Revisé los textos de las seis tareas programadas (en `~/.claude/scheduled-tasks/<tarea>/SKILL.md`). Cuatro terminan pidiéndole algo a Byron
+y dos solo le avisan.
+
+| Tarea | Qué dice hoy al cerrar | ¿Le pregunta a Byron? |
+|---|---|---|
+| `copiloto-321-diario` | «Termina con *Pendiente de tu dale*» + aviso con PushNotification | **Sí** (aprobación + aviso al celular) |
+| `copiloto-321-semanal` | propuesta de pauta «Pendiente de tu dale» + PushNotification | **Sí** |
+| `anuncios-lectura-diaria` | «resumen para Byron: … qué necesitas que él apruebe» | **Sí** |
+| `revision-redes` | «Informe final para Byron … qué queda para Byron»; caso «escríbeme»: «aviso a Byron» | **Sí** (le deja tareas y avisos) |
+| `radar-explorar-cuentas-y-anuncios` | «Termina diciendo que Byron revisa y acepta o descarta en Radar» | Le deja tarea, no pregunta |
+| `guardados-instagram-diario` | «si no hay sesión, termina y avisa»; ante 429 «detente y avisa» | Solo aviso |
+
+**Cambio de texto propuesto (el mismo cierre para las seis; reemplaza las frases de la tabla):**
+
+> **Cierre (regla 12 de CLAUDE.md: Byron habla solo con dirección general).** No le preguntes nada a Byron ni le pidas aprobaciones, y
+> no uses PushNotification. Termina con un informe corto, sin preguntas. Lo que necesite una decisión o una acción de Byron (anuncio a
+> apagar, persona a atender a mano, línea de ficha sugerida, cuenta sin sesión, propuesta de pauta) va con su texto exacto en dos lugares:
+> una sección «Para dirección (fecha)» arriba de `docs/handoff/<área>.md` (súbela a `main`; no despliega) y un mensaje con SendMessage a
+> DIRECTOR EJECUTIVO (`local_9f45e1a6-33ad-4dca-860a-4420b839101c`). Si SendMessage no está disponible en la corrida, basta el HANDOFF.
+
+Área de cada una: copiloto → `marketing-manual-ejecucion.md`; anuncios → `anuncios.md`; revisión de redes y radar → `marketing.md`;
+guardados → `marketing.md`.
+
+**Además, por tarea:**
+- `copiloto-321-diario/semanal`: «Pendiente de tu dale» → «Para dirección». Quitar «Si PushNotification está disponible, manda un aviso corto».
+- `anuncios-lectura-diaria`: «Entrega: un resumen corto para Byron: … qué necesitas que él apruebe» → «Entrega: informe corto: qué pasó ayer,
+  qué significa y qué decisión propones (va a dirección)».
+- `revision-redes`: «Informe final (corto, en español, para Byron)» → «Informe final (corto, en español)»; «qué queda para Byron» →
+  «qué queda para dirección»; en el caso «escríbeme / es importante», «aviso a Byron» → «aviso a dirección».
+- `radar-explorar-cuentas-y-anuncios`: última frase → «Termina diciendo que las sugeridas esperan revisión en Marketing → Radar de referentes».
+- `guardados-instagram-diario`: «termina y avisa» / «detente y avisa» → «… y déjalo para dirección» (con el cierre de arriba).
+
+**A tener en cuenta:**
+- El mensaje depende del identificador de la sesión de dirección. Si esa sesión cambia, el aviso solo llega por el HANDOFF.
+- Copiloto, lectura de anuncios y revisión de redes ya tienen su reemplazo en el sistema (cron del CRM, en producción desde el 19-nov),
+  que no pregunta nada a nadie. Más que reescribirlas, lo de fondo es apagarlas cuando Byron haya visto sus tableros.
+
 ## 2026-11-19 (23:55) · Aviso de la sesión de seguimientos: dos flujos más de n8n (respaldo en el historial)
 
 - **iAgente 321 INMO V2**: «Claude Arqui» pasa de Sonnet 5.5 a **Haiku 5.5** (regla de Byron: el modelo más económico que funcione).
