@@ -87,7 +87,13 @@ export function mensajesIA(m: MarcaRedes, e: { canal: Canal; texto: string; nomb
 const APERTURAS = /^\s*(¡\s*)?(hola|buen(os|as) (d[ií]as|tardes|noches))[\s!,.]*(\p{L}+[!,.]\s*)?/iu
 const PROHIBIDAS = ['gracias por tu interés', 'gracias por tu interes', 'no dudes en contactarnos', 'estamos aquí para ayudarte', 'estamos aqui para ayudarte', 'será un placer atenderte', 'sera un placer atenderte', 'será un gusto atenderte', 'sera un gusto atenderte', 'quedo atento', 'quedamos atentos', 'el precio depende', 'el costo depende', 'depende de varios factores']
 // Spam típico de cuentas que venden promoción (en inglés casi siempre): no se responde aunque la IA conteste
-const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes)|pulsa (el )?bot[oó]n|te (env[ií]o|mando|comparto) (la|el|mi) (gu[ií]a|ebook|training|masterclass)|(gu[ií]a|ebook) (gratis|gratuita))/i
+const SPAM = /(dm (us|me|your)|send (us )?(your )?pic|promot(e|ion|ing)|collab|ambassador|brand rep|check (my|our) (bio|page|profile)|follow (me|back)|free (followers|likes)|pulsa (el )?bot[oó]n|te (env[ií]o|mando|comparto) (la|el|mi) (gu[ií]a|ebook|training|masterclass)|(gu[ií]a|ebook) (gratis|gratuita)|send you (the|my|a|our|this) (free )?(masterclass|guide|ebook|training|template|resource|link|course)|(best|your) e-?mail( address)? (for me )?to send)/i
+// También en inglés: «What's the best email address for me to send you the masterclass link?» (Byron Cujano, 2026-11-22)
+// Respuesta en inglés: las marcas hablan en español (caso Byron Cujano, 2026-11-22: un bot escribió en inglés y la IA contestó en inglés).
+// Cuenta palabras que solo existen en inglés contra palabras que solo existen en español; «Black Friday» o «link» sueltos no la vuelven inglés
+const SOLO_INGLES = /(?<!\p{L})(the|you|your|we|we're|i'm|i|is|are|and|with|for|here|there|there's|thanks|thank|please|will|shortly|reply|send|need|what|right|now|this|that|our|from|someone|team|question|message|private|chat)(?!\p{L})/giu
+const SOLO_ESPANOL = /(?<!\p{L})(el|la|los|las|de|del|que|y|en|por|para|con|tu|te|es|un|una|unos|unas|mensaje|gracias|aqu[ií]|escr[ií]benos|tienes|puedes|equipo|si|s[ií]|no|nuestro|nuestra)(?!\p{L})/giu
+export const enIngles = (t: string) => { const en = (t.match(SOLO_INGLES) || []).length, es = (t.match(SOLO_ESPANOL) || []).length; return en >= 4 && en > es * 2 }
 // Flujo automático de otra cuenta (la marca comentó en su video y su bot manda la guía): no es un cliente y contestarle arma un ida y
 // vuelta entre bots (caso Byron Cujano, 2026-11-03). También el setter de otra cuenta que le pregunta a la marca por SU nicho o lo
 // que vende para ofrecerle su servicio: un cliente habla de su caso, no del nicho de la marca
@@ -322,9 +328,18 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     quitado.push('comentario: máximo 2 frases')
   }
   t = buenas.join(' ').replace(/\s{2,}/g, ' ').trim()
+  if (enIngles(t)) return { texto: '', quitado: [...quitado, 'respuesta en inglés'], avisar: false }
   // La IA se quedó sin espacio a mitad de frase: esa frase no sale (nada cortado a la mitad)
   if (frases(t).length > 1 && !/([.!?…)»"]|\p{Extended_Pictographic}|wa\.me\/\S+|https?:\/\/\S+)\s*$/u.test(t)) {
     quitado.push('frase cortada a la mitad'); t = frases(t).slice(0, -1).join(' ')
+  }
+  // Comentario largo con el cierre al final: el recorte se quedaba con la primera frase y botaba el WhatsApp (caso 321, 2026-11-22,
+  // «Cangrejera»). Si la respuesta y el cierre largo no caben, el cierre se resume a «Escríbenos al wa.me/…» con el enlace que puso la IA
+  if (!dm && t.length > max) {
+    const fr = frases(t), i = fr.findIndex((s, k) => k > 0 && /(wa\.me\/\S+|https?:\/\/\S+)/i.test(s))
+    const enlace = i > 0 ? fr[i].match(/(wa\.me\/[\w/]+|https?:\/\/[^\s),]+)/i)?.[0] : null
+    const corto = enlace ? `${fr[0]} Escríbenos al ${enlace}.` : ''
+    if (corto && corto.length <= max) { t = corto; quitado.push('comentario largo: el cierre va corto') }
   }
   if (t.length > max) {
     const corte = t.slice(0, max), fin = Math.max(corte.lastIndexOf('. '), corte.lastIndexOf('! '), corte.lastIndexOf('? '))

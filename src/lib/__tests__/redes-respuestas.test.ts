@@ -359,3 +359,27 @@ describe('presentación de IA y razonamiento interno', () => {
     expect(r.texto).toBe('Respondo tus dudas por aquí. El canal de pedidos es el WhatsApp wa.me/593963970078.')
   })
 })
+
+describe('revisión 2026-11-22: inglés y cierre recortado', () => {
+  const m321 = marca('321', 'P3', 'I3', { enlaces: ['wa.me/593963970078'], cierre: 'WhatsApp wa.me/593963970078' })
+  it('la cuenta que ofrece mandar su masterclass por correo no se responde (Byron Cujano, 22:40 UTC)', () => {
+    expect(noResponder("Awesome! What's the best email address for me to send you the masterclass link?")).not.toBeNull()
+    expect(noResponder('¿Me pueden mandar la información a mi correo?')).toBeNull()
+  })
+  it('una respuesta en inglés no sale (Byron Cujano, 22:40 UTC)', () => {
+    const r = filtrar("Hi! Thanks for your message. We're on private chat right now, so there's no need for an email. Send me your question here and someone from the team will reply shortly.", m321, '', 500, 'Hello, how much is it?', true)
+    expect(r.texto).toBe('')
+    expect(r.quitado).toContain('respuesta en inglés')
+  })
+  it('una respuesta en español con alguna palabra en inglés sí sale', () => {
+    const r = filtrar('Te paso la info del Black Friday por WhatsApp: wa.me/593963970078', m321, '', 500, 'info', true)
+    expect(r.texto).toContain('Black Friday')
+  })
+  it('comentario largo: al recortar no se pierde el cierre con el WhatsApp («Cangrejera», 22:49 UTC)', () => {
+    const crudo = 'Eliseo, ojo con esa columna: si tapas la cangrejera sin picar hasta el hormigón sano, el problema queda escondido y la carga de la losa va a encontrar el punto débil. Escribe CANGREJERA por el mensaje directo o al WhatsApp wa.me/593963970078 y te cuento cómo lo atendemos desde el equipo de 321 Negocios Inmobiliario.'
+    const r = filtrar(crudo, m321, 'Columna hueca y mañana se funde la losa: ¿la tapas o paras la obra? … Comenta CANGREJERA y te escribimos por WhatsApp', 280, 'Cangrejera', false)
+    expect(r.texto).toContain('hormigón sano')
+    expect(r.texto).toContain('wa.me/593963970078')
+    expect(r.texto.length).toBeLessThanOrEqual(280)
+  })
+})
