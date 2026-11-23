@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { conteo, listarDecisiones, ordenar, registrarDecision, responderDecision, validarNueva, type Decision } from './decisiones'
+import { anotarConversacion, conteo, listarDecisiones, ordenar, ordenCarrusel, registrarDecision, responderDecision, validarNueva, type Decision } from './decisiones'
 import { lecturasDecisiones } from '../lecturas-decisiones'
 
 // Base falsa: una tabla clave → valor como estudio_estado
@@ -49,6 +49,27 @@ describe('decisiones', () => {
     expect(decisiones.map((x) => [x.numero, x.estado, x.respuesta, x.nota])).toEqual([[1, 'pendiente', null, null], [2, 'si', 'Sí', 'pagado']])
     expect(await responderDecision(db, 2, 'pendiente', undefined, 'Byron')).toEqual({ ok: true })
     expect((await listarDecisiones(db)).decisiones.find((x) => x.numero === 2)).toMatchObject({ estado: 'pendiente', respuesta: null })
+  })
+  it('carrusel: por urgencia y después por número', () => {
+    const o = [d({ numero: 9, urgencia: 'sin_apuro' }), d({ numero: 7 }), d({ numero: 5 }), d({ numero: 8, urgencia: 'hoy' })].sort(ordenCarrusel)
+    expect(o.map((x) => x.numero)).toEqual([8, 5, 7, 9])
+  })
+  it('chat: guarda la conversación con su detalle; la respuesta libre la marca «con nota» y fuera del conteo; sin respuesta, «para dirección»', async () => {
+    const db = base()
+    await registrarDecision(db, { titulo: 'Anuncio de prueba', urgencia: 'hoy', detalle: 'Qué es: algo.\nCosto: $5 al día.' })
+    const m = (rol: 'byron' | 'agente', texto: string) => ({ rol, texto, en: '2026-11-23T00:00:00Z' })
+    let r = await anotarConversacion(db, 1, [m('byron', '¿qué es?'), m('agente', 'Un anuncio.')], {}, 'Byron')
+    expect(r).toMatchObject({ decision: { estado: 'pendiente', detalle: 'Qué es: algo.\nCosto: $5 al día.' } })
+    r = await anotarConversacion(db, 1, [m('byron', 'no sé'), m('agente', 'No tengo el dato.')], { paraDireccion: true }, 'Byron')
+    expect(r).toMatchObject({ decision: { estado: 'pendiente', para_direccion: true } })
+    r = await anotarConversacion(db, 1, [m('byron', 'sí, pero con $3'), m('agente', 'Anotado.')], { conNota: 'sí, pero con $3' }, 'Byron')
+    expect(r).toMatchObject({ decision: { estado: 'con_nota', nota: 'sí, pero con $3', respuesta: 'Respondida con nota', para_direccion: false } })
+    const { decisiones } = await listarDecisiones(db)
+    expect(decisiones[0].conversacion).toHaveLength(6)
+    expect(conteo(decisiones)).toEqual({ hoy: 0, decidir: 0, sin_apuro: 0 })
+    // Registrar de nuevo (la sesión actualiza su «Para dirección») no borra la conversación ni la respuesta
+    await registrarDecision(db, { numero: 1, titulo: 'Anuncio de prueba', urgencia: 'hoy' })
+    expect((await listarDecisiones(db)).decisiones[0]).toMatchObject({ estado: 'con_nota', detalle: 'Qué es: algo.\nCosto: $5 al día.' })
   })
   it('lecturas: «Hoy» que espera más de un día', () => {
     const l = lecturasDecisiones([d({ numero: 4, urgencia: 'hoy', creada: '2026-11-20T00:00:00Z' })], Date.parse('2026-11-23T00:00:00Z'))

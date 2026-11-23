@@ -181,7 +181,7 @@ export default function ListaPro<T>({ id, items, clave, buscar, columnas, filtro
           {grupos.map((g) => (
             <div key={g.clave || 'todos'}>
               {g.titulo && <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">{g.titulo} <span className="font-normal">({g.items.length})</span></h3>}
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{g.items.map((t) => <div key={clave(t)}>{tarjeta(t)}</div>)}</div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{g.items.map((t) => <div key={clave(t)} className="min-w-0">{tarjeta(t)}</div>)}</div>
             </div>
           ))}
         </div>

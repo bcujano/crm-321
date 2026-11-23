@@ -401,8 +401,6 @@ export default function DashboardPage() {
 
   return (
     <div>
-      {/* Decisiones de dirección arriba de todo (Byron, 2026-11-23: «en mi sistema debe estar en Hoy»); solo administradores */}
-      {isAdmin && <TableroDecisiones modo="hoy" />}
       <PageHeader
         eyebrow={`HOY · ${new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })}`}
         title={saludo(agent?.nombre)}
@@ -442,6 +440,9 @@ export default function DashboardPage() {
           color="#e94560"
         />
       </div>
+
+      {/* Decisiones de dirección, carrusel debajo de las 4 tarjetas (Byron, 2026-11-23); solo administradores */}
+      {isAdmin && <TableroDecisiones modo="hoy" />}
 
       <CierreTarjeta />
       <SeguimientoHoy />

@@ -1,6 +1,6 @@
 // Ruta interna: cualquier sesión, rutina o workflow registra aquí su «Para dirección» (regla 12 de CLAUDE.md), además de en su HANDOFF.
 // Autoriza con x-webhook-secret (llave de n8n) o con «Authorization: Bearer <llave de servicio de Supabase>», como las demás rutas internas.
-// Cuerpo: una decisión { titulo, contexto?, urgencia: hoy|decidir|sin_apuro, recomendacion?, sesion?, handoff?, numero? } o { decisiones: [...] }.
+// Cuerpo: una decisión { titulo, contexto?, urgencia: hoy|decidir|sin_apuro, recomendacion?, sesion?, handoff?, detalle?, numero? } o { decisiones: [...] }.
 // Con «numero» reemplaza esa decisión (sin perder la respuesta de Byron); sin número toma el siguiente libre y no duplica un título pendiente.
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
