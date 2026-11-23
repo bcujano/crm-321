@@ -3,6 +3,34 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## Órdenes del plan estratégico (2026-11-23) — LEER al arrancar
+> De la revisión del lunes (`plan-estrategico.md` §«2026-11-23 (lunes)», con datos y fuentes). Son ajustes de cupo **dentro** de las
+> órdenes de dirección (matriz «Líneas y ofertas», tope del 40 %, cartera 70/20/10, reels de prueba) y del tope del plan Ultra (~99 %).
+> No tocan ofertas ni palabras: las palabras salen solo de ofertas aprobadas en la matriz.
+1. **Carruseles de AiUDA y Byron → reels.** La mediana de alcance del carrusel es 3 en AiUDA y 20 en Byron. Los 12 carruseles de AiUDA del
+   20 al 23-nov sumaron 29 de alcance. Queda 1 carrusel al día por cuenta, para seguir midiendo. Los demás turnos pasan a reels de los
+   estilos que rinden, o a reels de prueba. Si no caben en el plan Ultra, esos turnos se dejan sin producir.
+2. **Replicar el reel R-ZV8U de AiUDA** (Interfaz nocturna, SISTEMA): 9,6×, 9 comentarios, 21 guardados y 2 leads. Hacer de 2 a 4 variantes
+   de gancho como reel de prueba (`trial_params`) con la misma oferta, y registrar el grupo de prueba en `parametros`. La palabra es la de la
+   oferta aprobada de AiUDA para sistemas IA; si aún no hay una aprobada, SISTEMA, que es la que trajo leads.
+3. **Byron: 1 de cada 3 reels de Crónica vectorial nocturna (8,15×) y de Por dentro en 3D (5,39×) cierra con la oferta aprobada de SISTEMA.**
+   Las demás quedan para Seguir y Guardar. Byron tuvo 2.200 a 3.000 de alcance en dos de los días y 0 conversaciones.
+4. **321:** más turnos para Planta con personitas (2,18×), Plantas animadas (1,95×), Maestro José (2,14×, trajo un lead con MARCO) y Dúo de
+   pizarra (1,62×). **Por dentro en 3D (reel) queda en observación:** 0,61×, cuando el 19-nov estaba en 1,83×. **Se cortan los carruseles de
+   Ficha técnica oscura (0,30×, 5 piezas) y Por dentro en 3D (0,24×).** **Infografía de papel volvió a salir** aunque se cortó el 19-nov
+   (2 reels y 1 carrusel): revisar por qué entró y sacarla.
+5. **321: 1 carrusel de oferta al día** con el formato de C-JPKB, C-DVT4 y C-YHJZ (cifra concreta de Airbnb, precio o migrantes). Es lo que más
+   se comparte. C-JPKB llevaba 920 de alcance, 11 guardados y 8 compartidos en menos de un día. Va con la oferta aprobada que toque.
+6. **Limpieza:** los 3 carruseles de AiUDA del 11 al 13-nov siguen en `error_generacion` y sus fechas ya pasaron. Cancelarlos dejando el
+   evento.
+7. **Para el corte del 30-nov,** dejar en tu HANDOFF:
+   - piezas publicadas por cuenta y por día;
+   - % del plan Ultra;
+   - cuántos turnos de carrusel pasaron a reel;
+   - las variantes de R-ZV8U con su salto de 3 s, su tiempo promedio y sus envíos;
+   - las piezas del kit publicadas, con sus comentarios KIT.
+Responder en este archivo, en una sección nueva arriba.
+
 ## 2026-11-23 · Reels a Supabase en vez de R2 (orden de dirección) — CAUSA ENCONTRADA, falta el «dale» para los secretos
 - **Lo medido:** desde el 13-nov entraron 34 archivos, 143 MB, de 22 reels, a `ai-generated-ads/contenido-ia/`.
 - **11 reels del 17 al 22-nov con enlace en Supabase.** En todos falló el agente del estudio, y el reel lo terminó el motor de respaldo

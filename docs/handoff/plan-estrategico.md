@@ -8,6 +8,112 @@
 
 ---
 
+## 2026-11-23 (lunes) · Revisión semanal: resultados del 16 al 23-nov, ajustes, calendario y órdenes
+Tarea programada «plan-estrategico-lunes». Fuentes leídas hoy, 23-nov, entre las 09:30 y las 10:00 de Quito: `metricas_piezas` (496 piezas
+desde el 1-sep), `publicaciones_programadas`, `leads`, `lead_activities` (origen `palabra_clave`), `cobros`, `director_informes` (el
+director corrió hoy a las 08:00 para las 3 marcas, **sin decisiones escritas**: `decisiones` vacío) y el informe del lunes de ADS
+(`anuncios.md`). Vara: alcance ÷ mediana de su tipo en la cuenta, solo piezas con más de 48 h. Script: `lunes.mjs` (scratchpad de la
+sesión). Regla de Byron del 22-nov: los leads se cuentan desde cero; los de antes no entran en la lectura.
+
+### 1. Resultados
+**Medianas de alcance (más de 48 h, desde el 1-sep):** 321 reel 582,5 (128) · 321 carrusel 117 (67) · Byron reel 140,5 (28) · Byron
+carrusel 20 (22) · AiUDA reel 122 (31) · AiUDA carrusel **3** (23).
+
+**Volumen (piezas publicadas por día, Ecuador):** 20-nov 38 · 21-nov 29 · 22-nov 36. Meta: 45. Los 12 clips o yapping diarios no salen
+porque falta material de Byron, así que el techo real hoy es 33 y se está cumpliendo. Cola de los próximos 7 días: 321 52, Byron 39 y AiUDA 46,
+sin contar las canceladas (pendientes, por generar y por aprobar).
+
+**Alcance total del día (reels y carruseles medidos):**
+| Cuenta | Base del 3 al 9-nov (por día) | 20-nov | 21-nov | 22-nov |
+|---|---|---|---|---|
+| 321 | 1.419–4.028 | 6.577 | 7.141 | 5.544 |
+| Byron | 57–373 | 2.958 | 290 | 2.202 |
+| AiUDA | 3–169 | 1.469 | 2.994 | 3.042 |
+Con el volumen nuevo, **AiUDA multiplicó por más de 15 su alcance diario y Byron por 6 a 10**. 321 va 1,5 a 2 veces por encima de la base.
+Los días 21 y 22 todavía no cumplen 48 h: las cifras van a subir. El corte formal de 7 días sigue siendo el 30-nov.
+
+**Conversaciones (comentario con palabra; personas distintas, del 16 al 23-nov):** **7**. La semana anterior hubo 2.
+- 321 (5): ECUADOR (bf-perfil), EDIFICIO (R-SCZP), VALLE (o2-valle), MARCO (R-2X8U, Maestro José) y AIRBNB (C-JPKB, carrusel).
+- AiUDA (2): SISTEMA, en el reel **R-ZV8U** (Interfaz nocturna, 21-nov). Son 2 personas: hay 4 filas, pero una persona quedó registrada 3 veces.
+- **Byron: 0**, aunque alcanzó 2.200 a 3.000 personas en dos de los días.
+- **KIT: 0 comentarios** en los 8 reels del kit publicados (4 de AiUDA, que suman 847 de alcance, y 4 de Byron, que suman 2.018).
+
+**Leads nuevos:** 9. Ninguno vino de anuncios ni tiene `ctwa_clid`. **3 traen pieza:** R-ZV8U ×2 (AiUDA) y R-2X8U ×1 (321). Por
+etapa: 5 contactado, 2 nuevo y 1 cerrado perdido. Por servicio: 8 «otro» y 1 agente IA (sitio).
+**Dinero de la semana: $0.** No hay `monto_cerrado` y no se pagó ningún cobro (el único pagado es la cuota de Tech Montes del 6-nov, $295,83).
+Ventas del kit: ningún registro en `cobros`.
+**Pauta:** $0. Ningún anuncio entregó porque la cuenta tiene saldo pendiente (informe de ADS).
+**Seguidores nuevos por día:** sin dato en esta lectura (la consulta a Meta no respondió). Lo lleva el tablero de atribución.
+
+**La pieza de la semana:** el reel **R-ZV8U de AiUDA** (Interfaz nocturna, palabra SISTEMA) llegó a 1.173 personas, 9,6 veces su mediana,
+cuando todavía no cumplía 48 h. Tuvo 9 comentarios, 21 guardados, 9 compartidos y **2 leads**. Es la primera pieza que hace el recorrido
+completo: pieza → palabra → privado → lead. Le siguen:
+- **C-JPKB** (321, carrusel AIRBNB del 23-nov): 920 de alcance (7,9×), 11 guardados, 8 compartidos y 1 conversación, en menos de un día.
+- **R-2X8U** (321, Maestro José, MARCO): 1.292 de alcance y 1 lead.
+
+**Por estilo (piezas desde el 14-nov con más de 48 h; × es la mediana de la pieza frente a su cuenta, entre paréntesis las piezas):**
+| Cuenta | Rinden | No rinden (< 0,5× o en caída) |
+|---|---|---|
+| 321 reel | Planta con personitas 2,18× (9; 13.023 de alcance; 3 comentarios) · Maestro José 2,14× (2; un lead) · Plantas animadas 1,95× (4) · Dúo de pizarra 1,62× (6) · Diorama nocturno 1,08× (5) | Por dentro en 3D **baja a 0,61×** (5; el 19-nov estaba en 1,83×) · Cartoon en penumbra 0,45× (2) · Infografía de papel 0,53× (2; **estaba cortada el 19-nov y volvió a salir**) · Noche en palitos 0,57× (2) |
+| 321 carrusel | Sin estilo, los de oferta (7): 1,21× · Plantas animadas 1,16× (2) | Ficha técnica oscura **0,30×** (5) · Por dentro en 3D 0,24× (2) · Infografía de papel 0,30× (1; cortada) · Maqueta en corte 0,55× (6) |
+| Byron reel | Crónica vectorial nocturna **8,15×** (3) · Por dentro en 3D 5,39× (4) · Gemelo digital 2,30× (2) | Editorial con interfaces 0,59× (1) |
+| Byron carrusel | — | Todos entre 0,55× y 0,75×, sobre una mediana de **20** de alcance |
+| AiUDA reel | Dúo de pizarra 4,96× (2) · Interfaz nocturna (R-ZV8U: 9,6× a 44 h) · Crónica vectorial 1,22× (4) · Por dentro en 3D 1,16× (3) | Muestra chica en el resto |
+| AiUDA carrusel | — | **12 carruseles del 20 al 23-nov sumaron 29 de alcance en total.** La mediana de la cuenta es 3 |
+Por la regla de cupos por conversaciones (al menos 10 piezas por estilo en la semana) **no se decide ningún corte: muestra insuficiente**
+en todos los estilos. Los cortes de abajo salen de la regla de alcance (< 0,5×), que sigue vigente.
+
+**Ganadoras orgánicas para pauta (2× o más, 21 días o menos; lista para ADS):**
+- **321:** C-JPKB (7,9×, todavía con menos de 48 h), C-DVT4 (migrantes, 4,81×, 14 comentarios), o2-playa (4,85×), C-YHJZ (Airbnb en la
+  playa, 4,56×) y R-EDNY (Planta con personitas, 4,05×, 2.360 de alcance). Más R-QYB6, R-UGJ6 (TERRENO), R-RTPS y R-2X8U.
+- **Byron:** R-EMV7 (9,32×), R-DDRF (PROYECTO, 9,32×), R-8DHQ (8,68×) y R-AGDE (PROYECTO, 8,15×). **Ninguno trajo conversación.**
+- **AiUDA:** R-ZV8U (SISTEMA, 2 leads), R-PEKU (Dúo de pizarra, 8,89×) y R-A3VA (SISTEMA, 8,11×).
+
+**Lo que se revisaba hoy (del 19-nov):** el volumen de 45 está cargado. Salen 29 a 38 piezas al día; las que faltan son los clips. Los estilos
+que se repiten a diario en AiUDA y Byron no bajaron: suben, porque el volumen les da alcance total. Del kit: 8 piezas y 0 comentarios KIT, con
+menos de 10 piezas, así que no se decide nada (va al 30-nov).
+
+### 2. Ajustes
+1. **Carruseles de AiUDA y Byron: casi no llegan a nadie** (mediana 3 y 20). Sus turnos pasan a reels de los estilos que rinden, o a reels
+   de prueba con variantes de gancho, dentro del tope del plan Ultra. Se queda **1 carrusel al día por cuenta**, para medir. Si no cabe, se
+   producen menos piezas: es mejor menos que piezas que nadie ve.
+2. **Replicar R-ZV8U** (AiUDA): 2 a 4 variantes de gancho como reel de prueba, con la misma oferta. La palabra es la de la oferta aprobada de
+   AiUDA para sistemas IA en «Líneas y ofertas»; si todavía no está aprobada, va SISTEMA, que es la que ya trajo leads. No se inventa una nueva.
+3. **Byron tiene alcance, pero 0 conversaciones.** La crónica vectorial y Por dentro en 3D siguen con sus turnos, y desde ahora 1 de cada 3
+   cierra con la oferta de SISTEMA (la que ya está aprobada en su línea). Las otras 2 quedan para Seguir y Guardar.
+4. **321:** más turnos para Planta con personitas, Plantas animadas, Maestro José y Dúo de pizarra. Por dentro en 3D queda en observación
+   (0,61×; se corta si sigue bajo 0,5× el 30-nov). Se cortan los carruseles de Ficha técnica oscura y Por dentro en 3D. Infografía de papel
+   no vuelve: estaba cortada.
+5. **Carruseles de oferta de 321** (el formato de C-JPKB, C-DVT4 y C-YHJZ: precio, Airbnb, migrantes) son los que más se comparten: 1 al día
+   con la oferta aprobada que toque.
+6. **El kit queda como está hasta el 30-nov.** Lleva 8 piezas, no llega a la muestra mínima. Dirección ya propuso dejar el kit solo en
+   AiUDA y limpiar la cola de Byron; este plan lo respalda.
+7. **Mezcla de intenciones:** se mantiene la propuesta del 20-nov y sigue esperando a Byron. Con los datos de hoy, lo que más conversa es
+   Captar con una oferta concreta y con cifra (R-ZV8U, C-JPKB).
+
+### 3. Pauta propuesta (NADA se gasta sin el «dale» expreso de Byron; se suma a lo de Black Friday que ya está en dirección)
+| # | Pieza | Objetivo | Público | Presupuesto propuesto | Por qué |
+|---|---|---|---|---|---|
+| 1 | AiUDA R-ZV8U (SISTEMA) | Mensajes a WhatsApp de AiUDA | Dueños de negocio en Ecuador, de 25 a 65 años (Advantage+) | $3 al día del 1 al 7-dic = **$21** | Es la única pieza con 2 leads en la semana; la pauta prueba si convierte fuera de la audiencia propia |
+| 2 | 321 C-JPKB (carrusel AIRBNB) | Mensajes a WhatsApp de 321, con la palabra de la oferta aprobada (RENTA o PRECIO) | Ecuador y ecuatorianos en EE. UU. y España, de 25 a 65 años | $3 al día del 1 al 7-dic = **$21** | 7,9×, se comparte y guarda, y ya trajo una conversación |
+Total: **$42**, dentro de los $200 que fijó dirección (Black Friday tiene aparte su tope de $40). Black Friday (TACHADO, RELOJ y
+migrantes, con un máximo de $25) sigue esperando a que se elija la cuenta y a su «dale». Si se arma, C-JPKB puede rotar ahí sin subir el tope.
+Byron: ninguno de sus ganadores trajo conversación, así que no se propone pauta.
+
+### 4. Calendario (24-nov → 7-dic)
+| Semana | 321 | Byron | AiUDA |
+|---|---|---|---|
+| 24–30 nov | Cierre de Black Friday del 25 al 27 · apagado el 28-nov · carrusel de oferta diario · Plantas y personitas a las 20:00 | Crónica y 3D: 1 de cada 3 con SISTEMA | Variantes de R-ZV8U · el kit sigue en medición |
+| 30-nov | **Primer corte de 7 días** (alcance total, conversaciones por estilo, kit, % del plan Ultra) | ← | ← |
+| 1–7 dic | Aportantes (POTENCIAL) y Fiestas de Quito · pauta 2 si hay «dale» | SISTEMA con «mi constructora funciona con este sistema» | Pauta 1 si hay «dale» · SISTEMA: el dolor del dueño |
+
+### 5. Órdenes dadas hoy
+- **CONTENIDO:** `marketing-estrategia-contenido.md` §«Órdenes del plan estratégico (2026-11-23)». Ajustes 1 a 5 y lo que hay que medir el 30-nov.
+- **ADS:** `anuncios.md` §«Órdenes del plan estratégico (2026-11-23)». Lista de ganadoras y las dos pautas propuestas, **en espera del
+  «dale»**. No cambia ni presupuesto ni cuenta.
+
+---
+
 ## Para dirección (lo que espera a Byron; vigente desde 2026-11-22, regla 12 de CLAUDE.md: Byron habla solo con dirección general)
 Esta lista se actualiza aquí. Dirección se la lleva a Byron; nadie de esta área le pregunta directamente.
 **Decisiones**
@@ -31,6 +137,10 @@ Esta lista se actualiza aquí. Dirección se la lleva a Byron; nadie de esta ár
 10. **Publicar en todas las redes:** abrir la sesión propuesta («Publicar en todas las redes: Facebook ×3, Shorts, TikTok»); decir si
     existen los canales de YouTube y las cuentas de TikTok de las marcas; pegar la llave de Zernio en Vercel.
 11. **Pegar el SQL 113** (citas con la pieza de origen; lo dejó atribución).
+**Nuevo del 23-nov**
+13. **«Dale» a la pauta de diciembre** (§«2026-11-23 (lunes)», punto 3): AiUDA R-ZV8U por $21 y 321 C-JPKB por $21, del 1 al 7-dic. Las dos
+    necesitan una cuenta de anuncios que entregue.
+14. **36 piezas vencidas en «por aprobar»** (Byron 15, AiUDA 18, 321 3). 28 son del kit, que se aprueba a mano; si no se aprueban, esas piezas no salen.
 **Sin dueño (lo asigna dirección)**
 12. **«Reel timeout» del publicador:** 54 piezas desde el 6-nov. El arreglo está escrito en `marketing.md` y ninguna sesión lo tiene.
 

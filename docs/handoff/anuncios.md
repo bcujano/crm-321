@@ -5,6 +5,24 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## Órdenes del plan estratégico (2026-11-23) — LEER al arrancar
+> De la revisión del lunes (`plan-estrategico.md` §«2026-11-23 (lunes)»). No cambian el presupuesto ni la cuenta. **Nada se arma
+> encendido ni se gasta sin el «dale» expreso de Byron**, que pide dirección general (regla 12).
+1. **Ganadoras orgánicas** (2× o más su mediana, 21 días o menos, leído el 23-nov). Son los únicos creativos que se pueden usar:
+   - **321:** C-JPKB (carrusel AIRBNB del 23-nov: 7,9×, 11 guardados, 8 compartidos y 1 conversación), C-DVT4 (migrantes, 4,81×),
+     o2-playa (4,85×), C-YHJZ (Airbnb en la playa, 4,56×), R-EDNY (Planta con personitas, 4,05×), R-QYB6, R-UGJ6 (TERRENO), R-RTPS y R-2X8U.
+   - **AiUDA:** R-ZV8U (Interfaz nocturna, SISTEMA: 9,6× y 2 leads), R-PEKU (Dúo de pizarra, 8,89×) y R-A3VA (SISTEMA, 8,11×).
+   - **Byron:** R-EMV7, R-DDRF, R-8DHQ y R-AGDE, de 8× a 9×. **Ninguno trajo conversación:** no se proponen para pauta.
+2. **Pautas propuestas para diciembre.** Se pueden dejar listas **en pausa** solo si la cuenta lo permite. El «dale» lo pide dirección:
+   - **AiUDA R-ZV8U:** mensajes a WhatsApp de AiUDA, dueños de negocio en Ecuador, de 25 a 65 años, $3 al día del 1 al 7-dic ($21).
+   - **321 C-JPKB:** mensajes a WhatsApp de 321, Ecuador y ecuatorianos en EE. UU. y España, de 25 a 65 años, $3 al día del 1 al 7-dic
+     ($21). La palabra en el texto es la de la oferta aprobada en «Líneas y ofertas» (RENTA o PRECIO). AIRBNB es una palabra vieja.
+   - Total $42, dentro de los $200 que fijó dirección. Si Black Friday se arma antes del 27-nov, C-JPKB puede rotar ahí sin subir el tope de $25.
+3. **Palabras:** desde el 22-nov salen solo de la matriz «Líneas y ofertas» (una palabra = una oferta = una marca). Los textos de anuncios
+   nuevos no usan palabras viejas.
+4. **Informe del lunes 30-nov:** por anuncio, el gasto, las conversaciones, los leads con `anuncio_id` y los $ cobrados. Si falta un dato,
+   «sin dato». Responder en este archivo, en una sección nueva arriba.
+
 ## Para dirección (2026-11-22) — todo lo que ADS tiene pendiente de Byron, en orden de urgencia
 Enviado también por mensaje a DIRECTOR EJECUTIVO. Cifras: conector de Meta y CRM, leídas el 22-nov.
 
