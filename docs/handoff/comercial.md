@@ -360,6 +360,10 @@ Corrección pedida por dirección general. **Hecho y subido: commit `c607440` en
 - Prueba nueva en `tests/pauta-minima.test.ts`: aceptada sin pauta congelada → sin cláusula aunque el CRM diga otra cosa; aceptada con
   pauta → su monto y su fecha; los demás estados → monto vigente. Regla anotada en `docs/DECISIONES.md` (25).
 - No se tocó la base de Supabase de Creator (la reactiva Byron).
+- **Pendiente de Byron (vía dirección general), 22-nov:** (1) reactivar la base de Supabase de Creator: hoy sigue sin resolver en DNS
+  y `/p/…` da 500. Hasta entonces no se puede abrir, aceptar ni regenerar ninguna propuesta real. (2) Pasar la cláusula
+  «INVERSIÓN MÍNIMA MENSUAL EN ANUNCIOS» por su abogado, junto con la revisión legal del acuerdo que ya estaba pendiente
+  (`server/acuerdo/contenido.ts`). Cuando vuelva la base, COMERCIAL abre una propuesta real para comprobar la cláusula con $150.
 
 ## 2026-11-19 (2) — Creator: la propuesta y el acuerdo de AiUDA llevan la inversión mínima mensual en anuncios
 
