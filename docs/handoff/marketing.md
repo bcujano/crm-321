@@ -25,6 +25,16 @@ se comprobó que no existen). Los 10 quedaron **cancelados** en el CRM. Desde el
 **Sin pedirle nada a Byron:** las mejoras del motor (postpro `eb6ec0f`) entran en el próximo reinicio del estudio, que hace la sesión
 del estudio entre trabajos (regla 7). Los criterios salieron todos 10/10 (indulgentes): se calibran con el semáforo cuando haya
 clips propios publicados.
+## Para dirección · sesión «redes-sarcasmo» (respuestas en redes, agente de privados, palabra clave) — 2026-11-22
+
+Lo que necesita a Byron (lo lleva DIRECTOR EJECUTIVO; esta sesión no le pregunta directo):
+1. **Borrar a mano en la app de Instagram** la respuesta falsa «autorizadas» del carrusel de Hawkay: la API no deja borrarla (error #100).
+2. **Caption del carrusel de glamping** (publicado antes del 07-nov): si lo quiere sin «@» y sin «No es una obra de 321», se edita a mano en la app. Lo nuevo ya sale con «Referente: obra (cuenta).».
+3. **Historias con sticker de enlace**: se ponen a mano en la app (cancelando antes la pieza automática).
+4. **Reel AUDIOS (R-7PEH, por aprobar)**: no trae privado propio; si se aprueba así, quien comente recibe el privado por defecto («¿Cómo te llamas y qué proyecto tienes en mente?»). Decidir si se aprueba así o se rehace.
+5. **Decisión abierta**: el agente completo de privados (califica, pide nombre y WhatsApp, mete el lead) hoy atiende solo 321. ¿Se extiende a AiUDA, Byron Cujano y La Chochería? Ahí siguen las respuestas con la voz de la marca.
+
+Estado (informe, sin acción de Byron): privado de palabra clave sin encargo interno, sin «te atiendo por aquí» y sin mandar a WhatsApp en 321 (CRM 549d9ecd, motor bedcdd3, §0.49). Recibido: las palabras clave pasan a la matriz única «Líneas y ofertas» (direccion-general.md, «2026-11-22 (3)»); lo publicado sigue respondiendo con su privado.
 
 ## Recibido del plan estratégico: historias de Byron y AiUDA bajan a 1 al día desde el 22-nov (2026-11-20; LEER si programas historias)
 > **ANULADA (2026-11-20):** el plan estratégico retiró esta orden (CONTENIDO revisó la cola: no hay historias programadas de Byron ni de AiUDA) y Byron lo confirmó: «anulada». No hay nada que recortar; se deja la nota solo como registro.
