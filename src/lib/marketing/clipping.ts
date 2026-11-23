@@ -5,6 +5,7 @@
 // (puntajeClip), sin pesos porque ninguna fuente justifica dar más peso a uno que a otro.
 import type { FichaMarca } from '@/lib/marketing/marcas'
 import type { PalabraDestino } from '@/lib/marketing/produccion-continua'
+import type { MatrizMarca } from '@/lib/marketing/lineas-ofertas'
 
 export const CLIPS_MIN = 1
 export const CLIPS_MAX = 10
@@ -97,21 +98,35 @@ export function esCanalPropio(autorUrl: string | null | undefined, enlaces: stri
 export const palabrasDeFicha = (m: FichaMarca | null): PalabraDestino[] =>
   (((m?.contenido.produccion as { palabras_clave?: PalabraDestino[] } | undefined)?.palabras_clave) || []).filter((x) => x?.palabra)
 
+/** Valor del selector para pedir clips SIN palabra: salen para Guardar, sin «Comenta» (no hay regalo aprobado que prometer). */
+export const SIN_PALABRA = 'NINGUNA'
+
+/**
+ * Las palabras que pueden pedir los clips de una marca: las de sus ofertas APROBADAS en «Líneas y ofertas» (un solo lugar, la misma
+ * matriz del botón Generar), cada una con su recurso para atribuir el lead. Si la marca todavía no tiene matriz, las de su ficha.
+ */
+export function palabrasDeMarca(mm: Pick<MatrizMarca, 'lineas' | 'fuente'> | undefined, ficha: FichaMarca | null): PalabraDestino[] {
+  if (!mm || mm.fuente !== 'matriz') return palabrasDeFicha(ficha)
+  return mm.lineas.filter((l) => l.estado !== 'archivada')
+    .flatMap((l) => l.activas.filter((o) => o.palabra).map((o) => ({ palabra: o.palabra.toUpperCase(), destino: `${l.nombre}: ${o.nombre}`, recurso_id: o.id })))
+}
+
 export interface PedidoClipping { fuente: unknown; clips?: unknown; palabra?: unknown; derechos?: unknown }
 
 /**
  * Valida el pedido contra la ficha de la cuenta y devuelve los parámetros de la fila de la cola (sin marca ni códigos: los pone la ruta).
  * `solo_local`: la nube nunca lo toma (motor/motor.py descarta solo_local) y la PC solo lo toma cuando tenga el motor de clipping.
  */
-export function parametrosClipping(b: PedidoClipping, ficha: FichaMarca | null, quien: string, ahora = new Date()): { parametros: Record<string, unknown> } | { error: string } {
+export function parametrosClipping(b: PedidoClipping, ficha: FichaMarca | null, quien: string, ahora = new Date(),
+  palabras: PalabraDestino[] = palabrasDeFicha(ficha)): { parametros: Record<string, unknown> } | { error: string } {
   if (!ficha) return { error: 'Elige la cuenta: cada clip sale por la cuenta de su marca' }
   const fuente = fuenteDeVideo(b.fuente)
   if ('error' in fuente) return fuente
   if (b.derechos !== true) return { error: 'Confirma que el video es tuyo o de la marca, o que tienes permiso por escrito. Los clips de videos ajenos hacen perder la monetización.' }
-  const palabras = palabrasDeFicha(ficha)
-  if (!palabras.length) return { error: `La ficha de ${ficha.nombre} no tiene palabras clave fijas: agrégalas en su ficha de marca (Contenido → Programaciones) antes de pedir clips.` }
-  const palabra = palabras.find((x) => x.palabra.toUpperCase() === String(b.palabra || '').toUpperCase())
-  if (!palabra) return { error: `Elige la palabra clave del destino: ${palabras.map((x) => x.palabra.toUpperCase()).join(', ')}` }
+  const sinPalabra = String(b.palabra || '').toUpperCase() === SIN_PALABRA
+  const palabra = sinPalabra ? null : palabras.find((x) => x.palabra.toUpperCase() === String(b.palabra || '').toUpperCase())
+  if (!sinPalabra && !palabra) return { error: palabras.length ? `Elige la palabra clave del destino: ${palabras.map((x) => x.palabra.toUpperCase()).join(', ')}, o «sin palabra»`
+    : `${ficha.nombre} no tiene ofertas aprobadas en «Líneas y ofertas»: pide los clips sin palabra (salen para Guardar).` }
   const n = Math.round(Number(b.clips))
   const clips = Number.isFinite(n) && n >= CLIPS_MIN ? Math.min(CLIPS_MAX, n) : CLIPS_POR_DEFECTO
   const nombre = fuente.tipo === 'youtube' ? fuente.url : fuente.archivo
@@ -119,7 +134,9 @@ export function parametrosClipping(b: PedidoClipping, ficha: FichaMarca | null, 
     origen: 'largo', motor: 'clipping', motor_imagen: 'clipping', solo_local: true, aprobacion_manual: true,   // nunca se aprueba solo (ver aprobarSolas)
     tema: `Clips de un video largo: ${nombre}`.slice(0, 400),
     fuente_video: fuente, clips, duracion_clip: DURACION_CLIP,
-    palabra_clave: palabra.palabra.toUpperCase(), destino: palabra.destino, ...(palabra.entregable ? { entregable_texto: palabra.entregable } : {}),
+    ...(palabra ? { palabra_clave: palabra.palabra.toUpperCase(), destino: palabra.destino, intencion: 'captar',
+      ...(palabra.entregable ? { entregable_texto: palabra.entregable } : {}), ...(palabra.recurso_id ? { recurso_id: palabra.recurso_id, palabra_asignada: palabra.palabra.toUpperCase() } : {}) }
+      : { palabra_clave: '', intencion: 'guardar' }),
     criterios: CRITERIOS_CLIP.map(({ id, texto, como }) => ({ id, texto, como })),
     derechos: { declarado_por: quien, cuando: ahora.toISOString() },
     cuenta_ig: ficha.contenido.redes?.ig_id,

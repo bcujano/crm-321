@@ -107,12 +107,12 @@ export async function POST(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador cambia el catálogo de recursos' }, { status: 403 })
   const db = await clienteDe(auth)
-  const b = await request.json().catch(() => ({})) as { accion?: string; recurso?: Partial<Recurso>; linea?: Partial<Linea>; mezcla?: Record<string, unknown>; linea_id?: string; recurso_id?: string; tipo?: string; cantidad?: number }
+  const b = await request.json().catch(() => ({})) as { accion?: string; recurso?: Partial<Recurso>; linea?: Partial<Linea>; mezcla?: Record<string, unknown>; linea_id?: string; recurso_id?: string; tipo?: string; cantidad?: number; material?: string }
   const ahora = new Date().toISOString()
 
   // Fábrica: piezas de una línea u oferta, por el camino de la producción continua
   if (b.accion === 'generar') {
-    const g = await generarDesdeLinea(db, { linea_id: b.linea_id, recurso_id: b.recurso_id, tipo: b.tipo as never, cantidad: Number(b.cantidad) || 1 }, { id: auth.agent.id, nombre: auth.agent.nombre })
+    const g = await generarDesdeLinea(db, { linea_id: b.linea_id, recurso_id: b.recurso_id, tipo: b.tipo as never, cantidad: Number(b.cantidad) || 1, material: typeof b.material === 'string' ? b.material : undefined }, { id: auth.agent.id, nombre: auth.agent.nombre })
     return 'error' in g ? NextResponse.json(g, { status: 400 }) : NextResponse.json(g)
   }
   // Líneas

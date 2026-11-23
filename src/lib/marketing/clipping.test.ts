@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CLIPS_MAX, CLIPS_POR_DEFECTO, CRITERIOS_CLIP, esCanalPropio, fuenteDeVideo, parametrosClipping, puntajeClip } from './clipping'
+import { CLIPS_MAX, CLIPS_POR_DEFECTO, CRITERIOS_CLIP, esCanalPropio, fuenteDeVideo, palabrasDeMarca, parametrosClipping, puntajeClip, SIN_PALABRA } from './clipping'
 import type { FichaMarca } from './marcas'
 
 const ficha: FichaMarca = { id: 'm1', nombre: 'Byron Cujano', contenido: { redes: { ig_id: '178', enlaces: ['https://www.youtube.com/@ByronCujano/'] },
@@ -59,6 +59,21 @@ describe('parametrosClipping', () => {
   it('la palabra tiene que ser de la ficha', () => expect(parametrosClipping({ ...ok, palabra: 'CASA' }, ficha, 'a')).toHaveProperty('error'))
   it('sin palabras fijas en la ficha no entra', () => {
     expect(parametrosClipping(ok, { ...ficha, contenido: { ...ficha.contenido, produccion: {} } }, 'a')).toHaveProperty('error')
+  })
+  it('sin palabra: sale para Guardar, sin palabra clave', () => {
+    const r = parametrosClipping({ ...ok, palabra: SIN_PALABRA }, ficha, 'a')
+    expect('parametros' in r && r.parametros).toMatchObject({ palabra_clave: '', intencion: 'guardar' })
+  })
+  it('con la matriz: solo las ofertas aprobadas, con su recurso', () => {
+    const of = (id: string, palabra: string, estado: string) => ({ id, palabra, nombre: `Oferta ${palabra}`, estado })
+    const mm = { fuente: 'matriz' as const, lineas: [
+      { nombre: 'Sistemas', estado: 'activa', activas: [of('r1', 'diagnostico', 'aprobado')] },
+      { nombre: 'Vieja', estado: 'archivada', activas: [of('r2', 'VIEJA', 'aprobado')] }] } as never
+    const pal = palabrasDeMarca(mm, ficha)
+    expect(pal).toEqual([{ palabra: 'DIAGNOSTICO', destino: 'Sistemas: Oferta diagnostico', recurso_id: 'r1' }])
+    const r = parametrosClipping({ ...ok, palabra: 'Diagnostico' }, ficha, 'a', new Date(), pal)
+    expect('parametros' in r && r.parametros).toMatchObject({ palabra_clave: 'DIAGNOSTICO', recurso_id: 'r1', palabra_asignada: 'DIAGNOSTICO', intencion: 'captar' })
+    expect(parametrosClipping(ok, ficha, 'a', new Date(), pal)).toHaveProperty('error')   // SISTEMA ya no es una oferta aprobada de esa marca
   })
   it('sin cuenta no entra', () => expect(parametrosClipping(ok, null, 'a')).toHaveProperty('error'))
   it('limita la cantidad de clips', () => {

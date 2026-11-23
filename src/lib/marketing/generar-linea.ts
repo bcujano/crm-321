@@ -14,7 +14,18 @@ type Db = { from: (t: string) => any }
 export const MAX_GENERAR = 10
 export const TIPOS_GENERAR: TipoTurno[] = ['reel', 'carrusel', 'historia']
 
-export interface PedidoGenerar { linea_id?: string; recurso_id?: string; tipo: TipoTurno; cantidad: number }
+/** `material`: tema pedido con su información y fuentes (p. ej. lo que dice un video); la fábrica lo cuenta con la voz del estilo, sin copiarlo. */
+export interface PedidoGenerar { linea_id?: string; recurso_id?: string; tipo: TipoTurno; cantidad: number; material?: string }
+export const MAX_MATERIAL = 6000
+
+/** Bloque del encargo con el material pedido: cada pieza toma UNA idea distinta y solo los datos que el material trae con su fuente. */
+export function textoMaterial(material: string | undefined, i: number, n: number): string {
+  const m = String(material || '').trim().slice(0, MAX_MATERIAL)
+  if (!m) return ''
+  return [`TEMA PEDIDO (pieza ${i + 1} de ${n}): usa este material como fuente. Toma UNA idea distinta de las otras piezas del lote (la número ${i + 1} si el material trae ideas numeradas).`,
+    'Cuéntala con la voz de tu estilo, NO copies frases ni la estructura del original. Cada cifra o dato que uses va con su fuente tal como viene aquí (en la pieza o en su texto); un dato que no esté en el material no se usa.',
+    m].join('\n')
+}
 export interface ResultadoGenerar { creadas: { id: string; tipo: string; estilo: string; palabra: string | null }[]; aviso: string | null }
 
 /** Las ofertas que rotan en las piezas pedidas: la oferta elegida, o las aprobadas de la línea. */
@@ -57,6 +68,7 @@ export async function generarDesdeLinea(db: Db, pedido: PedidoGenerar, quien: { 
     const ln = { id: linea.clave, nombre: linea.nombre, publico: linea.publico || '', regalo: oferta?.nombre || linea.ofertas[0]?.nombre || '', palabras: palabra ? [palabra] : [], encuesta: linea.encuesta || undefined, activa: !!palabra }
     const mm: Marca = { ...m, contenido: { ...m.contenido, produccion: { ...m.contenido.produccion, palabras_clave: palabra ? [{ palabra, destino: `${linea.nombre}: ${oferta!.nombre}` }] : [] } } }
     const tema = [`ENCARGO DESDE «LÍNEAS Y OFERTAS» (lo pidió ${quien.nombre || 'el equipo'}): una pieza nueva y concreta para la línea «${linea.nombre}». Elige tú la situación y el ángulo con la voz del estilo.`,
+      textoMaterial(pedido.material, i, cuantas),
       textoLinea(ln),
       pedido.tipo === 'historia' && linea.encuesta ? `ENCUESTA DE ESTA HISTORIA: ${linea.encuesta}` : '',
       !captar ? (pedido.recurso_id ? 'La oferta todavía no está aprobada: esta pieza NO pide palabra clave.' : 'La línea no tiene ofertas aprobadas: esta pieza NO pide palabra clave.') : '',

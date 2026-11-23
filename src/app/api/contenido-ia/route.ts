@@ -18,7 +18,8 @@ import { motivoReferentes } from '@/lib/marketing/referentes'
 import { rellenarAgenda } from '@/lib/marketing/produccion-continua'
 import { noticiasAContenido } from '@/lib/marketing/noticias-contenido'
 import { semaforosCarruselDe, semaforosDe } from '@/lib/semaforo-viral'
-import { esCanalPropio, fuenteDeVideo, palabrasDeFicha, parametrosClipping, type FuenteVideo } from '@/lib/marketing/clipping'
+import { esCanalPropio, fuenteDeVideo, palabrasDeMarca, parametrosClipping, type FuenteVideo } from '@/lib/marketing/clipping'
+import { lineasYOfertas } from '@/lib/marketing/lineas-ofertas'
 import { CARPETA_YAPPING, pedirPuntos } from '@/lib/marketing/yapping'
 import { generarCodigo } from '@/lib/marketing/atribucion'
 import { modeloGuardado } from '@/lib/marketing/modelo-viral-datos'
@@ -396,9 +397,10 @@ export async function POST(request: NextRequest) {
 
       case 'clipping_opciones': {
         // Para el formulario de clips: cada cuenta con ficha de marca, sus palabras clave fijas y si su ficha tiene canal de YouTube
-        const fichas = await fichasDeMarca(db)
+        // Palabras: las de las ofertas aprobadas de cada marca en «Líneas y ofertas» (clipping.palabrasDeMarca)
+        const [fichas, matriz] = await Promise.all([fichasDeMarca(db), lineasYOfertas(db)])
         return NextResponse.json({ cuentas: fichas.map((m) => ({ cuenta_ig: m.contenido.redes!.ig_id, marca: m.nombre,
-          palabras: palabrasDeFicha(m).map((x) => ({ palabra: x.palabra.toUpperCase(), destino: x.destino })),
+          palabras: palabrasDeMarca(matriz.find((x) => x.marca_id === m.id), m).map((x) => ({ palabra: x.palabra.toUpperCase(), destino: x.destino })),
           youtube: (m.contenido.redes?.enlaces || []).filter((e) => /youtube\.com|youtu\.be/i.test(e)) })) })
       }
 
@@ -407,7 +409,8 @@ export async function POST(request: NextRequest) {
         // nunca lo toma (solo_local). Cada clip sale después como pieza propia «por aprobar» con su palabra clave y su código reservado aquí.
         const fichas = await fichasDeMarca(db)
         const ficha = fichaPorCuenta(fichas, body.cuenta_ig)
-        const r = parametrosClipping(body, ficha, auth.agent.id)
+        const matriz = ficha ? await lineasYOfertas(db, ficha.id) : []
+        const r = parametrosClipping(body, ficha, auth.agent.id, new Date(), palabrasDeMarca(matriz[0], ficha))
         if ('error' in r) return NextResponse.json({ error: r.error }, { status: 400 })
         const parametros = r.parametros
         const fuente = parametros.fuente_video as FuenteVideo
