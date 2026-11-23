@@ -153,7 +153,7 @@ const navSections: NavSection[] = [
       { href: '/marketing/carruseles', label: 'Carruseles', icon: GalleryHorizontalEnd, ia: true },
       { href: '/marketing/landings', label: 'Landings', icon: LayoutTemplate, ia: true },
       { href: '/marketing/radar', label: 'Radar de referentes', icon: Radar },
-      { href: '/marketing/recursos', label: 'Recursos y palabras clave', icon: KeyRound },
+      { href: '/marketing/recursos', label: 'Líneas y ofertas', icon: KeyRound },
       { href: '/marketing/respuestas', label: 'Respuestas en redes', icon: MessagesSquare, ia: true },
       { href: '/marketing/sitio-web', label: 'Sitio web', icon: Globe2, soloAdmin: true },
       { href: '/marketing/mi-pagina', label: 'Mi página', icon: UserRound, soloSuperadmin: true },

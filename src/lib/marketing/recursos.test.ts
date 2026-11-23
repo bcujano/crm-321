@@ -5,7 +5,7 @@ import { calcularPanelRecursos } from './panel-recursos'
 const M321 = 'm-321', AIUDA = 'm-aiuda', BYRON = 'm-byron'
 const rec = (x: Partial<Recurso>): Recurso => ({ id: x.palabra!, nombre: x.palabra!, tipo: 'ebook', entregable_id: null, url: null, marcas: [], producto_tabla: 'catalogo_321', producto_id: 'p',
   respuesta_publica: null, mensaje_privado: 'Hola', preguntas: ['¿Dónde?'], entrega_tras_preguntas: true, alias: [], estado: 'aprobado', nota: null, orden: 1, palabra: '', ...x })
-const CASA = rec({ palabra: 'CASA', entregable_id: 'ebook:contenedores', marcas: [M321, BYRON], alias: ['CONTENEDOR'] })
+const CASA = rec({ palabra: 'CASA', entregable_id: 'ebook:contenedores', marcas: [M321], alias: ['CONTENEDOR'] })
 const PROMPTING = rec({ palabra: 'PROMPTING', tipo: 'curso', entregable_id: 'curso:taller-prompting', marcas: [AIUDA], alias: ['TECLADO'] })
 const PROYECTO = rec({ palabra: 'PROYECTO', tipo: 'landing', url: '/byroncujano/regalo-llamada', marcas: [BYRON] })
 const SISTEMA = rec({ palabra: 'SISTEMA', tipo: 'diagnostico', marcas: [AIUDA, BYRON], estado: 'propuesta' })
@@ -29,7 +29,7 @@ describe('catálogo de recursos', () => {
     expect(resolverRecurso(todos, { palabra: 'CASA', marcaId: M321 })?.recurso.palabra).toBe('CASA')
   })
   it('las fábricas solo reciben palabras aprobadas de su marca', () => {
-    expect(palabrasDeMarca(todos, BYRON).map((x) => x.palabra)).toEqual(['CASA', 'PROYECTO'])   // SISTEMA es propuesta
+    expect(palabrasDeMarca(todos, BYRON).map((x) => x.palabra)).toEqual(['PROYECTO'])   // SISTEMA es propuesta
     expect(palabrasDeMarca(todos, AIUDA).map((x) => x.palabra)).toEqual(['PROMPTING'])
   })
   it('las fichas de marca toman las palabras del catálogo; sin catálogo quedan las suyas', () => {

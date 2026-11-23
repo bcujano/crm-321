@@ -25,6 +25,8 @@ export interface Recurso {
   respuesta_publica: string | null; mensaje_privado: string | null; preguntas: string[]; entrega_tras_preguntas: boolean
   alias: string[]; estado: 'propuesta' | 'aprobado' | 'archivado'; nota: string | null; orden: number
   aprobado_por?: string | null; aprobado_en?: string | null; empresa_id?: string
+  /** Línea de negocio de la oferta («Líneas y ofertas», SQL 116). */
+  linea_id?: string | null
 }
 
 type Db = { from: (t: string) => any }   // cliente de Supabase (con sesión o de servicio)
@@ -125,6 +127,8 @@ export function problemasDe(r: Partial<Recurso>, todos: Recurso[], op: { paraApr
   }
   if (alias.includes(p)) out.push('Una palabra vieja no puede ser la misma palabra del recurso.')
   if ((r.preguntas || []).filter((x) => String(x).trim()).length > 2) out.push('Máximo 2 preguntas de calificación.')
+  // Una palabra = un regalo = una línea = una marca (dirección 2026-11-22 (3))
+  if ((r.marcas || []).length > 1) out.push('Una oferta es de una sola marca: crea otra oferta, con otra palabra, para la otra marca.')
   if (op.paraAprobar) {
     if (!(r.marcas || []).length) out.push('Falta a qué marca pertenece.')
     if (CON_ENLACE.includes(r.tipo as TipoRecurso) && !r.entregable_id && !r.url) out.push('Falta el entregable o el enlace: no se promete algo que no existe.')

@@ -3,6 +3,62 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## Para dirección · «Líneas y ofertas», orden 1 del 2026-11-22 (3) — sesión Palabra clave única (LEER si tocas palabras clave, líneas, ofertas o la fábrica)
+
+**Hecho y en `main`.** Marketing → **Líneas y ofertas** (antes «Recursos», misma URL `/marketing/recursos`) es la matriz única:
+marca → líneas (público, peso %, encuesta, estado) → ofertas (filas de `marketing_recursos` con `linea_id`: palabra, regalo, privado,
+preguntas, producto) y la mezcla de intenciones de cada marca.
+- **Función de lectura para la orden 2:** `lineasYOfertas(db, marcaId?)` en `src/lib/marketing/lineas-ofertas.ts`. Devuelve por marca
+  `lineas[]` (con `ofertas` y `activas` = solo las aprobadas), `sinLinea`, `mezcla`, `avisos` y `fuente`. Sin la migración 116 lee las
+  líneas de la ficha (`produccion.lineas_negocio`) y empareja las ofertas por palabra o palabra vieja, para no dejar ciega a la fábrica.
+  La clave de cada línea es la misma de `parametros.linea_negocio` (aportantes, captacion, kit…).
+- **Regla de palabras en un solo lugar:** `palabrasParaPieza` (`lib/marketing/recursos.ts`). Una pieza que no es «captar» no recibe
+  palabras. Una pieza con `palabra_asignada` por su línea se queda con ella si su oferta está aprobada; si era palabra vieja, pasa a la
+  nueva. La usan `fabrica.ts` y el motor (postpro `70daa48`, `_palabras_del_catalogo`).
+- **Palabras sin cruces:** `problemasDe` no deja guardar una palabra que ya exista en otra oferta de cualquier marca, ni como principal
+  ni como palabra vieja, y ahora tampoco una oferta en dos marcas.
+- **Edición sin código:** líneas (crear, editar, activar, archivar, borrar si no tienen ofertas, peso), ofertas (crear, editar,
+  aprobar, volver a propuesta, archivar, borrar si no están aprobadas) y mezcla (guardar y aprobar si suma 100 %). La pantalla avisa si
+  los pesos no suman 100 %, si una línea pasa del 40 % o si una línea activa no tiene oferta aprobada.
+- **«Generar»** en cada línea y cada oferta (`lib/marketing/generar-linea.ts`): de 1 a 10 reels, carruseles o historias en la cuenta de su
+  marca. Usa el mismo camino de la producción continua (`parametrosBase`, `contextoMarca`, `textoLinea`, `prepararParaFabrica`,
+  `filaPieza`), con estilos aprobados de sus turnos y el tope de la cola. **No toqué `produccion-continua.ts`.** Con oferta aprobada la
+  pieza es «captar» y pide su palabra; sin oferta aprobada sale para Guardar, sin palabra.
+- **Resultados** por línea y por oferta: piezas publicadas/totales, alcance (`metricas_piezas`), comentarios con palabra, personas, con
+  WhatsApp, reunión y pagado. Lecturas por línea (qué subir o bajar el lunes) y ayudas `linea_peso`, `mezcla_intenciones`, `generar_linea`
+  y `oferta_linea`.
+- **En comentarios** (`api/meta/palabra-clave`): el privado y la respuesta de cada pieza mandan (los aprobó Byron con la pieza); la oferta
+  reemplaza al texto por defecto. Si la oferta no tiene enlace, se entrega lo que prometía la pieza. Así lo que ya corre no cambia.
+
+**La matriz quedó cargada en la base como propuesta** (`scripts/lineas-ofertas-2026-11-22.mts --aplicar`, sin choques): 7 ofertas nuevas
+(POTENCIAL, RETORNO, VALOR, RENTA, PRESUPUESTO, PREGUNTAS, DIAGNOSTICO), PLANOS pasó a PRECIO, SUITE y TERRENO archivadas (son palabras
+viejas de PRECIO), cada oferta en una sola marca (CASA solo 321, SISTEMA solo Byron) y las palabras viejas reasignadas según tus tablas.
+**KIT** ya estaba aprobado por Byron (el kit de $25, solo AiUDA) y no se tocó: solo se le agregó VERTICAL como palabra vieja.
+
+**Probado:** 834 pruebas (13 nuevas en `lineas-ofertas.test.ts`), tsc y build. Con datos reales: la lectura de la matriz (448 ms) y la
+regla de palabras sobre las piezas en cola (ninguna cambia: sus palabras no tienen oferta aprobada todavía). En pantalla con usuario
+temporal en localhost: pestañas por marca, líneas con resultados (por ejemplo, Cargotectura 112 de 144 publicadas, alcance 31.524, 11
+personas), ofertas agrupadas por línea, palabras viejas y el diálogo «Generar» (no lo envié: crearía piezas reales). Usuario borrado.
+
+**Falta para cerrar (en orden):**
+1. **Byron pega `sql/116_lineas_y_ofertas.sql`** (líneas con pesos, mezcla y `linea_id`). Después corro `--lineas --aplicar` para colgar
+   cada oferta de su línea. Mientras tanto, la pantalla lee las líneas de la ficha y no deja editar líneas ni mezcla.
+2. **Activar las 6 que ya corrían** (POTENCIAL, VALOR, KIT, DIAGNOSTICO, ASISTENTE, SISTEMA) con `--activar --aplicar`. **Espero a que el
+   estudio reinicie con postpro `70daa48`** (pedido a «estudio-sin-claude»). Con el motor anterior, una oferta aprobada haría que piezas
+   de Guardar o Conversar pidieran palabra. KIT ya está aprobado: hasta ese reinicio, una pieza de AiUDA que no sea «captar» podría pedir
+   KIT en la PC. Hoy no hay ninguna de AiUDA en cola.
+
+**Dudas para dirección (no le pregunté a Byron):**
+- **Cargotectura, Desarrollo (Byron), Socios, Academy y Ebooks quedan activas sin oferta aprobada.** Tu lista de las 6 activas no incluye
+  CASA/PRECIO, LANZAMIENTO, PREGUNTAS ni GUIA, así que, cuando CONTENIDO lea de aquí, esas líneas saldrán sin palabra hasta que Byron
+  apruebe sus ofertas. Hoy la producción les pide TERRENO, IDEAS y PREGUNTAS. ¿Las activo también, o esperan el «dale»?
+- **KIT:** tu tabla dice «1 plantilla de reel gratis», pero la oferta aprobada por Byron es el kit de $25 (página `/byroncujano/kit-reels-inmo`).
+  Lo dejé como está.
+- **DIAGNOSTICO (AiUDA)** queda sin página (diagnóstico por conversación, como hoy), porque la página de diagnóstico es el regalo de
+  SISTEMA (Byron): un regalo, una palabra.
+- **RETORNO, RENTA, PRESUPUESTO y PREGUNTAS** no tienen enlace de entrega (los números de Olón, la lista «qué revisar antes de construir»
+  y la página de preguntas no existen como enlace). Quedan como reunión o diagnóstico por conversación, con nota.
+
 ## Para dirección: historias de Facebook (2026-11-22)
 - **Nada pendiente de Byron.** Las historias de foto y de video 9:16 ya salen en Instagram y en la página de Facebook desde el publicador (§0.42); probado con datos reales el 4-nov.
 - Las dos historias de prueba quedan publicadas en la página (orden de Byron: no borrarlas). Un video de historia huérfano del primer intento caduca solo.

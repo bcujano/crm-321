@@ -2711,4 +2711,32 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Muestra qué recurso trae plata y cuál solo trae comentarios. Lo que no tiene recurso se cuenta como «Asesor de» su marca.',
     ejemplo: 'CASA: 15 piezas, 40 comentarios, 31 personas, 9 con WhatsApp, 2 reuniones, $600 pagados.',
   },
+  linea_peso: {
+    titulo: 'Peso de la línea',
+    que_es: 'Qué parte de las piezas de la marca le toca a esta línea, en %.',
+    de_donde: 'Lo pones tú aquí. Las líneas de una marca deben sumar 100 % y ninguna pasa del 40 %.',
+    efecto: 'La fábrica reparte las piezas de la semana según estos pesos. Al lado ves cuánto lleva de verdad cada línea.',
+    ejemplo: 'Cargotectura 30 %: de cada 10 piezas de 321, 3 son de cargotectura.',
+  },
+  mezcla_intenciones: {
+    titulo: 'Mezcla de intenciones',
+    que_es: 'Qué parte de las piezas de la marca busca Captar, Guardar, Conversar, Compartir o Seguir.',
+    de_donde: 'La propone Plan estratégico y la apruebas tú aquí. Tiene que sumar 100 %.',
+    efecto: 'Solo las piezas de Captar piden palabra clave; las demás cierran con su intención (guardar, opinar, compartir o seguir).',
+    ejemplo: '321: 25 % Captar, 35 % Guardar, 25 % Conversar, 10 % Compartir, 5 % Seguir.',
+  },
+  generar_linea: {
+    titulo: 'Generar',
+    que_es: 'Manda piezas nuevas de esta línea u oferta a la fábrica, en la cuenta de su marca.',
+    de_donde: 'Usa el mismo camino que la producción continua: estilos aprobados de la cuenta, su voz y sus reglas.',
+    efecto: 'Las piezas llegan a «Por aprobar» como siempre. Con una oferta aprobada piden su palabra; sin oferta aprobada salen para Guardar, sin palabra.',
+    ejemplo: 'Generar 3 reels de Aportantes: 3 reels que cierran con «Comenta POTENCIAL».',
+  },
+  oferta_linea: {
+    titulo: 'Oferta',
+    que_es: 'Lo que se regala o entrega en una línea, con su palabra única, su privado, sus preguntas y el producto que vende al final.',
+    de_donde: 'Una palabra = un regalo = una línea = una marca. El sistema no deja repetir una palabra (ni una palabra vieja) entre las tres marcas.',
+    efecto: 'Solo una oferta aprobada pide palabra en las piezas y responde a los comentarios con su regalo.',
+    ejemplo: 'Aportantes de terreno → POTENCIAL → revisión gratis de qué se construye en tu terreno → aporte a un proyecto de 321.',
+  },
 }
