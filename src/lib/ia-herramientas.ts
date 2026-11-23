@@ -115,7 +115,8 @@ export async function agenteConHerramientas(o: {
       if ((await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
       let r = await conClaude(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida }, cuenta)
       // Cifras sin consulta en este turno (las sacó de mensajes anteriores): se repite obligando a usar una herramienta. Sonnet 5.5 no acepta forzarla.
-      if (o.cifrasConHerramienta && !cuenta.usadas && /\d{2,}/.test(r.texto) && !/^claude-sonnet-5-5/.test(modelo)) {
+      // También si dice que «no pudo consultar» sin haber intentado ninguna herramienta (pasó con Haiku el 22-nov).
+      if (o.cifrasConHerramienta && !cuenta.usadas && (/\d{2,}/.test(r.texto) || /no (pude|puedo|logr[eé]) (consultar|revisar|acceder|ver|obtener)/i.test(r.texto)) && !/^claude-sonnet-5-5/.test(modelo)) {
         const r2 = await conClaude(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida, forzarHerramienta: true }, cuenta)
         r = { texto: r2.texto, entrada: r.entrada + r2.entrada, salida: r.salida + r2.salida }
       }
