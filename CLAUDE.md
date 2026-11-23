@@ -62,9 +62,9 @@ local reiniciado por dos sesiones a la vez (una hora apagado). Para que no vuelv
     sección «Para dirección» con lo que necesitas, las opciones y tu recomendación; (b) manda mensaje (SendMessage) a la sesión
     **DIRECTOR EJECUTIVO** (`local_9f45e1a6-33ad-4dca-860a-4420b839101c`). (c) regístralo también en **Dirección → Decisiones** (la lista
     que Byron contesta con Sí / No / Después desde el celular), con la ruta interna `POST /api/direccion/decisiones/registrar`
-    (llave de n8n en `x-webhook-secret` o la de servicio en `Authorization: Bearer`). Título de 6 palabras como máximo; lo demás en
+    (la llave de servicio de tu `.env.local` en `Authorization: Bearer`; n8n usa su `x-webhook-secret`). Título de 6 palabras como máximo; lo demás en
     `contexto`. Ejemplo de una línea:
-    `curl -X POST https://crm.321archlab.com/api/direccion/decisiones/registrar -H "x-webhook-secret: $N8N_WEBHOOK_SECRET" -H "Content-Type: application/json" -d '{"titulo":"Pegar sql/116 en Supabase","contexto":"Líneas, pesos y mezcla","urgencia":"decidir","recomendacion":"Sí","sesion":"Líneas y ofertas","handoff":"docs/handoff/marketing.md"}'`
+    `curl -X POST https://crm.321archlab.com/api/direccion/decisiones/registrar -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: application/json" -d '{"titulo":"Pegar sql/116 en Supabase","contexto":"Líneas, pesos y mezcla","urgencia":"decidir","recomendacion":"Sí","sesion":"Líneas y ofertas","handoff":"docs/handoff/marketing.md"}'`
     Urgencia: `hoy`, `decidir` o `sin_apuro`. Desde Windows, guarda el JSON en un archivo UTF-8 y mándalo con `--data-binary @archivo.json`
     (con `-d` en la consola las tildes llegan rotas). Dirección lo junta con lo demás y se lo lleva a Byron. Mientras
     esperas, sigue con lo que no depende de esa respuesta. Tu mensaje final de cada turno es un informe (qué hiciste, qué falta), sin

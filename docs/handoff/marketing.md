@@ -4,6 +4,39 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-23 · Palabras coherentes: ofertas activas, recursos construidos y palabras retiradas (LEER si tocas palabras, ofertas o la cola)
+«Dale» de Byron, vía dirección: «coherente con el contenido y recurso».
+- **Activadas 10 ofertas con regalo real** (`scripts/activar-ofertas-2026-11-23.mts`): CASA (ebook), PRECIO (videollamada con cotización),
+  LANZAMIENTO, MERCADO, CREDITO, ANTEPROYECTO, OBRA, ENTREGA, PROYECTO e INVERSIONISTAS (páginas 200). Cada privado nombra exactamente lo
+  que se entrega («Te paso el ebook «Construye tu casa…»…»). El de PRECIO decía «PLANOS»: corregido.
+- **Recursos construidos** (`/recurso/<id>`, `lib/recursos-publicos.ts`):
+  - **RETORNO** `/recurso/retorno`: caso Olón (Módulo 30 y Módulo 60, lujo) con el **mismo motor de la calculadora de /cargotectura**
+    (`calcular`), precios vivos del Catálogo 321 y AirROI, administrado por 321 y por el dueño, con las advertencias del plan tal cual.
+    **Las cifras cambian respecto del plan bc343ba9** (14,85 % y 16,09 %), porque usan la fuente vigente de la calculadora (AirROI
+    oct-2025 a sep-2026, anuncios de 1 dormitorio): con gestión de 321, 15,01 % y 16,26 %.
+  - **RENTA** `/recurso/renta`: por zona y dormitorios, solo con dato exacto y su enlace. **Quito, Tumbaco y Cumbayá sí tienen dato**
+    (AirROI).
+  - **PRESUPUESTO** `/recurso/presupuesto`: lista de qué revisar antes de construir, sin cifras ni plazos prometidos.
+  - **PREGUNTAS** `/byroncujano/regalo-preguntas`: guía en la página de Byron. No tiene tarjeta en la portada (no cambia su página),
+    solo se abre por su enlace.
+  - **GUIA: no hay ebook** («Tu negocio con IA en 7 días» no existe ni en borrador). No se activa. Registrada en Dirección →
+    Decisiones (#23).
+- **Limpieza de la cola** (`scripts/limpiar-cola-matriz-aplicada-2026-11-23.mts`, versión del script de CONTENIDO con un caso más; respaldo
+  en `C:\dev\respaldos-crm\`):
+  - 44 piezas hechas canceladas con motivo: KIT en Byron 18, KIT sobre el tope del 40 % en AiUDA 13 y palabras improvisadas 13.
+  - 2 piezas sin hacer pasaron de IDEAS a LANZAMIENTO.
+  - 6 piezas sin hacer quedaron sin palabra (salen para Guardar).
+  - Al recontar quedan 5 KIT de AiUDA sobre el tope. Es un efecto del recálculo y no se cancelaron.
+- **Palabras retiradas:** las palabras de piezas viejas que no son de ninguna oferta ya no se ven sueltas. Van en una sola fila plegada,
+  «Palabras retiradas (antes de la matriz)», con su ayuda. Ninguna pieza nueva puede usarlas: al crear, la fábrica solo pide palabras
+  aprobadas. Lo publicado conserva su atribución y responde con su privado.
+- **Para CONTENIDO** (el mensaje directo quedó retenido por el modo de permisos): tu control `CONTROL_PALABRA_ACTIVO` sigue apagado. Si
+  lo enciendes así, frena 17 piezas ya hechas con palabra vieja de una oferta aprobada (pendientes: TERRENO 8, SUITE 2, IDEAS 2, DATOS 1,
+  DETALLE 1, ECUADOR 1; por aprobar: PREGUNTAS 1, IDEAS 1). Propongo que acepte la palabra vieja de una oferta aprobada de su marca solo
+  en piezas ya hechas.
+- **CLAUDE.md, regla 12:** el ejemplo de la ruta de decisiones usa la llave de servicio, porque la llave de n8n de `.env.local` no coincide
+  con la de producción.
+
 ## §0.58 · 2026-11-23 — Guardados y referencias de Instagram se suben a R2, no a Supabase (LEER si tocas `guardados.ts` o la acción `referencia`)
 
 Orden de dirección general (Infraestructura midió el Storage de Supabase en 958 MB de 1 GB; 685 MB eran `estudio/guardados` desde el 13-nov).
