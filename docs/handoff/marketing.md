@@ -22,8 +22,10 @@ se comprobó que no existen). Los 10 quedaron **cancelados** en el CRM. Desde el
 2. **Si se rehace el clipping de la ingeniera de SpaceX** con las mejoras ya hechas (cierre arriba sin tapar la cara, sin hashtags
    repetidos, gancho que dice lo que pasa). Recomendación: no, porque el video es ajeno. Mejor esperar el video propio.
 
-**Sin pedirle nada a Byron:** las mejoras del motor (postpro `eb6ec0f`) entran en el próximo reinicio del estudio, que hace la sesión
-del estudio entre trabajos (regla 7). Los criterios salieron todos 10/10 (indulgentes): se calibran con el semáforo cuando haya
+**Sin pedirle nada a Byron:** las mejoras del motor (postpro `eb6ec0f`) y el arreglo del radar (`03696f7`) ya corren: reinicio mío
+el 22-nov a las 21:11 (Quito), con el estudio en `listo`; la carpeta quedó en `70daa48`. **Ojo:** `estudio-local.cmd` solo vuelve a
+arrancar el proceso, **no hace `git pull`**: antes de reiniciar hay que poner al día `C:\dev\postpro-321` con
+`git merge --ff-only origin/main`. Los criterios salieron todos 10/10 (indulgentes): se calibran con el semáforo cuando haya
 clips propios publicados.
 ## Para dirección · sesión «redes-sarcasmo» (respuestas en redes, agente de privados, palabra clave) — 2026-11-22
 
