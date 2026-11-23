@@ -124,6 +124,24 @@ Pegadas por Byron en la sesión madre. Detalle: `docs/handoff/plan-estrategico.m
    la pauta. Comprobado el 16-nov: 0 filas futuras con esa fuente en la cola. Avisadas Anuncios 321 y aportantes (su «filtro orgánico» se cae).
 3. **Informe de cada lunes:** lo agrega la tarea `anuncios-lectura-diaria` (paso 7) en este archivo.
 
+### Informe del lunes para el plan estratégico (2026-11-23; del 16 al 23-nov)
+Meta = conector de anuncios, conversaciones iniciadas a 7 días. CRM = `leads.anuncio_id` y `stage`, leads creados del 16 al 23-nov.
+**321** (Le Paysage, campaña Black Friday): la cuenta siguió con saldo pendiente toda la semana; ningún anuncio entregó.
+
+| Anuncio | Gasto | Conversaciones | Costo por conversación | Leads CRM | Calificados | Videollamada |
+|---|---|---|---|---|---|---|
+| o3-tachado | $0 | 0 | sin dato | 0 | 0 | 0 |
+| o3-reloj | $0 | 0 | sin dato | 0 | 0 | 0 |
+| o3-esperar | $0 | 0 | sin dato | 0 | 0 | 0 |
+| o3-obra | $0 | 0 | sin dato | 0 | 0 | 0 |
+| o3-byron | $0 | 0 | sin dato | 0 | 0 | 0 |
+| o3-modelos | $0 | 0 | sin dato | 0 | 0 | 0 |
+| **Total** | **$0** | **0** | **sin dato** | **0** | **0** | **0** |
+
+Leads de la semana en el CRM: 9, ninguno con anuncio (6 contactado · 2 nuevo · 1 cerrado perdido); vienen del orgánico.
+«321 Arquitectura»: 10 campañas en pausa, $0. **Byron:** sin campañas con gasto. **AiUDA:** 4 campañas en pausa, $0.
+Acumulado BF sin cambio desde el 13-nov: $11,32 · 28 conversaciones · $0,40 · 1 calificado con videollamada · 0 ventas.
+
 ### Informe del lunes para el plan estratégico (2026-11-16; del 9 al 16-nov)
 Meta = conector de anuncios, conversaciones iniciadas a 7 días. CRM = `leads.anuncio_id` y `stage`, leads creados desde el 9-nov.
 **321** (Le Paysage, campaña Black Friday; única con gasto):
@@ -203,6 +221,19 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 ## Bitácora de pauta (lectura diaria automática, solo lectura; la línea más nueva arriba)
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
+
+- **2026-11-23 · UNDÉCIMO DÍA PARADA (leído con el conector de anuncios; 22-nov completo, 23-nov parcial)** · Le Paysage
+  `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto 16→23-nov: **$0** en los 6 anuncios,
+  sin impresiones. Campaña acumulada 10→23-nov: **$11,32** (sin cambio desde el 13-nov): tachado $4,97 · 1 488 impr. · 1 182 alcance ·
+  151 clics · 14 conv. ($0,36) · reloj $2,04 · 386 · 321 · 38 · 8 ($0,26) · esperar $3,78 · 521 · 420 · 34 · 4 ($0,95) · obra $0,48 ·
+  87 · 74 · 4 · 2 ($0,24) · byron $0,05 · 6 · 4 · 1 · 0 · modelos $0. Techo de $6/día: sin pasarse. Byron: ninguna campaña con gasto.
+  AiUDA: 4 campañas en pausa, $0. «321 Arquitectura» `6202275859821282`: ACTIVE, 10 campañas viejas en pausa, $0; la campaña BF sigue
+  sin armarse (falta la confirmación de Byron). Ningún anuncio rechazado. Estado igual: esperar y obra ACTIVE sin entregar; tachado,
+  reloj, byron y modelos PAUSED. Migrantes: 6 de sus 10 días perdidos.
+  - CRM desde el 10-nov: 41 leads (1 nuevo el 22-nov, sin `ctwa_clid`, etapa nuevo), **20 con `ctwa_clid`** (el último del 13-nov).
+    Por anuncio: tachado 12 · esperar 4 · reloj 3 · obra 1. Etapas sin cambio: 15 contactado · 3 cerrado perdido · 1 calificado ·
+    1 videollamada. `meta_eventos`: 20 LeadSubmitted y 2 QualifiedLead enviados, 0 sin enviar, 0 Purchase. Cobros: ninguno.
+  - Quedan 4 días de BF (hasta el 27-nov 23:59): con $5/día desde el 24-nov serían ≤ $20. CI de `main` en verde.
 
 - **2026-11-22 · DÉCIMO DÍA PARADA (leído con el conector de anuncios; 21-nov completo, 22-nov parcial)** · Le Paysage
   `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto 19→22-nov: **$0**, sin impresiones.
