@@ -14,9 +14,9 @@ export function lecturasRecursos(p: PanelRecursos | null | undefined, recursos: 
     texto: `Revisa la propuesta y aprueba los recursos que quieras usar. Hasta entonces las fábricas usan las palabras de la ficha de cada marca y el agente responde como antes.`,
     fuente: 'Catálogo de recursos.', para: 'Byron' })
   const asesor = p.filas.filter((f) => f.estado === 'asesor').reduce((s, f) => s + f.piezas, 0)
-  if (p.totales.piezas) out.push({ tono: asesor / p.totales.piezas > 0.5 ? 'alerta' : 'dato',
-    titulo: `${pct(asesor, p.totales.piezas)} % de las piezas no entrega nada más que una conversación`,
-    texto: `${asesor} de ${p.totales.piezas} piezas con palabra clave caen en «Asesor de» su marca. Para bajar ese número, crea o aprueba un recurso con algo real que entregar y agrega sus palabras viejas.`,
+  if (p.totales.piezas && asesor) out.push({ tono: 'dato',
+    titulo: `${pct(asesor, p.totales.piezas)} % de las piezas desde el 20-oct usaron palabras ya retiradas`,
+    texto: `${asesor} de ${p.totales.piezas} piezas pidieron una palabra que hoy no es de ninguna oferta. Ninguna pieza nueva puede usarlas: todo lo nuevo sale con una oferta de la matriz.`,
     fuente, para: 'Byron y contenido', cruzar: { texto: 'Qué piezas traen clientes', href: '/marketing/resultados' } })
   const conPlata = p.filas.filter((f) => f.dolares > 0).sort((a, b) => b.dolares - a.dolares)
   if (conPlata.length) out.push({ tono: 'oportunidad', titulo: `${conPlata[0].palabra || conPlata[0].nombre} es el recurso que más dinero trajo`,
@@ -26,10 +26,6 @@ export function lecturasRecursos(p: PanelRecursos | null | undefined, recursos: 
   const sinConversion = p.filas.filter((f) => f.personas >= 5 && f.conWhatsapp === 0)
   if (sinConversion.length) out.push({ tono: 'alerta', titulo: `${sinConversion.map((f) => f.palabra || f.nombre).join(', ')}: comentan pero nadie deja su WhatsApp`,
     texto: 'Revisa el privado de ese recurso: la primera pregunta tiene que ser fácil de responder y el enlace tiene que llegar.', fuente, para: 'Byron' })
-  const viejasSin = p.viejas.filter((v) => !v.recurso)
-  if (viejasSin.length) out.push({ tono: 'dato', titulo: `${viejasSin.length} palabras viejas van al asesor de su marca`,
-    texto: `Las más usadas: ${viejasSin.slice(0, 5).map((v) => `${v.palabra} (${v.piezas})`).join(', ')}. Si alguna pertenece a un recurso, agrégala como palabra vieja de ese recurso.`,
-    fuente: 'Piezas con palabra clave desde el 20 de octubre.', para: 'Byron' })
   return out
 }
 

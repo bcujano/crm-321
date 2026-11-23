@@ -2753,4 +2753,11 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Si estás de acuerdo, tocas Sí. Si no, No o Después, y si quieres dejas una nota.',
     ejemplo: '«Rehacer con oferta de la matriz».',
   },
+  palabras_retiradas: {
+    titulo: 'Palabras retiradas',
+    que_es: 'Palabras que usaron piezas antes de la matriz y que no son de ninguna oferta.',
+    de_donde: 'Salen de las piezas publicadas desde el 20 de octubre. Desde el 23-nov ninguna pieza nueva las puede pedir.',
+    efecto: 'Lo ya publicado conserva su historial y quien comente esas palabras recibe el privado de su pieza, como siempre.',
+    ejemplo: 'SUEGRA o CANGREJERA: se usaron una vez y quedaron retiradas.',
+  },
 }

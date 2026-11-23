@@ -174,17 +174,32 @@ export default function LineasYOfertasPage() {
           </span> : null} />
       </>}
 
-      <h2 className="mb-2 mt-8 font-display text-lg">Palabras viejas: a dónde responden <Ayuda termino="recurso_palabras_viejas" /></h2>
-      <p className="mb-2 text-xs text-text-muted">Cada palabra que usaron las piezas desde el 20 de octubre (las tres marcas). Las que no tienen oferta van al asesor de su marca.</p>
-      <ListaPro<PalabraVieja> id="marketing-recursos-viejas" items={p.viejas} clave={(v) => v.palabra} nombrePlural="palabras" buscar={(v) => `${v.palabra} ${v.recurso || ''}`}
-        filtros={[{ id: 'destino', titulo: 'Responde con', botones: true, valor: (v) => (v.recurso ? 'Una oferta' : 'Asesor de su marca'), orden: ['Una oferta', 'Asesor de su marca'] }]}
+      <h2 className="mb-2 mt-8 font-display text-lg">Palabras viejas: a qué oferta responden <Ayuda termino="recurso_palabras_viejas" /></h2>
+      <p className="mb-2 text-xs text-text-muted">Palabras de piezas publicadas desde el 20 de octubre (las tres marcas) que siguen respondiendo con una oferta de la matriz.</p>
+      <ListaPro<PalabraVieja> id="marketing-recursos-viejas" items={p.viejas.filter((v) => v.recurso)} clave={(v) => v.palabra} nombrePlural="palabras" buscar={(v) => `${v.palabra} ${v.recurso || ''}`}
         ordenInicial={{ columna: 'piezas', desc: true }}
         columnas={[
           { id: 'palabra', titulo: 'Palabra', render: (v) => <b>{v.palabra}</b>, orden: (v) => v.palabra, ancho: '150px' },
           { id: 'piezas', titulo: 'Piezas', render: (v) => v.piezas, orden: (v) => v.piezas, alinear: 'der', ancho: '80px' },
           { id: 'marcas', titulo: 'Marca', render: (v) => v.marcas.join(', ') || '—', ocultarMovil: true },
-          { id: 'destino', titulo: 'Responde con', render: (v) => (v.recurso ? <span><b>{v.recurso}</b> <span className="text-xs text-text-muted">({v.via})</span>{recursos.find((r) => r.palabra === v.recurso)?.estado !== 'aprobado' && <span className="text-xs text-amber-700"> · cuando se apruebe</span>}</span> : <span className="text-text-muted">Asesor de su marca</span>) },
+          { id: 'destino', titulo: 'Responde con', render: (v) => <span><b>{v.recurso}</b> <span className="text-xs text-text-muted">({v.via})</span>{recursos.find((r) => r.palabra === v.recurso)?.estado !== 'aprobado' && <span className="text-xs text-amber-700"> · cuando se apruebe</span>}</span> },
         ]} />
+      {(() => {
+        const ret = p.viejas.filter((v) => !v.recurso)
+        if (!ret.length) return null
+        return (
+          <details className="mt-4 rounded-xl border border-border bg-white">
+            <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-sm">
+              <b>Palabras retiradas (antes de la matriz)</b> <Ayuda termino="palabras_retiradas" />
+              <span className="text-text-muted">· {ret.length} palabras · {ret.reduce((s, v) => s + v.piezas, 0)} piezas</span>
+            </summary>
+            <div className="border-t border-border px-4 py-3">
+              <p className="mb-2 text-xs text-text-muted">Ninguna pieza nueva las puede pedir. Lo ya publicado conserva su historial y responde como siempre.</p>
+              <div className="flex flex-wrap gap-1.5">{ret.map((v) => <span key={v.palabra} className="rounded bg-surface-alt px-1.5 py-0.5 text-xs text-text-muted">{v.palabra} <span className="opacity-70">{v.piezas}</span></span>)}</div>
+            </div>
+          </details>
+        )
+      })()}
 
       {editOferta && <EditorOferta r={editOferta} setR={setEditOferta} d={d} problemas={problemasDe(editOferta, recursos, { paraAprobar: true })} ocupado={!!ocupado}
         guardar={(a) => enviar({ accion: a, recurso: editOferta }, a === 'aprobar' ? `${editOferta.palabra} aprobada` : 'Guardada', () => setEditOferta(null))} />}
