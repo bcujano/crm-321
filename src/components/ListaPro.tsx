@@ -53,15 +53,17 @@ interface Props<T> {
   vacio?: string
   placeholderBuscar?: string
   nombrePlural?: string
+  /** Vista con la que abre la primera vez (después se recuerda la que elija la persona). */
+  vistaInicial?: 'tabla' | 'tarjetas'
 }
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const leer = (clave: string) => { try { return JSON.parse(localStorage.getItem(clave) || '{}') } catch { return {} } }
 
-export default function ListaPro<T>({ id, items, clave, buscar, columnas, filtros = [], agrupar = [], agruparInicial = '', ordenInicial, href, tarjeta, acciones, alAbrir, claseFila, resumen, vacio = 'No hay nada que coincida.', placeholderBuscar = 'Buscar…', nombrePlural = 'elementos' }: Props<T>) {
+export default function ListaPro<T>({ id, items, clave, buscar, columnas, filtros = [], agrupar = [], agruparInicial = '', ordenInicial, href, tarjeta, acciones, alAbrir, claseFila, resumen, vacio = 'No hay nada que coincida.', placeholderBuscar = 'Buscar…', nombrePlural = 'elementos', vistaInicial = 'tabla' }: Props<T>) {
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<Record<string, string>>({})
-  const [vista, setVista] = useState<'tabla' | 'tarjetas'>('tabla')
+  const [vista, setVista] = useState<'tabla' | 'tarjetas'>(vistaInicial)
   const [grupo, setGrupo] = useState(agruparInicial)
   const [orden, setOrden] = useState<{ columna: string; desc: boolean } | null>(ordenInicial ? { columna: ordenInicial.columna, desc: !!ordenInicial.desc } : null)
   const [cerrados, setCerrados] = useState<Record<string, boolean>>({})

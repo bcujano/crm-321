@@ -163,6 +163,7 @@ const navSections: NavSection[] = [
   {
     title: 'Dirección',
     items: [
+      { href: '/direccion/decisiones', label: 'Decisiones', icon: ListChecks, soloAdmin: true },
       { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
       { href: '/reportes', label: 'Reportes', icon: PieChart },
       { href: '/documentos', label: 'Documentos', icon: FileText, ia: true },

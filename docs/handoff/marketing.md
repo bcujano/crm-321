@@ -17,6 +17,22 @@ Orden de dirección general (Infraestructura midió el Storage de Supabase en 95
   Quedan 2 archivos de prueba en R2 (`estudio/guardados/pruebar2/`).
 - No se tocó lo ya subido: el barrido de lo existente lo hace Infraestructura (SERVIDORES 321).
 
+## 2026-11-23 · Dirección → Decisiones (orden de dirección, pedida por Byron; LEER si registras algo «Para dirección»)
+- **Pantalla** `/direccion/decisiones` (menú Dirección → Decisiones, solo administradores): 3 tarjetas con el conteo pendiente (Hoy,
+  Decidir, Sin apuro; tocarlas filtra), una tarjeta por decisión con número, título corto, contexto gris, recomendación en un chip, nota
+  opcional y tres botones grandes Sí / No / Después. Lo resuelto se tacha y baja (con «Deshacer»); lo nuevo entra arriba. Se actualiza sola
+  cada 20 s y al volver a la pestaña, leyendo por el servidor. ListaPro (abre en tarjetas), Lecturas cerradas y Ayuda.
+- **Datos** (`lib/direccion/decisiones.ts`): en `estudio_estado`, una fila `decision:N` por decisión (tabla existente, sin migración).
+  Campos: número, título (máx. 6 palabras), contexto, urgencia, recomendación, sesión, archivo del HANDOFF, estado (pendiente, si, no,
+  despues, hecho), respuesta, nota, quién respondió y fechas.
+- **Ruta interna** `POST /api/direccion/decisiones/registrar` (x-webhook-secret de n8n o Bearer de la llave de servicio): una decisión o
+  `{decisiones: [...]}`; sin número toma el siguiente y no duplica un título pendiente; con número la reemplaza sin perder la respuesta.
+  Ejemplo en `CLAUDE.md`, regla 12.
+- **Cargadas** las 22 de `direccion-general.md` §«2026-11-22 (4)» más la 22 (Supabase a Free tras R2), con `scripts/decisiones-2026-11-22.mts`.
+- **Probado:** 4 pruebas nuevas, tsc y build. En localhost con usuario temporal y tamaño de celular: registro por la ruta (401 sin llave,
+  rechaza títulos de más de 6 palabras), «Sí» tacha y baja, una decisión nueva aparece sola en menos de 25 s sin recargar, sin errores de
+  consola. Decisiones de prueba y usuario borrados.
+
 ## Para dirección · «Líneas y ofertas», orden 1 del 2026-11-22 (3) — sesión Palabra clave única (LEER si tocas palabras clave, líneas, ofertas o la fábrica)
 
 **Hecho y en `main`.** Marketing → **Líneas y ofertas** (antes «Recursos», misma URL `/marketing/recursos`) es la matriz única:

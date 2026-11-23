@@ -2739,4 +2739,18 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Solo una oferta aprobada pide palabra en las piezas y responde a los comentarios con su regalo.',
     ejemplo: 'Aportantes de terreno → POTENCIAL → revisión gratis de qué se construye en tu terreno → aporte a un proyecto de 321.',
   },
+  decision_direccion: {
+    titulo: 'Decisiones',
+    que_es: 'Todo lo que te toca decidir o hacer, juntado por dirección desde todas las sesiones.',
+    de_donde: 'Cada sesión deja aquí su pregunta (además de en su informe). Ninguna te pregunta directo.',
+    efecto: 'Tocas Sí, No o Después y dirección se lo pasa a la sesión que lo pidió. Lo resuelto se tacha y baja.',
+    ejemplo: '#6 «Pegar sql/116» · Recomiendo: Sí → tocas Sí y la sesión de Líneas y ofertas sigue.',
+  },
+  recomendacion_direccion: {
+    titulo: 'Recomendación',
+    que_es: 'Lo que dirección te aconseja contestar.',
+    de_donde: 'Sale del análisis de la sesión que pidió la decisión y de dirección.',
+    efecto: 'Si estás de acuerdo, tocas Sí. Si no, No o Después, y si quieres dejas una nota.',
+    ejemplo: '«Rehacer con oferta de la matriz».',
+  },
 }
