@@ -4,6 +4,14 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-23 — `reglasDeVoz` ya no cambia la presentación del asistente como IA
+
+- Caso real (docs/43 §8, 2bec2646): el setter de 321 respondió por DM de Instagram «Soy el asistente de sistema propio de 321…». La regla
+  «nunca IA → sistema propio» de `reglasDeVoz` (`lib/oferta-agente.ts`) también reescribía la presentación obligatoria (Política de Uso).
+- Control fijo: `PRESENTACION_IA` protege antes del reemplazo «asistente de/con IA (o inteligencia artificial)», «asistente/agente IA»,
+  «soy una IA» y la firma de respaldo «— Asistente con inteligencia artificial de …»; se devuelven intactas. «IA» al hablar de cómo trabaja
+  321 sigue cambiando a «sistema propio». 6 pruebas nuevas en `oferta-agente.test.ts` (los dos casos y la mezcla en un mismo texto).
+
 ## Para dirección (pendientes de Byron, actualizado 2026-11-22)
 
 1. **Pagar Meta y pulsar «Ya pagué: reanudar».** 99 seguimientos de 321 retenidos por la pausa de plantillas (eran 48 el 19-nov). No se

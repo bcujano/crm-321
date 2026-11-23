@@ -364,12 +364,20 @@ export const lineaOferta = (o: Oferta) => `Por cierto: hasta el ${cierreTexto(o.
 
 /** Reglas de voz de Byron (2026-11-03), sin IA: nunca «IA» (se dice «sistema propio»), «cupo» y nunca «turno», solo «cupos limitados»
  *  (nunca cuántos quedan), nada de tandas (información interna) y Byron con su título completo. */
+/** Frases con las que el asistente dice que es una IA (obligatorias por la Política de Uso): `reglasDeVoz` nunca las cambia. */
+const PRESENTACION_IA = /\basistente\s+(?:virtual\s+)?(?:de|con)\s+(?:la\s+)?(?:inteligencia\s+artificial|IA)\b|\bsoy\s+(?:una|un\s+asistente\s+de)\s+(?:inteligencia\s+artificial|IA)\b|\b(?:asistente|agente)\s+(?:de\s+)?(?:IA|inteligencia\s+artificial)\b/gi
+
 export function reglasDeVoz(texto: string): { texto: string; motivos: string[] } {
   const motivos: string[] = []
   let t = texto
-  // Palabras que no se usan nunca (Byron).
-  const sinIA = t.replace(/\b(una|la|nuestra)\s+inteligencia\s+artificial\b/gi, 'nuestro sistema propio').replace(/\binteligencia\s+artificial\b/gi, 'sistema propio')
-    .replace(/\b(una|la|nuestra)\s+IA\b/g, 'nuestro sistema propio').replace(/\bIA\b/g, 'sistema propio')
+  // Palabras que no se usan nunca (Byron): «IA» al hablar de cómo trabaja 321 → «sistema propio».
+  // EXCEPCIÓN (Política de Uso de Anthropic; dirección, 23-nov): la presentación del asistente como IA no se toca. Se protege antes y se
+  // devuelve igual («Soy el asistente de IA de 321», «asistente con inteligencia artificial», «soy una IA», la firma de respaldo).
+  const protegidas: string[] = []
+  const proteger = (s: string) => s.replace(PRESENTACION_IA, (m) => { protegidas.push(m); return `\u0000${protegidas.length - 1}\u0000` })
+  const restaurar = (s: string) => s.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => protegidas[Number(i)])
+  const sinIA = restaurar(proteger(t).replace(/\b(una|la|nuestra)\s+inteligencia\s+artificial\b/gi, 'nuestro sistema propio').replace(/\binteligencia\s+artificial\b/gi, 'sistema propio')
+    .replace(/\b(una|la|nuestra)\s+IA\b/g, 'nuestro sistema propio').replace(/\bIA\b/g, 'sistema propio'))
   if (sinIA !== t) { t = sinIA; motivos.push('«IA» cambiado por «sistema propio»') }
   const sinTurnos = t.replace(/\bturnos\b/g, 'cupos').replace(/\bTurnos\b/g, 'Cupos').replace(/\bturno\b/g, 'cupo').replace(/\bTurno\b/g, 'Cupo')
   if (sinTurnos !== t) { t = sinTurnos; motivos.push('«turno» cambiado por «cupo»') }

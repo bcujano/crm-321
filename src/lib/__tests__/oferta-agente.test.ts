@@ -264,6 +264,13 @@ describe('reglas de voz y plazos (fuera de la oferta también)', () => {
     const { reglasDeVoz } = await import('@/lib/oferta-agente')
     expect(reglasDeVoz('Habla con Byron, nuestro CEO, gratis.').texto).toBe('Habla con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias, gratis.')
     expect(reglasDeVoz('Quedan 3 cupos en esta tanda.').texto).toBe('Hay cupos limitados.')
+    // La presentación del asistente como IA (Política de Uso) no se toca; «IA» al hablar de cómo trabaja 321 sí se cambia.
+    expect(reglasDeVoz('Hola, soy el asistente de IA de 321 y te ayudo con tu proyecto.').texto).toBe('Hola, soy el asistente de IA de 321 y te ayudo con tu proyecto.')
+    expect(reglasDeVoz('Te escribe el asistente con inteligencia artificial de 321.').texto).toBe('Te escribe el asistente con inteligencia artificial de 321.')
+    expect(reglasDeVoz('Soy una IA.').texto).toBe('Soy una IA.')
+    expect(reglasDeVoz('— Asistente con inteligencia artificial de 321 Soluciones Inmobiliarias').texto).toBe('— Asistente con inteligencia artificial de 321 Soluciones Inmobiliarias')
+    expect(reglasDeVoz('Diseñamos tu casa con IA y planos en 48 horas.').texto).toBe('Diseñamos tu casa con sistema propio y planos en 48 horas.')
+    expect(reglasDeVoz('Soy el asistente de IA de 321. Usamos una inteligencia artificial para cotizar.').texto).toBe('Soy el asistente de IA de 321. Usamos nuestro sistema propio para cotizar.')
     expect(reglasDeVoz('Es directamente con Byron, CEO de 321. ¿Cuál prefieres?').texto).toBe('Es directamente con CBR. Byron Cujano, empresario, constructor y CEO de 321 Soluciones Inmobiliarias. ¿Cuál prefieres?')
   })
   it('sin terreno no hay plazos inventados', async () => {
