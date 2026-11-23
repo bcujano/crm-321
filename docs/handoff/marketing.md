@@ -9,7 +9,7 @@
 - **Activadas 10 ofertas con regalo real** (`scripts/activar-ofertas-2026-11-23.mts`): CASA (ebook), PRECIO (videollamada con cotización),
   LANZAMIENTO, MERCADO, CREDITO, ANTEPROYECTO, OBRA, ENTREGA, PROYECTO e INVERSIONISTAS (páginas 200). Cada privado nombra exactamente lo
   que se entrega («Te paso el ebook «Construye tu casa…»…»). El de PRECIO decía «PLANOS»: corregido.
-- **Recursos construidos** (`/recurso/<id>`, `lib/recursos-publicos.ts`):
+- **Recursos construidos y activados** el 23-nov, después de comprobar que cada página responde 200 en producción (`scripts/activar-recursos-nuevos-2026-11-23.mts`): RETORNO, RENTA, PRESUPUESTO y PREGUNTAS. Páginas en `/recurso/<id>`, `lib/recursos-publicos.ts`:
   - **RETORNO** `/recurso/retorno`: caso Olón (Módulo 30 y Módulo 60, lujo) con el **mismo motor de la calculadora de /cargotectura**
     (`calcular`), precios vivos del Catálogo 321 y AirROI, administrado por 321 y por el dueño, con las advertencias del plan tal cual.
     **Las cifras cambian respecto del plan bc343ba9** (14,85 % y 16,09 %), porque usan la fuente vigente de la calculadora (AirROI
