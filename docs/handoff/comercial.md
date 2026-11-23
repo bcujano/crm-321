@@ -3,6 +3,27 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-22 — Kit: solo en AiUDA con la palabra KIT · **Para dirección**
+
+**Hecho** (orden de Byron por dirección: «el kit queda solo en AiUDA, con la palabra KIT»). En Marketing → Recursos, el recurso del kit
+pasó de REELS a **KIT**, con la marca **AiUDA** solamente (se quitó Byron Cujano), en estado **aprobado**, y con el mensaje privado
+«Gracias por comentar KIT…». **REELS queda como palabra vieja**, así las piezas que ya dicen REELS siguen llevando al kit. KIT no chocaba
+con ninguna palabra ni palabra vieja. El enlace de compra no cambia: `https://crm.321archlab.com/byroncujano/kit-reels-inmo`.
+
+### Para dirección
+1. **Dónde se compra el kit.** El único motor de cobro con página está en la página de Byron (`/byroncujano/…`); AiUDA no tiene página
+   propia. Por eso el enlace de compra vive ahí y el kit también aparece en la lista de productos de la página de Byron.
+   - **Recomendación: dejarlo así.** Es solo el lugar del cobro (el titular es 321 SAS, que está bien) y se llega por la palabra KIT o por
+     el enlace que manda el agente de AiUDA.
+   - **Otra opción:** que no aparezca en la lista de la página de Byron, pero que el enlace directo siga funcionando. Es un cambio chico
+     de código.
+2. **Palabra de la fábrica dentro del kit.** El ZIP termina invitando a la fábrica completa con la palabra del recurso aprobado de
+   FABRICA_REELS; hoy no hay ninguna, así que la invitación sale sin palabra y solo con el WhatsApp de AiUDA. **Recomendación:** que la
+   sesión dueña del catálogo de recursos registre una (por ejemplo FABRICA). Cuando esté aprobada, entra sola en los kits que se
+   entreguen desde ahí, sin tocar código.
+3. **Nombre comercial.** Hoy se llama «Kit Reels Inmo IA». **Recomendación: dejarlo**; si Byron quiere otro, se cambia en el catálogo y
+   el resto lo lee de ahí.
+
 ## 2026-11-19 (8) — Kit: «Lo quiero» va directo al pago (arreglo urgente, la prueba real de Byron terminó en WhatsApp)
 
 **Qué pasaba.** Quien llegaba sin haberse registrado antes (todo comprador nuevo) tocaba «Lo quiero» y le salía el registro de la
