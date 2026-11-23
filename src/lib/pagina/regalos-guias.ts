@@ -210,6 +210,38 @@ export const GUIAS: Record<string, Partial<Record<Idioma, BloqueGuia[]>>> = {
       ] },
     ],
   },
+  preguntas: {
+    es: [
+      { titulo: 'Sobre el proyecto', modo: 'marcar', items: [
+        '¿A nombre de quién está el terreno? Pide el certificado de gravámenes: tiene que estar libre de hipotecas, embargos y juicios.',
+        '¿Lo que se va a construir cabe en la norma del municipio? Pide el informe de regulación (en Quito, el IRM).',
+        '¿Hay permiso de construcción, o en qué trámite está?',
+        '¿Hay un estudio de mercado con los precios reales de la zona, o solo el precio que el desarrollador quiere vender?',
+        '¿El presupuesto está hecho por cantidades de obra y precios unitarios, y quién lo hizo?',
+        '¿Cuál es el cronograma con sus hitos: preventa, inicio, avance y entrega?',
+      ] },
+      { titulo: 'Sobre el desarrollador', modo: 'marcar', items: [
+        '¿Qué proyectos entregó antes? Pide direcciones y visítalos; habla con quien compró ahí.',
+        '¿Qué empresa firma (RUC y nombre legal) y quiénes son sus socios?',
+        '¿Quién es el responsable técnico de la obra y cuál es su registro profesional?',
+        '¿Qué pasa si la obra se atrasa o cuesta más: quién pone la diferencia y qué dice el contrato?',
+      ] },
+      { titulo: 'Sobre tu dinero', modo: 'marcar', items: [
+        '¿Dónde se deposita tu dinero? Lo más seguro es una cuenta del proyecto o un fideicomiso, nunca una cuenta personal.',
+        '¿Qué firmas: contrato de inversión, promesa de compraventa o participación en el fideicomiso? Que lo revise tu abogado.',
+        '¿Cuándo y cómo recuperas tu capital, y cómo se reparte la utilidad? Tiene que estar por escrito, con fechas.',
+        '¿Qué pasa si no se vende a tiempo o el proyecto se cancela? ¿Qué te devuelven y cuándo?',
+        '¿Cada cuánto te informan el avance y los gastos, y con qué documentos?',
+        '¿Puedes salir antes? ¿Con qué condiciones?',
+      ] },
+      { titulo: 'Señales para no entrar', modo: 'marcar', items: [
+        'Te prometen un rendimiento fijo y alto sin explicarte de dónde sale.',
+        'Te presionan para pagar ya, sin tiempo para revisar los papeles.',
+        'No hay contrato, o te piden transferir a una cuenta personal.',
+        'No te dejan ver el terreno, los permisos ni los proyectos anteriores.',
+      ] },
+    ],
+  },
 }
 
 export const guiaDe = (id: string, idioma: Idioma): BloqueGuia[] => GUIAS[id]?.[idioma] || GUIAS[id]?.es || []

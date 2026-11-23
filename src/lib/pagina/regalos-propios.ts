@@ -6,7 +6,7 @@
 import type { Idioma, ItemCatalogo } from './tipos'
 
 export interface RegaloPropio {
-  id: 'kit' | 'diagnostico' | 'whatsapp' | 'inversionistas' | 'mercado' | 'anteproyecto' | 'lanzamiento' | 'llamada' | 'arranque-obra' | 'credito-puente' | 'entrega'
+  id: 'kit' | 'diagnostico' | 'whatsapp' | 'inversionistas' | 'mercado' | 'anteproyecto' | 'lanzamiento' | 'llamada' | 'arranque-obra' | 'credito-puente' | 'entrega' | 'preguntas'
   /** Sección de la página donde aparece la tarjeta. */
   seccion: string
   /** Fase del método donde se ofrece en la versión nueva (1 a 10; 11 = «Y en toda tu empresa»). */
@@ -101,6 +101,15 @@ export const REGALOS: RegaloPropio[] = [
     bajada: { es: 'Todo lo que debe estar listo para escriturar y entregar, y seis mensajes para mantener informados a tus compradores durante la obra.', en: 'Everything that must be ready to sign deeds and hand over, and six messages to keep buyers informed during construction.' },
     incluye: { es: ['11 puntos de entrega y cierre', '6 mensajes para compradores', 'Botón para copiar', 'Para imprimir'], en: ['11 handover and closing points', '6 buyer messages', 'Copy button', 'Printable'] },
     referencia: { es: (p) => `Son plantillas del módulo ${p}`, en: (p) => `These are templates from the ${p} module` },
+  },
+  // Regalo de la oferta PREGUNTAS (línea «Socios de proyecto», «Líneas y ofertas», dirección 2026-11-23). Sin fase ni sección de la
+  // página: no aparece como tarjeta, solo se abre por su enlace (lo entrega el agente después de las preguntas de calificación).
+  {
+    id: 'preguntas', seccion: 'socios', de: '',
+    titulo: { es: 'Las preguntas antes de poner tu dinero con un desarrollador', en: 'Questions before putting your money with a developer' },
+    bajada: { es: 'Lo que tienes que preguntar y ver por escrito sobre el proyecto, el desarrollador y tu dinero, y las señales para no entrar.', en: 'What to ask and get in writing about the project, the developer and your money, and the warning signs.' },
+    incluye: { es: ['Sobre el proyecto', 'Sobre el desarrollador', 'Sobre tu dinero', 'Señales para no entrar'], en: ['About the project', 'About the developer', 'About your money', 'Warning signs'] },
+    referencia: { es: () => '', en: () => '' },
   },
 ]
 
