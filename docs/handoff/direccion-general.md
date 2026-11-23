@@ -10,6 +10,63 @@
 
 ---
 
+## 2026-11-22 (4) — Lista única de pendientes de Byron (juntada por dirección; regla 12)
+Cada sesión dejó su detalle en «Para dirección» de su HANDOFF. Aquí va todo junto, en orden de urgencia, con la recomendación de
+dirección. Byron contesta por número.
+
+**🔴 Hoy**
+1. **Pagar Meta y pulsar «Ya pagué: reanudar».** La pausa retiene 102 seguimientos de 321, más 13 que salen el lunes 23
+   (agente-whatsapp.md). Comercial anota una deuda de $18,03 en Meta 321. Corrección: OpenAI no era la causa, porque `ia_uso` no tiene
+   ninguna llamada a OpenAI entre el 20 y el 22-nov.
+2. **Llamar a Bolívar Sánchez (US$ 200.000) el lunes 23.** Su seguimiento de las 09:46 no sale mientras dure la pausa.
+3. **Anuncios de Black Friday**, que cierra el 27-nov a las 23:59:
+   - Opción recomendada: la cuenta «321 Arquitectura» 6202275859821282. Opción alternativa: pagar el saldo de Le Paysage.
+   - ADS arma TACHADO, RELOJ y el carrusel de migrantes en pausa, a $5/día y como máximo $25.
+   - Hace falta un segundo «dale» para encenderlos (anuncios.md).
+4. **Black Friday desde el WhatsApp de Byron:**
+   - Escribir a la lista diaria de 66 leads. Prioridad: Mafer, Cesar, The Endless Summer y Meneses-Braz.
+   - Poner el enlace de reserva en la bio y en la firma.
+   - Decidir si hay videollamada grupal el 25 o el 26 (comercial.md).
+
+**🟡 Decisiones**
+5. **«Dale» a las ofertas nuevas de la matriz:** CASA, PRECIO, LANZAMIENTO + las 7 listas de Byron, PREGUNTAS, GUIA, RETORNO, RENTA y
+   PRESUPUESTO. Las 4 últimas las entrega una persona por WhatsApp hasta que haya página.
+6. **Pegar sql/116** (líneas, pesos y mezcla). También siguen pendientes 112, 113 y 114 (verificar cuáles faltan).
+7. **Mezcla de intenciones** de Plan estratégico (38368a66).
+8. **Aportantes:**
+   - «Dale» al privado de los 4 reels del 16-nov.
+   - Reel OBRA AP2-11B.
+   - Confirmar la frase del fideicomiso (anuncios.md).
+9. **Agente completo de privados en AiUDA y Byron.** Recomendado: sí (marketing.md, redes-sarcasmo).
+10. **Reel AUDIOS R-7PEH.** Recomendado: rehacerlo con una oferta de la matriz.
+11. **Las 6 rutinas programadas cierran con informe y escriben a dirección.** Recomendado: sí (infraestructura.md, 124071f7).
+12. **Google AI Studio:**
+    - Activar la facturación.
+    - Voz Flash-Lite, a ~$0,009/min.
+    - Imágenes con nano-banana-2.1, a $0,0336 por imagen (agente-whatsapp.md).
+13. **Comisión de aliados** por contrato firmado. También revisar la lista de papeles en /cargotectura.
+14. **Precio del CRM IA Básico:** el catálogo dice $3.500 + $250 y el plan decía $150.
+
+**🟢 Sin apuro**
+15. **Supabase de VIP Laundry y de Creator** no resuelven: hay que ver si se pausaron o se borraron. Después:
+    - «Dale» al panel de VIP.
+    - Token de Meta de VIP.
+    - Revisión del abogado de la cláusula de Creator.
+16. **Instagram, a mano:**
+    - Iniciar sesión una vez por cuenta en la PC del estudio (infraestructura.md).
+    - Borrar «autorizadas» en Hawkay.
+    - Glamping sin «@».
+    - Historias con enlace.
+17. **Ver con su sesión** Biblioteca → Referencias, «Crear estilo» y Marca. La marca de trading la crea él (marketing.md §0.54).
+18. **WhatsApp de AiUDA:** pago 131042 y nombre visible. Siguen pendientes Stripe y la llave de Zernio.
+19. **Clipping:** video largo propio cuando pueda. Recomendado: no rehacer SpaceX.
+20. **Kit:** cobro en la página de Byron, palabra FABRICA, nombre «Kit Reels Inmo IA». Recomendado: dejarlo así.
+21. **Opcional:** bajar el tope de la nube (US$ 50).
+
+Faltan los informes de Plan estratégico, Historias y Black Friday (bf-redes).
+
+---
+
 ## 2026-11-22 (3) — Órdenes: «Líneas y ofertas», la matriz única de la fábrica, y palabras clave sin cruces
 
 **Byron:** «necesito esas tablas/matrices de lo que establecemos como líneas y contenido en mi sistema. La idea es que desde ahí pueda
