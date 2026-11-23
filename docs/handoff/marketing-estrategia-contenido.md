@@ -3,6 +3,28 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## Para dirección (2026-11-22, regla 12: nada se le pregunta directo a Byron)
+Pendientes de CONTENIDO, cada uno con su recomendación:
+1. **Textos de SOCIO, RENTA y OBRA (321)**: están más abajo, en «2026-11-22 (2)».
+   - Ahora la palabra de cada línea la fija la matriz «Líneas y ofertas». Choques: OBRA es hoy el regalo de Byron y SOCIO es palabra
+     vieja de INVERSIONISTAS.
+   - Recomendación: la matriz le da a 321 palabras propias (p. ej. INVERTIR y CONSTRUIR) y estos textos se ajustan a esas palabras.
+2. **Mezcla de intenciones por cuenta** (pendiente desde el 20-nov): hoy casi todo sale Captar; solo el tope del 40 % pasa algunas
+   piezas a guardar, compartir o conversar. Recomendación: que Plan estratégico proponga el porcentaje con los datos del tablero a 2 semanas.
+3. **Series con votación**: con la regla de series completas no se pueden aprobar, porque sus partes no existen antes de publicar. Hoy no hay ninguna activa.
+   Recomendación: dejarlas fuera hasta que haya resultados de reels de prueba.
+4. **Peso de cada línea** (propuesta de Plan estratégico, bc343ba9): hoy todas pesan igual. Cuando Byron lo apruebe, se pasa a la
+   matriz o a la ficha.
+5. **Cola actual**: los reels de prueba y las historias entran solo en los días que la agenda aún no tiene; hoy está llena 7 días y la cola de la PC está en
+   el tope. Opción: convertir en grupos de prueba los reels que todavía están «por generar».
+   Recomendación: no tocarlos; empieza solo alrededor del 25–28 nov.
+6. **Carga del estudio**: +13 historias al día. Si atrasa los reels, propongo bajar las historias a 3 por día (encuesta, prueba y
+   llamado). Lo mido y aviso.
+7. **Respuestas a historias**: que el agente de redes conteste ese día por privado y nombre la opción que eligió la persona. Es del área de
+   agentes; la orden tiene que salir de dirección.
+8. **Viejos, sin cambios**: el texto de PLANOS, los estilos del kit, YouTube, la migración 113 y `YAP_WHISPER_LITERAL` siguen como estaban en
+   las secciones anteriores de este HANDOFF.
+
 ## 2026-11-22 (2) · Ofertas por línea de negocio — APLICADO; SOCIO, RENTA y OBRA de 321 esperan a Byron
 Orden de `direccion-general.md` «2026-11-22 (2)».
 - **Ficha de cada marca** (`produccion.lineas_negocio`, script `scripts/lineas-negocio-2026-11-22.mts`, aplicado): 321 tiene 6 líneas,
