@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { subirR2 } from '@/lib/r2'
 import { destinoDe, limpiarConfiguracion, limpiarDestino, marcasDeContenido, textoConfiguracion, type ConfiguracionEstilo } from '@/lib/marketing/destino-referencia'
 
 export const maxDuration = 300
@@ -114,8 +115,8 @@ export async function POST(request: NextRequest) {
           const img = await fetch(u, { signal: AbortSignal.timeout(60000) })
           if (!img.ok) continue
           const path = `estudio/referencias/${ref.cuenta}-${ref.codigo}-${String(k + 1).padStart(2, '0')}.jpg`
-          const up = await db.storage.from(BUCKET).upload(path, Buffer.from(await img.arrayBuffer()), { contentType: 'image/jpeg', upsert: true })
-          if (!up.error) urls.push(db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl)
+          // A R2, no a Supabase (2026-11-23: el Storage gratis se llenó con referencias de Instagram)
+          try { urls.push(await subirR2(BUCKET, path, Buffer.from(await img.arrayBuffer()), 'image/jpeg')) } catch { /* esa lámina se omite */ }
         }
         if (!urls.length) return NextResponse.json({ error: 'No se pudieron copiar las láminas del carrusel' }, { status: 502 })
         const gancho = (ref.texto || '').split('\n').map((l) => l.trim()).find(Boolean)?.slice(0, 80) || ref.codigo
@@ -132,9 +133,8 @@ export async function POST(request: NextRequest) {
       const datos = Buffer.from(await video.arrayBuffer())
       if (datos.length > MAX_BYTES) return NextResponse.json({ error: 'El video pesa más de 50 MB' }, { status: 413 })
       const path = `estudio/referencias/${ref.cuenta}-${ref.codigo}.mp4`
-      const sub = await db.storage.from(BUCKET).upload(path, datos, { contentType: 'video/mp4', upsert: true })
-      if (sub.error) return NextResponse.json({ error: sub.error.message }, { status: 500 })
-      const url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+      let url: string
+      try { url = await subirR2(BUCKET, path, datos, 'video/mp4') } catch (e) { return NextResponse.json({ error: `No se pudo guardar el video: ${(e as Error).message}` }, { status: 502 }) }
       const gancho = (ref.texto || '').split('\n').map((l) => l.trim()).find(Boolean)?.slice(0, 80) || ref.codigo
       const { data, error } = await db.from('estudio_biblioteca').insert({
         tipo: 'archivo', motor: 'ambos', nombre: `Referencia @${ref.cuenta} · ${gancho}`, descripcion: 'Reel de referencia para recrear en un estilo nuestro.',

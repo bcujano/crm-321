@@ -8,6 +8,7 @@
 // contenido como referencia a recrear (siguienteGuardado). Todo sale de datos: otra empresa lo usa con sus cuentas.
 import type { Db as DbTablas } from '@/lib/marketing/produccion-continua'
 import { destinoDe, permitidaEn } from '@/lib/marketing/destino-referencia'
+import { r2Configurado, subirR2 } from '@/lib/r2'
 import { chatIA } from '@/lib/ia-chat'
 
 // Cliente de Supabase: tablas y Storage (los medios se copian a nuestro almacenamiento)
@@ -89,16 +90,16 @@ Responde solo JSON: {"clase":"…","tema":"…","anuncio":true,"sirve":{"estilo"
   }
 }
 
-/** Baja un medio de Instagram y lo sube a nuestro Storage. null si no se pudo o pesa de más. */
-async function copiarMedio(db: Db, url: string | undefined, path: string, tipo: string, max = MAX_VIDEO): Promise<string | null> {
-  if (!medioValido(url) || !db.storage) return null
+/** Baja un medio de Instagram y lo sube a Cloudflare R2 (2026-11-23, orden de dirección: el Storage gratis de Supabase se llenó con
+ *  guardados). En la base solo queda el enlace. Nunca cae a Supabase: sin R2, el guardado queda sin copia (se guarda la ficha y su enlace). */
+async function copiarMedio(_db: Db, url: string | undefined, path: string, tipo: string, max = MAX_VIDEO): Promise<string | null> {
+  if (!medioValido(url) || !r2Configurado()) return null
   try {
     const r = await fetch(url!, { signal: AbortSignal.timeout(90000) })
     if (!r.ok) return null
     const datos = Buffer.from(await r.arrayBuffer())
     if (datos.length > max || datos.length < 1000) return null
-    const up = await db.storage.from(BUCKET).upload(path, datos, { contentType: tipo, upsert: true })
-    return up.error ? null : db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+    return await subirR2(BUCKET, path, datos, tipo)
   } catch { return null }
 }
 

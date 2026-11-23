@@ -3,6 +3,20 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+
+## §0.55 · 2026-11-23 — Guardados y referencias de Instagram se suben a R2, no a Supabase (LEER si tocas `guardados.ts` o la acción `referencia`)
+
+Orden de dirección general (Infraestructura midió el Storage de Supabase en 958 MB de 1 GB; 685 MB eran `estudio/guardados` desde el 13-nov).
+- **`src/lib/r2.ts`** (nuevo, un solo lugar en el CRM): firma S3 v4 con `crypto` de Node, igual que `postpro-321/motor/r2.py`; llave
+  `<bucket>/<ruta>`, dirección `${R2_PUBLIC_URL}/<bucket>/<ruta>` comprobada con 200. Las 5 variables `R2_*` ya estaban en Vercel (producción).
+- **`guardados.ts` → `copiarMedio`** sube a R2 (misma ruta `estudio/guardados/<cuenta>/…`). **Nunca cae a Supabase:** sin R2 o si falla, el
+  guardado queda con su ficha y su enlace de Instagram, sin copia (como pasa hoy con los videos de más de 30 MB).
+- **`/api/marketing/estudio` acción `referencia`** (pegar un enlace de Instagram): láminas y video también a R2.
+- **Prueba real** (`scripts/prueba-guardados-r2.mts`): un reel guardado de verdad (@capitolinsiders_es), video y miniatura pedidos de nuevo a
+  Meta y pasados por `procesarGuardados` con un código de prueba → ficha con miniatura y video en R2, los dos con 200; ficha de prueba borrada.
+  Quedan 2 archivos de prueba en R2 (`estudio/guardados/pruebar2/`).
+- No se tocó lo ya subido: el barrido de lo existente lo hace Infraestructura (SERVIDORES 321).
+
 ## Para dirección · «Líneas y ofertas», orden 1 del 2026-11-22 (3) — sesión Palabra clave única (LEER si tocas palabras clave, líneas, ofertas o la fábrica)
 
 **Hecho y en `main`.** Marketing → **Líneas y ofertas** (antes «Recursos», misma URL `/marketing/recursos`) es la matriz única:
