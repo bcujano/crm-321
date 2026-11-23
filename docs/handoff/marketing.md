@@ -3,6 +3,24 @@
 > Lo vigente de esta área, lo más nuevo arriba. **Una sesión que trabaja en esta área escribe aquí** (sección nueva arriba,
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
+## Para dirección · Clipping, Yapping y Viralidad (2026-11-22)
+
+**Estado de los clips de «Así usa la IA una ingeniera de SpaceX»:** 10 clips hechos en el estudio (video de 11 min de un canal
+ajeno, ConquerAI; US$ 0,0139 de IA). Se publicaron solos en @aiuda.ia por la aprobación automática de AiUDA (§0.57). Byron dijo
+«Sí, bórralas»: las 10 publicaciones de Facebook están borradas por API y en Instagram ya no estaba ninguna (la API no deja borrar;
+se comprobó que no existen). Los 10 quedaron **cancelados** en el CRM. Desde el CRM `7559dbda`, clips y yapping nunca se aprueban solos.
+
+**Lo que hace falta de Byron:**
+1. **Un video largo propio** (enlace de YouTube o archivo en Drive) para el primer clipping con contenido suyo, sin problema de
+   derechos. No hay ninguno en Drive. Opcional: el enlace de su canal de YouTube en la ficha de marca, para que el criterio
+   «momento más repetido» use datos de YouTube.
+2. **Si se rehace el clipping de la ingeniera de SpaceX** con las mejoras ya hechas (cierre arriba sin tapar la cara, sin hashtags
+   repetidos, gancho que dice lo que pasa). Recomendación: no, porque el video es ajeno. Mejor esperar el video propio.
+
+**Sin pedirle nada a Byron:** las mejoras del motor (postpro `eb6ec0f`) entran en el próximo reinicio del estudio, que hace la sesión
+del estudio entre trabajos (regla 7). Los criterios salieron todos 10/10 (indulgentes): se calibran con el semáforo cuando haya
+clips propios publicados.
+
 ## Recibido del plan estratégico: historias de Byron y AiUDA bajan a 1 al día desde el 22-nov (2026-11-20; LEER si programas historias)
 > **ANULADA (2026-11-20):** el plan estratégico retiró esta orden (CONTENIDO revisó la cola: no hay historias programadas de Byron ni de AiUDA) y Byron lo confirmó: «anulada». No hay nada que recortar; se deja la nota solo como registro.
 
