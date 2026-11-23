@@ -11,6 +11,10 @@ Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios
 - **El estudio de la PC sí sube a R2:** se probó el 23-nov y 6 MB subieron en 2,6 s. `supabase_rest.subir` ya va a R2 primero; no hay
   cambio de código.
 - **11 reels publicados el 15 y 16-nov** tienen enlace en R2 y una copia sobrante en Supabase (~75 MB).
+- **Ya barrido:** Infraestructura pasó los 143 MB a R2 y reescribió los enlaces; Storage quedó en ~145 MB.
+- **Corregido (postpro 3b08de1):** todo lo que va a `contenido-ia/<pieza>/` sube solo a R2. Sin R2, o si falla 3 veces, la subida da
+  error y la pieza se reintenta; ya no cae a Supabase. Probado con la función real, con R2 y sin R2. El estudio lo toma en su próximo
+  reinicio. **Mientras GitHub no tenga los secretos, el render de respaldo termina en error** en vez de llenar Supabase.
 - **Para dirección:**
   - Arreglo: copiar los 5 valores de `postpro-321/.env.local` a los secretos del repo con `gh secret set`, sin mostrarlos. Necesita el
     «dale» de Byron porque son credenciales.
