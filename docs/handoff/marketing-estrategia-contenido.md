@@ -3,6 +3,46 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-11-23 · Reels a Supabase en vez de R2 (orden de dirección) — CAUSA ENCONTRADA, falta el «dale» para los secretos
+- **Lo medido:** desde el 13-nov entraron 34 archivos, 143 MB, de 22 reels, a `ai-generated-ads/contenido-ia/`.
+- **11 reels del 17 al 22-nov con enlace en Supabase.** En todos falló el agente del estudio, y el reel lo terminó el motor de respaldo
+  (`render.yml` en GitHub Actions, `motor.render_job`). El repo `bcujano/postpro-321` **no tiene** los secretos R2_*: en el registro de
+  la corrida del 22-nov 12:44 salen vacíos, así que `r2.configurado()` da falso y el archivo va a Supabase.
+- **El estudio de la PC sí sube a R2:** se probó el 23-nov y 6 MB subieron en 2,6 s. `supabase_rest.subir` ya va a R2 primero; no hay
+  cambio de código.
+- **11 reels publicados el 15 y 16-nov** tienen enlace en R2 y una copia sobrante en Supabase (~75 MB).
+- **Para dirección:**
+  - Arreglo: copiar los 5 valores de `postpro-321/.env.local` a los secretos del repo con `gh secret set`, sin mostrarlos. Necesita el
+    «dale» de Byron porque son credenciales.
+  - Copiar a R2 y borrar las copias sobrantes le toca a Infraestructura, por su barrido.
+
+## 2026-11-23 · Orden 2 «Líneas y ofertas» — CÓDIGO LISTO, sin subir; limpieza esperando el «sí» de dirección
+- **Producción continua e historias** leen solo de `lineasYOfertas` (`lineasDeMatriz`):
+  - Una línea pide palabra solo con sus ofertas **aprobadas**.
+  - La rotación va por peso: cada 10 % es una vuelta, intercaladas; sin pesos, todas las líneas pesan igual.
+  - La encuesta sale de la línea.
+  - La intención sale de la mezcla **solo si está aprobada**.
+  - Cada pieza guarda `recurso_id`, así la palabra, el privado y el entregable vienen de la oferta.
+  - Sin líneas, la marca solo usa sus ofertas aprobadas sueltas. Nunca usa la lista vieja de la ficha.
+- **Simulación con datos reales** (5 días adelante): 321 pide solo POTENCIAL y VALOR, y Byron solo SISTEMA. Lo demás sale como Guardar,
+  Conversar o Compartir.
+- **Control fijo** (`lib/marketing/palabra-matriz.ts`, pruebas en `palabra-matriz.test.ts`):
+  - Al crear (`fabrica.ts`): una pieza Captar sin oferta aprobada pasa a Guardar, y una `palabra_asignada` sin aprobar se quita.
+  - Al aprobar a mano, en la aprobación automática y al publicar (el publicador la devuelve a «por aprobar»): una pieza con
+    `palabra_clave` que no es oferta aprobada **de su marca** no pasa. Eso incluye palabras viejas, de otra marca o inventadas.
+  - Las piezas de campaña (`parametros.campana`, Black Friday) quedan fuera: las lleva su sesión dueña.
+- **Paneles:** la creación manual de reels y carruseles ya elige la oferta en el catálogo (`SelectorRecurso`). No hay campo de palabra
+  libre.
+- **Limpieza** (`scripts/limpiar-cola-matriz-2026-11-23.mts`, con respaldo y en lote, todavía sin aplicar):
+  - **Cancela 55 piezas hechas:** 22 con palabra inventada, 21 de Byron con palabra de otra marca (19 KIT, LOTE, PREDIO) y 12 KIT de
+    AiUDA que pasan del 40 % del día.
+  - **Quita la palabra a 4 piezas sin hacer** de Byron (IDEAS, PREGUNTAS): salen para Guardar.
+  - **No toca 19 piezas** con palabra vieja de una oferta en propuesta (TERRENO, SUITE, ECUADOR, DETALLE, DATOS, TECLADO, IDEAS) **ni 3
+    piezas** con oferta en propuesta (CASA, MADRUGADA). Si alguien comenta, responden con su propio privado.
+  - El conteo se le mandó a dirección. Se aplica junto con la subida del control.
+- Las fichas **todavía** tienen `palabras_clave` y `lineas_negocio[].palabras`. La fábrica ya no los lee para pedir palabra; se retiran
+  cuando el control esté en vivo.
+
 ## 2026-11-23 · Publicador: «Reel timeout» en n8n (orden de dirección) — CORREGIDO
 - **Qué pasaba:** desde el 21-nov 21:00 UTC hubo 26 errores en 13 piezas. 10 son reels, cada uno con 2 o 4 «Reel timeout», y los 10
   terminaron **publicados**: no se perdió ninguna. Cada reel salía unos 20 min tarde y n8n («Publicar Vencidas», EUOjH9vDVTkvaGnl)
