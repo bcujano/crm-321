@@ -43,10 +43,9 @@ personas), ofertas agrupadas por línea, palabras viejas y el diálogo «Generar
 **Falta para cerrar (en orden):**
 1. **Byron pega `sql/116_lineas_y_ofertas.sql`** (líneas con pesos, mezcla y `linea_id`). Después corro `--lineas --aplicar` para colgar
    cada oferta de su línea. Mientras tanto, la pantalla lee las líneas de la ficha y no deja editar líneas ni mezcla.
-2. **Activar las 6 que ya corrían** (POTENCIAL, VALOR, KIT, DIAGNOSTICO, ASISTENTE, SISTEMA) con `--activar --aplicar`. **Espero a que el
-   estudio reinicie con postpro `70daa48`** (pedido a «estudio-sin-claude»). Con el motor anterior, una oferta aprobada haría que piezas
-   de Guardar o Conversar pidieran palabra. KIT ya está aprobado: hasta ese reinicio, una pieza de AiUDA que no sea «captar» podría pedir
-   KIT en la PC. Hoy no hay ninguna de AiUDA en cola.
+2. ~~Activar las 6 que ya corrían~~ **Hecho 2026-11-22**: el estudio corre `70daa48` desde las 21:11:46 (Quito); activadas POTENCIAL,
+   VALOR, DIAGNOSTICO, ASISTENTE y SISTEMA (`--activar --solo-activar --aplicar`; KIT ya estaba). Comprobado sobre la cola real: las
+   piezas de «conversar» no reciben palabra y las de «captar» se quedan con la suya (SISTEMA, VALOR).
 
 **Dudas para dirección (no le pregunté a Byron):**
 - **Cargotectura, Desarrollo (Byron), Socios, Academy y Ebooks quedan activas sin oferta aprobada.** Tu lista de las 6 activas no incluye

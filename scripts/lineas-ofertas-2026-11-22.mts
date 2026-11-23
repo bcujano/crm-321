@@ -84,7 +84,7 @@ const porPalabra = new Map(((actuales || []) as Recurso[]).map((r) => [r.palabra
 const final: Recurso[] = []
 const cambios: { id?: string; fila: Record<string, unknown>; nueva: boolean; palabra: string }[] = []
 for (const s of MATRIZ) {
-  const previo = porPalabra.get(s.de || s.palabra)
+  const previo = (s.de && porPalabra.get(s.de)) || porPalabra.get(s.palabra)
   const fila: Record<string, unknown> = { palabra: s.palabra, marcas: [s.marca], alias: (s.alias || []).map(normalPalabra) }
   for (const k of ['nombre', 'tipo', 'mensaje_privado', 'respuesta_publica', 'preguntas', 'entrega_tras_preguntas', 'nota'] as const) if (s[k] !== undefined) fila[k] = s[k]
   if (s.producto?.[1]) { fila.producto_tabla = s.producto[0]; fila.producto_id = s.producto[1] }
@@ -92,14 +92,14 @@ for (const s of MATRIZ) {
   cambios.push({ id: previo?.id, fila, nueva: !previo, palabra: s.palabra })
   final.push({ ...(previo || {} as Recurso), ...(fila as Partial<Recurso>), id: previo?.id || `nuevo-${s.palabra}`, estado: (previo?.estado || 'propuesta') } as Recurso)
 }
-for (const r of (actuales || []) as Recurso[]) if (!MATRIZ.some((s) => (s.de || s.palabra) === r.palabra) && !ARCHIVAR.includes(r.palabra) && r.estado !== 'archivado') final.push(r)
+for (const r of (actuales || []) as Recurso[]) if (!MATRIZ.some((s) => s.palabra === r.palabra || s.de === r.palabra) && !ARCHIVAR.includes(r.palabra) && r.estado !== 'archivado') final.push(r)
 let choques = 0
 for (const r of final) { const p = problemasDe(r, final); if (p.length) { choques++; console.log('CHOQUE', r.palabra, p) } }
 console.log(`${cambios.filter((c) => c.nueva).length} nuevas, ${cambios.filter((c) => !c.nueva).length} actualizadas, archivar ${ARCHIVAR.join(', ')}; choques: ${choques}`)
 for (const c of cambios) console.log(c.nueva ? '+' : '~', c.palabra, '| marca', String((c.fila.marcas as string[])[0]).slice(0, 4), '| viejas', (c.fila.alias as string[]).join(',') || '—')
 if (choques) { console.log('Hay choques: no se escribe nada.'); process.exit(1) }
 
-if (aplicar) {
+if (aplicar && !process.argv.includes('--solo-activar')) {   // --solo-activar: no reescribe ofertas (pudieron editarse en pantalla)
   for (const p of ARCHIVAR) { const r = porPalabra.get(p); if (r && r.estado !== 'archivado') { const { error } = await db.from('marketing_recursos').update({ estado: 'archivado', actualizado_en: new Date().toISOString() }).eq('id', r.id); console.log('archivada', p, error?.message || ''); await pausa() } }
   // Primero las que cambian de palabra (liberan la suya), después el resto
   for (const c of [...cambios].sort((a, b) => Number(!!b.id && b.palabra !== (porPalabra.get(b.palabra)?.palabra)) - Number(!!a.id && a.palabra !== porPalabra.get(a.palabra)?.palabra))) {
