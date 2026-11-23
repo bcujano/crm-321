@@ -47,6 +47,10 @@ personas), ofertas agrupadas por línea, palabras viejas y el diálogo «Generar
    VALOR, DIAGNOSTICO, ASISTENTE y SISTEMA (`--activar --solo-activar --aplicar`; KIT ya estaba). Comprobado sobre la cola real: las
    piezas de «conversar» no reciben palabra y las de «captar» se quedan con la suya (SISTEMA, VALOR).
 
+**Respuesta de dirección (2026-11-22):** CASA, PRECIO, LANZAMIENTO, PREGUNTAS y GUIA esperan el «dale» de Byron (no se activan; sus líneas
+salen como Guardar o Conversar). KIT sigue en el kit de $25. No se construyen páginas para RETORNO, RENTA, PRESUPUESTO ni PREGUNTAS. sql/116
+se la pasa dirección a Byron. Las 6 que ya corrían: activadas (arriba).
+
 **Dudas para dirección (no le pregunté a Byron):**
 - **Cargotectura, Desarrollo (Byron), Socios, Academy y Ebooks quedan activas sin oferta aprobada.** Tu lista de las 6 activas no incluye
   CASA/PRECIO, LANZAMIENTO, PREGUNTAS ni GUIA, así que, cuando CONTENIDO lea de aquí, esas líneas saldrán sin palabra hasta que Byron
