@@ -8,7 +8,7 @@
 //   responde lo que la persona escribió.
 import { getServiceClient } from '@/lib/supabase'
 import { chatIA } from '@/lib/ia-chat'
-import { avisarSiToca, instruccionPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
+import { avisarSiToca, instruccionPresentacionIA, normalizarPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
 import { createActivity, findLeadByPhone } from '@/lib/leads-service'
 import { notificar } from '@/lib/notificar'
 import { oracionQueAfirma } from '@/lib/control-citas'
@@ -83,6 +83,8 @@ export async function atenderPrivadoMarca(a: { marca: MarcaRedes; lineas: LineaC
     return { role: m.rol === 'agente' ? 'assistant' as const : 'user' as const, content: String(m.texto || '') }
   }).filter((x) => x.content)
 
+  // Si el agente ya habló en esta conversación, la presentación no se repite (control fijo, también en pruebas).
+  const yaHablo = historial.some((x) => x.role === 'assistant')
   const sinNombre = /^(@|Contacto de)/.test(lead.nombre)
   const ficha = [sinNombre ? `Nombre: todavía no lo sabemos (usuario ${lead.nombre})` : `Nombre: ${lead.nombre}`, `WhatsApp: ${lead.telefono ? `ya lo tenemos (${lead.telefono})` : 'todavía no lo tenemos'}`,
     lead.servicio_detalle && `Busca: ${lead.servicio_detalle}`, lead.presupuesto_estimado && `Presupuesto: $${lead.presupuesto_estimado}`,
@@ -93,7 +95,7 @@ export async function atenderPrivadoMarca(a: { marca: MarcaRedes; lineas: LineaC
 
   let crudo = ''
   try {
-    const presentar = await tocaAvisoIA(`redes_${a.red}`, lead.id).catch(() => false)
+    const presentar = !yaHablo && await tocaAvisoIA(`redes_${a.red}`, lead.id).catch(() => false)
     const r = await chatIA({ modulo: 'setter_marca', nivel: 'capaz', json: true, maxTokens: 600, temperature: 0.4, openaiModelo: process.env.SETTER_REDES_MODELO || 'gpt-4.1', timeoutMs: 40000, extra: { accion: `conv:${lead.id.slice(0, 8)}` },
       system: `${instruccionesMarca(a.marca.nombre)}\n\nFECHA (Quito): ${new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'full', timeStyle: 'short' }).format(new Date())}\n\nDATOS DEL SISTEMA:\n${datos}${presentar ? `\n\n${instruccionPresentacionIA(a.marca.nombre)} (Aquí la respuesta va dentro del campo "respuesta" del JSON.)` : ''}`,
       mensajes: [...historial.slice(-12), { role: 'user', content: a.texto.slice(0, 1000) }] })
@@ -117,13 +119,15 @@ export async function atenderPrivadoMarca(a: { marca: MarcaRedes; lineas: LineaC
   if (whatsappAjeno(respuesta, a.marca)) { respuesta = respuesta.replace(/(?:https?:\/\/)?wa\.me\/\d+/gi, '').replace(/\s{2,}/g, ' ').trim(); motivos.push('WhatsApp de otra marca: quitado') }
   respuesta = respuesta.slice(0, 950)
   // Presentación «Soy el asistente IA de {marca}» en el saludo, una sola vez por conversación (control fijo de lib/aviso-ia.ts).
-  respuesta = await avisarSiToca(respuesta, { canal: `redes_${a.red}`, marca: a.marca.nombre, leadId: lead.id, probar: a.probar }).catch(() => respuesta)
+  respuesta = yaHablo ? normalizarPresentacionIA(respuesta, a.marca.nombre, { primera: false })
+    : await avisarSiToca(respuesta, { canal: `redes_${a.red}`, marca: a.marca.nombre, leadId: lead.id, probar: a.probar }).catch(() => respuesta)
 
   // Memoria y ficha: el mensaje y la respuesta en Actividad; lo que contó, en su ficha (nunca baja la temperatura ni retrocede la etapa).
-  await db.from('lead_activities').insert([
+  const { error: errAct } = await db.from('lead_activities').insert([
     { lead_id: lead.id, type: 'mensaje', description: `💬 Privado de ${donde} (${a.marca.nombre}): ${a.texto.slice(0, 500)}`, metadata: { origen: 'redes_dm', rol: 'cliente', texto: a.texto.slice(0, 1000), marca: a.marca.nombre } },
     { lead_id: lead.id, type: 'mensaje', description: `🤖 Agente de ${a.marca.nombre}: ${respuesta.slice(0, 500)}`, metadata: { origen: 'redes_dm', rol: 'agente', texto: respuesta, marca: a.marca.nombre, linea: s.linea, oferta: s.oferta, siguiente: s.siguiente, motivos } },
   ])
+  if (errAct) throw new Error(`No se guardó la conversación: ${errAct.message}`)
   const d = s.datos, cambios: Record<string, unknown> = { ultimo_contacto: new Date().toISOString(), ultimo_inbound_at: new Date().toISOString() }
   if (d.nombre && sinNombre) cambios.nombre = d.empresa ? `${d.nombre} · ${d.empresa}` : d.nombre
   if (d.necesidad && !lead.servicio_detalle) cambios.servicio_detalle = d.necesidad
