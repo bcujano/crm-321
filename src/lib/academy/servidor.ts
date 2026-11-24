@@ -69,7 +69,8 @@ export const precioVigenteDe = (c: CursoCompleto) => resolverEtapa(c.precios, c.
 
 /** Registra algo en la línea de tiempo de la persona. Nunca rompe el flujo que lo llama. */
 export async function registrar(leadId: string, type: string, description: string, metadata: Record<string, unknown> = {}) {
-  try { await db().from('academy_actividades').insert({ lead_id: leadId, type, description: description.slice(0, 2000), metadata }) }
+  // supabase-js no lanza: devuelve el error. Sin esto, un rechazo de la base (como el de empresa_id, sql/118) pasaba en silencio.
+  try { const { error } = await db().from('academy_actividades').insert({ lead_id: leadId, type, description: description.slice(0, 2000), metadata }); if (error) console.error('[academy] actividad', error.message) }
   catch (e) { console.error('[academy] actividad', e) }
 }
 

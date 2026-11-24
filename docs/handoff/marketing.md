@@ -4,6 +4,33 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-23 · Lead del QR del ebook: etapa «Nuevo», ebook y regalo en la ficha, landing sin doble formulario · y Academy no guardaba inscripciones desde el 21-oct (LEER si tocas leads de Academy o regalos de ebooks)
+Orden de dirección tras la prueba de Byron («no se registró en crm»). Sí se registraba en `academy_leads` (Academy es su propia línea: no
+sale en Leads de INMO), pero como «Inscrito», sin decir qué pidió.
+- **Etapa «Nuevo»** (`sql/117`, **falta pegarla**): sin curso entra en «Nuevo» (no se inscribió en nada). Sin la 117 el código cae solo
+  a «Inscrito» (error 23514 → reintento). La 117 también pasa a «Nuevo» a quien ya entró por un regalo. Conversar lo pasa a «Contactado».
+- **Qué pidió, en la ficha** (`/api/publico/regalo`): nota «Origen: Ebook GUIA · «Tu negocio con IA en 7 días»» + una línea por regalo
+  («Regalo: ASISTENTE · Tu primer asistente de WhatsApp», sin repetir); `utm_campaign` = palabra del libro (la oferta de `marketing_recursos`
+  con `entregable_id = ebook:<id>`), `utm_content` = palabra del regalo (campo nuevo `Regalo.palabra`). Pipeline, Personas y ficha muestran
+  «Ebook GUIA → regalo ASISTENTE» donde decía «Sin curso» (`origenLead` en `lib/academy/tipos.ts`). Si ya dejó sus datos y abre otro
+  regalo, se anota sin volver a pedírselos.
+- **Avisos y seguimiento**: un lead de regalo no arranca nada (no hay seguimiento programado ni aviso a nadie). Lo mínimo que quedó: la
+  columna «Nuevo» del Pipeline y la lectura de Academy «personas nuevas … más de 2 días sin que nadie les escriba», que ahora los cuenta.
+  Propuesta, sin hacer: una tarjeta en Hoy con los «Nuevo» del día. Nada sale a clientes.
+- **Doble formulario**: el regalo de curso abre la landing, que pide nombre y WhatsApp para reservar. Ahora salen llenos con lo que dejó en
+  el regalo (`lib/regalo-lector.ts`: mismo dominio, solo en su navegador, nunca en la URL). Solo marca la autorización del curso y sigue al
+  diagnóstico, que es obligatorio para inscribirse (por eso no se salta).
+- **Hallazgo grave (`sql/118`, falta pegarla, urgente)**: desde el **2026-10-21 20:33** Academy no guarda inscripciones, seguimientos,
+  actividad ni diagnósticos. El disparador de la 063 (`heredar_empresa_del_lead`) busca el lead solo en `leads` de 321: en las tablas
+  `academy_*` no lo encuentra, deja `empresa_id` en NULL y la base rechaza la fila; el código lo ignoraba. Desde entonces entraron 3 leads a
+  Academy, ninguno con inscripción. La 118 busca también en `academy_leads` y, si no lo encuentra, no pisa el valor por defecto.
+  `registrar` de Academy ahora deja el error en el registro en vez de callarlo.
+- **Prueba real**: lead «Prueba QR (borrar)» desde el regalo ASISTENTE (servidor local seguro contra la base real) y FICHAS (producción,
+  `academy.321archlab.com/api/publico/regalo` → 200): nota con los dos regalos, `utm` GUIA/ASISTENTE. Borrado al terminar, igual que la
+  cuenta de prueba. El lead real (andrea noboa) quedó con `utm_campaign` GUIA y nota de origen; cuál regalo abrió no quedó (la base lo
+  rechazó). Capturas: `docs/handoff/img/regalo-ficha-origen.jpg`, `regalo-ficha-notas.jpg`, `regalo-pipeline.png`, `regalo-landing-prellenada.jpg`.
+
+
 ## 2026-11-23 · Ebook GUIA de AiUDA «Tu negocio con IA en 7 días», publicado con 5 regalos con QR (LEER si tocas la oferta GUIA o los ebooks del Estudio)
 Byron, decisión #23: «sí, nivel estándar, y que dentro del ebook tenga regalos con QR, como ya funciona actualmente».
 - **Libro** `ebook_libros` `30578c8e-6284-4b1b-b380-a3975e5eafff` · nivel Estándar · estilo Alta conversión (colores de AiUDA) · autor Byron
