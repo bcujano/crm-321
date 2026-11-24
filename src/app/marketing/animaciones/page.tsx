@@ -3,6 +3,7 @@
 // MARKETING → ANIMACIONES Y REELS. Un solo lugar: escribes el tema (cualquiera) y sale un REEL (video con voz, música y efectos, hecho con código)
 // y/o una ANIMACIÓN (código que se ve, se afina y se descarga). Los reels pasan por la cola del motor y quedan listos para aprobar y programar.
 // El laboratorio compara motores de imagen (OpenAI, Google, gratuitos) para quedarse con los que dan buen resultado.
+import { MedidorClaude } from './MedidorClaude'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Clapperboard, FlaskConical, Loader2, Sparkles, Volume2, Wand2, BookOpen, Library, Paperclip, X } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
@@ -151,6 +152,7 @@ export default function AnimacionesYReelsPage() {
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
         <div className="flex flex-wrap gap-1.5">{IDEAS.map((i) => <button key={i} onClick={() => setTema(i)} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-text-muted hover:border-accent hover:text-text">{i}</button>)}</div>
         <EstadoEstudio />
+        <MedidorClaude />
         <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Tu prompt: pide el reel con tus palabras, como en Claude Code' : '¿Sobre qué quieres el contenido?'} <Ayuda termino="reel_estudio" /></span>
           <textarea className={campo} rows={agente ? 6 : 3} value={tema} onChange={(e) => setTema(e.target.value)} maxLength={agente ? 4000 : 400} placeholder={agente ? 'Ej.: Un reel cinematográfico de 30 s sobre el primer día de una agente inmobiliaria en Quito: amanecer, nervios, su primera visita y el momento en que el cliente dice «sí». Estilo animación 3D cálida, música emotiva, subtítulos grandes. Cierra invitando a la Academy.' : 'Ej.: cómo hacer un huevo frito perfecto'} />
           <span className="mt-0.5 block text-right text-[10px] text-text-muted">{tema.length}/{agente ? 4000 : 400}</span></label>

@@ -3,6 +3,27 @@
 export type Termino = { titulo: string; que_es: string; de_donde: string; efecto?: string; ejemplo?: string }
 
 export const GLOSARIO: Record<string, Termino> = {
+  medidor_claude: {
+    titulo: 'Uso de Claude',
+    que_es: 'Cuánto está usando el estudio a Claude para crear reels y carruseles: corridas, tokens procesados, minutos y costo equivalente, en las últimas 5 horas, hoy y en 7 días. Dice también si el plan está en pausa por su límite y hasta qué hora.',
+    de_donde: 'Después de cada reel o carrusel, el estudio guarda lo que Claude Code informa al terminar (tokens, costo equivalente, turnos y minutos). El gasto con llave sale de los pedidos a Claude registrados este mes.',
+    efecto: 'El plan de Claude tiene un límite cada 5 horas y otro semanal; al llegar, el estudio se pone en pausa y la cola sigue sola a la hora de renovación. Anthropic no publica el tope exacto, por eso se muestra el uso medido y no un porcentaje. El costo equivalente del plan no se cobra: sirve para comparar.',
+    ejemplo: 'Ves «8 corridas en las últimas 5 h · 14 M de tokens» y la última pausa fue con 9 corridas: si vas a encargar 5 reels más, mejor déjalos para la tarde.',
+  },
+  tokens_claude: {
+    titulo: 'Tokens procesados',
+    que_es: 'La unidad con la que Claude mide el trabajo: pedazos de texto que lee (instrucciones, archivos del reel, memoria de la conversación) y que escribe (código, guion, respuestas). Unas 4 letras son 1 token.',
+    de_donde: 'Lo informa Claude Code al terminar cada corrida: entrada, lectura y escritura de memoria (caché) y salida. Aquí se suman las cuatro.',
+    efecto: 'El límite del plan se gasta según el trabajo hecho: más tokens en poco tiempo acercan la pausa. La mayor parte suele ser lectura de memoria, que es lo más liviano.',
+    ejemplo: 'Un reel de 30 s suele pasar de un millón de tokens porque el agente relee sus archivos en cada paso; un carrusel, bastante menos.',
+  },
+  costo_equivalente_claude: {
+    titulo: 'Costo equivalente',
+    que_es: 'Lo que habría costado el mismo trabajo pagando Claude por uso con llave.',
+    de_donde: 'Lo calcula Claude Code al terminar cada corrida con los precios públicos de Anthropic.',
+    efecto: 'Con el plan del estudio no se cobra: sirve para comparar cuánto rinde el plan. Solo lo que sale con llave (en la nube) se cobra de verdad.',
+    ejemplo: '«US$ 42 equivalentes en 7 días» con un plan mensual fijo quiere decir que el plan está rindiendo más que pagar por uso.',
+  },
   cuenta_publicitaria: {
     titulo: 'Cuenta publicitaria',
     que_es: 'La cuenta de Meta donde se crean las campañas y de donde sale el cobro. Cada marca o cliente puede tener la suya.',
