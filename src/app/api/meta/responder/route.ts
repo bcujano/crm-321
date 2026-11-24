@@ -14,6 +14,7 @@ import { tokenDePagina } from '@/lib/meta-pagina'
 import { notificar } from '@/lib/notificar'
 import { activa } from '@/lib/automatizaciones'
 import { atenderPrivado } from '@/lib/setter-redes-servidor'
+import { atenderPrivadoMarca, matrizDeMarca } from '@/lib/setter-marca-servidor'
 import { evaluarFreno, PAUSA_BOT_MS } from '@/lib/freno-bots'
 import { acusacionDeObra, CANALES, cuentasPropias, destino, esDM, esReferente, filtrar, filtrarReferente, marcaDeCuenta, marcasRedes, mensajesIA, mensajesReferente, noResponder, sinProhibidas, whatsappAjeno, type Canal } from '@/lib/redes-respuestas'
 
@@ -146,6 +147,32 @@ export async function POST(request: NextRequest) {
       } catch (e) {
         await traza(db, marca, 'fallo', { canal, texto, respuesta: s.respuesta, setter: true, error: (e as Error).message })
         await notificar({ nivel: 'importante', departamento: 'marketing', clave: `setter-envio-${b.event_id || replyId}`, titulo: `No salió la respuesta del setter en ${marca.nombre}`,
+          detalle: `Escribió: «${texto.slice(0, 200)}».\nIba a responder: «${s.respuesta.slice(0, 300)}».\nError de Meta: ${(e as Error).message}. Respóndele tú.`, enlace: `/leads/${s.leadId}` }).catch(() => undefined)
+        return NextResponse.json({ enviado: false, setter: true, motivo: `Meta no aceptó la respuesta: ${(e as Error).message}` }, { status: 502 })
+      }
+    }
+  }
+  // Agente de privados de las demás marcas (decisión #9 de Byron, 23-nov): AiUDA, Byron Cujano y toda marca con líneas activas en «Líneas y
+  // ofertas» atienden el privado completo con su voz, su presentación y sus ofertas (lib/setter-marca*.ts). La que no tiene líneas
+  // (La Chochería) sigue con la respuesta de su ficha. Interruptor propio «redes_privados_marcas» (apagado si no existe); `setter: true` lo prueba sin enviar.
+  const lineasMarca = esDM(canal) && !/321/.test(marca.nombre) && !noResponder(texto) && (probar ? b.setter === true : await activa('redes_privados_marcas', false)) ? await matrizDeMarca(marca.id) : []
+  if (lineasMarca.length) {
+    const s = await atenderPrivadoMarca({ marca, lineas: lineasMarca, red: canal === 'IG_DM' ? 'instagram' : 'facebook', deId: replyId, texto, usuario: String(b.nombre || ''), token, probar }).catch(async (e) => {
+      await traza(db, marca, 'fallo', { canal, texto, error: `Agente de privados: ${(e as Error).message}` })
+      return null
+    })
+    if (s && probar) return NextResponse.json({ enviado: false, prueba: true, setter: true, marca: marca.nombre, canal, respuesta: s.respuesta, lead_id: s.leadId, linea: s.linea, oferta: s.oferta, quitado: s.motivos, siguiente: s.siguiente, datos: s.datos })
+    if (s) {
+      const { url, body } = destino(canal, marca, replyId, s.respuesta)
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, access_token: token }), signal: AbortSignal.timeout(20000) })
+        const j = await r.json().catch(() => ({}))
+        if (!r.ok) throw new Error(j?.error?.message || `Meta respondió ${r.status}`)
+        await traza(db, marca, 'respuesta', { canal, texto, reply_id: replyId, respuesta: s.respuesta, setter: true, lead_id: s.leadId, linea: s.linea, oferta: s.oferta, event_id: b.event_id || null })
+        return NextResponse.json({ enviado: true, setter: true, marca: marca.nombre, canal, respuesta: s.respuesta, dm: true, lead_id: s.leadId })
+      } catch (e) {
+        await traza(db, marca, 'fallo', { canal, texto, respuesta: s.respuesta, setter: true, error: (e as Error).message })
+        await notificar({ nivel: 'importante', departamento: 'marketing', clave: `setter-envio-${b.event_id || replyId}`, titulo: `No salió la respuesta del agente de privados en ${marca.nombre}`,
           detalle: `Escribió: «${texto.slice(0, 200)}».\nIba a responder: «${s.respuesta.slice(0, 300)}».\nError de Meta: ${(e as Error).message}. Respóndele tú.`, enlace: `/leads/${s.leadId}` }).catch(() => undefined)
         return NextResponse.json({ enviado: false, setter: true, motivo: `Meta no aceptó la respuesta: ${(e as Error).message}` }, { status: 502 })
       }
