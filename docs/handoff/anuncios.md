@@ -36,7 +36,17 @@ Byron, textual según dirección: «Decisión #26: Sí» y «Decisión #24: Sí�
   nuevo `120249355939750186` ACTIVE, inicio 1-dic 00:00 y fin 8-dic 00:00 (hora de Ecuador). Anuncio nuevo `120249355939880186` (mismo
   creativo, DIAGNOSTICO; en revisión de Meta al encender). Conjunto y anuncio viejos (`…314960186`, `…316430186`) en PAUSED, $0. Sin
   borradores pendientes. Es la única campaña activa de la cuenta. Gasto hasta hoy: $0. Falta ver el 1-dic que el anuncio pasó la revisión.
-- **Aportantes (decisión 24): en armado, nada publicado.** (Dirección confirmó el 23-nov: $14 en total.) La subsesión de aportantes arma en borrador, en «321 Arquitectura»
+- **Aportantes, cierre (23-nov, leído en vivo por ADS): ENCENDIDA.** Cuenta «321 Arquitectura» `6202275859821282`. Campaña
+  `120249393045230408` ACTIVE, $2/día en total. Conjunto `120249393045650408`: inicio 24-nov 06:00, fin 1-dic 06:00 (hora de Ecuador),
+  radio 35 km de Quito, 25–65, conversaciones de WhatsApp. Anuncios `120249393049590408` (AP2-03 PROYECTO) y `120249393049830408`
+  (AP2-09 SOCIO), en revisión de Meta al encender; mensaje ya escrito **POTENCIAL** (palabra de la matriz). Tope $14. Única campaña
+  activa de la cuenta. Las fechas también venían solo en la campaña: ADS las puso en el conjunto antes de publicar.
+  - **Sin comprobar:** a qué número de WhatsApp abre el chat (el conector no lo muestra ni dejó fijarlo; usa el conectado a la página
+    321). Se comprueba con la primera conversación: si Meta cuenta conversaciones y al CRM no llega ningún lead con `anuncio_id` de
+    estos dos anuncios, se pausa. También sin comprobar si todas las mejoras automáticas quedaron apagadas (se mandaron ocho en OPT_OUT).
+  - El nombre de la campaña quedó con «(BORRADOR, enciende ADS)»; no se cambió para no forzar una pausa. Es solo el nombre.
+  - **Corte:** 1-dic. Si en 7 días no hay ninguna conversación de aportante, se apaga y se cambia el ángulo.
+- (Antes) Aportantes (decisión 24): en armado. (Dirección confirmó el 23-nov: $14 en total.) La subsesión de aportantes arma en borrador, en «321 Arquitectura»
   `6202275859821282`, una campaña de **$2/día en total** por 7 días (tope $14, lo que decía la decisión; dirección escribió «$2 cada
   uno», tope $28: ADS se queda con lo que Byron leyó) con PROYECTO y SOCIO. OBRA no entra: el publicado lleva el nombre viejo y el
   corregido sigue por aprobar. ADS revisa el borrador (fechas en el conjunto, palabra de la matriz, textos sin cifras) y lo enciende.
