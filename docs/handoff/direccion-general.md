@@ -50,6 +50,17 @@ informes de 30-nov.
 
 ---
 
+## 2026-11-24 (2) — Respuestas de Byron a la lista de dirección
+1. Pagar Meta y reanudar: **No** (los seguimientos siguen retenidos; Byron no paga hoy).
+2. Comisión de aliados: **3 % del contrato firmado, IVA incluido** (el cálculo es sobre el total con IVA). Comercial ajusta la propuesta
+   y el mensaje a los aliados sigue sin salir hasta que Byron lo apruebe.
+3. Tarea del 28-nov que apaga Black Friday: Byron pidió que se la explique; sin decisión todavía.
+4. Estudio: Byron cerró la ventana del estudio en la PC y no sabe volver a abrirlo; se le dan los pasos.
+5. TikTok: lo hace Byron (cuenta en Zernio, llave en Vercel, TikTok en Marcas).
+6. Google AI Studio: **Sí** (facturación, voz Flash-Lite, imágenes nano-banana-2.1).
+
+---
+
 ## 2026-11-22 (4) — Lista única de pendientes de Byron (juntada por dirección; regla 12)
 Cada sesión dejó su detalle en «Para dirección» de su HANDOFF. Aquí va todo junto, en orden de urgencia, con la recomendación de
 dirección. Byron contesta por número.
