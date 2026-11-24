@@ -48,6 +48,13 @@ export async function POST(request: NextRequest) {
   const ahora = new Date().toISOString()
 
   switch (b.accion) {
+    case 'reiniciar': {
+      // Reinicio del estudio local pedido desde aquí (2026-11-24): la PC lo atiende entre trabajos (nunca a mitad de un reel), trae la
+      // última versión del motor y vuelve a arrancar sola en ~30 s (postpro-321 motor/estudio_local.py `_reinicio_pedido`).
+      const { error } = await db.from('estudio_estado').upsert({ clave: 'estudio_reinicio', valor: { pedido_at: ahora, por: auth.agent.nombre }, updated_at: ahora }, { onConflict: 'clave' })
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ ok: true })
+    }
     case 'guardar': {
       const tipo = TIPOS.includes(b.tipo) ? b.tipo : null
       if (!tipo) return NextResponse.json({ error: 'Tipo desconocido' }, { status: 400 })

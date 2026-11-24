@@ -15,6 +15,11 @@ export function EstadoEstudio() {
     const t = setInterval(leer, 30000)
     return () => clearInterval(t)
   }, [])
+  const [pedido, setPedido] = useState<'' | 'enviando' | 'pedido' | 'error'>('')
+  const reiniciar = () => {
+    setPedido('enviando')
+    acaFetch('/api/marketing/estudio', { body: { accion: 'reiniciar' } }).then(() => setPedido('pedido')).catch(() => setPedido('error'))
+  }
   if (!e) return null
   const punto = (ok: boolean) => <span className={`inline-block h-2 w-2 rounded-full ${ok ? 'bg-emerald-500' : 'bg-gray-300'}`} />
   const sale = e.local.vivo ? 'tu PC (plan Max, sin costo de Claude)' : e.llaves.anthropic ? 'la nube con Claude por API (cobra según uso, con tope)' : e.llaves.openai ? 'la nube con OpenAI Codex' : 'el motor clásico'
@@ -26,6 +31,11 @@ export function EstadoEstudio() {
       <span className="inline-flex items-center gap-1">{punto(e.llaves.openai)} OpenAI</span>
       <span className="inline-flex items-center gap-1">{punto(e.llaves.google)} Voz de Google</span>
       <span className="inline-flex items-center gap-1">{punto(e.llaves.github)} Arranque inmediato en la nube</span>
+      {e.local.vivo && (
+        <button type="button" onClick={reiniciar} disabled={pedido === 'enviando' || pedido === 'pedido'} className="rounded border border-border px-2 py-0.5 hover:border-accent hover:text-text disabled:opacity-60">
+          {pedido === 'pedido' ? 'Reinicio pedido: se hace al terminar lo que está armando' : pedido === 'error' ? 'No se pudo pedir el reinicio' : 'Reiniciar y actualizar'}
+        </button>
+      )}
       <span className="ml-auto">El próximo reel sale por <b className="text-text">{sale}</b>.</span>
     </div>
   )
