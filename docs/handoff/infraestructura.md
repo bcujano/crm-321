@@ -5,6 +5,30 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-24 · Mejoras traídas de montestechec — Ola 2 (parcial)
+
+- **C2 · Enmascarar datos hacia la IA** (`lib/agente/privacidad.ts`, copia de montestechec): cédula, correo y teléfono se reemplazan por
+  marcadores. Aplicado en `/api/agente/contexto` (historial de seguimiento que recibe el agente de n8n) y en la revisión IA del supervisor
+  (ficha y seguimientos anteriores). El texto a revisar no se enmascara (la IA lo devolvería con marcadores).
+- **C3 · Registro de decisiones de la IA** (`lib/agente/registro-ia.ts`): cada decisión del supervisor sobre un texto de IA (vivo y
+  seguimientos) queda en `trazas` (entidad `ia`, evento `agente_whatsapp` / `supervisor_seguimiento`) con modelo, versión de
+  instrucciones, entrada y salida enmascaradas. Sin migración (usa `trazas`). Lo escrito a mano no se registra.
+- **A2 (montos) · Control de montos del agente en vivo**: oración con un monto ≥ $100 (o por m²) que no sale de la Lista de precios se
+  quita y se agrega «El valor exacto se lo confirma una persona del equipo». Función `quitarMontosSinLista` en `lib/precios/lista.ts`
+  (una sola fuente: la misma que usa el vigía de precios). Se apaga con la automatización `montos_agente`. **Ojo:** si el agente da
+  totales calculados (m² × precio) que no están en la lista, ahora se quitan; vigilar las notas «🛡️ Supervisor» de los leads.
+- **I4 · Medidor de uso de Claude** (Marketing → Animaciones, debajo del estado del estudio): `lib/medidor-claude.ts`,
+  `/api/marketing/medidor-claude`, `MedidorClaude.tsx`, lecturas y 3 términos de glosario. Motor (`postpro-321` 6427aa5):
+  `motor/uso_claude.py` + `motor/errores.py` y `_medir` en `agente.ejecutar`. **El estudio local toma el cambio en su próximo
+  reinicio** (no lo reinicié: regla 7). Mientras tanto el medidor muestra lo reconstruido de los eventos de las piezas y el gasto con llave.
+
+### Lo que sigue (no empezado)
+- **A1 niveles + U3 roles**: abrir el WhatsApp del Super Agente a operadores con herramientas limitadas por nivel. Necesita migración
+  (`agents.agente_whatsapp`, como montestechec sql/004) y pantalla de lista blanca. Ojo: montestechec exige `acceso_inmo === true`;
+  321 hoy usa `acceso_inmo !== false`. Se conservará el criterio de 321 para no dejar a nadie fuera.
+- **A2 (vigía)**: la vigía de especialidad del WhatsApp del equipo depende de A1.
+- Ola 3 (E3 cola del motor, M1, M2, M4) y Ola 4 (U2, V1) como en la sección de abajo.
+
 ## 2026-11-23 · Mejoras traídas de montestechec — Ola 1 (seguridad y avisos)
 
 Byron eligió en el tablero de comparación (https://claude.ai/artifact/BscgygY75VQB8o2LQEJUvY) qué mejoras de `bcujano/montestechec`
