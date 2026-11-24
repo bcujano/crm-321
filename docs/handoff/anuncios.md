@@ -32,6 +32,10 @@ Byron, textual: «Déjalos así». o3-esperar `120253340403400220` y o3-obra `12
 - Sigue en pie: no hay campañas nuevas de Black Friday.
 - Órdenes del plan estratégico del 23-nov (arriba), leídas. Punto 2: 321 C-JPKB no se puede dejar listo en pausa mientras Le Paysage
   no deje escribir (la cuenta no cambia); AiUDA R-ZV8U pasa a la subsesión Anuncios AiUDA para dejarlo en pausa si su cuenta lo permite.
+- **Hecho (comprobado por ADS en Meta, 23-nov):** AiUDA R-ZV8U está en **borrador** en la cuenta `146375004761568`: campaña
+  `120249355312670186`, conjunto `120249355314960186`, anuncio `120249355316430186`; $3/día, 1-dic 00:00 a 8-dic 00:00, Ecuador 25–65,
+  WhatsApp con DIAGNOSTICO ya escrito, sin errores de validación. La cuenta no tiene ninguna campaña activa. Detalle en `anuncios-aiuda.md`.
+  **Ojo al publicar:** el borrador lleva estado ACTIVE, así que al publicarlo queda encendido y arranca solo el 1-dic. Falta el «dale».
 
 ## Para dirección (2026-11-23) — aportantes: hay ganadores por alcance, cero mensajes
 Lectura completa en `docs/handoff/anuncios-aportantes.md` §7 (Instagram y CRM, leído el 22-nov).
