@@ -4,6 +4,25 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
+## 2026-11-23 · Pauta de diciembre con R-ZV8U lista en BORRADOR (sin publicar ni gastar) — falta el «dale» vía dirección
+Orden de la sesión madre (`anuncios.md` §«Órdenes del plan estratégico (2026-11-23)», punto 2). Nada está encendido.
+| Qué | Identificador | Datos |
+|---|---|---|
+| Campaña | `120249355312670186` | «AiUDA · R-ZV8U Interfaz nocturna · DIAGNOSTICO · WhatsApp · 1-7 dic 2026» · Interacción · presupuesto de campaña $3/día · del 1-dic 00:00 al 8-dic 00:00 (hora de Ecuador) = $21 |
+| Conjunto | `120249355314960186` | Mensajes (CONVERSATIONS) a WhatsApp de la página de AiUDA `835033990167463` · Ecuador · 25 a 65 · Advantage+ |
+| Anuncio | `120249355316430186` | Video `40613503174930312` (58,3 s) · portada `918ecf7211e5e935c6e7ffb6207c508a` · IG `17841412271290888` · botón WhatsApp con DIAGNOSTICO ya escrito · mejoras automáticas apagadas |
+- **Estado:** los tres son **borradores** de Meta (la herramienta no deja crear «en pausa»: crea borrador). No corren ni gastan. Al publicarlos
+  (`ads_activate_entity` con los tres IDs) quedan activos y empiezan solos el 1-dic; para dejarlos en pausa en vez de activos, publicar y
+  pausar enseguida, o publicarlos el 1-dic.
+- **El reel se recortó para la pauta.** El original termina con «Comenta SISTEMA y te ayudo a armar el tuyo» en voz y en pantalla
+  (55,8–59,0 s), y SISTEMA es de Byron en la matriz. Se cortó justo después de «El negocio lo pones tú» y pasa directo al logo de AiUDA;
+  el resto es idéntico. Archivo: `ai-generated-ads/anuncios/aiuda/pauta-dic/r-zv8u/rzv8u-pauta.mp4` (y `portada.jpg`). La pieza orgánica
+  (`a453d590`, publicada el 21-nov) no se tocó.
+- **Texto:** el mismo del reel publicado, con el cierre cambiado: «Escríbenos DIAGNOSTICO por WhatsApp y te hacemos gratis el diagnóstico
+  de tu negocio con IA.» Titular: «Diagnóstico gratis de tu negocio con IA». DIAGNOSTICO ya está en el agente de AiUDA (regalo
+  `/byroncujano/diagnostico-online`), así que quien escriba recibe el diagnóstico.
+- No se pudo transcribir la voz (OpenAI sin crédito): el punto de corte se midió con los subtítulos del video y el volumen del audio.
+
 ## 2026-11-10 · Venta rápida (pack de 5 reels $9,99 y ebook $2,99) EN PAUSA en Meta — LEER antes de encender AiUDA
 Byron (vía sesión madre): «algo de venta rápida para no perder flujo de caja». Todo en `scripts/anuncios/aiuda-2026-11/venta-rapida/`
 (`venta-rapida.json` = recomendación, referentes de la Ads Library, 4 creativos con texto, palabra e ID de Meta).
