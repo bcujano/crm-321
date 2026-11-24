@@ -4,16 +4,22 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
-## 2026-11-23 · Pauta de diciembre con R-ZV8U lista en BORRADOR (sin publicar ni gastar) — falta el «dale» vía dirección
-Orden de la sesión madre (`anuncios.md` §«Órdenes del plan estratégico (2026-11-23)», punto 2). Nada está encendido.
-| Qué | Identificador | Datos |
+## 2026-11-23 · Pauta de diciembre con R-ZV8U PUBLICADA y con la campaña EN PAUSA — ADS la enciende
+Orden de la sesión madre (`anuncios.md` §«Órdenes del plan estratégico (2026-11-23)», punto 2); Byron aprobó la decisión 26 vía dirección.
+**Corrección de la noche del 23-nov:** al publicar el borrador, el conjunto original quedó con inicio 23-nov 22:27 y sin fin (las fechas
+estaban solo en la campaña y Meta no las pasó al conjunto). ADS pausó la campaña con $0 gastados. Meta no deja cambiar el inicio de un
+conjunto que ya «empezó» (error 1487057), así que: se descartó la edición en borrador que quedó colgada, se creó un conjunto nuevo con las
+fechas puestas y el mismo anuncio, y el conjunto y el anuncio viejos quedaron en pausa (nunca entregaron: $0, 0 impresiones).
+Leído EN VIVO (no en borrador) después de publicar:
+| Qué | Identificador | Estado en vivo |
 |---|---|---|
-| Campaña | `120249355312670186` | «AiUDA · R-ZV8U Interfaz nocturna · DIAGNOSTICO · WhatsApp · 1-7 dic 2026» · Interacción · presupuesto de campaña $3/día · del 1-dic 00:00 al 8-dic 00:00 (hora de Ecuador) = $21 |
-| Conjunto | `120249355314960186` | Mensajes (CONVERSATIONS) a WhatsApp de la página de AiUDA `835033990167463` · Ecuador · 25 a 65 · Advantage+ |
-| Anuncio | `120249355316430186` | Video `40613503174930312` (58,3 s) · portada `918ecf7211e5e935c6e7ffb6207c508a` · IG `17841412271290888` · botón WhatsApp con DIAGNOSTICO ya escrito · mejoras automáticas apagadas |
-- **Estado:** los tres son **borradores** de Meta (la herramienta no deja crear «en pausa»: crea borrador). No corren ni gastan. Al publicarlos
-  (`ads_activate_entity` con los tres IDs) quedan activos y empiezan solos el 1-dic; para dejarlos en pausa en vez de activos, publicar y
-  pausar enseguida, o publicarlos el 1-dic.
+| Campaña | `120249355312670186` | **PAUSED** · $3/día de campaña · la enciende ADS, no esta sesión |
+| Conjunto nuevo | `120249355939750186` | ACTIVE (en revisión) · inicio **2026-12-01 00:00 Ecuador** · fin **2026-12-08 00:00 Ecuador** (Meta lo muestra en -0600: 30-nov 23:00 y 7-dic 23:00) · Ecuador 25-65 · Advantage+ · CONVERSATIONS a WhatsApp de la página `835033990167463` |
+| Anuncio nuevo | `120249355939880186` | ACTIVE (en revisión) · mismo creativo `1105768945758810` (mismo video, texto y DIAGNOSTICO) |
+| Conjunto viejo | `120249355314960186` | PAUSED · inicio 23-nov sin fin · no volver a encender |
+| Anuncio viejo | `120249355316430186` | PAUSED |
+- Un solo conjunto activo en la campaña; no queda ninguna edición en borrador. Con la campaña encendida, no gasta nada antes del 1-dic.
+- Video `40613503174930312` (58,3 s) · portada `918ecf7211e5e935c6e7ffb6207c508a` · IG `17841412271290888` · mejoras automáticas apagadas.
 - **El reel se recortó para la pauta.** El original termina con «Comenta SISTEMA y te ayudo a armar el tuyo» en voz y en pantalla
   (55,8–59,0 s), y SISTEMA es de Byron en la matriz. Se cortó justo después de «El negocio lo pones tú» y pasa directo al logo de AiUDA;
   el resto es idéntico. Archivo: `ai-generated-ads/anuncios/aiuda/pauta-dic/r-zv8u/rzv8u-pauta.mp4` (y `portada.jpg`). La pieza orgánica
