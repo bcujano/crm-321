@@ -9,7 +9,7 @@ import { PageHeader, Kpi } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { acaFetch } from '@/lib/academy/cliente'
-import { ETAPAS, type EtapaAcademy, type LeadAcademy } from '@/lib/academy/tipos'
+import { ETAPAS, origenLead, type EtapaAcademy, type LeadAcademy } from '@/lib/academy/tipos'
 import { lecturasPipelineAcademy } from '@/lib/lecturas-academy'
 import { toast } from '@/lib/toast'
 
@@ -36,7 +36,7 @@ function Tarjeta({ l, color, arrastrando, onDragStart, onDragEnd }: { l: Fila; c
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white" style={{ background: color }}>{iniciales(l.nombre)}</span>
         <p className="min-w-0 flex-1 truncate text-[13px] font-semibold leading-tight text-text" title={l.nombre}>{l.nombre}</p>
       </div>
-      <p className="mt-1.5 truncate text-[11px] leading-tight text-text-muted" title={l.academy_cursos?.titulo || ''}>{l.academy_cursos?.titulo || 'Sin curso'}</p>
+      <p className="mt-1.5 truncate text-[11px] leading-tight text-text-muted" title={origenLead(l) || ''}>{origenLead(l) || 'Sin curso'}</p>
       <div className="mt-2 flex items-center justify-between gap-1 text-[10px] text-text-muted">
         <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 font-medium ring-1 ring-inset ${encaje?.clase || ''}`}>{encaje?.texto.replace('Encaje ', '') || ''}</span>
         <span className="truncate">{l.lista_espera ? 'En espera' : hace(l.updated_at)}</span>

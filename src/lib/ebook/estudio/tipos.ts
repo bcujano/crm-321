@@ -77,6 +77,8 @@ export interface Regalo {
   html_url?: string
   /** De qué regalo de la biblioteca salió (si salió de ahí). */
   biblioteca_id?: string
+  /** Palabra clave de la oferta que entrega este regalo (Marketing → Líneas y ofertas), p. ej. ASISTENTE: así se lee en la ficha del lead. */
+  palabra?: string
 }
 /** Ajustes de tipografía del PDF (tamaño del texto, interlineado, alineación). */
 export interface Tipografia { texto?: number; interlineado?: 'compacto' | 'normal' | 'amplio'; alinear?: 'izquierda' | 'justificado' }

@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { Calendar, Check, CheckCircle2, FileText, Loader2, Mail, MessageCircle, Pencil, Phone, PhoneCall, Send, Trash2, X } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { acaFetch, fechaCorta, fechaHora } from '@/lib/academy/cliente'
-import { ETAPAS, type LeadAcademy } from '@/lib/academy/tipos'
+import { ETAPAS, origenLead, type LeadAcademy } from '@/lib/academy/tipos'
 import { NOMBRE_MADUREZ, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
 import { dinero } from '@/lib/academy/precios'
 import { getAuthHeaders, useAuth } from '@/lib/auth-context'
@@ -124,7 +124,7 @@ export default function FichaPersona() {
                     {fueraDePerfil && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">Fuera de perfil</span>}
                     {lead.lista_espera && <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-medium text-violet-700">En lista de espera</span>}
                   </div>
-                  <p className="mt-1 text-sm text-text-muted">{lead.empresa ? `${lead.empresa} · ` : ''}{lead.academy_cursos?.titulo || 'Sin curso'}</p>
+                  <p className="mt-1 text-sm text-text-muted">{lead.empresa ? `${lead.empresa} · ` : ''}{origenLead(lead) || 'Sin curso'}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-text-muted">
                     <a href={wa} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 hover:text-accent"><Phone size={14} /> {lead.telefono}</a>
                     {lead.email && <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-1.5 hover:text-accent"><Mail size={14} /> {lead.email}</a>}

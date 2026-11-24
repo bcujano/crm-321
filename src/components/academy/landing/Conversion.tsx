@@ -4,9 +4,10 @@
 // Formulario corto ya en el hero → diagnóstico; cinta de urgencia real; precio con contador grande; «Así funciona» en 3 pasos;
 // para quién es / no es; «esperar te cuesta» con la escalera de precios REAL; el mismo botón repetido a lo largo de la página.
 // La lógica (inscripción, diagnóstico, pago, Pixel, barra fija) es la misma de todos los estilos: viene en `k`.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Check, CheckCircle2, ChevronDown, Loader2, MessageCircle, X } from 'lucide-react'
 import { noEsParaTiSi } from '@/lib/academy/diagnostico'
+import { leerLector } from '@/lib/regalo-lector'
 import type { DatosLanding } from '../LandingCurso'
 export type { KitLanding } from './comun'
 import { Cuenta, DISPLAY, MediaCuadro, MedioHero, Reveal, diaMes, dinero, doloresDe, modalidadDe, rangoDias, rangoHoras, type KitLanding } from './comun'
@@ -336,6 +337,8 @@ export default function CuerpoConversion({ k }: { k: KitLanding }) {
 function FormularioHero({ k }: { k: KitLanding }) {
   const [nombre, setNombre] = useState(''), [tel, setTel] = useState(''), [acepto, setAcepto] = useState(false)
   const [enviando, setEnviando] = useState(false), [error, setError] = useState('')
+  // Llegó desde un regalo de un ebook: nombre y WhatsApp ya los dejó; se llenan solos.
+  useEffect(() => { const g = leerLector(); if (g) { setNombre((x) => x || g.nombre); setTel((x) => x || g.telefono) } }, [])
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault()
     if (nombre.trim().length < 3) return setError('Escribe tu nombre completo.')

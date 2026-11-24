@@ -53,20 +53,37 @@ export async function POST(request: NextRequest) {
   const libroId = t(b.libro, 40)
   if (!ID.test(libroId)) return NextResponse.json({ error: 'Libro no encontrado.' }, { status: 404 })
   const db = getServiceClient()
-  const { data: libro } = await db.from('ebook_libros').select('id,titulo,brief').eq('id', libroId).maybeSingle()
+  const { data: libro } = await db.from('ebook_libros').select('id,titulo,brief,extras').eq('id', libroId).maybeSingle()
   if (!libro) return NextResponse.json({ error: 'Libro no encontrado.' }, { status: 404 })
   const cursoId = (libro.brief as { curso_id?: string | null })?.curso_id || null
+  const regaloId = t(b.regalo, 40)
+  const regalo = ((libro.extras as LibroFila['extras'] | null)?.pro?.regalos || []).find((r) => r.id === regaloId) || null
+  // Qué pidió, legible en la ficha y en el Pipeline: la palabra de la oferta que entrega este libro (Líneas y ofertas) y la del regalo.
+  const { data: oferta } = await db.from('marketing_recursos').select('palabra').eq('entregable_id', `ebook:${libro.id}`).neq('estado', 'archivado').limit(1).maybeSingle()
+  const nombreLibro = oferta?.palabra || t(libro.titulo, 60)
+  const etiquetaRegalo = regalo ? (regalo.palabra || regalo.titulo) : null
+  const lineaRegalo = regalo ? `Regalo: ${regalo.palabra ? `${regalo.palabra} · ` : ''}${regalo.titulo}` : 'Regalo: zona de regalos del libro'
   // Una persona por teléfono (y curso, si el libro acompaña a uno).
-  const q = db.from('academy_leads').select('id').eq('telefono', telefono)
+  const q = db.from('academy_leads').select('id,notas').eq('telefono', telefono)
   const { data: existente } = await (cursoId ? q.eq('curso_id', cursoId) : q.is('curso_id', null)).maybeSingle()
   let leadId = existente?.id as string | undefined
   if (!leadId) {
     const { data: adm } = await db.from('agents').select('id').eq('active', true).eq('acceso_academy', true).eq('academy_rol', 'admin').order('created_at').limit(1)
-    const { data, error } = await db.from('academy_leads').insert({ nombre, telefono, email: t(b.email, 120) || null, curso_id: cursoId, fuente: 'ebook-regalo', utm: { utm_source: 'ebook', utm_medium: 'regalo', utm_campaign: t(libro.titulo, 60) }, consentimiento: true, consentimiento_at: new Date().toISOString(), agent_id: adm?.[0]?.id || null }).select('id').single()
-    if (error || !data) { console.error('[regalo] lead', error); return NextResponse.json({ error: 'No se pudo registrar. Inténtalo de nuevo.' }, { status: 500 }) }
-    leadId = data.id
+    const fila = {
+      nombre, telefono, email: t(b.email, 120) || null, curso_id: cursoId, fuente: 'ebook-regalo',
+      utm: { utm_source: 'ebook', utm_medium: 'regalo', utm_campaign: nombreLibro, ...(etiquetaRegalo ? { utm_content: etiquetaRegalo } : {}) },
+      notas: `Origen: Ebook ${oferta?.palabra ? `${oferta.palabra} · ` : ''}«${libro.titulo}»\n${lineaRegalo}`,
+      consentimiento: true, consentimiento_at: new Date().toISOString(), agent_id: adm?.[0]?.id || null,
+    }
+    // Sin curso, entra en «Nuevo» (no se inscribió en nada). Si la base todavía no tiene esa etapa (sql/117 sin pegar), entra en «Inscrito».
+    let r = await db.from('academy_leads').insert({ ...fila, etapa: cursoId ? 'inscrito' : 'nuevo' }).select('id').single()
+    if (r.error?.code === '23514') r = await db.from('academy_leads').insert({ ...fila, etapa: 'inscrito' }).select('id').single()
+    if (r.error || !r.data) { console.error('[regalo] lead', r.error); return NextResponse.json({ error: 'No se pudo registrar. Inténtalo de nuevo.' }, { status: 500 }) }
+    leadId = r.data.id
+  } else if (!(existente?.notas || '').includes(lineaRegalo)) {
+    // Ya era lead: se suma el regalo nuevo a su ficha (una línea por regalo, sin repetir).
+    await db.from('academy_leads').update({ notas: `${existente?.notas ? `${existente.notas}\n` : ''}${lineaRegalo}`, updated_at: new Date().toISOString() }).eq('id', leadId)
   }
-  const regaloId = t(b.regalo, 40)
-  await registrar(leadId!, 'sistema', `Abrió ${regaloId ? 'un regalo' : 'la zona de regalos'} del ebook «${libro.titulo}»`, { ebook: libro.id, regalo: regaloId || null })
+  await registrar(leadId!, 'sistema', `Abrió ${regalo ? `el regalo «${regalo.titulo}»${regalo.palabra ? ` (${regalo.palabra})` : ''}` : 'la zona de regalos'} del ebook «${libro.titulo}»`, { ebook: libro.id, regalo: regaloId || null, palabra: regalo?.palabra || null })
   return NextResponse.json({ ok: true, lead_id: leadId })
 }

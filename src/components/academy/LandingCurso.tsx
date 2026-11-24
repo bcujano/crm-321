@@ -25,6 +25,7 @@ const DISENOS: Record<string, React.ComponentType<{ k: KitLanding }>> = {
 import type { TemaDef } from './landing/comun'
 import type { LandingCurso as Landing, Modulo, PreguntaWizard, Auspiciante } from '@/lib/academy/tipos'
 import { NOMBRE_MADUREZ, cumplePerfil, descripcionNivel, motivoFuera, noEsParaTiSi, type ResultadoDiagnostico } from '@/lib/academy/diagnostico'
+import { leerLector } from '@/lib/regalo-lector'
 
 export interface DatosLanding {
   titular_idx: number; titular_n: number // prueba suave de titulares: cuál ve esta persona y cuántos hay
@@ -259,6 +260,8 @@ function Contacto({ t, acento, d, onListo, etiqueta, pidoFactura }: {
   onListo: (v: Record<string, string | boolean>) => Promise<void>
 }) {
   const [v, setV] = useState({ nombre: '', telefono: '', email: '', empresa: '', documento: '', sitio: '' })
+  // Si llegó desde un regalo de un ebook, ya dejó nombre y WhatsApp: se llenan solos (solo marca la autorización de este curso).
+  useEffect(() => { const g = leerLector(); if (g) setV((x) => ({ ...x, nombre: x.nombre || g.nombre, telefono: x.telefono || g.telefono })) }, [])
   const [ok, setOk] = useState(false)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')

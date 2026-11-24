@@ -1,9 +1,10 @@
 // Tipos y constantes de Academy (iAcademy, la línea de educación; AiUDA es la de sistemas IA). Todo lo de esta línea de negocio vive en tablas `academy_*`
 // y nunca se mezcla con `leads` de 321 INMO.
 
-export type EtapaAcademy = 'inscrito' | 'contactado' | 'pagado' | 'asistio' | 'consultoria' | 'sistema_ia' | 'otro_nivel' | 'perdido'
+export type EtapaAcademy = 'nuevo' | 'inscrito' | 'contactado' | 'pagado' | 'asistio' | 'consultoria' | 'sistema_ia' | 'otro_nivel' | 'perdido'
 
 export const ETAPAS: { id: EtapaAcademy; nombre: string; color: string; ayuda: string }[] = [
+  { id: 'nuevo', nombre: 'Nuevo', color: '#94a3b8', ayuda: 'Dejó sus datos por un regalo de un ebook (botón o QR). No se ha inscrito en ningún curso: es el momento de escribirle.' },
   { id: 'inscrito', nombre: 'Inscrito', color: '#6366f1', ayuda: 'Dejó sus datos en la landing o escribió por WhatsApp. Todavía no ha pagado.' },
   { id: 'contactado', nombre: 'Contactado', color: '#8b5cf6', ayuda: 'Ya hubo una conversación real con la persona.' },
   { id: 'pagado', nombre: 'Pagó', color: '#0ea5e9', ayuda: 'Pagó el curso: su lugar está confirmado.' },
@@ -135,6 +136,16 @@ export interface LeadAcademy {
   fuente: string | null; utm: Record<string, string>; anuncio_id: string | null
   consentimiento: boolean; agent_id: string | null; notas: string | null; motivo_perdida: string | null
   ultimo_contacto: string | null; ultimo_inbound_at: string | null; created_at: string; updated_at: string
+}
+
+/** De dónde vino la persona, en una línea: el curso o, si llegó por un regalo de un ebook, «Ebook GUIA → regalo ASISTENTE». */
+export function origenLead(l: Pick<LeadAcademy, 'fuente' | 'utm'> & { academy_cursos?: { titulo: string } | null }): string | null {
+  if (l.academy_cursos?.titulo) return l.academy_cursos.titulo
+  if (l.fuente === 'ebook-regalo') {
+    const libro = l.utm?.utm_campaign || 'sin nombre', regalo = l.utm?.utm_content
+    return `Ebook ${libro}${regalo ? ` → regalo ${regalo}` : ''}`
+  }
+  return null
 }
 
 export const ESTILOS_LANDING: { id: string; nombre: string; descripcion: string }[] = [

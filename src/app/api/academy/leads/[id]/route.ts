@@ -94,7 +94,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       if (!r.ok && r.sinVentana) return NextResponse.json({ error: 'Esta persona no nos ha escrito en las últimas 24 horas. Podrás responderle cuando escriba por WhatsApp.' }, { status: 409 })
       if (!r.ok) return NextResponse.json({ error: r.error || 'No se pudo enviar' }, { status: 502 })
       await registrar(id, 'mensaje_out', texto, { por: u.nombre })
-      await db.from('academy_leads').update({ ultimo_contacto: new Date().toISOString(), etapa: lead.etapa === 'inscrito' ? 'contactado' : lead.etapa }).eq('id', id)
+      await db.from('academy_leads').update({ ultimo_contacto: new Date().toISOString(), etapa: ['nuevo', 'inscrito'].includes(lead.etapa) ? 'contactado' : lead.etapa }).eq('id', id)
       return NextResponse.json({ ok: true })
     }
     case 'plantilla': {
@@ -121,7 +121,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       if (!insc) return NextResponse.json({ error: 'Sin inscripción' }, { status: 404 })
       if (!['pagada', 'asistio', 'no_asistio'].includes(insc.estado)) return NextResponse.json({ error: 'Solo se marca asistencia a quien pagó' }, { status: 409 })
       await db.from('academy_inscripciones').update({ asistencia: asistio, estado: asistio ? 'asistio' : 'no_asistio' }).eq('id', insc.id)
-      if (asistio && ['pagado', 'contactado', 'inscrito'].includes(lead.etapa)) await db.from('academy_leads').update({ etapa: 'asistio', updated_at: new Date().toISOString() }).eq('id', id)
+      if (asistio && ['pagado', 'contactado', 'inscrito', 'nuevo'].includes(lead.etapa)) await db.from('academy_leads').update({ etapa: 'asistio', updated_at: new Date().toISOString() }).eq('id', id)
       await registrar(id, 'sistema', `${u.nombre} marcó ${asistio ? 'asistencia' : 'inasistencia'}`)
       return NextResponse.json({ ok: true })
     }

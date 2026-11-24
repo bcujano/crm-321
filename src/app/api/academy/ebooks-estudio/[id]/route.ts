@@ -31,6 +31,8 @@ export function limpiarRegalos(x: unknown): Regalo[] {
     if (tipo === 'texto') base.texto = t(r?.texto, 4000)
     if (tipo === 'html') base.html_url = https(r?.html_url)
     if (/^[0-9a-f-]{36}$/i.test(String(r?.biblioteca_id || ''))) base.biblioteca_id = String(r?.biblioteca_id)
+    const palabra = String(r?.palabra || '').trim().toUpperCase()
+    if (/^[A-Z0-9]{2,20}$/.test(palabra)) base.palabra = palabra
     return base
   }).filter((r): r is Regalo => !!r)
 }

@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth-context'
 import { PageHeader } from '@/components/ui'
 import ListaPro from '@/components/ListaPro'
 import { acaFetch, fechaCorta } from '@/lib/academy/cliente'
-import { ETAPAS, type LeadAcademy } from '@/lib/academy/tipos'
+import { ETAPAS, origenLead, type LeadAcademy } from '@/lib/academy/tipos'
 import { toast } from '@/lib/toast'
 
 type Fila = LeadAcademy & { academy_cursos?: { titulo: string } | null }
@@ -52,18 +52,18 @@ export default function Personas() {
       {!leads ? <div className="flex h-40 items-center justify-center"><Loader2 className="animate-spin text-accent" /></div> : (
         <ListaPro<Fila>
           id="academy-personas" items={leads} clave={(l) => l.id} nombrePlural="personas" placeholderBuscar="Buscar por nombre, teléfono, correo o empresa…"
-          buscar={(l) => `${l.nombre} ${l.telefono || ''} ${l.email || ''} ${l.empresa || ''} ${l.academy_cursos?.titulo || ''}`}
+          buscar={(l) => `${l.nombre} ${l.telefono || ''} ${l.email || ''} ${l.empresa || ''} ${origenLead(l) || ''}`}
           href={(l) => `/academy/leads/${l.id}`} agruparInicial="etapa" ordenInicial={{ columna: 'desde', desc: true }}
           filtros={[
             { id: 'etapa', titulo: 'Etapa', botones: true, valor: (l) => l.etapa, etiqueta: (v) => ETAPAS.find((e) => e.id === v)?.nombre || v, orden: ETAPAS.map((e) => e.id) },
-            { id: 'curso', titulo: 'Curso', valor: (l) => l.academy_cursos?.titulo || null },
+            { id: 'curso', titulo: 'Curso u origen', valor: (l) => origenLead(l) },
             { id: 'temp', titulo: 'Encaje', valor: (l) => l.temperatura || null, etiqueta: (v) => v[0].toUpperCase() + v.slice(1), orden: ['caliente', 'tibio', 'frio'] },
             { id: 'espera', titulo: 'Lista de espera', valor: (l) => (l.lista_espera ? 'si' : 'no'), etiqueta: (v) => (v === 'si' ? 'En lista de espera' : 'No está en espera') },
             { id: 'contacto', titulo: 'Contacto', valor: (l) => (l.telefono ? (l.email ? 'ambos' : 'tel') : l.email ? 'mail' : 'nada'), etiqueta: (v) => ({ ambos: 'Teléfono y correo', tel: 'Solo teléfono', mail: 'Solo correo', nada: 'Sin contacto' } as Record<string, string>)[v] },
           ]}
           agrupar={[
             { id: 'etapa', titulo: 'Etapa', valor: (l) => l.etapa, etiqueta: (v) => ETAPAS.find((e) => e.id === v)?.nombre || v, orden: ETAPAS.map((e) => e.id) },
-            { id: 'curso', titulo: 'Curso', valor: (l) => l.academy_cursos?.titulo || '' },
+            { id: 'curso', titulo: 'Curso u origen', valor: (l) => origenLead(l) || '' },
             { id: 'temp', titulo: 'Encaje', valor: (l) => l.temperatura || '', etiqueta: (v) => v[0].toUpperCase() + v.slice(1), orden: ['caliente', 'tibio', 'frio'] },
             { id: 'mes', titulo: 'Mes de llegada', valor: (l) => (l.created_at || '').slice(0, 7), etiqueta: (v) => new Date(`${v}-15`).toLocaleDateString('es-EC', { month: 'long', year: 'numeric', timeZone: 'America/Guayaquil' }) },
           ]}
@@ -77,7 +77,7 @@ export default function Personas() {
           columnas={[
             ...(admin ? [{ id: 'sel', titulo: '', ancho: '36px', render: (l: Fila) => <input type="checkbox" aria-label={`Seleccionar ${l.nombre}`} checked={sel.has(l.id)} onClick={(e) => e.stopPropagation()} onChange={() => alternar(l.id)} /> }] : []),
             { id: 'persona', titulo: 'Persona', orden: (l: Fila) => l.nombre.toLowerCase(), render: (l: Fila) => <div className="min-w-[200px]"><p className="font-medium">{l.nombre}</p><p className="text-xs text-text-muted">{l.telefono || 'sin teléfono visible'}{l.email ? ` · ${l.email}` : ''}{l.lista_espera ? ' · en espera' : ''}</p></div> },
-            { id: 'curso', titulo: 'Curso', ocultarMovil: true, orden: (l: Fila) => l.academy_cursos?.titulo || '', render: (l: Fila) => <span className="text-xs text-text-muted">{l.academy_cursos?.titulo || '—'}</span> },
+            { id: 'curso', titulo: 'Curso u origen', ocultarMovil: true, orden: (l: Fila) => origenLead(l) || '', render: (l: Fila) => <span className="text-xs text-text-muted">{origenLead(l) || '—'}</span> },
             { id: 'etapa', titulo: 'Etapa', orden: (l: Fila) => ETAPAS.findIndex((e) => e.id === l.etapa), render: (l: Fila) => <span className="text-xs rounded-full px-2 py-0.5 text-white" style={{ background: ETAPAS.find((e) => e.id === l.etapa)?.color }}>{ETAPAS.find((e) => e.id === l.etapa)?.nombre}</span> },
             { id: 'temp', titulo: 'Encaje', orden: (l: Fila) => ['caliente', 'tibio', 'frio'].indexOf(l.temperatura), render: (l: Fila) => <span className={`text-xs rounded-full px-2 py-0.5 ${TEMP[l.temperatura]}`}>{l.temperatura}</span> },
             { id: 'desde', titulo: 'Desde', ocultarMovil: true, orden: (l: Fila) => l.created_at, render: (l: Fila) => <span className="whitespace-nowrap text-xs text-text-muted">{fechaCorta(l.created_at)}</span> },

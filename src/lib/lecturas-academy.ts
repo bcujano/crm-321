@@ -41,12 +41,12 @@ export function lecturasPipelineAcademy(leads: (LeadAcademy & { academy_cursos?:
     })
   }
 
-  const sinContacto = abiertos.filter((l) => l.etapa === 'inscrito' && !l.ultimo_contacto && (dias(l.created_at) ?? 0) >= 2 && !l.lista_espera)
+  const sinContacto = abiertos.filter((l) => (l.etapa === 'inscrito' || l.etapa === 'nuevo') && !l.ultimo_contacto && (dias(l.created_at) ?? 0) >= 2 && !l.lista_espera)
   if (sinContacto.length) {
     out.push({
-      titulo: `${plural(sinContacto.length, 'inscrito lleva', 'inscritos llevan')} más de 2 días sin que nadie les escriba`,
-      texto: 'Se inscribieron y no hubo ninguna respuesta. Revisa si el WhatsApp del agente está funcionando o escríbeles tú.',
-      fuente: 'Personas en «Inscrito» sin ningún contacto registrado.', tono: 'alerta', para: 'Administrador',
+      titulo: `${plural(sinContacto.length, 'persona nueva lleva', 'personas nuevas llevan')} más de 2 días sin que nadie les escriba`,
+      texto: 'Dejaron sus datos (en un curso o por un regalo de un ebook) y nadie les escribió. Revisa si el WhatsApp del agente está funcionando o escríbeles tú.',
+      fuente: 'Personas en «Nuevo» o «Inscrito» sin ningún contacto registrado.', tono: 'alerta', para: 'Administrador',
     })
   }
   return out

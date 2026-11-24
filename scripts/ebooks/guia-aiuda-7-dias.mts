@@ -66,11 +66,11 @@ const material: string[][] = [
 ]
 
 const regalos: Regalo[] = [
-  { id: 'asistente', tipo: 'enlace', capitulo: 1, titulo: 'Tu primer asistente de WhatsApp', descripcion: 'Curso gratis: mira en vivo cómo atiende y cuándo pasa a una persona.', url: curso('tu-primer-asistente-de-whatsapp-con-ia') },
-  { id: 'madrugada', tipo: 'enlace', capitulo: 2, titulo: 'Responde también a las 2 a. m.', descripcion: 'Curso gratis: agente 24/7 con catálogo real (ejemplos inmobiliarios).', url: curso('responde-en-minutos-tambien-a-las-2-a-m') },
-  { id: 'fichas', tipo: 'enlace', capitulo: 4, titulo: 'Fichas y descripciones que venden', descripcion: 'Curso gratis: textos honestos desde fotos (ejemplos de propiedades).', url: curso('fichas-y-descripciones-que-venden') },
-  { id: 'clientes', tipo: 'enlace', capitulo: 5, titulo: 'Ordena tus clientes sin Excel', descripcion: 'Curso gratis: de la hoja de cálculo a un pipeline, y qué hacer hoy.', url: curso('ordena-tus-clientes-sin-excel') },
-  { id: 'diagnostico', tipo: 'enlace', capitulo: 6, titulo: 'Diagnóstico gratis de tu negocio', descripcion: 'Una conversación por WhatsApp para ver qué puede hacer la IA por ti.', url: waDiagnostico },
+  { id: 'asistente', palabra: 'ASISTENTE', tipo: 'enlace', capitulo: 1, titulo: 'Tu primer asistente de WhatsApp', descripcion: 'Curso gratis: mira en vivo cómo atiende y cuándo pasa a una persona.', url: curso('tu-primer-asistente-de-whatsapp-con-ia') },
+  { id: 'madrugada', palabra: 'MADRUGADA', tipo: 'enlace', capitulo: 2, titulo: 'Responde también a las 2 a. m.', descripcion: 'Curso gratis: agente 24/7 con catálogo real (ejemplos inmobiliarios).', url: curso('responde-en-minutos-tambien-a-las-2-a-m') },
+  { id: 'fichas', palabra: 'FICHAS', tipo: 'enlace', capitulo: 4, titulo: 'Fichas y descripciones que venden', descripcion: 'Curso gratis: textos honestos desde fotos (ejemplos de propiedades).', url: curso('fichas-y-descripciones-que-venden') },
+  { id: 'clientes', palabra: 'CLIENTES', tipo: 'enlace', capitulo: 5, titulo: 'Ordena tus clientes sin Excel', descripcion: 'Curso gratis: de la hoja de cálculo a un pipeline, y qué hacer hoy.', url: curso('ordena-tus-clientes-sin-excel') },
+  { id: 'diagnostico', palabra: 'DIAGNOSTICO', tipo: 'enlace', capitulo: 6, titulo: 'Diagnóstico gratis de tu negocio', descripcion: 'Una conversación por WhatsApp para ver qué puede hacer la IA por ti.', url: waDiagnostico },
 ]
 
 const est = estimarLibroCompleto(brief, false)

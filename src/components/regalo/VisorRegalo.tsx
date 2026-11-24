@@ -5,11 +5,11 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, Copy, ExternalLink, Gift, Loader2, Send } from 'lucide-react'
+import { guardarLector, leerLector } from '@/lib/regalo-lector'
 
 interface Regalo { id: string; tipo: 'prompts' | 'agente' | 'html' | 'descarga' | 'enlace' | 'texto'; html?: string; titulo: string; descripcion: string; prompts?: { titulo: string; prompt: string }[]; agente?: { nombre: string; saludo: string; sugerencias: string[] }; url?: string; texto?: string }
 interface Datos { libro: { titulo: string; autor: string }; regalo?: Regalo; regalos?: Regalo[] }
 
-const LLAVE = 'regalo-lector'
 const campo = 'w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none'
 
 export default function VisorRegalo({ libro, regalo }: { libro: string; regalo?: string }) {
@@ -20,7 +20,13 @@ export default function VisorRegalo({ libro, regalo }: { libro: string; regalo?:
   const [enviando, setEnviando] = useState(false)
   const [errForm, setErrForm] = useState('')
 
-  useEffect(() => { try { const g = localStorage.getItem(LLAVE); if (g) setLector(JSON.parse(g)) } catch { /* sin datos guardados */ } }, [])
+  useEffect(() => {
+    const g = leerLector()
+    if (!g) return
+    setLector(g)
+    // Ya dejó sus datos antes (otro regalo de este u otro libro): se anota en su ficha qué regalo abrió ahora, sin volver a pedirle nada.
+    void fetch('/api/publico/regalo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ libro, regalo, ...g, consentimiento: true }), keepalive: true }).catch(() => {})
+  }, [libro, regalo])
   useEffect(() => {
     fetch(`/api/publico/regalo?libro=${encodeURIComponent(libro)}${regalo ? `&regalo=${encodeURIComponent(regalo)}` : ''}`).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No disponible'); setDatos(j) }).catch((e) => setError(e.message))
   }, [libro, regalo])
@@ -31,7 +37,7 @@ export default function VisorRegalo({ libro, regalo }: { libro: string; regalo?:
       const r = await fetch('/api/publico/regalo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ libro, regalo, ...f }) })
       const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No se pudo registrar')
       const l = { nombre: f.nombre.trim(), telefono: f.telefono.trim() }
-      try { localStorage.setItem(LLAVE, JSON.stringify(l)) } catch { /* modo privado */ }
+      guardarLector(l)
       setLector(l)
     } catch (e) { setErrForm((e as Error).message) } finally { setEnviando(false) }
   }

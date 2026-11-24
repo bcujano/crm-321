@@ -1556,7 +1556,7 @@ export const GLOSARIO: Record<string, Termino> = {
   },
   pipeline_academy: {
     titulo: 'Pipeline de Academy',
-    que_es: 'El recorrido de cada persona: Inscrito → Contactado → Pagó → Asistió → Consultoría → Sistema IA. Es el embudo que termina en venderle el sistema operativo con IA para su negocio.',
+    que_es: 'El recorrido de cada persona: Nuevo (pidió un regalo de un ebook) → Inscrito → Contactado → Pagó → Asistió → Consultoría → Sistema IA. Es el embudo que termina en venderle el sistema operativo con IA para su negocio.',
     de_donde: 'Se mueve solo con los pagos y la asistencia, o a mano desde la ficha.',
     efecto: 'Quien asistió y no pasa a consultoría es la oportunidad más barata del embudo: ya te conoce.',
   },

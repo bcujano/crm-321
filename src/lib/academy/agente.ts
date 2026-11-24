@@ -196,7 +196,7 @@ export async function turnoAcademy(p: { telefono: string; nombre?: string; texto
 
   const primeraVez = !lead.ultimo_inbound_at
   await registrar(lead.id, 'mensaje_in', p.texto)
-  await db().from('academy_leads').update({ ultimo_inbound_at: new Date().toISOString(), etapa: lead.etapa === 'inscrito' ? 'contactado' : lead.etapa }).eq('id', lead.id)
+  await db().from('academy_leads').update({ ultimo_inbound_at: new Date().toISOString(), etapa: ['nuevo', 'inscrito'].includes(lead.etapa) ? 'contactado' : lead.etapa }).eq('id', lead.id)
   const leadId = lead.id
   if (primeraVez) { const prog = async () => { await programarBienvenida(leadId).catch((e) => console.error('[academy] recordatorios', e)) }; try { after(prog) } catch { void prog() } }
 
