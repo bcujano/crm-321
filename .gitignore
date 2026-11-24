@@ -38,3 +38,7 @@ instalacion/base-completa.sql
 
 # datos privados (teléfonos de leads): nunca a git
 docs/privado/
+
+# videos generados (pesan; van a R2, no a git)
+scripts/anuncios/**/*.mp4
+docs/capturas/**/*.mp4
