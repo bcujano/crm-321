@@ -5,6 +5,27 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-24 · TikTok por Zernio (M4) y reinicio del estudio desde el CRM
+
+- **M4 · TikTok por Zernio** (Byron eligió Zernio el 2026-11-24): `lib/zernio.ts` + publicador `/api/post-pro/schedule`. Un reel sale
+  también en el TikTok de su marca cuando (1) `ZERNIO_API_KEY` está en Vercel y (2) la ficha de la marca tiene su TikTok (Marcas →
+  campo «TikTok», enlace o @usuario) y esa cuenta está conectada en zernio.com. La cuenta se elige por el usuario de la ficha: una marca
+  nunca sale por el TikTok de otra. Un fallo de TikTok queda en el resultado de la pieza con su motivo y no tumba Instagram/Facebook.
+  Las copias a cuentas adicionales también salen en el TikTok de su marca. `parametros.sin_tiktok = true` lo evita en una pieza.
+  Plan gratis de Zernio: 2 cuentas de TikTok.
+- **Reinicio del estudio desde el CRM**: botón «Reiniciar y actualizar» en Marketing → Animaciones (estado del estudio). Escribe
+  `estudio_estado.estudio_reinicio`; la PC lo atiende entre trabajos (nunca a mitad de un reel), hace `git pull --ff-only` del motor y se
+  cierra; `estudio-local.cmd` la vuelve a arrancar a los 30 s con el código nuevo (postpro-321 `da607b1`). **El primer reinicio tiene
+  que ser a mano**: la versión que corre hoy en la PC todavía no sabe atender el botón. Cloud no puede tocar la PC (no comparte carpetas
+  con sesiones en la nube).
+
+### Para dirección
+- **Reinicio manual del estudio (una sola vez)**, cuando el estudio diga «lista»: en la PC, en `C:\dev\postpro-321`, `git pull`, y
+  cerrar y volver a abrir la ventana «Estudio local de reels». Desde ahí, los siguientes reinicios se piden con el botón del CRM.
+  Con ese reinicio también arranca el medidor de Claude completo.
+- **TikTok**: (1) crear cuenta en zernio.com y conectar los TikTok (máx. 2 en el plan gratis); (2) poner su llave como `ZERNIO_API_KEY`
+  en Vercel (Production) y volver a desplegar; (3) en Marcas, escribir el TikTok de cada marca. Hasta entonces no sale nada a TikTok.
+
 ## 2026-11-24 · Mejoras traídas de montestechec — Ola 2 (parcial)
 
 - **C2 · Enmascarar datos hacia la IA** (`lib/agente/privacidad.ts`, copia de montestechec): cédula, correo y teléfono se reemplazan por
