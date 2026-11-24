@@ -6,6 +6,32 @@
 > AGENTE Y CITAS»).
 > Regla: **nada se activa, gasta ni sale a clientes sin el «dale» de Byron.** Todo lo de abajo está en borrador.
 
+## §8 · 2026-11-23 — Prueba de pauta de aportantes armada EN BORRADOR (LEER PRIMERO)
+
+Decisión 24 de Byron (orden de ADS): probar en pauta PROYECTO y SOCIO. **Nada publicado ni encendido**: lo publica ADS tras revisar.
+Cuenta «321 Arquitectura» `6202275859821282` (Le Paysage sigue bloqueada) · página 321 `108060001396487` · Instagram `17841445688986577`.
+
+| Nivel | Id | Qué tiene |
+|---|---|---|
+| Campaña | `120249393045230408` | Interacción · presupuesto de campaña **$2 al día en total** · 24-nov 06:00 a 1-dic 06:00 (7 días, tope $14) |
+| Conjunto | `120249393045650408` | Conversaciones por WhatsApp · radio de 35 km alrededor de Quito (Quito y valles) · 25 a 65 · advantage_audience=1 |
+| Anuncio AP2-03 · PROYECTO · reel | `120249393049590408` | creativo `29361019676896783` · video `1772737034568432` |
+| Anuncio AP2-09 · SOCIO · reel | `120249393049830408` | creativo `1188321170199458` · video `1781217099843593` |
+
+Los tres niveles quedaron en estado DRAFT y Meta no devolvió errores en ninguno. Mejoras automáticas: todas apagadas.
+Videos: los mismos archivos publicados el 16-nov (ninguno lleva el nombre viejo), subidos de nuevo a esta cuenta.
+Texto: el aprobado de cada reel, sin cifras; solo se cambió la línea «Escribe PROYECTO/SOCIO por WhatsApp (+593…)» por «Escríbenos por WhatsApp…».
+
+**Lo que no salió como pedía la orden (para ADS):**
+- **Palabra.** La matriz «Líneas y ofertas» manda **POTENCIAL** para aportantes; PROYECTO y SOCIO no están (SOCIO se cambió por chocar con
+  Byron). Pero el conector **no deja poner un mensaje ya escrito**: en un video con botón de WhatsApp solo acepta el enlace
+  `https://api.whatsapp.com/send` (rechazó `wa.me/…?text=POTENCIAL`: «the Marketing API accepts no other link on that button»). El botón abre
+  el chat sin palabra. El lead igual queda con su `anuncio_id`, y cada anuncio lleva su código en el nombre. El video dice en pantalla
+  PROYECTO o SOCIO; el agente reconoce las dos como aportante (`src/data/palabras-whatsapp-321.json`).
+- **Número de WhatsApp.** El conector no dejó fijar el número en el conjunto (error interno al mandar `whatsapp_phone_number`); el chat se abre
+  con el número conectado a la página 321. No pude leer cuál es desde aquí: ADS lo confirma en la vista previa antes de encender.
+- `ads_finalize_upload` no está habilitado en esta cuenta; los videos se subieron por URL pública (R2).
+
 ## §7 · 2026-11-22 — Lectura del orgánico de aportantes (LEER PRIMERO)
 
 Solo lectura (`medir.py` → `medicion.json`). Leído el 22-nov a las 21:10. Fuente: Instagram (Graph, token de la página, como

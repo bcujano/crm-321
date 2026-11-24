@@ -180,5 +180,36 @@
   },
   "calendario_por_aprobar": "programar.py --ver (feed 16:30, una al día: APORTE 18-nov, POTENCIAL 19-nov, OBRA corregido 20-nov · historias 10:00, una al día del 17 al 22-nov: CALIFICA, APORTE, SOCIO, PARADO, OPCIONES, OBRA)",
   "medicion": "Reels y carrusel: a las 72 h contra la mediana de la cuenta por formato, más los mensajes con la palabra. Historias: respuestas y mensajes con la palabra; no hay mediana comparable para historias, así que no se fija umbral. SOCIO, PARADO, APORTE y OBRA son palabra de un reel y de una historia a la vez: la palabra mide el concepto, no el formato."
+ },
+ "prueba_pauta_2026_11_24": {
+  "estado": "BORRADOR en Meta (sin publicar ni encender; lo hace la sesión madre ADS). Decisión 24 de Byron.",
+  "cuenta": "321 Arquitectura 6202275859821282 · página 108060001396487 · Instagram 17841445688986577",
+  "campana": {
+   "id": "120249393045230408",
+   "objetivo": "OUTCOME_ENGAGEMENT",
+   "presupuesto_de_campana_diario_usd": 2,
+   "inicio": "2026-11-24T06:00-05:00",
+   "fin": "2026-12-01T06:00-05:00",
+   "tope_usd": 14
+  },
+  "conjunto": {
+   "id": "120249393045650408",
+   "optimiza": "CONVERSATIONS, destino WhatsApp (el número conectado a la página)",
+   "publico": "radio de 35 km alrededor de Quito (-0,1807, -78,4678) · 25 a 65 · advantage_audience=1"
+  },
+  "anuncios": {
+   "AP2-03 PROYECTO": {
+    "anuncio": "120249393049590408",
+    "creativo": "29361019676896783",
+    "video": "1772737034568432"
+   },
+   "AP2-09 SOCIO": {
+    "anuncio": "120249393049830408",
+    "creativo": "1188321170199458",
+    "video": "1781217099843593"
+   }
+  },
+  "mejoras_automaticas": "todas apagadas (OPT_OUT)",
+  "palabra": "La matriz «Líneas y ofertas» manda POTENCIAL para aportantes; PROYECTO y SOCIO no están (SOCIO chocaba con Byron). El conector no deja poner un mensaje ya escrito en el botón de WhatsApp de un video (solo acepta https://api.whatsapp.com/send), así que el botón abre el chat sin palabra. El texto del anuncio no nombra ninguna palabra; el video sí dice PROYECTO o SOCIO en pantalla, y el agente reconoce las dos como aportante."
  }
 }
