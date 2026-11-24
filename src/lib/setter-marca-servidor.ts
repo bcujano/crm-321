@@ -19,7 +19,7 @@ import { lineasYOfertas, type LineaConOfertas } from '@/lib/marketing/lineas-ofe
 import { entregableDeRecurso, type Recurso } from '@/lib/marketing/recursos'
 import { sinProhibidas, whatsappAjeno, type MarcaRedes } from '@/lib/redes-respuestas'
 import { etiquetaPersona, nombreDeRed, type Red } from '@/lib/redes-lead'
-import { bloqueMatriz, claveMarca, familiaDeLinea, instruccionesMarca, leerSalidaMarca, lineasVivas, ofertaEnTexto, sinMontosInventados } from '@/lib/setter-marca'
+import { bloqueMatriz, claveMarca, conEnlaceDeOferta, familiaDeLinea, instruccionesMarca, leerSalidaMarca, lineasVivas, ofertaEnTexto, sinMontosInventados } from '@/lib/setter-marca'
 import { montosDe } from '@/lib/aiuda/agente-reglas'
 
 type Db = ReturnType<typeof getServiceClient>
@@ -115,6 +115,9 @@ export async function atenderPrivadoMarca(a: { marca: MarcaRedes; lineas: LineaC
   const m = sinMontosInventados(respuesta, [...montosDe(datos), ...montosDe(a.texto)])
   if (m.quitado) { respuesta = m.texto; motivos.push('Monto que no está en los datos: quitado') }
   respuesta = soloEnlaces(respuesta, enlaces)
+  const ofertaFinal = ofertas.find((o) => o.palabra === (s.oferta || recursoActual))
+  const conEnlace = conEnlaceDeOferta(respuesta, ofertaFinal ? enlaceDe(ofertaFinal) : null, s.siguiente === 'entregar')
+  if (conEnlace !== respuesta) { respuesta = conEnlace; motivos.push('Prometió la oferta sin enlace: se agregó') }
   const p = sinProhibidas(respuesta, a.marca)
   if (p.quitado.length) { respuesta = p.texto; motivos.push(...p.quitado) }
   if (whatsappAjeno(respuesta, a.marca)) { respuesta = respuesta.replace(/(?:https?:\/\/)?wa\.me\/\d+/gi, '').replace(/\s{2,}/g, ' ').trim(); motivos.push('WhatsApp de otra marca: quitado') }

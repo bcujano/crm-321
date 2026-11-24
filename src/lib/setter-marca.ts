@@ -111,3 +111,10 @@ export function sinMontosInventados(texto: string, permitidos: number[]): { text
   }).join(' ').trim()
   return { texto: limpio || texto.replace(/\$\s?\d[\d.,]*/g, '').trim(), quitado }
 }
+
+/** Control fijo: si entrega la oferta (o dice «te comparto / te dejo / aquí tienes») y su enlace no está en el texto, se agrega al final. */
+export function conEnlaceDeOferta(texto: string, enlace: string | null, entrega: boolean): string {
+  if (!enlace || texto.includes(enlace.replace(/^https?:\/\//, ''))) return texto
+  if (!entrega && !/\b(te (comparto|dejo|paso|env[ií]o|mando)|aqu[ií] (tienes|te dejo|est[aá]))\b/i.test(texto)) return texto
+  return `${texto.trim()}\n\n👉 ${enlace}`
+}

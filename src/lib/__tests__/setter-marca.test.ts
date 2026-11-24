@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { claveMarca, familiaDeLinea, leerSalidaMarca, ofertaEnTexto, sinMontosInventados, bloqueMatriz, instruccionesMarca } from '@/lib/setter-marca'
+import { claveMarca, conEnlaceDeOferta, familiaDeLinea, leerSalidaMarca, ofertaEnTexto, sinMontosInventados, bloqueMatriz, instruccionesMarca } from '@/lib/setter-marca'
 import type { LineaConOfertas } from '@/lib/marketing/lineas-ofertas'
 import type { Recurso } from '@/lib/marketing/recursos'
 
@@ -47,5 +47,13 @@ describe('agente de privados de AiUDA y Byron (decisión #9)', () => {
     expect(b).toContain('KIT · línea kit')
     expect(b).not.toContain('VIEJA')
     expect(instruccionesMarca('Byron Cujano')).toContain('Eres el asistente IA de Byron Cujano')
+  })
+  it('control fijo: si promete o entrega la oferta sin su enlace, se agrega una vez', () => {
+    const u = 'https://crm.321archlab.com/byroncujano/regalo-llamada'
+    expect(conEnlaceDeOferta('Te comparto una guía para que la revises.', u, false)).toBe(`Te comparto una guía para que la revises.
+
+👉 ${u}`)
+    expect(conEnlaceDeOferta(`Aquí está: ${u}`, u, true)).toBe(`Aquí está: ${u}`)
+    expect(conEnlaceDeOferta('¿Cuántos departamentos serían?', u, false)).toBe('¿Cuántos departamentos serían?')
   })
 })
