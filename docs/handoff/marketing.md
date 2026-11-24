@@ -245,6 +245,7 @@ se la pasa dirección a Byron. Las 6 que ya corrían: activadas (arriba).
   `84cc9cb`: evaluación de a 5 tramos, se repiten los que faltan, los hashtags del texto se conservan (21 pruebas, 0 fallas). Se reinicia el
   estudio al quedar libre (el módulo ya estaba cargado) y se piden de nuevo. Buenos de la primera tanda: `93561ea3`, `c5af80cb`, `13dab5d2`;
   los otros 7 se cancelan cuando salga la nueva.
+- **Reinicio mío** 23-nov 22:36:54 (Quito), estudio «listo», con postpro `84cc9cb`. Pedido nuevo de clips `874ce426` (10, DIAGNOSTICO, crédito ConquerAI).
 
 ## Para dirección · Clipping, Yapping y Viralidad (2026-11-22)
 
