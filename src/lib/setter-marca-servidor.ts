@@ -10,7 +10,6 @@ import { getServiceClient } from '@/lib/supabase'
 import { chatIA } from '@/lib/ia-chat'
 import { avisarSiToca, instruccionPresentacionIA, tocaAvisoIA } from '@/lib/aviso-ia'
 import { createActivity, findLeadByPhone } from '@/lib/leads-service'
-import { aplicarBaja } from '@/lib/cadencia'
 import { notificar } from '@/lib/notificar'
 import { oracionQueAfirma } from '@/lib/control-citas'
 import { soloEnlaces } from '@/lib/setter-redes'
@@ -142,6 +141,8 @@ export async function atenderPrivadoMarca(a: { marca: MarcaRedes; lineas: LineaC
   if (nuevasTags.size !== tags.length || [...nuevasTags].some((t) => !tags.includes(t))) cambios.tags = [...nuevasTags]
   const orden = ['frio', 'tibio', 'caliente']
   if (orden.indexOf(s.temperatura) > orden.indexOf(lead.temperature || 'frio')) cambios.temperature = s.temperatura
+  // Nadie se descarta en estas marcas (regla de AiUDA): sin intención queda frío en el pipeline, sin baja ni cierre.
+  if (s.siguiente === 'cerrar_descartado') cambios.temperature = 'frio'
   if (s.temperatura === 'caliente' && ['nuevo', 'contactado'].includes(lead.stage) && s.siguiente !== 'cerrar_descartado') cambios.stage = 'calificado'
   else if (lead.stage === 'nuevo') cambios.stage = 'contactado'
   // Su WhatsApp: si nadie más lo tiene, queda en este lead; si ya es de otro lead, no se pisa ninguno (Byron une a mano).
@@ -159,10 +160,6 @@ export async function atenderPrivadoMarca(a: { marca: MarcaRedes; lineas: LineaC
   }
   await db.from('leads').update(cambios).eq('id', lead.id)
   const nombre = (cambios.nombre as string) || lead.nombre
-  if (s.siguiente === 'cerrar_descartado' && !a.probar && !String(lead.stage).startsWith('cerrado_ganado')) {
-    await aplicarBaja(lead.id, `El agente de ${a.marca.nombre} lo despidió: no encaja en ninguna línea o no tiene intención real.`, true)
-      .then(() => db.from('leads').update({ stage: 'cerrado_perdido' }).eq('id', lead!.id)).catch((e) => motivos.push(`Baja: ${(e as Error).message}`))
-  }
   // Aviso a Byron en el momento (una vez por lead y motivo): pide una persona, es caliente o acaba de dar su WhatsApp.
   if (!a.probar && (s.escalar || s.temperatura === 'caliente' || telefonoNuevo)) {
     const motivo = s.escalar ? 'escalar' : telefonoNuevo ? 'whatsapp' : 'caliente'
