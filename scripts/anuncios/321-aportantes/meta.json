@@ -200,16 +200,17 @@
   "anuncios": {
    "AP2-03 PROYECTO": {
     "anuncio": "120249393049590408",
-    "creativo": "29361019676896783",
-    "video": "1772737034568432"
+    "video": "1772737034568432",
+    "creativo_sin_mensaje_reemplazado": "29361019676896783"
    },
    "AP2-09 SOCIO": {
     "anuncio": "120249393049830408",
-    "creativo": "1188321170199458",
-    "video": "1781217099843593"
+    "video": "1781217099843593",
+    "creativo_sin_mensaje_reemplazado": "1188321170199458"
    }
   },
   "mejoras_automaticas": "todas apagadas (OPT_OUT)",
-  "palabra": "La matriz «Líneas y ofertas» manda POTENCIAL para aportantes; PROYECTO y SOCIO no están (SOCIO chocaba con Byron). El conector no deja poner un mensaje ya escrito en el botón de WhatsApp de un video (solo acepta https://api.whatsapp.com/send), así que el botón abre el chat sin palabra. El texto del anuncio no nombra ninguna palabra; el video sí dice PROYECTO o SOCIO en pantalla, y el agente reconoce las dos como aportante."
+  "palabra": "POTENCIAL (matriz «Líneas y ofertas») va como mensaje ya escrito en los dos anuncios (page_welcome_message autofill, puesto el 23-nov con ads_update_entity sobre el anuncio en borrador; el creativo es en línea, sin id propio hasta publicar). El texto del anuncio no nombra palabra; el video dice PROYECTO o SOCIO en pantalla y el agente reconoce las dos como aportante.",
+  "fechas": "ADS las puso también en el conjunto (Meta no aplica las de la campaña): 24-nov 06:00 a 1-dic 06:00, hora de Ecuador."
  }
 }

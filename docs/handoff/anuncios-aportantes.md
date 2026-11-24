@@ -22,7 +22,13 @@ Los tres niveles quedaron en estado DRAFT y Meta no devolvió errores en ninguno
 Videos: los mismos archivos publicados el 16-nov (ninguno lleva el nombre viejo), subidos de nuevo a esta cuenta.
 Texto: el aprobado de cada reel, sin cifras; solo se cambió la línea «Escribe PROYECTO/SOCIO por WhatsApp (+593…)» por «Escríbenos por WhatsApp…».
 
-**Lo que no salió como pedía la orden (para ADS):**
+**Corregido el 23-nov (orden de ADS):** los dos anuncios en borrador ya llevan el mensaje ya escrito **POTENCIAL** (`page_welcome_message` con
+`autofill_message`, saludo «Hola, gracias por escribir a 321.») y el botón `WHATSAPP_MESSAGE` con `app_destination: WHATSAPP`. Se hizo con
+`ads_update_entity` sobre cada anuncio (campo `creative` con el `object_story_spec` completo), porque `ads_create_creative` no tiene ese
+campo; Meta lo aceptó sin errores y siguen en DRAFT. Los creativos `29361019676896783` y `1188321170199458` quedaron reemplazados (sin uso).
+Las fechas las puso ADS también en el conjunto (24-nov 06:00 a 1-dic 06:00); no tocar.
+
+**Lo que no salió como pedía la orden en el primer armado (el punto de la palabra ya está resuelto arriba):**
 - **Palabra.** La matriz «Líneas y ofertas» manda **POTENCIAL** para aportantes; PROYECTO y SOCIO no están (SOCIO se cambió por chocar con
   Byron). Pero el conector **no deja poner un mensaje ya escrito**: en un video con botón de WhatsApp solo acepta el enlace
   `https://api.whatsapp.com/send` (rechazó `wa.me/…?text=POTENCIAL`: «the Marketing API accepts no other link on that button»). El botón abre
