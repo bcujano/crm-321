@@ -240,6 +240,11 @@ se la pasa dirección a Byron. Las 6 que ya corrían: activadas (arriba).
   a otros». Entraron 2 (`d4489034`, `8c41c9b9`). Los otros 3 esperan cupo en la cola de la PC (tope 30) y se encargan solos.
 - **Estudio reiniciado** (regla 7, mío) el 23-nov 13:05:59 (Quito), con estado «listo», sobre postpro `61bad68` (incluye `3b08de1` de la
   sesión del estudio, subidas solo a R2). El vigilante lo relanzó 13:06:11 y a las 13:06:33 ya estaba «trabajando» de nuevo.
+- **Primera tanda de clips (23-nov 18:41):** 10 «por aprobar», con crédito y DIAGNOSTICO, pero 7 sin gancho ni texto: el modelo contestaba solo
+  unos pocos de todos los tramos pedidos juntos, y los demás caían en «primeras 12 palabras…»; además los hashtags se perdían. Arreglo postpro
+  `84cc9cb`: evaluación de a 5 tramos, se repiten los que faltan, los hashtags del texto se conservan (21 pruebas, 0 fallas). Se reinicia el
+  estudio al quedar libre (el módulo ya estaba cargado) y se piden de nuevo. Buenos de la primera tanda: `93561ea3`, `c5af80cb`, `13dab5d2`;
+  los otros 7 se cancelan cuando salga la nueva.
 
 ## Para dirección · Clipping, Yapping y Viralidad (2026-11-22)
 
