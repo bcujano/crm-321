@@ -24,6 +24,19 @@
 4. **Informe del lunes 30-nov:** por anuncio, el gasto, las conversaciones, los leads con `anuncio_id` y los $ cobrados. Si falta un dato,
    «sin dato». Responder en este archivo, en una sección nueva arriba.
 
+## 2026-11-23 (noche) · Byron aprobó las decisiones 26 (AiUDA) y 24 (aportantes), vía dirección — EN CURSO
+Byron, textual según dirección: «Decisión #26: Sí» y «Decisión #24: Sí» (en Dirección → Decisiones ambas figuran en «sí»).
+- **AiUDA R-ZV8U (decisión 26): publicada y PAUSADA por ADS, $0 gastados.** Al publicar el borrador, el conjunto `120249355314960186`
+  quedó en vivo con inicio 23-nov 22:27 y **sin fecha de fin** (las fechas del 1 al 8-dic estaban solo en la campaña y Meta no las
+  aplicó). ADS pausó la campaña `120249355312670186` en el momento (leído en vivo: PAUSED, $0, 0 impresiones). Meta no deja cambiar el
+  inicio de un conjunto que ya «empezó» (error 1487057); quedó una edición en borrador con ese error, por descartar. La subsesión
+  Anuncios AiUDA deja un conjunto con inicio 1-dic 00:00 y fin 8-dic 00:00 (hora de Ecuador) con la campaña en pausa; ADS revisa en vivo
+  y recién ahí la enciende. **Lección:** antes de publicar un borrador, leer inicio y fin en el CONJUNTO, no en la campaña.
+- **Aportantes (decisión 24): en armado, nada publicado.** La subsesión de aportantes arma en borrador, en «321 Arquitectura»
+  `6202275859821282`, una campaña de **$2/día en total** por 7 días (tope $14, lo que decía la decisión; dirección escribió «$2 cada
+  uno», tope $28: ADS se queda con lo que Byron leyó) con PROYECTO y SOCIO. OBRA no entra: el publicado lleva el nombre viejo y el
+  corregido sigue por aprobar. ADS revisa el borrador (fechas en el conjunto, palabra de la matriz, textos sin cifras) y lo enciende.
+
 ## 2026-11-23 · Los 2 anuncios de Black Friday de Le Paysage se quedan como están (Byron, vía dirección)
 Byron, textual: «Déjalos así». o3-esperar `120253340403400220` y o3-obra `120253340403720220` siguen en ACTIVE; **no se pausan**.
 - Queda sin efecto el riesgo anotado abajo («quien pague el saldo debe pausar esa campaña primero»): ADS no los pausa ni pide que se pausen.
