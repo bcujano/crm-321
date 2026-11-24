@@ -32,7 +32,11 @@ Byron, textual según dirección: «Decisión #26: Sí» y «Decisión #24: Sí�
   inicio de un conjunto que ya «empezó» (error 1487057); quedó una edición en borrador con ese error, por descartar. La subsesión
   Anuncios AiUDA deja un conjunto con inicio 1-dic 00:00 y fin 8-dic 00:00 (hora de Ecuador) con la campaña en pausa; ADS revisa en vivo
   y recién ahí la enciende. **Lección:** antes de publicar un borrador, leer inicio y fin en el CONJUNTO, no en la campaña.
-- **Aportantes (decisión 24): en armado, nada publicado.** La subsesión de aportantes arma en borrador, en «321 Arquitectura»
+- **AiUDA, cierre (23-nov, leído en vivo por ADS): ENCENDIDA y programada.** Campaña `120249355312670186` ACTIVE, $3/día. Conjunto
+  nuevo `120249355939750186` ACTIVE, inicio 1-dic 00:00 y fin 8-dic 00:00 (hora de Ecuador). Anuncio nuevo `120249355939880186` (mismo
+  creativo, DIAGNOSTICO; en revisión de Meta al encender). Conjunto y anuncio viejos (`…314960186`, `…316430186`) en PAUSED, $0. Sin
+  borradores pendientes. Es la única campaña activa de la cuenta. Gasto hasta hoy: $0. Falta ver el 1-dic que el anuncio pasó la revisión.
+- **Aportantes (decisión 24): en armado, nada publicado.** (Dirección confirmó el 23-nov: $14 en total.) La subsesión de aportantes arma en borrador, en «321 Arquitectura»
   `6202275859821282`, una campaña de **$2/día en total** por 7 días (tope $14, lo que decía la decisión; dirección escribió «$2 cada
   uno», tope $28: ADS se queda con lo que Byron leyó) con PROYECTO y SOCIO. OBRA no entra: el publicado lleva el nombre viejo y el
   corregido sigue por aprobar. ADS revisa el borrador (fechas en el conjunto, palabra de la matriz, textos sin cifras) y lo enciende.
