@@ -3,6 +3,29 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-23 — CRM IA Básico a $150/mes y comisión de aliados · **Para dirección**
+
+**#14 CRM IA Básico (Byron: «Sí 150»). Hecho.** Queda en $3.500 de instalación + $150 al mes, más IVA.
+- Lugar único: fila `CRM_BASICO` de `catalogo_aiuda` (Mi página → Precios). Cambiada en producción con la llave de servicio:
+  `precio_mensual` 250 → 150. De ahí leen la página de AiUDA, Cobrar, `/api/publico/precios` (Creator y piezas) y el agente.
+  La caché de precios vence sola en 5 minutos.
+- Texto fijo corregido: el ejemplo del glosario (`src/lib/glosario.ts`, término SISTEMA) decía «$250/mes».
+- No se tocó: `sql/069` (semilla vieja, ya aplicada) ni la prueba de `producto.test.ts` (usa 250 como dato de ejemplo, no es el precio).
+
+**#13 Comisión de aliados (Byron: «Sí», falta el monto). Propuesta para Byron:**
+- **Recomendación: 3 % del contrato firmado, sin IVA**, para corredores, lotizadoras y arquitectos que traen al cliente.
+  Se paga en dos partes iguales: la mitad cuando el cliente paga el 50 % de inicio y la otra mitad cuando paga el 30 %.
+  Si el cliente no paga el inicio, no hay comisión. Un aliado por cliente: el primero que lo registra en el CRM.
+- **Ejemplo** (precios del catálogo de hoy, sin IVA): Casa 60 · 2 dormitorios de lujo en la Sierra, $40.809,13 → comisión
+  **$1.224,27** ($612,14 con el inicio y $612,13 con el 30 %). Casa 30 · 1 dormitorio en la Sierra, $22.450,84 → $673,53.
+- Por qué 3 %: el lujo deja entre 15 % y 23 % sobre el costo; 3 % se lleva una parte chica del margen y, para un corredor,
+  $1.224 por una presentación es más que los $500 del cliente que refiere. Con el monto fijo de $500 (igual al referido de
+  clientes) un profesional no se mueve; con 5 % se come casi un tercio del margen en las unidades de 30 m² (lujo a costo × 1,15).
+- Alternativa más simple: monto fijo de $1.000 por contrato, sin importar el tamaño.
+- El mensaje a los aliados sigue sin salir hasta que Byron apruebe el monto.
+
+**Aprobado también:** la lista de papeles del bono «¿Mi terreno sirve?» en /cargotectura (se cierra ese pendiente).
+
 ## 2026-11-23 — Black Friday: Byron dice NO al empuje final (vía dirección general)
 Byron, desde su WhatsApp: «eso ya murió, solo faltan 4 días». No se preparan más mensajes de Black Friday para Byron. Los 66 leads de
 `docs/privado/bf-lista-diaria-2026-11-10.csv` siguen su seguimiento normal. Llamar a Bolívar Sánchez: queda para después.
