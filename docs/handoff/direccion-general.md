@@ -10,6 +10,46 @@
 
 ---
 
+## 2026-11-24 — Dirección retoma: estado vigente y lo que sigue abierto (leído de los HANDOFF de las áreas hasta el 24-nov)
+> Esta sesión (cloud) no tiene llave de Supabase: **no leí Dirección → Decisiones en vivo**. Lo de abajo sale solo de los HANDOFF; antes
+> de llevarle algo a Byron hay que cruzarlo con esa pantalla. No ejecuto nada; solo ordeno y propongo.
+
+**Cerrado desde la lista del 22-nov (fuente entre paréntesis)**
+- #3 y #4 Black Friday: Byron dijo NO a otra cuenta y NO al empuje final por WhatsApp («eso ya murió»). Cierre de pauta BF: $11,32 · 28
+  conversaciones · 1 lead calificado · 0 ventas (anuncios.md, comercial.md). Los 2 anuncios de Le Paysage se quedan («Déjalos así»).
+- #2 Bolívar Sánchez: «para después» (comercial.md).
+- #13 parcial: papeles de /cargotectura aprobados; **falta el monto de la comisión de aliados** (propuesta: 3 % del contrato firmado,
+  sin IVA, en dos mitades; alternativa $1.000 fijo) (comercial.md).
+- #14 CRM IA Básico: $3.500 + $150/mes, ya en el catálogo (comercial.md).
+- #22 Supabase a Free: Byron dijo No; el plan se queda (infraestructura.md).
+- Decisiones 24 y 26: Sí. **Aportantes en pauta desde el 24-nov** ($2/día, tope $14, corte 1-dic, anuncios PROYECTO y SOCIO, mensaje
+  POTENCIAL) y **AiUDA R-ZV8U programada 1 a 8-dic** ($3/día, DIAGNOSTICO) (anuncios.md).
+- Matriz de palabras: RETORNO, RENTA, PRESUPUESTO y PREGUNTAS ya activas con página 200 (marketing.md, 23-nov).
+
+**Sigue abierto (en orden de urgencia)**
+1. **Pagar Meta y «Ya pagué: reanudar»:** la última cifra es 99–102 seguimientos retenidos (22-nov); no vi nota de que se pagara.
+2. **Riesgo 28-nov 00:00:** la tarea `apagar-black-friday-cargotectura` choca con «Déjalos así». Si no se paga el saldo, Meta la rechaza y
+   no pasa nada; si se paga antes, los anuncios vuelven a gastar en una oferta vencida. Recomiendo: dejarla correr y que nadie pague
+   el saldo sin avisar a ADS.
+3. **Reinicio manual del estudio, una sola vez** (`git pull` en `C:\dev\postpro-321` y reabrir la ventana); después, con el botón del CRM
+   (infraestructura.md, 24-nov).
+4. **TikTok:** cuenta en zernio.com, `ZERNIO_API_KEY` en Vercel y el TikTok de cada marca en Marcas (infraestructura.md).
+5. **Google AI Studio** (facturación, voz, imágenes): sin respuesta registrada (agente-whatsapp.md).
+6. **Aportantes:** confirmar a qué WhatsApp abre el anuncio (ADS no lo pudo verificar) con la primera conversación.
+7. Siguen sin respuesta: #5 ofertas nuevas de la matriz, #7 mezcla de intenciones, #8 privado/OBRA AP2-11B/frase del fideicomiso, #9 agente
+   de privados AiUDA y Byron, #10 reel AUDIOS, #11 informe de las 6 rutinas, #15–#21 (sin apuro).
+
+**Fechas que dirección vigila**
+- **1-dic:** corte de aportantes (si 0 conversaciones de aportante en 7 días, se apaga y se cambia el ángulo) y arranque de AiUDA R-ZV8U.
+- **30-nov:** informe de ADS por anuncio (gasto, conversaciones, leads con `anuncio_id`, $ cobrados) y primer corte de 7 días de Plan
+  estratégico. **Meta de Byron: $20.000 al 19-feb-2027; hoy 0 ventas con monto y 0 cobros pagados** (plan-estrategico.md, 19-nov;
+  sin dato más nuevo).
+
+**Lo que haré a continuación:** cruzar esta lista con Dirección → Decisiones cuando haya llave, y pedir a ADS y a Plan estratégico los
+informes de 30-nov.
+
+---
+
 ## 2026-11-22 (4) — Lista única de pendientes de Byron (juntada por dirección; regla 12)
 Cada sesión dejó su detalle en «Para dirección» de su HANDOFF. Aquí va todo junto, en orden de urgencia, con la recomendación de
 dirección. Byron contesta por número.
