@@ -107,8 +107,10 @@ const RECLAMO = /(\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b[^.?!]{0,60}\b(publi
 // «… sin autorización», «no pueden utilizar las fotos» y «esas fotos son de @cuenta»: mismo reclamo (Hawkay en 321, 2026-11-07 tarde)
 // Respuesta automática de otro negocio (su lista de precios o su mensaje de ausencia): un cliente no le dice a la marca «gracias por tu
 // interés» ni «te envío nuestros precios». Contestarle es hablar con otro bot y en su voz (casos 321/Hawkay Ecostays y Byron Cujano, 2026-11-07)
-/** Otra cuenta que entrega su recurso en frío (plantilla, guía, recurso…); cuenta solo si además trae un enlace (caso 2026-11-19). */
-const RECURSO_FRIO = /\b(aqu[ií] (tienes|te va|va)|te (dejo|paso|comparto|env[ií]o) (mi|la|el|una|un|tu)|(mi|la|una) (plantilla|gu[ií]a) (gratis|gratuita|para que))\b[^?]{0,140}\b(plantillas?|gu[ií]as?|recursos?|ebooks?|masterclass|training|checklist|tutorial)\b/i
+/** Otra cuenta que entrega su recurso en frío (plantilla, guía, recurso…); cuenta solo si además trae un enlace (caso 2026-11-19).
+ *  También en inglés («here is access to the … masterclass» + enlace) y el tutorial («Acá te explico cómo aplicar a … paso a paso» +
+ *  enlace), Byron Cujano 2026-11-23. */
+const RECURSO_FRIO = /\b(aqu[ií] (tienes|te va|va)|te (dejo|paso|comparto|env[ií]o) (mi|la|el|una|un|tu)|(mi|la|una) (plantilla|gu[ií]a) (gratis|gratuita|para que)|(ac[aá]|aqu[ií]) te (explico|muestro|enseño)|here(['’]s| is))\b[^?]{0,140}\b(plantillas?|gu[ií]as?|recursos?|ebooks?|masterclass|training|checklist|tutorial|paso a paso|webinar|replay)\b/i
 // Y su saludo de bienvenida que le ofrece ayuda a la marca («¡Hola! ¿Cómo podemos ayudarte?», Byron Cujano, 2026-11-19): un cliente pide, no ofrece
 const AUTO_NEGOCIO =/(gracias por (tu|su) inter[eé]s|(en este momento|ahora mismo|por el momento|por ahora) no (podemos|puedo) (responder|atender|contestar)|(nos pondremos|me pondr[eé]) en contacto contigo|te (responderemos|contestaremos|atenderemos) (a la brevedad|pronto|en breve)|te (env[ií]o|paso|dejo|compartimos|enviamos) nuestr[ao]s (precios|tarifas|cat[aá]logo|men[uú])|(c[oó]mo|en qu[eé]) (te |le )?podemos (ayudar|servir)|gracias por comunicarte con nosotros)/i
 // En un privado, un saludo que trae algo más («Hola en la playa») es alguien que busca algo, no cortesía (caso 321, 2026-11-05)
@@ -128,8 +130,9 @@ export function pideLaPalabra(entrante: string, publicacion: string): boolean {
 }
 // Palabras que no pueden cerrar una frase: si el corte de la cortesía termina en una, se quita («…la info completa por»)
 // La IA narra el encargo antes de responder («Canal: mensaje directo. El mensaje dice: "…". Respondo como asesor de 321, sin mencionar
-// "interno"…», 321, 2026-11-21): esas frases son su razonamiento, no la respuesta
-const RAZONA = /^(canal|mensaje|quien escribe|texto de la publicaci[oó]n|instrucci[oó]n(es)?)\s*:|^(el|este|su) (mensaje|comentario) (dice|es|pide|pregunta)\s*:|^respondo (como|en (tono|calidad)|sin|con (la voz|el tono))\b|\bsin (mencionar|decir) [«"“']?(por )?interno|\b(seg[uú]n|cumpliendo|siguiendo) (las|mis) (reglas|instrucciones)\b/i
+// "interno"…», 321, 2026-11-21): esas frases son su razonamiento, no la respuesta. También «Como esto es un chat privado, la respuesta
+// va directa…» y «Te paso el paso a paso que tienes en el mensaje» (Byron Cujano, 2026-11-23)
+const RAZONA = /^(canal|mensaje|quien escribe|texto de la publicaci[oó]n|instrucci[oó]n(es)?)\s*:|^(el|este|su) (mensaje|comentario) (dice|es|pide|pregunta)\s*:|^respondo (como|en (tono|calidad)|sin|con (la voz|el tono))\b|\bsin (mencionar|decir) [«"“']?(por )?interno|\b(seg[uú]n|cumpliendo|siguiendo) (las|mis) (reglas|instrucciones)\b|^como (esto|este) es un (chat|mensaje|canal) (privado|directo)|\bla respuesta va (directa|dirigida)\b|\bsin pedir(te|le) que (busques|busque|vayas|vaya) (a |por )?otro canal|^te (paso|copio|repito|devuelvo) (el|lo) [^.?!]{0,40}que (tienes|est[aá]|viene) en (el|tu|su) mensaje/i
 // Frase que presenta al agente como asistente de IA (aviso del primer contacto, lib/aviso-ia.ts)
 const PRESENTA_IA = /\basistente\b[^.?!]{0,80}(\bIA\b|inteligencia artificial)|(\bIA\b|inteligencia artificial)[^.?!]{0,60}\basistente\b/i
 const COLGADA =/[\s,;:]+(por|al?|del?|en|con|para|sin|sobre|y|e|o|u|que|si|el|la|los|las|un|una|unos|unas|mi|tu|su|nuestr[oa]s?|te|me|se|lo|le|nos)$/i

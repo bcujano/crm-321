@@ -383,3 +383,23 @@ describe('revisión 2026-11-22: inglés y cierre recortado', () => {
     expect(r.texto.length).toBeLessThanOrEqual(280)
   })
 })
+
+describe('revisión 2026-11-23 noche: recurso en frío con enlace y razonamiento', () => {
+  const mByron = marca('Byron Cujano', 'P2', 'I2', { enlaces: ['wa.me/593985663057'] })
+  it('la masterclass que otra cuenta entrega en inglés con su enlace no se responde (Byron Cujano, 19:35 UTC)', () => {
+    expect(noResponder('Awesome Byron, here is access to the agent inforpreneur masterclass starting here shortly. If you can’t make it register and I’ll send a copy of the replay! \nhttps://agentinfopreneur.com/leverage')).not.toBeNull()
+  })
+  it('el tutorial que otra cuenta manda en frío con su enlace no se responde (Byron Cujano, 00:13 UTC)', () => {
+    expect(noResponder('¡Hola! Acá te explico cómo aplicar a Claude for Open Source paso a paso:\n\n1. Entra a este link 👇\nhttps://claude.ai/open-source\n\n2. Inicia sesión con tu cuenta de Claude')).not.toBeNull()
+  })
+  it('un cliente que manda su enlace o pide el paso a paso sí se responde', () => {
+    expect(noResponder('Here is the listing I like https://example.com/casa, how much would it cost?')).toBeNull()
+    expect(noResponder('¿Me explicas paso a paso cómo construir en mi terreno?')).toBeNull()
+    expect(noResponder('Aquí te paso la foto de mi terreno https://example.com/foto.jpg')).toBeNull()
+  })
+  it('privado: no sale la IA narrando cómo va a responder («Como esto es un chat privado…»)', () => {
+    const r = filtrar('Te paso el paso a paso que tienes en el mensaje, sin cambiarlo. Como esto es un chat privado, la respuesta va directa a la persona: confirmo que el proceso es el que está descrito y que cualquier duda la resolvemos aquí mismo, sin pedirte que busques otro canal. Si quieres ver cómo aplicar IA en tu negocio, escríbeme al wa.me/593985663057.', mByron, '', 500, 'Acá te explico cómo aplicar', true)
+    expect(r.texto).not.toMatch(/chat privado|la respuesta va|otro canal|que tienes en el mensaje/)
+    expect(r.quitado).toContain('razonamiento interno de la IA')
+  })
+})
