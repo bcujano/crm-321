@@ -5,6 +5,7 @@ import { prepararReel } from '@/lib/reel'
 import { publicarHistoriaFacebook } from '@/lib/historia-facebook'
 import { registrarEvento } from '@/lib/marketing/eventos'
 import { fichaPorCuenta, fichasDeMarca, puedeSalirPor } from '@/lib/marketing/marcas'
+import { publicarTiktokZernio, vaATiktok } from '@/lib/zernio'
 import { propagarACuentasExtra } from '@/lib/marketing/cuentas-extra'
 import { siguientesPartes } from '@/lib/marketing/series-votacion'
 import { motivoReferentes } from '@/lib/marketing/referentes'
@@ -172,7 +173,10 @@ export async function GET(request: NextRequest) {
 
     const tempPaths: string[] = []
     try {
-      const platforms = Array.isArray(post.plataformas) ? post.plataformas : ['instagram']
+      const base = Array.isArray(post.plataformas) ? post.plataformas : ['instagram']
+      // TikTok por Zernio (2026-11-24): un reel sale también en el TikTok de su marca si la ficha lo tiene y la llave está cargada.
+      const tiktokMarca = fichaPorCuenta(fichas, post.parametros?.cuenta_ig || process.env.META_INSTAGRAM_USER_ID)?.contenido.redes?.tiktok || null
+      const platforms = !base.includes('tiktok') && vaATiktok(post, tiktokMarca) ? [...base, 'tiktok'] : base
       const mediaUrls = Array.isArray(post.media_urls) ? post.media_urls : []
 
       // Call our own publish API internally
@@ -194,6 +198,13 @@ export async function GET(request: NextRequest) {
 
         // Inline publish logic to avoid auth issues with internal fetch
         let result: any = null
+
+        if (platform === 'tiktok') {
+          // Un fallo de TikTok no tumba lo de Instagram y Facebook: queda anotado en el resultado (con su motivo) y no se reintenta solo.
+          result = tiktokMarca
+            ? await publicarTiktokZernio({ url: mediaUrls[0], texto: post.caption || '', tiktok: tiktokMarca }).catch((e: Error) => ({ platform: 'tiktok', via: 'zernio', error: e.message }))
+            : { platform: 'tiktok', via: 'zernio', error: 'La ficha de la marca no tiene TikTok' }
+        }
 
         if (platform === 'instagram' && IG_USER_ID) {
           if (post.tipo === 'post') {
@@ -487,7 +498,7 @@ export async function GET(request: NextRequest) {
 
         // Una plataforma que debía salir y no produjo resultado (formato no soportado, carrusel de 1 imagen…) es un error,
         // no un "publicado".
-        const debiaSalir = (platform === 'instagram' && IG_USER_ID) || (platform === 'facebook' && PAGE_ID)
+        const debiaSalir = (platform === 'instagram' && IG_USER_ID) || (platform === 'facebook' && PAGE_ID) || platform === 'tiktok'
         if (!result && debiaSalir) throw new Error(`Formato '${post.tipo}' con ${mediaUrls.length} archivo(s) no se puede publicar en ${platform}`)
         if (result) {
           publishResults.push(result)

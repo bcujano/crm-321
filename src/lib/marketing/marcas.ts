@@ -14,7 +14,7 @@ export type Linea = string
 export interface IdentidadMarca { rol?: string; corto?: string; lineas: Linea[]; lineas_desc?: Record<string, string>; whatsapp?: string; nombra?: string[]; no_nombra?: string[]; no_ofrece?: string[] }
 export interface FichaMarca {
   id: string; nombre: string; empresa_id?: string
-  contenido: { cuenta?: string; logo_url?: string; nombres_anteriores?: string[]; identidad?: IdentidadMarca; redes?: { ig_id?: string; pagina_id?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[] }; produccion?: unknown }
+  contenido: { cuenta?: string; logo_url?: string; nombres_anteriores?: string[]; identidad?: IdentidadMarca; redes?: { ig_id?: string; pagina_id?: string; tiktok?: string; que_hace?: string; tono?: string; cierre?: string; enlaces?: string[] }; produccion?: unknown }
 }
 /** Lo que viaja con cada pieza y lee la revisión del motor (`parametros.reglas_marca`). */
 export interface ReglasMarca { marca: string; lineas: Linea[]; linea?: Linea; linea_texto?: string; whatsapp?: string; nombra: string[]; no_nombra: string[]; no_ofrece: string[] }
