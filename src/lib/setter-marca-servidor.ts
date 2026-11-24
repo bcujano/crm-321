@@ -98,7 +98,8 @@ export async function atenderPrivadoMarca(a: { marca: MarcaRedes; lineas: LineaC
     const presentar = !yaHablo && await tocaAvisoIA(`redes_${a.red}`, lead.id).catch(() => false)
     const r = await chatIA({ modulo: 'setter_marca', nivel: 'capaz', json: true, maxTokens: 600, temperature: 0.4, openaiModelo: process.env.SETTER_REDES_MODELO || 'gpt-4.1', timeoutMs: 40000, extra: { accion: `conv:${lead.id.slice(0, 8)}` },
       system: `${instruccionesMarca(a.marca.nombre)}\n\nFECHA (Quito): ${new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'full', timeStyle: 'short' }).format(new Date())}\n\nDATOS DEL SISTEMA:\n${datos}${presentar ? `\n\n${instruccionPresentacionIA(a.marca.nombre)} (Aquí la respuesta va dentro del campo "respuesta" del JSON.)` : ''}`,
-      mensajes: [...historial.slice(-12), { role: 'user', content: a.texto.slice(0, 1000) }] })
+      // Las respuestas anteriores van en el mismo JSON que se le pide: en texto plano, el modelo dejaba de responder en JSON desde el 2.º mensaje.
+      mensajes: [...historial.slice(-12).map((x) => (x.role === 'assistant' ? { ...x, content: JSON.stringify({ respuesta: x.content }) } : x)), { role: 'user', content: a.texto.slice(0, 1000) }] })
     crudo = r.texto
   } catch (e) {
     if (!a.probar) await notificar({ nivel: 'importante', departamento: 'marketing', clave: `setter-marca-falla-${lead.id}-${new Date().toISOString().slice(0, 13)}`, titulo: `${a.marca.nombre}: el agente de privados no respondió a ${lead.nombre}`, detalle: `Escribió: «${a.texto.slice(0, 200)}». Error: ${(e as Error).message}. Respóndele tú.`, enlace: `/leads/${lead.id}` }).catch(() => undefined)
