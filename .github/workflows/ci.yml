@@ -4,7 +4,7 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**', '.claude/**', 'orquesta/**']
+    paths-ignore: ['**.md', 'docs/**', '.claude/**', 'orquesta/**', 'n8n/**', 'supabase/**', 'kits/**']
   pull_request:
   workflow_dispatch: {}
 
@@ -24,9 +24,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npm test
       - name: Sin choques entre sesiones (migraciones repetidas, archivos vacíos, marcas de conflicto)
         run: node scripts/revisar-repo.mjs
       - name: Rutas con sesión usan el cliente por empresa
@@ -36,6 +33,9 @@ jobs:
           if git grep -nE 'eyJhbGciOi[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.' -- . ':!*.md'; then
             echo "Hay un JWT/clave escrito en el código"; exit 1
           fi
+      - run: npm ci --no-audit --no-fund --prefer-offline
+      - run: npx tsc --noEmit
+      - run: npm test
       - name: Compilación completa (solo en solicitudes de revisión)
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         run: npx next build
