@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
 import { contextoAgente } from '@/lib/anuncios'
 import { historialSeguimiento } from '@/lib/recursos-seguimiento'
+import { sinDatosPersonales } from '@/lib/agente/privacidad'
 import { getServiceClient } from '@/lib/supabase'
 import { esCargotectura } from '@/lib/enlace-proyectos'
 import { bloqueOferta } from '@/lib/oferta-agente'
@@ -51,7 +52,7 @@ ${bloquePalabra(palabra, Date.now(), precios)}`
     if (b.telefono && await tocaAvisoIA('whatsapp_321', clavePersona({ telefono: String(b.telefono) })).catch(() => false)) ctx.instrucciones += `
 
 ${instruccionPresentacionIA(EMPRESA.marca)}`
-    return NextResponse.json(hist ? { ...ctx, historial_seguimiento: hist.texto, lead: { id: hist.lead_id, nombre: hist.nombre, etapa: hist.etapa, proyecto: hist.proyecto, no_contactar: hist.no_contactar } } : ctx)
+    return NextResponse.json(hist ? { ...ctx, historial_seguimiento: sinDatosPersonales(hist.texto), lead: { id: hist.lead_id, nombre: hist.nombre, etapa: hist.etapa, proyecto: hist.proyecto, no_contactar: hist.no_contactar } } : ctx)
   } catch (e) {
     // Si el CRM falla, el agente sigue atendiendo sin precios: mejor ofrecer cotizar que inventar.
     return NextResponse.json({

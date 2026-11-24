@@ -21,6 +21,10 @@ import { guardarPlazo, leerPlazo } from '@/lib/plazo-inicio-servidor'
 import { conversacionChatwoot, frenarBotWhatsapp } from '@/lib/freno-bots-servidor'
 import { anotarMencion, anotarReservaOfrecida, avisarSiCorresponde, leerOfertaYBonos, ultimoMensajeCliente, yaMencionada, yaOfrecidaReserva } from '@/lib/oferta-agente-servidor'
 import { quitarBonosAjenos, quitarReserva } from '@/lib/bonos-agente'
+import { fichaSegura, sinDatosPersonales, VERSION_PROMPT_AGENTE } from '@/lib/agente/privacidad'
+import { claveConversacion, registrarDecisionIA } from '@/lib/agente/registro-ia'
+import { listaDePrecios } from '@/lib/precios/servidor'
+import { montosEn, montosValidos, quitarMontosSinLista } from '@/lib/precios/lista'
 
 export const maxDuration = 30
 const H = 3600e3
@@ -150,6 +154,15 @@ export async function POST(request: NextRequest) {
     if (decision === 'bloquear' && lead) {
       await notificar({ nivel: 'info', departamento: 'seguimientos', titulo: `El supervisor frenó un mensaje a ${lead.nombre}`, detalle: `${motivo}\n\nTexto: ${texto.slice(0, 500)}`, enlace: `/leads/${lead.id}` }).catch(() => null)
     }
+    // Registro de cada decisión sobre lo que escribió la IA (SPDP-SPD-2026-0009-R, traído de montestechec): entrada y salida enmascaradas
+    // en `trazas` (entidad 'ia'). Lo escrito a mano no es decisión de IA. Nunca rompe el envío.
+    if (!b.manual) {
+      await registrarDecisionIA({
+        modulo: vivo ? 'agente_whatsapp' : 'supervisor_seguimiento', modelo: String(b.modelo || (vivo ? 'agente_whatsapp' : 'seguimiento')),
+        versionPrompt: String(b.version_prompt || VERSION_PROMPT_AGENTE), entrada: vivo ? String(b.mensaje_cliente || '') : original,
+        salida: decision === 'bloquear' ? '' : textoFinal, leadId: vivo ? claveConversacion(lead?.id, String(b.telefono || '')) : lead?.id, decision, motivo,
+      }, { costo: false }).catch(() => undefined)
+    }
     return NextResponse.json({ decision, motivo, texto_final: textoFinal, texto_template: plano(textoFinal) })
   }
 
@@ -177,6 +190,19 @@ export async function POST(request: NextRequest) {
   if (vivo && /https?:\/\/(www\.)?(google\.com\/calendar|calendar\.google\.com)\S*/i.test(texto)) {
     const sinEnlace = texto.replace(/[^.!?\n]*https?:\/\/(www\.)?(google\.com\/calendar|calendar\.google\.com)\S*[^.!?\n]*[.!?]?/gi, '').replace(/\s{2,}/g, ' ').trim()
     return decidir('reescribir', 'Enlace de la agenda interna quitado', sinEnlace.length >= 8 ? sinEnlace : 'Listo, queda agendado. Byron te envía el enlace de la reunión antes de la hora.')
+  }
+
+  // Montos (A2, traído de montestechec; regla C: ningún número lo escribe un modelo): en vivo, una oración con un monto de $100 o más que
+  // no sale de la Lista de precios se quita y se dice que el valor lo confirma una persona. Se apaga en Automatizaciones («montos_agente»).
+  if (vivo && montosEn(texto).some((m) => m.m2 || m.valor >= 100) && await activa('montos_agente', true)) {
+    const filas = await listaDePrecios().catch(() => null)
+    if (filas?.length) {
+      const q = quitarMontosSinLista(texto, montosValidos(filas))
+      if (q.quitados.length) {
+        texto = q.texto
+        motivoOferta = [motivoOferta, `Monto que no está en la lista de precios: quitado (${q.quitados.join(', ')})`].filter(Boolean).join('; ')
+      }
+    }
   }
 
   // Cierres pasivos prohibidos (Byron, 2026-10-25): «Quedo atento», «cuando tenga claridad me escribe». Se quitan sin IA.
@@ -208,7 +234,7 @@ REGLAS DURAS (si se violan: "reescribir" si se puede corregir quitando la parte 
 - No repetir casi igual un seguimiento anterior.
 Si el mensaje cumple todas las reglas, apruébalo TAL CUAL. No lo edites por estilo, gusto ni para acortarlo.
 Devuelve JSON: {"decision":"aprobar|reescribir|bloquear","texto":"texto final (igual al original si apruebas)","motivo":"máx 120 caracteres"}.` },
-          { role: 'user', content: `FICHA: ${JSON.stringify(lead)}\n\nSEGUIMIENTOS ANTERIORES:\n${(previos || []).map((p) => '- ' + String(p.description).slice(0, 300)).join('\n') || '(ninguno)'}\n\nMENSAJE A REVISAR:\n${texto}` },
+          { role: 'user', content: `FICHA: ${JSON.stringify(fichaSegura(lead))}\n\nSEGUIMIENTOS ANTERIORES:\n${(previos || []).map((p) => '- ' + sinDatosPersonales(String(p.description)).slice(0, 300)).join('\n') || '(ninguno)'}\n\nMENSAJE A REVISAR:\n${texto}` },
         ] })
     const r = JSON.parse(res.texto)
     if (r.decision === 'reescribir' && String(r.texto || '').trim().length > 20) return decidir('reescribir', r.motivo || 'Corregido', String(r.texto).trim().slice(0, 1000))

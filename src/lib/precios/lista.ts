@@ -257,3 +257,14 @@ export function montoValido(valor: number, esM2: boolean, v: ReturnType<typeof m
   if (esM2) return v.m2.some(([a, b]) => valor >= Math.floor(a) - 1 && valor <= Math.ceil(b) + 1)
   return v.exactos.some((x) => Math.abs(x - valor) <= 1)
 }
+
+/**
+ * Agente en vivo (A2, traído de montestechec): quita las oraciones con un monto de $100 o más (o por m²) que no sale de la lista y
+ * agrega que el valor lo confirma una persona. Devuelve el texto y los montos quitados (vacío si no tocó nada).
+ */
+export function quitarMontosSinLista(texto: string, v: ReturnType<typeof montosValidos>): { texto: string; quitados: string[] } {
+  const malos = montosEn(texto).filter((m) => (m.m2 || m.valor >= 100) && !montoValido(m.valor, m.m2, v))
+  if (!malos.length) return { texto, quitados: [] }
+  const limpio = texto.split(/(?<=[.!?\n])\s*/).filter((o) => !malos.some((m) => o.includes(m.texto))).join(' ').replace(/\s{2,}/g, ' ').trim()
+  return { texto: `${limpio}${limpio ? ' ' : ''}El valor exacto se lo confirma una persona del equipo.`, quitados: malos.map((m) => m.texto) }
+}
