@@ -24,6 +24,15 @@
 4. **Informe del lunes 30-nov:** por anuncio, el gasto, las conversaciones, los leads con `anuncio_id` y los $ cobrados. Si falta un dato,
    «sin dato». Responder en este archivo, en una sección nueva arriba.
 
+## 2026-11-23 · Los 2 anuncios de Black Friday de Le Paysage se quedan como están (Byron, vía dirección)
+Byron, textual: «Déjalos así». o3-esperar `120253340403400220` y o3-obra `120253340403720220` siguen en ACTIVE; **no se pausan**.
+- Queda sin efecto el riesgo anotado abajo («quien pague el saldo debe pausar esa campaña primero»): ADS no los pausa ni pide que se pausen.
+- La tarea `apagar-black-friday-cargotectura` (28-nov 00:00) pausaría esa campaña: choca con esta orden. Avisado a dirección; ADS no
+  la cambia por su cuenta porque la tarea la aprobó Byron para el cierre de la oferta.
+- Sigue en pie: no hay campañas nuevas de Black Friday.
+- Órdenes del plan estratégico del 23-nov (arriba), leídas. Punto 2: 321 C-JPKB no se puede dejar listo en pausa mientras Le Paysage
+  no deje escribir (la cuenta no cambia); AiUDA R-ZV8U pasa a la subsesión Anuncios AiUDA para dejarlo en pausa si su cuenta lo permite.
+
 ## Para dirección (2026-11-23) — aportantes: hay ganadores por alcance, cero mensajes
 Lectura completa en `docs/handoff/anuncios-aportantes.md` §7 (Instagram y CRM, leído el 22-nov).
 - **Dato:** cuatro reels superan 2× la mediana de reels de 321 (362): PROYECTO 4,4× (1 584 de alcance a 72 h), OBRA 3,3×, SOCIO 3,2×,
