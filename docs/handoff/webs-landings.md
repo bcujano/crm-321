@@ -32,8 +32,7 @@ vez de copiarlo. El endpoint de aportantes es propio (`/api/publico/aportantes`)
   usar `?utm_source=...&utm_campaign=...&utm_content=<código de pieza o id de anuncio>`.
 - **Secciones:** portada (promesa + CTA) → «¿Te suena?» (3 situaciones) → recorrido pegado de 5 pasos que avanza con el scroll (terreno hoy, revisión,
   alianza, 321 construye, tres formas de participar) → qué recibe el dueño (tres salidas, sin cifras) → la revisión sin costo (videollamada de 20 min) →
-  «¿Tu terreno califica?» (sí / todavía no) → obras reales de 321 con enlace verificable (La Aldea, Gas Plaza: de `galeria-proyectos.json`) y
-  datos de Byron (de `EMPRESA`) → 7 preguntas frecuentes (con JSON-LD) → cierre. Botón fijo en celular (se esconde en el recorrido y el cierre).
+  «¿Tu terreno califica?» (sí / todavía no) → «Quién está detrás» (datos de Byron, de `EMPRESA`; sin fotos ni obras de cargotectura) → 7 preguntas frecuentes (con JSON-LD) → cierre. Botón fijo en celular (se esconde en el recorrido y el cierre).
 - **Datos, no código:** requisitos (600 m², Quito y los valles, escrituras, 20 min, tres salidas) en `src/data/aportantes-requisitos.json` con su fuente.
 - **Captación:** `Embudo` generalizado con props (por defecto sigue idéntico para cargotectura); campos opcionales «dónde está» y «m²». Endpoint propio
   `POST /api/publico/aportantes` (lead por teléfono, `servicio_detalle` «Aportante de terreno…» que el clasificador manda a `aporte_terreno`, notas
@@ -52,5 +51,7 @@ vez de copiarlo. El endpoint de aportantes es propio (`/api/publico/aportantes`)
    Si Byron confirma «siempre con fideicomiso» (lo dijo para las tres salidas el 12-nov), se agrega a las preguntas.
 3. **Revisión en Quito vs. valles:** la página dice que en Quito se revisa con la normativa del Municipio y en los valles «lo conversamos en la llamada». Confirmar.
 4. **Videollamada de 20 min** y «sin costo»: tomados del encargo y de la oferta POTENCIAL; confirmar que la oferta está aprobada en Líneas y ofertas.
-5. **Fotos de terrenos:** hoy solo hay ilustraciones y obras de 321 (no las de aportantes). Si Byron quiere fotos de terreno/Byron en la portada, hay que sacarlas del banco de material.
+5. **Fotos de terrenos:** hoy solo hay ilustraciones (Byron, 2026-11-25: «no tiene nada que ver con cargotectura, solo quiero el estilo, animación, scrolljourney»; se quitaron las obras y el enlace a /cargotectura). Si Byron quiere fotos de terreno/Byron en la portada, hay que sacarlas del banco de material.
 6. **Anuncios:** decidir si la pauta de $2/día pasa a mandar a la landing (ADS) o sigue directo a WhatsApp; la landing ya acepta UTM.
+
+**Regla de esta área (Byron, 25-nov):** /aportantes no mezcla contenido de cargotectura; de ella solo se toma el estilo, la animación y el recorrido por scroll.

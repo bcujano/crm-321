@@ -4,23 +4,16 @@
 // scroll (components/aportantes/Recorrido), entradas al llegar a la vista, botón fijo en celular y UN solo camino para el contacto: todo
 // enlace a wa.me pasa por el Embudo del layout (medición, Pixel, UTM, lead en el CRM y mensaje ya escrito). Respeta «reducir movimiento».
 // Ninguna cifra sobre lo que recibe el dueño (regla C): lo único numérico son los requisitos, que vienen de datos con su fuente.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Plus, X } from 'lucide-react'
 import { EMPRESA, whatsappRedes } from '@/lib/empresa'
 import { MENSAJE_APORTANTES } from '@/lib/aportantes-embudo'
 import requisitos from '@/data/aportantes-requisitos.json'
-import datos from '@/data/galeria-proyectos.json'
 import Recorrido from '@/components/aportantes/Recorrido'
 
 const C = { pino: '#006434', calendula: '#fcbd1c', cielo: '#a6dfff', brasa: '#dd5000', carbon: '#23212c', papel: '#fdf8ec' }
 const serif = { fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }
 const WA = () => `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(MENSAJE_APORTANTES)}`
-
-type Proyecto = { slug: string; nombre: string; lugar: string; categoria: string; descripcion: string; operando?: boolean; reserva_url?: string; reserva_texto?: string; portada?: string; medios: { tipo: string; archivo: string }[] }
-const PROYECTOS = datos as Proyecto[]
-/** Obras de 321 ya construidas (las mismas de /cargotectura): prueba que se puede verificar. */
-const OBRAS = ['la-aldea-olon', 'gas-plaza-riobamba'].map((s) => PROYECTOS.find((p) => p.slug === s)).filter(Boolean) as Proyecto[]
-const fotoDe = (p: Proyecto, n: number) => p.medios.filter((m) => m.tipo === 'foto')[n]?.archivo || p.medios[0].archivo
 
 function Boton({ texto, origen, claro = false, className = '' }: { texto: string; origen: string; claro?: boolean; className?: string }) {
   return (
@@ -72,7 +65,6 @@ const ESTILOS = `
 export default function Pagina() {
   const [fijo, setFijo] = useState(false)
   const [enPie, setEnPie] = useState(false)
-  const obras = useMemo(() => OBRAS, [])
 
   // Scroll suave + entradas + botón fijo (se enciende cuando la portada sale de pantalla y se apaga en el cierre).
   useEffect(() => {
@@ -247,28 +239,17 @@ export default function Pagina() {
         </div>
       </section>
 
-      {/* 7 · Prueba: obras reales de 321, con enlace para verificarlas */}
-      <section id="obras" className="px-4 sm:px-8 pt-24 sm:pt-32">
-        <p data-entra className="text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: C.pino }}>Quién construye</p>
-        <h2 data-entra className="mt-3 max-w-[20ch] text-[38px] sm:text-[56px] leading-[1] tracking-[-0.03em]" style={serif}>Obras de {EMPRESA.marca} que puedes ver.</h2>
-        <p data-entra className="mt-5 max-w-[62ch] text-[17px] leading-[1.5] font-normal opacity-80">
-          {EMPRESA.directorNombre}, {EMPRESA.directorCargo}. {EMPRESA.directorApoyo} Estas son obras ya construidas (no son proyectos de aportantes); cada proyecto en tu terreno se define según su normativa.
-        </p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2">
-          {obras.map((p) => (
-            <figure key={p.slug} data-entra className="overflow-hidden rounded-[28px] bg-white border" style={{ borderColor: 'rgba(35,33,44,.2)' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fotoDe(p, 1)} alt={`${p.nombre}, ${p.lugar}`} loading="lazy" className="h-[300px] sm:h-[380px] w-full object-cover" />
-              <figcaption className="p-5 sm:p-6">
-                <p className="text-[12px] font-normal uppercase opacity-70">{p.categoria} · {p.lugar}</p>
-                <p className="mt-1 text-[26px] leading-[1.05]" style={serif}>{p.nombre}</p>
-                <p className="mt-2 text-[15px] leading-[1.45] font-normal opacity-80">{p.descripcion}</p>
-                {p.reserva_url && <a href={p.reserva_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-[15px] font-normal underline underline-offset-4">{p.reserva_texto || 'Verlo en línea'}</a>}
-              </figcaption>
-            </figure>
-          ))}
+      {/* 7 · Quién está detrás: datos de la empresa y de su director, leídos de lib/empresa.ts */}
+      <section id="equipo" className="px-4 sm:px-8 pt-24 sm:pt-32">
+        <div data-entra className="grid gap-8 lg:grid-cols-12 border-t pt-10" style={{ borderColor: 'rgba(35,33,44,.2)' }}>
+          <div className="lg:col-span-4">
+            <p className="text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: C.pino }}>Quién está detrás</p>
+            <h2 className="mt-3 text-[34px] sm:text-[46px] leading-[1] tracking-[-0.03em]" style={serif}>{EMPRESA.directorNombre}</h2>
+          </div>
+          <p className="lg:col-span-8 max-w-[62ch] text-[18px] sm:text-[20px] leading-[1.5] font-normal opacity-85">
+            {EMPRESA.directorCargo}. {EMPRESA.directorApoyo} Cada alianza se define con los datos de tu terreno y queda por escrito antes de firmar.
+          </p>
         </div>
-        <p data-entra className="mt-6 text-[15px] font-normal"><a href="/cargotectura" className="underline underline-offset-4">Ver todas las obras de {EMPRESA.marca}</a></p>
       </section>
 
       {/* 8 · Preguntas frecuentes */}
