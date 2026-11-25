@@ -47,6 +47,7 @@ export async function registrarAportante(request: NextRequest, b: Record<string,
     ['Número de predio o clave catastral', f?.clave || t(c?.clave, 20)], ['Lo que escribió para buscar (enlace, predio o dirección)', t(c?.entrada, 400)], ['Coordenadas', coords],
     ['Zonificación', f?.zonificacion || ''], ['Pisos permitidos', f?.pisos != null ? String(f.pisos) : ''], ['Uso del suelo', f?.uso || ''],
     ['Precalificación', v ? ETIQUETA_VEREDICTO[v] : ''], ['Motivo', extra.precal ? extra.precal.motivos.join(' ') : ''],
+    ['Para el equipo', extra.precal ? extra.precal.notasEquipo.join(' ') : ''],
     ['Campaña', t(utm.utm_campaign, 80)],
   ].filter(([, x]) => x).map(([k, x]) => `${k}: ${x}`).join('\n')
   try {
@@ -64,7 +65,7 @@ export async function registrarAportante(request: NextRequest, b: Record<string,
     await createActivity({
       lead_id: lead.id, type: 'nota',
       description: `${isNew ? 'Nuevo contacto' : 'Volvió a escribir'} desde la página para aportantes de terreno (${t(b.origen, 80) || 'contacto'}).${v ? ` Precalificación: ${ETIQUETA_VEREDICTO[v]}. ${extra.precal!.motivos.join(' ')}` : ` Mensaje: ${MENSAJE_APORTANTES}`}`,
-      metadata: { pagina: 'aportantes', origen: t(b.origen, 80), utm, config: { zona, m2 }, precalificacion: extra.precal ? { veredicto: v, motivos: extra.precal.motivos, ficha: f } : null, consulta: c || null, sesion: t(b.sesion, 36) || null, anonimo: t(b.anonimo, 40) || null },
+      metadata: { pagina: 'aportantes', origen: t(b.origen, 80), utm, config: { zona, m2 }, precalificacion: extra.precal ? { veredicto: v, motivos: extra.precal.motivos, notas_equipo: extra.precal.notasEquipo, ficha: f } : null, consulta: c || null, sesion: t(b.sesion, 36) || null, anonimo: t(b.anonimo, 40) || null },
     }).catch(() => undefined)
     if (!(lead as { es_prueba?: boolean }).es_prueba) after(async () => {
       await enviarEventoMeta({

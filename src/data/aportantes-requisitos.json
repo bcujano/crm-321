@@ -28,7 +28,7 @@
     }
   ],
   "precalificacion": {
-    "_nota": "m2_minimo y zona vienen de Byron (12-nov). pisos_minimos=2 es una PROPUESTA de esta sesión (un edificio necesita al menos 2 pisos permitidos): Byron debe confirmarla. Sin dato del catastro nunca se rechaza: pasa a revisión del equipo.",
+    "_nota": "m2_minimo y zona vienen de Byron (12-nov). pisos_minimos=2 confirmado por Byron el 2026-11-25. Los riesgos del Municipio no cambian el veredicto: se anotan para el equipo. Sin dato del catastro nunca se rechaza: pasa a revisión del equipo.",
     "m2_minimo": 200,
     "pisos_minimos": 2,
     "usos_sin_desarrollo": "protecc",

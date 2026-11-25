@@ -161,3 +161,24 @@ explicación se cuelga el sitio»; razón social «321 Soluciones Inmobiliarias 
   ayuda ya no rompen el renglón, textos que decían «animado» (ahora hay video), pies de foto de obra solo en pantallas grandes, la barra fija del
   celular ya no tapa el final de la página, texto de la casilla de ubicación más corto.
 - Subir los videos sigue bloqueado: el entorno no tiene las llaves de R2 ni de Storage del proyecto (las de AWS que hay son de la infraestructura del entorno, no se usan).
+
+## §8 · 2026-11-25 — «Sí a todo» de Byron (vía dirección)
+
+1. **Riesgo municipal: aplicado.** Ya no manda el lote a revisión: califica igual y el riesgo queda en Notas del lead como «Para el equipo: El Municipio registra N
+   riesgos en la zona: revisarlos antes de la reunión» (también en Actividad → `metadata.precalificacion.notas_equipo`). Al dueño no se le muestra. Pruebas: 20 ok.
+2. **Pisos permitidos ≥ 2:** confirmado (queda en `src/data/aportantes-requisitos.json`; se quita la marca de «propuesta»).
+3. **Voz de los videos:** aprobada (Kokoro `em_alex`, «tres dos uno»).
+4. **PENDIENTE LEGAL:** la frase «Tú no pones el dinero de la construcción» (sección «Levantamos los fondos») queda en la página, pero **el abogado de Byron
+   la revisa antes de pautar hacia la landing**. Igual que los textos del fideicomiso y la lista de papeles.
+5. **Videos → Infraestructura** (orden en `docs/handoff/infraestructura.md`). Lo que necesita:
+   - Archivos: `fideicomiso.mp4`, `reparto.mp4`, `quien.mp4`, `fondos.mp4`, `normativa.mp4`, `papeles.mp4`, `camino.mp4`, `predio.mp4`, `construccion.mp4`
+     (1920×1080, H.264 + AAC, 2,2–5,4 MB, 18–44 s; 32 MB en total). Están en el contenedor de esta sesión y se le entregaron a Byron por el chat; también se
+     regeneran iguales con `node scripts/videos-aportantes/generar.mjs` (ver su `LEEME.md`).
+   - Forma de URL que espera el código (`videoDe` en `src/data/aportantes-explicaciones.ts`): `${NEXT_PUBLIC_APORTANTES_VIDEOS_URL}/<id>.mp4`, sin barra final
+     (si la trae, se quita). Ej.: `NEXT_PUBLIC_APORTANTES_VIDEOS_URL=https://<bucket público>/aportantes` → `https://<bucket público>/aportantes/fideicomiso.mp4`.
+     Los nueve nombres deben quedar tal cual. Es `NEXT_PUBLIC_*`: hace falta un despliegue nuevo después de ponerla.
+6. **Creativos con 600 m²:** los rehace ADS (orden en `docs/handoff/anuncios.md`).
+7. **Prueba real del registro:** cuando Byron llene la landing con nombre «Prueba…», hay que verificar el lead y borrarlo. **Esta sesión no tiene llaves de
+   Supabase**, así que no puede leer ni borrar en la base: lo hace una sesión con `.env.local` (dirección o infraestructura). Qué revisar: lead con
+   «Aportante de terreno…» en el servicio, familia `aporte_terreno`, Notas con predio, coordenadas, zonificación, pisos, «Precalificación: …» y, si aplica,
+   «Para el equipo»; Actividad «Nuevo contacto desde la página para aportantes de terreno». Por ser «Prueba», no se avisa a Meta.

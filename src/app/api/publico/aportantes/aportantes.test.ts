@@ -47,6 +47,14 @@ describe('/api/publico/aportantes/precalificar', () => {
     expect(lead.temperature).toBe('caliente'); expect(lead.servicio_detalle).toMatch(/^Aportante de terreno/)
     expect(JSON.stringify(r.json)).not.toMatch(/propietario|avaluo/i)
   })
+  it('riesgos del Municipio: califica igual y queda la nota para el equipo en el CRM', async () => {
+    const c = cuerpoPredio(900, 4); (c.body.normativa as { riesgos: unknown[] }).riesgos = [{}, {}]
+    consultar.mockResolvedValue(c)
+    const r = await pedir(datos)
+    expect(r.json.veredicto).toBe('califica')
+    expect((upsert.mock.calls[0][0] as Record<string, string>).notas).toContain('Para el equipo: El Municipio registra 2 riesgos')
+    expect(JSON.stringify(r.json.motivos)).not.toContain('riesgo')
+  })
   it('no califica: igual se registra, frío y con motivo; no hay veredicto de reunión', async () => {
     consultar.mockResolvedValue(cuerpoPredio(150, 4))
     const r = await pedir(datos)

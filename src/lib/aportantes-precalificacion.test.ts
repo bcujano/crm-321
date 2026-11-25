@@ -21,8 +21,11 @@ describe('precalificar un terreno de aportante', () => {
     expect(precalificar(base({ pisos_maximos: null })).veredicto).toBe('revision')
     expect(precalificar(null).veredicto).toBe('revision')
   })
-  it('revisión si hay riesgos del Municipio o uso rural', () => {
-    expect(precalificar(base({}, 800, 2)).veredicto).toBe('revision')
+  it('los riesgos del Municipio no cambian el veredicto: se anotan para el equipo', () => {
+    const r = precalificar(base({}, 800, 2))
+    expect(r.veredicto).toBe('califica'); expect(r.notasEquipo[0]).toContain('2 riesgos'); expect(r.motivos.join(' ')).not.toContain('riesgo')
+  })
+  it('revisión si el uso es rural', () => {
     expect(precalificar(base({ clasificacion: 'Suelo rural agrícola' })).veredicto).toBe('revision')
   })
   it('un motivo de rechazo manda sobre uno de revisión', () => expect(precalificar(base({}, 150, 1)).veredicto).toBe('no_califica'))

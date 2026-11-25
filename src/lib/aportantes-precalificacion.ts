@@ -1,7 +1,8 @@
 // Precalificación automática de un terreno para la landing /aportantes. Entra la ficha pública del predio (la misma que arma la
 // herramienta de consulta del CRM, `predioParaDemo`) y sale un veredicto con sus motivos, en palabras para el dueño:
 //   califica     → pasa a reunión, videollamada o visita (el botón de agendar aparece);
-//   revision     → el equipo lo mira a mano (faltan datos, no se pudo ubicar, uso especial o riesgos): se registra y se le avisa;
+//   revision     → el equipo lo mira a mano (faltan datos, no se pudo ubicar o uso especial): se registra y se le avisa;
+//   (los riesgos del Municipio no cambian el veredicto: van a `notasEquipo`, solo para el CRM)
 //   no_califica  → no pasa a reunión; se registra igual con el motivo.
 // Regla C: solo cuentas sobre datos del catastro y de la zonificación; si falta un dato NUNCA se rechaza, pasa a revisión.
 // Los umbrales viven en src/data/aportantes-requisitos.json (otra empresa cambia el archivo, no el código).
@@ -13,6 +14,8 @@ export interface Precalificacion {
   veredicto: Veredicto
   /** Cada motivo, escrito para el dueño. */
   motivos: string[]
+  /** Lo que el equipo debe revisar y que NO cambia el veredicto (p. ej. riesgos del Municipio). Va a las notas del CRM, no al dueño. */
+  notasEquipo: string[]
   /** Datos del predio que se muestran al dueño (nada de propietario ni avalúo). */
   ficha: { clave: string | null; parroquia: string | null; area_m2: number | null; zonificacion: string | null; uso: string | null; pisos: number | null; altura_m: number | null } | null
 }
@@ -21,11 +24,11 @@ export const REGLAS: Reglas = requisitos.precalificacion
 
 export function precalificar(predio: PredioDemo | null, reglas: Reglas = REGLAS): Precalificacion {
   if (!predio) {
-    return { veredicto: 'revision', motivos: ['No pudimos ubicar tu terreno en el catastro de Quito. Un especialista lo revisa a mano con los datos que nos dejaste.'], ficha: null }
+    return { veredicto: 'revision', motivos: ['No pudimos ubicar tu terreno en el catastro de Quito. Un especialista lo revisa a mano con los datos que nos dejaste.'], notasEquipo: [], ficha: null }
   }
   const z = predio.zonificacion
   const ficha = { clave: predio.clave_catastral, parroquia: predio.parroquia, area_m2: predio.area_lote_m2, zonificacion: z.codigo, uso: z.uso_principal, pisos: z.pisos_maximos, altura_m: z.altura_maxima_m }
-  const no: string[] = [], rev: string[] = [], si: string[] = []
+  const no: string[] = [], rev: string[] = [], si: string[] = [], equipo: string[] = []
   const area = predio.area_lote_m2
   if (area == null || area <= 0) rev.push('El catastro no trae el tamaño de tu lote: lo confirma el equipo.')
   else if (area < reglas.m2_minimo) no.push(`Tu lote mide ${Math.round(area)} m² y el mínimo para aportar es ${reglas.m2_minimo} m².`)
@@ -40,11 +43,12 @@ export function precalificar(predio: PredioDemo | null, reglas: Reglas = REGLAS)
   if (new RegExp(reglas.usos_sin_desarrollo, 'i').test(uso)) no.push('Es un suelo de protección: no admite desarrollo inmobiliario.')
   else if (new RegExp(reglas.usos_a_revisar, 'i').test(uso)) rev.push('Es suelo agrícola o rural: el equipo revisa si admite un proyecto.')
 
-  if (predio.bloqueado.riesgos > 0) rev.push('El Municipio registra riesgos en la zona: el equipo los revisa antes de agendar.')
+  // Byron, 2026-11-25: el riesgo municipal se anota para el equipo y el lote califica igual.
+  if (predio.bloqueado.riesgos > 0) equipo.push(`El Municipio registra ${predio.bloqueado.riesgos} riesgo${predio.bloqueado.riesgos === 1 ? '' : 's'} en la zona: revisarlos antes de la reunión.`)
 
-  if (no.length) return { veredicto: 'no_califica', motivos: no, ficha }
-  if (rev.length) return { veredicto: 'revision', motivos: rev, ficha }
-  return { veredicto: 'califica', motivos: si, ficha }
+  if (no.length) return { veredicto: 'no_califica', motivos: no, notasEquipo: equipo, ficha }
+  if (rev.length) return { veredicto: 'revision', motivos: rev, notasEquipo: equipo, ficha }
+  return { veredicto: 'califica', motivos: si, notasEquipo: equipo, ficha }
 }
 
 const num = (v: string) => Number(v.replace(',', '.'))
