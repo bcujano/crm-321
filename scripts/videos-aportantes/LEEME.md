@@ -12,6 +12,6 @@ normativa, papeles, camino, predio, construccion. 1920×1080, 30 fps, voz en esp
   La voz dice «tres dos uno» donde la pantalla dice «321». Mezcla normalizada a −16 LUFS. Sin música (no hay fuente de música en el entorno).
 - **Uso:** `HYPERFRAMES_PYTHON=/ruta/python node scripts/videos-aportantes/generar.mjs [id …] [--salida carpeta] [--calidad standard] [--sin-render]`.
   Sale `<id>.mp4` en `salida-videos/` (ignorado por git).
-- **Publicar:** los MP4 NO van a git. Se suben a una carpeta pública (Storage o R2) y se pone su URL en `NEXT_PUBLIC_APORTANTES_VIDEOS_URL`
+- **Publicar:** versión 720p comprimida en `public/aportantes/videos/` (excepción pedida por Byron, 25-nov). Si se mueven a Storage o R2, se pone su URL en `NEXT_PUBLIC_APORTANTES_VIDEOS_URL`
   (la landing lee `<url>/<id>.mp4`). Sin esa variable, cada popup muestra los pasos en texto.
 - Reglas: ninguna cifra de lo que recibe el dueño ni promesa de ganancia; lo legal siempre remite al contrato y al abogado.

@@ -182,3 +182,12 @@ explicación se cuelga el sitio»; razón social «321 Soluciones Inmobiliarias 
    Supabase**, así que no puede leer ni borrar en la base: lo hace una sesión con `.env.local` (dirección o infraestructura). Qué revisar: lead con
    «Aportante de terreno…» en el servicio, familia `aporte_terreno`, Notas con predio, coordenadas, zonificación, pisos, «Precalificación: …» y, si aplica,
    «Para el equipo»; Actividad «Nuevo contacto desde la página para aportantes de terreno». Por ser «Prueba», no se avisa a Meta.
+
+## §9 · 2026-11-25 — Videos YA en la página (Byron: «necesito esos videos ya en la página»)
+- Los 9 videos van dentro del sitio: `public/aportantes/videos/<id>.mp4` (720p, H.264 + AAC, `faststart`) y su portada `<id>.jpg`. **7,6 MB en total.**
+  Es una excepción a «sin videos nuevos en git» (#106), pedida por Byron para no esperar a Infraestructura; pesan menos que los de cargotectura.
+- El código los toma por defecto (`BASE_VIDEOS = NEXT_PUBLIC_APORTANTES_VIDEOS_URL || '/aportantes/videos'`). Si Infraestructura los mueve a R2 o Storage,
+  basta poner la variable y, si se quiere, borrar la carpeta: **la orden a Infraestructura pasa a opcional.**
+- Probado en local: el popup carga el video (206 video/mp4) con su portada; el navegador reporta H.264 «probably». Se abren desde las 9 tarjetas de
+  «Todo lo que necesitas saber», «Ver cómo funciona» (fideicomiso), «Levantamos los fondos», los enlaces con «?» del texto, el recorrido y las preguntas.
+- Para regenerarlos: `scripts/videos-aportantes/generar.mjs` y luego la misma compresión (`ffmpeg -vf scale=1280:-2 -crf 27 -movflags +faststart`).

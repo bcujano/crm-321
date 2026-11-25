@@ -121,8 +121,10 @@ export const EXPLICACIONES: Explicacion[] = [
   },
 ]
 
-/** Carpeta pública donde están los videos explicativos (`<id>.mp4`), p. ej. el bucket de Storage. Sin ella, el popup muestra los pasos en texto. */
-export const BASE_VIDEOS = (process.env.NEXT_PUBLIC_APORTANTES_VIDEOS_URL || '').replace(/\/$/, '')
+/** Carpeta pública de los videos explicativos (`<id>.mp4` y su portada `<id>.jpg`). Por defecto, los del propio sitio
+ *  (public/aportantes/videos, 720p, ~7 MB los nueve); si se mueven a Storage o R2, basta poner NEXT_PUBLIC_APORTANTES_VIDEOS_URL. */
+export const BASE_VIDEOS = (process.env.NEXT_PUBLIC_APORTANTES_VIDEOS_URL || '/aportantes/videos').replace(/\/$/, '')
 export const videoDe = (e: Explicacion) => e.video || (BASE_VIDEOS ? `${BASE_VIDEOS}/${e.id}.mp4` : null)
+export const portadaDe = (e: Explicacion) => (e.video ? undefined : `${BASE_VIDEOS}/${e.id}.jpg`)
 
 export const EXPLICACION_POR_ID = Object.fromEntries(EXPLICACIONES.map((e) => [e.id, e])) as Record<string, Explicacion>

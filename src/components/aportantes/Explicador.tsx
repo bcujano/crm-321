@@ -6,7 +6,7 @@
 // Uso: <ProveedorExplicador wa=…> envuelve la página; <Saber id="fideicomiso">fideicomiso</Saber> abre el popup desde el texto.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, CalendarCheck, ChartPie, CircleHelp, Coins, Building2, FileSignature, FileText, HardHat, House, KeyRound, Landmark, Layers, MapPin, Play, Receipt, Ruler, Scale, Search, ShieldCheck, Stamp, User, Video, X, Hourglass, Handshake, type LucideIcon } from 'lucide-react'
-import { EXPLICACION_POR_ID, videoDe, type Icono } from '@/data/aportantes-explicaciones'
+import { EXPLICACION_POR_ID, portadaDe, videoDe, type Icono } from '@/data/aportantes-explicaciones'
 import { bloquearScroll, liberarScroll } from '@/lib/aportantes-scroll'
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
@@ -58,7 +58,7 @@ function Popup({ id, cerrar }: { id: string; cerrar: () => void }) {
         <button type="button" onClick={cerrar} aria-label="Cerrar" className="absolute right-3 top-3 rounded-full p-2.5" style={{ background: 'rgba(232,243,255,.1)' }}><X size={20} /></button>
         <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: '#d4ff3a' }}><Ico size={15} /> {video ? 'Video explicativo' : 'Explicación paso a paso'}</p>
         <h3 className="mt-2 pr-10 text-[26px] sm:text-[36px] uppercase leading-[0.98]" style={{ fontFamily: ANTON }}>{e.titulo}</h3>
-        {video && <video src={video} controls autoPlay playsInline preload="metadata" className="mt-5 aspect-video w-full rounded-[18px] bg-black" />}
+        {video && <video key={video} src={video} poster={portadaDe(e)} controls autoPlay playsInline preload="metadata" className="mt-5 aspect-video w-full rounded-[18px] bg-black" />}
         <ol className={`${video ? 'mt-6' : 'mt-5'} space-y-4`}>
           {e.pasos.map((p, i) => (
             <li key={p.titulo} className="flex gap-4" style={{ animation: `ex-texto .5s ease-out both ${0.08 * i}s` }}>
