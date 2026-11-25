@@ -17,6 +17,13 @@
   (2) volver a `pendiente` (intentos = 0, error_mensaje = null) las piezas en `error` desde el 25-nov 07:00 cuyo error sea «Error validating
   access token», en lote; las de hora ya pasada se reprograman espaciadas, no todas juntas; (3) comprobar que la siguiente sale en verde.
   Informe a dirección.
+- **WhatsApp también:** en Vercel NO existen `INMO_WA_TOKEN` ni `ACADEMY_WA_TOKEN` (Byron, 25-nov), así que `lib/whatsapp-nativo.ts`,
+  `lib/inmo-whatsapp.ts`, `lib/notificar.ts`, `lib/academy/plantillas.ts` y `api/follow-ups/plantillas` usaban el token caído: el WhatsApp
+  que manda el CRM estuvo caído desde el 25-nov. El token nuevo lleva además whatsapp_business_messaging y whatsapp_business_management con
+  las cuentas de WhatsApp asignadas. Comprobar después: envío de una plantilla de prueba al número de Byron y que no queden seguimientos
+  o avisos en error del 25-nov (reintentarlos en lote si el sistema no lo hace solo).
+- **n8n:** «Agente Social 321 - FB & IG V2.0» (`jFCAj3fL3hYvblC7`) tiene tokens de página pegados en 4 nodos (mapa 04 §441) y
+  cualquier credencial de Facebook/WhatsApp hecha con el usuario de Byron: revisar y cambiar con respaldo.
 
 ## 2026-11-25 · Órdenes de dirección general — videos de /aportantes (Byron: «sí a todo»)
 - Subir los 9 MP4 de la landing `/aportantes` a una carpeta pública (R2 o Storage) y poner su URL base en
