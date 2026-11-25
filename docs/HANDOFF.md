@@ -28,6 +28,7 @@
 | Marketing | [`handoff/marketing.md`](handoff/marketing.md) | Reels y estudio local, carruseles, estilos, fábricas, ficha e historial de cada pieza, agenda, «Qué está funcionando», anuncios y respuestas en redes |
 | Sitio web | [`handoff/sitio.md`](handoff/sitio.md) | Sitio de 321, maquetas y panel «Sitio web» del CRM |
 | Cargotectura | [`handoff/cargotectura.md`](handoff/cargotectura.md) | Landing /cargotectura, calculadora, cotización en PDF, embudo y medición |
+| Webs y landings | [`handoff/webs-landings.md`](handoff/webs-landings.md) | Landings y páginas de venta (primera: `/aportantes`, dueños de terreno). Dueña de ellas; las de cargotectura y sitio solo cuando esas áreas se lo piden |
 | Obra y presupuestos | [`handoff/obra-y-presupuestos.md`](handoff/obra-y-presupuestos.md) | APU, presupuestos por cantidades, cotizaciones y propuestas |
 | Agente de WhatsApp | [`handoff/agente-whatsapp.md`](handoff/agente-whatsapp.md) | Agente, supervisor, seguimiento perpetuo y citas |
 | Mercado / Avalúos | [`handoff/mercado-avaluos.md`](handoff/mercado-avaluos.md) | Motor de avalúos y opinión de valor: cálculo, tabla de depreciación, informe, aviso legal y casos de contraste |
