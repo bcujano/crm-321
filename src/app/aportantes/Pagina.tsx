@@ -13,16 +13,16 @@ import Recorrido from '@/components/aportantes/Recorrido'
 import Portada from '@/components/aportantes/Portada'
 import Manifiesto from '@/components/aportantes/Manifiesto'
 
-const C = { pino: '#006434', calendula: '#fcbd1c', cielo: '#a6dfff', brasa: '#dd5000', carbon: '#23212c', papel: '#fdf8ec' }
-const serif = { fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }
-const GIG = { fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }
+const C = { pino: '#5f7a00', calendula: '#d4ff3a', cielo: '#a6dfff', brasa: '#ff5a00', carbon: '#15170f', papel: '#e9e7df', noche: '#07090d', lima: '#d4ff3a' }
+const serif = { fontFamily: 'var(--font-anton), Impact, sans-serif', fontWeight: 400, textTransform: 'uppercase' as const, letterSpacing: '0.005em' }
+const GIG = { fontFamily: 'var(--font-anton), Impact, sans-serif', fontWeight: 400 }
 const WA = () => `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(MENSAJE_APORTANTES)}`
 
 function Boton({ texto, origen, claro = false, className = '' }: { texto: string; origen: string; claro?: boolean; className?: string }) {
   return (
     <a href={WA()} data-origen={origen} target="_blank" rel="noopener noreferrer"
-      className={`ap-boton inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-4 text-[18px] sm:text-[20px] font-normal shadow-[0_10px_30px_rgba(35,33,44,.18)] min-h-[56px] ${className}`}
-      style={claro ? { background: C.papel, color: C.carbon } : { background: C.calendula, color: C.carbon }}>
+      className={`pp-lava ap-boton inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-4 text-[19px] sm:text-[22px] uppercase tracking-[0.04em] min-h-[58px] ${className}`}
+      style={{ fontFamily: 'var(--font-anton), Impact, sans-serif', color: '#140600', ...(claro ? {} : {}) }}>
       {texto} <ArrowRight size={19} />
     </a>
   )
@@ -111,7 +111,7 @@ export default function Pagina() {
     return () => limpiar.forEach((f) => f())
   }, [quieto])
 
-  const titular = 'Tu terreno parado puede ser un proyecto.'.split(' ')
+  const titular = 'Tu terreno botado puede ser un proyecto.'.split(' ')
 
   return (
     <div className="ap321 min-h-screen font-light tracking-[-0.01em]" style={{ background: C.papel, color: C.carbon }}>
@@ -131,7 +131,7 @@ export default function Pagina() {
       <section id="portada" className="px-4 sm:px-8 pt-8 sm:pt-16 pb-16 sm:pb-24 grid gap-10 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-7">
           <p className="text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: C.pino }}>Para dueños de terreno · {requisitos.zonas}</p>
-          <h1 className="mt-4 text-[44px] sm:text-[72px] lg:text-[84px] leading-[0.98] tracking-[-0.035em]" style={serif} aria-label="Tu terreno parado puede ser un proyecto.">
+          <h1 className="mt-4 text-[44px] sm:text-[72px] lg:text-[84px] leading-[0.98] tracking-[-0.035em]" style={serif} aria-label="Tu terreno botado puede ser un proyecto.">
             {titular.map((w, i) => <span key={i} aria-hidden="true" className="hero-letra mr-[0.22em]" style={{ animationDelay: `${0.1 + i * 0.09}s` }}>{w}</span>)}
           </h1>
           <p className="mt-6 text-[22px] sm:text-[28px] leading-[1.2]" style={{ ...serif, color: C.pino }}>Tú pones el terreno. Nosotros, todo lo demás.</p>
@@ -157,7 +157,7 @@ export default function Pagina() {
               {[70, 300, 335].map((x) => <path key={x} d={`M${x} 240 q-2 -14 -6 -22 M${x} 240 q1 -18 2 -28 M${x} 240 q3 -12 8 -20`} stroke="#4a8a3c" strokeWidth="3.5" strokeLinecap="round" fill="none" />)}
             </svg>
           </div>
-          <p className="mt-3 text-[13px] font-normal opacity-60">Ilustración: así puede cambiar un terreno parado. No es un proyecto aprobado.</p>
+          <p className="mt-3 text-[13px] font-normal opacity-60">Ilustración: así puede cambiar un terreno botado. No es un proyecto aprobado.</p>
         </div>
       </section>
 
@@ -166,7 +166,7 @@ export default function Pagina() {
       {/* Franja de palabras que corre */}
       <div className="overflow-hidden border-y py-5" style={{ borderColor: 'rgba(35,33,44,.2)', background: C.carbon, color: C.papel }} aria-hidden="true">
         <div className="cinta flex w-max gap-10 whitespace-nowrap text-[44px] sm:text-[84px] uppercase leading-none tracking-[-0.04em]" style={GIG}>
-          {Array.from({ length: 2 }).flatMap((_, k) => ['Tu terreno', 'Un proyecto', 'Diseño', 'Permisos', 'Obra', 'Ventas', requisitos.zonas, 'Tú participas'].map((t, i) => <span key={`${k}-${i}`} className="flex gap-10">{t}<span style={{ color: C.calendula }}>◆</span></span>))}
+          {Array.from({ length: 2 }).flatMap((_, k) => ['Terreno botado', 'Un proyecto', 'Diseño', 'Permisos', 'Obra', 'Ventas', requisitos.zonas, 'Tú participas'].map((t, i) => <span key={`${k}-${i}`} className="flex gap-10">{t}<span style={{ color: C.calendula }}>◆</span></span>))}
         </div>
       </div>
 
@@ -175,7 +175,7 @@ export default function Pagina() {
       {/* 2 · El problema */}
       <section id="problema" className="px-4 sm:px-8 pt-24 sm:pt-32">
         <p data-entra className="text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: C.pino }}>¿Te suena?</p>
-        <h2 data-entra className="mt-3 uppercase text-[clamp(40px,9vw,116px)] leading-[0.92] tracking-[-0.045em]" style={GIG}>Un terreno parado es dinero quieto.</h2>
+        <h2 data-entra className="mt-3 uppercase text-[clamp(48px,11vw,150px)] leading-[0.92] tracking-[-0.005em]" style={GIG}>Un terreno botado es dinero quieto.</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {SITUACIONES.map(([t, d], i) => (
             <div key={t} data-entra className="rounded-[28px] border p-6 sm:p-8" style={{ borderColor: 'rgba(35,33,44,.2)', background: '#fff', transitionDelay: `${i * 90}ms` }}>
@@ -193,7 +193,7 @@ export default function Pagina() {
       {/* 4 · Qué recibe el dueño: las tres formas de participar */}
       <section id="salidas" className="px-4 sm:px-8 pt-24 sm:pt-32">
         <p data-entra className="text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: C.pino }}>Qué recibes</p>
-        <h2 data-entra className="mt-3 uppercase text-[clamp(40px,9vw,116px)] leading-[0.92] tracking-[-0.045em]" style={GIG}>Tu terreno puede pagarte.</h2>
+        <h2 data-entra className="mt-3 uppercase text-[clamp(48px,11vw,150px)] leading-[0.92] tracking-[-0.005em]" style={GIG}>Tu terreno puede pagarte.</h2>
         <p data-entra className="mt-4 text-[20px] sm:text-[26px] font-normal opacity-80" style={serif}>Tres formas de participar. Se negocian con tu terreno.</p>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {requisitos.salidas.map((s, i) => (
@@ -211,7 +211,7 @@ export default function Pagina() {
 
       {/* 5 · El regalo: la revisión sin costo */}
       <section id="revision" className="px-4 sm:px-8 pt-24 sm:pt-32">
-        <div data-entra className="rounded-[40px] px-6 py-12 sm:px-16 sm:py-20 grid gap-10 lg:grid-cols-12 lg:items-center" style={{ background: C.carbon, color: C.papel }}>
+        <div data-entra className="rounded-[40px] px-6 py-12 sm:px-16 sm:py-20 grid gap-10 lg:grid-cols-12 lg:items-center" style={{ background: C.noche, color: C.papel }}>
           <div className="lg:col-span-7">
             <p className="text-[13px] font-normal uppercase" style={{ color: C.calendula }}>Para empezar, sin costo</p>
             <h2 className="mt-3 text-[34px] sm:text-[52px] leading-[1]" style={serif}>Revisamos tu terreno en una videollamada de {requisitos.revision_minutos} minutos.</h2>
@@ -288,8 +288,8 @@ export default function Pagina() {
 
       {/* 9 · Cierre */}
       <section id="cierre" className="px-4 sm:px-8 pt-24 sm:pt-32 pb-16">
-        <div data-entra className="rounded-[40px] px-6 py-14 sm:px-20 sm:py-24 text-center" style={{ background: C.pino, color: C.papel }}>
-          <h2 className="mx-auto uppercase text-[clamp(38px,8.4vw,108px)] leading-[0.92] tracking-[-0.045em]" style={GIG}>Antes de venderlo barato, mira lo que cabe.</h2>
+        <div data-entra className="rounded-[40px] px-6 py-14 sm:px-20 sm:py-24 text-center" style={{ background: C.noche, color: '#e8f3ff', boxShadow: '0 0 80px rgba(255,90,0,.25)' }}>
+          <h2 className="mx-auto uppercase text-[clamp(44px,10vw,140px)] leading-[0.92] tracking-[-0.005em]" style={GIG}>Antes de venderlo barato, mira lo que cabe.</h2>
           <p className="mx-auto mt-6 max-w-[48ch] text-[17px] sm:text-[19px] leading-[1.5] font-normal opacity-90">Escríbenos por WhatsApp con la ubicación de tu terreno y agendamos tu revisión sin costo.</p>
           <div className="mt-9 flex justify-center"><Boton texto="Quiero mi revisión sin costo" origen="Cierre · Quiero mi revisión" className="w-full sm:w-auto" /></div>
         </div>
@@ -300,9 +300,9 @@ export default function Pagina() {
       </section>
 
       {/* Botón fijo en celular: aparece cuando la portada sale de pantalla y se esconde en el cierre */}
-      <div className={`fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pt-3 sm:hidden transition-transform duration-300 ${fijo && !enPie ? 'translate-y-0' : 'translate-y-full'}`} style={{ background: 'linear-gradient(to top, rgba(253,248,236,.96) 60%, rgba(253,248,236,0))' }} aria-hidden={!(fijo && !enPie)}>
+      <div className={`fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pt-3 sm:hidden transition-transform duration-300 ${fijo && !enPie ? 'translate-y-0' : 'translate-y-full'}`} style={{ background: 'linear-gradient(to top, rgba(233,231,223,.96) 60%, rgba(233,231,223,0))' }} aria-hidden={!(fijo && !enPie)}>
         <a href={WA()} data-origen="Barra fija · Quiero mi revisión" target="_blank" rel="noopener noreferrer" tabIndex={fijo && !enPie ? 0 : -1}
-          className="ap-boton flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-6 text-[18px] font-normal shadow-[0_10px_30px_rgba(35,33,44,.25)]" style={{ background: C.calendula, color: C.carbon }}>
+          className="pp-lava ap-boton flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-6 text-[19px] uppercase tracking-[0.04em]" style={{ fontFamily: 'var(--font-anton), Impact, sans-serif', color: '#140600' }}>
           Quiero mi revisión sin costo <ArrowRight size={19} />
         </a>
       </div>

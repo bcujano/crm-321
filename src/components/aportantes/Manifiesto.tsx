@@ -4,8 +4,8 @@
 // se muestra entera y quieta.
 import { useEffect, useRef, useState } from 'react'
 
-const FRASE = 'Tu terreno no está parado. Está esperando a la persona que lo ponga a trabajar. Esa persona puedes ser tú.'
-const marca = { fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }
+const FRASE = 'Tu terreno no está botado. Está esperando a la persona que lo ponga a trabajar. Esa persona puedes ser tú.'
+const marca = { fontFamily: 'var(--font-anton), Impact, sans-serif', fontWeight: 400 }
 
 export default function Manifiesto() {
   const caja = useRef<HTMLElement>(null)
@@ -28,10 +28,10 @@ export default function Manifiesto() {
   }, [])
   const palabras = FRASE.split(' ')
   const cuerpo = (
-    <p className="mx-auto max-w-[16ch] sm:max-w-[22ch] text-center uppercase leading-[0.95] tracking-[-0.04em] text-[clamp(38px,9.4vw,120px)]" style={marca}>
+    <p className="mx-auto max-w-[18ch] sm:max-w-[26ch] text-center uppercase leading-[1] tracking-[-0.005em] text-[clamp(44px,11vw,150px)]" style={marca}>
       {palabras.map((w, i) => {
         const v = quieto ? 1 : Math.min(1, Math.max(0, (p * 1.15 * palabras.length - i) / 1.2))
-        return <span key={i} className="mr-[0.22em] inline-block" style={{ opacity: 0.14 + 0.86 * v, color: v > 0.95 && i >= palabras.length - 5 ? '#fcbd1c' : undefined, transform: `translateY(${(1 - v) * 14}px)` }}>{w}</span>
+        return <span key={i} className="mr-[0.22em] inline-block" style={{ opacity: 0.14 + 0.86 * v, color: v > 0.95 && i >= palabras.length - 5 ? '#d4ff3a' : undefined, transform: `translateY(${(1 - v) * 14}px)` }}>{w}</span>
       })}
     </p>
   )

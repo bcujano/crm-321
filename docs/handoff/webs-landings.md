@@ -72,3 +72,17 @@ parado. Está esperando a la persona que lo ponga a trabajar. Esa persona puedes
 dinero quieto», «Tu terreno puede pagarte», «Antes de venderlo barato, mira lo que cabe»). Con «reducir movimiento» se muestra la portada quieta.
 Probado a 390 y 1440 px (Playwright, API interceptada): sin errores de consola ni desborde. Capturas: `docs/capturas/aportantes/v2/`.
 **Pendiente de Byron:** «Tu terreno puede pagarte» y «dinero quieto» son frases de aspiración sin cifra; si le parecen fuertes, se cambian en `Pagina.tsx`.
+
+## §3 · 2026-11-25 (noche) — Portada isométrica «lava» y «TERRENO BOTADO» (Byron: «en lugar de parado, terreno botado… más profesional, más elementos… revisa #obra… debe ser vendedor… dale»)
+
+- **Referencia leída en el código** (`pagina/cine/Cinematico.tsx` → sección `obra`; la URL no se pudo abrir desde el entorno): plano isométrico que se arma con
+  el scroll, Anton en mayúsculas, degradado `.pp-lava`, lima `#d4ff3a`, noche `#07090d`, caqui `#e9e7df` con curvas de nivel, etiquetas en mono.
+- **Cambio de palabra:** «PARADO» → **«TERRENO BOTADO.»** en toda la página (portada, manifiesto, titulares, recorrido, metadatos).
+- **Portada v3** (`Portada.tsx`, 820 vh, 5 actos con contador «0N / 05 · ACTO»): isométrico propio (losa del lote con maleza, cerca, monedas de predial que se
+  van → retiros en línea lava → árboles → plataforma y 8 pisos que suben → luces que se encienden y rótulo «321» en el techo → grúa → pila de monedas y
+  monedas que viajan del edificio a «TU PARTE» → la cámara se abre y aparece la ciudad con autos, de día y luego de noche). Etiquetas técnicas con línea
+  guía (LOTE · SIN USO, RETIROS Y NORMA, ESTRUCTURA, OBRA TERMINADA, TU PARTE). Letras Anton gigantes en lava que fluye; «SOCIO.» en lima. Cortes de fondo
+  noche → caqui con curvas de nivel → noche. La primera palabra entra sola al cargar (no arranca vacía).
+- **Resto de la página** en la misma paleta: Anton, botones `.pp-lava`, secciones oscuras en noche, manifiesto con acento lima.
+- Probado a 390 y 1440 px: 0 errores de consola, 0 px de desborde. Capturas: `docs/capturas/aportantes/v3/`. Con «reducir movimiento» queda la portada quieta.
+- Nota: las cifras siguen fuera (sin $ ni %); las monedas son decorativas.

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { EMPRESA, appUrl } from '@/lib/empresa'
-import { bricolage } from '@/fuentes'
+import { bricolage, anton, monoCine, serifCine } from '@/fuentes'
 import Embudo from '@/components/proyectos/Embudo'
 import requisitos from '@/data/aportantes-requisitos.json'
 import { SLUG_APORTANTES } from '@/lib/aportantes-embudo'
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function LayoutAportantes({ children }: { children: React.ReactNode }) {
   return (
-    <div className={bricolage.variable}>
+    <div className={`${bricolage.variable} ${anton.variable} ${monoCine.variable} ${serifCine.variable}`}>
       {children}
       <Embudo
         pixelId={process.env.LANDINGS_PIXEL_ID || process.env.META_PIXEL_ID || null}

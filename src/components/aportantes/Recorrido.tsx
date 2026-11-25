@@ -1,17 +1,17 @@
 'use client'
 
-// «Del terreno parado al proyecto» de /aportantes: la sección se queda fija mientras bajas y cuenta la alianza paso a paso; dentro de cada
+// «Del terreno botado al proyecto» de /aportantes: la sección se queda fija mientras bajas y cuenta la alianza paso a paso; dentro de cada
 // dibujo las cosas se mueven con el scroll (se marca el terreno, se dibuja el plano, las dos piezas se unen, el edificio sube y aparecen las
 // tres formas de participar). Mismo patrón y trazo plano que «Cómo trabajamos» de /cargotectura. Sin cifras en los dibujos.
 // Si el equipo pide «reducir movimiento», es una lista quieta.
 import { useEffect, useRef, useState } from 'react'
 import requisitos from '@/data/aportantes-requisitos.json'
 
-const PINO = '#006434', CARBON = '#23212c', CALENDULA = '#fcbd1c', PAPEL = '#fdf8ec', BRASA = '#dd5000', CIELO = '#a6dfff'
-const serif = { fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }
+const PINO = '#5f7a00', CARBON = '#15170f', CALENDULA = '#d4ff3a', PAPEL = '#e9e7df', BRASA = '#ff5a00', CIELO = '#a6dfff'
+const serif = { fontFamily: 'var(--font-anton), Impact, sans-serif', fontWeight: 400, textTransform: 'uppercase' as const }
 
 const PASOS: [string, string][] = [
-  ['Tu terreno hoy', 'Está parado, paga predial y no te rinde. Vender barato no es la única salida: puede entrar a un proyecto sin que lo regales.'],
+  ['Tu terreno hoy', 'Está botado, paga predial y no te rinde. Vender barato no es la única salida: puede entrar a un proyecto sin que lo regales.'],
   ['Lo revisamos contigo', 'Miramos qué permite construir la normativa en tu terreno y qué proyecto le cabe. Es el primer paso y no te cuesta.'],
   ['Nos asociamos', 'Tú pones el terreno; 321 pone el resto. Cómo se reparte se define por escrito y con los números de tu lote, antes de firmar.'],
   ['321 diseña, tramita y construye', 'Diseño, permisos, obra y ventas del proyecto corren por nuestra cuenta. Tú no manejas la obra.'],
@@ -183,7 +183,7 @@ export default function Recorrido() {
   if (quieto) {
     return (
       <section id="como-funciona" className="px-4 sm:px-8 pt-24 sm:pt-32" aria-label="Cómo funciona la alianza">
-        <h2 className="text-[38px] sm:text-[56px] leading-[1] tracking-[-0.03em]" style={serif}>Del terreno parado al proyecto</h2>
+        <h2 className="text-[38px] sm:text-[56px] leading-[1] tracking-[-0.03em]" style={serif}>Del terreno botado al proyecto</h2>
         <ol className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           {PASOS.map(([t, d], k) => (
             <li key={t} className="border-t pt-5" style={{ borderColor: 'rgba(35,33,44,.25)' }}>
@@ -201,7 +201,7 @@ export default function Recorrido() {
     <section id="como-funciona" ref={caja} className="relative mt-24 sm:mt-32" style={{ height: `${PASOS.length * 120 + 40}vh` }} aria-label="Cómo funciona la alianza">
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden px-4 sm:px-8 py-8">
         <div className="flex items-end justify-between gap-6">
-          <h2 className="text-[30px] sm:text-[52px] leading-[1] tracking-[-0.03em]" style={serif}>Del terreno parado al proyecto</h2>
+          <h2 className="text-[30px] sm:text-[52px] leading-[1] tracking-[-0.03em]" style={serif}>Del terreno botado al proyecto</h2>
           <p className="shrink-0 text-[13px] sm:text-[14px] font-normal uppercase opacity-70">Paso {paso + 1} de {PASOS.length}</p>
         </div>
         <div className="relative mt-5 h-[3px] w-full" style={{ background: 'rgba(35,33,44,.12)' }}>
