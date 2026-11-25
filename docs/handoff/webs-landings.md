@@ -86,3 +86,40 @@ Probado a 390 y 1440 px (Playwright, API interceptada): sin errores de consola n
 - **Resto de la página** en la misma paleta: Anton, botones `.pp-lava`, secciones oscuras en noche, manifiesto con acento lima.
 - Probado a 390 y 1440 px: 0 errores de consola, 0 px de desborde. Capturas: `docs/capturas/aportantes/v3/`. Con «reducir movimiento» queda la portada quieta.
 - Nota: las cifras siguen fuera (sin $ ni %); las monedas son decorativas.
+
+## §4 · 2026-11-25 (noche, 2) — Página informativa «a prueba de tontos», precalificación con el catastro y primer video (Byron)
+
+**Pedido de Byron:** textos («¿TERRENO BOTADO?», «¿Y SI TRABAJARA PARA TI?»), que no se pierdan los textos sobre la animación, fideicomiso desde el principio,
+«un terreno botado es dinero perdido», la sección de 5 pasos con menos vacío, que la página explique TODO con popups animados (la reunión será solo para firmar),
+videos con HyperFrames/Remotion, precalificar el terreno automáticamente con la consulta de predios del CRM (siempre registrar), sección CBR. Byron con fotos de obra,
+y que la página venda el aporte para que él solo cierre.
+
+**Hecho (en `main`):**
+- **Portada:** «¿TERRENO BOTADO?» y «¿Y SI TRABAJARA PARA TI?»; velo detrás de las letras y líneas de apoyo en cápsula oscura (legibles sobre el edificio y la ciudad);
+  «Con fideicomiso» fijo en la cabecera y en el cierre («Todo, dentro de un fideicomiso»). El botón final y todos los botones principales llevan a la precalificación (`#califica`).
+- **Estructura de venta** (`Pagina.tsx`): portada → manifiesto → «Un terreno botado es dinero perdido» → **«Tu aporte va dentro de un fideicomiso»** (franja grande con popup) →
+  **vender / construir solo / aportar** (comparación sin cifras y con su «qué cuidar») → recorrido de 5 pasos (ahora con «Qué pasa / Tú haces» y enlace a su explicación) →
+  **«Todo lo que necesitas saber»** (8 tarjetas con animación) → **CBR. Byron Cujano** (retrato + 3 fotos de obra de `public/pagina/byroncujano/`) → «La reunión es solo para firmar» (5 pasos) →
+  **precalificación** → 15 preguntas (con enlaces que abren su explicación) → cierre.
+- **Popups animados** (`components/aportantes/Explicador.tsx` + datos en `src/data/aportantes-explicaciones.ts`): motor de escenas (actores que se mueven y se conectan, avance solo,
+  pausa, anterior/siguiente, flechas del teclado, Esc). 8 explicaciones: fideicomiso, cómo recibes tu parte, quién pone qué, qué se puede construir, papeles, camino a la firma,
+  dónde está el número de predio, terreno con construcción. `<Saber id="…">` abre cualquiera desde el texto. Si una trae `video`, se ve el video.
+- **Precalificación automática** (`components/aportantes/Precalifica.tsx` → `POST /api/publico/aportantes/precalificar`): consulta el catastro del Municipio con la misma herramienta del CRM
+  (`consultarPredio`, $0, sin IA), precalifica (`lib/aportantes-precalificacion.ts`) y **siempre registra al dueño en el CRM** (`lib/aportantes-lead.ts`: nº de predio/clave, lo que escribió,
+  coordenadas, parroquia, tamaño, zonificación, pisos, uso, veredicto y motivos en Notas «Campo: valor»; Actividad con el detalle; temperatura caliente/tibio/fría; Lead o LeadCalificado a Meta por CAPI).
+  **Califica** → botón «Agendar por WhatsApp» (reunión, videollamada o visita). **En revisión** (falta dato, no se ubicó, uso rural o riesgos) → lo mira el equipo, sin botón de reunión.
+  **No califica** → motivo claro, sin reunión. Al visitante nunca le llega propietario ni avalúo. Umbrales en `src/data/aportantes-requisitos.json` → `precalificacion`.
+- **Prueba controlada del registro** (sin base real, no hay llaves aquí): `src/app/api/publico/aportantes/aportantes.test.ts` (7 pruebas) + `aportantes-precalificacion.test.ts` (8): comprueban qué se manda a
+  registrar (predio, coordenadas, veredicto, temperatura), que no-califica y revisión igual se registran, que sin consentimiento no se registra nada y que no se filtra propietario/avalúo. Suite completa: 927 pruebas ok
+  (la única suite que falla es `estimacion.test.ts` por el paquete `xlsx`, que este entorno no puede descargar).
+- **Primer video** (`scripts/videos-aportantes/fideicomiso/`, HyperFrames): 42 s, 1920×1080, `check` 0 errores, renderizado (2,6 MB). Ver `scripts/videos-aportantes/LEEME.md`. **Los MP4 no van a git.**
+- Capturas: `docs/capturas/aportantes/v4/`. Probado a 390 y 1440 px: 0 errores de consola, 0 px de desborde, los 3 veredictos con API simulada.
+
+**Para dirección** (lo que falta; todo con mi recomendación)
+1. **Prueba con la base real:** pedir a una persona con llaves (`.env.local`) que corra el servidor local y envíe la precalificación con nombre «Prueba …» y un número de predio real; el lead debe aparecer con las notas de arriba. Recomiendo hacerlo antes de publicar.
+2. **Regla de «apto»:** m² mínimo 600 y zona (de Byron) más **pisos permitidos ≥ 2 (propuesta mía, sin confirmar)**; sin dato del catastro nunca se rechaza. Confirmar el 2.
+3. **Seguimiento automático de los «no califica»:** hoy todo lead nuevo entra a la secuencia automática de seguimiento; los fríos (no califica) también. Decidir si se excluyen.
+4. **Textos legales del fideicomiso** (popup y franja): explicación general y siempre «lo revisa tu abogado». Falta que Byron los confirme con su abogado, y también la lista de papeles (escrituras, certificado de gravámenes, predial al día, cédulas) y «propuesta por escrito / revisión de abogado» como pasos del proceso.
+5. **Fotos de Byron:** uso el retrato de la calle y tres fotos de obra; confirmar cuáles quiere y los pies de foto.
+6. **Videos:** falta subir los MP4 a Storage (necesita llaves) y renderizar los otros 7 (misma plantilla). Mientras tanto los popups muestran la animación propia. Voz: no se puso (regla de Byron: nada de locución de robot).
+7. **Publicar `/aportantes`:** sigue sin enlazar y con `noindex`; falta el «dale» de Byron.

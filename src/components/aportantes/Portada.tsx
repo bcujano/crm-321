@@ -56,7 +56,7 @@ function Gigante({ lineas, p, a, b, c, d, color = 'lava' }: { lineas: string[]; 
 
 function Apoyo({ p, a, b, c, d, children, mono = false }: { p: number; a: number; b: number; c?: number; d?: number; children: React.ReactNode; mono?: boolean }) {
   const v = tramo(p, a, b) * (1 - (c !== undefined && d !== undefined ? tramo(p, c, d) : 0))
-  return <p className={`absolute inset-x-0 -bottom-[3svh] mx-auto max-w-[36ch] px-6 text-center leading-[1.3] ${mono ? 'text-[12px] sm:text-[14px] uppercase tracking-[0.16em]' : 'text-[17px] sm:text-[22px]'}`} style={{ opacity: v, transform: `translateY(${(1 - v) * 16}px)`, fontFamily: mono ? MONO : undefined, fontWeight: mono ? 500 : 400 }}>{children}</p>
+  return <div className="absolute inset-x-0 -bottom-[4svh] flex justify-center px-4" style={{ opacity: v, transform: `translateY(${(1 - v) * 16}px)` }}><p className={`max-w-[40ch] rounded-full px-5 py-2.5 text-center leading-[1.3] ${mono ? 'text-[11px] sm:text-[13px] uppercase tracking-[0.14em]' : 'text-[16px] sm:text-[20px]'}`} style={{ fontFamily: mono ? MONO : undefined, fontWeight: mono ? 600 : 500, background: 'rgba(7,9,13,.88)', color: '#e8f3ff', border: '1px solid rgba(255,90,0,.5)', backdropFilter: 'blur(6px)' }}>{children}</p></div>
 }
 
 // ───────── Isométrico ─────────
@@ -201,7 +201,7 @@ function Escena({ p, oscuro }: { p: number; oscuro: boolean }) {
 
 const ACTOS = ['EL DOLOR', 'EL GIRO', 'LA OBRA', 'EL LOGRO', 'EL CIERRE']
 
-export default function Portada({ wa }: { wa: string }) {
+export default function Portada() {
   const caja = useRef<HTMLElement>(null)
   const [p, setP] = useState(0)
   // Al cargar, la primera palabra entra sola (sin tocar el scroll), así la portada nunca arranca vacía.
@@ -239,7 +239,7 @@ export default function Portada({ wa }: { wa: string }) {
   const fin = tramo(p, 0.9, 0.97)
   const verTopo = tramo(p, 0.38, 0.44) * (1 - tramo(p, 0.76, 0.82))
   return (
-    <section id="portada" ref={caja} className="relative h-[820vh]" aria-label="Tu terreno botado puede ser un proyecto">
+    <section id="portada" ref={caja} className="relative h-[820vh]" aria-label="¿Terreno botado? Tu terreno puede ser un proyecto">
       <h1 className="sr-only">Tu terreno botado puede ser un proyecto. Tú pones el terreno. Nosotros, todo lo demás.</h1>
       <div className="sticky top-0 h-[100svh] overflow-hidden" style={{ background: mezclar(FONDO_P, p), color: mezclar(TEXTO_P, p) }}>
         <svg aria-hidden viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" style={{ opacity: verTopo }}>
@@ -247,26 +247,30 @@ export default function Portada({ wa }: { wa: string }) {
         </svg>
         <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 sm:px-8 py-4">
           <span className="text-[26px] leading-none" style={{ fontFamily: ANTON }}>{EMPRESA.marca}</span>
-          <a href="#como-funciona" className="text-[12px] uppercase tracking-[0.16em] underline underline-offset-4" style={{ fontFamily: MONO }}>Cómo funciona</a>
+          <span className="flex items-center gap-3"><a href="#fideicomiso" className="rounded-full border px-3 py-1.5 text-[10px] sm:text-[12px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, borderColor: 'currentColor' }}>Con fideicomiso</a><a href="#como-funciona" className="hidden sm:inline text-[12px] uppercase tracking-[0.16em] underline underline-offset-4" style={{ fontFamily: MONO }}>Cómo funciona</a></span>
         </header>
         <Escena p={p} oscuro={oscuro} />
+        {/* Velo: las letras siempre se leen, aunque el edificio y la ciudad suban por detrás */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[62svh]" style={{ background: `linear-gradient(to bottom, ${mezclar(FONDO_P, p)} 0%, ${mezclar(FONDO_P, p)} 55%, transparent 100%)` }} />
         {/* Zona de letras */}
         <div className="pointer-events-none absolute inset-x-0 top-[11svh] h-[40svh] sm:top-[8svh] sm:h-[48svh]">
-          <Gigante lineas={['TERRENO', 'BOTADO.']} p={pI} a={0.01} b={0.1} c={0.17} d={0.23} />
+          <Gigante lineas={['¿TERRENO', 'BOTADO?']} p={pI} a={0.01} b={0.1} c={0.17} d={0.23} />
           <Apoyo p={pI} a={0.08} b={0.13} c={0.15} d={0.2}>Años pagando predial por un lote vacío.</Apoyo>
-          <Gigante lineas={['¿Y SI', 'TRABAJARA?']} p={p} a={0.23} b={0.31} c={0.36} d={0.41} />
+          <Gigante lineas={['¿Y SI TRABAJARA', 'PARA TI?']} p={p} a={0.23} b={0.31} c={0.36} d={0.41} />
           <Gigante lineas={['PROYECTO']} p={p} a={0.42} b={0.5} c={0.57} d={0.61} color="texto" />
           <Apoyo p={p} a={0.49} b={0.53} c={0.56} d={0.6} mono>321 lo diseña · lo tramita · lo construye</Apoyo>
           <Gigante lineas={['TU PARTE.']} p={p} a={0.62} b={0.7} c={0.76} d={0.8} />
-          <Apoyo p={p} a={0.68} b={0.73} c={0.75} d={0.79} mono>Unidades · porcentaje de ventas · o las dos</Apoyo>
+          <Apoyo p={p} a={0.68} b={0.73} c={0.76} d={0.8} mono>Unidades · % de ventas · o las dos · siempre con fideicomiso</Apoyo>
           <Gigante lineas={['SOCIO.']} p={p} a={0.82} b={0.9} color="lima" />
-          <p className="absolute inset-x-0 bottom-0 mx-auto max-w-[28ch] px-6 text-center text-[20px] sm:text-[28px] leading-[1.2]" style={{ opacity: tramo(p, 0.88, 0.94), textShadow: '0 2px 14px #07090d, 0 0 30px #07090d', fontFamily: 'var(--font-serif-cine), var(--font-newsreader), Georgia, serif' }}>Tú pones el terreno. Nosotros, todo lo demás.</p>
+          <div className="absolute inset-x-0 -bottom-[4svh] flex justify-center px-4" style={{ opacity: tramo(p, 0.88, 0.94) }}>
+            <p className="max-w-[34ch] rounded-[22px] px-5 py-3 text-center text-[17px] sm:text-[22px] leading-[1.25]" style={{ fontFamily: 'var(--font-serif-cine), var(--font-newsreader), Georgia, serif', background: 'rgba(7,9,13,.88)', border: '1px solid rgba(255,90,0,.5)', color: '#e8f3ff', backdropFilter: 'blur(6px)' }}>Tú pones el terreno. Nosotros, todo lo demás. Todo, dentro de un fideicomiso.</p>
+          </div>
         </div>
         {/* Llamado final */}
         <div className="absolute inset-x-0 bottom-[3svh] z-10 flex flex-col items-center gap-2 px-4" style={{ opacity: fin, transform: `translateY(${(1 - fin) * 24}px)`, pointerEvents: fin > 0.6 ? 'auto' : 'none' }}>
-          <a href={wa} data-origen="Portada · Quiero mi revisión" target="_blank" rel="noopener noreferrer" tabIndex={fin > 0.6 ? 0 : -1}
+          <a href="#califica" tabIndex={fin > 0.6 ? 0 : -1}
             className="pp-lava ap-boton inline-flex min-h-[60px] items-center justify-center gap-2.5 rounded-full px-8 py-4 text-[18px] sm:text-[22px] uppercase tracking-[0.04em]" style={{ fontFamily: ANTON, color: '#140600' }}>
-            Quiero mi revisión sin costo <ArrowRight size={20} />
+            Revisar mi terreno <ArrowRight size={20} />
           </a>
         </div>
         {/* Acto y avance */}

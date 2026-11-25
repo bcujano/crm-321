@@ -6,6 +6,7 @@
 // Si el equipo pide «reducir movimiento», es una lista quieta.
 import { useEffect, useRef, useState } from 'react'
 import requisitos from '@/data/aportantes-requisitos.json'
+import { Saber } from './Explicador'
 
 const PINO = '#5f7a00', CARBON = '#15170f', CALENDULA = '#d4ff3a', PAPEL = '#e9e7df', BRASA = '#ff5a00', CIELO = '#a6dfff'
 const serif = { fontFamily: 'var(--font-anton), Impact, sans-serif', fontWeight: 400, textTransform: 'uppercase' as const }
@@ -16,6 +17,15 @@ const PASOS: [string, string][] = [
   ['Nos asociamos', 'Tú pones el terreno; 321 pone el resto. Cómo se reparte se define por escrito y con los números de tu lote, antes de firmar.'],
   ['321 diseña, tramita y construye', 'Diseño, permisos, obra y ventas del proyecto corren por nuestra cuenta. Tú no manejas la obra.'],
   ['Tú participas de lo que se logra', 'Según lo que acordemos: unidades terminadas, un porcentaje de las ventas o una mezcla de las dos.'],
+]
+
+/** Por paso: qué pasa, qué haces tú y qué explicación animada abre. */
+const DETALLES: { pasa: string; haces: string; saber: string; saberTexto: string }[] = [
+  { pasa: 'Estás pagando predial por un lote que no produce.', haces: 'Nada todavía: solo escribe el número de predio en la precalificación.', saber: 'predio', saberTexto: 'Dónde encuentro mi número de predio' },
+  { pasa: 'Consultamos los datos del Municipio: tamaño, zonificación y pisos permitidos.', haces: 'Una videollamada de 20 minutos, sin costo.', saber: 'normativa', saberTexto: 'Qué se puede construir en mi terreno' },
+  { pasa: 'Se acuerda cómo recibes tu parte: unidades, porcentaje de ventas o las dos.', haces: 'Lees la propuesta por escrito, con tu abogado.', saber: 'reparto', saberTexto: 'Las tres formas de recibir mi parte' },
+  { pasa: '321 diseña, tramita los permisos, construye y vende, dentro del fideicomiso.', haces: 'No manejas la obra.', saber: 'quien', saberTexto: 'Quién pone qué' },
+  { pasa: 'El fideicomiso entrega a cada parte lo acordado.', haces: 'Recibes tu parte, según lo firmado.', saber: 'fideicomiso', saberTexto: 'Cómo me protege el fideicomiso' },
 ]
 
 const lim = (v: number) => Math.min(1, Math.max(0, v))
@@ -190,6 +200,7 @@ export default function Recorrido() {
               <span className="text-[13px] font-normal uppercase">Paso {k + 1}</span>
               <h3 className="mt-3 text-[28px] leading-[1.05]" style={serif}>{t}</h3>
               <p className="mt-3 text-[16px] leading-[1.45] font-normal opacity-80">{d}</p>
+              <p className="mt-2 text-[14px] font-normal opacity-80"><b>Qué pasa:</b> {DETALLES[k].pasa} <b>Tú haces:</b> {DETALLES[k].haces}</p>
             </li>
           ))}
         </ol>
@@ -211,21 +222,23 @@ export default function Recorrido() {
               style={{ left: `${(k / (PASOS.length - 1)) * 100}%`, borderColor: CARBON, background: k <= paso ? CALENDULA : PAPEL }} />
           ))}
         </div>
-        <div className="mt-6 grid min-h-0 flex-1 content-center gap-5 lg:grid-cols-12 lg:items-center">
-          <div className="min-h-0 lg:col-span-7 overflow-hidden rounded-[56px_4px_4px_4px] bg-white max-h-[40vh] lg:max-h-[60vh] aspect-[4/3] w-full max-w-[720px]" aria-label={rotulo}>
+        <div className="mt-5 grid min-h-0 flex-1 content-center gap-5 lg:grid-cols-12 lg:items-center">
+          <div className="min-h-0 overflow-hidden rounded-[56px_4px_4px_4px] bg-white max-h-[34vh] lg:max-h-[68vh] aspect-[4/3] w-full lg:col-span-6" aria-label={rotulo}>
             <Dibujo k={paso} p={local} />
           </div>
-          <div className="lg:col-span-5">
-            <p className="text-[13px] font-normal uppercase opacity-70">Paso {paso + 1}</p>
-            <h3 key={paso} className="mt-2 text-[30px] sm:text-[46px] leading-[1.02] animate-[ap321-sube_.5s_ease-out]" style={serif}>{PASOS[paso][0]}</h3>
-            <p className="mt-3 max-w-md text-[16px] sm:text-[17px] leading-[1.45] font-normal opacity-80">{PASOS[paso][1]}</p>
-            <ol className="mt-6 hidden sm:block space-y-1.5 text-[15px] font-normal">
-              {PASOS.map(([t], k) => (
-                <li key={t} className="flex items-center gap-3 transition-opacity duration-300" style={{ opacity: k === paso ? 1 : 0.4 }}>
-                  <span className="h-2 w-2 rounded-full" style={{ background: k === paso ? PINO : CARBON }} />{t}
-                </li>
+          <div className="lg:col-span-6">
+            <p className="text-[12px] uppercase tracking-[0.16em] opacity-70" style={{ fontFamily: 'var(--font-mono-cine), ui-monospace, monospace' }}>Paso {paso + 1}</p>
+            <h3 key={paso} className="mt-1 text-[32px] sm:text-[56px] leading-[0.98] animate-[ap321-sube_.5s_ease-out]" style={serif}>{PASOS[paso][0]}</h3>
+            <p className="mt-3 max-w-[52ch] text-[16px] sm:text-[18px] leading-[1.45] font-normal opacity-85">{PASOS[paso][1]}</p>
+            <dl key={`d${paso}`} className="mt-4 grid gap-2.5 animate-[ap321-sube_.6s_ease-out] sm:grid-cols-2">
+              {[['Qué pasa', DETALLES[paso].pasa], ['Tú haces', DETALLES[paso].haces]].map(([k, v]) => (
+                <div key={k} className="rounded-[16px] border p-3.5" style={{ borderColor: 'rgba(21,23,15,.2)', background: 'rgba(255,255,255,.6)' }}>
+                  <dt className="text-[11px] uppercase tracking-[0.16em]" style={{ fontFamily: 'var(--font-mono-cine), ui-monospace, monospace', color: PINO }}>{k}</dt>
+                  <dd className="mt-1 text-[15px] leading-[1.4] font-normal">{v}</dd>
+                </div>
               ))}
-            </ol>
+            </dl>
+            <p className="mt-3 text-[15px]"><Saber id={DETALLES[paso].saber}>{DETALLES[paso].saberTexto}</Saber></p>
           </div>
         </div>
       </div>

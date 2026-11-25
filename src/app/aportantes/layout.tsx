@@ -5,8 +5,8 @@ import Embudo from '@/components/proyectos/Embudo'
 import requisitos from '@/data/aportantes-requisitos.json'
 import { SLUG_APORTANTES } from '@/lib/aportantes-embudo'
 
-const titulo = `Aporta tu terreno a un proyecto · ${EMPRESA.nombre}`
-const descripcion = `¿Tu terreno en ${requisitos.zonas} está parado? Antes de venderlo barato, revisa con nosotros qué se puede construir ahí y cómo te asocias. Sin costo.`
+const titulo = `¿Terreno botado? Aporta tu terreno a un proyecto · ${EMPRESA.nombre}`
+const descripcion = `¿Tu terreno en ${requisitos.zonas} está botado? Aporta tu terreno a un proyecto de 321, dentro de un fideicomiso, y mira si califica en segundos.`
 const url = `${appUrl()}/aportantes`
 
 // Hasta que Byron dé el «dale» la página no se indexa (se quita `robots` al publicarla, ver docs/handoff/webs-landings.md).
