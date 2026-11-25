@@ -4,7 +4,7 @@
 > Cargotectura (`/cargotectura`) y el sitio de 321 tienen su propia área: solo se tocan cuando esa área lo pide.
 > Reporta a dirección general (`handoff/direccion-general.md`). Regla 12 de `CLAUDE.md`: no se le pregunta nada a Byron.
 
-## §1 · 2026-11-25 — Landing de aportantes de terreno (`/aportantes`) · EN CONSTRUCCIÓN
+## §1 · 2026-11-25 — Landing de aportantes de terreno (`/aportantes`) · LISTA PARA REVISIÓN (no publicada)
 
 Encargo de Byron: «quiero empezar por una landing para aportantes de terreno. Debe ser scrolljourney tipo /cargotectura».
 
@@ -24,3 +24,33 @@ Encargo de Byron: «quiero empezar por una landing para aportantes de terreno. D
 vez de copiarlo. El endpoint de aportantes es propio (`/api/publico/aportantes`) porque las notas, la clasificación y el evento son otros.
 
 **Para dirección** (lo que falta aprobar; se completa al cerrar el tramo)
+
+## Entregado (2026-11-25)
+- **Ruta `/aportantes`** (`src/app/aportantes/`: `layout.tsx` con metadatos y `<Embudo>`, `page.tsx`, `Pagina.tsx`; recorrido por scroll en
+  `src/components/aportantes/Recorrido.tsx`). Pública (`AppShell.tsx`), **sin enlazar y con `robots: noindex`** en el `layout.tsx` hasta el «dale»
+  (al publicar: quitar `robots`, agregar al `sitemap.ts` y enlazar). Los anuncios actuales siguen yendo a WhatsApp; para mandarlos a la landing
+  usar `?utm_source=...&utm_campaign=...&utm_content=<código de pieza o id de anuncio>`.
+- **Secciones:** portada (promesa + CTA) → «¿Te suena?» (3 situaciones) → recorrido pegado de 5 pasos que avanza con el scroll (terreno hoy, revisión,
+  alianza, 321 construye, tres formas de participar) → qué recibe el dueño (tres salidas, sin cifras) → la revisión sin costo (videollamada de 20 min) →
+  «¿Tu terreno califica?» (sí / todavía no) → obras reales de 321 con enlace verificable (La Aldea, Gas Plaza: de `galeria-proyectos.json`) y
+  datos de Byron (de `EMPRESA`) → 7 preguntas frecuentes (con JSON-LD) → cierre. Botón fijo en celular (se esconde en el recorrido y el cierre).
+- **Datos, no código:** requisitos (600 m², Quito y los valles, escrituras, 20 min, tres salidas) en `src/data/aportantes-requisitos.json` con su fuente.
+- **Captación:** `Embudo` generalizado con props (por defecto sigue idéntico para cargotectura); campos opcionales «dónde está» y «m²». Endpoint propio
+  `POST /api/publico/aportantes` (lead por teléfono, `servicio_detalle` «Aportante de terreno…» que el clasificador manda a `aporte_terreno`, notas
+  «Campo: valor», `anuncio_id`/pieza por UTM, Lead por CAPI con el `event_id` del Pixel; contactos de prueba no avisan a Meta). Mensaje de WhatsApp:
+  «Hola, POTENCIAL». Medición: slug `aportantes` en `PAGINAS_MEDIDAS` (`/api/pagina/medicion?slug=aportantes`). Pixel: el mismo de landings.
+- **Probado:** `tsc` sin errores propios; servidor local + Playwright a 390 px (x2) y 1440 px: 5 pasos del recorrido avanzan, 0 px de desborde,
+  consola sin errores, formulario envía `{mensaje:"Hola, POTENCIAL", config:{zona,m2}, utm…}` (API interceptada: no se creó ninguna persona, regla J).
+  Capturas en `docs/capturas/aportantes/`. **No pude correr `next build`**: el entorno bloquea la descarga de `xlsx` (cdn.sheetjs.com); lo corre la revisión automática.
+- **No probado contra la base real** (sin llaves): la ruta `/api/publico/aportantes` compila pero su escritura al CRM debe verse con una prueba
+  controlada (nombre «prueba») en un entorno con llaves.
+- Duplicación aceptada: el endpoint copia el patrón del de cargotectura (notas y clasificación distintas); si aparece una tercera landing, extraer un manejador común.
+
+## Para dirección
+1. **«Dale» para publicar `/aportantes`** (hoy sin enlazar y noindex). Recomendación: Sí, tras mirar las capturas.
+2. **Frase del fideicomiso:** no se usó. La página dice que cómo queda protegido el aporte «se define por escrito» y que puede revisarlo su abogado.
+   Si Byron confirma «siempre con fideicomiso» (lo dijo para las tres salidas el 12-nov), se agrega a las preguntas.
+3. **Revisión en Quito vs. valles:** la página dice que en Quito se revisa con la normativa del Municipio y en los valles «lo conversamos en la llamada». Confirmar.
+4. **Videollamada de 20 min** y «sin costo»: tomados del encargo y de la oferta POTENCIAL; confirmar que la oferta está aprobada en Líneas y ofertas.
+5. **Fotos de terrenos:** hoy solo hay ilustraciones y obras de 321 (no las de aportantes). Si Byron quiere fotos de terreno/Byron en la portada, hay que sacarlas del banco de material.
+6. **Anuncios:** decidir si la pauta de $2/día pasa a mandar a la landing (ADS) o sigue directo a WhatsApp; la landing ya acepta UTM.

@@ -1,0 +1,13 @@
+{
+  "_fuente": "Byron, 2026-11-12 (docs/handoff/anuncios-aportantes.md §2): «zonas: quito y valles», «tamaño mínimo: 600m2», «aportante calificado además debe decir el precio deseado por su terreno», «321 gestiona todo», «tres salidas para dueños». Otra empresa cambia este archivo, no el código.",
+  "m2_minimo": 600,
+  "zonas": "Quito y los valles",
+  "valles": ["Cumbayá", "Tumbaco", "Puembo", "Los Chillos"],
+  "escrituras": "a tu nombre y al día",
+  "revision_minutos": 20,
+  "salidas": [
+    { "clave": "unidades", "titulo": "Unidades terminadas", "texto": "Recibes parte del proyecto ya construido." },
+    { "clave": "porcentaje", "titulo": "Un porcentaje de las ventas", "texto": "Participas de lo que se vende." },
+    { "clave": "mixto", "titulo": "Las dos cosas", "texto": "Una parte en unidades y otra en porcentaje." }
+  ]
+}
