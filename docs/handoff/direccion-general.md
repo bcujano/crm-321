@@ -50,6 +50,16 @@ informes de 30-nov.
 
 ---
 
+## 2026-11-25 — /aportantes publicada; Byron: «sí a todo»
+- Landing https://crm.321archlab.com/aportantes publicada (sesión «Webs y landings», `main` 9673702).
+- Decisiones de Byron: riesgo municipal solo se anota y el lote califica; umbral ≥ 2 pisos; voz de los videos aprobada; la frase
+  «tú no pones el dinero de la construcción» la revisa su abogado antes de pautar a la landing; creativos de aportantes a 200 m² (orden a
+  ADS, sin tocar la prueba al 1-dic); videos a R2/Storage + `NEXT_PUBLIC_APORTANTES_VIDEOS_URL` (orden a Infraestructura).
+- Tarea del 28-nov que apaga Black Friday: dentro del «sí a todo» → **se deja correr**.
+- Falta: prueba real del registro (Byron llena la landing con «Prueba…»; Webs y landings verifica y borra).
+
+---
+
 ## 2026-11-24 (2) — Respuestas de Byron a la lista de dirección
 1. Pagar Meta y reanudar: **No** (los seguimientos siguen retenidos; Byron no paga hoy).
 2. Comisión de aliados: **3 % del contrato firmado, IVA incluido** (el cálculo es sobre el total con IVA). Comercial ajusta la propuesta

@@ -5,6 +5,13 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## Órdenes de dirección general (2026-11-25) — aportantes: 200 m², no 600 (Byron: «sí a todo»)
+- La landing `/aportantes` (publicada) pide **mínimo 200 m²**. Los creativos de pauta de aportantes siguen diciendo 600 m²: se rehacen
+  con 200 m² y se dejan listos para cambiar.
+- **No se toca la prueba que corre hasta el 1-dic** (campaña `120249393045230408`). En el corte del 1-dic se decide con datos si la
+  pauta sigue a WhatsApp o pasa a la landing; la frase «tú no pones el dinero de la construcción» la revisa el abogado antes de pautar hacia ella.
+- Informe a dirección en este archivo (sección nueva arriba).
+
 ## Órdenes del plan estratégico (2026-11-23) — LEER al arrancar
 > De la revisión del lunes (`plan-estrategico.md` §«2026-11-23 (lunes)»). No cambian el presupuesto ni la cuenta. **Nada se arma
 > encendido ni se gasta sin el «dale» expreso de Byron**, que pide dirección general (regla 12).

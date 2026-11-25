@@ -5,6 +5,13 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-25 · Órdenes de dirección general — videos de /aportantes (Byron: «sí a todo»)
+- Subir los 9 MP4 de la landing `/aportantes` a una carpeta pública (R2 o Storage) y poner su URL base en
+  `NEXT_PUBLIC_APORTANTES_VIDEOS_URL` (Vercel, Production); la landing lee `<url>/<id>.mp4` con los id de
+  `src/data/aportantes-explicaciones.ts` (fideicomiso, reparto, quien, fondos, normativa, papeles, camino, predio, construccion).
+  Detalle: `scripts/videos-aportantes/LEEME.md` y `docs/handoff/webs-landings.md`. Los MP4 los tiene Byron (se los manda la sesión
+  «Webs y landings»); no van a git. Después: redesplegar y comprobar que un popup reproduce su video. Informe a dirección.
+
 ## 2026-11-24 · TikTok por Zernio (M4) y reinicio del estudio desde el CRM
 
 - **M4 · TikTok por Zernio** (Byron eligió Zernio el 2026-11-24): `lib/zernio.ts` + publicador `/api/post-pro/schedule`. Un reel sale
