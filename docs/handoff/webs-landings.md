@@ -123,3 +123,6 @@ y que la página venda el aporte para que él solo cierre.
 5. **Fotos de Byron:** uso el retrato de la calle y tres fotos de obra; confirmar cuáles quiere y los pies de foto.
 6. **Videos:** falta subir los MP4 a Storage (necesita llaves) y renderizar los otros 7 (misma plantilla). Mientras tanto los popups muestran la animación propia. Voz: no se puso (regla de Byron: nada de locución de robot).
 7. **Publicar `/aportantes`:** sigue sin enlazar y con `noindex`; falta el «dale» de Byron.
+
+## §5 · 2026-11-25 — PUBLICADA con el «dale» de Byron
+`/aportantes` sin `noindex` y en el sitemap. URL: https://crm.321archlab.com/aportantes. Siguen abiertos los puntos 1–6 de «Para dirección» del §4 (sobre todo la prueba con la base real y los textos legales del fideicomiso).
