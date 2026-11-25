@@ -10,9 +10,12 @@ import { EMPRESA, whatsappRedes } from '@/lib/empresa'
 import { MENSAJE_APORTANTES } from '@/lib/aportantes-embudo'
 import requisitos from '@/data/aportantes-requisitos.json'
 import Recorrido from '@/components/aportantes/Recorrido'
+import Portada from '@/components/aportantes/Portada'
+import Manifiesto from '@/components/aportantes/Manifiesto'
 
 const C = { pino: '#006434', calendula: '#fcbd1c', cielo: '#a6dfff', brasa: '#dd5000', carbon: '#23212c', papel: '#fdf8ec' }
 const serif = { fontFamily: 'var(--font-newsreader), Georgia, serif', fontWeight: 300 }
+const GIG = { fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }
 const WA = () => `https://wa.me/${whatsappRedes()}?text=${encodeURIComponent(MENSAJE_APORTANTES)}`
 
 function Boton({ texto, origen, claro = false, className = '' }: { texto: string; origen: string; claro?: boolean; className?: string }) {
@@ -65,6 +68,9 @@ const ESTILOS = `
 export default function Pagina() {
   const [fijo, setFijo] = useState(false)
   const [enPie, setEnPie] = useState(false)
+  // Con «reducir movimiento» la portada es la versión quieta de siempre.
+  const [quieto, setQuieto] = useState(false)
+  useEffect(() => { setQuieto(window.matchMedia('(prefers-reduced-motion: reduce)').matches) }, [])
 
   // Scroll suave + entradas + botón fijo (se enciende cuando la portada sale de pantalla y se apaga en el cierre).
   useEffect(() => {
@@ -103,7 +109,7 @@ export default function Pagina() {
       limpiar.push(() => { vivo = false })
     }
     return () => limpiar.forEach((f) => f())
-  }, [])
+  }, [quieto])
 
   const titular = 'Tu terreno parado puede ser un proyecto.'.split(' ')
 
@@ -112,6 +118,9 @@ export default function Pagina() {
       <style>{ESTILOS}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PREGUNTAS_JSON_LD) }} />
 
+      {/* 1 · Portada animada (escena pegada que avanza con el scroll); con «reducir movimiento», la versión quieta */}
+      {!quieto && <Portada wa={WA()} />}
+      {quieto && (<>
       {/* Cabecera */}
       <header className="relative z-20 flex items-center justify-between px-4 sm:px-8 py-4">
         <span className="text-[22px] tracking-[-0.03em]" style={{ fontFamily: 'var(--font-bricolage), var(--font-inter), sans-serif', fontWeight: 800 }}>{EMPRESA.marca}</span>
@@ -152,17 +161,21 @@ export default function Pagina() {
         </div>
       </section>
 
+      </>)}
+
       {/* Franja de palabras que corre */}
-      <div className="overflow-hidden border-y py-3" style={{ borderColor: 'rgba(35,33,44,.2)', background: C.carbon, color: C.papel }} aria-hidden="true">
-        <div className="cinta flex w-max gap-10 whitespace-nowrap text-[18px] sm:text-[22px]" style={serif}>
+      <div className="overflow-hidden border-y py-5" style={{ borderColor: 'rgba(35,33,44,.2)', background: C.carbon, color: C.papel }} aria-hidden="true">
+        <div className="cinta flex w-max gap-10 whitespace-nowrap text-[44px] sm:text-[84px] uppercase leading-none tracking-[-0.04em]" style={GIG}>
           {Array.from({ length: 2 }).flatMap((_, k) => ['Tu terreno', 'Un proyecto', 'Diseño', 'Permisos', 'Obra', 'Ventas', requisitos.zonas, 'Tú participas'].map((t, i) => <span key={`${k}-${i}`} className="flex gap-10">{t}<span style={{ color: C.calendula }}>◆</span></span>))}
         </div>
       </div>
 
+      <Manifiesto />
+
       {/* 2 · El problema */}
       <section id="problema" className="px-4 sm:px-8 pt-24 sm:pt-32">
         <p data-entra className="text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: C.pino }}>¿Te suena?</p>
-        <h2 data-entra className="mt-3 max-w-[18ch] text-[38px] sm:text-[56px] leading-[1] tracking-[-0.03em]" style={serif}>Un terreno parado no es un terreno seguro.</h2>
+        <h2 data-entra className="mt-3 uppercase text-[clamp(40px,9vw,116px)] leading-[0.92] tracking-[-0.045em]" style={GIG}>Un terreno parado es dinero quieto.</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {SITUACIONES.map(([t, d], i) => (
             <div key={t} data-entra className="rounded-[28px] border p-6 sm:p-8" style={{ borderColor: 'rgba(35,33,44,.2)', background: '#fff', transitionDelay: `${i * 90}ms` }}>
@@ -180,7 +193,8 @@ export default function Pagina() {
       {/* 4 · Qué recibe el dueño: las tres formas de participar */}
       <section id="salidas" className="px-4 sm:px-8 pt-24 sm:pt-32">
         <p data-entra className="text-[13px] font-normal uppercase tracking-[0.06em]" style={{ color: C.pino }}>Qué recibes</p>
-        <h2 data-entra className="mt-3 max-w-[20ch] text-[38px] sm:text-[56px] leading-[1] tracking-[-0.03em]" style={serif}>Tres formas de participar. Se negocian con tu terreno.</h2>
+        <h2 data-entra className="mt-3 uppercase text-[clamp(40px,9vw,116px)] leading-[0.92] tracking-[-0.045em]" style={GIG}>Tu terreno puede pagarte.</h2>
+        <p data-entra className="mt-4 text-[20px] sm:text-[26px] font-normal opacity-80" style={serif}>Tres formas de participar. Se negocian con tu terreno.</p>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {requisitos.salidas.map((s, i) => (
             <div key={s.clave} data-entra className="rounded-[28px] p-6 sm:p-8" style={{ background: i === 2 ? C.carbon : '#fff', color: i === 2 ? C.papel : C.carbon, border: i === 2 ? 'none' : '1px solid rgba(35,33,44,.2)', transitionDelay: `${i * 90}ms` }}>
@@ -275,7 +289,7 @@ export default function Pagina() {
       {/* 9 · Cierre */}
       <section id="cierre" className="px-4 sm:px-8 pt-24 sm:pt-32 pb-16">
         <div data-entra className="rounded-[40px] px-6 py-14 sm:px-20 sm:py-24 text-center" style={{ background: C.pino, color: C.papel }}>
-          <h2 className="mx-auto max-w-[18ch] text-[40px] sm:text-[68px] leading-[0.98] tracking-[-0.03em]" style={serif}>Antes de venderlo barato, mira lo que cabe en tu terreno.</h2>
+          <h2 className="mx-auto uppercase text-[clamp(38px,8.4vw,108px)] leading-[0.92] tracking-[-0.045em]" style={GIG}>Antes de venderlo barato, mira lo que cabe.</h2>
           <p className="mx-auto mt-6 max-w-[48ch] text-[17px] sm:text-[19px] leading-[1.5] font-normal opacity-90">Escríbenos por WhatsApp con la ubicación de tu terreno y agendamos tu revisión sin costo.</p>
           <div className="mt-9 flex justify-center"><Boton texto="Quiero mi revisión sin costo" origen="Cierre · Quiero mi revisión" className="w-full sm:w-auto" /></div>
         </div>

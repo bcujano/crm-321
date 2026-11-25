@@ -55,3 +55,20 @@ vez de copiarlo. El endpoint de aportantes es propio (`/api/publico/aportantes`)
 6. **Anuncios:** decidir si la pauta de $2/día pasa a mandar a la landing (ADS) o sigue directo a WhatsApp; la landing ya acepta UTM.
 
 **Regla de esta área (Byron, 25-nov):** /aportantes no mezcla contenido de cargotectura; de ella solo se toma el estilo, la animación y el recorrido por scroll.
+
+## §2 · 2026-11-25 (tarde) — Portada de acción y letras gigantes (Byron: «no me mata… letras gigantes, aspiración, dinero, logro… lava cerebros»)
+
+**Guion de la portada** (`components/aportantes/Portada.tsx`, escena pegada de 720 vh; todo se dibuja desde el progreso `p` del scroll, como la portada de cargotectura).
+Regla: la aspiración va en imagen y palabra, **sin cifras ni promesa de ganancia** (reglas C/F y riesgo legal).
+| Acto | p | Palabra gigante | Escena |
+|---|---|---|---|
+| 1 · El dolor | 0–.22 | **PARADO.** (sube letra por letra, luego se cae) · «Años pagando predial por un lote vacío.» | Noche, lote gris con maleza y letrero; monedas que se van del lote |
+| 2 · El giro | .22–.42 | **¿Y SI TRABAJARA?** | Cielo oscuro → ámbar; la maleza y el letrero desaparecen |
+| 3 · La obra | .42–.62 | **PROYECTO** · «321 lo diseña, lo tramita y lo construye.» | Sale el sol, la grúa y el edificio sube piso por piso |
+| 4 · El logro | .62–.83 | **TU PARTE.** · «Unidades terminadas, un porcentaje de las ventas, o las dos.» | Se encienden las luces; el dueño levanta los brazos y la plata llega a él |
+| 5 · El cierre | .83–1 | **SOCIO.** · «Tú pones el terreno. Nosotros, todo lo demás.» | Día pleno; aparece el botón de WhatsApp |
+Además: franja de palabras gigantes que corre; **manifiesto** pegado que se enciende palabra por palabra (`Manifiesto.tsx`: «Tu terreno no está
+parado. Está esperando a la persona que lo ponga a trabajar. Esa persona puedes ser tú.»); titulares en mayúscula gigante («Un terreno parado es
+dinero quieto», «Tu terreno puede pagarte», «Antes de venderlo barato, mira lo que cabe»). Con «reducir movimiento» se muestra la portada quieta.
+Probado a 390 y 1440 px (Playwright, API interceptada): sin errores de consola ni desborde. Capturas: `docs/capturas/aportantes/v2/`.
+**Pendiente de Byron:** «Tu terreno puede pagarte» y «dinero quieto» son frases de aspiración sin cifra; si le parecen fuertes, se cambian en `Pagina.tsx`.
