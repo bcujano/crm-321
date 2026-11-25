@@ -77,7 +77,7 @@ export const EXPLICACIONES: Explicacion[] = [
     resumen: 'Todo se explica antes. La reunión es para firmar lo que ya entendiste.',
     actores: { precalifica: { icono: 'lupa', etiqueta: 'Precalificas aquí', tono: 'lima' }, video: { icono: 'video', etiqueta: 'Videollamada de 20 min', tono: 'noche' }, propuesta: { icono: 'papel', etiqueta: 'Propuesta por escrito', tono: 'noche' }, abogado: { icono: 'balanza', etiqueta: 'Tu abogado la revisa', tono: 'noche' }, firma: { icono: 'firma', etiqueta: 'Reunión: firma', tono: 'lava' } },
     pasos: [
-      { titulo: '1 · Precalificas tu terreno', texto: 'En esta página escribes el número de predio y el sistema consulta los datos del Municipio. Si tu terreno califica, sigues.', pos: { precalifica: [50, 50] }, resalta: ['precalifica'] },
+      { titulo: '1 · Precalificas tu terreno', texto: 'En esta página pegas el enlace de Google Maps de tu terreno y el sistema consulta los datos del Municipio. Si tu terreno califica, sigues.', pos: { precalifica: [50, 50] }, resalta: ['precalifica'] },
       { titulo: '2 · Videollamada de 20 minutos', texto: 'Revisamos qué se puede construir en tu terreno y cómo te pagarían. Sin costo y sin compromiso.', pos: { precalifica: [20, 50], video: [60, 50] }, enlaces: [['precalifica', 'video']], resalta: ['video'] },
       { titulo: '3 · Propuesta por escrito', texto: 'Recibes la propuesta con todo lo acordado para leerla con calma.', pos: { video: [16, 50], propuesta: [50, 50] }, enlaces: [['video', 'propuesta']], resalta: ['propuesta'] },
       { titulo: '4 · Tu abogado la revisa', texto: 'Resuelves dudas y haces los ajustes que haga falta. Aquí no hay apuro.', pos: { propuesta: [16, 50], abogado: [50, 50] }, enlaces: [['propuesta', 'abogado']], resalta: ['abogado'] },
@@ -85,13 +85,14 @@ export const EXPLICACIONES: Explicacion[] = [
     ],
   },
   {
-    id: 'predio', icono: 'mapa', titulo: 'Dónde encuentras el número de predio',
-    resumen: 'Está en tu carta del impuesto predial. Si no la tienes, sirve el pin de Google Maps.',
-    actores: { predial: { icono: 'predial', etiqueta: 'Carta del impuesto predial', tono: 'lima' }, numero: { icono: 'lupa', etiqueta: 'Número de predio', tono: 'lava' }, mapa: { icono: 'mapa', etiqueta: 'Pin en Google Maps', tono: 'caqui' }, coord: { icono: 'terreno', etiqueta: 'Coordenadas', tono: 'caqui' }, formulario: { icono: 'firma', etiqueta: 'Aquí abajo', tono: 'noche' } },
+    id: 'predio', icono: 'mapa', titulo: 'Cómo ubicar tu terreno: enlace de Google Maps o número de predio',
+    resumen: 'Con solo la ubicación ya precalificamos. Lo más fácil: pegar el enlace de Google Maps.',
+    actores: { mapa: { icono: 'mapa', etiqueta: 'Google Maps', tono: 'caqui' }, pin: { icono: 'terreno', etiqueta: 'Pin sobre tu terreno', tono: 'lava' }, enlace: { icono: 'papel', etiqueta: 'Compartir → Copiar enlace', tono: 'lima' }, formulario: { icono: 'lupa', etiqueta: 'La casilla de abajo', tono: 'noche' }, predial: { icono: 'predial', etiqueta: 'Carta del predial', tono: 'caqui' }, numero: { icono: 'lupa', etiqueta: 'Número de predio', tono: 'lima' } },
     pasos: [
-      { titulo: 'Opción A: tu carta del predial', texto: 'En la carta o recibo del impuesto predial del Municipio aparece el número de predio (unas 7 cifras) y la clave catastral.', pos: { predial: [26, 50], numero: [72, 50] }, enlaces: [['predial', 'numero', 'aparece']], resalta: ['numero'] },
-      { titulo: 'Opción B: un pin en Google Maps', texto: 'Abre Google Maps, toca y mantén sobre tu terreno y copia las coordenadas que aparecen arriba (dos números con decimales).', pos: { mapa: [26, 50], coord: [72, 50] }, enlaces: [['mapa', 'coord', 'copia']], resalta: ['coord'] },
-      { titulo: 'Escríbelo en el formulario', texto: 'Pega el número, la clave o las coordenadas en la casilla de más abajo. También sirve la dirección, pero es menos exacta.', pos: { numero: [24, 34], coord: [24, 68], formulario: [74, 50] }, enlaces: [['numero', 'formulario'], ['coord', 'formulario']], resalta: ['formulario'] },
+      { titulo: 'Lo más fácil: Google Maps', texto: 'Abre Google Maps, toca y mantén el dedo sobre tu terreno hasta que aparezca un pin rojo.', pos: { mapa: [26, 50], pin: [72, 50] }, enlaces: [['mapa', 'pin', 'toca y mantén']], resalta: ['pin'] },
+      { titulo: 'Copia el enlace', texto: 'Con el pin puesto, toca «Compartir» y luego «Copiar enlace». Sirve el enlace largo y también el corto (maps.app.goo.gl).', pos: { pin: [22, 50], enlace: [72, 50] }, enlaces: [['pin', 'enlace', 'compartir']], resalta: ['enlace'] },
+      { titulo: 'Pégalo en la casilla', texto: 'Pega el enlace tal cual en la casilla de ubicación. Con eso consultamos el Municipio y precalificamos tu terreno.', pos: { enlace: [24, 50], formulario: [74, 50] }, enlaces: [['enlace', 'formulario', 'pega']], resalta: ['formulario'] },
+      { titulo: 'Otras formas', texto: 'También sirve el número de predio (unas 7 cifras, está en tu carta del impuesto predial), las coordenadas o la dirección; la dirección es la menos exacta.', pos: { predial: [24, 34], numero: [24, 68], formulario: [76, 50] }, enlaces: [['predial', 'numero', 'aparece'], ['numero', 'formulario']], resalta: ['numero'] },
     ],
   },
   {

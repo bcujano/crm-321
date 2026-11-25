@@ -15,9 +15,9 @@ export async function POST(request: NextRequest) {
   const limite = limitar(request, 'aportantes-precalifica', 8, 10 * 60_000)
   if (limite) return limite
   const b = await request.json().catch(() => ({}))
-  const entrada = String(b.entrada ?? '').trim().slice(0, 160)
-  const p = parametrosDeBusqueda(entrada)
-  if (!p) return NextResponse.json({ error: 'Escribe el número de predio, la clave catastral, las coordenadas o la dirección de tu terreno.' }, { status: 400 })
+  const entrada = String(b.entrada ?? '').trim().slice(0, 600)
+  const p = await parametrosDeBusqueda(entrada)
+  if (!p) return NextResponse.json({ error: entrada ? 'No pudimos leer ese enlace o ubicación. Prueba pegando el enlace completo de Google Maps, las coordenadas o el número de predio.' : 'Pega el enlace de Google Maps de tu terreno, o escribe el número de predio, las coordenadas o la dirección.' }, { status: 400 })
   if (!b.sitio && (!String(b.nombre || '').trim() || !b.consentimiento)) return NextResponse.json({ error: 'Escribe tu nombre y tu WhatsApp, y acepta que te contactemos.' }, { status: 400 })
 
   let predio: PredioDemo | null = null

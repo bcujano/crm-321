@@ -47,14 +47,78 @@ export function precalificar(predio: PredioDemo | null, reglas: Reglas = REGLAS)
   return { veredicto: 'califica', motivos: si, ficha }
 }
 
-/** Qué escribió el dueño: coordenadas «lat, lon», número de predio o clave (solo cifras) o una dirección. */
-export function parametrosDeBusqueda(entrada: string): URLSearchParams | null {
-  const s = entrada.trim().slice(0, 160)
+const num = (v: string) => Number(v.replace(',', '.'))
+const coordValida = (lat: number, lon: number) => Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+
+/** «0°12'04.3"S 78°26'02.8"W» → decimales (con el signo por S/W). */
+export function dmsACoordenadas(texto: string): { lat: number; lon: number } | null {
+  const m = texto.match(/(\d{1,3})\s*°\s*(\d{1,2})\s*['′]\s*(\d{1,2}(?:[.,]\d+)?)\s*["″]?\s*([NSns])[\s,+]+(\d{1,3})\s*°\s*(\d{1,2})\s*['′]\s*(\d{1,2}(?:[.,]\d+)?)\s*["″]?\s*([EWOewo])/)
+  if (!m) return null
+  const lat = (Number(m[1]) + Number(m[2]) / 60 + num(m[3]) / 3600) * (/s/i.test(m[4]) ? -1 : 1)
+  const lon = (Number(m[5]) + Number(m[6]) / 60 + num(m[7]) / 3600) * (/[wo]/i.test(m[8]) ? -1 : 1)
+  return { lat: Number(lat.toFixed(6)), lon: Number(lon.toFixed(6)) }
+}
+
+/** Saca las coordenadas de un enlace de Google Maps ya completo. Prefiere el pin exacto (!3d…!4d…) sobre el centro de la vista (@lat,lon). */
+export function coordenadasDeEnlace(enlace: string): { lat: number; lon: number } | null {
+  let u = enlace.trim()
+  try { u = decodeURIComponent(u) } catch { /* se usa tal cual */ }
+  const dec = '(-?\\d{1,3}(?:\\.\\d+)?)'
+  const pin = u.match(new RegExp(`!3d${dec}!4d${dec}`))
+  if (pin) return { lat: Number(pin[1]), lon: Number(pin[2]) }
+  const q = u.match(new RegExp(`[?&](?:q|ll|query|center|destination|daddr|saddr)=\\+?${dec}\\s*[,+ ]\\s*\\+?${dec}`))
+  if (q) return { lat: Number(q[1]), lon: Number(q[2]) }
+  const dms = dmsACoordenadas(u.replace(/\+/g, ' '))
+  if (dms) return dms
+  const ruta = u.match(new RegExp(`/(?:place|search|dir)/\\+?${dec}\\s*,\\s*\\+?${dec}`))
+  if (ruta) return { lat: Number(ruta[1]), lon: Number(ruta[2]) }
+  const vista = u.match(new RegExp(`@${dec},${dec}`))
+  if (vista) return { lat: Number(vista[1]), lon: Number(vista[2]) }
+  return null
+}
+
+const HOSTS_CORTOS = /^(maps\.app\.goo\.gl|goo\.gl|g\.co|share\.google|maps\.google\.[a-z.]+|www\.google\.[a-z.]+)$/i
+/** Solo enlaces de Google (para no abrir cualquier dirección desde el servidor). */
+export function esEnlaceDeGoogle(entrada: string): boolean {
+  try { const u = new URL(entrada.trim()); return /^https?:$/.test(u.protocol) && HOSTS_CORTOS.test(u.hostname) } catch { return false }
+}
+
+/** Qué escribió el dueño: enlace de Google Maps (largo o corto), coordenadas «lat, lon» (decimales o grados), número de predio o clave (solo cifras) o una dirección.
+ *  `abrir` sigue un enlace corto y devuelve la dirección final; en las pruebas se reemplaza. */
+export async function parametrosDeBusqueda(entrada: string, abrir: (url: string) => Promise<string | null> = seguirEnlace): Promise<URLSearchParams | null> {
+  const s = entrada.trim().slice(0, 600)
   if (!s) return null
   const p = new URLSearchParams()
+  const poner = (c: { lat: number; lon: number } | null) => { if (c && coordValida(c.lat, c.lon)) { p.set('lat', String(c.lat)); p.set('lon', String(c.lon)); return true } return false }
+  if (esEnlaceDeGoogle(s)) {
+    if (poner(coordenadasDeEnlace(s))) return p
+    const final = await abrir(s).catch(() => null)
+    if (final && poner(coordenadasDeEnlace(final))) return p
+    return null
+  }
   const coords = s.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[,;]\s*(-?\d+(?:[.,]\d+)?)\s*$/)
-  if (coords) { p.set('lat', coords[1].replace(',', '.')); p.set('lon', coords[2].replace(',', '.')) }
-  else if (/^[\d\s-]{5,}$/.test(s)) p.set('clave', s.replace(/\D/g, '').slice(0, 20))
-  else p.set('direccion', s)
+  if (coords) { p.set('lat', coords[1].replace(',', '.')); p.set('lon', coords[2].replace(',', '.')); return p }
+  if (poner(dmsACoordenadas(s))) return p
+  if (/^[\d\s-]{5,}$/.test(s)) p.set('clave', s.replace(/\D/g, '').slice(0, 20))
+  else p.set('direccion', s.slice(0, 160))
   return p
+}
+
+/** Abre un enlace corto de Google Maps (maps.app.goo.gl…) y devuelve la dirección a la que lleva. Máximo 4 saltos y 6 s; solo hosts de Google. */
+export async function seguirEnlace(url: string): Promise<string | null> {
+  let actual = url
+  for (let i = 0; i < 4; i++) {
+    if (!esEnlaceDeGoogle(actual)) {
+      // La pantalla de consentimiento de Google guarda el destino en «continue».
+      return actual
+    }
+    const r = await fetch(actual, { redirect: 'manual', signal: AbortSignal.timeout(6000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; 321-CRM)' } })
+    const sig = r.headers.get('location')
+    if (!sig) return r.status === 200 ? actual : null
+    actual = new URL(sig, actual).toString()
+    const cont = new URL(actual).searchParams.get('continue')
+    if (cont) actual = cont
+    if (coordenadasDeEnlace(actual)) return actual
+  }
+  return coordenadasDeEnlace(actual) ? actual : null
 }

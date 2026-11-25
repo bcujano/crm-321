@@ -11,8 +11,8 @@ const base = (o: Partial<PredioDemo['zonificacion']> = {}, area: number | null =
 describe('precalificar un terreno de aportante', () => {
   it('califica: lote grande y con pisos permitidos', () => expect(precalificar(base()).veredicto).toBe('califica'))
   it('no califica: lote menor al mínimo, con el motivo', () => {
-    const r = precalificar(base({}, 450))
-    expect(r.veredicto).toBe('no_califica'); expect(r.motivos[0]).toContain('450 m²')
+    const r = precalificar(base({}, 150))
+    expect(r.veredicto).toBe('no_califica'); expect(r.motivos[0]).toContain("150 m²")
   })
   it('no califica: la normativa no deja edificio', () => expect(precalificar(base({ pisos_maximos: 1 })).veredicto).toBe('no_califica'))
   it('no califica: suelo de protección', () => expect(precalificar(base({ clasificacion: 'Protección ecológica' })).veredicto).toBe('no_califica'))
@@ -25,6 +25,6 @@ describe('precalificar un terreno de aportante', () => {
     expect(precalificar(base({}, 800, 2)).veredicto).toBe('revision')
     expect(precalificar(base({ clasificacion: 'Suelo rural agrícola' })).veredicto).toBe('revision')
   })
-  it('un motivo de rechazo manda sobre uno de revisión', () => expect(precalificar(base({}, 300, 1)).veredicto).toBe('no_califica'))
+  it('un motivo de rechazo manda sobre uno de revisión', () => expect(precalificar(base({}, 150, 1)).veredicto).toBe('no_califica'))
   it('no expone propietario ni avalúo en la ficha', () => expect(JSON.stringify(precalificar(base()).ficha)).not.toMatch(/propietario|avaluo/))
 })

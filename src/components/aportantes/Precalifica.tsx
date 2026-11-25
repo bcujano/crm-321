@@ -4,7 +4,7 @@
 // el catastro del Municipio (la herramienta de predios del CRM), precalifica y SIEMPRE lo registra en el CRM. Si califica, aparece el
 // botón para agendar reunión, videollamada o visita; si queda en revisión o no califica, no. Ver /api/publico/aportantes/precalificar.
 import { useState } from 'react'
-import { ArrowRight, Check, Loader2, Search, X, Hourglass } from 'lucide-react'
+import { ArrowRight, Check, Loader2, Link2, LocateFixed, X, Hourglass } from 'lucide-react'
 import requisitos from '@/data/aportantes-requisitos.json'
 import { marcar } from '@/lib/pagina/rastreo'
 import { SLUG_APORTANTES } from '@/lib/aportantes-embudo'
@@ -24,6 +24,16 @@ export default function Precalifica({ wa }: { wa: string }) {
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
   const [r, setR] = useState<Respuesta | null>(null)
+  const [ubicando, setUbicando] = useState(false)
+  const usarMiUbicacion = () => {
+    if (!navigator.geolocation) { setError('Tu navegador no permite ubicarte. Pega el enlace de Google Maps.'); return }
+    setError(''); setUbicando(true)
+    navigator.geolocation.getCurrentPosition(
+      (p) => { setF((v) => ({ ...v, entrada: `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}` })); setUbicando(false) },
+      () => { setError('No pudimos ubicarte. Pega el enlace de Google Maps de tu terreno.'); setUbicando(false) },
+      { enableHighAccuracy: true, timeout: 10000 },
+    )
+  }
 
   const enviar = async (ev: React.FormEvent) => {
     ev.preventDefault(); setError(''); setCargando(true)
@@ -50,7 +60,7 @@ export default function Precalifica({ wa }: { wa: string }) {
         <div className="lg:col-span-5">
           <p className="text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: '#d4ff3a' }}>Precalificación automática</p>
           <h2 className="mt-3 text-[clamp(44px,8vw,100px)] uppercase leading-[0.95]" style={{ fontFamily: ANTON }}>¿Tu terreno califica?</h2>
-          <p className="mt-5 max-w-[44ch] text-[17px] leading-[1.5]" style={{ color: 'rgba(232,243,255,.85)' }}>Escribe el número de predio de tu terreno: consultamos los datos del Municipio de Quito (tamaño, zonificación y pisos permitidos) y te decimos al instante si pasa a reunión, videollamada o visita.</p>
+          <p className="mt-5 max-w-[44ch] text-[17px] leading-[1.5]" style={{ color: 'rgba(232,243,255,.85)' }}>Solo con la ubicación de tu terreno ya podemos precalificarlo: pega el enlace de Google Maps y consultamos los datos del Municipio de Quito (tamaño, zonificación y pisos permitidos). Al instante te decimos si pasa a reunión, videollamada o visita.</p>
           <ul className="mt-6 space-y-2 text-[15px]" style={{ color: 'rgba(232,243,255,.85)' }}>
             {[`Mide ${requisitos.m2_minimo} m² o más`, `Está en ${requisitos.zonas}`, 'La normativa permite construir un edificio', `Escrituras ${requisitos.escrituras}`].map((t) => <li key={t} className="flex gap-2"><Check size={18} className="mt-0.5 shrink-0" style={{ color: '#d4ff3a' }} aria-hidden="true" />{t}</li>)}
           </ul>
@@ -59,10 +69,19 @@ export default function Precalifica({ wa }: { wa: string }) {
         <div className="lg:col-span-7">
           {!r ? (
             <form onSubmit={enviar} className="space-y-3">
-              <label className="block">
-                <span className="mb-1.5 block text-[13px]" style={{ fontFamily: MONO, color: 'rgba(232,243,255,.75)' }}>Número de predio, clave catastral, coordenadas o dirección · <Saber id="predio" claro>¿dónde lo encuentro?</Saber></span>
-                <span className="flex items-center gap-2 rounded-[14px] border px-3" style={est}><Search size={18} aria-hidden="true" /><input required value={f.entrada} onChange={(e) => setF({ ...f, entrada: e.target.value })} placeholder="Ej. 1234567  ·  -0.2012, -78.4341  ·  Av. …" className="min-h-[52px] w-full bg-transparent text-[16px] outline-none placeholder:opacity-50" /></span>
-              </label>
+              <div className="rounded-[22px] border p-4 sm:p-5" style={{ borderColor: 'rgba(255,90,0,.55)', background: 'rgba(255,90,0,.06)' }}>
+                <p className="flex items-center gap-2 text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: '#ff7a00' }}><span className="flex h-6 w-6 items-center justify-center rounded-full text-[12px]" style={{ background: '#ff5a00', color: '#140600' }}>1</span> Ubicación de tu terreno · lo único que necesitamos</p>
+                <label className="mt-3 block">
+                  <span className="sr-only">Enlace de Google Maps, número de predio, coordenadas o dirección</span>
+                  <span className="flex items-center gap-2 rounded-[14px] border px-3" style={{ ...est, borderColor: 'rgba(255,90,0,.7)' }}><Link2 size={18} aria-hidden="true" /><input required value={f.entrada} onChange={(e) => setF({ ...f, entrada: e.target.value })} placeholder="Pega aquí el enlace de Google Maps de tu terreno" inputMode="url" className="min-h-[56px] w-full bg-transparent text-[16px] outline-none placeholder:opacity-60" /></span>
+                </label>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]" style={{ color: 'rgba(232,243,255,.8)' }}>
+                  <button type="button" onClick={usarMiUbicacion} disabled={ubicando} className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 disabled:opacity-60" style={{ borderColor: 'rgba(232,243,255,.35)' }}>{ubicando ? <Loader2 size={15} className="animate-spin" /> : <LocateFixed size={15} />} Estoy en mi terreno: usar mi ubicación</button>
+                  <Saber id="predio" claro>¿Cómo copio el enlace?</Saber>
+                </div>
+                <p className="mt-3 text-[12px]" style={{ fontFamily: MONO, color: 'rgba(232,243,255,.55)' }}>También sirve: número de predio · clave catastral · coordenadas · dirección</p>
+              </div>
+              <p className="flex items-center gap-2 pt-2 text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: '#ff7a00' }}><span className="flex h-6 w-6 items-center justify-center rounded-full text-[12px]" style={{ background: '#ff5a00', color: '#140600' }}>2</span> Para avisarte el resultado</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <input required autoComplete="name" placeholder="Tu nombre" value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} className={campo} style={est} />
                 <input required type="tel" inputMode="tel" autoComplete="tel" placeholder="Tu WhatsApp (ej. 0991234567)" value={f.telefono} onChange={(e) => setF({ ...f, telefono: e.target.value })} className={campo} style={est} />

@@ -43,6 +43,6 @@ describe('aportantes de terreno (2026-11-12)', () => {
   it('el ultimátum no habla del 50 %', () => {
     const t = textoPaso(3, ap)
     expect(t).not.toContain('50 %')
-    expect(t).toContain('600 m²')
+    expect(t).toContain('200 m²')
   })
 })

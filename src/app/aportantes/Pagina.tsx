@@ -48,7 +48,7 @@ const COMPARA: { clave: string; titulo: string; destacado?: boolean; filas: [str
 ]
 
 const CAMINO: [string, string][] = [
-  ['Precalificas tu terreno', 'Aquí mismo, con tu número de predio. Si califica, sigues.'],
+  ['Precalificas tu terreno', 'Aquí mismo, con solo la ubicación de tu terreno (enlace de Google Maps). Si califica, sigues.'],
   ['Videollamada de 20 minutos', 'Vemos qué se puede construir y cómo te pagarían. Sin costo.'],
   ['Propuesta por escrito', 'La lees con calma, con todo lo acordado.'],
   ['Tu abogado la revisa', 'Resuelves dudas y ajustas lo que haga falta.'],

@@ -33,7 +33,7 @@ vez de copiarlo. El endpoint de aportantes es propio (`/api/publico/aportantes`)
 - **Secciones:** portada (promesa + CTA) → «¿Te suena?» (3 situaciones) → recorrido pegado de 5 pasos que avanza con el scroll (terreno hoy, revisión,
   alianza, 321 construye, tres formas de participar) → qué recibe el dueño (tres salidas, sin cifras) → la revisión sin costo (videollamada de 20 min) →
   «¿Tu terreno califica?» (sí / todavía no) → «Quién está detrás» (datos de Byron, de `EMPRESA`; sin fotos ni obras de cargotectura) → 7 preguntas frecuentes (con JSON-LD) → cierre. Botón fijo en celular (se esconde en el recorrido y el cierre).
-- **Datos, no código:** requisitos (600 m², Quito y los valles, escrituras, 20 min, tres salidas) en `src/data/aportantes-requisitos.json` con su fuente.
+- **Datos, no código:** requisitos (200 m², Quito y los valles, escrituras, 20 min, tres salidas) en `src/data/aportantes-requisitos.json` con su fuente.
 - **Captación:** `Embudo` generalizado con props (por defecto sigue idéntico para cargotectura); campos opcionales «dónde está» y «m²». Endpoint propio
   `POST /api/publico/aportantes` (lead por teléfono, `servicio_detalle` «Aportante de terreno…» que el clasificador manda a `aporte_terreno`, notas
   «Campo: valor», `anuncio_id`/pieza por UTM, Lead por CAPI con el `event_id` del Pixel; contactos de prueba no avisan a Meta). Mensaje de WhatsApp:
@@ -117,7 +117,7 @@ y que la página venda el aporte para que él solo cierre.
 
 **Para dirección** (lo que falta; todo con mi recomendación)
 1. **Prueba con la base real:** pedir a una persona con llaves (`.env.local`) que corra el servidor local y envíe la precalificación con nombre «Prueba …» y un número de predio real; el lead debe aparecer con las notas de arriba. Recomiendo hacerlo antes de publicar.
-2. **Regla de «apto»:** m² mínimo 600 y zona (de Byron) más **pisos permitidos ≥ 2 (propuesta mía, sin confirmar)**; sin dato del catastro nunca se rechaza. Confirmar el 2.
+2. **Regla de «apto»:** m² mínimo 200 (Byron, 25-nov; antes 600) y zona más **pisos permitidos ≥ 2 (propuesta mía, sin confirmar)**; sin dato del catastro nunca se rechaza. Confirmar el 2.
 3. **Seguimiento automático de los «no califica»:** hoy todo lead nuevo entra a la secuencia automática de seguimiento; los fríos (no califica) también. Decidir si se excluyen.
 4. **Textos legales del fideicomiso** (popup y franja): explicación general y siempre «lo revisa tu abogado». Falta que Byron los confirme con su abogado, y también la lista de papeles (escrituras, certificado de gravámenes, predial al día, cédulas) y «propuesta por escrito / revisión de abogado» como pasos del proceso.
 5. **Fotos de Byron:** uso el retrato de la calle y tres fotos de obra; confirmar cuáles quiere y los pies de foto.
@@ -126,3 +126,5 @@ y que la página venda el aporte para que él solo cierre.
 
 ## §5 · 2026-11-25 — PUBLICADA con el «dale» de Byron
 `/aportantes` sin `noindex` y en el sitemap. URL: https://crm.321archlab.com/aportantes. Siguen abiertos los puntos 1–6 de «Para dirección» del §4 (sobre todo la prueba con la base real y los textos legales del fideicomiso).
+
+**Cambio (Byron, 2026-11-25): el tamaño mínimo del terreno es 200 m², no 600.** Está en un solo lugar (`src/data/aportantes-requisitos.json` → `m2_minimo` y `precalificacion.m2_minimo`); toda la página y la precalificación lo leen de ahí. Cambiado también en el agente de WhatsApp (`agente-prompt.ts`) y en el mensaje del filtro de 24 h (`filtro-24h.ts`). **Siguen diciendo 600 m² los creativos de pauta de aportantes** (imágenes y textos en `scripts/anuncios/321-aportantes/`, ya publicados o en borrador en Meta): los rehace el área de anuncios.

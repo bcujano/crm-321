@@ -79,7 +79,7 @@ export function textoPaso(paso: 1 | 2 | 3, l: LeadFiltro): string {
   if (esAportante(l)) {
     if (paso === 1) return `${hola}, ¿pudiste ver mi mensaje? Para revisar si tu terreno encaja en un proyecto de 321 me falta saber ${falta}. Con eso te respondo enseguida.`
     if (paso === 2) return `${hola}, te escribo otra vez para no dejar tu consulta a medias. Respóndeme ${falta} y te digo si tu terreno encaja.`
-    return `${hola}, este es mi último mensaje. Buscamos terrenos desde 600 m², con escrituras a nombre del dueño, en Quito y sus valles (o en zonas turísticas, para cargotectura). Si tu terreno encaja, respóndeme hoy con ${falta} y un especialista de 321 lo revisa contigo. Si ahora no es el momento, te escribo más adelante.`
+    return `${hola}, este es mi último mensaje. Buscamos terrenos desde 200 m², con escrituras a nombre del dueño, en Quito y sus valles (o en zonas turísticas, para cargotectura). Si tu terreno encaja, respóndeme hoy con ${falta} y un especialista de 321 lo revisa contigo. Si ahora no es el momento, te escribo más adelante.`
   }
   if (paso === 1) return `${hola}, ¿pudiste ver mi mensaje? Para darte el precio exacto de tu proyecto me falta saber ${falta}. Con eso te respondo enseguida.`
   if (paso === 2) return `${hola}, te escribo otra vez para no dejar tu consulta a medias. Respóndeme ${falta} y hoy mismo te digo si tu proyecto aplica y cuánto costaría.`
