@@ -6,7 +6,7 @@
 // Uso: <ProveedorExplicador wa=…> envuelve la página; <Saber id="fideicomiso">fideicomiso</Saber> abre el popup desde el texto.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, CalendarCheck, ChartPie, CircleHelp, Coins, Building2, FileSignature, FileText, HardHat, House, KeyRound, Landmark, Layers, MapPin, Play, Receipt, Ruler, Scale, Search, ShieldCheck, Stamp, User, Video, X, Hourglass, Handshake, type LucideIcon } from 'lucide-react'
-import { EXPLICACION_POR_ID, portadaDe, videoDe, type Icono } from '@/data/aportantes-explicaciones'
+import { EXPLICACION_POR_ID, duracionTexto, portadaDe, videoDe, type Icono } from '@/data/aportantes-explicaciones'
 import { bloquearScroll, liberarScroll } from '@/lib/aportantes-scroll'
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
@@ -20,12 +20,33 @@ interface Ctx { abrir: (id: string) => void }
 const Contexto = createContext<Ctx>({ abrir: () => undefined })
 export const useExplicador = () => useContext(Contexto)
 
-/** Texto que abre una explicación animada: «fideicomiso» con su signo de pregunta. */
+/** Palabra dentro de un texto que abre su video: píldora con ▶ (no rompe la lectura). */
 export function Saber({ id, children, claro = false }: { id: string; children: React.ReactNode; claro?: boolean }) {
   const { abrir } = useExplicador()
+  const hayVideo = !!videoDe(EXPLICACION_POR_ID[id])
   return (
-    <button type="button" onClick={() => abrir(id)} className="inline p-0 text-left underline decoration-dotted underline-offset-4 hover:decoration-solid" style={{ color: 'inherit', font: 'inherit', lineHeight: 'inherit' }} aria-label={`Explicación animada: ${typeof children === 'string' ? children : id}`}>
-      {children}<CircleHelp size={14} className="ml-1 inline-block align-[-2px]" style={{ color: claro ? '#d4ff3a' : '#ff5a00' }} aria-hidden="true" />
+    <button type="button" onClick={() => abrir(id)} className="mx-0.5 inline rounded-full px-1.5 py-0.5 text-left font-medium underline decoration-1 underline-offset-[3px] transition-colors" style={{ color: 'inherit', font: 'inherit', lineHeight: 'inherit', background: claro ? 'rgba(212,255,58,.14)' : 'rgba(255,90,0,.12)', textDecorationColor: claro ? '#d4ff3a' : '#ff5a00' }} aria-label={`${hayVideo ? 'Ver el video' : 'Ver la explicación'}: ${typeof children === 'string' ? children : id}`}>
+      <span className="mr-1 inline-flex h-[1.05em] w-[1.05em] translate-y-[0.12em] items-center justify-center rounded-full" style={{ background: claro ? '#d4ff3a' : '#ff5a00', color: claro ? '#15170f' : '#fff' }} aria-hidden="true">{hayVideo ? <Play size={9} fill="currentColor" strokeWidth={0} className="ml-[1px]" /> : <CircleHelp size={10} />}</span>{children}
+    </button>
+  )
+}
+
+/** Tarjeta de video para los enlaces sueltos: miniatura real, play, duración y título. Se entiende de un vistazo que hay un video. */
+export function VideoChip({ id, texto, oscuro = false }: { id: string; texto?: string; oscuro?: boolean }) {
+  const { abrir } = useExplicador(); const e = EXPLICACION_POR_ID[id]
+  const video = videoDe(e), portada = portadaDe(e), dur = duracionTexto(id)
+  return (
+    <button type="button" onClick={() => abrir(id)} className="group flex w-full max-w-[460px] items-center gap-3.5 rounded-[18px] border p-2 pr-4 text-left transition-transform hover:-translate-y-0.5" style={{ background: oscuro ? 'rgba(232,243,255,.06)' : '#fff', borderColor: oscuro ? 'rgba(232,243,255,.22)' : 'rgba(21,23,15,.16)', boxShadow: oscuro ? 'none' : '0 8px 24px -14px rgba(21,23,15,.35)' }}>
+      <span className="relative block aspect-video w-[118px] shrink-0 overflow-hidden rounded-[12px]" style={{ background: '#07090d' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {video && portada && <img src={portada} alt="" loading="lazy" className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105" />}
+        <span className="absolute inset-0 flex items-center justify-center"><span className="pp-lava flex h-9 w-9 items-center justify-center rounded-full shadow-[0_0_18px_rgba(255,90,0,.6)]" style={{ color: '#140600' }}><Play size={15} fill="currentColor" strokeWidth={0} className="ml-0.5" /></span></span>
+        {dur && <span className="absolute bottom-1 right-1 rounded px-1 text-[10px]" style={{ fontFamily: MONO, background: 'rgba(7,9,13,.85)', color: '#e8f3ff' }}>{dur}</span>}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[11px] uppercase tracking-[0.16em]" style={{ fontFamily: MONO, color: '#ff5a00' }}>{video ? 'Video' : 'Explicación'}{dur ? ` · ${dur}` : ''}</span>
+        <span className="mt-0.5 block text-[18px] uppercase leading-[1.05]" style={{ fontFamily: ANTON, color: oscuro ? '#e8f3ff' : '#15170f' }}>{texto || e.titulo}</span>
+      </span>
     </button>
   )
 }
@@ -88,15 +109,23 @@ export function ProveedorExplicador({ children }: { wa?: string; children: React
   return <Contexto.Provider value={valor}>{children}{id && <Popup key={id} id={id} cerrar={cerrar} />}</Contexto.Provider>
 }
 
-/** Tarjeta grande de una explicación (para la sección «Todo lo que necesitas saber»). */
-export function TarjetaSaber({ id, n }: { id: string; n: number }) {
+/** Tarjeta de la galería «Todo lo que necesitas saber»: miniatura del video con play, duración, título y resumen. */
+export function TarjetaSaber({ id }: { id: string; n?: number }) {
   const { abrir } = useExplicador(); const e = EXPLICACION_POR_ID[id]; const Ico = ICONOS[e.icono]
+  const video = videoDe(e), portada = portadaDe(e), dur = duracionTexto(id)
   return (
-    <button type="button" onClick={() => abrir(id)} data-origen={`Saber · ${e.titulo}`.slice(0, 60)} className="group flex h-full flex-col items-start rounded-[28px] border p-5 text-left transition-transform hover:-translate-y-1 sm:p-6" style={{ background: '#07090d', color: '#e8f3ff', borderColor: 'rgba(255,90,0,.35)' }}>
-      <span className="flex w-full items-center justify-between"><span className="flex h-12 w-12 items-center justify-center rounded-[14px]" style={{ background: 'linear-gradient(135deg,#ff2a00,#ffc400)', color: '#140600' }}><Ico size={24} /></span><span className="text-[12px] tracking-[0.18em]" style={{ fontFamily: MONO, color: '#d4ff3a' }}>{String(n).padStart(2, '0')}</span></span>
-      <span className="mt-4 text-[24px] uppercase leading-[1]" style={{ fontFamily: ANTON }}>{e.titulo}</span>
-      <span className="mt-2 text-[15px] leading-[1.45]" style={{ color: 'rgba(232,243,255,.75)' }}>{e.resumen}</span>
-      <span className="mt-auto flex items-center gap-1.5 pt-4 text-[13px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, color: '#ff7a00' }}><Play size={14} /> {videoDe(e) ? 'Ver el video' : 'Ver la explicación'}</span>
+    <button type="button" onClick={() => abrir(id)} className="group flex h-full w-full flex-col overflow-hidden rounded-[28px] border text-left transition-transform hover:-translate-y-1" style={{ background: '#07090d', color: '#e8f3ff', borderColor: 'rgba(255,90,0,.35)' }}>
+      <span className="relative block aspect-video w-full overflow-hidden" style={{ background: '#0d1117' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {video && portada ? <img src={portada} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /> : <span className="flex h-full items-center justify-center"><Ico size={42} style={{ color: '#ff7a00' }} /></span>}
+        <span className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(7,9,13,.85), rgba(7,9,13,0) 55%)' }} />
+        <span className="absolute inset-0 flex items-center justify-center"><span className="pp-lava flex h-14 w-14 items-center justify-center rounded-full shadow-[0_0_28px_rgba(255,90,0,.6)] transition-transform group-hover:scale-110" style={{ color: '#140600' }}><Play size={22} fill="currentColor" strokeWidth={0} className="ml-1" /></span></span>
+        {dur && <span className="absolute bottom-3 right-3 rounded-md px-2 py-0.5 text-[12px]" style={{ fontFamily: MONO, background: 'rgba(7,9,13,.85)', color: '#e8f3ff' }}>▶ {dur}</span>}
+      </span>
+      <span className="flex flex-1 flex-col p-5 sm:p-6">
+        <span className="text-[24px] uppercase leading-[1]" style={{ fontFamily: ANTON }}>{e.titulo}</span>
+        <span className="mt-2 text-[15px] leading-[1.45]" style={{ color: 'rgba(232,243,255,.75)' }}>{e.resumen}</span>
+      </span>
     </button>
   )
 }

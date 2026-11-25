@@ -8,7 +8,7 @@ import { ArrowRight, Check, Loader2, Link2, LocateFixed, X, Hourglass } from 'lu
 import requisitos from '@/data/aportantes-requisitos.json'
 import { marcar } from '@/lib/pagina/rastreo'
 import { SLUG_APORTANTES } from '@/lib/aportantes-embudo'
-import { Saber } from './Explicador'
+import { VideoChip } from './Explicador'
 
 const ANTON = 'var(--font-anton), Impact, sans-serif'
 const MONO = 'var(--font-mono-cine), ui-monospace, monospace'
@@ -77,8 +77,8 @@ export default function Precalifica({ wa }: { wa: string }) {
                 </label>
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]" style={{ color: 'rgba(232,243,255,.8)' }}>
                   <button type="button" onClick={usarMiUbicacion} disabled={ubicando} className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 disabled:opacity-60" style={{ borderColor: 'rgba(232,243,255,.35)' }}>{ubicando ? <Loader2 size={15} className="animate-spin" /> : <LocateFixed size={15} />} Estoy en mi terreno: usar mi ubicación</button>
-                  <Saber id="predio" claro>¿Cómo copio el enlace?</Saber>
                 </div>
+                <div className="mt-3"><VideoChip id="predio" texto="Cómo copio el enlace de Google Maps" oscuro /></div>
                 <p className="mt-3 text-[12px]" style={{ fontFamily: MONO, color: 'rgba(232,243,255,.55)' }}>También sirve: número de predio · clave catastral · coordenadas · dirección</p>
               </div>
               <p className="flex items-center gap-2 pt-2 text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: '#ff7a00' }}><span className="flex h-6 w-6 items-center justify-center rounded-full text-[12px]" style={{ background: '#ff5a00', color: '#140600' }}>2</span> Para avisarte el resultado</p>

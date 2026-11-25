@@ -125,6 +125,9 @@ export const EXPLICACIONES: Explicacion[] = [
  *  (public/aportantes/videos, 720p, ~7 MB los nueve); si se mueven a Storage o R2, basta poner NEXT_PUBLIC_APORTANTES_VIDEOS_URL. */
 export const BASE_VIDEOS = (process.env.NEXT_PUBLIC_APORTANTES_VIDEOS_URL || '/aportantes/videos').replace(/\/$/, '')
 export const videoDe = (e: Explicacion) => e.video || (BASE_VIDEOS ? `${BASE_VIDEOS}/${e.id}.mp4` : null)
+/** Duración de cada video en segundos (medida con ffprobe; si se regeneran, se actualiza aquí). */
+export const DURACION: Record<string, number> = { fideicomiso: 44, reparto: 36, quien: 26, fondos: 34, normativa: 26, papeles: 27, camino: 28, predio: 24, construccion: 18 }
+export const duracionTexto = (id: string) => { const s = DURACION[id]; return s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '' }
 export const portadaDe = (e: Explicacion) => (e.video ? undefined : `${BASE_VIDEOS}/${e.id}.jpg`)
 
 export const EXPLICACION_POR_ID = Object.fromEntries(EXPLICACIONES.map((e) => [e.id, e])) as Record<string, Explicacion>

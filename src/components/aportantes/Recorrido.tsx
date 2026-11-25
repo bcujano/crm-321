@@ -6,7 +6,7 @@
 // Si el equipo pide «reducir movimiento», es una lista quieta.
 import { useEffect, useRef, useState } from 'react'
 import requisitos from '@/data/aportantes-requisitos.json'
-import { Saber } from './Explicador'
+import { VideoChip } from './Explicador'
 
 const PINO = '#5f7a00', CARBON = '#15170f', CALENDULA = '#d4ff3a', PAPEL = '#e9e7df', BRASA = '#ff5a00', CIELO = '#a6dfff'
 const serif = { fontFamily: 'var(--font-anton), Impact, sans-serif', fontWeight: 400, textTransform: 'uppercase' as const }
@@ -238,7 +238,7 @@ export default function Recorrido() {
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-[15px]"><Saber id={DETALLES[paso].saber}>{DETALLES[paso].saberTexto}</Saber></p>
+            <div key={`v${paso}`} className="mt-4 animate-[ap321-sube_.6s_ease-out]"><VideoChip id={DETALLES[paso].saber} texto={DETALLES[paso].saberTexto} /></div>
           </div>
         </div>
       </div>

@@ -14,7 +14,7 @@ import Recorrido from '@/components/aportantes/Recorrido'
 import Portada from '@/components/aportantes/Portada'
 import Manifiesto from '@/components/aportantes/Manifiesto'
 import Precalifica from '@/components/aportantes/Precalifica'
-import { ProveedorExplicador, Saber, TarjetaSaber, useExplicador } from '@/components/aportantes/Explicador'
+import { ProveedorExplicador, Saber, TarjetaSaber, VideoChip, useExplicador } from '@/components/aportantes/Explicador'
 import { registrarLenis } from '@/lib/aportantes-scroll'
 
 const C = { pino: '#5f7a00', calendula: '#d4ff3a', cielo: '#a6dfff', brasa: '#ff5a00', carbon: '#15170f', papel: '#e9e7df', noche: '#07090d', lima: '#d4ff3a' }
@@ -236,7 +236,7 @@ function Cuerpo() {
               <dl className="mt-5 space-y-4">
                 {c.filas.map(([k, v]) => <div key={k}><dt className="text-[11px] uppercase tracking-[0.16em] opacity-60" style={MONO}>{k}</dt><dd className="mt-1 text-[16px] leading-[1.45] font-normal">{v}</dd></div>)}
               </dl>
-              {c.destacado && <button type="button" onClick={() => abrir('reparto')} className="mt-auto pt-6 text-left text-[14px] underline underline-offset-4" style={{ color: C.lima }}>Ver las tres formas de recibir tu parte →</button>}
+              {c.destacado && <div className="mt-auto pt-6"><VideoChip id="reparto" texto="Las tres formas de recibir tu parte" oscuro /></div>}
             </div>
           ))}
         </div>
@@ -299,7 +299,7 @@ function Cuerpo() {
             </li>
           ))}
         </ol>
-        <p data-entra className="mt-5 text-[16px]"><Saber id="camino">Ver el camino paso a paso</Saber> · <Saber id="papeles">qué papeles necesitas</Saber></p>
+        <div data-entra className="mt-6 grid gap-3 sm:grid-cols-2 lg:max-w-[940px]"><VideoChip id="camino" texto="El camino hasta la firma" /><VideoChip id="papeles" texto="Qué papeles necesitas" /></div>
       </section>
 
       {/* 9 · Precalificación automática */}

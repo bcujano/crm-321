@@ -191,3 +191,10 @@ explicación se cuelga el sitio»; razón social «321 Soluciones Inmobiliarias 
 - Probado en local: el popup carga el video (206 video/mp4) con su portada; el navegador reporta H.264 «probably». Se abren desde las 9 tarjetas de
   «Todo lo que necesitas saber», «Ver cómo funciona» (fideicomiso), «Levantamos los fondos», los enlaces con «?» del texto, el recorrido y las preguntas.
 - Para regenerarlos: `scripts/videos-aportantes/generar.mjs` y luego la misma compresión (`ffmpeg -vf scale=1280:-2 -crf 27 -movflags +faststart`).
+
+## §10 · 2026-11-25 — Enlaces a los videos más visibles (Byron: «estos enlaces deben ser más vistosos… que entienda que ahí hay un video»)
+- `VideoChip` (Explicador.tsx): tarjeta con miniatura real del video (`<id>.jpg`), play en lava, duración y título. Reemplaza los enlaces sueltos del
+  recorrido (cada paso), «La reunión es solo para firmar» (camino y papeles), la comparación (tres formas de recibir tu parte) y la precalificación (cómo copiar el enlace).
+- Galería «Todo lo que necesitas saber»: cada tarjeta lleva la miniatura del video con play grande y duración arriba.
+- Palabras dentro del texto (preguntas, fideicomiso): píldora con ▶ en vez del «?».
+- Duraciones en `DURACION` (aportantes-explicaciones.ts), medidas con ffprobe: si se regeneran los videos, se actualizan ahí.
