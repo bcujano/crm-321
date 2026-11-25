@@ -138,10 +138,10 @@ export const VIDEOS = [
     ].join(''),
     escenas: [
       { titular: 'Zonificación', voz: 'Cada lote de Quito tiene una zonificación: la regla del Municipio que dice qué se puede construir ahí.', camara: { y: 30, s: 1.12 }, acciones: [['aparece', 'pin', 0.15], ['aparece', 'e-zon', 0.4]] },
-      { titular: 'Pisos y altura', voz: 'Esa regla fija cuántos pisos y qué altura puede tener un edificio en tu terreno.', camara: { y: 110, s: 0.9 }, acciones: [['sale', 'pin', 0], ['sale', 'e-zon', 0], ['aristas', 'lim', 9, 0.2], ['aparece', 'lim-caras', 0.35], ['aparece', 'lim-rotulo', 0.5], ['aparece', 'e-alt', 0.55]] },
-      { titular: 'Retiros', voz: 'También dice cuánto hay que dejar libre hacia la calle y los vecinos: son los retiros.', camara: { y: 70, s: 1.02 }, acciones: [['sale', 'e-alt', 0], ['aparece', 'retiros', 0.25], ['aparece', 'e-ret', 0.45], ['pulso', 'retiros', 0.7]] },
+      { titular: 'Pisos y altura', voz: 'Esa regla fija cuántos pisos y qué altura puede tener un edificio en tu terreno.', camara: { y: 110, s: 0.9 }, acciones: [['sale', 'pin', 0], ['sale', 'e-zon', 0], ['aristas', 'lim', 9, 0.2], ['aparece', 'lim-caras', 0.35], ['aparece', 'lim-rotulo', 0.5]] },
+      { titular: 'Retiros', voz: 'También dice cuánto hay que dejar libre hacia la calle y los vecinos: son los retiros.', camara: { y: 70, s: 1.02 }, acciones: [['aparece', 'retiros', 0.25], ['aparece', 'e-ret', 0.45], ['pulso', 'retiros', 0.7]] },
       { titular: 'Lo que cabe', voz: 'Con esos datos sabemos qué proyecto cabe en tu terreno. Es lo primero que revisamos, y es la base para saber cómo te pagamos.', camara: { y: 120, s: 0.88 },
-        acciones: [['sale', 'e-ret', 0], ['sube', pisos('ed', 6), 0.15], ['aparece', 'ed-techo', 0.55], ['aparece', 'e-cabe', 0.6], ['luces', ventanas('ed', 6), 0.7]] },
+        acciones: [['sale', 'e-ret', 0], ['sale', 'lim-rotulo', 0], ['sube', pisos('ed', 6), 0.15], ['aparece', 'ed-techo', 0.55], ['aparece', 'e-cabe', 0.6], ['luces', ventanas('ed', 6), 0.7]] },
     ],
   },
   {
@@ -166,9 +166,9 @@ export const VIDEOS = [
       const nombres = ['PRECALIFICAS', 'VIDEOLLAMADA', 'PROPUESTA', 'TU ABOGADO', 'FIRMA']
       const suelo = g('suelo', caja({ x0: -12, x1: 12, y0: -6, y1: 6, z0: -0.5, z1: 0 }, { top: C.lote, izq: C.loteLado, der: C.loteLado }), true)
       const camino = `<polyline points="${hitos.map(([x, y]) => P(x, y).map((v) => v.toFixed(1)).join(',')).join(' ')}" stroke="${C.caqui}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/><polyline id="ruta" points="${hitos.map(([x, y]) => P(x, y).map((v) => v.toFixed(1)).join(',')).join(' ')}" stroke="${C.lava}" stroke-width="8" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`
-      hitos.forEach(([x, y], i) => { const [px, py] = P(x, y, 1.4 + i * 0.25); marco(`h${i}`, [px - 170, py - 100, px + 170, P(x, y)[1] + 30]) })
-      const postes = hitos.map(([x, y], i) => g(`h${i}`, caja({ x0: x - 0.5, x1: x + 0.5, y0: y - 0.5, y1: y + 0.5, z0: 0, z1: 1.4 + i * 0.25 }, { top: i === 4 ? C.lava : '#fff', izq: i === 4 ? '#cc3c00' : '#d9d5c6', der: i === 4 ? '#a02f00' : '#bdb8a6' }) + (() => { const [px, py] = P(x, y, 1.4 + i * 0.25); const txt = `0${i + 1} ${nombres[i]}`, w = txt.length * 21 + 40; return `<rect x="${(px - w / 2).toFixed(1)}" y="${(py - 86).toFixed(1)}" width="${w}" height="60" rx="30" fill="${C.noche}" stroke="${i === 4 ? C.lava : 'rgba(232,243,255,.35)'}" stroke-width="2"/><text x="${px.toFixed(1)}" y="${(py - 42).toFixed(1)}" text-anchor="middle" font-family="Anton" font-size="38" letter-spacing="2" fill="${i === 4 ? C.lava2 : C.hielo}">${txt}</text>` })()))
-      return suelo + camino + postes.join('') + persona('ficha', -9, 3, C.lima) + documento('contrato', 1440, 170, { titulo: 'CONTRATO', giro: 4, ancho: 220 }) 
+      hitos.forEach(([x, y], i) => { const [px, py] = P(x, y, 1.4 + i * 0.25); marco(`h${i}`, [px - 170, py - 160, px + 170, P(x, y)[1] + 30]) })
+      const postes = hitos.map(([x, y], i) => g(`h${i}`, caja({ x0: x - 0.5, x1: x + 0.5, y0: y - 0.5, y1: y + 0.5, z0: 0, z1: 1.4 + i * 0.25 }, { top: i === 4 ? C.lava : '#fff', izq: i === 4 ? '#cc3c00' : '#d9d5c6', der: i === 4 ? '#a02f00' : '#bdb8a6' }) + (() => { const [px, py] = P(x, y, 1.4 + i * 0.25); const txt = `0${i + 1} ${nombres[i]}`, w = txt.length * 21 + 40; return `<rect x="${(px - w / 2).toFixed(1)}" y="${(py - 150).toFixed(1)}" width="${w}" height="60" rx="30" fill="${C.noche}" stroke="${i === 4 ? C.lava : 'rgba(232,243,255,.35)'}" stroke-width="2"/><text x="${px.toFixed(1)}" y="${(py - 106).toFixed(1)}" text-anchor="middle" font-family="Anton" font-size="38" letter-spacing="2" fill="${i === 4 ? C.lava2 : C.hielo}">${txt}</text>` })()))
+      return suelo + camino + postes.join('') + persona('ficha', -8.2, 4.4, C.lima) + documento('contrato', 1440, 170, { titulo: 'CONTRATO', giro: 4, ancho: 220 }) 
     },
     escenas: [
       { titular: 'Precalificas', voz: 'Primero precalificas tu terreno en esta página: pegas la ubicación y el sistema consulta al Municipio.', camara: { x: 330, y: -40, s: 1.05 }, acciones: [['aparece', 'h0', 0.1], ['aparece', 'ficha', 0.3]] },
