@@ -1,14 +1,14 @@
 // Agentes con herramientas (Super Agente, gerentes del CRM, gerente IA de WhatsApp): el mismo criterio que `lib/ia-chat.ts`.
 // Primero Claude (modelo según `modeloClaude`: Haiku salvo prueba) con el tope mensual de la llave; si falla ANTES de ejecutar alguna acción,
-// OpenAI de respaldo. Si ya ejecutó acciones, no se repite nada con otro modelo (se duplicarían envíos o cambios).
-// Nunca devuelve un error técnico: si fallan los dos, devuelve `fallo` con el detalle (para registrarlo) y el texto lo pone quien llama.
-import { costoDe, gastoClaudeDelMes, modeloClaude, prepararParaClaude, TOPE_ANTHROPIC_USD, type MensajeIA, type NivelIA } from '@/lib/ia-chat'
+// los respaldos de `respaldos()` en orden (Gemini, OpenAI). Si alguno ya ejecutó acciones, no se repite nada con otro modelo (se duplicarían
+// envíos o cambios). Nunca devuelve un error técnico: si fallan todos, devuelve `fallo` con el detalle (para registrarlo) y el texto lo pone quien llama.
+import { costoDe, errorDeRespaldo, gastoClaudeDelMes, modeloClaude, prepararParaClaude, respaldos, TOPE_ANTHROPIC_USD, type MensajeIA, type NivelIA, type ProveedorIA, type Respaldo } from '@/lib/ia-chat'
 import { getServiceClient } from '@/lib/supabase'
 import { aHoraQuito, sinUTC } from '@/lib/hora-quito'
 
 export type Herramienta = { name: string; description: string; parameters: Record<string, unknown> }
 export type ResultadoAgente = {
-  texto: string; proveedor: 'anthropic' | 'openai' | null; modelo: string; costo: number; entrada: number; salida: number
+  texto: string; proveedor: ProveedorIA | null; modelo: string; costo: number; entrada: number; salida: number
   herramientasUsadas: number; fallo?: string
 }
 
@@ -61,18 +61,35 @@ async function conClaude(modelo: string, system: string, historial: MensajeIA[],
   return { texto: '', entrada, salida }
 }
 
-async function conOpenAI(modelo: string, system: string, historial: MensajeIA[], herramientas: Herramienta[], ejecutar: Ejecutar, o: { maxPasos: number; timeoutMs: number; limiteSalida: number; temperature?: number }, cuenta: { usadas: number }) {
+/** Gemini no acepta `additionalProperties` ni objetos sin propiedades en las herramientas: se quitan (no cambia lo que la herramienta pide). */
+export function esquemaParaGemini(s: unknown): unknown {
+  if (Array.isArray(s)) return s.map(esquemaParaGemini)
+  if (!s || typeof s !== 'object') return s
+  const o: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(s)) if (k !== 'additionalProperties' && k !== '$schema') o[k] = esquemaParaGemini(v)
+  return o
+}
+function herramientaCompatible(h: Herramienta, proveedor: Respaldo['proveedor']) {
+  if (proveedor !== 'google') return { type: 'function', function: h }
+  const p = esquemaParaGemini(h.parameters) as { properties?: Record<string, unknown> }
+  const vacio = !p.properties || !Object.keys(p.properties).length
+  return { type: 'function', function: { name: h.name, description: h.description, ...(vacio ? {} : { parameters: p }) } }
+}
+
+/** Bucle de herramientas en formato OpenAI (chat/completions): sirve para todos los respaldos. El mensaje del modelo se devuelve tal cual
+ * en el siguiente paso (Gemini necesita su firma de razonamiento, que viene dentro de `tool_calls`). */
+async function conCompatible(rs: Respaldo, system: string, historial: MensajeIA[], herramientas: Herramienta[], ejecutar: Ejecutar, o: { maxPasos: number; timeoutMs: number; limiteSalida: number; temperature?: number }, cuenta: { usadas: number }) {
   const mensajes: Record<string, unknown>[] = [{ role: 'system', content: system }, ...historial]
-  const tools = herramientas.map((h) => ({ type: 'function', function: h }))
+  const tools = herramientas.map((h) => herramientaCompatible(h, rs.proveedor))
   let entrada = 0, salida = 0
   for (let paso = 0; paso < o.maxPasos; paso++) {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: modelo, messages: mensajes, tools, ...(o.temperature !== undefined ? { temperature: o.temperature } : {}) }),
+    const r = await fetch(rs.url, {
+      method: 'POST', headers: { Authorization: `Bearer ${rs.llave}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: rs.modelo, messages: mensajes, tools, ...(o.temperature !== undefined ? { temperature: o.temperature } : {}) }),
       signal: AbortSignal.timeout(o.timeoutMs),
     })
     const j = await r.json().catch(() => ({}))
-    if (!r.ok) throw new Error(`OpenAI ${r.status}: ${j?.error?.code || j?.error?.message || ''}`.slice(0, 240))
+    if (!r.ok) throw new Error(errorDeRespaldo(rs, r.status, j))
     entrada += Number(j.usage?.prompt_tokens || 0); salida += Number(j.usage?.completion_tokens || 0)
     const msg = j.choices?.[0]?.message || {}
     mensajes.push(msg)
@@ -130,17 +147,21 @@ export async function agenteConHerramientas(o: {
     // Ya ejecutó acciones con Claude: no se repite el turno con otro modelo.
     if (cuenta.usadas) return { texto: '', proveedor: null, modelo: modeloClaude(o.modulo), costo: 0, entrada: 0, salida: 0, herramientasUsadas: cuenta.usadas, fallo: fallos.join(' · ') }
   }
-  const modelo = o.openaiModelo || (o.nivel === 'capaz' ? 'gpt-4.1' : 'gpt-4.1-mini')
-  if (process.env.OPENAI_API_KEY) {
+  const lista = respaldos(o.nivel, o.openaiModelo)
+  if (!lista.length) fallos.push('sin llave de ningún respaldo')
+  for (const rs of lista) {
     try {
-      const r = await conOpenAI(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, timeoutMs, limiteSalida, temperature: o.temperature }, cuenta)
-      const costo = costoDe(modelo, r.entrada, r.salida)
-      await anotar(o.modulo, modelo, r.entrada, r.salida, costo, extra).catch(() => undefined)
-      return { texto: sinUTC(r.texto), proveedor: 'openai', modelo, costo, entrada: r.entrada, salida: r.salida, herramientasUsadas: cuenta.usadas, ...(fallos.length ? { fallo: fallos.join(' · ') } : {}) }
+      const r = await conCompatible(rs, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, timeoutMs, limiteSalida, temperature: o.temperature }, cuenta)
+      const costo = costoDe(rs.modelo, r.entrada, r.salida)
+      await anotar(o.modulo, rs.modelo, r.entrada, r.salida, costo, extra).catch(() => undefined)
+      return { texto: sinUTC(r.texto), proveedor: rs.proveedor, modelo: rs.modelo, costo, entrada: r.entrada, salida: r.salida, herramientasUsadas: cuenta.usadas, ...(fallos.length ? { fallo: fallos.join(' · ') } : {}) }
     } catch (e) {
       fallos.push((e as Error).message)
+      console.warn(`[ia-herramientas] ${o.modulo}: ${rs.nombre} falló (${(e as Error).message})`)
     }
-  } else fallos.push('sin llave de OpenAI')
+    // Este respaldo ya ejecutó acciones: no se repite el turno con el siguiente.
+    if (cuenta.usadas) return { texto: '', proveedor: null, modelo: rs.modelo, costo: 0, entrada: 0, salida: 0, herramientasUsadas: cuenta.usadas, fallo: fallos.join(' · ') }
+  }
   console.error(`[ia-herramientas] ${o.modulo}: sin respuesta de IA (${fallos.join(' · ')})`)
-  return { texto: '', proveedor: null, modelo, costo: 0, entrada: 0, salida: 0, herramientasUsadas: cuenta.usadas, fallo: fallos.join(' · ') }
+  return { texto: '', proveedor: null, modelo: lista[lista.length - 1]?.modelo || modeloClaude(o.modulo), costo: 0, entrada: 0, salida: 0, herramientasUsadas: cuenta.usadas, fallo: fallos.join(' · ') }
 }

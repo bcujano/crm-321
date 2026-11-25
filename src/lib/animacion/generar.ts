@@ -79,7 +79,7 @@ ${a.textos ? `TEXTOS EXACTOS A MOSTRAR (no cambies ni inventes otros):\n${a.text
     ? `${datos}\n\nESTA ES LA VERSIÓN ACTUAL (HTML):\n${a.previo}\n\nCAMBIO PEDIDO: ${a.ajuste}\nDevuelve el HTML completo actualizado, conservando lo que funciona.`
     : datos
   // Nunca se queda sin entregar: la puerta única (Claude primero; si falla, OpenAI); si la IA no responde o devuelve algo inválido, una plantilla propia con tus textos.
-  let html = '', modelo = '', usado: 'anthropic' | 'openai' | 'plantilla' = 'plantilla', costo = 0, anotado = false
+  let html = '', modelo = '', usado: 'anthropic' | 'google' | 'openai' | 'plantilla' = 'plantilla', costo = 0, anotado = false
   const errores: string[] = []
   try {
     const r = await chatIA({

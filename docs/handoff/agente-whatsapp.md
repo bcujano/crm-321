@@ -4,6 +4,26 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-11-25 — Gemini como respaldo de la IA del CRM (Byron: «motores gratuitos para poner más respaldos al agente»; «gemini y groq; más adelante las otras»)
+
+LEER si tocas `lib/ia-chat.ts`, `lib/ia-herramientas.ts` o agregas otro motor (Groq, Cerebras…).
+- **Antes:** Gemini NO era respaldo en el CRM: `chatIA` y `agenteConHerramientas` iban Claude → OpenAI (y OpenAI sin créditos = sin respaldo).
+  Gemini solo estaba en n8n (audios y el agente de AiUDA).
+- **Ahora:** Claude → **Gemini** (`gemini-flash-latest` por la puerta compatible con OpenAI de AI Studio, llave `GOOGLE_AI_API_KEY`) → OpenAI.
+  Vale para todo lo que pasa por las dos puertas: Super Agente, gerentes, gerente IA de WhatsApp, agentes y herramientas de contenido.
+- **Una lista, un lugar:** `respaldos()` en `lib/ia-chat.ts`. Sumar Groq = una entrada más (`url`, llave, modelo) y ponerla en `IA_RESPALDOS`.
+  Variables: `IA_RESPALDOS` (orden, por defecto `google,openai`), `IA_GEMINI_MODELO`, `IA_GEMINI_PRECIO` («entrada,salida» USD/millón;
+  por defecto 0 = capa gratis). Se salta el respaldo sin llave.
+- **Reglas que se mantienen:** si un respaldo ya ejecutó una acción y falla, no se repite el turno con el siguiente (no se duplican envíos).
+  Gemini no lee PDF por esa puerta: con PDF se salta. Las fotos por URL se le mandan en base64. A sus herramientas se les quita
+  `additionalProperties` (Gemini lo rechaza). La firma de razonamiento de Gemini vuelve tal cual en el siguiente paso.
+- **Pruebas:** `src/lib/__tests__/ia-respaldos.test.ts` (respuestas simuladas). **Falta la prueba real** con la llave de producción: este
+  contenedor no la tiene. Cómo probar: en local con `.env.local` y `ANTHROPIC_API_KEY` vacía, un turno del Super Agente debe responder y dejar
+  en `ia_uso` el modelo `gemini-flash-latest`. En producción se ve en `ia_uso` la próxima vez que Claude falle.
+- **Para dirección:** (1) la capa gratis de Google puede usar los datos para mejorar sus modelos; con conversaciones de clientes conviene
+  activar la facturación de AI Studio (ya pendiente arriba, punto 2) y poner `IA_GEMINI_PRECIO`. Recomendación: activarla. (2) Groq: crear la
+  llave en console.groq.com y guardarla como `GROQ_API_KEY` en Vercel; con eso se agrega en un cambio corto.
+
 ## 2026-11-23 (2) — Presentación única «Soy el asistente IA de {marca}» en todos los agentes (orden de Byron vía dirección)
 
 - Byron: «ningún agente se presenta como IA así seco, debe ser más sutil, tipo soy el asistente IA de blablabla».
