@@ -39,13 +39,27 @@ export const EXPLICACIONES: Explicacion[] = [
   },
   {
     id: 'quien', icono: 'apreton', titulo: 'Quién pone qué en la alianza',
-    resumen: 'Tú pones el terreno. 321 gestiona todo lo demás. Una fiduciaria administra.',
+    resumen: 'Tú pones el terreno. 321 valida, levanta fondos, consigue crédito, construye y vende. Una fiduciaria administra.',
     actores: { tu: { icono: 'tu', etiqueta: 'Tú', tono: 'lima' }, terreno: { icono: 'terreno', etiqueta: 'El terreno', tono: 'caqui' }, diseno: { icono: 'regla', etiqueta: 'Diseño', tono: 'noche' }, permisos: { icono: 'sello', etiqueta: 'Permisos', tono: 'noche' }, obra: { icono: 'casco', etiqueta: 'Construcción', tono: 'noche' }, venta: { icono: 'monedas', etiqueta: 'Venta', tono: 'noche' }, fiduc: { icono: 'fiduciaria', etiqueta: 'Fiduciaria', tono: 'lava' }, proyecto: { icono: 'edificio', etiqueta: 'Proyecto', tono: 'caqui' } },
     pasos: [
       { titulo: 'Tú: el terreno', texto: 'Tu aporte es el terreno. No tienes que dirigir una obra ni manejar permisos.', pos: { tu: [26, 50], terreno: [72, 50] }, enlaces: [['tu', 'terreno', 'aportas']], resalta: ['tu', 'terreno'] },
+      { titulo: '321: validación y fondos', texto: '321 valida el proyecto, levanta los fondos con inversionistas y gestiona el crédito bancario.', pos: { terreno: [20, 50], diseno: [55, 28], permisos: [55, 72] }, enlaces: [['diseno', 'terreno'], ['permisos', 'terreno']], resalta: ['diseno', 'permisos'] },
       { titulo: '321: diseño y permisos', texto: '321 diseña el proyecto según lo que permite la normativa y tramita los permisos.', pos: { terreno: [20, 50], diseno: [55, 28], permisos: [55, 72] }, enlaces: [['diseno', 'terreno'], ['permisos', 'terreno']], resalta: ['diseno', 'permisos'] },
-      { titulo: '321: construcción y venta', texto: 'Después construye y vende el proyecto. Todo lo operativo corre por su cuenta.', pos: { terreno: [18, 50], obra: [50, 28], venta: [50, 72], proyecto: [82, 50] }, enlaces: [['obra', 'proyecto'], ['venta', 'proyecto']], resalta: ['obra', 'venta'] },
+      { titulo: '321: construcción y ventas', texto: 'Después construye, y pone la fuerza de ventas y la estrategia comercial para vender.', pos: { terreno: [18, 50], obra: [50, 28], venta: [50, 72], proyecto: [82, 50] }, enlaces: [['obra', 'proyecto'], ['venta', 'proyecto']], resalta: ['obra', 'venta'] },
       { titulo: 'La fiduciaria: que se cumpla lo firmado', texto: 'Una fiduciaria administra el fideicomiso y cuida que cada parte reciba lo que se acordó.', pos: { proyecto: [24, 50], fiduc: [58, 50], tu: [86, 50] }, enlaces: [['proyecto', 'fiduc'], ['fiduc', 'tu', 'tu parte']], resalta: ['fiduc'] },
+    ],
+  },
+  {
+    id: 'fondos', icono: 'monedas', titulo: 'Cómo financiamos el proyecto: fondos, crédito y ventas',
+    resumen: 'Tú pones el terreno. Nosotros validamos el proyecto, levantamos los fondos, gestionamos el crédito y vendemos.',
+    aviso: 'Explicación general. Las condiciones de cada fuente de financiamiento quedan por escrito en la propuesta; nada de esto es una promesa de rentabilidad.',
+    actores: { terreno: { icono: 'terreno', etiqueta: 'Tu terreno', tono: 'caqui' }, validar: { icono: 'lupa', etiqueta: 'Validamos el proyecto', tono: 'lima' }, fondos: { icono: 'monedas', etiqueta: 'Inversionistas', tono: 'lava' }, banco: { icono: 'fiduciaria', etiqueta: 'Crédito bancario', tono: 'noche' }, ventas: { icono: 'apreton', etiqueta: 'Fuerza de ventas', tono: 'lima' }, proyecto: { icono: 'edificio', etiqueta: 'Proyecto', tono: 'caqui' } },
+    pasos: [
+      { titulo: 'Validamos el proyecto', texto: 'Antes de construir, revisamos qué permite la normativa, qué conviene construir y a quién se le va a vender.', pos: { terreno: [24, 50], validar: [70, 50] }, enlaces: [['terreno', 'validar']], resalta: ['validar'] },
+      { titulo: 'Levantamos los fondos', texto: 'Presentamos el proyecto a inversionistas para reunir el capital que la obra necesita. Es lo que más pesa, y lo hacemos nosotros.', pos: { fondos: [22, 50], proyecto: [70, 50] }, enlaces: [['fondos', 'proyecto', 'capital']], resalta: ['fondos'] },
+      { titulo: 'Gestionamos el crédito bancario', texto: 'Cuando conviene, tramitamos el crédito de construcción con el banco.', pos: { banco: [22, 50], proyecto: [70, 50] }, enlaces: [['banco', 'proyecto', 'crédito']], resalta: ['banco'] },
+      { titulo: 'Fuerza de ventas y estrategia comercial', texto: 'Armamos el equipo de ventas y la estrategia comercial para vender las unidades.', pos: { proyecto: [30, 50], ventas: [74, 50] }, enlaces: [['proyecto', 'ventas', 'vende']], resalta: ['ventas'] },
+      { titulo: 'Tú pones el terreno', texto: 'De conseguir el resto nos encargamos nosotros. Las condiciones de cada financiamiento quedan por escrito.', pos: { terreno: [30, 50], proyecto: [70, 50] }, enlaces: [['terreno', 'proyecto', 'aportas']], resalta: ['terreno'] },
     ],
   },
   {
@@ -106,5 +120,9 @@ export const EXPLICACIONES: Explicacion[] = [
     ],
   },
 ]
+
+/** Carpeta pública donde están los videos explicativos (`<id>.mp4`), p. ej. el bucket de Storage. Sin ella, el popup muestra los pasos en texto. */
+export const BASE_VIDEOS = (process.env.NEXT_PUBLIC_APORTANTES_VIDEOS_URL || '').replace(/\/$/, '')
+export const videoDe = (e: Explicacion) => e.video || (BASE_VIDEOS ? `${BASE_VIDEOS}/${e.id}.mp4` : null)
 
 export const EXPLICACION_POR_ID = Object.fromEntries(EXPLICACIONES.map((e) => [e.id, e])) as Record<string, Explicacion>

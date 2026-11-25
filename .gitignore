@@ -42,3 +42,6 @@ docs/privado/
 # videos generados (pesan; van a R2, no a git)
 scripts/anuncios/**/*.mp4
 docs/capturas/**/*.mp4
+
+# videos explicativos generados (van a Storage, no a git)
+salida-videos/

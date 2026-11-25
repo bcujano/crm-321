@@ -15,6 +15,7 @@ import Portada from '@/components/aportantes/Portada'
 import Manifiesto from '@/components/aportantes/Manifiesto'
 import Precalifica from '@/components/aportantes/Precalifica'
 import { ProveedorExplicador, Saber, TarjetaSaber, useExplicador } from '@/components/aportantes/Explicador'
+import { registrarLenis } from '@/lib/aportantes-scroll'
 
 const C = { pino: '#5f7a00', calendula: '#d4ff3a', cielo: '#a6dfff', brasa: '#ff5a00', carbon: '#15170f', papel: '#e9e7df', noche: '#07090d', lima: '#d4ff3a' }
 const ANTON = { fontFamily: 'var(--font-anton), Impact, sans-serif', fontWeight: 400 as const }
@@ -44,7 +45,7 @@ const SITUACIONES: [string, string][] = [
 const COMPARA: { clave: string; titulo: string; destacado?: boolean; filas: [string, string][] }[] = [
   { clave: 'vender', titulo: 'Vender el terreno', filas: [['Qué haces', 'Entregas el terreno a cambio de un pago.'], ['Qué recibes', 'Dinero, una sola vez.'], ['Quién se encarga', 'El comprador decide qué se hace con él.'], ['Qué cuidar', 'Que no te ofrezcan menos de lo que vale por la urgencia. Si el sector se valoriza después, ya no participas.']] },
   { clave: 'solo', titulo: 'Construir tú solo', filas: [['Qué haces', 'Desarrollas el proyecto por tu cuenta.'], ['Qué recibes', 'Todo lo que deje el proyecto… y todo su riesgo.'], ['Quién se encarga', 'Tú: contratas, tramitas permisos y vendes.'], ['Qué cuidar', 'Necesitas dinero, equipo, tiempo y conocimiento para llevarlo hasta el final.']] },
-  { clave: 'aportar', titulo: 'Aportar a un proyecto de 321', destacado: true, filas: [['Qué haces', 'Aportas tu terreno a un proyecto, dentro de un fideicomiso.'], ['Qué recibes', 'Unidades terminadas, un porcentaje de las ventas, o las dos.'], ['Quién se encarga', '321: diseño, permisos, construcción y venta.'], ['Qué cuidar', 'Lo que recibes depende de tu terreno y se acuerda por escrito antes de firmar; puede ser mayor o menor que vender.']] },
+  { clave: 'aportar', titulo: 'Aportar a un proyecto de 321', destacado: true, filas: [['Qué haces', 'Aportas tu terreno a un proyecto, dentro de un fideicomiso.'], ['Qué recibes', 'Unidades terminadas, un porcentaje de las ventas, o las dos.'], ['Quién se encarga', '321: valida el proyecto, levanta los fondos, gestiona el crédito, diseña, construye y vende.'], ['Qué cuidar', 'Lo que recibes depende de tu terreno y se acuerda por escrito antes de firmar; puede ser mayor o menor que vender.']] },
 ]
 
 const CAMINO: [string, string][] = [
@@ -63,7 +64,8 @@ const PREGUNTAS: [string, string][] = [
   ['¿Cuánto voy a recibir?', 'No damos una cifra sin ver tu terreno: depende de lo que permite construir la normativa, del avalúo y del precio que esperas. Hay [[reparto|tres formas de recibir tu parte]]: unidades, porcentaje de ventas o las dos. Por eso empezamos con la revisión y no con una promesa.'],
   ['¿Qué terrenos sirven?', `Terrenos en ${requisitos.zonas} de ${requisitos.m2_minimo} m² o más, con escrituras ${requisitos.escrituras} y donde la normativa permita construir un edificio. Lo comprobamos automáticamente en la precalificación.`],
   ['¿Cuánto cuesta la revisión?', `Nada. Es una videollamada de ${requisitos.revision_minutos} minutos donde vemos [[normativa|qué se puede construir]] en tu terreno y cómo te pagarían si te asocias.`],
-  ['¿Quién se encarga de los permisos y de la obra?', 'Nosotros. 321 gestiona el diseño, los permisos, la construcción y la venta del proyecto. Tú no manejas la obra. Mira [[quien|quién pone qué]].'],
+  ['¿Tengo que poner dinero para construir?', 'Tu aporte es el terreno. Nosotros nos encargamos de conseguir el resto: validamos el proyecto, [[fondos|levantamos los fondos]] con inversionistas y gestionamos el crédito bancario. Las condiciones de cada financiamiento quedan por escrito.'],
+  ['¿Quién se encarga de los permisos, la obra y las ventas?', 'Nosotros. 321 valida el proyecto, levanta los fondos, gestiona el crédito bancario, diseña, tramita los permisos, construye y pone la fuerza de ventas y la estrategia comercial. Tú no manejas la obra. Mira [[quien|quién pone qué]].'],
   ['¿Qué necesito para empezar?', 'El número de predio de tu terreno (está en tu carta del impuesto predial; mira [[predio|dónde encontrarlo]]) y tu WhatsApp. Más adelante, los [[papeles|papeles del terreno]].'],
   ['¿Y si mi terreno tiene varios dueños?', 'Todos participan y todos firman. Es común en terrenos heredados entre hermanos: un proyecto en conjunto puede dar a cada uno su parte.'],
   ['¿Y si mi terreno ya tiene una casa?', 'También se analiza: puede entrar a un análisis de demolición. Mira [[construccion|cómo funciona]].'],
@@ -130,7 +132,8 @@ function Cuerpo() {
         let raf = 0
         const tic = (t: number) => { lenis.raf(t); raf = requestAnimationFrame(tic) }
         raf = requestAnimationFrame(tic)
-        limpiar.push(() => { cancelAnimationFrame(raf); lenis.destroy() })
+        registrarLenis(lenis)
+        limpiar.push(() => { cancelAnimationFrame(raf); registrarLenis(null); lenis.destroy() })
       }).catch(() => undefined)
       limpiar.push(() => { vivo = false })
     }
@@ -191,9 +194,30 @@ function Cuerpo() {
           <div className="lg:col-span-5">
             <button type="button" onClick={() => abrir('fideicomiso')} className="pp-lava ap-boton inline-flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-full px-7 text-[19px] uppercase tracking-[0.04em]" style={{ ...ANTON, color: '#140600' }}>Ver cómo funciona, animado <ArrowRight size={19} /></button>
             <ul className="mt-6 space-y-3 text-[16px]" style={{ color: 'rgba(232,243,255,.88)' }}>
-              {['Tu terreno entra a un patrimonio separado', 'Una fiduciaria administra y vela por lo firmado', '321 diseña, tramita, construye y vende', 'Tú recibes tu parte, por escrito'].map((t) => <li key={t} className="flex gap-3"><Check size={20} className="mt-0.5 shrink-0" style={{ color: C.lima }} aria-hidden="true" />{t}</li>)}
+              {['Tu terreno entra a un patrimonio separado', 'Una fiduciaria administra y vela por lo firmado', '321 levanta los fondos, construye y vende', 'Tú recibes tu parte, por escrito'].map((t) => <li key={t} className="flex gap-3"><Check size={20} className="mt-0.5 shrink-0" style={{ color: C.lima }} aria-hidden="true" />{t}</li>)}
             </ul>
           </div>
+        </div>
+      </section>
+
+      {/* 3b · Nos encargamos de todo (sobre todo, de levantar los fondos) */}
+      <section id="encargamos" className="px-4 sm:px-8 pt-24 sm:pt-32">
+        <Etiqueta>Tú pones el terreno</Etiqueta>
+        <H2>Del resto nos encargamos nosotros.</H2>
+        <div className="mt-10 grid gap-4 lg:grid-cols-12">
+          <button type="button" onClick={() => abrir('fondos')} data-entra className="group relative overflow-hidden rounded-[28px] p-7 text-left sm:p-10 lg:col-span-7 lg:row-span-2" style={{ background: C.noche, color: '#e8f3ff', border: '2px solid #ff5a00', boxShadow: '0 0 70px rgba(255,90,0,.25)' }}>
+            <span className="text-[12px] uppercase tracking-[0.18em]" style={{ ...MONO, color: C.lima }}>Lo más importante</span>
+            <span className="mt-3 block uppercase text-[clamp(48px,7vw,104px)] leading-[0.92]" style={{ ...ANTON, color: '#ff7a00' }}>Levantamos los fondos.</span>
+            <span className="mt-5 block max-w-[46ch] text-[17px] sm:text-[19px] leading-[1.5]" style={{ color: 'rgba(232,243,255,.88)' }}>Presentamos el proyecto a inversionistas y reunimos el capital que la obra necesita. Tú no pones el dinero de la construcción: pones el terreno.</span>
+            <span className="mt-6 inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.16em]" style={{ ...MONO, color: '#ff7a00' }}>Ver cómo financiamos el proyecto <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></span>
+          </button>
+          {([['Validamos el proyecto', 'Qué permite la normativa, qué conviene construir y a quién se vende.'], ['Crédito bancario', 'Gestionamos el crédito de construcción cuando conviene.'], ['Fuerza de ventas', 'Un equipo de ventas propio para vender las unidades.'], ['Estrategia comercial', 'Cómo, a quién y a qué ritmo se vende el proyecto.']] as [string, string][]).map(([t, d], i) => (
+            <div key={t} data-entra className="rounded-[28px] border p-6 lg:col-span-5 sm:p-7" style={{ borderColor: 'rgba(21,23,15,.18)', background: '#fff', transitionDelay: `${i * 70}ms` }}>
+              <span className="text-[12px]" style={{ ...MONO, color: C.brasa }}>0{i + 2}</span>
+              <h3 className="mt-1 text-[26px] leading-[1]" style={serif}>{t}</h3>
+              <p className="mt-2 text-[15px] leading-[1.45] font-normal opacity-80">{d}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -241,7 +265,7 @@ function Cuerpo() {
           </figure>
           <div className="grid gap-5 lg:col-span-7">
             <div data-entra className="rounded-[28px] p-6 sm:p-8" style={{ background: C.noche, color: '#e8f3ff' }}>
-              <p className="text-[clamp(28px,4vw,48px)] uppercase leading-[1]" style={ANTON}>{EMPRESA.directorCargo}.</p>
+              <p className="text-[clamp(28px,4vw,48px)] uppercase leading-[1]" style={ANTON}>{EMPRESA.directorCargo.replace(EMPRESA.nombre, EMPRESA.razonSocial)}</p>
               <p className="mt-4 text-[18px] leading-[1.5]" style={{ color: 'rgba(232,243,255,.88)' }}>{EMPRESA.directorApoyo}</p>
               <ul className="mt-5 space-y-2.5 text-[16px]" style={{ color: 'rgba(232,243,255,.88)' }}>
                 {['Se le ve en obra, revisando planos y avance.', 'Cada paso se explica antes y queda por escrito.', 'Tu abogado revisa el contrato antes de cualquier firma.'].map((t) => <li key={t} className="flex gap-3"><Check size={19} className="mt-0.5 shrink-0" style={{ color: C.lima }} aria-hidden="true" />{t}</li>)}
@@ -249,7 +273,7 @@ function Cuerpo() {
             </div>
             <div className="grid grid-cols-3 gap-3 sm:gap-5">
               {[[FOTOS.planos, 'En obra, revisando planos'], [FOTOS.maestro, 'En obra, con el maestro'], [FOTOS.revision, 'En obra, revisando el avance']].map(([src, alt]) => (
-                <figure key={src} data-entra className="relative aspect-[3/4] overflow-hidden rounded-[22px]">
+                <figure key={src} data-entra className="relative aspect-[3/4] overflow-hidden rounded-[28px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                   <figcaption className="absolute inset-x-0 bottom-0 p-3 text-[11px] sm:text-[12px] uppercase tracking-[0.1em]" style={{ ...MONO, background: 'linear-gradient(to top, rgba(7,9,13,.9), rgba(7,9,13,0))', color: '#e8f3ff' }}>{alt}</figcaption>
@@ -266,7 +290,7 @@ function Cuerpo() {
         <H2>La reunión es solo para firmar.</H2>
         <ol className="mt-10 grid gap-4 md:grid-cols-5">
           {CAMINO.map(([t, d], i) => (
-            <li key={t} data-entra className="rounded-[24px] border p-5" style={{ borderColor: i === 4 ? '#ff5a00' : 'rgba(21,23,15,.2)', background: i === 4 ? C.noche : '#fff', color: i === 4 ? '#e8f3ff' : C.carbon, transitionDelay: `${i * 80}ms` }}>
+            <li key={t} data-entra className="rounded-[28px] border p-5" style={{ borderColor: i === 4 ? '#ff5a00' : 'rgba(21,23,15,.2)', background: i === 4 ? C.noche : '#fff', color: i === 4 ? '#e8f3ff' : C.carbon, transitionDelay: `${i * 80}ms` }}>
               <span className="text-[13px]" style={{ ...MONO, color: C.brasa }}>0{i + 1}</span>
               <h3 className="mt-2 text-[24px] leading-[1.02]" style={serif}>{t}</h3>
               <p className="mt-2 text-[15px] leading-[1.45] font-normal opacity-80">{d}</p>
@@ -301,13 +325,13 @@ function Cuerpo() {
 
       {/* 11 · Cierre */}
       <section id="cierre" className="px-4 sm:px-8 pt-24 sm:pt-32 pb-16">
-        <div data-entra className="rounded-[40px] px-6 py-14 sm:px-20 sm:py-24 text-center" style={{ background: C.noche, color: '#e8f3ff', boxShadow: '0 0 80px rgba(255,90,0,.25)' }}>
+        <div data-entra className="rounded-[36px] px-6 py-14 sm:px-20 sm:py-24 text-center" style={{ background: C.noche, color: '#e8f3ff', boxShadow: '0 0 80px rgba(255,90,0,.25)' }}>
           <h2 className="mx-auto uppercase text-[clamp(44px,10vw,140px)] leading-[0.95]" style={{ ...GIG, color: '#ff7a00' }}>Antes de venderlo barato, mira lo que cabe.</h2>
           <p className="mx-auto mt-6 max-w-[48ch] text-[17px] sm:text-[19px] leading-[1.5] opacity-90">Revisa tu terreno ahora: en segundos sabes si pasa a reunión.</p>
           <div className="mt-9 flex justify-center"><Boton texto="Revisar mi terreno" className="w-full sm:w-auto" /></div>
         </div>
         <footer className="mt-10 text-[13px] leading-[1.5] font-normal opacity-70 max-w-[80ch]">
-          <p>{EMPRESA.nombre} · {EMPRESA.ciudad}. Esta página no es una oferta ni promete ganancias: las condiciones de cada alianza se definen por escrito, dentro de un fideicomiso, y con los datos de cada terreno. La información de esta página es general y no sustituye la asesoría de tu abogado.</p>
+          <p>{EMPRESA.razonSocial} · {EMPRESA.ciudad}. Esta página no es una oferta ni promete ganancias: las condiciones de cada alianza se definen por escrito, dentro de un fideicomiso, y con los datos de cada terreno. La información de esta página es general y no sustituye la asesoría de tu abogado.</p>
           <p className="mt-2"><a href="/privacidad" className="underline underline-offset-2">Política de privacidad</a></p>
         </footer>
       </section>

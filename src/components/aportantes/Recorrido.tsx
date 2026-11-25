@@ -15,7 +15,7 @@ const PASOS: [string, string][] = [
   ['Tu terreno hoy', 'Está botado, paga predial y no te rinde. Vender barato no es la única salida: puede entrar a un proyecto sin que lo regales.'],
   ['Lo revisamos contigo', 'Miramos qué permite construir la normativa en tu terreno y qué proyecto le cabe. Es el primer paso y no te cuesta.'],
   ['Nos asociamos', 'Tú pones el terreno; 321 pone el resto. Cómo se reparte se define por escrito y con los números de tu lote, antes de firmar.'],
-  ['321 diseña, tramita y construye', 'Diseño, permisos, obra y ventas del proyecto corren por nuestra cuenta. Tú no manejas la obra.'],
+  ['321 financia, construye y vende', 'Validamos el proyecto, levantamos los fondos, gestionamos el crédito, diseñamos, construimos y vendemos. Tú no manejas la obra.'],
   ['Tú participas de lo que se logra', 'Según lo que acordemos: unidades terminadas, un porcentaje de las ventas o una mezcla de las dos.'],
 ]
 
@@ -24,7 +24,7 @@ const DETALLES: { pasa: string; haces: string; saber: string; saberTexto: string
   { pasa: 'Estás pagando predial por un lote que no produce.', haces: 'Nada todavía: solo escribe el número de predio en la precalificación.', saber: 'predio', saberTexto: 'Dónde encuentro mi número de predio' },
   { pasa: 'Consultamos los datos del Municipio: tamaño, zonificación y pisos permitidos.', haces: 'Una videollamada de 20 minutos, sin costo.', saber: 'normativa', saberTexto: 'Qué se puede construir en mi terreno' },
   { pasa: 'Se acuerda cómo recibes tu parte: unidades, porcentaje de ventas o las dos.', haces: 'Lees la propuesta por escrito, con tu abogado.', saber: 'reparto', saberTexto: 'Las tres formas de recibir mi parte' },
-  { pasa: '321 diseña, tramita los permisos, construye y vende, dentro del fideicomiso.', haces: 'No manejas la obra.', saber: 'quien', saberTexto: 'Quién pone qué' },
+  { pasa: '321 levanta los fondos, gestiona el crédito, construye y vende, dentro del fideicomiso.', haces: 'No pones el dinero de la obra ni la manejas.', saber: 'fondos', saberTexto: 'Cómo financiamos el proyecto' },
   { pasa: 'El fideicomiso entrega a cada parte lo acordado.', haces: 'Recibes tu parte, según lo firmado.', saber: 'fideicomiso', saberTexto: 'Cómo me protege el fideicomiso' },
 ]
 
@@ -50,7 +50,7 @@ const Pasto = ({ x, mece = 0 }: { x: number; mece?: number }) => (
 
 function Dibujo({ k, p }: { k: number; p: number }) {
   return (
-    <svg viewBox="0 0 400 300" className="block h-full w-full" role="img" aria-label={PASOS[k][0]}>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="block h-full w-full" role="img" aria-label={PASOS[k][0]}>
       <rect width="400" height="300" fill={k === 4 ? '#f6ecd0' : PAPEL} />
       <Suelo />
 
@@ -223,7 +223,7 @@ export default function Recorrido() {
           ))}
         </div>
         <div className="mt-5 grid min-h-0 flex-1 content-center gap-5 lg:grid-cols-12 lg:items-center">
-          <div className="min-h-0 overflow-hidden rounded-[56px_4px_4px_4px] bg-white max-h-[34vh] lg:max-h-[68vh] aspect-[4/3] w-full lg:col-span-6" aria-label={rotulo}>
+          <div className="mx-auto aspect-[4/3] w-[min(100%,calc(34svh*4/3))] overflow-hidden rounded-[28px] border lg:col-span-6 lg:w-[min(100%,calc(62svh*4/3))]" style={{ background: PAPEL, borderColor: 'rgba(21,23,15,.14)' }} aria-label={rotulo}>
             <Dibujo k={paso} p={local} />
           </div>
           <div className="lg:col-span-6">

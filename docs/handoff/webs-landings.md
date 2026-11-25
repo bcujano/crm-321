@@ -128,3 +128,29 @@ y que la página venda el aporte para que él solo cierre.
 `/aportantes` sin `noindex` y en el sitemap. URL: https://crm.321archlab.com/aportantes. Siguen abiertos los puntos 1–6 de «Para dirección» del §4 (sobre todo la prueba con la base real y los textos legales del fideicomiso).
 
 **Cambio (Byron, 2026-11-25): el tamaño mínimo del terreno es 200 m², no 600.** Está en un solo lugar (`src/data/aportantes-requisitos.json` → `m2_minimo` y `precalificacion.m2_minimo`); toda la página y la precalificación lo leen de ahí. Cambiado también en el agente de WhatsApp (`agente-prompt.ts`) y en el mensaje del filtro de 24 h (`filtro-24h.ts`). **Siguen diciendo 600 m² los creativos de pauta de aportantes** (imágenes y textos en `scripts/anuncios/321-aportantes/`, ya publicados o en borrador en Meta): los rehace el área de anuncios.
+
+## §6 · 2026-11-25 (madrugada) — Videos explicativos con voz, «levantamos los fondos», bordes y arreglo del scroll (Byron)
+
+**Pedidos:** «manda todos los videos», «con voz y todo», «debe ser un video explicativo», «esas animaciones no me gustan», agregar que 321 valida el
+proyecto, levanta fondos (sobre todo), crédito bancario, fuerza de ventas y estrategias comerciales; «no quiero bordes descuidados»; «al salir de una
+explicación se cuelga el sitio»; razón social «321 Soluciones Inmobiliarias S.A.S.».
+
+- **Arreglo del cuelgue:** el popup tocaba `body.style.overflow` y al cerrarse borraba el `overflow-x: clip` del que dependen las escenas pegadas.
+  Ahora el bloqueo detiene Lenis (`src/lib/aportantes-scroll.ts`). Probado: tras cerrar, `overflow-x` sigue en `clip` y el scroll avanza (celular y escritorio).
+- **Videos (9, con voz):** `scripts/videos-aportantes/` (ver su `LEEME.md`). Mundo isométrico como la portada, voz Kokoro en español, subtítulos,
+  cámara automática. `check` sin errores en los 9. La voz se midió (−16,7 LUFS) pero **no se escuchó**: la transcripción de control necesita un
+  servidor bloqueado en este entorno.
+- **Popups:** fuera las animaciones de íconos. Cada popup muestra su video (si `NEXT_PUBLIC_APORTANTES_VIDEOS_URL` está puesta) y debajo los pasos
+  numerados en texto. Nueva explicación **«Cómo financiamos el proyecto: fondos, crédito y ventas»**.
+- **Contenido:** sección nueva «Del resto nos encargamos nosotros» con «Levantamos los fondos» destacado (abre su video) + validar, crédito bancario,
+  fuerza de ventas y estrategia comercial; comparación, recorrido (paso 4), portada (acto 3), quién pone qué y preguntas («¿Tengo que poner dinero?»).
+- **Bordes:** el dibujo del recorrido ya no deja franjas blancas (marco 4:3 exacto, `slice`) y los radios quedaron unificados (tarjetas 28 px, paneles 36 px).
+- **Razón social:** `EMPRESA.razonSocial` (`NEXT_PUBLIC_EMPRESA_RAZON_SOCIAL`, por defecto «321 Soluciones Inmobiliarias S.A.S.») en el cargo de Byron y el pie.
+
+**Para dirección**
+1. **Subir los 9 MP4** a una carpeta pública (Storage o R2; aquí no hay llaves) y poner su URL en `NEXT_PUBLIC_APORTANTES_VIDEOS_URL` en Vercel.
+   Mientras tanto los popups muestran los pasos en texto.
+2. **Voz:** es sintética (Kokoro, voz masculina «Alex» en español). Si Byron quiere su propia voz o la voz del motor (Gemini), se cambia en `generar.mjs`
+   y se vuelve a generar. Confirmar si se dice «tres dos uno» o «trescientos veintiuno».
+3. **«Tú no pones el dinero de la construcción»** (sección de fondos): sale del pedido de Byron («nos encargamos de levantar fondos»); confirmar que
+   aplica a todos los aportes. Captar fondos de terceros está regulado: el aviso dice que las condiciones quedan por escrito y que no hay promesa de rentabilidad.

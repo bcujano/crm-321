@@ -28,6 +28,8 @@ export const appHost = () => { try { return new URL(appUrl()).host } catch { ret
  */
 export const EMPRESA = {
   nombre: process.env.NEXT_PUBLIC_EMPRESA_NOMBRE || '321 Soluciones Inmobiliarias',
+  /** Nombre legal de la empresa (pie de página, cargos, contratos). */
+  razonSocial: process.env.NEXT_PUBLIC_EMPRESA_RAZON_SOCIAL || '321 Soluciones Inmobiliarias S.A.S.',
   /** Nombre corto de marca, para logotipos de texto grande (landings). */
   marca: process.env.NEXT_PUBLIC_EMPRESA_MARCA || '321',
   ciudad: process.env.NEXT_PUBLIC_EMPRESA_CIUDAD || 'Quito, Ecuador',

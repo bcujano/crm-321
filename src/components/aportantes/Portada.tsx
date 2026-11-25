@@ -258,7 +258,7 @@ export default function Portada() {
           <Apoyo p={pI} a={0.08} b={0.13} c={0.15} d={0.2}>Años pagando predial por un lote vacío.</Apoyo>
           <Gigante lineas={['¿Y SI TRABAJARA', 'PARA TI?']} p={p} a={0.23} b={0.31} c={0.36} d={0.41} />
           <Gigante lineas={['PROYECTO']} p={p} a={0.42} b={0.5} c={0.57} d={0.61} color="texto" />
-          <Apoyo p={p} a={0.49} b={0.53} c={0.56} d={0.6} mono>321 lo diseña · lo tramita · lo construye</Apoyo>
+          <Apoyo p={p} a={0.49} b={0.53} c={0.56} d={0.6} mono>321 levanta los fondos · construye · vende</Apoyo>
           <Gigante lineas={['TU PARTE.']} p={p} a={0.62} b={0.7} c={0.76} d={0.8} />
           <Apoyo p={p} a={0.68} b={0.73} c={0.76} d={0.8} mono>Unidades · % de ventas · o las dos · siempre con fideicomiso</Apoyo>
           <Gigante lineas={['SOCIO.']} p={p} a={0.82} b={0.9} color="lima" />

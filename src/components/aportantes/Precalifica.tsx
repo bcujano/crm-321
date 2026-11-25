@@ -69,7 +69,7 @@ export default function Precalifica({ wa }: { wa: string }) {
         <div className="lg:col-span-7">
           {!r ? (
             <form onSubmit={enviar} className="space-y-3">
-              <div className="rounded-[22px] border p-4 sm:p-5" style={{ borderColor: 'rgba(255,90,0,.55)', background: 'rgba(255,90,0,.06)' }}>
+              <div className="rounded-[24px] border p-4 sm:p-5" style={{ borderColor: 'rgba(255,90,0,.55)', background: 'rgba(255,90,0,.06)' }}>
                 <p className="flex items-center gap-2 text-[12px] uppercase tracking-[0.18em]" style={{ fontFamily: MONO, color: '#ff7a00' }}><span className="flex h-6 w-6 items-center justify-center rounded-full text-[12px]" style={{ background: '#ff5a00', color: '#140600' }}>1</span> Ubicación de tu terreno · lo único que necesitamos</p>
                 <label className="mt-3 block">
                   <span className="sr-only">Enlace de Google Maps, número de predio, coordenadas o dirección</span>
