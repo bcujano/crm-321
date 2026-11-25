@@ -49,7 +49,7 @@ export async function generarMiniApp(a: { idea: string; tema?: string; publico?:
       maxTokens: 12000, temperature: 0.6, timeoutMs: 150000, openaiModelo: 'gpt-4.1',
       extra: { accion: 'miniapp', agent_id: a.agentId || null },
     })
-    texto = r.texto; costo = r.costo; modelo = r.modelo; respaldo = r.proveedor === 'openai' && !!process.env.ANTHROPIC_API_KEY
+    texto = r.texto; costo = r.costo; modelo = r.modelo; respaldo = r.proveedor !== 'anthropic' && !!process.env.ANTHROPIC_API_KEY
   } catch (e) {
     console.error('[ebook/miniapp]', (e as Error).message)
     throw new Error('No se pudo crear la mini-app (la IA no respondió). Intenta de nuevo con una idea más concreta.')

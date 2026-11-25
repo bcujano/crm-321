@@ -1,13 +1,34 @@
 // Una sola puerta para la IA que atiende clientes y leads (Byron, 19-nov: «dale agentes con la API de $200»).
-// Proveedor principal: Anthropic (Claude) con llave de API —servicio a terceros, Términos Comerciales—. Respaldo automático: OpenAI.
-// Cada llamada queda en `ia_uso` con su modelo y costo. Tope mensual de Claude: IA_TOPE_ANTHROPIC_USD (por defecto 200, los créditos
-// de API del plan de Byron); al llegar al tope, todo pasa solo a OpenAI hasta el mes siguiente.
+// Proveedor principal: Anthropic (Claude) con llave de API —servicio a terceros, Términos Comerciales—. Respaldos automáticos, en orden:
+// Gemini (Google AI Studio) y OpenAI (ver `respaldos`). Cada llamada queda en `ia_uso` con su modelo y costo. Tope mensual de Claude:
+// IA_TOPE_ANTHROPIC_USD (por defecto 200, los créditos de API del plan de Byron); al llegar al tope, todo pasa a los respaldos hasta el mes siguiente.
 import { getServiceClient } from '@/lib/supabase'
 import { sinUTC } from '@/lib/hora-quito'
 
 export type MensajeIA = { role: string; content: string } // 'system' | 'user' | 'assistant' (otro valor cuenta como usuario)
 export type NivelIA = 'rapido' | 'capaz'
-export type ResultadoIA = { texto: string; proveedor: 'anthropic' | 'openai'; modelo: string; costo: number; entrada: number; salida: number; aviso?: string }
+export type ProveedorIA = 'anthropic' | 'google' | 'openai'
+export type ResultadoIA = { texto: string; proveedor: ProveedorIA; modelo: string; costo: number; entrada: number; salida: number; aviso?: string }
+
+// Respaldos (Byron, 25-nov: «motores gratuitos para poner más respaldos al agente»). Todos hablan el formato de OpenAI (chat/completions),
+// así que sumar otro (Groq, Cerebras…) es una entrada más aquí. Orden: IA_RESPALDOS (separado por comas), por defecto «google,openai».
+// Se salta el que no tiene llave. Gemini usa la capa gratis de AI Studio mientras no se active la facturación (su costo queda en 0;
+// con facturación, poner el precio real en IA_GEMINI_PRECIO = «entrada,salida» en USD por millón de tokens).
+export type Respaldo = { proveedor: Exclude<ProveedorIA, 'anthropic'>; nombre: string; url: string; llave: string; modelo: string; aceptaPdf: boolean }
+export function respaldos(nivel: NivelIA, openaiModelo?: string): Respaldo[] {
+  const todos: Record<Respaldo['proveedor'], Respaldo> = {
+    google: {
+      proveedor: 'google', nombre: 'Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+      llave: process.env.GOOGLE_AI_API_KEY || '', modelo: process.env.IA_GEMINI_MODELO || 'gemini-flash-latest', aceptaPdf: false,
+    },
+    openai: {
+      proveedor: 'openai', nombre: 'OpenAI', url: 'https://api.openai.com/v1/chat/completions',
+      llave: process.env.OPENAI_API_KEY || '', modelo: openaiModelo || (nivel === 'capaz' ? 'gpt-4.1' : 'gpt-4.1-mini'), aceptaPdf: true,
+    },
+  }
+  const orden = (process.env.IA_RESPALDOS || 'google,openai').split(',').map((s) => s.trim()).filter((s): s is Respaldo['proveedor'] => s in todos)
+  return [...new Set(orden)].map((k) => todos[k]).filter((r) => r.llave)
+}
 
 // Regla de modelo (Byron, 19-nov: «el más económico necesario para que funcione bien el agente»). UN SOLO LUGAR para todos los agentes:
 // Haiku por defecto. Un agente sube a Sonnet solo si una prueba con conversaciones reales demuestra que Haiku falla en algo que importa
@@ -28,7 +49,8 @@ const PRECIOS: Record<string, [number, number]> = {
 export const TOPE_ANTHROPIC_USD = Number(process.env.IA_TOPE_ANTHROPIC_USD || 200)
 
 export function costoDe(modelo: string, entrada: number, salida: number) {
-  const [pe, ps] = PRECIOS[modelo] || PRECIOS['gpt-4.1']
+  const precioGemini = (process.env.IA_GEMINI_PRECIO || '0,0').split(',').map((n) => Number(n) || 0) as [number, number]
+  const [pe, ps] = PRECIOS[modelo] || (/^gemini/.test(modelo) ? precioGemini : PRECIOS['gpt-4.1'])
   return Number(((entrada * pe + salida * ps) / 1e6).toFixed(6))
 }
 
@@ -78,6 +100,21 @@ function bloqueImagenClaude(img: ImagenIA) {
   return m ? { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } } : { type: 'image', source: { type: 'url', url: img } }
 }
 /** Agrega las imágenes al último mensaje del usuario (formato de cada proveedor). */
+/** Gemini (formato OpenAI) recibe las fotos en base64: las que vienen por URL se bajan antes. La que no baja se omite. */
+async function imagenesEnBase64(imagenes: ImagenIA[] | undefined): Promise<ImagenIA[] | undefined> {
+  if (!imagenes?.length) return imagenes
+  const r = await Promise.all(imagenes.map(async (img) => {
+    if (img.startsWith('data:')) return img
+    try {
+      const res = await fetch(img, { signal: AbortSignal.timeout(15000) })
+      if (!res.ok) return null
+      const tipo = (res.headers.get('content-type') || 'image/jpeg').split(';')[0]
+      return `data:${tipo};base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`
+    } catch { return null }
+  }))
+  return r.filter((x): x is string => !!x)
+}
+
 function conImagenes<T extends { role: string; content: unknown }>(mensajes: T[], imagenes: ImagenIA[] | undefined, proveedor: 'anthropic' | 'openai', pdfs: string[] = []): T[] {
   if (!imagenes?.length && !pdfs.length) return mensajes
   imagenes = imagenes || []
@@ -115,20 +152,28 @@ async function llamarClaude(modelo: string, system: string, messages: { role: st
   return { texto, entrada, salida: Number(u.output_tokens || 0) }
 }
 
-async function llamarOpenAI(modelo: string, system: string | undefined, mensajes: { role: string; content: unknown }[], o: { json?: boolean; maxTokens: number; temperature?: number; timeoutMs: number }) {
-  const r = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+/** Mensaje de error de un respaldo: «Gemini 429: RESOURCE_EXHAUSTED quota…». Gemini a veces devuelve el error dentro de una lista. */
+export function errorDeRespaldo(rs: Respaldo, status: number, j: unknown) {
+  const e = (Array.isArray(j) ? j[0]?.error : (j as { error?: unknown })?.error) as { code?: unknown; status?: unknown; message?: unknown } | undefined
+  const codigo = typeof e?.code === 'string' ? e.code : typeof e?.status === 'string' ? e.status : ''
+  return [`${rs.nombre} ${status}:`, codigo, e?.message ? String(e.message) : ''].filter(Boolean).join(' ').slice(0, 240)
+}
+
+/** Llamada en formato OpenAI (chat/completions) a cualquiera de los respaldos. */
+async function llamarCompatible(rs: Respaldo, system: string | undefined, mensajes: { role: string; content: unknown }[], o: { json?: boolean; maxTokens: number; temperature?: number; timeoutMs: number }) {
+  const r = await fetch(rs.url, {
+    method: 'POST', headers: { Authorization: `Bearer ${rs.llave}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: modelo, max_tokens: o.maxTokens, ...(o.temperature !== undefined ? { temperature: o.temperature } : {}),
+      model: rs.modelo, max_tokens: o.maxTokens, ...(o.temperature !== undefined ? { temperature: o.temperature } : {}),
       ...(o.json ? { response_format: { type: 'json_object' } } : {}),
       messages: [...(system ? [{ role: 'system', content: system }] : []), ...mensajes],
     }),
     signal: AbortSignal.timeout(o.timeoutMs),
   })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(`OpenAI ${r.status}: ${j?.error?.code || j?.error?.message || ''}`.slice(0, 240))
+  if (!r.ok) throw new Error(errorDeRespaldo(rs, r.status, j))
   const texto = String(j.choices?.[0]?.message?.content || '').trim()
-  if (!texto) throw new Error('OpenAI sin texto')
+  if (!texto) throw new Error(`${rs.nombre} sin texto`)
   return { texto, entrada: Number(j.usage?.prompt_tokens || 0), salida: Number(j.usage?.completion_tokens || 0) }
 }
 
@@ -141,8 +186,8 @@ async function anotarUso(modulo: string, modelo: string, entrada: number, salida
 }
 
 /**
- * Una respuesta de IA para quien atiende clientes. Primero Claude (rápido = Haiku 5.5, capaz = Sonnet 5.5); si falla, no hay llave,
- * se pasó el tope o no devolvió JSON cuando se pidió, OpenAI con `openaiModelo`. Lanza error solo si fallan los dos.
+ * Una respuesta de IA para quien atiende clientes. Primero Claude (`modeloClaude`); si falla, no hay llave, se pasó el tope o no devolvió
+ * JSON cuando se pidió, los respaldos en orden (Gemini y OpenAI con `openaiModelo`). Lanza error solo si fallan todos.
  */
 export async function chatIA(o: {
   modulo: string; nivel: NivelIA; system?: string; mensajes: MensajeIA[]; json?: boolean
@@ -155,7 +200,7 @@ export async function chatIA(o: {
   const maxTokens = o.maxTokens || 800
   const timeoutMs = o.timeoutMs || 45000
   const extra = o.extra || {}
-  let aviso: string | undefined
+  const fallos: string[] = []
   if (process.env.ANTHROPIC_API_KEY && process.env.IA_PROVEEDOR !== 'openai') {
     try {
       if ((await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
@@ -166,15 +211,28 @@ export async function chatIA(o: {
       await anotarUso(o.modulo, modelo, r.entrada, r.salida, costo, extra)
       const texto = o.json ? extraerJSON(r.texto) : sinUTC(r.texto)
       if (texto) return { texto, proveedor: 'anthropic', modelo, costo, entrada: r.entrada, salida: r.salida }
-      aviso = 'Claude no devolvió JSON válido'
+      fallos.push('Claude no devolvió JSON válido')
     } catch (e) {
-      aviso = (e as Error).message
+      fallos.push((e as Error).message)
     }
-    console.warn(`[ia-chat] ${o.modulo}: respaldo OpenAI (${aviso})`)
   }
-  const modelo = o.openaiModelo || (o.nivel === 'capaz' ? 'gpt-4.1' : 'gpt-4.1-mini')
-  const r = await llamarOpenAI(modelo, o.system, conImagenes(o.mensajes, o.imagenes, 'openai', o.pdfs), { json: o.json, maxTokens, temperature: o.temperature, timeoutMs })
-  const costo = costoDe(modelo, r.entrada, r.salida)
-  await anotarUso(o.modulo, modelo, r.entrada, r.salida, costo, extra)
-  return { texto: o.json ? r.texto : sinUTC(r.texto), proveedor: 'openai', modelo, costo, entrada: r.entrada, salida: r.salida, aviso }
+  const lista = respaldos(o.nivel, o.openaiModelo)
+  if (!lista.length) throw new Error([...fallos, 'sin llave de ningún respaldo'].join(' · '))
+  for (const rs of lista) {
+    // Gemini en formato OpenAI no lee PDF: si el pedido trae uno, ese respaldo se salta.
+    if (o.pdfs?.length && !rs.aceptaPdf) { fallos.push(`${rs.nombre} no lee PDF`); continue }
+    console.warn(`[ia-chat] ${o.modulo}: respaldo ${rs.nombre} (${fallos.join(' · ')})`)
+    try {
+      const imagenes = rs.proveedor === 'google' ? await imagenesEnBase64(o.imagenes) : o.imagenes
+      const r = await llamarCompatible(rs, o.system, conImagenes(o.mensajes, imagenes, 'openai', o.pdfs), { json: o.json, maxTokens, temperature: o.temperature, timeoutMs })
+      const texto = o.json ? extraerJSON(r.texto) : sinUTC(r.texto)
+      const costo = costoDe(rs.modelo, r.entrada, r.salida)
+      await anotarUso(o.modulo, rs.modelo, r.entrada, r.salida, costo, extra)
+      if (!texto) { fallos.push(`${rs.nombre} no devolvió JSON válido`); continue }
+      return { texto, proveedor: rs.proveedor, modelo: rs.modelo, costo, entrada: r.entrada, salida: r.salida, ...(fallos.length ? { aviso: fallos.join(' · ') } : {}) }
+    } catch (e) {
+      fallos.push((e as Error).message)
+    }
+  }
+  throw new Error(fallos.join(' · '))
 }
