@@ -142,7 +142,7 @@ function Cuerpo() {
 
   const palabras = ['Terreno botado', 'Fideicomiso', 'Un proyecto', 'Diseño', 'Permisos', 'Obra', 'Ventas', requisitos.zonas, 'Tú participas']
   return (
-    <div className="ap321 min-h-screen font-light tracking-[-0.01em]" style={{ background: C.papel, color: C.carbon }}>
+    <div className="ap321 min-h-screen pb-20 font-light tracking-[-0.01em] sm:pb-0" style={{ background: C.papel, color: C.carbon }}>
       <style>{ESTILOS}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PREGUNTAS_JSON_LD) }} />
 
@@ -192,7 +192,7 @@ function Cuerpo() {
             <p className="mt-4 text-[14px] leading-[1.5]" style={{ color: 'rgba(232,243,255,.65)' }}>Los detalles exactos quedan en el contrato, que revisas con tu abogado antes de firmar.</p>
           </div>
           <div className="lg:col-span-5">
-            <button type="button" onClick={() => abrir('fideicomiso')} className="pp-lava ap-boton inline-flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-full px-7 text-[19px] uppercase tracking-[0.04em]" style={{ ...ANTON, color: '#140600' }}>Ver cómo funciona, animado <ArrowRight size={19} /></button>
+            <button type="button" onClick={() => abrir('fideicomiso')} className="pp-lava ap-boton inline-flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-full px-7 text-[19px] uppercase tracking-[0.04em]" style={{ ...ANTON, color: '#140600' }}>Ver cómo funciona <ArrowRight size={19} /></button>
             <ul className="mt-6 space-y-3 text-[16px]" style={{ color: 'rgba(232,243,255,.88)' }}>
               {['Tu terreno entra a un patrimonio separado', 'Una fiduciaria administra y vela por lo firmado', '321 levanta los fondos, construye y vende', 'Tú recibes tu parte, por escrito'].map((t) => <li key={t} className="flex gap-3"><Check size={20} className="mt-0.5 shrink-0" style={{ color: C.lima }} aria-hidden="true" />{t}</li>)}
             </ul>
@@ -205,19 +205,21 @@ function Cuerpo() {
         <Etiqueta>Tú pones el terreno</Etiqueta>
         <H2>Del resto nos encargamos nosotros.</H2>
         <div className="mt-10 grid gap-4 lg:grid-cols-12">
-          <button type="button" onClick={() => abrir('fondos')} data-entra className="group relative overflow-hidden rounded-[28px] p-7 text-left sm:p-10 lg:col-span-7 lg:row-span-2" style={{ background: C.noche, color: '#e8f3ff', border: '2px solid #ff5a00', boxShadow: '0 0 70px rgba(255,90,0,.25)' }}>
+          <button type="button" onClick={() => abrir('fondos')} data-entra className="group relative overflow-hidden rounded-[28px] p-7 text-left sm:p-10 lg:col-span-7" style={{ background: C.noche, color: '#e8f3ff', border: '2px solid #ff5a00', boxShadow: '0 0 70px rgba(255,90,0,.25)' }}>
             <span className="text-[12px] uppercase tracking-[0.18em]" style={{ ...MONO, color: C.lima }}>Lo más importante</span>
             <span className="mt-3 block uppercase text-[clamp(48px,7vw,104px)] leading-[0.92]" style={{ ...ANTON, color: '#ff7a00' }}>Levantamos los fondos.</span>
             <span className="mt-5 block max-w-[46ch] text-[17px] sm:text-[19px] leading-[1.5]" style={{ color: 'rgba(232,243,255,.88)' }}>Presentamos el proyecto a inversionistas y reunimos el capital que la obra necesita. Tú no pones el dinero de la construcción: pones el terreno.</span>
             <span className="mt-6 inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.16em]" style={{ ...MONO, color: '#ff7a00' }}>Ver cómo financiamos el proyecto <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></span>
           </button>
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5">
           {([['Validamos el proyecto', 'Qué permite la normativa, qué conviene construir y a quién se vende.'], ['Crédito bancario', 'Gestionamos el crédito de construcción cuando conviene.'], ['Fuerza de ventas', 'Un equipo de ventas propio para vender las unidades.'], ['Estrategia comercial', 'Cómo, a quién y a qué ritmo se vende el proyecto.']] as [string, string][]).map(([t, d], i) => (
-            <div key={t} data-entra className="rounded-[28px] border p-6 lg:col-span-5 sm:p-7" style={{ borderColor: 'rgba(21,23,15,.18)', background: '#fff', transitionDelay: `${i * 70}ms` }}>
+            <div key={t} data-entra className="rounded-[28px] border p-6 sm:p-7" style={{ borderColor: 'rgba(21,23,15,.18)', background: '#fff', transitionDelay: `${i * 70}ms` }}>
               <span className="text-[12px]" style={{ ...MONO, color: C.brasa }}>0{i + 2}</span>
               <h3 className="mt-1 text-[26px] leading-[1]" style={serif}>{t}</h3>
               <p className="mt-2 text-[15px] leading-[1.45] font-normal opacity-80">{d}</p>
             </div>
           ))}
+          </div>
         </div>
       </section>
 
@@ -247,9 +249,9 @@ function Cuerpo() {
       <section id="saber" className="px-4 sm:px-8 pt-24 sm:pt-32">
         <Etiqueta>Para llegar a firmar sin dudas</Etiqueta>
         <H2>Todo lo que necesitas saber.</H2>
-        <p data-entra className="mt-4 max-w-[62ch] text-[18px] leading-[1.5] font-normal opacity-85">Toca cada tema y míralo animado, paso a paso. La idea: que cuando nos reunamos ya sepas todo y solo quede firmar.</p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {EXPLICACIONES.map((e, i) => <div key={e.id} data-entra style={{ transitionDelay: `${(i % 4) * 70}ms` }}><TarjetaSaber id={e.id} n={i + 1} /></div>)}
+        <p data-entra className="mt-4 max-w-[62ch] text-[18px] leading-[1.5] font-normal opacity-85">Toca cada tema y míralo explicado, paso a paso. La idea: que cuando nos reunamos ya sepas todo y solo quede firmar.</p>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {EXPLICACIONES.map((e, i) => <div key={e.id} data-entra style={{ transitionDelay: `${(i % 3) * 70}ms` }}><TarjetaSaber id={e.id} n={i + 1} /></div>)}
         </div>
         <div data-entra className="mt-10 flex justify-center"><Boton texto="Ya lo entendí: revisar mi terreno" className="w-full sm:w-auto" /></div>
       </section>
@@ -276,7 +278,7 @@ function Cuerpo() {
                 <figure key={src} data-entra className="relative aspect-[3/4] overflow-hidden rounded-[28px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                  <figcaption className="absolute inset-x-0 bottom-0 p-3 text-[11px] sm:text-[12px] uppercase tracking-[0.1em]" style={{ ...MONO, background: 'linear-gradient(to top, rgba(7,9,13,.9), rgba(7,9,13,0))', color: '#e8f3ff' }}>{alt}</figcaption>
+                  <figcaption className="absolute inset-x-0 bottom-0 hidden p-3 text-[12px] uppercase tracking-[0.1em] sm:block" style={{ ...MONO, background: 'linear-gradient(to top, rgba(7,9,13,.9), rgba(7,9,13,0))', color: '#e8f3ff' }}>{alt}</figcaption>
                 </figure>
               ))}
             </div>
@@ -297,7 +299,7 @@ function Cuerpo() {
             </li>
           ))}
         </ol>
-        <p data-entra className="mt-5 text-[16px]"><Saber id="camino">Ver el camino animado</Saber> · <Saber id="papeles">qué papeles necesitas</Saber></p>
+        <p data-entra className="mt-5 text-[16px]"><Saber id="camino">Ver el camino paso a paso</Saber> · <Saber id="papeles">qué papeles necesitas</Saber></p>
       </section>
 
       {/* 9 · Precalificación automática */}

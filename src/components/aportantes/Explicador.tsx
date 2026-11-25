@@ -24,8 +24,8 @@ export const useExplicador = () => useContext(Contexto)
 export function Saber({ id, children, claro = false }: { id: string; children: React.ReactNode; claro?: boolean }) {
   const { abrir } = useExplicador()
   return (
-    <button type="button" onClick={() => abrir(id)} className="inline-flex items-baseline gap-1 underline decoration-dotted underline-offset-4 hover:decoration-solid" style={{ color: 'inherit', font: 'inherit' }} aria-label={`Explicación animada: ${typeof children === 'string' ? children : id}`}>
-      {children}<CircleHelp size={14} className="self-center" style={{ color: claro ? '#d4ff3a' : '#ff5a00' }} aria-hidden="true" />
+    <button type="button" onClick={() => abrir(id)} className="inline p-0 text-left underline decoration-dotted underline-offset-4 hover:decoration-solid" style={{ color: 'inherit', font: 'inherit', lineHeight: 'inherit' }} aria-label={`Explicación animada: ${typeof children === 'string' ? children : id}`}>
+      {children}<CircleHelp size={14} className="ml-1 inline-block align-[-2px]" style={{ color: claro ? '#d4ff3a' : '#ff5a00' }} aria-hidden="true" />
     </button>
   )
 }

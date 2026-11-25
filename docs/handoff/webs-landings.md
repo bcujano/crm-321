@@ -154,3 +154,10 @@ explicación se cuelga el sitio»; razón social «321 Soluciones Inmobiliarias 
    y se vuelve a generar. Confirmar si se dice «tres dos uno» o «trescientos veintiuno».
 3. **«Tú no pones el dinero de la construcción»** (sección de fondos): sale del pedido de Byron («nos encargamos de levantar fondos»); confirmar que
    aplica a todos los aportes. Captar fondos de terceros está regulado: el aviso dice que las condiciones quedan por escrito y que no hay promesa de rentabilidad.
+
+## §7 · 2026-11-25 — Revisión de detalles en celular y escritorio
+- Revisada sección por sección a 390 y 1440 px (Playwright): 0 errores de consola; lo único que se sale de pantalla es la franja de palabras (a propósito).
+- Arreglado: grilla de explicaciones 3×3 (antes quedaba una tarjeta sola), bloque «Levantamos los fondos» con las otras cuatro en 2×2, los enlaces de
+  ayuda ya no rompen el renglón, textos que decían «animado» (ahora hay video), pies de foto de obra solo en pantallas grandes, la barra fija del
+  celular ya no tapa el final de la página, texto de la casilla de ubicación más corto.
+- Subir los videos sigue bloqueado: el entorno no tiene las llaves de R2 ni de Storage del proyecto (las de AWS que hay son de la infraestructura del entorno, no se usan).
