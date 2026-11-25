@@ -5,6 +5,19 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-25 · 🔴 Orden de dirección: publicaciones en rojo por token de Meta invalidado
+- Desde el 25-nov 07:00 todas las piezas de las tres marcas salen «Error al publicar»: «Reel container: Error validating access token: The
+  session has been invalidated because the user changed their password or Facebook has changed the session for security reasons».
+- Causa: `META_PAGE_ACCESS_TOKEN` (Vercel) era un token atado a la sesión de usuario de Byron. Lo usan el publicador
+  (`api/post-pro/schedule`), `lib/meta-cuentas.ts`, `lib/meta-diario.ts` y `lib/meta-eventos-whatsapp.ts`.
+- Byron genera un token de **usuario del sistema** (no vence ni se cae al cambiar la contraseña) con pages_show_list, pages_manage_posts,
+  pages_read_engagement, instagram_basic, instagram_content_publish, ads_management y business_management, con las páginas/IG de las tres
+  marcas y las cuentas de anuncios asignadas, y lo pone en `META_PAGE_ACCESS_TOKEN` (Production) + Redeploy.
+- **Infraestructura, después del cambio:** (1) revisar si n8n tiene el mismo token viejo pegado (workflows de Meta) y cambiarlo con respaldo;
+  (2) volver a `pendiente` (intentos = 0, error_mensaje = null) las piezas en `error` desde el 25-nov 07:00 cuyo error sea «Error validating
+  access token», en lote; las de hora ya pasada se reprograman espaciadas, no todas juntas; (3) comprobar que la siguiente sale en verde.
+  Informe a dirección.
+
 ## 2026-11-25 · Órdenes de dirección general — videos de /aportantes (Byron: «sí a todo»)
 - Subir los 9 MP4 de la landing `/aportantes` a una carpeta pública (R2 o Storage) y poner su URL base en
   `NEXT_PUBLIC_APORTANTES_VIDEOS_URL` (Vercel, Production); la landing lee `<url>/<id>.mp4` con los id de
