@@ -5,6 +5,22 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-26 · Dirección general: fábrica pausada en n8n, token de Meta resuelto, R2 falta en Railway (LEER antes de tocar n8n o Railway)
+- **Token de Meta (resuelto 25-nov):** `META_PAGE_ACCESS_TOKEN` en Vercel = token de usuario del sistema «Byron Cujano» (Admin), sin caducidad.
+  Lo cargó el despliegue de Production de las 16:59 UTC (los redeploys de 16:11 y 16:21 quedaron CANCELADOS por el filtro de solo-docs).
+  Las 6 piezas en `error` por «Error validating access token» se reencolaron y salieron (17:20–17:48 UTC). Los agentes de WhatsApp de n8n
+  usan sus propias credenciales («Meta WhatsApp 321 Inmo», «Meta WhatsApp Fagal», «WhatsApp account») y no dieron error de token.
+- **Motor de contenido en pausa (Byron, 26-nov: «no recargar aún»):** el plan Claude Max de la PC está suspendido por pago y las APIs sin saldo,
+  así que no se fabrica nada. Dirección **desactivó** el workflow `321 Contenido IA - Motor` (`Kl0fYMqT2vCYB8Kv`) para que no siga marcando
+  errores. Respaldo: `n8n/respaldos/motor-contenido-ia-Kl0fYMqT2vCYB8Kv-2026-11-26.json`. El publicador (`EUOjH9vDVTkvaGnl`) sigue activo:
+  lo ya generado se publica. **Reactivar** solo cuando Byron recargue.
+- **R2 falta en Railway:** el motor (postpro.321archlab.com) ya no sube a Supabase y exige `R2_*`, que Railway no tiene: desde el 24-nov 21:18 UTC
+  hay 29 reels en `error_generacion`/`por_generar` con «R2 no está configurado en este equipo». Falta pegar las 5 variables `R2_*` (las de
+  `C:\dev\crm-321\.env.local`) en Railway → postpro → Variables. Byron las copió también a `C:\dev\postpro-321\.env` (no era la causa).
+- **Al reactivar:** 11 reels con hora del 25-nov 18:30 UTC en adelante quedaron en `por_generar` (dirección los reencoló) y 18 atrasados
+  (23–25-nov) siguen en `error_generacion`. Reprogramarlos repartidos en huecos libres antes de reactivar, para que no salgan todos juntos.
+- Accesos guardados por dirección en el entorno cloud «crm-321»: Supabase (service role), n8n API, Vercel (token de 1 día).
+
 ## 2026-11-25 · 🔴 Orden de dirección: publicaciones en rojo por token de Meta invalidado
 - Desde el 25-nov 07:00 todas las piezas de las tres marcas salen «Error al publicar»: «Reel container: Error validating access token: The
   session has been invalidated because the user changed their password or Facebook has changed the session for security reasons».

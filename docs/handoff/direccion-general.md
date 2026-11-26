@@ -50,6 +50,15 @@ informes de 30-nov.
 
 ---
 
+## 2026-11-26 — Token de Meta arreglado; fábrica en pausa por falta de saldo
+- 25-nov: Meta invalidó el token de publicar (sesión de Byron). Byron puso un token de usuario del sistema; las 6 piezas en rojo se publicaron.
+- Byron: el plan Claude Max de la PC está suspendido por pago y las APIs sin saldo → **«no recargar aún»**. Dirección apagó el motor de
+  contenido en n8n (respaldo guardado). Lo ya generado se sigue publicando.
+- Pendiente para cuando haya dinero: recargar, pegar las 5 llaves de R2 en Railway (postpro), reprogramar 29 reels y reactivar el motor
+  (detalle en `infraestructura.md` 26-nov).
+
+---
+
 ## 2026-11-25 — /aportantes publicada; Byron: «sí a todo»
 - Landing https://crm.321archlab.com/aportantes publicada (sesión «Webs y landings», `main` 9673702).
 - Decisiones de Byron: riesgo municipal solo se anota y el lote califica; umbral ≥ 2 pisos; voz de los videos aprobada; la frase
