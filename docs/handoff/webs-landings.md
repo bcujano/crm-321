@@ -4,6 +4,47 @@
 > Cargotectura (`/cargotectura`) y el sitio de 321 tienen su propia área: solo se tocan cuando esa área lo pide.
 > Reporta a dirección general (`handoff/direccion-general.md`). Regla 12 de `CLAUDE.md`: no se le pregunta nada a Byron.
 
+## §11 · 2026-11-26 — Landing de aliados (`/aliados`) · LISTA PARA REVISIÓN (sin enlazar, `noindex`)
+
+Encargo de dirección con el «dale» de Byron (26-nov): programa para inmobiliarias, corredores, lotizadoras y arquitectos de Quito y valles
+que traen clientes. Reglas aprobadas (docs/handoff/comercial.md 23 y 26-nov): 3 % del contrato firmado, IVA incluido, en dos mitades (al
+pagar el cliente el 50 % de inicio y al pagar el 30 %); sin inicio no hay comisión; un aliado por cliente, el primero que lo registra en el CRM.
+
+**Entregado**
+- `sql/119_aliados.sql` (subida a `main`, **la pega Byron**): tabla `aliados` (nombre, empresa, tipo, teléfono único en formato 593…, correo,
+  estado, origen, utm) y `leads.aliado_id` + `leads.aliado_at`. Con el cierre multiempresa.
+- Reglas como datos: `src/data/aliados-programa.json` (porcentaje, IVA, las dos mitades, tipos de aliado, qué busca el cliente, mensaje de WhatsApp).
+- `src/lib/aliados.ts` + `POST /api/publico/aliados` (registro del aliado) y `POST /api/publico/aliados/referido` (cliente referido). Límite de
+  pedidos, trampa para robots y consentimiento, igual que aportantes.
+  - El aliado va a la tabla `aliados`, **no como lead**: así no le llega el seguimiento de ventas. Si ya estaba, solo se completan datos que falten.
+  - El aliado se identifica con su WhatsApp registrado (sin usuario ni clave).
+  - Cliente nuevo → lead con fuente `referido`, Notas «Origen: Aliado · nombre (empresa)» y «Qué busca», `aliado_id` ligado y nota en Actividad.
+  - Cliente que ya estaba en el CRM → no se asigna ni se toca el lead; queda nota en su Actividad («el aliado X intentó registrarlo»). Al aliado
+    se le dice «ya estaba en contacto con 321» (o «ya lo habías registrado tú» si es suyo).
+  - Sin la migración 119: el registro responde «aún no está abierto, escríbenos por WhatsApp» y avisa del error. **La página depende de la 119.**
+- Página `src/app/aliados/` (mismo lenguaje que /aportantes): portada «Trae un cliente. Gana el 3 %» con las dos mitades llenándose, cinta,
+  cómo ganas (3 pasos + las dos reglas), qué puedes referir (enlaces a /cargotectura y /aportantes), registro del aliado, registro del cliente
+  (el WhatsApp del aliado se llena solo tras registrarse), 9 preguntas, cierre con WhatsApp 593963970078 (pasa por el `<Embudo>`: registra al
+  aliado y abre el chat). Cada término (comisión, IVA incluido, pago de inicio, 30 %, «el primero que lo registra») abre su explicación de 4 líneas.
+  Sin montos de ejemplo: solo porcentajes del contrato.
+- `/aliados` agregado a páginas públicas (`AppShell`) y a la medición de visitas (`PAGINAS_MEDIDAS`). No está en el sitemap.
+- Pruebas: `src/app/api/publico/aliados/aliados.test.ts` (11, base simulada). Revisión en 390 y 1440 px con los registros simulados: sin
+  desborde horizontal ni errores; capturas revisadas.
+
+**Para dirección**
+1. **Pegar `sql/119_aliados.sql` en Supabase** antes de abrir la página: sin ella no se registra ningún aliado.
+2. **Acuerdo escrito de aliado:** la pregunta «¿Hay un contrato de aliado?» responde que las reglas van por escrito en un acuerdo que el aliado
+   revisa antes de cobrar su primera comisión. Ese acuerdo no existe aún: hace falta el texto (abogado de Byron). Recomendación: redactarlo con
+   las reglas de esta página antes de publicar.
+3. **Cómo se paga y factura:** «IVA incluido» implica que el aliado factura con IVA. La página no dice cómo ni a quién factura ni en qué
+   plazo se paga cada mitad tras el pago del cliente. Recomendación: definirlo en el acuerdo y agregarlo a las preguntas.
+4. **¿Qué pasa con la 1.ª mitad si el cliente se cae después del inicio?** La página no lo dice (solo «cada mitad se paga después del pago del
+   cliente que le corresponde»). Decisión de Byron.
+5. **Lista de aliados en el CRM:** hoy se ven en Supabase (tabla `aliados`) y en cada lead (`aliado_id`, Notas). No hay pantalla del CRM para ver
+   aliados y sus comisiones; si se quiere, es un encargo aparte.
+6. Prueba real: con la 119 pegada, registrar un aliado y un cliente con «Prueba…» en el nombre y borrar ambos (yo no tengo llaves de Supabase).
+7. «Dale» para publicar: quitar `robots` del `layout.tsx` y agregarla al sitemap.
+
 ## §1 · 2026-11-25 — Landing de aportantes de terreno (`/aportantes`) · LISTA PARA REVISIÓN (no publicada)
 
 Encargo de Byron: «quiero empezar por una landing para aportantes de terreno. Debe ser scrolljourney tipo /cargotectura».
