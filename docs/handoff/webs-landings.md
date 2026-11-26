@@ -32,7 +32,7 @@ pagar el cliente el 50 % de inicio y al pagar el 30 %); sin inicio no hay comisi
   desborde horizontal ni errores; capturas revisadas.
 
 **Para dirección**
-1. **Pegar `sql/119_aliados.sql` en Supabase** antes de abrir la página: sin ella no se registra ningún aliado.
+1. ~~Pegar `sql/119_aliados.sql` en Supabase~~ **Hecho: Byron la pegó el 2026-11-26.**
 2. **Acuerdo escrito de aliado:** la pregunta «¿Hay un contrato de aliado?» responde que las reglas van por escrito en un acuerdo que el aliado
    revisa antes de cobrar su primera comisión. Ese acuerdo no existe aún: hace falta el texto (abogado de Byron). Recomendación: redactarlo con
    las reglas de esta página antes de publicar.
