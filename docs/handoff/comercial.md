@@ -3,6 +3,12 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-11-26 — Órdenes de dirección general: aliados y Bolívar
+- **Aliados (Byron: «debemos trabajar sobre eso»):** no existe lista de aliados en el sistema. Armar la lista (inmobiliarias, corredores,
+  lotizadoras y arquitectos de Quito y valles): desde Prospección del CRM más los contactos que dé Byron. Comisión aprobada: **3 % del contrato
+  firmado, IVA incluido**, en dos mitades (50 % de inicio y 30 %). Preparar el mensaje y el registro del aliado en el CRM; nada sale sin el «dale».
+- **Bolívar Sánchez (US$ 200.000):** Byron lo llama el 26-nov a primera hora. Dejar su ficha lista para la llamada.
+
 ## 2026-11-23 — CRM IA Básico a $150/mes y comisión de aliados · **Para dirección**
 
 **#14 CRM IA Básico (Byron: «Sí 150»). Hecho.** Queda en $3.500 de instalación + $150 al mes, más IVA.

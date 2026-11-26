@@ -5,6 +5,14 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## Órdenes de dirección general (2026-11-26) — los anuncios de aportantes abren el WhatsApp equivocado
+- Leído en n8n (Router/Chatwoot y Meta Referral Capture, 20 al 26-nov): al número del agente 593963970078 solo llegó un «Hola, POTENCIAL»
+  (25-nov 03:35 UTC, el mismo contacto dos veces). Byron confirma que **sí hay conversaciones** de aportantes, pero le llegan a su WhatsApp de
+  321 en el celular: el anuncio usa el número vinculado a la página, que no es el del agente. Por eso el CRM no tiene leads con `anuncio_id`.
+- Arreglo: en el conjunto de la campaña `120249393045230408`, destino WhatsApp → +593 96 397 0078 (vincularlo a la página si no aparece).
+  Todo anuncio nuevo de 321 a WhatsApp debe apuntar a ese número. Al corte del 1-dic se cuentan también las conversaciones que llegaron al celular.
+- La landing `/aportantes` ya está probada (registro OK) y el abogado aprobó la frase: se puede pautar hacia ella.
+
 ## Órdenes de dirección general (2026-11-25) — aportantes: 200 m², no 600 (Byron: «sí a todo»)
 - La landing `/aportantes` (publicada) pide **mínimo 200 m²**. Los creativos de pauta de aportantes siguen diciendo 600 m²: se rehacen
   con 200 m² y se dejan listos para cambiar.

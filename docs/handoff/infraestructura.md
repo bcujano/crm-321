@@ -5,6 +5,11 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-11-26 (2) · Dirección: cambio en n8n «iAgente 321 INMO V2» (`kdtUTHuszghCNPQ1`)
+- El nodo «Registrar Lead CRM» (Google Sheets, hoja vieja «DATA 321 INMO») falló el 25-nov 03:46 UTC con «The caller does not have permission»
+  y cortó la ejecución del agente. Ahora tiene `onError: continueRegularOutput` (si falla, el agente sigue). Nada más cambió; sigue activo.
+  Respaldo previo: `n8n/respaldos/iagente-321-inmo-kdtUTHuszghCNPQ1-2026-11-26.json`. Pendiente: quitar ese nodo (la hoja dejó de ser fuente).
+
 ## 2026-11-26 · Dirección general: fábrica pausada en n8n, token de Meta resuelto, R2 falta en Railway (LEER antes de tocar n8n o Railway)
 - **Token de Meta (resuelto 25-nov):** `META_PAGE_ACCESS_TOKEN` en Vercel = token de usuario del sistema «Byron Cujano» (Admin), sin caducidad.
   Lo cargó el despliegue de Production de las 16:59 UTC (los redeploys de 16:11 y 16:21 quedaron CANCELADOS por el filtro de solo-docs).
