@@ -3,7 +3,7 @@
 -- Hasta hoy no había lista ni registro de aliados. Esta tabla guarda a cada aliado y cada lead referido queda marcado con su aliado
 -- (leads.aliado_id), para saber quién trajo a quién y pagar la comisión (3 % del contrato firmado, IVA incluido, en dos mitades).
 -- Regla «un aliado por cliente: el primero que lo registra en el CRM»: el servidor solo pone aliado_id si el lead no existía.
--- La landing /aliados funciona sin esta tabla (guarda el aliado en las notas del lead), pero sin ella no hay lista de aliados.
+-- Sin esta tabla la landing /aliados no registra aliados (responde «aún no está abierto, escríbenos por WhatsApp»).
 
 create table if not exists public.aliados (
   id uuid primary key default gen_random_uuid(),
