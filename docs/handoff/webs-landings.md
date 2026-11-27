@@ -4,6 +4,12 @@
 > Cargotectura (`/cargotectura`) y el sitio de 321 tienen su propia área: solo se tocan cuando esa área lo pide.
 > Reporta a dirección general (`handoff/direccion-general.md`). Regla 12 de `CLAUDE.md`: no se le pregunta nada a Byron.
 
+## §13 · 2026-11-27 — EN ESPERA (orden de dirección)
+
+Dirección (Byron, 26-nov): «aliados NO es prioridad ahora; solo lo que trae dinero ya». Aliados queda **congelado** como está en §11 y §12:
+sin botón «Pagado», sin más cambios ni despliegues de este tema. Los «Para dirección» de §11 y §12 quedan en pausa. La sesión espera el
+próximo encargo de dirección.
+
 ## §12 · 2026-11-27 — Ventas → Aliados en el CRM (`/leads/aliados`, solo administradores)
 
 Byron: «avancemos con lo nuestro». Con la 119 pegada, el punto 5 de §11 (pantalla de aliados) se hizo.
