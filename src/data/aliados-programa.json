@@ -4,22 +4,62 @@
   "iva_incluido": true,
   "base": "contrato firmado",
   "pagos": [
-    { "parte_pct": 50, "cuando": "cuando el cliente paga el 50 % de inicio" },
-    { "parte_pct": 50, "cuando": "cuando el cliente paga el 30 %" }
+    {
+      "parte_pct": 50,
+      "cliente_pct_acumulado": 50,
+      "cuando": "cuando el cliente paga el 50 % de inicio"
+    },
+    {
+      "parte_pct": 50,
+      "cliente_pct_acumulado": 80,
+      "cuando": "cuando el cliente paga el 30 %"
+    }
   ],
   "zonas": "Quito y los valles",
   "tipos": [
-    { "clave": "inmobiliaria", "nombre": "Inmobiliaria" },
-    { "clave": "corredor", "nombre": "Corredor o asesor inmobiliario" },
-    { "clave": "lotizadora", "nombre": "Lotizadora" },
-    { "clave": "arquitecto", "nombre": "Arquitecto o estudio" },
-    { "clave": "otro", "nombre": "Otro" }
+    {
+      "clave": "inmobiliaria",
+      "nombre": "Inmobiliaria"
+    },
+    {
+      "clave": "corredor",
+      "nombre": "Corredor o asesor inmobiliario"
+    },
+    {
+      "clave": "lotizadora",
+      "nombre": "Lotizadora"
+    },
+    {
+      "clave": "arquitecto",
+      "nombre": "Arquitecto o estudio"
+    },
+    {
+      "clave": "otro",
+      "nombre": "Otro"
+    }
   ],
   "intereses": [
-    { "clave": "cargotectura", "nombre": "Casa, cabaña o local en contenedor", "servicio": "Cargotectura: casa, cabaña o módulo en contenedor" },
-    { "clave": "aporte", "nombre": "Tiene un terreno para aportar a un proyecto", "servicio": "Aportante de terreno: tiene un terreno para aportar a un proyecto de 321" },
-    { "clave": "construccion", "nombre": "Construir su casa o proyecto", "servicio": "Construcción tradicional de su casa o proyecto" },
-    { "clave": "otro", "nombre": "Otra cosa", "servicio": "Otro" }
+    {
+      "clave": "cargotectura",
+      "nombre": "Casa, cabaña o local en contenedor",
+      "servicio": "Cargotectura: casa, cabaña o módulo en contenedor"
+    },
+    {
+      "clave": "aporte",
+      "nombre": "Tiene un terreno para aportar a un proyecto",
+      "servicio": "Aportante de terreno: tiene un terreno para aportar a un proyecto de 321"
+    },
+    {
+      "clave": "construccion",
+      "nombre": "Construir su casa o proyecto",
+      "servicio": "Construcción tradicional de su casa o proyecto"
+    },
+    {
+      "clave": "otro",
+      "nombre": "Otra cosa",
+      "servicio": "Otro"
+    }
   ],
-  "mensaje_whatsapp": "Hola, quiero ser aliado de 321"
+  "mensaje_whatsapp": "Hola, quiero ser aliado de 321",
+  "_pagos": "cliente_pct_acumulado: cuánto del contrato debe haber pagado el cliente en total (50 % de inicio; 50 + 30 = 80 %) para que esa mitad se pueda pagar."
 }

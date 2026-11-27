@@ -4,6 +4,24 @@
 > Cargotectura (`/cargotectura`) y el sitio de 321 tienen su propia área: solo se tocan cuando esa área lo pide.
 > Reporta a dirección general (`handoff/direccion-general.md`). Regla 12 de `CLAUDE.md`: no se le pregunta nada a Byron.
 
+## §12 · 2026-11-27 — Ventas → Aliados en el CRM (`/leads/aliados`, solo administradores)
+
+Byron: «avancemos con lo nuestro». Con la 119 pegada, el punto 5 de §11 (pantalla de aliados) se hizo.
+- Pantalla `src/app/leads/aliados/page.tsx` (menú Ventas → Aliados, solo administradores). Arriba: aliados, clientes referidos, con contrato,
+  comisión lista para pagar y por habilitar. Lecturas (`lib/lecturas-aliados.ts`). Cada aliado se despliega con sus clientes: etapa, contrato,
+  lo que pagó el cliente, comisión y sus dos mitades, estado. Se cambia el estado del aliado (Nuevo, Activo, Pausado) y hay botón de WhatsApp.
+- Cálculo (`lib/aliados-comision.ts`, 5 pruebas). Regla C, sin estimar:
+  - **Contrato firmado** = cotización ACEPTADA más reciente del cliente (total con IVA de la opción recomendada). Sin ella: «Sin dato».
+  - **Pagó el cliente** = sus cobros pagados en el CRM. Una transferencia que no se registró como cobro no se cuenta.
+  - 1.ª mitad lista cuando el cliente lleva pagado el 50 % del contrato; 2.ª cuando llega al 80 % (50 + 30). Umbrales en `aliados-programa.json`.
+- `GET/PATCH /api/aliados` (con `clienteDe(auth)`). Glosario: `aliado`, `comision_aliado`, `mitad_comision_aliado`.
+- No probado con sesión real (sin llaves aquí). Falta: abrirla con la prueba de §11.6 y ver que el cliente «Prueba…» aparezca bajo su aliado.
+
+**Para dirección**
+1. «Lista para pagar» no sabe si ya se le pagó al aliado: no hay registro de pagos a aliados. Si Byron lo quiere, se agrega un botón «Pagado»
+   con fecha (necesita una migración corta).
+2. Si el contrato real no es la cotización aceptada (descuentos, otra opción), la comisión sale de la cotización: hay que corregirla ahí.
+
 ## §11 · 2026-11-26 — Landing de aliados (`/aliados`) · LISTA PARA REVISIÓN (sin enlazar, `noindex`)
 
 Encargo de dirección con el «dale» de Byron (26-nov): programa para inmobiliarias, corredores, lotizadoras y arquitectos de Quito y valles

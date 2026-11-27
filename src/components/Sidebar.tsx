@@ -5,7 +5,7 @@ import Logo321 from '@/components/Logo321'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
-import { PenTool, PiggyBank, UserRound,
+import { PenTool, PiggyBank, UserRound, Handshake,
   LineChart,
   Send,
   FileText,
@@ -104,6 +104,7 @@ const navSections: NavSection[] = [
       { href: '/leads', label: 'Leads', icon: Users },
       { href: '/follow-ups', label: 'Seguimientos', icon: Send, ia: true },
       { href: '/citas', label: 'Agenda', icon: CalendarDays },
+      { href: '/leads/aliados', label: 'Aliados', icon: Handshake, soloAdmin: true },
       { href: '/prospeccion', label: 'Prospección', icon: Crosshair, ia: true, exclusivo: true },
     ],
   },
