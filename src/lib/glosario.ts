@@ -1758,6 +1758,27 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Ningún cliente bueno se queda esperando: cada mañana te llega el aviso a la campana y con un toque envías el mensaje listo o le pones fecha al siguiente paso.',
     ejemplo: '«Jacobo Steiner · $15.000 · 19 días sin escribir · Llamar hoy: pidió hablar con una persona».',
   },
+  aliado: {
+    titulo: 'Aliado',
+    que_es: 'Una inmobiliaria, corredor, lotizadora, arquitecto u otra persona que trae clientes a 321 a cambio de una comisión.',
+    de_donde: 'Se registra solo en la página pública de aliados con su nombre, empresa, tipo y WhatsApp. Su WhatsApp lo identifica cuando registra a un cliente.',
+    efecto: 'Cada cliente que registra queda ligado a él. Un aliado por cliente: el primero que lo registra en el CRM.',
+    ejemplo: '«Ana Pérez · Inmo Valle (corredor) · 3 clientes referidos, 1 firmado».',
+  },
+  comision_aliado: {
+    titulo: 'Comisión del aliado',
+    que_es: 'Lo que 321 le paga al aliado por un cliente que firma: el porcentaje del programa sobre el contrato firmado, IVA incluido, en dos mitades.',
+    de_donde: 'Porcentaje y mitades: reglas del programa de aliados. Contrato: la cotización aceptada más reciente del cliente (su total con IVA). Si el cliente no tiene una cotización aceptada, dice «Sin dato».',
+    efecto: 'Es lo que hay que pagarle al aliado cuando cada mitad queda lista. Si el contrato real difiere de la cotización aceptada, corrige la cotización y la comisión se recalcula.',
+    ejemplo: '«Contrato $20.000 · comisión $600 · 1.ª mitad $300 lista para pagar».',
+  },
+  mitad_comision_aliado: {
+    titulo: 'Mitad lista para pagar',
+    que_es: 'Cada mitad de la comisión se puede pagar cuando el cliente ya pagó la parte del contrato que le corresponde: la 1.ª con el 50 % de inicio y la 2.ª cuando completa el 30 % siguiente (80 % en total).',
+    de_donde: 'De los cobros pagados del cliente registrados en el CRM (sin reembolsos), comparados con el total del contrato. Un pago que no se registró como cobro en el CRM no se cuenta.',
+    efecto: 'Sin pago de inicio no hay comisión. «Lista para pagar» no quiere decir que ya se le pagó al aliado: el pago al aliado se hace y se anota aparte.',
+    ejemplo: '«El cliente lleva pagado 52 % del contrato: 1.ª mitad lista; la 2.ª espera a que llegue al 80 %».',
+  },
   valor_cierre: {
     titulo: 'Valor de un lead en el cierre',
     que_es: 'Cuánto vale ese lead si se cierra: el total de su cotización formal; si no tiene, el monto de cotización de su ficha; si tampoco, el presupuesto que él mismo dio. Si no hay ninguno, dice «Sin dato».',
