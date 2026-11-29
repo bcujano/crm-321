@@ -1,0 +1,56 @@
+diff --git a/motor/motor.py b/motor/motor.py
+index cf24785..2a3d7b8 100644
+--- a/motor/motor.py
++++ b/motor/motor.py
+@@ -69,6 +69,33 @@ def higgsfield_disponible() -> bool:
+     return ok
+ 
+ 
++# Tope de créditos de Higgsfield por día (2026-11-29, preparado para cuando Byron pague el plan). Se suman los créditos que el motor
++# anotó hoy (hora de Ecuador) en publicaciones_programadas.generacion.creditos. Al llegar al tope, el resto del día se trata como
++# «sin saldo»: lo que tiene respaldo sale con el respaldo y lo de tu avatar/Soul espera (o sale de respaldo a 24 h). 0 = sin tope.
++TOPE_DIA_HIGGSFIELD = float(os.getenv("MOTOR_HIGGSFIELD_TOPE_DIA", "0") or 0)
++
++
++def creditos_higgsfield_hoy(sb) -> float:
++    inicio = datetime.now(ECUADOR).replace(hour=0, minute=0, second=0, microsecond=0)
++    filas = sb.select("publicaciones_programadas", select="generacion", updated_at=f"gte.{_iso(inicio)}",
++                      generacion="not.is.null", limit="1000")
++    return round(sum(float((f.get("generacion") or {}).get("creditos") or 0) for f in filas), 2)
++
++
++def _tope_dia_alcanzado(sb) -> bool:
++    if TOPE_DIA_HIGGSFIELD <= 0:
++        return False
++    try:
++        gastado = creditos_higgsfield_hoy(sb)
++    except Exception as e:  # noqa: BLE001 — si no se puede contar, se frena Higgsfield (gastar a ciegas no)
++        print(f"tope diario de Higgsfield no consultado ({e}): hoy no se usa Higgsfield", flush=True)
++        return True
++    if gastado >= TOPE_DIA_HIGGSFIELD:
++        print(f"tope diario de Higgsfield alcanzado: {gastado} de {TOPE_DIA_HIGGSFIELD} créditos", flush=True)
++        return True
++    return False
++
++
+ class EsperaHiggsfield(Exception):
+     """La pieza solo se hace con Higgsfield y hoy no hay saldo: vuelve a la cola sin error, sin intento y sin correo."""
+ 
+@@ -383,7 +410,7 @@ def generar_pieza(sb: Supabase, pieza: dict) -> dict:
+     # Sin saldo de Higgsfield, la pieza con tu avatar o tu Soul espera; si ya está por publicarse, sale una pieza de RESPALDO
+     # (imagen o reel con el motor de respaldo, sin tu cara) para no dejar el día sin contenido (Byron, 2026-10-25).
+     respaldo_de = None
+-    if origen in ("ugc_ia", "marca_personal") and not higgsfield_disponible():
++    if origen in ("ugc_ia", "marca_personal") and not (higgsfield_disponible() and not _tope_dia_alcanzado(sb)):
+         if not _cerca(pieza):
+             raise EsperaHiggsfield("Esperando saldo de Higgsfield: tu avatar y tu Soul solo se hacen ahí; si no hay saldo 24 h antes de publicarse, sale una pieza de respaldo")
+         respaldo_de, origen = origen, "creativo_ia"
+@@ -475,7 +502,7 @@ def generar_pieza(sb: Supabase, pieza: dict) -> dict:
+     if MODO_GITHUB and (origen in ("ugc_ia", "marca_personal") or render_ia):
+         raise OtroMotor("necesita Higgsfield")
+     # Solo se exige saldo mínimo si la pieza usa Higgsfield (las de fotos reales cuestan 0 créditos).
+-    hf = higgsfield_disponible()
++    hf = higgsfield_disponible() and not _tope_dia_alcanzado(sb)
+     if not hf and origen in ("ugc_ia", "marca_personal"):
+         raise EsperaHiggsfield("Esperando saldo de Higgsfield: tu avatar y tu Soul solo se hacen ahí; sale sola cuando haya saldo")
+     es_reel_libre = tipo == "reel" and origen not in ("ugc_ia", "marca_personal")
