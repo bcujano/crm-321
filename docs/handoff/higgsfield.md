@@ -1,7 +1,24 @@
-# HANDOFF · Higgsfield (activar y configurar, sin gastar)
+# HANDOFF · Higgsfield (activar y configurar)
 
 > **LEER si** vas a encender Higgsfield, tocar `MOTOR_HIGGSFIELD`, el Soul «Byron 3.01», el avatar «Byron 2.0» o los créditos del motor.
 > **Dueña:** sesión «Higgsfield». Reporta a dirección general. Regla 12: nada se le pregunta a Byron directo.
+> **Tablero de pasos de Byron:** https://claude.ai/artifact/U4QthxUJxwfpqsw8ukERb6 (avance compartido, colecciones `pasos` y `estado`).
+
+## 2026-11-29 (2) · Dos cuentas (principal + respaldo), en `main` de postpro-321 (`c66e054`, `e194d27`)
+Byron tiene plan de **100 créditos al mes** y quiere una segunda cuenta de respaldo. Hecho en el motor (`motor/higgsfield.py`, `motor.py`, `api.py`):
+- **Cuentas:** principal (sesión normal del CLI) y respaldo (existe si hay `HIGGSFIELD_SESSION_B64_2` o ya está guardada en su volumen). El respaldo corre el CLI con
+  su propio `HOME`/`XDG_CONFIG_HOME` (carpeta `HIGGSFIELD_DIR`+«2», p. ej. `/data/higgsfield2`, y `…-home`). Sin sesión de respaldo todo funciona como antes.
+- **Failover:** cada trabajo (imagen, Soul, UGC, video) prueba la principal; si tiene menos de `HIGGSFIELD_MINIMO_CUENTA` (25) créditos o falla, sale por el respaldo. Las piezas con Byron
+  (Soul/avatar) solo van a una cuenta con **su** Soul y avatar (`HIGGSFIELD_SOUL_ID(_2)`, `HIGGSFIELD_AVATAR_ID(_2)`); nunca se elige otro personaje. Si ambas fallan → `ErrorHiggsfield` y el motor usa su respaldo gratis.
+- **Saldo:** `creditos()` = suma de cuentas (mide el costo de la pieza); `creditos_mejor()` = la cuenta con más saldo (decide si hoy se puede usar Higgsfield). `/api/motor/estado` ahora devuelve `cuentas: [...]`. La pieza guarda `generacion.cuenta_higgsfield`.
+- **Tope diario:** `MOTOR_HIGGSFIELD_TOPE_DIA` (0 = sin tope; si no puede contar, no usa Higgsfield). Recomendado **40** con el plan de 100.
+- **Sesión nueva reemplaza a la vieja:** `_sembrar` compara la huella (`semilla.sha`) de la variable; antes ignoraba una sesión nueva si ya había una guardada. No pisa la rotación del token.
+- **Herramienta:** `herramientas/higgsfield_sesion_b64.py` (en la PC, tras `higgsfield auth login`) crea `higgsfield_sesion.b64.txt` para pegar en Railway.
+- **Probado** con un CLI falso (14 casos: principal, respaldo, sin saldo, falla, persona sin Soul, ambas sin saldo, carpeta propia del respaldo) y con datos reales de Supabase (tope). **No probado con el CLI real** (no se pudo instalar aquí): el comando de login (`higgsfield auth login`) y que el CLI respete `HOME`/`XDG_CONFIG_HOME` son supuestos; si el respaldo no toma su sesión, ese es el primer sospechoso.
+- **No hecho (necesita a Byron):** login de las dos cuentas en la PC, pegar variables en Railway (no hay acceso a Railway), prueba de 0,12 créditos y reactivar el motor de n8n. Todo está en el tablero.
+
+## Variables de Railway (postpro-321) para Higgsfield
+`MOTOR_HIGGSFIELD=1` · `MOTOR_HIGGSFIELD_TOPE_DIA=40` · `HIGGSFIELD_SESSION_B64` (principal) · `HIGGSFIELD_SESSION_B64_2` (respaldo) · `HIGGSFIELD_SOUL_ID_2` y `HIGGSFIELD_AVATAR_ID_2` (opcionales; sin ellos el respaldo no hace piezas con la cara de Byron). Y antes de reactivar el motor: las 5 `R2_*`.
 
 ## 2026-11-29 · Diagnóstico sin gastar y plan de encendido
 
