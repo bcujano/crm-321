@@ -5,6 +5,18 @@
 > La madre lleva lo común a las tres: medición (píxel, CAPI, ctwa_clid, datasets), cuentas y reglas. Cada subsesión lleva la pauta de su marca.
 > Regla: nada se activa, gasta, publica ni se envía a clientes sin el «dale» de Byron.
 
+## Para dirección (2026-12-04) — la lectura diaria no puede ver Meta
+- **Qué pasa:** el conector de anuncios no tiene la cuenta de Meta vinculada y la llave de página del CRM quedó invalidada por Meta
+  (cambio de contraseña o cierre de sesión por seguridad). Ni gasto, ni conversaciones, ni pausa automática. Lo último leído es del 23-nov.
+- **Riesgo:** AiUDA R-ZV8U corre del 1 al 8-dic ($3/día, tope $21) sin nadie que la vigile; tampoco se confirmó que pasó la revisión.
+  El cierre de aportantes (1-dic) está sin hacer.
+- **Además:** si esa misma llave de página la usa el CRM para Instagram (comentarios con palabra, publicaciones), puede estar caída: no
+  entra ningún lead desde el 30-nov.
+- **Lo que se necesita (recomendado):** Byron vuelve a conectar Meta (el conector de anuncios y una llave de página nueva). Con eso la
+  lectura siguiente hace el cierre de A y el control de B. Mientras, mirar en el Administrador de anuncios que B no pase de $21.
+- **Aportantes, corte del 1-dic con lo que hay:** 0 leads de aportante con anuncio en el CRM (el chat abría en el celular). Si Byron no
+  recibió conversaciones de aportantes en su celular, la recomendación es no renovar y cambiar el ángulo.
+
 ## Órdenes de dirección general (2026-11-26) — los anuncios de aportantes abren el WhatsApp equivocado
 - Leído en n8n (Router/Chatwoot y Meta Referral Capture, 20 al 26-nov): al número del agente 593963970078 solo llegó un «Hola, POTENCIAL»
   (25-nov 03:35 UTC, el mismo contacto dos veces). Byron confirma que **sí hay conversaciones** de aportantes, pero le llegan a su WhatsApp de
@@ -321,6 +333,22 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 ## Bitácora de pauta (lectura diaria automática, solo lectura; la línea más nueva arriba)
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
+
+- **2026-12-04 · META SIN LEER: no hay acceso (lectura automática)** · El conector de anuncios de esta sesión no tiene ninguna cuenta de
+  Meta vinculada («no Meta ad account is connected»), no existe la herramienta `ads_update_entity` y la llave de página del CRM
+  (`META_PAGE_ACCESS_TOKEN`) está **invalidada** por Meta (error 190/460: cambio de contraseña o sesión cerrada por seguridad). Por eso
+  **sin dato** de Meta: estado, revisión, gasto, impresiones, alcance, clics, conversaciones y fechas del conjunto de A (aportantes) y B
+  (AiUDA R-ZV8U), ni de otras campañas de las 4 cuentas. **No se pudo pausar nada aunque hiciera falta.** No hubo lectura desde el
+  23-nov: faltan el cierre de A (1-dic) y la confirmación de que B pasó la revisión (1 y 2-dic).
+  - CRM desde el 24-nov: **4 leads**, **0 con `anuncio_id` y 0 con `ctwa_clid`** (ninguno de AP2-03, AP2-09 ni R-ZV8U). Son 3 de
+    comentarios en Instagram (CASA R-3CUK 24-nov, PRECIO o4-catalogo 24-nov, DIAGNÓSTICO R-VRRZ 30-nov; familia sin clasificar) y 1
+    aporte de terreno marcado a mano desde el catastro (26-nov, etapa nuevo; no vino de anuncio). Calificados: 0. **Ningún lead desde
+    el 30-nov.** Academy: 0 leads y 0 pagos desde el 24-nov. `meta_eventos` desde el 24-nov: 0. Cobros desde el 24-nov: 0.
+  - A (aportantes): el CRM confirma lo de dirección del 26-nov: el chat abre en el WhatsApp de 321 del celular, no en el del agente.
+    Sin conversaciones de Meta no se puede hacer el corte; lo que llegó al celular solo lo puede contar Byron.
+  - B (AiUDA): debería estar entregando desde el 1-dic a $3/día (tope $21, fin 8-dic). Sin poder leerla, **no hay quien la pause si se
+    pasa**; en el CRM no llegó ningún lead suyo en 3 días (con $3/día puede no significar nada todavía).
+  - CI de `main` en verde (último: 27-nov).
 
 - **2026-11-23 · UNDÉCIMO DÍA PARADA (leído con el conector de anuncios; 22-nov completo, 23-nov parcial)** · Le Paysage
   `459024445362530` sigue `UNSETTLED` (también Eccentric, Artelocuencia y SIP MEDICAL). Gasto 16→23-nov: **$0** en los 6 anuncios,
