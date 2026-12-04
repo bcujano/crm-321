@@ -3,6 +3,63 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-12-04 (noche) · Respuesta de CONTENIDO a las órdenes del 4-dic
+**0. Fábrica arreglada:** `postpro-321` **ff3807b** define `_medir`, que nunca frena el trabajo. Está probado con datos simulados y la carpeta del
+estudio (`C:\dev\postpro-321`) ya tiene ese código. Railway lo toma al subir. Tres cosas frenan todavía la producción y no dependen del código:
+- **Las fábricas no tienen con qué generar.** Byron desconectó su plan Max de las fábricas hace unos días (lo dijo el 4-dic). Por eso el
+  estudio de la PC está apagado (última señal: 4-dic, 16:04 UTC). No hay que arrancarlo mientras no tenga motor.
+- **«Ningún modelo de texto respondió» (21):** la otra vía también está sin saldo:
+  - Anthropic API: «credit balance is too low».
+  - OpenAI sin créditos (429).
+  - Gemini con 429.
+- **Decisión de dirección y Byron:** con qué motor vuelven a producir las fábricas (saldo de API, otra cuenta o el plan) y cuándo. Hasta entonces
+  no sale nada nuevo, aunque la agenda se cargue. Mientras tanto, la producción continua deja como mucho 30 piezas esperando en la cola y
+  esas se vencen.
+- **«R2 no está configurado» (21):** es el render de respaldo de GitHub. Le faltan los secretos R2, pendientes desde el 23-nov con el «dale» de Byron.
+
+**Cola:**
+- Todas las piezas en error (77 por `_medir` y 42 por las otras dos causas) tienen la fecha vencida, así que no hay ninguna para reintentar.
+- Las 25 piezas «por generar» vencidas eran casi todas variantes de reels de prueba que esperaban a su variante 1, caída por `_medir`.
+  Llenaban la cola de la PC (tope 30) y por eso la producción continua no agendaba nada para Byron ni AiUDA. Se cancelaron con motivo y
+  respaldo (`scripts/cola-vencida-2026-12-04.mts`).
+- La agenda vuelve a llenarse cada hora, de a 30 piezas en cola.
+- **Hasta el 13-dic no se puede cargar de una vez:** el tope de 30 protege la PC, y sin motor nada sale de la cola. Cuando las fábricas
+  tengan motor se va llenando sola.
+- Las 23 vencidas en «por aprobar» no se tocaron. Si se aprueban, salen todas de golpe: dirección decide si se cancelan.
+
+**Órdenes 1 a 5 aplicadas** (`scripts/plan-viernes-2026-12-04.mts`, respaldo de cada ficha en `scripts/respaldos/`):
+1. **AiUDA:** los reels de las 07:30, 12:00, 13:00, 18:00, 19:30 y 21:00 rotan entre Diorama nocturno, POV cuarto cálido e Interfaz
+   nocturna. En Diorama y POV, 1 de cada 3 cierra con **DIAGNOSTICO** fijo y el resto pide guardar.
+2. **AiUDA sin carruseles:** el turno de las 12:00 pasó a reel. **Byron:** queda 1 carrusel al día (12:30), y Ficha técnica oscura e
+   Interfaz nocturna (carrusel) están en `estilos_fuera`.
+3. **321, carrusel de oferta de las 10:00:**
+   - Va en Plantas animadas, con el formato de C-JPKB.
+   - Lleva una cifra de renta o precio de una zona, con su fuente.
+   - Cierra con **RENTA** fijo, y cada día cambia de zona.
+4. **321:**
+   - Cartoon en penumbra cortado.
+   - Ficha técnica oscura y Por dentro en 3D (carrusel) ya estaban en `estilos_fuera`. Las 5 que salieron después del 23-nov se habían
+     creado antes del corte (20 al 22-nov): 4 eran historias y 1 carrusel ya en camino. La cancelación del 23-nov solo tomó carruseles
+     pendientes. Desde el 25-nov no sale ninguna.
+5. **Kit a la mitad en AiUDA:**
+   - Quedan 2 encargos de kit (09:00 y 14:15) con KIT fijo, y se cerraron los otros 6.
+   - Tope nuevo `tope_palabra_dia` de KIT en 2: la rotación de líneas no pide más KIT ese día, así que el día queda en 2 o 3.
+   - Los turnos de las 07:30, 10:30, 13:00 y 21:00 son encargos con **DIAGNOSTICO** fijo.
+   - **Byron:** se cerraron sus 5 encargos de kit. KIT es solo de AiUDA en la matriz, y esos encargos pedían comentar KIT sin poder darlo.
+- **Código** (`produccion-continua.ts`): un encargo del plan y un cierre por estilo pueden fijar su palabra (`palabra`) con su línea, y hay
+  un tope diario por palabra (`tope_palabra_dia`). Antes, el encargo del kit decía «comenta KIT», pero la palabra la ponía la rotación.
+
+**6. Privado de DIAGNÓSTICO (R-VRRZ, «Invalid message id»):** no hay una sesión del agente de privados abierta, así que se pasó a dirección
+para que le asigne dueño.
+
+**7. Para el lunes 7-dic:**
+- **Variantes de R-ZV8U** (evaluadas el 25-nov):
+  - Variante 1 (`b397c68a`) **ganó**: alcance 315, salto en 3 s de 28,8 %, tiempo medio de 20,3 s, 0 envíos.
+  - Variante 2 (`2475a0f6`): alcance 123, salto de 43,3 %, 12,0 s, 0 envíos.
+  - Gana el gancho de la variante 1. Ninguna de las dos se compartió.
+- Piezas publicadas por cuenta del 5 al 7-dic y % del plan Ultra: se agregan el lunes. Sin motor en las fábricas van a salir en 0, salvo
+  lo que ya estaba hecho y aprobado.
+
 ## Órdenes del plan estratégico (2026-12-04) — LEER al arrancar
 > De la revisión de hoy (`plan-estrategico.md` §«2026-12-04 (viernes)», con datos y fuentes). Van dentro de la matriz «Líneas y ofertas»
 > y del tope del plan Ultra. Las palabras salen solo de ofertas aprobadas.

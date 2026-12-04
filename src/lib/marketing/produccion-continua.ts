@@ -66,7 +66,14 @@ export interface ProduccionMarca {
   // Estilos cortados en esta cuenta (plan estratégico): no entran por ningún camino aunque sigan en la lista de un turno
   estilos_fuera?: string[]
   // Cierre por estilo (plan estratégico 2026-11-23): 1 de cada `cada` piezas de ese estilo va con `intencion`; las demás con `resto`
-  intencion_por_estilo?: Record<string, { cada: number; intencion: Intencion; resto: Intencion }>
+  // `palabra` (plan estratégico 2026-12-04): la oferta con la que cierra esa 1 de cada N (DIAGNOSTICO en Diorama nocturno de AiUDA)
+  intencion_por_estilo?: Record<string, { cada: number; intencion: Intencion; resto: Intencion; palabra?: string }>
+  // Tope diario por palabra (plan estratégico 2026-12-04: «kit a la mitad», KIT: 2). La rotación de líneas no la elige más veces ese día;
+  // un encargo del plan con esa palabra fija sí sale (así el día queda en 2 o 3).
+  tope_palabra_dia?: Record<string, number>
+  // Estilos que pueden salir más de una vez al día en la cuenta, hasta el tope del 40 % (plan estratégico 2026-12-04: más turnos para
+  // Diorama nocturno y POV cuarto cálido en AiUDA). Los demás siguen con «un estilo, una vez al día».
+  repetir_estilos?: string[]
 }
 /** Una línea de negocio de la marca y su oferta de captación. `palabras`: la primera es la principal; varias rotan entre sí. */
 export interface LineaNegocio { id: string; nombre: string; publico: string; regalo: string; palabras: string[]; encuesta?: string; activa: boolean
@@ -114,7 +121,9 @@ export interface EncargoPlan { desde: string; hasta: string; hora?: string; tipo
   // Material que la pieza debe mostrar (kit de $25, 2026-11-19: reels reales hechos con el kit); el motor los descarga a assets/biblioteca/
   adjuntos?: { tipo: string; nombre: string; url: string; texto?: string }[]
   // 'manual': la pieza espera el «dale» de Byron aunque la cuenta tenga aprobación automática (lo que vende un producto)
-  aprobacion?: 'manual' }
+  aprobacion?: 'manual'
+  // La oferta con la que cierra la pieza (2026-12-04): si el encargo dice «comenta KIT», la pieza pide KIT y no la que toque en la rotación
+  palabra?: string }
 /** El encargo del plan que le toca a un turno de un día, o null. */
 export function encargoDelPlan(plan: EncargoPlan[] | undefined, dia: string, t: Pick<TurnoProduccion, 'hora' | 'tipo'>): EncargoPlan | null {
   for (const e of plan || []) {
@@ -298,7 +307,9 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
           // Una línea sin palabra aprobada sale como mucho una vez al día (sin palabra): no le quita espacio a las que captan
           const vecesSin = (id: string) => delDia.filter((a) => a.linea_negocio === id && a.tipo !== 'story').length
           const n = giroLineas.length, ini = ((k % n) + n) % n
-          const orden = fijaL ? [fijaL] : [...new Set([...giroLineas.slice(ini), ...giroLineas.slice(0, ini)])].filter((l) => l.activa ? veces(l.id) < tope : vecesSin(l.id) < 1)
+          const topada = (l: LineaNegocio) => l.palabras.length > 0 && l.palabras.every((w) => pr.tope_palabra_dia?.[w.toUpperCase()] !== undefined
+            && delDia.filter((a) => a.palabra === w.toUpperCase()).length >= pr.tope_palabra_dia[w.toUpperCase()])
+          const orden = fijaL ? [fijaL] : [...new Set([...giroLineas.slice(ini), ...giroLineas.slice(0, ini)])].filter((l) => l.activa ? veces(l.id) < tope && !topada(l) : vecesSin(l.id) < 1)
           const l = orden[0]
           if (!l) return { intencion: INTENCIONES_SIN_OFERTA[((k % 3) + 3) % 3], palabra: null, marca: m, topada: true }
           if (!l.activa || !l.palabras.length) return { intencion: k % 2 ? 'conversar' : 'guardar', palabra: null, marca: m, topada: false, linea: l }
@@ -374,15 +385,21 @@ export async function rellenarAgenda(db: Db, op: { soloMarca?: string; ahora?: n
         // Apuesta (10 %): el estilo en prueba aprobado con menos piezas que todavía no completa sus pruebas
         const deturno = !estiloPlan && !abierto && !ganador && ranura === 'apuesta' ? (t.prueba || []).filter((e) => aprobados.has(e) && estiloPara(e, m.id) && !usados.has(e) && (pruebas.get(e) || 0) < PRUEBAS_POR_ESTILO)
           .sort((a, b) => (pruebas.get(a) || 0) - (pruebas.get(b) || 0))[0] : undefined
-        const estilo = abierto?.estilo || ganador?.estilo || estiloPlan || deturno || [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e))
+        const estilo = abierto?.estilo || ganador?.estilo || estiloPlan || deturno || [...lista.slice(giro % lista.length), ...lista.slice(0, giro % lista.length)].find((e) => !usados.has(e)
+          || (!!pr.repetir_estilos?.includes(e) && vecesEstilo(e) < tope))
         if (!estilo) { omitidos.push(`${m.nombre} ${dia.toISOString().slice(0, 10)} ${t.hora}: todos sus estilos ya salen ese día`); continue }
         if (deturno) pruebas.set(deturno, (pruebas.get(deturno) || 0) + 1)
         if (ganador) ganador.replicas++
         // Oferta dentro del tope del 40 % (las variantes de un grupo comparten la de su variante 1)
         // Cierre por estilo (ficha): 1 de cada `cada` piezas de ese estilo con su intención, las demás con `resto`
         const regla = pr.intencion_por_estilo?.[estilo]
-        const porEstilo = regla && !abierto && !encargo?.intencion ? ((n) => (n % Math.max(1, regla.cada) === 0 ? regla.intencion : regla.resto))(nEstilo.get(estilo) || 0) : undefined
-        const of = ofertaDe(abierto?.intencion || porEstilo || (ganador?.intencion as Intencion | undefined) || encargo?.intencion || t.intencion || intencionDeMezcla(mm?.mezcla, kTurno) || 'captar', kTurno, abierto?.palabra, abierto?.linea)
+        const porEstilo = regla && !abierto && !encargo?.intencion && !encargo?.palabra ? ((n) => (n % Math.max(1, regla.cada) === 0 ? regla.intencion : regla.resto))(nEstilo.get(estilo) || 0) : undefined
+        // Palabra fija: la de la prueba abierta, la del encargo del plan o la del cierre por estilo (1 de cada N), con su línea
+        // La fija del encargo o del cierre por estilo respeta el tope del 40 % del día; la de una prueba abierta no (es la misma pieza en otra variante)
+        const fijaPedida = (encargo?.palabra || (porEstilo && porEstilo === regla?.intencion ? regla?.palabra : undefined) || '').toUpperCase()
+        const palabraFija = (abierto?.palabra || '').toUpperCase() || (fijaPedida && delDia.filter((a) => a.palabra === fijaPedida).length < tope ? fijaPedida : '') || undefined
+        const lineaFija = abierto?.linea || (palabraFija ? lineas?.find((l) => l.activa && l.palabras.map((w) => w.toUpperCase()).includes(palabraFija))?.id : undefined)
+        const of = ofertaDe(abierto?.intencion || porEstilo || (ganador?.intencion as Intencion | undefined) || encargo?.intencion || t.intencion || intencionDeMezcla(mm?.mezcla, kTurno) || 'captar', kTurno, palabraFija, lineaFija)
         const intencion = of.intencion
         const uso = usos.get(estilo), usoMarca = uso?.marcas?.[m.id]
         // Línea de esta pieza: la única de la marca, o la que toca hoy en una marca con dos (Byron: desarrollo inmobiliario e IA)
