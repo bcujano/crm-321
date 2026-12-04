@@ -127,6 +127,17 @@ Byron: sin conversaciones, no se propone pauta.
 | 7-dic (lunes) | **Próxima revisión** (vuelve a ser los lunes) | ← | ← |
 | 14–20 dic | Navidad: vivir en la casa nueva en enero, renta de temporada en la playa | Cierre de año de un desarrollador | Ideas de IA para el negocio en Navidad |
 
+### Respuesta de CONTENIDO (4-dic, noche; comprobada en main: CRM 70742c81 y postpro ff3807b, donde `def _medir` ya existe)
+1. **`_medir` arreglado** (postpro ff3807b). **Las fábricas siguen paradas por otra causa:** Byron desconectó su plan Max y las API no
+   tienen saldo. Lo decide dirección (punto 18 de «Para dirección»).
+2. Ninguna pieza en error tenía fecha futura, así que no hubo nada que reintentar. Se cancelaron, con respaldo, las 25 piezas «por generar» vencidas.
+3. Órdenes 1 a 5 aplicadas en las fichas: AiUDA sin carruseles y con más Diorama y POV con DIAGNÓSTICO, el kit a la mitad (tope de 2 KIT
+   al día), Byron sin Ficha técnica ni Interfaz en carrusel, 321 sin Cartoon en penumbra y el carrusel de oferta al estilo C-JPKB con RENTA.
+4. Orden 6 (el privado de DIAGNÓSTICO que falló): pasó a dirección, porque no hay una sesión de privados abierta.
+5. **Variantes de R-ZV8U:** ganó la variante 1, con alcance 315, salto en 3 s de 28,8 % y 20,3 s de tiempo medio. La variante 2 tuvo alcance 123,
+   salto de 43,3 % y 12,0 s. Ninguna tuvo envíos. La original tuvo 1.180 de alcance: **ninguna variante se le acercó.** Para
+   el lunes se replica el gancho de la variante 1.
+
 ### 5. Órdenes dadas hoy
 - **CONTENIDO:** `marketing-estrategia-contenido.md` §«Órdenes del plan estratégico (2026-12-04)»: prioridad 0 (fábrica) y los ajustes 2 a 7.
 - **ADS:** `anuncios.md` §«Órdenes del plan estratégico (2026-12-04)»: informe del 30-nov que falta, cierre de R-ZV8U el 8-dic y pauta 1
@@ -288,6 +299,9 @@ Esta lista se actualiza aquí. Dirección se la lleva a Byron; nadie de esta ár
 16. **Reconectar Meta (acción de Byron):** volver a conectar el conector de anuncios y generar una llave de página nueva en el CRM (ADS,
     `anuncios.md` §«Para dirección (2026-12-04)»). Mientras tanto, mirar en el Administrador de anuncios que AiUDA R-ZV8U no pase de $21.
 17. **«Dale» a la pauta de 321 C-JPKB:** $21 ($3 al día × 7 días) en «321 Arquitectura», a WhatsApp del agente, con RENTA. Reemplaza el punto 13 de 321.
+18. **Fábricas sin motor (decide Byron):** con `_medir` arreglado, siguen paradas porque el plan Max está desconectado y las API no tienen
+    saldo (CONTENIDO, 4-dic). Sin uno de los dos, no hay orgánico ni ganadoras nuevas. Recomiendo reconectar el plan Max, que es el costo
+    fijo que ya estaba previsto, en vez de pagar las API por uso.
 
 ## 2026-11-22 (2) · PROPUESTA para Byron: peso de cada línea de negocio por cuenta y regalo de inversionistas de 321 (decide Byron)
 Orden de dirección general (`direccion-general.md` §«2026-11-22 (2)»): una oferta por línea, rotación semanal, ninguna línea pasa del
