@@ -285,9 +285,9 @@ Esta lista se actualiza aquí. Dirección se la lleva a Byron; nadie de esta ár
 **Nuevo del 4-dic**
 15. **La fábrica no publica nada desde el 30-nov** (`_medir` no existe en `postpro-321/motor/agente.py`, commit `6427aa5` del 24-nov).
     Es un error de código, no hace falta que decida Byron. Dirección le asigna un dueño hoy si CONTENIDO no lo toma.
-17. **Reconectar Meta (acción de Byron):** volver a conectar el conector de anuncios y generar una llave de página nueva en el CRM (ADS,
-     §«Para dirección (2026-12-04)»). Mientras tanto, mirar en el Administrador de anuncios que AiUDA R-ZV8U no pase de 1.
-16. **«Dale» a la pauta de 321 C-JPKB:** $21 ($3 al día × 7 días) en «321 Arquitectura», a WhatsApp del agente, con RENTA. Reemplaza el punto 13 de 321.
+16. **Reconectar Meta (acción de Byron):** volver a conectar el conector de anuncios y generar una llave de página nueva en el CRM (ADS,
+    `anuncios.md` §«Para dirección (2026-12-04)»). Mientras tanto, mirar en el Administrador de anuncios que AiUDA R-ZV8U no pase de $21.
+17. **«Dale» a la pauta de 321 C-JPKB:** $21 ($3 al día × 7 días) en «321 Arquitectura», a WhatsApp del agente, con RENTA. Reemplaza el punto 13 de 321.
 
 ## 2026-11-22 (2) · PROPUESTA para Byron: peso de cada línea de negocio por cuenta y regalo de inversionistas de 321 (decide Byron)
 Orden de dirección general (`direccion-general.md` §«2026-11-22 (2)»): una oferta por línea, rotación semanal, ninguna línea pasa del
