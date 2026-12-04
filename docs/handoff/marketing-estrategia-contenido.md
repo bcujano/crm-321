@@ -3,6 +3,28 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## 2026-12-04 (noche, 2) · Fábricas de vuelta en el plan Claude — estudio reiniciado
+Orden de Byron por dirección: «el estudio pc y todas las fábricas deben estar conectados al plan claude, como siempre. ya recargaré api más
+adelante». La decisión n.º 30 (recargar API) queda en «después».
+- **El plan nunca se cayó en el agente:**
+  - `estudio-local.cmd` vacía `ANTHROPIC_API_KEY` y el agente (`claude_max`) usa `ESTUDIO_CLAUDE_TOKEN` de `postpro-321/.env.local`.
+  - Probado hoy: responde con ese token.
+  - Las piezas llegaban al agente y caían después, en `_medir`.
+- **Lo que no estaba en el plan era el texto:** `motor/llm.py` (ideas, guiones, revisión) y el clipping solo usaban las API, que están sin
+  saldo. **postpro ebc7dec:**
+  - En la PC con el token, el texto sale primero de Claude Code con el plan: sin herramientas, un turno y sin llaves en su entorno.
+  - Las API quedan de respaldo. En Railway y GitHub, que no tienen el token, todo sigue igual.
+  - Probado: respondió `claude_plan` sin errores.
+- **Reinicio del estudio (regla 7), una sola vez:**
+  - 4-dic, 18:42 de Quito (23:42 UTC), con el proceso caído desde las 16:04 UTC.
+  - Antes se trajo ebc7dec con `merge --ff-only`.
+  - A las 23:43 UTC ya estaba trabajando la pieza `c9505cac`.
+- **Las 23 vencidas en «por aprobar»** se reprogramaron del 5 al 15-dic, sin aprobar ni cancelar (`scripts/reprogramar-vencidas-2026-12-04.mts`,
+  con respaldo):
+  - Van a horas libres (08:15, 11:15, 16:15 o 20:15 de Quito), con 2 como mucho por cuenta y día y 1 con la misma palabra por día.
+  - Las 10 de DIAGNÓSTICO de AiUDA quedaron una por día.
+  - La de DATOS ya la frenó el control de palabras (es la prueba de que el control funciona). Lo mismo pasará con la de DETALLE.
+
 ## 2026-12-04 (noche) · Respuesta de CONTENIDO a las órdenes del 4-dic
 **0. Fábrica arreglada:** `postpro-321` **ff3807b** define `_medir`, que nunca frena el trabajo. Está probado con datos simulados y la carpeta del
 estudio (`C:\dev\postpro-321`) ya tiene ese código. Railway lo toma al subir. Tres cosas frenan todavía la producción y no dependen del código:
