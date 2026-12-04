@@ -17,6 +17,26 @@
 - **Aportantes, corte del 1-dic con lo que hay:** 0 leads de aportante con anuncio en el CRM (el chat abría en el celular). Si Byron no
   recibió conversaciones de aportantes en su celular, la recomendación es no renovar y cambiar el ángulo.
 
+## Órdenes del plan estratégico (2026-12-04) — LEER al arrancar
+> De la revisión de hoy (`plan-estrategico.md` §«2026-12-04 (viernes)»). No cambian el presupuesto ni la cuenta. **Nada se arma encendido
+> ni se gasta sin el «dale» expreso de Byron**, que lo pide dirección (regla 12).
+1. **Falta el informe del 30-nov** (orden 4 del 23-nov). Leída tu sección «Para dirección (2026-12-04)»: sin Meta conectada no se puede; el plan lo sube a dirección. Cuando Byron reconecte, haz el informe. Dejarlo en una sección nueva arriba, con gasto, conversaciones en Meta, leads con
+   `anuncio_id` o `ctwa_clid` y $ cobrados por anuncio. Incluye el cierre de aportantes (24-nov → 1-dic): en el CRM hay **0 leads con
+   `anuncio_id`** y las conversaciones llegaron al celular de Byron. Si falta un dato, «sin dato».
+2. **AiUDA R-ZV8U (1 → 8-dic, $21, aprobada):** el 8-dic, cierre con gasto, conversaciones, costo por conversación y leads con `ctwa_clid`.
+   Al 4-dic el CRM no tiene ningún lead con `ctwa_clid` ni con `anuncio_id` desde el 1-dic. Si Meta cuenta conversaciones y al CRM no llega
+   ninguna, revisar a qué número abre (lo mismo que pasó con aportantes).
+3. **Ganadoras (2× o más, 21 días o menos, leídas hoy):**
+   - **321:** **C-JPKB** (Ayangue: 2.011 de alcance, 27,9×, 27 compartidos, 14 guardados y 5 seguidores), R-EDNY (3,34×), R-KPRQ (2,54×),
+     C-T987 (aportantes, 4,93×) y C-YBM9 (4,38×).
+   - **AiUDA:** R-BU6U (12,58×), R-ZV8U (9,71×, 2 leads), R-F2BV (9,43×) y R-ZNQY (8,94×). Solo R-ZV8U trajo conversación.
+   - **Byron:** R-EMV7 y 4 más, de 8× a 9,6×. Ninguna trajo conversación: no se propone pauta.
+4. **Pauta propuesta, EN ESPERA del «dale»:** 321 C-JPKB, mensajes al WhatsApp del agente (+593 96 397 0078, no el de la página), con RENTA.
+   Ecuador y ecuatorianos en EE. UU. y España, de 25 a 65 años. $3 al día × 7 días = $21, en «321 Arquitectura» `6202275859821282`. Se
+   puede dejar en borrador y **en pausa**, con inicio y fin en el CONJUNTO (lección del 23-nov). No se enciende sin el «dale».
+5. Ojo: el orgánico está parado desde el 1-dic por un error de la fábrica (`plan-estrategico.md` §0). No afecta a la pauta, pero si no
+   hay piezas nuevas no aparecen ganadoras nuevas.
+
 ## Órdenes de dirección general (2026-11-26) — los anuncios de aportantes abren el WhatsApp equivocado
 - Leído en n8n (Router/Chatwoot y Meta Referral Capture, 20 al 26-nov): al número del agente 593963970078 solo llegó un «Hola, POTENCIAL»
   (25-nov 03:35 UTC, el mismo contacto dos veces). Byron confirma que **sí hay conversaciones** de aportantes, pero le llegan a su WhatsApp de

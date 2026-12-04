@@ -8,6 +8,131 @@
 
 ---
 
+## 2026-12-04 (viernes) · Revisión semanal: resultados del 24-nov al 4-dic, ajustes, calendario y órdenes
+Tarea programada «plan-estrategico-lunes». **La revisión del lunes 30-nov no se hizo** (no hay sección); esta cubre las dos semanas.
+Fuentes leídas hoy, 4-dic, a las 15:00 de Quito: `metricas_piezas` (594 piezas con más de 48 h desde el 1-sep; la última medición es de hoy a las 14:15),
+`publicaciones_programadas`, `leads`, `lead_activities` (origen `palabra_clave`), `cobros` y `director_informes` (el director corrió el
+30-nov a las 08:00 para las 3 marcas, **sin decisiones**: `decisiones` vacío). ADS no dejó informe del 30-nov en `anuncios.md`.
+Vara: alcance ÷ mediana de su tipo en la cuenta, solo piezas con más de 48 h.
+
+### 0. Lo primero: la fábrica está parada y desde el 1-dic no se publica nada
+- **Última publicación en cualquier cuenta: 30-nov a las 16:30 de Quito** (reel de AiUDA). Del 1 al 4-dic: **0 publicaciones**.
+- Piezas publicadas por día (Ecuador; fuente `metricas_piezas`): 22-nov 48 · 23-nov 23 · 24-nov 29 · 25-nov 19 · **26-nov 2 · 27-nov 8 ·
+  28-nov 7 · 29-nov 8 · 30-nov 6 · 1 al 4-dic 0**. Meta: 45.
+- **321 no publica nada desde el 27-nov.** Su alcance diario cayó de 4.953 (24-nov) a 343 (25-nov), 29 (26-nov), 41 (27-nov) y 0.
+- **Causa principal (leída en el código, `bcujano/postpro-321`):** el commit `6427aa5` del 24-nov (medidor de uso de Claude) llama a
+  `_medir(...)` en `motor/agente.py` (líneas 1015 y 1019) y esa función **no existe**. Toda pieza hecha por el agente revienta al final,
+  aunque haya salido bien. Son **77 piezas en `error_generacion` con «name '_medir' is not defined»** desde el 24-nov.
+- Otras causas, del 24-nov a hoy: 21 piezas con «R2 no está configurado en este equipo», 21 con «ningún modelo de texto respondió»
+  (claude-sonnet-5-5) y 1 historia con el token de Instagram invalidado (25-nov). En total hay **121 errores desde el 24-nov**: 321 89,
+  AiUDA 19 y Byron 13.
+- **Segunda causa posible (ADS, 4-dic):** la llave de página de Meta del CRM quedó invalidada (cambio de contraseña o cierre de sesión por
+  seguridad; aquí se vio por primera vez el 25-nov en una historia) y el conector de anuncios no tiene la cuenta vinculada. Puede
+  explicar el privado fallido de R-VRRZ y que no entre ningún lead desde el 30-nov. La pauta de AiUDA (1 → 8-dic) corre sin nadie que la vigile.
+- **Hay 10 piezas en `por_generar` con la fecha ya vencida** (desde el 3-dic a las 18:00): el generador no las está tomando.
+- **Cola de los próximos 7 días:** solo 8 piezas, todas de 321 y en `por_generar`. **Byron y AiUDA no tienen nada cargado.**
+- 23 piezas siguen vencidas en «por aprobar»: AiUDA 16, Byron 4, 321 2 y 321 Soluciones 1.
+Por eso los cortes de estilo de esta semana salen con muy poca muestra.
+
+### 1. Resultados
+**Medianas de alcance (más de 48 h, desde el 1-sep):** 321 reel 757 (149) · 321 carrusel 72 (196) · Byron reel 137,5 (42) · Byron
+carrusel 20 (74) · AiUDA reel 121,5 (68) · AiUDA carrusel **3** (65).
+
+**Alcance del día por cuenta (reels y carruseles medidos):**
+| Día | 321 | Byron | AiUDA |
+|---|---|---|---|
+| 24-nov | 4.953 (16) | 277 (7) | 565 (6) |
+| 25-nov | 343 (8) | 145 (6) | 1.183 (5) |
+| 26-nov | 29 (2) | 0 | 0 |
+| 27-nov | 41 (2) | 118 (1) | 736 (5) |
+| 28-nov | 0 | 215 (2) | 1.195 (5) |
+| 29-nov | 0 | 142 (2) | 1.624 (6) |
+| 30-nov | 0 | 20 (1) | 456 (5) |
+AiUDA siguió en 450 a 1.600 por día con solo 5 o 6 reels: sus estilos nuevos rinden (ver abajo).
+
+**Conversaciones (comentario con palabra, personas distintas, del 24-nov al 4-dic): 3.** La semana del 16 al 23-nov hubo 7.
+- 321 (2): TERRENO en o4-barra y CASA en R-3CUK (24-nov).
+- AiUDA (1): DIAGNÓSTICO en R-VRRZ (30-nov). **El mensaje privado no salió:** quedó registrado «Invalid message id».
+- Byron: 0. **KIT: 0** (tercera semana seguida en 0).
+
+**Leads nuevos (24-nov → 4-dic): 3.** Dos de Instagram con pieza (R-3CUK y R-VRRZ; servicio «otro», etapas contactado y nuevo) y uno
+de WhatsApp (construcción convencional, nuevo). **Ninguno con `ctwa_clid` ni con `anuncio_id`.**
+**Dinero: $0.** Ningún cobro pagado ni creado desde el 24-nov; ningún `monto_cerrado`.
+**Pauta (según los HANDOFF de ADS; la API de Meta no se leyó en esta revisión):**
+- Aportantes, 24-nov → 1-dic, tope $14: en el CRM, 0 leads con `anuncio_id`. Las conversaciones llegaron al celular de Byron porque el anuncio
+  abría el WhatsApp de la página, no el del agente (dirección, 26-nov). Número de conversaciones: **sin dato** en el CRM.
+- AiUDA R-ZV8U, $3 al día del 1 al 7-dic: programada y aprobada (decisión 26). Gasto y conversaciones: **sin dato**. En el CRM no
+  hay ningún lead con `ctwa_clid` ni con `anuncio_id` desde el 1-dic.
+
+**Ganadoras (2× o más, 21 días o menos):**
+- **321 C-JPKB** (carrusel «cuánto renta un alojamiento en Ayangue», 22-nov): **2.011 de alcance, 27,9×, 27 compartidos, 14 guardados,
+  5 seguidores y 2 comentarios.** Es la mejor pieza de las 3 cuentas en 21 días.
+- **321:** R-EDNY (Planta con personitas, 3,34×, 2.526 de alcance), R-KPRQ (Planta con personitas, 2,54×), C-T987 (Plantas animadas, aportantes, 4,93×) y
+  C-YBM9 (casa en la playa, 4,38×).
+- **AiUDA:** R-BU6U (POV cuarto cálido, 12,58×, 1.528), R-ZV8U (Interfaz nocturna, 9,71×, 9 comentarios, 21 guardados y 2 leads),
+  R-F2BV (Diorama nocturno, 9,43×), R-ZNQY (Diorama nocturno, 8,94×) y otros 3 de POV cuarto cálido entre 9,5× y 9,7×. **Solo R-ZV8U
+  trajo conversación.**
+- **Byron:** R-EMV7 (Crónica vectorial nocturna, 9,63×) y 4 más entre 8× y 9,5× (Crónica y Por dentro en 3D), todas del 17 al 22-nov.
+  **0 conversaciones.**
+
+**Por estilo (publicadas desde el 24-nov, con más de 48 h; mediana de × y número de piezas):**
+| Cuenta | Rinden | No rinden |
+|---|---|---|
+| 321 reel | Planta con personitas 1,87× (1) · Maestro José 1,77× (1) · Por dentro en 3D 1,74× (1) | Cartoon en penumbra 0,24× (2; el 23-nov estaba en 0,45×) · Dúo de pizarra 0,41× (1) |
+| 321 carrusel | Plantas animadas 1,76× (3) | **Oferta sin estilo 0,25× (7)** · Presentador del elenco 0,38× (4) · Ficha técnica oscura 0,22× (2) y Por dentro en 3D 0,17× (2): **estaban cortados y salieron igual** |
+| AiUDA reel | **Diorama nocturno 8,94× (3) · POV cuarto cálido 5,26× (4)** | Los demás, entre 0,86× y 1,01× |
+| AiUDA carrusel | — | 13 carruseles sumaron **28 de alcance** |
+| Byron reel | Por dentro en 3D 1,39× (1) | Los demás, entre 0,77× y 0,89× (5) |
+| Byron carrusel | — | Ficha técnica oscura 0,30× (5) · Interfaz nocturna 0,25× (3) |
+Ningún estilo llega a 10 piezas en la semana: **no se corta nada por la regla de conversaciones.** Los cortes de abajo salen de la regla
+de alcance (< 0,5× con 2 o más piezas).
+
+**Corte del 30-nov (pedido el 23-nov):**
+- **Kit:** 0 comentarios KIT en 3 semanas. Por la regla de peso (2 semanas en 0 → la mitad), **baja a la mitad en AiUDA**. En Byron sigue
+  la propuesta de sacarlo (punto 1 de «Para dirección»).
+- **Variantes de R-ZV8U** (b397c68a y 2475a0f6): CONTENIDO no dejó su lectura (salto de 3 s, tiempo promedio y envíos). **Sin dato.**
+- **% del plan Ultra:** sin dato en esta revisión.
+
+### 2. Ajustes
+1. **Prioridad 0: arreglar la fábrica.** Mientras no se arregle, ningún otro ajuste sirve. Hay que definir `_medir` o quitar esas dos llamadas
+   en `motor/agente.py` (postpro-321). Después: reintentar las piezas en error cuya fecha no haya pasado, cargar la agenda de Byron y
+   AiUDA hasta el 13-dic y revisar R2, el modelo de texto y el generador (10 piezas en `por_generar` vencidas).
+2. **AiUDA: más turnos de reel para Diorama nocturno (8,94×) y POV cuarto cálido (5,26×).** Son los dos estilos nuevos que rinden. 1 de
+   cada 3 cierra con DIAGNÓSTICO (es la palabra que trae leads: R-ZV8U y R-VRRZ). Interfaz nocturna sigue: es la de R-ZV8U.
+3. **AiUDA: los carruseles se suspenden.** Llevan 3 semanas con mediana 3 (13 carruseles = 28 de alcance). Esos turnos pasan a reel o
+   no se producen. Byron se queda con 1 carrusel al día, sin Ficha técnica oscura ni Interfaz nocturna (las dos bajo 0,3×).
+4. **321: el carrusel de oferta copia C-JPKB, no «oferta sin estilo».** Los 7 carruseles de oferta sin estilo dieron 0,25×. C-JPKB funcionó
+   por la cifra de renta de una zona concreta con su fuente (Ayangue). El carrusel diario va en **Plantas animadas** (1,76×), con una cifra
+   de renta o precio por zona y con fuente, y con RENTA o la palabra de la oferta aprobada que toque.
+5. **321: se corta Cartoon en penumbra** (dos semanas bajo 0,5×). Se comprueba en `estilos_fuera` que Ficha técnica oscura y Por dentro en 3D
+   (los carruseles) estén afuera, porque salieron igual. Por dentro en 3D (reel) sale de observación: 1,74×.
+6. **El privado de DIAGNÓSTICO falló** («Invalid message id», R-VRRZ). Si el privado no sale, la conversación se pierde: se revisa con
+   la sesión del agente.
+7. **Kit a la mitad en AiUDA** (regla de peso del 22-nov): de 5 a 2 o 3 piezas al día. Los turnos libres van a DIAGNÓSTICO.
+
+### 3. Pauta propuesta (NADA se gasta sin el «dale» expreso de Byron)
+| # | Pieza | Objetivo | Público | Presupuesto propuesto | Por qué |
+|---|---|---|---|---|---|
+| 1 | **321 C-JPKB** (Ayangue, renta) | Mensajes al WhatsApp del agente de 321 (+593 96 397 0078), con RENTA | Ecuador y ecuatorianos en EE. UU. y España, de 25 a 65 años (Advantage+) | $3 al día × 7 días = **$21**, en «321 Arquitectura» `6202275859821282` (Le Paysage sigue bloqueada) | 27,9× y 27 compartidos: la mejor pieza de las 3 cuentas. Ya se propuso el 23-nov y sigue sin «dale» |
+| 2 | **AiUDA R-BU6U** (POV cuarto cálido, 12,58×) | Prueba de alcance en frío con DIAGNÓSTICO | Dueños de negocio en Ecuador, de 25 a 65 años | **No se propone todavía** | Tiene alcance pero 0 comentarios. Primero se espera el cierre de R-ZV8U del 8-dic |
+La pauta de AiUDA R-ZV8U ($21, del 1 al 7-dic) ya está aprobada. ADS lee el 8-dic su gasto, sus conversaciones y sus leads con `ctwa_clid`.
+Byron: sin conversaciones, no se propone pauta.
+
+### 4. Calendario (5 → 20-dic)
+| Fecha | 321 | Byron | AiUDA |
+|---|---|---|---|
+| 5–6 dic | **Arreglo de la fábrica** y recarga de la agenda (prioridad 0) | ← | ← |
+| 7–13 dic | Carrusel de renta y precio por zona en Plantas animadas · Planta con personitas, Maestro José y Por dentro en 3D · Fiestas de Quito | Crónica y 3D, 1 de cada 3 con SISTEMA | Diorama nocturno y POV cuarto cálido, 1 de cada 3 con DIAGNÓSTICO · kit a la mitad |
+| 8-dic | Pauta 1 si hay «dale» | — | Cierre de R-ZV8U (ADS) |
+| 7-dic (lunes) | **Próxima revisión** (vuelve a ser los lunes) | ← | ← |
+| 14–20 dic | Navidad: vivir en la casa nueva en enero, renta de temporada en la playa | Cierre de año de un desarrollador | Ideas de IA para el negocio en Navidad |
+
+### 5. Órdenes dadas hoy
+- **CONTENIDO:** `marketing-estrategia-contenido.md` §«Órdenes del plan estratégico (2026-12-04)»: prioridad 0 (fábrica) y los ajustes 2 a 7.
+- **ADS:** `anuncios.md` §«Órdenes del plan estratégico (2026-12-04)»: informe del 30-nov que falta, cierre de R-ZV8U el 8-dic y pauta 1
+  **en espera del «dale»**.
+- **Dirección:** `_medir` es de `postpro-321`, fuera del área de CONTENIDO. Si CONTENIDO no es dueño de ese repo, dirección lo asigna hoy.
+
 ## 2026-11-23 (lunes) · Revisión semanal: resultados del 16 al 23-nov, ajustes, calendario y órdenes
 Tarea programada «plan-estrategico-lunes». Fuentes leídas hoy, 23-nov, entre las 09:30 y las 10:00 de Quito: `metricas_piezas` (496 piezas
 desde el 1-sep), `publicaciones_programadas`, `leads`, `lead_activities` (origen `palabra_clave`), `cobros`, `director_informes` (el
@@ -156,6 +281,13 @@ Esta lista se actualiza aquí. Dirección se la lleva a Byron; nadie de esta ár
 14. **36 piezas vencidas en «por aprobar»** (Byron 15, AiUDA 18, 321 3). 28 son del kit, que se aprueba a mano; si no se aprueban, esas piezas no salen.
 **Sin dueño (lo asigna dirección)**
 12. **«Reel timeout» del publicador:** 54 piezas desde el 6-nov. El arreglo está escrito en `marketing.md` y ninguna sesión lo tiene.
+
+**Nuevo del 4-dic**
+15. **La fábrica no publica nada desde el 30-nov** (`_medir` no existe en `postpro-321/motor/agente.py`, commit `6427aa5` del 24-nov).
+    Es un error de código, no hace falta que decida Byron. Dirección le asigna un dueño hoy si CONTENIDO no lo toma.
+17. **Reconectar Meta (acción de Byron):** volver a conectar el conector de anuncios y generar una llave de página nueva en el CRM (ADS,
+     §«Para dirección (2026-12-04)»). Mientras tanto, mirar en el Administrador de anuncios que AiUDA R-ZV8U no pase de 1.
+16. **«Dale» a la pauta de 321 C-JPKB:** $21 ($3 al día × 7 días) en «321 Arquitectura», a WhatsApp del agente, con RENTA. Reemplaza el punto 13 de 321.
 
 ## 2026-11-22 (2) · PROPUESTA para Byron: peso de cada línea de negocio por cuenta y regalo de inversionistas de 321 (decide Byron)
 Orden de dirección general (`direccion-general.md` §«2026-11-22 (2)»): una oferta por línea, rotación semanal, ninguna línea pasa del

@@ -3,6 +3,39 @@
 **Estado: BORRADOR para aprobación de Byron. No se ejecuta ni se publica nada.** Regla: primero pensamos, nada sale sin su «dale».
 Mide con `docs/handoff/marketing-atribucion-plan.md`. El plan comercial (precios y ofertas) vive en `docs/47-plan-comercial.md`.
 
+## Órdenes del plan estratégico (2026-12-04) — LEER al arrancar
+> De la revisión de hoy (`plan-estrategico.md` §«2026-12-04 (viernes)», con datos y fuentes). Van dentro de la matriz «Líneas y ofertas»
+> y del tope del plan Ultra. Las palabras salen solo de ofertas aprobadas.
+0. **PRIORIDAD 0: la fábrica está parada.** Desde el 1-dic no se publica nada en ninguna cuenta (la última publicación fue el 30-nov a las
+   16:30) y 321 no publica desde el 27-nov.
+   - **Causa:** `postpro-321`, commit `6427aa5` (24-nov), `motor/agente.py` líneas 1015 y 1019: llama a `_medir(...)`, que no está definida.
+     Hay **77 piezas** en `error_generacion` con «name '_medir' is not defined». Otras: 21 con «R2 no está configurado en este equipo» y 21 con
+     «ningún modelo de texto respondió».
+   - **Qué hacer:** definir `_medir` o quitar las dos llamadas, subir a `main` del motor y reiniciar donde corra (siguiendo la regla 7 de
+     CLAUDE.md para el estudio local). Si el motor no es tuyo, avísale **hoy** a dirección para que le asigne dueño.
+   - Después: reintentar las piezas en error cuya fecha no haya pasado; mirar por qué hay 10 piezas en `por_generar` con la fecha vencida;
+     **cargar la agenda de Byron y AiUDA hasta el 13-dic** (hoy no tienen nada en los próximos 7 días) y revisar las 23 vencidas en «por aprobar» (16 de AiUDA).
+1. **AiUDA: más turnos para Diorama nocturno (8,94×, 3 piezas) y POV cuarto cálido (5,26×, 4 piezas; R-BU6U llegó a 12,58×).** 1 de cada
+   3 cierra con DIAGNÓSTICO: es la palabra que trajo conversaciones (R-ZV8U y R-VRRZ). Interfaz nocturna sigue.
+2. **AiUDA: se suspenden los carruseles.** Llevan 3 semanas con mediana 3: 13 carruseles desde el 24-nov sumaron 28 de alcance. Esos turnos
+   pasan a reel o se dejan sin producir. **Byron:** 1 carrusel al día, sin Ficha técnica oscura (0,30×) ni Interfaz nocturna (0,25×).
+3. **321: el carrusel diario de oferta copia C-JPKB** (Ayangue: 2.011 de alcance, 27,9×, 27 compartidos y 5 seguidores). Los 7 carruseles de
+   oferta sin estilo dieron 0,25×. Va en Plantas animadas (1,76×), con **una cifra de renta o de precio de una zona concreta, con su
+   fuente**, y con RENTA o la palabra de la oferta aprobada que toque.
+4. **321: se corta Cartoon en penumbra** (0,24×; el 23-nov ya estaba en 0,45×). Comprobar en `estilos_fuera` que Ficha técnica oscura y
+   Por dentro en 3D (carrusel) estén afuera: **salieron igual después del 23-nov** (0,22× y 0,17×). Por dentro en 3D (reel) sale de
+   observación (1,74×). Siguen Planta con personitas, Maestro José y Plantas animadas.
+5. **Kit a la mitad en AiUDA:** de 5 a 2 o 3 piezas al día. Lleva 3 semanas con 0 comentarios KIT; es la regla de peso del 22-nov. Los
+   turnos que quedan libres van a DIAGNÓSTICO.
+6. **El privado de DIAGNÓSTICO no salió** (R-VRRZ, 30-nov: «Invalid message id»). Pásalo a la sesión del agente de privados. Sin el privado,
+   la conversación se pierde.
+7. **Para la revisión del lunes 7-dic,** dejar en tu HANDOFF:
+   - la fábrica arreglada, con el commit;
+   - las piezas publicadas por cuenta del 5 al 7-dic;
+   - la lectura de las variantes de R-ZV8U (b397c68a y 2475a0f6), que quedó pendiente del corte del 30-nov;
+   - el % del plan Ultra.
+Responder en este archivo, en una sección nueva arriba.
+
 ## 2026-11-23 (tarde) · Orden 2 «Líneas y ofertas» cerrada — APLICADO
 La limpieza de la cola la hizo la sesión Palabra única: 44 canceladas, con respaldo en `C:\dev\respaldos-crm`. Mi script
 `limpiar-cola-matriz-2026-11-23.mts` **no se corre**. A CONTENIDO le quedaban los pasos 1, 3 y 4:
