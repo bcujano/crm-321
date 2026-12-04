@@ -15,19 +15,23 @@ export type ResultadoIA = { texto: string; proveedor: ProveedorIA; modelo: strin
 // Se salta el que no tiene llave. Gemini usa la capa gratis de AI Studio mientras no se active la facturación (su costo queda en 0;
 // con facturación, poner el precio real en IA_GEMINI_PRECIO = «entrada,salida» en USD por millón de tokens).
 export type Respaldo = { proveedor: Exclude<ProveedorIA, 'anthropic'>; nombre: string; url: string; llave: string; modelo: string; aceptaPdf: boolean }
+// Gemini: IA_GEMINI_MODELO admite varios, separados por comas, y se prueban en orden. Por defecto flash-lite primero (prueba del 4-dic
+// con el agente de privados: flash-lite respondió el JSON completo en ~2 s; gemini-flash-latest tardó 15-20 s, a veces devolvió 503 por
+// demanda y con 600 tokens se le cortaba el JSON porque su razonamiento gasta del mismo tope).
+const geminiModelos = () => (process.env.IA_GEMINI_MODELO || 'gemini-3.1-flash-lite,gemini-flash-latest').split(',').map((s) => s.trim()).filter(Boolean)
 export function respaldos(nivel: NivelIA, openaiModelo?: string): Respaldo[] {
-  const todos: Record<Respaldo['proveedor'], Respaldo> = {
-    google: {
-      proveedor: 'google', nombre: 'Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-      llave: process.env.GOOGLE_AI_API_KEY || '', modelo: process.env.IA_GEMINI_MODELO || 'gemini-flash-latest', aceptaPdf: false,
-    },
-    openai: {
+  const todos: Record<Respaldo['proveedor'], Respaldo[]> = {
+    google: geminiModelos().map((modelo) => ({
+      proveedor: 'google' as const, nombre: 'Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+      llave: process.env.GOOGLE_AI_API_KEY || '', modelo, aceptaPdf: false,
+    })),
+    openai: [{
       proveedor: 'openai', nombre: 'OpenAI', url: 'https://api.openai.com/v1/chat/completions',
       llave: process.env.OPENAI_API_KEY || '', modelo: openaiModelo || (nivel === 'capaz' ? 'gpt-4.1' : 'gpt-4.1-mini'), aceptaPdf: true,
-    },
+    }],
   }
   const orden = (process.env.IA_RESPALDOS || 'google,openai').split(',').map((s) => s.trim()).filter((s): s is Respaldo['proveedor'] => s in todos)
-  return [...new Set(orden)].map((k) => todos[k]).filter((r) => r.llave)
+  return [...new Set(orden)].flatMap((k) => todos[k]).filter((r) => r.llave)
 }
 
 // Regla de modelo (Byron, 19-nov: «el más económico necesario para que funcione bien el agente»). UN SOLO LUGAR para todos los agentes:
@@ -164,7 +168,8 @@ async function llamarCompatible(rs: Respaldo, system: string | undefined, mensaj
   const r = await fetch(rs.url, {
     method: 'POST', headers: { Authorization: `Bearer ${rs.llave}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: rs.modelo, max_tokens: o.maxTokens, ...(o.temperature !== undefined ? { temperature: o.temperature } : {}),
+      // Gemini razona antes de responder y ese razonamiento sale del mismo tope: se le da margen para que la respuesta no quede cortada.
+      model: rs.modelo, max_tokens: rs.proveedor === 'google' ? o.maxTokens + 2048 : o.maxTokens, ...(o.temperature !== undefined ? { temperature: o.temperature } : {}),
       ...(o.json ? { response_format: { type: 'json_object' } } : {}),
       messages: [...(system ? [{ role: 'system', content: system }] : []), ...mensajes],
     }),

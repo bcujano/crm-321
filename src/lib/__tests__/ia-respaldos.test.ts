@@ -18,13 +18,15 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
 
 describe('respaldos', () => {
   it('orden por defecto Gemini y luego OpenAI; se salta el que no tiene llave', () => {
-    expect(respaldos('rapido').map((r) => `${r.proveedor}:${r.modelo}`)).toEqual(['google:gemini-flash-latest', 'openai:gpt-4.1-mini'])
-    expect(respaldos('capaz', 'gpt-4.1-nano').map((r) => r.modelo)).toEqual(['gemini-flash-latest', 'gpt-4.1-nano'])
+    expect(respaldos('rapido').map((r) => `${r.proveedor}:${r.modelo}`)).toEqual(['google:gemini-3.1-flash-lite', 'google:gemini-flash-latest', 'openai:gpt-4.1-mini'])
+    expect(respaldos('capaz', 'gpt-4.1-nano').map((r) => r.modelo)).toEqual(['gemini-3.1-flash-lite', 'gemini-flash-latest', 'gpt-4.1-nano'])
     vi.stubEnv('GOOGLE_AI_API_KEY', '')
     expect(respaldos('rapido').map((r) => r.proveedor)).toEqual(['openai'])
     vi.stubEnv('GOOGLE_AI_API_KEY', 'g')
     vi.stubEnv('IA_RESPALDOS', 'openai, google, otro')
-    expect(respaldos('rapido').map((r) => r.proveedor)).toEqual(['openai', 'google'])
+    expect(respaldos('rapido').map((r) => r.proveedor)).toEqual(['openai', 'google', 'google'])
+    vi.stubEnv('IA_GEMINI_MODELO', 'gemini-x')
+    expect(respaldos('rapido').map((r) => r.modelo)).toEqual(['gpt-4.1-mini', 'gemini-x'])
   })
   it('Gemini cuesta 0 en la capa gratis y su precio sale de la variable si se activa la facturación', () => {
     expect(costoDe('gemini-flash-latest', 1e6, 1e6)).toBe(0)
@@ -34,16 +36,26 @@ describe('respaldos', () => {
 })
 
 describe('chatIA con respaldos', () => {
+  it('si un modelo de Gemini está saturado o corta el JSON, prueba el siguiente; Gemini recibe margen para razonar', async () => {
+    const f = vi.fn()
+      .mockResolvedValueOnce(err(503, [{ error: { code: 503, message: 'high demand' } }]))
+      .mockResolvedValueOnce(respuesta('{"respuesta":"Hola"}'))
+    vi.stubGlobal('fetch', f)
+    const r = await chatIA({ modulo: 't', nivel: 'capaz', json: true, maxTokens: 600, mensajes: [{ role: 'user', content: 'hola' }] })
+    expect(r).toMatchObject({ texto: '{"respuesta":"Hola"}', modelo: 'gemini-flash-latest' })
+    expect(JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toMatchObject({ model: 'gemini-3.1-flash-lite', max_tokens: 2648 })
+  })
   it('sin Claude responde Gemini por su puerta compatible con OpenAI', async () => {
     const f = vi.fn(async () => respuesta('Hola desde Gemini'))
     vi.stubGlobal('fetch', f)
     const r = await chatIA({ modulo: 't', nivel: 'rapido', mensajes: [{ role: 'user', content: 'hola' }] })
-    expect(r).toMatchObject({ texto: 'Hola desde Gemini', proveedor: 'google', modelo: 'gemini-flash-latest', costo: 0 })
+    expect(r).toMatchObject({ texto: 'Hola desde Gemini', proveedor: 'google', modelo: 'gemini-3.1-flash-lite', costo: 0 })
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions')
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer g-llave')
   })
   it('si Gemini se queda sin cupo (429) pasa a OpenAI y deja el aviso', async () => {
+    vi.stubEnv('IA_GEMINI_MODELO', 'gemini-flash-latest')
     const f = vi.fn()
       .mockResolvedValueOnce(err(429, [{ error: { code: 429, status: 'RESOURCE_EXHAUSTED', message: 'quota' } }]))
       .mockResolvedValueOnce(respuesta('Hola desde OpenAI'))
