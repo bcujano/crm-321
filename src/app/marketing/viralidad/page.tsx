@@ -13,7 +13,6 @@ import { acaFetch } from '@/lib/academy/cliente'
 import { supabase } from '@/lib/supabase'
 import { toast } from '@/lib/toast'
 import type { Analisis, MedicionVideo } from '@/lib/marketing/viralidad'
-import { EstadoEstudio } from '../animaciones/EstadoEstudio'
 import { AnalisisViral } from './AnalisisViral'
 import { PrediccionTemprana } from './PrediccionTemprana'
 
@@ -76,7 +75,6 @@ export default function ViralidadPage() {
     <div>
       <PageHeader eyebrow="Marketing IA" title="Viralidad" subtitle="Pega un reel o post (tuyo o ajeno) o sube un video: qué se espera en tu cuenta, cada criterio con su cita y su fuente, qué cambiar y cuánto confiar en la predicción." />
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
-        <EstadoEstudio />
         <div className="grid gap-3 sm:grid-cols-[1fr_16rem]">
           <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Enlace de Instagram, TikTok o YouTube <Ayuda termino="modelo_viral" /></span>
             <input className={campo} value={enlace} onChange={(e) => setEnlace(e.target.value)} placeholder="https://www.instagram.com/reel/…" /></label>

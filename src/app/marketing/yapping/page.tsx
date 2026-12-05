@@ -5,7 +5,6 @@
 import { useState } from 'react'
 import { PageHeader } from '@/components/ui'
 import { YappingPanel } from '../animaciones/YappingPanel'
-import { EstadoEstudio } from '../animaciones/EstadoEstudio'
 import { ReelsPanel } from '../animaciones/ReelsPanel'
 
 export default function YappingPage() {
@@ -14,7 +13,6 @@ export default function YappingPage() {
     <div>
       <PageHeader eyebrow="Marketing IA" title="Yapping" subtitle="Hablas a cámara con tus palabras: te damos ganchos y puntos para acordarte, los lees en el teleprompter del celular y tu PC edita la toma." />
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
-        <EstadoEstudio />
         <YappingPanel creado={() => { setRefresco((x) => x + 1); requestAnimationFrame(() => document.getElementById('lista-yapping')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }} />
       </div>
       <h2 id="lista-yapping" className="mb-3 text-sm font-semibold">Tus videos hablados</h2>

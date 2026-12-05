@@ -6,7 +6,6 @@
 import { useState } from 'react'
 import { PageHeader } from '@/components/ui'
 import { ClipsVideoLargo } from '../animaciones/ClipsVideoLargo'
-import { EstadoEstudio } from '../animaciones/EstadoEstudio'
 import { ReelsPanel } from '../animaciones/ReelsPanel'
 
 export default function ClippingPage() {
@@ -15,7 +14,6 @@ export default function ClippingPage() {
     <div>
       <PageHeader eyebrow="Marketing IA" title="Clipping" subtitle="Clips verticales de tus videos largos: tu PC transcribe, elige los tramos que se sostienen solos (con su cita y su fuente), corta silencios y muletillas, subtitula y cierra con tu palabra clave." />
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
-        <EstadoEstudio />
         <ClipsVideoLargo creado={() => { setRefresco((x) => x + 1); requestAnimationFrame(() => document.getElementById('lista-clips')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }} />
       </div>
       <h2 id="lista-clips" className="mb-3 text-sm font-semibold">Tus clips</h2>

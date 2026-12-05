@@ -147,3 +147,6 @@ html, body {
 .tarjeta-arrastrable a { -webkit-user-drag: none; }
 body.pipeline-arrastrando { cursor: grabbing; -webkit-user-select: none; user-select: none; }
 body.pipeline-arrastrando * { cursor: grabbing !important; }
+
+/* Barra lateral derecha de Marketing (components/marketing/BarraLateralMarketing.tsx): deja su ancho libre en pantallas grandes */
+@media (min-width: 1280px) { body.con-barra-derecha main { margin-right: 16rem; } }

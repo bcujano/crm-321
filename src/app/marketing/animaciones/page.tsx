@@ -3,7 +3,6 @@
 // MARKETING → ANIMACIONES Y REELS. Un solo lugar: escribes el tema (cualquiera) y sale un REEL (video con voz, música y efectos, hecho con código)
 // y/o una ANIMACIÓN (código que se ve, se afina y se descarga). Los reels pasan por la cola del motor y quedan listos para aprobar y programar.
 // El laboratorio compara motores de imagen (OpenAI, Google, gratuitos) para quedarse con los que dan buen resultado.
-import { MedidorClaude } from './MedidorClaude'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Clapperboard, FlaskConical, Loader2, Sparkles, Volume2, Wand2, BookOpen, Library, Paperclip, X } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
@@ -23,7 +22,6 @@ import { ReelsPanel } from './ReelsPanel'
 import { PrediccionTemprana } from '../viralidad/PrediccionTemprana'
 import { Biblioteca, tomarReferenciaPendiente, type Adjunto } from './Biblioteca'
 import { RecrearReferencia } from './RecrearReferencia'
-import { EstadoEstudio } from './EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from './MarcaDeAgua'
 import SelectorRecurso from '../recursos/SelectorRecurso'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, OBJETIVOS, type Estrategia } from './EstrategiaReel'
@@ -182,8 +180,6 @@ export default function AnimacionesYReelsPage() {
       <PageHeader eyebrow="Marketing IA" title="Animaciones y Reels" subtitle="Pide el reel con tus palabras. HyperFrames y Remotion los arma un agente con la skill completa (en tu PC con Claude Code, o en la nube de respaldo), con voz, música y arte." />
       <p className="mb-3 text-xs text-text-muted">Clips de tus videos largos: <a href="/marketing/clipping" className="text-accent hover:underline">Clipping</a> · hablar a cámara: <a href="/marketing/yapping" className="text-accent hover:underline">Yapping</a>. La planificación de cada cuenta (turnos, estilos y qué publica) está en <a href="/marketing/contenido?pestana=programaciones" className="text-accent hover:underline">Contenido → Programaciones</a>.</p>
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
-        <EstadoEstudio />
-        <MedidorClaude />
         {/* Panel ordenado en pasos (mismo orden que en Montes Tech, 2026-12-05, dueño: «quiero esto»). Cada paso se pliega y, cerrado, muestra un resumen de lo elegido. Todos los controles de antes siguen aquí. */}
         <Paso n={1} titulo="¿Qué reel quieres?" detalle="Escribe la idea; si quieres, adjunta material." resumen={resumenIdea} abierto>
         <div className="flex flex-wrap gap-1.5">{IDEAS.map((i) => <button key={i} onClick={() => setTema(i)} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-text-muted hover:border-accent hover:text-text">{i}</button>)}</div>

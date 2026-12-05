@@ -10,6 +10,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'El estudio hace una pieza a la vez, de arriba hacia abajo. Una pieza «En pausa» conserva su lugar pero se salta hasta que la reanudes. Lo que ya se está haciendo no se puede pausar.',
     ejemplo: 'Tienes 5 reels en cola y necesitas el del curso nuevo para hoy: toca «Primero» y es el siguiente en hacerse.',
   },
+  limite_5h_plan: {
+    titulo: 'Límite de 5 horas del plan de Claude',
+    que_es: 'Cuánto del límite de uso de 5 horas del plan de Claude va gastado. Al llegar al 100 %, el estudio se pone en pausa hasta que el plan se renueva.',
+    de_donde: 'Anthropic no publica el tope exacto. Se compara lo procesado en las últimas 5 horas con lo que se había procesado en las 5 horas antes de la última vez que el plan paró al estudio. Si el plan nunca ha parado (o no hay tokens medidos), dice «sin dato» y no se inventa un porcentaje.',
+    efecto: 'Cerca del 100 % conviene no encargar más piezas pesadas: se quedarían esperando la renovación. Puede pasar de 100 % si ahora se procesó más que la vez que paró.',
+    ejemplo: 'La última vez paró con 40 M de tokens en 5 horas; ahora llevas 30 M: aparece 75 %.',
+  },
   medidor_claude: {
     titulo: 'Uso de Claude',
     que_es: 'Cuánto está usando el estudio a Claude para crear reels y carruseles: corridas, tokens procesados, minutos y costo equivalente, en las últimas 5 horas, hoy y en 7 días. Dice también si el plan está en pausa por su límite y hasta qué hora.',

@@ -163,3 +163,14 @@ export function tokensCorto(x: number): string {
   if (x >= 1e3) return `${Math.round(x / 1e3).toLocaleString('es-EC')} mil`
   return String(Math.round(x))
 }
+
+/** Qué parte del límite de 5 horas del plan va gastada. Anthropic no publica el tope, así que el tope es el que se midió: lo procesado en las
+ *  5 horas anteriores a la última vez que el plan paró al estudio. Sin esa referencia con tokens medidos, es «sin dato» (nunca se estima).
+ *  Puede pasar de 100 si hoy se procesó más que la vez que paró. */
+export function usoDelLimite(m: Medidor): { pct: number | null; tokens: number; tope: number | null } {
+  const tokens = m.cinco_horas.tokens
+  const tope = m.ultimo_limite && m.ultimo_limite.tokens_5h_antes > 0 ? m.ultimo_limite.tokens_5h_antes : null
+  if (m.pausa.en_pausa) return { pct: 100, tokens, tope }
+  if (!tope || (m.cinco_horas.corridas && !m.cinco_horas.con_tokens)) return { pct: null, tokens, tope }
+  return { pct: Math.round((tokens / tope) * 100), tokens, tope }
+}

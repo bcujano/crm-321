@@ -11,7 +11,6 @@ import { accionContenidoIA } from '@/lib/api'
 import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
 import { Biblioteca, tomarReferenciaPendiente, type Adjunto } from '../animaciones/Biblioteca'
-import { EstadoEstudio } from '../animaciones/EstadoEstudio'
 import { MarcaDeAgua, type ConfigMarcaAgua } from '../animaciones/MarcaDeAgua'
 import SelectorRecurso from '../recursos/SelectorRecurso'
 import { EstrategiaReel, ESTRATEGIA_INICIAL, type Estrategia } from '../animaciones/EstrategiaReel'
@@ -87,7 +86,6 @@ export default function CarruselesPage() {
       <PageHeader eyebrow="Marketing IA" title="Fábrica de carruseles" subtitle="Pide el carrusel con tus palabras. Lo hace tu PC con Claude Code, lámina por lámina con código, lo revisa el sistema y te llega para aprobar." />
       <div className="mb-6 grid gap-3 rounded-xl border border-border bg-white p-4">
         <div className="flex flex-wrap gap-1.5">{IDEAS.map((i) => <button key={i} onClick={() => setTema(i)} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-text-muted hover:border-accent hover:text-text">{i}</button>)}</div>
-        <EstadoEstudio />
         <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Tema: cuéntalo como se lo contarías a un diseñador <Ayuda termino="carrusel_fabrica" /></span>
           <textarea className={campo} rows={5} value={tema} onChange={(e) => setTema(e.target.value)} maxLength={4000} placeholder="Ej.: Una familia de cuatro con un solo baño a las 7 de la mañana: todos quieren entrar a la vez. Dibuja la planta, la carrera y la solución que lo resuelve." />
           <span className="mt-0.5 block text-right text-[10px] text-text-muted">{tema.length}/4000</span></label>

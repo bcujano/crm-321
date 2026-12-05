@@ -1,11 +1,6 @@
-// /marketing-ia comparte la cola de producción con el resto de Marketing (la de /marketing/* viene de su propio layout).
-import { ColaGlobal } from '@/components/marketing/ColaGlobal'
+// /marketing-ia (y los accesos viejos /ads-manager, /post-pro, /contenido-ia que redirigen aquí) comparten la barra lateral derecha.
+import { ConBarraLateral } from '@/components/marketing/BarraLateralMarketing'
 
 export default function MarketingIALayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <div className="mb-4 grid gap-2"><ColaGlobal /></div>
-      {children}
-    </>
-  )
+  return <ConBarraLateral>{children}</ConBarraLateral>
 }
