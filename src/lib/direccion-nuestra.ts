@@ -1,9 +1,15 @@
 // Sin librerías de servidor: lo usan lib/marketing/clipping.ts (que también carga el navegador) y las rutas.
-/** ¿Esta dirección es de nuestro almacenamiento (R2 propio o Storage de Supabase)? Solo de ahí baja el estudio un video subido. */
+const host = (b?: string) => { try { return b ? new URL(b.trim()).host : '' } catch { return '' } }
+
+/** Los dominios de NUESTRO almacenamiento: el público de R2, el del S3 de R2 y el Storage de Supabase (más los de R2 gratuitos *.r2.dev). */
+export function hostsNuestros(): string[] {
+  return [host(process.env.R2_PUBLIC_URL), host(process.env.R2_ENDPOINT), host(process.env.NEXT_PUBLIC_SUPABASE_URL)].filter(Boolean)
+}
+
+/** ¿Esta dirección es de nuestro almacenamiento? Solo de ahí baja el estudio un video subido (nunca de una dirección cualquiera). */
 export function esDireccionNuestra(u: string): boolean {
   let url: URL
   try { url = new URL(u) } catch { return false }
   if (url.protocol !== 'https:') return false
-  const base = [process.env.R2_PUBLIC_URL, process.env.NEXT_PUBLIC_SUPABASE_URL].filter(Boolean).map((b) => { try { return new URL(String(b)) } catch { return null } })
-  return base.some((b) => b && b.host === url.host && url.pathname.startsWith(b.pathname.replace(/\/$/, '') + '/'))
+  return hostsNuestros().includes(url.host) || /\.r2\.dev$/i.test(url.hostname) || /\.r2\.cloudflarestorage\.com$/i.test(url.hostname)
 }
