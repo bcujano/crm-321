@@ -4,6 +4,17 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-12-05 — Órdenes de dirección general (CONTENIDO): aportantes aprobado (#8) y errores de la cola · LEER primero
+**1. Byron dijo «Sí» a la decisión #8** (5-dic): privado de los 4 reels de aportantes del 16-nov, reel OBRA AP2-11B y la frase del
+fideicomiso. La condición era que la frase fuera legalmente exacta: anuncios.md (26-nov) anota que **el abogado ya aprobó la frase**. Si
+tienes la versión aprobada, úsala textual; si no la tienes escrita, no inventes: pídesela a dirección. Antes de publicar cada pieza, la
+cola «por aprobar» sigue su camino normal (intención Captar, palabra POTENCIAL o la de su oferta aprobada).
+**2. Errores de la cola (leído por dirección el 5-dic):** 137 piezas en `error_generacion`, 6 en `error`, 29 `por_generar` y 23
+`por_aprobar`. El traspaso solo mencionaba 34 en error: **informa** cuántas son del arreglo de `_medir`, cuántas siguen fallando y por
+qué, qué se rehace y qué se cancela con motivo (respaldo antes y en lote, regla H). Las 23 vencidas reprogramadas del 5 al 15-dic: nunca en bloque.
+**3.** Pendientes de Byron que no son tuyos pero bloquean: `ESTUDIO_CLAUDE_TOKEN` en Railway y GitHub (para que la nube tome piezas).
+Informe a dirección en «Para dirección» arriba de esta sección y mensaje a DIRECTOR EJECUTIVO.
+
 ## 2026-12-05 (3) · Subir videos desde el dispositivo (Clipping y Yapping)
 **LEER si** tocas Clipping, Yapping o subidas. Antes solo recibían un enlace de YouTube o el nombre de un archivo en Drive. Ahora hay «Subir desde este dispositivo» (`components/marketing/SubirDesdeDispositivo.tsx`, `lib/marketing/subir-archivo.ts`): hasta 50 MB directo al Storage de Supabase; más grande, directo a R2 con una dirección firmada (`firmarSubidaR2` en `lib/r2.ts`, acción `firmar` de `/api/marketing/estudio`, tope 2 GB). Verificada contra el ejemplo oficial de AWS. La fuente nueva es `fuente_video = {tipo:'subido', url, archivo}` (`fuenteDeVideo` solo acepta direcciones de nuestro R2 o Storage); el estudio la baja con `descargar_subido` (postpro-321 `motor/clipping.py`, también usada por `motor/yapping.py`). **Para Byron (una vez):** los archivos de más de 50 MB necesitan CORS en el bucket de R2 (Cloudflare → R2 → el bucket → Settings → CORS policy): origen `https://crm.321archlab.com`, método `PUT`, cabeceras `*`. Sin eso, los grandes fallan con un mensaje que lo dice; los de menos de 50 MB funcionan igual. La barra lateral muestra por pieza solo código, tipo y motor, con sus acciones.
 

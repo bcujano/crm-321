@@ -4,6 +4,21 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-12-05 — Órdenes de dirección general: WhatsApp de 321 sin recibir desde el 27-nov (Byron: «Sí», decisión #31) · LEER primero
+**Byron dio el «dale» el 5-dic.** Es urgente: Byron encendió anuncios el 4-dic y todo mensaje a +593 96 397 0078 se pierde.
+1. **Respaldo primero:** anota en tu informe la configuración actual del número `937260122807094` y de la app «N8N - Medic House»
+   (callback y campos suscritos) antes de cambiar nada. No toques la app de Medic House.
+2. **Arreglo aprobado:** webhook propio para el número, hacia `https://chatwoot-production-8564.up.railway.app/webhooks/whatsapp/+593963970078`
+   (verify_token del inbox 1 de Chatwoot). Solo lo que dice la decisión #31; nada más en Meta.
+3. **Prueba real:** un mensaje de prueba desde un número de Byron o de tu confianza (no de un cliente) y comprueba que entra a Chatwoot, al
+   CRM como lead y que el agente contesta. Anota hora y resultado.
+4. **Después:** con Meta ya recibiendo, avisa a ADS para que confirme a qué número abre cada anuncio de 321 (anuncios.md 26-nov decía que
+   el de aportantes abría el celular de Byron). Los ≈102 seguimientos retenidos **no salen**: esperan el «dale» y el saldo de Meta.
+5. **Pendientes de limpieza** que dejaste: 3 leads de prueba (`ig:prueba-diag-{321,aiuda,byron}-0412`), flujos n8n `nCqDVKBGuKOTitTZ`
+   e `icOvpH9y3DmSRGvF` y tabla `vQ7Tx1NyCjP4nksY` (n8n: respaldo primero), encender `redes_privados_marcas` (decisión #9 ya aprobada) y
+   **escribir tu sección aquí**. Después del arreglo de WhatsApp.
+6. Informe a dirección en «Para dirección» arriba de esta sección y mensaje a DIRECTOR EJECUTIVO.
+
 ## 2026-11-25 — Gemini como respaldo de la IA del CRM (Byron: «motores gratuitos para poner más respaldos al agente»; «gemini y groq; más adelante las otras»)
 
 LEER si tocas `lib/ia-chat.ts`, `lib/ia-herramientas.ts` o agregas otro motor (Groq, Cerebras…).

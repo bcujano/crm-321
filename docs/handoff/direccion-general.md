@@ -10,6 +10,21 @@
 
 ---
 
+## 2026-12-05 (2) — Nueva sesión de dirección toma el mando: lectura en vivo y primeras órdenes
+**Lectura en vivo (solo lectura, 5-dic):** Supabase responde (448 ms). Decisiones 1–31 leídas de `estudio_estado`: abiertas #7, #8, #10, #11,
+#27 (decidir) y #31 (hoy). Cola de `publicaciones_programadas`: 606 publicadas, 23 por aprobar, 29 por generar, **137 `error_generacion`**, 6 `error`,
+180 canceladas. Leads por día en `leads`: 1 (5-dic), 3 (4-dic), 1 (30-nov), 1 (26-nov), 2/día antes; sin ventas con monto (plan-estrategico.md, 19-nov).
+Faltó leer: el origen de cada lead (la columna `fuente` no existe) y el latido del estudio (`estudio_local` no existe; ver `estudio_estado`).
+**Byron contestó «Sí» a las 3 (5-dic, en chat):**
+- **#31** WhatsApp de 321 → orden a SEGUIMIENTO (`agente-whatsapp.md` 5-dic). Nada hecho en Meta por dirección.
+- **#27** Comisión de aliados: **3 % sobre el total con IVA**, dos mitades (50 % y 30 %) → orden a COMERCIAL (`comercial.md` 5-dic).
+- **#8** Aportantes: privados, reel OBRA y frase → orden a CONTENIDO (`marketing.md` 5-dic); el abogado ya aprobó la frase (anuncios.md 26-nov).
+**Por hacer de dirección:** marcar #8, #27 y #31 como Sí en Dirección → Decisiones (Byron las contestó en chat; no hay ruta documentada para
+cambiar el estado desde aquí, se le pide a Byron que las pulse o se le pregunta a Infraestructura por la ruta). Pedir a Infraestructura la causa de la
+caída de Supabase; a ADS, cierre de aportantes e informe de pauta cuando lean Meta; llevar a Byron #7, #10 y #11 con recomendación por defecto.
+
+---
+
 ## 2026-12-05 — TRASPASO PARA LA SESIÓN NUEVA DE DIRECCIÓN: lo hecho, cómo trabajar con Byron y lo que sigue (LEER ENTERO ANTES DE HACER NADA)
 > Escrito por la sesión «DIRECTOR EJECUTIVO» (`local_9f45e1a6-33ad-4dca-860a-4420b839101c`) al cerrar. Byron: «necesito que sepa todo y entienda
 > todo para continuar y avanzar». Todo lo de abajo está comprobado el 4 y 5-dic; lo que no, lo dice. Regla C: ninguna cifra sin su origen.
