@@ -5,6 +5,16 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-12-05 · Fábricas solo con el plan Claude (`FABRICAS_SOLO_PLAN`, postpro-321 `c9ce7b5`)
+**LEER si** tocas el motor, Railway o `render.yml`. Orden de Byron: las fábricas no usan las API por ahora; se reactiva más adelante.
+- Interruptor `FABRICAS_SOLO_PLAN` (activo por defecto; `0` lo apaga). Solo cambia lo que tiene alternativa por el plan: el texto JSON del motor
+  (`llm.json_chat`), el agente de la nube (`claude_max` en vez de `claude_api`) y Codex (apagado). Voz, imágenes, transcripción, visión,
+  texto con imágenes y el director mensual siguen con su API porque no existen sin ella.
+- Sin plan en el equipo (Railway o GitHub sin `ESTUDIO_CLAUDE_TOKEN`), `procesar` no toma piezas: esperan en la cola sin error ni gasto.
+- **Para Dirección (pendiente de Byron):** pegar el token del plan (`ESTUDIO_CLAUDE_TOKEN`, el de `C:\dev\postpro-321\.env.local`) en Railway →
+  postpro → Variables y como secreto de GitHub en `postpro-321`. Con eso la nube escribe con el plan. El Dockerfile ya instala Claude Code.
+- CRM (Vercel) y n8n NO se tocaron: usan API sin alternativa por plan.
+
 ## 2026-11-26 (2) · Dirección: cambio en n8n «iAgente 321 INMO V2» (`kdtUTHuszghCNPQ1`)
 - El nodo «Registrar Lead CRM» (Google Sheets, hoja vieja «DATA 321 INMO») falló el 25-nov 03:46 UTC con «The caller does not have permission»
   y cortó la ejecución del agente. Ahora tiene `onError: continueRegularOutput` (si falla, el agente sigue). Nada más cambió; sigue activo.
