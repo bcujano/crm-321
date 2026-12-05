@@ -14,7 +14,6 @@ import { EstrategiaPanel, type SubEstrategia } from './EstrategiaPanel'
 import { PostProPanel, type PestanaPostPro } from './PostProPanel'
 import { DIAS, ESTADOS, LINEAS, ORIGENES, TIPOS, esVideo, horaEcuador } from './constantes'
 import { ProduccionContinua } from './ProduccionContinua'
-import { ColaGlobal } from '@/components/marketing/ColaGlobal'
 
 type Seccion = 'estrategia' | 'contenido' | 'estudio'
 type SubContenido = 'calendario' | 'aprobar' | 'programaciones'
@@ -197,8 +196,6 @@ export default function MarketingIAPage() {
           </button>
         </div>}
       </div>
-
-      <ColaGlobal />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {SECCIONES.map((x) => (

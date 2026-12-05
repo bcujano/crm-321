@@ -36,6 +36,8 @@ export function ColaGlobal() {
   const [marcas, setMarcas] = useState<Record<string, string>>({})
   const [ocupado, setOcupado] = useState('')
   const [conError, setConError] = useState(0)
+  const [fallo, setFallo] = useState('')
+  const [cargada, setCargada] = useState(false)
   const [sel, setSel] = useState<Set<string>>(new Set())
   const cargar = useCallback(async () => {
     try {
@@ -44,7 +46,9 @@ export function ColaGlobal() {
       setCola(ordenarCola([...todas.values()].filter((p) => p.estado === 'por_generar')))
       setAhora([...todas.values()].filter((p) => p.estado === 'generando'))
       setConError([...todas.values()].filter((p) => p.estado === 'error_generacion' && !(p.parametros as { borrada?: unknown } | undefined)?.borrada).length)
-    } catch { /* la cola es un aviso: si falla, no estorba */ }
+      setFallo('')
+    } catch (e) { setFallo((e as Error).message || 'No se pudo leer la cola') }
+    setCargada(true)
   }, [])
   useEffect(() => {
     void cargar()
@@ -96,7 +100,14 @@ export function ColaGlobal() {
     } catch (e) { toast.error((e as Error).message) }
   }
 
-  if (!cola.length && !ahora.length && !conError) return null
+  if (!cola.length && !ahora.length && !conError) {
+    return (
+      <div className="min-w-0 max-w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm">
+        <span className="font-semibold">Cola del estudio</span> <Ayuda termino="cola_estudio" />
+        <span className="ml-2 text-xs text-text-muted">{fallo ? `No se pudo leer la cola (${fallo}). Se reintenta sola.` : cargada ? 'Vacía: no hay piezas esperando ni haciéndose.' : 'Leyendo…'}</span>
+      </div>
+    )
+  }
   const fila = (p: PiezaContenido, i: number | null) => {
     const par = (p.parametros || {}) as Par
     const pausa = enPausa(p)
