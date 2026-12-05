@@ -19,6 +19,7 @@ import { PanelRemotion } from './PanelRemotion'
 import { CONFIG_REMOTION_INICIAL, type ConfigRemotion } from '@/lib/motores/remotion-catalogo'
 import { EstilosReel } from './EstilosReel'
 import { ReelsPanel } from './ReelsPanel'
+import { ColaGlobal } from '@/components/marketing/ColaGlobal'
 import { PrediccionTemprana } from '../viralidad/PrediccionTemprana'
 import { Biblioteca, tomarReferenciaPendiente, type Adjunto } from './Biblioteca'
 import { RecrearReferencia } from './RecrearReferencia'
@@ -332,6 +333,8 @@ export default function AnimacionesYReelsPage() {
         <p className="text-[11px]"><button type="button" onClick={() => setPestana('guia')} className="font-medium text-accent underline">¿Primera vez o dudas? Lee «Cómo usarlo»</button> — paso a paso, costos y qué hacer si algo se rompe.</p>
         <p className="text-[11px] text-text-muted">El reel queda «Por aprobar»: tú decides si se programa. En la lista de Reels ves en qué paso va mientras se genera.</p>
       </div>
+
+      <div id="cola" className="mb-4 scroll-mt-4"><ColaGlobal /></div>
 
       <div className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
         <Pest id="reels" icono={Clapperboard} texto="Reels" />

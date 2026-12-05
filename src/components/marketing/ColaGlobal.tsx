@@ -11,7 +11,7 @@ import { acaFetch } from '@/lib/academy/cliente'
 import { toast } from '@/lib/toast'
 import { siVisible } from '@/lib/useVivo'
 import { avancePieza } from '@/lib/marketing/avance'
-import { enPausa, ordenarCola, type MovimientoCola } from '@/lib/marketing/cola'
+import { codigoPieza, enPausa, ordenarCola, type MovimientoCola } from '@/lib/marketing/cola'
 import type { PiezaContenido } from '@/types'
 
 const TIPO: Record<string, string> = { reel: 'Reel', carrusel: 'Carrusel', post: 'Post', story: 'Historia' }
@@ -120,6 +120,7 @@ export function ColaGlobal() {
       <li key={p.id} className={`flex min-w-0 flex-wrap items-center gap-2 rounded-lg border px-2 py-1.5 text-xs ${i === null ? 'border-accent/40 bg-accent/5' : pausa ? 'border-amber-300 bg-amber-50/60' : 'border-border'}`}>
         {i !== null && <input type="checkbox" className="h-4 w-4 shrink-0" checked={sel.has(p.id)} onChange={() => alternar(p.id)} aria-label="Elegir esta pieza" />}
         <span className="w-6 shrink-0 text-center font-semibold text-text-muted">{i === null ? <Loader2 size={14} className="mx-auto animate-spin text-accent" /> : i + 1}</span>
+        <span className="shrink-0 rounded bg-surface-alt px-1.5 py-0.5 font-mono text-[11px] font-semibold" title="Código de la pieza">{codigoPieza(p)}</span>
         <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent">{origenDePieza(p)}</span>
         <span className="shrink-0 rounded-full bg-surface-alt px-2 py-0.5 text-[11px]">{TIPO[p.tipo] || p.tipo}</span>
         {marca && <span className="shrink-0 rounded-full bg-surface-alt px-2 py-0.5 text-[11px]">{marca}</span>}

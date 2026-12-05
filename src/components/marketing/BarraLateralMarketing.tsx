@@ -1,9 +1,11 @@
 'use client'
 
-// Barra lateral derecha de las pantallas de creación de contenido y publicidad (dueño, 2026-12-05): el estado del estudio, el uso del plan de
-// Claude (con lo gastado del límite de 5 horas) y la cola de producción, en cartas que se deslizan de lado. Cada carta lleva a su detalle.
-// Las cuentas del medidor las hace lib/medidor-claude.ts; aquí solo se muestran. En pantallas angostas se muestra arriba, sin fijarse.
-import { useEffect, useState } from 'react'
+// Barra lateral derecha de las pantallas de creación de contenido y publicidad (dueño, 2026-12-05). Tres secciones con título:
+//  · Plan de Claude: carrusel de tarjetas (límite de 5 h con en qué se gasta y costo equivalente · uso con gráfico · último límite).
+//  · Estudio: una sola tarjeta (tu PC, llaves y gasto del mes por proveedor de API).
+//  · Cola: la lista de piezas con su código y las acciones para ordenarla. La cola completa vive en Animaciones y Reels (#cola).
+// Las cuentas las hace lib/medidor-claude.ts; aquí solo se muestran. En pantallas angostas se muestra arriba, sin fijarse.
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowDown, ArrowUp, ChevronsUp, Pause, Play, Trash2 } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
@@ -12,14 +14,20 @@ import { accionContenidoIA, fetchContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { siVisible } from '@/lib/useVivo'
 import { origenDePieza } from '@/components/marketing/ColaGlobal'
-import { enPausa, ordenarCola, type MovimientoCola } from '@/lib/marketing/cola'
+import { codigoPieza, enPausa, ordenarCola, type MovimientoCola } from '@/lib/marketing/cola'
 import type { PiezaContenido } from '@/types'
-import { tokensCorto, usoDelLimite, type Medidor } from '@/lib/medidor-claude'
+import { gastoPorTipo, tokensCorto, usoDelLimite, type Corrida, type GastoProveedor, type Medidor } from '@/lib/medidor-claude'
 
 interface Estudio { local: { vivo: boolean; estado?: string }; llaves: { anthropic: boolean; openai: boolean; google: boolean; github: boolean } }
-interface ItemCola { id: string; tema: string; origen: string; haciendose: boolean; pausa: boolean }
-interface Cola { enCola: number; armando: number; conError: number; porAprobar: number; lista: ItemCola[] }
+interface ItemCola { id: string; codigo: string; tema: string; origen: string; tipo: string; haciendose: boolean; pausa: boolean }
+interface DatosMedidor { medidor: Medidor; corridas7d: Corrida[]; proveedores_mes?: GastoProveedor[] }
 
+const DETALLE_PLAN = '/marketing/plan-claude#uso-claude'
+const DETALLE_ESTUDIO = '/marketing/plan-claude#estudio'
+const DETALLE_COLA = '/marketing/animaciones#cola'
+const TIPO: Record<string, string> = { reel: 'Reel', carrusel: 'Carrusel', post: 'Post', story: 'Historia' }
+const usd = (x: number) => `US$ ${x.toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+const plural = (n: number, a: string, b: string) => `${n} ${n === 1 ? a : b}`
 
 function useLeer<T>(leer: () => Promise<T>, cada: number): T | null | undefined {
   const [d, setD] = useState<T | null | undefined>(undefined)
@@ -35,50 +43,164 @@ function useLeer<T>(leer: () => Promise<T>, cada: number): T | null | undefined 
   return d
 }
 
-function Seccion({ titulo, ayuda, detalle, children, peso, filas }: { titulo: string; ayuda: string; detalle: string; children: React.ReactNode; peso?: number; filas?: string }) {
+function Seccion({ titulo, ayuda, detalle, peso, filas, children }: { titulo: string; ayuda: string; detalle: string; peso: number; filas?: string; children: React.ReactNode }) {
   return (
-    <section className="flex min-h-0 min-w-0 flex-col" style={{ flex: `${peso ?? 1} 1 0` }}>
+    <section className="flex min-h-0 min-w-0 flex-col" style={{ flex: `${peso} 1 0` }}>
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <h3 className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted">{titulo} <Ayuda termino={ayuda} lado="izquierda" /></h3>
         <Link href={detalle} className="text-[11px] text-accent hover:underline">Ver todo</Link>
       </div>
-      <div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-1.5" style={filas ? { gridTemplateRows: filas } : undefined}>{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col" style={filas ? { display: 'grid', gridTemplateRows: filas } : undefined}>{children}</div>
     </section>
   )
 }
 
-/** Baldosa del bento: ocupa 1 o 2 columnas y se estira a lo alto de su fila. */
-function Carta({ href, titulo, ancho, lista, children }: { href: string; titulo: string; ancho?: boolean; lista?: boolean; children: React.ReactNode }) {
-  const caja = `flex min-w-0 flex-col gap-1 overflow-hidden rounded-xl border border-border bg-white p-2 transition-colors hover:border-accent ${ancho ? 'col-span-2' : ''}`
-  const rotulo = 'text-[10px] font-medium uppercase tracking-wide text-text-muted'
-  // La lista lleva botones: no puede ser un enlace entero; solo su título lleva al detalle.
-  if (lista) return (
-    <div className={caja}>
-      <Link href={href} className={`${rotulo} hover:text-accent`}>{titulo}</Link>
-      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto pr-1">{children}</div>
+const caja = 'flex min-h-0 min-w-0 flex-col gap-1.5 overflow-hidden rounded-xl border border-border bg-white p-2.5'
+const rotulo = 'text-[10px] font-medium uppercase tracking-wide text-text-muted'
+const suave = 'text-[11px] text-text-muted'
+
+/** Carrusel de tarjetas con puntos: cada tarjeta ocupa todo el ancho y el dedo (o el cursor) las desliza. */
+function Carrusel({ tarjetas }: { tarjetas: { clave: string; titulo: string; cuerpo: React.ReactNode }[] }) {
+  const pista = useRef<HTMLDivElement>(null)
+  const [i, setI] = useState(0)
+  const ir = (k: number) => pista.current?.scrollTo({ left: k * (pista.current.clientWidth), behavior: 'smooth' })
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+      <div ref={pista} onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
+        className="flex min-h-0 flex-1 snap-x snap-mandatory gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {tarjetas.map((t) => (
+          <Link key={t.clave} href={DETALLE_PLAN} className={`${caja} w-full shrink-0 snap-center overflow-y-auto transition-colors hover:border-accent`}>
+            <p className={rotulo}>{t.titulo}</p>
+            {t.cuerpo}
+          </Link>
+        ))}
+      </div>
+      <div className="flex items-center justify-center gap-1.5" role="tablist" aria-label="Tarjetas del plan de Claude">
+        {tarjetas.map((t, k) => (
+          <button key={t.clave} type="button" role="tab" aria-selected={k === i} aria-label={t.titulo} onClick={() => ir(k)}
+            className={`h-1.5 rounded-full transition-all ${k === i ? 'w-4 bg-accent' : 'w-1.5 bg-border hover:bg-text-muted'}`} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Barra({ pct, color }: { pct: number; color: string }) {
+  return <div className="h-1.5 overflow-hidden rounded-full bg-surface-alt"><div className={`h-full ${color}`} style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} /></div>
+}
+
+function TarjetaLimite({ m, corridas }: { m: Medidor; corridas: Corrida[] }) {
+  const L = usoDelLimite(m)
+  const pct = L.pct
+  const color = pct == null ? 'bg-gray-300' : pct >= 90 ? 'bg-red-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500'
+  const g = gastoPorTipo(corridas)
+  const t = m.cinco_horas
+  return (
+    <>
+      <p className="flex items-baseline gap-1.5 text-xl font-semibold leading-none text-text">{pct == null ? 'Sin dato' : `${pct} %`} <Ayuda termino="limite_5h_plan" lado="izquierda" />
+        <span className="text-[11px] font-normal text-text-muted">del límite de 5 h</span></p>
+      <Barra pct={pct ?? 0} color={color} />
+      <p className={suave}>
+        {m.pausa.en_pausa ? `En pausa hasta las ${m.pausa.hora}`
+          : pct == null ? (L.tope == null ? 'Aún no hay tope medido: el plan no ha parado al estudio.' : 'Faltan tokens medidos de las últimas 5 h.')
+          : `${tokensCorto(L.tokens)} de ${tokensCorto(L.tope!)} tokens del tope medido`}
+      </p>
+      <p className={`${rotulo} mt-0.5`}>En qué se gasta {g.partidas.length ? <span className="normal-case tracking-normal">(sobre {g.base})</span> : null}</p>
+      {g.partidas.length === 0 ? <p className={suave}>Sin corridas en las últimas 5 horas.</p> : (
+        <ul className="grid gap-1">
+          {g.partidas.map((x) => (
+            <li key={x.clave} className="grid gap-0.5 text-[11px]">
+              <div className="flex justify-between gap-2"><span className="text-text">{x.etiqueta}</span><span className="text-text-muted">{x.pct} %{x.costo_usd ? ` · ${usd(x.costo_usd)}` : ''}</span></div>
+              <Barra pct={x.pct} color="bg-accent/70" />
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-1.5 text-[11px] text-text-muted">
+        <span className="inline-flex items-center gap-1">Costo equivalente <Ayuda termino="costo_equivalente_claude" lado="izquierda" /></span>
+        <b className="text-text">{t.corridas && !t.con_tokens ? 'sin dato' : usd(t.costo_usd)}</b>
+      </p>
+    </>
+  )
+}
+
+function TarjetaUso({ m }: { m: Medidor }) {
+  const porTokens = m.por_dia.some((x) => x.con_tokens > 0)
+  const valor = (x: Medidor['por_dia'][number]) => (porTokens ? x.tokens : x.corridas)
+  const max = Math.max(1, ...m.por_dia.map(valor))
+  const fila = (nombre: string, t: Medidor['hoy']) => (
+    <div className="rounded-md bg-surface-alt px-2 py-1 text-[11px]">
+      <div className="flex justify-between gap-2"><b className="text-text">{nombre}</b><span className="text-text-muted">{plural(t.corridas, 'corrida', 'corridas')} · {t.minutos} min</span></div>
+      <div className="flex justify-between gap-2 text-text-muted">
+        <span>{t.reels} reels · {t.carruseles} carr.</span>
+        <span>{t.corridas && !t.con_tokens ? 'tokens: sin dato' : `${tokensCorto(t.tokens)} tokens`}{t.con_tokens ? ` · ${usd(t.costo_usd)}` : ''}</span>
+      </div>
     </div>
   )
   return (
-    <Link href={href} className={caja}>
-      <p className={rotulo}>{titulo}</p>
-      <div className="min-w-0">{children}</div>
+    <>
+      <p className={`${suave} -mt-1`}>{porTokens ? 'Tokens por día' : 'Corridas por día'}, últimos 7 días</p>
+      <div className="flex h-16 items-end gap-1" role="img" aria-label={porTokens ? 'Tokens procesados por día, últimos 7 días' : 'Corridas por día, últimos 7 días'}>
+        {m.por_dia.map((x) => (
+          <div key={x.dia} className="flex flex-1 flex-col items-center gap-0.5" title={`${x.dia}: ${x.corridas} corrida(s), ${tokensCorto(x.tokens)} tokens`}>
+            <div className="w-full rounded-sm bg-accent/70" style={{ height: `${Math.max(valor(x) ? 4 : 1, Math.round((valor(x) / max) * 40))}px` }} />
+            <span className="text-[9px] text-text-muted">{x.etiqueta}</span>
+          </div>
+        ))}
+      </div>
+      {fila('Hoy', m.hoy)}
+      {fila('7 días', m.siete_dias)}
+    </>
+  )
+}
+
+function TarjetaUltimoLimite({ m }: { m: Medidor }) {
+  const u = m.ultimo_limite
+  return (
+    <>
+      <p className="flex items-center gap-1 text-sm font-semibold text-text">
+        <span className={`inline-block h-2 w-2 rounded-full ${m.pausa.en_pausa ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+        {m.pausa.en_pausa ? `En pausa hasta las ${m.pausa.hora}` : 'Disponible'}
+      </p>
+      {u ? (
+        <>
+          <p className={suave}>Último límite: <b className="text-text">{u.titulo}</b>, {u.fecha} a las {u.hora}.</p>
+          <p className={suave}>En las 5 horas antes: {plural(u.corridas_5h_antes, 'corrida', 'corridas')}{u.tokens_5h_antes > 0 ? ` · ${tokensCorto(u.tokens_5h_antes)} tokens` : ''}.</p>
+        </>
+      ) : <p className={suave}>El plan aún no ha parado al estudio.</p>}
+      <p className={`${suave} mt-auto`}>El plan tiene un límite cada 5 horas y otro semanal; al llegar, la cola sigue sola cuando se renueva.</p>
+    </>
+  )
+}
+
+function TarjetaEstudio({ e, proveedores }: { e: Estudio; proveedores: GastoProveedor[] | null }) {
+  const pt = (ok: boolean) => <span className={`mr-1 inline-block h-2 w-2 rounded-full ${ok ? 'bg-emerald-500' : 'bg-gray-300'}`} />
+  const sale = e.local.vivo ? 'tu PC, sin costo' : e.llaves.anthropic ? 'la nube (Claude API)' : e.llaves.openai ? 'la nube (OpenAI)' : 'el motor clásico'
+  return (
+    <Link href={DETALLE_ESTUDIO} className={`${caja} h-full overflow-y-auto transition-colors hover:border-accent`}>
+      <p className={rotulo}>Tu PC y llaves</p>
+      <p className="text-sm font-semibold text-text">{pt(e.local.vivo)}{e.local.vivo ? (e.local.estado === 'trabajando' ? 'Trabajando en una pieza' : 'Conectada') : 'Apagada'}</p>
+      <p className={suave}>El próximo reel sale por <b className="text-text">{sale}</b>.</p>
+      <div className="grid grid-cols-2 gap-x-2 text-[11px] text-text-muted">
+        <span>{pt(e.llaves.anthropic)}Claude API</span><span>{pt(e.llaves.openai)}OpenAI</span>
+        <span>{pt(e.llaves.google)}Voz de Google</span><span>{pt(e.llaves.github)}Arranque</span>
+      </div>
+      <p className={`${rotulo} mt-0.5 flex items-center gap-1`}>Gasto del mes con llave <Ayuda termino="gasto_api_mes" lado="izquierda" /></p>
+      {proveedores === null ? <p className={suave}>No se pudo leer el gasto.</p> : proveedores.length === 0 ? <p className={suave}>Sin pedidos por llave este mes.</p> : (
+        <ul className="grid gap-0.5">
+          {proveedores.map((p) => (
+            <li key={p.proveedor} className="flex justify-between gap-2 text-[11px]"><span className="text-text">{p.proveedor}</span><span className="text-text-muted">{usd(p.usd)} · {plural(p.llamadas, 'pedido', 'pedidos')}</span></li>
+          ))}
+        </ul>
+      )}
+      <p className={`${suave} mt-auto`}>Saldo: en la consola de cada proveedor.</p>
     </Link>
   )
 }
 
-function Contenido({ fija }: { fija?: boolean }) {
-  const m = useLeer(() => acaFetch<{ medidor: Medidor }>('/api/marketing/medidor-claude').then((r) => r.medidor), 60000)
-  const e = useLeer(() => acaFetch<{ estado: Estudio }>('/api/marketing/estudio').then((r) => r.estado), 30000)
-  const c = useLeer<Cola>(async () => {
-    const d = await fetchContenidoIA(new Date(Date.now() - 20 * 86400e3).toISOString(), new Date(Date.now() + 30 * 86400e3).toISOString())
-    const todas = new Map([...(d.piezas || []), ...(d.por_aprobar || []), ...(d.en_proceso || [])].map((p) => [p.id, p]))
-    const n = (est: string) => [...todas.values()].filter((p) => p.estado === est && !(p.parametros as { borrada?: unknown } | undefined)?.borrada).length
-    const piezas = [...todas.values()] as PiezaContenido[]
-    const item = (p: PiezaContenido, haciendose: boolean): ItemCola => ({ id: p.id, tema: String((p.parametros as { tema?: string } | undefined)?.tema || 'Sin tema'), origen: origenDePieza(p), haciendose, pausa: enPausa(p) })
-    const lista = [...piezas.filter((p) => p.estado === 'generando').map((p) => item(p, true)), ...ordenarCola(piezas.filter((p) => p.estado === 'por_generar')).map((p) => item(p, false))]
-    return { enCola: n('por_generar'), armando: n('generando'), conError: n('error_generacion'), porAprobar: n('por_aprobar'), lista }
-  }, 30000)
+function ListaCola({ lista }: { lista: ItemCola[] }) {
   const [ocupado, setOcupado] = useState(false)
+  const armando = lista.filter((i) => i.haciendose).length
   async function hacer(id: string, mov: MovimientoCola | 'quitar') {
     if (mov === 'quitar' && !confirm('¿Quitar esta pieza de la cola? Se cancela.')) return
     setOcupado(true)
@@ -86,91 +208,73 @@ function Contenido({ fija }: { fija?: boolean }) {
     catch (e) { toast.error((e as Error).message) }
     setOcupado(false)
   }
-  const btn = 'inline-flex h-6 min-w-6 items-center justify-center rounded border border-border px-1 text-text-muted hover:border-accent hover:text-text disabled:opacity-30'
-  const pt = (ok: boolean) => <span className={`mr-1 inline-block h-2 w-2 rounded-full ${ok ? 'bg-emerald-500' : 'bg-gray-300'}`} />
-  const nada = (txt: string) => <p className="mt-1 text-[11px] text-text-muted">{txt}</p>
-  const L = m ? usoDelLimite(m) : null
-  const pct = L?.pct ?? null
-  const color = pct == null ? 'bg-gray-300' : pct >= 90 ? 'bg-red-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500'
+  const btn = 'inline-flex h-6 min-w-6 items-center justify-center rounded border border-border bg-white px-1 text-text-muted hover:border-accent hover:text-text disabled:opacity-30'
+  return (
+    <div className={`${caja} h-full`}>
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        {lista.length === 0 ? <p className={suave}>No hay piezas en la cola.</p> : (
+          <ol className="grid gap-1.5">
+            {lista.map((i, k) => {
+              const pos = k - armando
+              return (
+                <li key={i.id} className={`rounded-md px-1.5 py-1 text-[11px] leading-tight ${i.haciendose ? 'bg-accent/10' : i.pausa ? 'bg-amber-50' : 'bg-surface-alt'}`}>
+                  <div className="flex items-center gap-1.5">
+                    <span className={`w-4 shrink-0 text-right ${i.haciendose ? 'text-accent' : 'text-text-muted'}`}>{i.haciendose ? '▶' : pos + 1}</span>
+                    <span className="rounded bg-white px-1 font-mono text-[10px] font-semibold text-text" title="Código de la pieza">{i.codigo}</span>
+                    <span className="truncate text-text-muted">{TIPO[i.tipo] || i.tipo} · {i.origen}</span>
+                  </div>
+                  <p className="mt-0.5 truncate pl-5 text-text" title={i.tema}>{i.tema}{i.pausa ? ' · en pausa' : ''}</p>
+                  {!i.haciendose && (
+                    <div className="mt-1 flex gap-1 pl-5">
+                      <button type="button" className={btn} disabled={ocupado || pos === 0} onClick={() => void hacer(i.id, 'primero')} title="Mandar primero" aria-label="Mandar primero"><ChevronsUp size={12} /></button>
+                      <button type="button" className={btn} disabled={ocupado || pos === 0} onClick={() => void hacer(i.id, 'subir')} title="Subir" aria-label="Subir un lugar"><ArrowUp size={12} /></button>
+                      <button type="button" className={btn} disabled={ocupado || k === lista.length - 1} onClick={() => void hacer(i.id, 'bajar')} title="Bajar" aria-label="Bajar un lugar"><ArrowDown size={12} /></button>
+                      <button type="button" className={btn} disabled={ocupado} onClick={() => void hacer(i.id, i.pausa ? 'reanudar' : 'pausar')} title={i.pausa ? 'Reanudar' : 'Pausar'} aria-label={i.pausa ? 'Reanudar' : 'Pausar'}>{i.pausa ? <Play size={12} /> : <Pause size={12} />}</button>
+                      <button type="button" className={`${btn} ml-auto hover:text-red-600`} disabled={ocupado} onClick={() => void hacer(i.id, 'quitar')} title="Quitar de la cola" aria-label="Quitar de la cola"><Trash2 size={12} /></button>
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Contenido({ fija }: { fija?: boolean }) {
+  const d = useLeer(() => acaFetch<DatosMedidor>('/api/marketing/medidor-claude'), 60000)
+  const e = useLeer(() => acaFetch<{ estado: Estudio }>('/api/marketing/estudio').then((r) => r.estado), 30000)
+  const lista = useLeer<ItemCola[]>(async () => {
+    const r = await fetchContenidoIA(new Date(Date.now() - 20 * 86400e3).toISOString(), new Date(Date.now() + 30 * 86400e3).toISOString())
+    const piezas = [...new Map([...(r.piezas || []), ...(r.por_aprobar || []), ...(r.en_proceso || [])].map((p) => [p.id, p as PiezaContenido])).values()]
+    const item = (p: PiezaContenido, haciendose: boolean): ItemCola => ({
+      id: p.id, codigo: codigoPieza(p), tema: String((p.parametros as { tema?: string } | undefined)?.tema || 'Sin tema'), origen: origenDePieza(p), tipo: p.tipo, haciendose, pausa: enPausa(p),
+    })
+    return [...piezas.filter((p) => p.estado === 'generando').map((p) => item(p, true)), ...ordenarCola(piezas.filter((p) => p.estado === 'por_generar')).map((p) => item(p, false))]
+  }, 30000)
+  const aviso = (txt: string) => <div className={caja}><p className={suave}>{txt}</p></div>
+
+  const tarjetas = d && d.medidor.hay_datos ? [
+    { clave: 'limite', titulo: 'Límite de 5 horas', cuerpo: <TarjetaLimite m={d.medidor} corridas={d.corridas7d} /> },
+    { clave: 'uso', titulo: 'Uso del plan', cuerpo: <TarjetaUso m={d.medidor} /> },
+    { clave: 'pausa', titulo: 'Estado y último límite', cuerpo: <TarjetaUltimoLimite m={d.medidor} /> },
+  ] : []
   return (
     <div className={fija ? 'flex h-full flex-col gap-3' : 'grid gap-4 sm:grid-cols-3'}>
-      <Seccion titulo="Plan de Claude" ayuda="medidor_claude" detalle="/marketing/plan-claude#uso-claude" peso={2.1}>
-        {m === undefined ? <Carta href="/marketing/plan-claude#uso-claude" titulo="Límite de 5 horas" ancho>{nada('Leyendo…')}</Carta>
-          : m === null ? <Carta href="/marketing/plan-claude#uso-claude" titulo="Límite de 5 horas" ancho>{nada('No se pudo leer el uso del plan.')}</Carta>
-          : (<>
-            <Carta href="/marketing/plan-claude#uso-claude" titulo="Límite de 5 horas" ancho>
-              <p className="flex items-center gap-1 text-base font-semibold text-text">{pct == null ? 'Sin dato' : `${pct} %`} <Ayuda termino="limite_5h_plan" lado="izquierda" /></p>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-alt"><div className={`h-full ${color}`} style={{ width: `${Math.min(100, pct ?? 0)}%` }} /></div>
-              <p className="mt-1 text-[11px] text-text-muted">
-                {m.pausa.en_pausa ? `En pausa hasta las ${m.pausa.hora}`
-                  : pct == null ? (L && L.tope == null ? 'Aún no hay tope medido (el plan no ha parado al estudio).' : 'Faltan tokens medidos de las últimas 5 h.')
-                  : `${tokensCorto(L!.tokens)} de ${tokensCorto(L!.tope!)} tokens del tope medido`}
-              </p>
-            </Carta>
-            <Carta href="/marketing/plan-claude#uso-claude" titulo="Hoy">
-              <p className="text-base font-semibold text-text">{m.hoy.corridas} <span className="text-[11px] font-normal text-text-muted">corrida{m.hoy.corridas === 1 ? '' : 's'}</span></p>
-              <p className="text-[11px] text-text-muted">{m.hoy.reels} reel{m.hoy.reels === 1 ? '' : 's'} · {m.hoy.carruseles} carrusel{m.hoy.carruseles === 1 ? '' : 'es'}</p>
-              <p className="text-[11px] text-text-muted">{m.hoy.corridas && !m.hoy.con_tokens ? 'tokens: sin dato' : `${tokensCorto(m.hoy.tokens)} tokens`}</p>
-            </Carta>
-            <Carta href="/marketing/plan-claude#uso-claude" titulo="7 días">
-              <p className="text-base font-semibold text-text">{m.siete_dias.corridas} <span className="text-[11px] font-normal text-text-muted">corridas</span></p>
-              <p className="text-[11px] text-text-muted">{m.siete_dias.reels} reels · {m.siete_dias.carruseles} carr.</p>
-              <p className="text-[11px] text-text-muted">{m.siete_dias.corridas && !m.siete_dias.con_tokens ? 'tokens: sin dato' : `${tokensCorto(m.siete_dias.tokens)} tokens`}</p>
-            </Carta>
-          </>)}
+      <Seccion titulo="Plan de Claude" ayuda="medidor_claude" detalle={DETALLE_PLAN} peso={2.1}>
+        {d === undefined ? aviso('Leyendo…') : d === null ? aviso('No se pudo leer el uso del plan.')
+          : !d.medidor.hay_datos ? aviso('Todavía no hay corridas de Claude registradas: aparecen después del primer reel o carrusel que haga el estudio.')
+          : <Carrusel tarjetas={tarjetas} />}
       </Seccion>
 
-      <Seccion titulo="Estudio" ayuda="estado_estudio" detalle="/marketing/plan-claude#estudio" peso={1.1}>
-        {e === undefined ? <Carta href="/marketing/plan-claude#estudio" titulo="Tu PC" ancho>{nada('Leyendo…')}</Carta>
-          : e === null ? <Carta href="/marketing/plan-claude#estudio" titulo="Tu PC" ancho>{nada('No se pudo leer el estudio.')}</Carta>
-          : (<>
-            <Carta href="/marketing/plan-claude#estudio" titulo="Tu PC">
-              <p className="text-sm font-semibold text-text">{pt(e.local.vivo)}{e.local.vivo ? (e.local.estado === 'trabajando' ? 'Trabajando' : 'Conectado') : 'Apagado'}</p>
-              {nada(e.local.vivo ? 'Con tu plan, sin costo extra' : 'Las piezas salen por la nube')}
-            </Carta>
-            <Carta href="/marketing/plan-claude#estudio" titulo="Nube y llaves">
-              <p className="flex flex-wrap gap-x-2 text-[11px] text-text-muted">
-                <span className="whitespace-nowrap">{pt(e.llaves.anthropic)}Claude</span><span className="whitespace-nowrap">{pt(e.llaves.openai)}OpenAI</span>
-                <span className="whitespace-nowrap">{pt(e.llaves.google)}Voz</span><span className="whitespace-nowrap">{pt(e.llaves.github)}Arranque</span>
-              </p>
-            </Carta>
-          </>)}
+      <Seccion titulo="Estudio" ayuda="estado_estudio" detalle={DETALLE_ESTUDIO} peso={2.3}>
+        {e === undefined ? aviso('Leyendo…') : e === null ? aviso('No se pudo leer el estudio.') : <TarjetaEstudio e={e} proveedores={d ? (d.proveedores_mes ?? []) : null} />}
       </Seccion>
 
-      <Seccion titulo="Cola" ayuda="cola_estudio" detalle="/marketing/cola" peso={2.6} filas="auto minmax(0,1fr)">
-        {c === undefined ? <Carta href="/marketing/cola" titulo="En cola" ancho>{nada('Leyendo…')}</Carta>
-          : c === null ? <Carta href="/marketing/cola" titulo="En cola" ancho>{nada('No se pudo leer la cola.')}</Carta>
-          : (<>
-            <Carta href="/marketing/cola" titulo="En cola"><p className="text-base font-semibold text-text">{c.enCola}</p>{nada(c.armando ? `${c.armando} armándose` : 'Esperan turno')}</Carta>
-            <Carta href="/marketing/cola" titulo="Por aprobar"><p className="text-base font-semibold text-text">{c.porAprobar}</p>{nada('Para revisar')}</Carta>
-            <Carta href="/marketing/cola" titulo={`Lista${c.conError ? ` · ${c.conError} con error` : ''}`} ancho lista>
-              {c.lista.length === 0 ? nada('No hay piezas en cola.') : (
-                <ol className="grid gap-1.5">
-                  {c.lista.map((i, k) => {
-                    const pos = k - c.armando
-                    const ultimo = k === c.lista.length - 1
-                    return (
-                      <li key={i.id} className="rounded-md bg-surface-alt px-1.5 py-1 text-[11px] leading-tight">
-                        <div className="flex items-start gap-1.5">
-                          <span className={`mt-px w-4 shrink-0 text-right ${i.haciendose ? 'text-accent' : 'text-text-muted'}`}>{i.haciendose ? '▶' : pos + 1}</span>
-                          <span className="min-w-0"><span className="block truncate text-text">{i.tema}</span><span className="block truncate text-text-muted">{i.origen}{i.pausa ? ' · en pausa' : ''}</span></span>
-                        </div>
-                        {!i.haciendose && (
-                          <div className="mt-1 flex gap-1 pl-5">
-                            <button type="button" className={btn} disabled={ocupado || pos === 0} onClick={() => void hacer(i.id, 'primero')} title="Mandar primero" aria-label="Mandar primero"><ChevronsUp size={12} /></button>
-                            <button type="button" className={btn} disabled={ocupado || pos === 0} onClick={() => void hacer(i.id, 'subir')} title="Subir" aria-label="Subir un lugar"><ArrowUp size={12} /></button>
-                            <button type="button" className={btn} disabled={ocupado || ultimo} onClick={() => void hacer(i.id, 'bajar')} title="Bajar" aria-label="Bajar un lugar"><ArrowDown size={12} /></button>
-                            <button type="button" className={btn} disabled={ocupado} onClick={() => void hacer(i.id, i.pausa ? 'reanudar' : 'pausar')} title={i.pausa ? 'Reanudar' : 'Pausar'} aria-label={i.pausa ? 'Reanudar' : 'Pausar'}>{i.pausa ? <Play size={12} /> : <Pause size={12} />}</button>
-                            <button type="button" className={`${btn} ml-auto hover:text-red-600`} disabled={ocupado} onClick={() => void hacer(i.id, 'quitar')} title="Quitar de la cola" aria-label="Quitar de la cola"><Trash2 size={12} /></button>
-                          </div>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ol>
-              )}
-            </Carta>
-          </>)}
+      <Seccion titulo="Cola" ayuda="cola_estudio" detalle={DETALLE_COLA} peso={2.4}>
+        {lista === undefined ? aviso('Leyendo…') : lista === null ? aviso('No se pudo leer la cola.') : <ListaCola lista={lista} />}
       </Seccion>
     </div>
   )

@@ -174,3 +174,36 @@ export function usoDelLimite(m: Medidor): { pct: number | null; tokens: number; 
   if (!tope || (m.cinco_horas.corridas && !m.cinco_horas.con_tokens)) return { pct: null, tokens, tope }
   return { pct: Math.round((tokens / tope) * 100), tokens, tope }
 }
+
+export interface PartidaGasto { clave: string; etiqueta: string; pct: number; tokens: number; corridas: number; costo_usd: number }
+const ETIQUETA_TIPO: Record<string, string> = { reel: 'Reels', carrusel: 'Carruseles' }
+
+/** En qué se fue lo gastado en las últimas 5 horas, por tipo de pieza. El porcentaje es sobre tokens si las corridas los traen y, si no, sobre
+ *  corridas (`base` lo dice). Cada línea trae su costo equivalente. Solo cuentas sobre lo que el estudio anotó. */
+export function gastoPorTipo(corridas: Corrida[], ahora = new Date()): { base: 'tokens' | 'corridas'; partidas: PartidaGasto[] } {
+  const t = ahora.getTime()
+  const cs = corridas.filter((c) => { const a = Date.parse(c.at); return a > t - 5 * H && a <= t })
+  const base: 'tokens' | 'corridas' = cs.some((c) => !c.sin_tokens && tokensDe(c) > 0) ? 'tokens' : 'corridas'
+  const grupos = new Map<string, Corrida[]>()
+  for (const c of cs) { const k = c.tipo === 'reel' || c.tipo === 'carrusel' ? c.tipo : 'otros'; grupos.set(k, [...(grupos.get(k) || []), c]) }
+  const peso = (x: Corrida[]) => (base === 'tokens' ? x.reduce((a, c) => a + tokensDe(c), 0) : x.length)
+  const total = [...grupos.values()].reduce((a, x) => a + peso(x), 0)
+  const partidas = [...grupos.entries()].map(([clave, x]) => ({
+    clave, etiqueta: ETIQUETA_TIPO[clave] || 'Otros', pct: total ? Math.round((peso(x) / total) * 100) : 0,
+    tokens: x.reduce((a, c) => a + tokensDe(c), 0), corridas: x.length, costo_usd: Math.round(x.reduce((a, c) => a + n(c.costo_usd), 0) * 100) / 100,
+  })).sort((a, b) => b.pct - a.pct)
+  return { base, partidas }
+}
+
+export interface GastoProveedor { proveedor: string; usd: number; llamadas: number }
+/** Gasto con llave del mes por proveedor (tabla ia_uso). El saldo restante no se puede leer con la llave: nunca se muestra uno inventado. */
+export function gastoPorProveedor(filas: FilaIaUso[]): GastoProveedor[] {
+  const prov = (m: string) => (/^claude/i.test(m) ? 'Claude' : /^(gpt|o\d|chatgpt|text-|whisper|tts|dall)/i.test(m) ? 'OpenAI' : /^(gemini|imagen|veo)/i.test(m) ? 'Gemini' : 'Otros')
+  const mapa = new Map<string, GastoProveedor>()
+  for (const f of filas) {
+    const k = prov(String(f.modelo || ''))
+    const a = mapa.get(k) || { proveedor: k, usd: 0, llamadas: 0 }
+    a.usd += n(f.costo_usd); a.llamadas += 1; mapa.set(k, a)
+  }
+  return [...mapa.values()].map((a) => ({ ...a, usd: Math.round(a.usd * 100) / 100 })).sort((a, b) => b.usd - a.usd)
+}

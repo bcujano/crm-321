@@ -18,6 +18,7 @@ import { textoPuntaje } from './CriteriosClip'
 import { ChipViral, useResumenViral } from '../viralidad/ChipViral'
 import { BotonDescargar } from '@/components/marketing/BotonDescargar'
 import { mediosDePieza } from '@/lib/descarga'
+import { codigoPieza } from '@/lib/marketing/cola'
 
 const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string; pagina_nombre: string; es_la_de_siempre: boolean }
@@ -131,6 +132,7 @@ export function ReelsPanel({ refresco, enviando = [], origenes = ['tema'], vacio
         const url = (p.media_urls || [])[0]
         return (
           <div key={p.id} className="flex flex-col gap-1.5 overflow-hidden rounded-xl border border-border bg-white p-2">
+            <p className="flex items-center gap-1 text-[10px] text-text-muted"><span className="rounded bg-surface-alt px-1.5 py-0.5 font-mono font-semibold text-text" title="Código de la pieza: el mismo de la cola">{codigoPieza(p)}</span><Ayuda termino="codigo_pieza" /></p>
             <div className="grid grid-cols-2 gap-1.5">
               <div className="flex aspect-[9/16] w-full items-center justify-center overflow-hidden rounded-md bg-black">
                 {url && esVideo(url)

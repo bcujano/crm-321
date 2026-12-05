@@ -38,3 +38,10 @@ export function moverEnCola(cola: PiezaEnCola[], id: string, mov: 'primero' | 's
   orden.forEach((p, k) => { if (ordenDe(p) !== k + 1) cambios[p.id] = k + 1 })
   return cambios
 }
+
+/** Código de una pieza, igual en la cola, en la tarjeta del reel y en su ficha. Es el que el CRM le puso al crearla («R-4F7K», el mismo que viaja en
+ *  el mensaje de WhatsApp); si es una pieza anterior a esos códigos, los primeros 6 caracteres de su identificador («#A1B2C3»). */
+export const codigoPieza = (p: { id: string; parametros?: unknown }) => {
+  const c = String((p.parametros as { codigo_pieza?: unknown } | null | undefined)?.codigo_pieza || '')
+  return /^[RCQ]-[2-9A-HJKMNP-Z]{4}$/.test(c) ? c : `#${String(p.id).replace(/-/g, '').slice(0, 6).toUpperCase()}`
+}

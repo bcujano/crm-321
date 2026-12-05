@@ -17,6 +17,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Cerca del 100 % conviene no encargar más piezas pesadas: se quedarían esperando la renovación. Puede pasar de 100 % si ahora se procesó más que la vez que paró.',
     ejemplo: 'La última vez paró con 40 M de tokens en 5 horas; ahora llevas 30 M: aparece 75 %.',
   },
+  gasto_api_mes: {
+    titulo: 'Gasto con llave del mes',
+    que_es: 'Lo gastado este mes en los pedidos que el sistema hace por llave de API (Claude, OpenAI, Gemini), sumado por proveedor. El plan de Claude del estudio no suma aquí.',
+    de_donde: 'De la tabla de uso de IA del CRM: cada pedido guarda su modelo, tokens y costo. El saldo que queda en cada cuenta no se puede leer con la llave, por eso aparece «saldo: ver en la consola» y no un número.',
+    efecto: 'Sirve para saber cuánto se va por llave y decidir si conviene recargar o pasar más trabajo al plan.',
+    ejemplo: 'Claude US$ 3,10 y OpenAI US$ 1,40 este mes: recargar con US$ 10 en OpenAI alcanza para el resto del mes.',
+  },
   medidor_claude: {
     titulo: 'Uso de Claude',
     que_es: 'Cuánto está usando el estudio a Claude para crear reels y carruseles: corridas, tokens procesados, minutos y costo equivalente, en las últimas 5 horas, hoy y en 7 días. Dice también si el plan está en pausa por su límite y hasta qué hora.',
