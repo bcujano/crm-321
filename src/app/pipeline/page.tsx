@@ -4,9 +4,14 @@ import { useVivo } from '@/lib/useVivo'
 import { useState, useEffect, useRef } from 'react'
 import { Lead, LeadStage, STAGE_CONFIG, STAGE_ORDER } from '@/types'
 import { LeadCard } from '@/components/LeadCard'
-import { Plus, Search, Loader2 } from 'lucide-react'
+import { Plus, Loader2 } from 'lucide-react'
+import { useAuth } from '@/lib/auth-context'
+import { toast } from '@/lib/toast'
+import { useArrastreTarjetas, type Arrastre, type Regreso } from '@/components/pipeline/useArrastreTarjetas'
+import FiltrosPipelineBarra from '@/components/pipeline/FiltrosPipeline'
+import { SIN_FILTROS, filtrarLeads, opcionesDeFiltros, type FiltrosPipeline } from '@/lib/pipeline-filtros'
 import { NewLeadModal } from '@/components/NewLeadModal'
-import { fetchLeads, patchLead, createNewLead } from '@/lib/api'
+import { fetchLeads, patchLead, createNewLead, fetchAgents } from '@/lib/api'
 import { Lecturas } from '@/components/Lecturas'
 import { lecturaPipeline } from '@/lib/lecturas'
 
@@ -21,24 +26,28 @@ function montoCorto(n: number) {
 function PipelineColumn({
   stage,
   leads,
-  onDrop,
+  onMover,
+  resaltada,
+  propsTarjeta,
+  idArrastrado,
 }: {
   stage: LeadStage
   leads: Lead[]
-  onDrop: (leadId: string, newStage: LeadStage) => void
+  /** Cambio de etapa con «Mover a…» (teclado, lector de pantalla o dedo). */
+  onMover: (leadId: string, newStage: LeadStage) => void
+  /** Es el destino del arrastre en curso (el puntero está encima y la tarjeta cambiaría de columna). */
+  resaltada: boolean
+  /** Atributos de arrastre de cada tarjeta (ratón, dedo y lápiz). */
+  propsTarjeta: (id: string, nombre: string, detalle?: string) => ReturnType<ReturnType<typeof useArrastreTarjetas>['props']>
+  idArrastrado: string | null
 }) {
   const config = STAGE_CONFIG[stage]
   const totalValue = leads.reduce((sum, l) => sum + (Number(l.presupuesto_estimado) || 0), 0)
 
   return (
     <div
-      className="pipeline-column flex flex-col shrink-0 w-[164px] sm:w-auto sm:flex-1 sm:min-w-[164px] bg-surface-alt rounded-xl px-0.5 py-2"
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault()
-        const leadId = e.dataTransfer.getData('leadId')
-        if (leadId) onDrop(leadId, stage)
-      }}
+      data-columna={stage}
+      className={`pipeline-column flex flex-col shrink-0 w-[164px] sm:w-auto sm:flex-1 sm:min-w-[164px] rounded-xl px-0.5 py-2 transition-colors ${resaltada ? 'bg-accent/10 ring-2 ring-accent/40' : 'bg-surface-alt'}`}
     >
       {/* Cabecera de la columna. El monto va abreviado ($1,27 M) con el valor exacto en el título
           emergente: en una columna de 170 px, «$1.273.790» no cabe y empujaba el resto de la tarjeta.
@@ -69,22 +78,61 @@ function PipelineColumn({
         {leads.map((lead) => (
           <div
             key={lead.id}
-            draggable
-            onDragStart={(e) => e.dataTransfer.setData('leadId', lead.id)}
+            {...propsTarjeta(lead.id, lead.nombre, lead.servicio_detalle || '')}
+            className={`tarjeta-arrastrable cursor-grab rounded-lg transition-opacity ${idArrastrado === lead.id ? 'opacity-35' : ''}`}
           >
-            <LeadCard lead={lead} />
+            <LeadCard lead={lead} onMover={(s) => onMover(lead.id, s)} />
           </div>
         ))}
+        {resaltada && (
+          <div aria-hidden="true" className="flex h-12 items-center justify-center rounded-lg border-2 border-dashed border-accent/60 bg-accent/5 text-[11px] font-medium text-accent">Soltar aquí</div>
+        )}
       </div>
     </div>
   )
 }
 
+/** Tarjeta flotante limpia (nombre y lo que pide) y aviso para lectores de pantalla. */
+function AvisoArrastre({ arrastre, regreso, destino }: { arrastre: Arrastre | null; regreso: Regreso | null; destino?: string }) {
+  const flotante = (nombre: string, detalle: string, w: number, left: number, top: number, extra: React.CSSProperties = {}) => (
+    <div aria-hidden="true" className="fixed z-[70] pointer-events-none rounded-xl border border-accent bg-white px-3 py-2 shadow-2xl"
+      style={{ left, top, width: w, transform: 'rotate(2deg) scale(1.03)', transformOrigin: '30% 30%', ...extra }}>
+      <p className="text-sm font-semibold truncate">{nombre}</p>
+      {detalle && <p className="text-xs text-text-muted truncate">{detalle}</p>}
+    </div>
+  )
+  return (
+    <>
+      <div aria-live="polite" className="sr-only">
+        {arrastre ? `Arrastrando a ${arrastre.nombre}.${destino ? ` Se soltará en ${destino}.` : ' Suéltala sobre una columna.'}` : ''}
+      </div>
+      {arrastre && flotante(arrastre.nombre, arrastre.detalle, arrastre.w, arrastre.x - arrastre.ox, arrastre.y - arrastre.oy)}
+      {regreso && flotante(regreso.nombre, regreso.detalle, regreso.w, regreso.left, regreso.top, { transition: 'left .25s ease, top .25s ease, opacity .25s ease', opacity: regreso.listo ? 0.1 : 1 })}
+    </>
+  )
+}
+
+const CLAVE_FILTROS = 'pipeline-filtros'
+function leerFiltros(): FiltrosPipeline {
+  try {
+    const j = JSON.parse(sessionStorage.getItem(CLAVE_FILTROS) || '{}') as Partial<FiltrosPipeline>
+    const t = (v: unknown) => (typeof v === 'string' ? v.slice(0, 120) : '')
+    return { q: t(j.q), asesor: t(j.asesor), fuente: t(j.fuente), etapa: t(j.etapa) }
+  } catch { return { ...SIN_FILTROS } }
+}
+
 export default function PipelinePage() {
+  const { isAdmin } = useAuth()
   const [leads, setLeads] = useState<Lead[]>([])
-  const [search, setSearch] = useState('')
+  const [filtros, setFiltros] = useState<FiltrosPipeline>(SIN_FILTROS)
+  const [asesores, setAsesores] = useState<Map<string, string>>(new Map())
+  const tablero = useRef<HTMLDivElement>(null)
   const [showNewLead, setShowNewLead] = useState(false)
   const [loading, setLoading] = useState(true)
+
+  useEffect(() => { setFiltros(leerFiltros()) }, [])
+  useEffect(() => { try { sessionStorage.setItem(CLAVE_FILTROS, JSON.stringify(filtros)) } catch { /* sin almacenamiento: no pasa nada */ } }, [filtros])
+  useEffect(() => { if (isAdmin) fetchAgents().then((a) => setAsesores(new Map(a.map((x) => [x.id, x.nombre])))).catch(() => {}) }, [isAdmin])
 
   useEffect(() => {
     fetchLeads().then((data) => {
@@ -97,15 +145,13 @@ export default function PipelinePage() {
   const guardando = useRef(false)
   useVivo(() => { if (!guardando.current) return fetchLeads().then(setLeads) }, 60000)
 
-  const filteredLeads = search
-    ? leads.filter(
-        (l) =>
-          l.nombre.toLowerCase().includes(search.toLowerCase()) ||
-          l.servicio_detalle?.toLowerCase().includes(search.toLowerCase())
-      )
-    : leads
+  const filteredLeads = filtrarLeads(leads, filtros)
+  const opciones = opcionesDeFiltros(leads, (id) => asesores.get(id))
 
   const handleDrop = async (leadId: string, newStage: LeadStage) => {
+    // Una venta cerrada lleva monto y fecha: se cierra desde la ficha del lead, nunca soltando una tarjeta.
+    if (newStage === 'cerrado_ganado') { toast.error('Para cerrar una venta abre la ficha del lead y registra el monto cerrado.'); return false }
+    if (leads.find((l) => l.id === leadId)?.stage === newStage) return false
     setLeads((prev) =>
       prev.map((l) =>
         l.id === leadId
@@ -115,7 +161,8 @@ export default function PipelinePage() {
     )
     guardando.current = true
     try {
-      await patchLead(leadId, { stage: newStage })
+      // desde_tablero: mover una tarjeta nunca arranca secuencias de seguimiento a clientes.
+      await patchLead(leadId, { stage: newStage, desde_tablero: true } as Partial<Lead>)
     } catch (error) {
       console.error('Error updating lead stage:', error)
       const original = await fetchLeads()
@@ -123,7 +170,20 @@ export default function PipelinePage() {
     } finally {
       guardando.current = false
     }
+    return true
   }
+
+  const { arrastre, columnaSobre, regreso, props: propsTarjeta } = useArrastreTarjetas({
+    contenedor: tablero,
+    alSoltar: (leadId, columna) => {
+      if (!columna || !(STAGE_ORDER as string[]).includes(columna)) return false
+      if (leads.find((l) => l.id === leadId)?.stage === columna) return false
+      if (columna === 'cerrado_ganado') { void handleDrop(leadId, 'cerrado_ganado'); return false }
+      void handleDrop(leadId, columna as LeadStage)
+      return true
+    },
+  })
+  const origenArrastre = arrastre ? leads.find((l) => l.id === arrastre.id)?.stage || null : null
 
   const handleNewLead = async (leadData: Partial<Lead>) => {
     try {
@@ -165,16 +225,6 @@ export default function PipelinePage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="relative flex-1 sm:flex-none">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-            <input
-              type="text"
-              placeholder="Buscar lead..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
-            />
-          </div>
           <button
             onClick={() => setShowNewLead(true)}
             className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-light transition-colors whitespace-nowrap"
@@ -186,6 +236,8 @@ export default function PipelinePage() {
         </div>
       </div>
 
+      <FiltrosPipelineBarra filtros={filtros} onChange={setFiltros} opciones={opciones} mostrados={filteredLeads.length} total={leads.length} conAsesor={isAdmin} />
+
       {/* R1: el tablero muestra dónde está cada lead; la lectura dice qué significa el reparto. */}
       <Lecturas items={lecturaPipeline(leads)} titulo="¿Qué decisiones salen de este embudo?" />
 
@@ -194,16 +246,20 @@ export default function PipelinePage() {
       {/* Separación entre tarjetas: 6 px en los dos sentidos. El hueco horizontal es la suma del
           relleno de las dos columnas (2 + 2) más el hueco entre ellas (2); el vertical es space-y-1.5.
           Medido en producción: antes eran 16 px horizontales contra 6 verticales, y se notaba. */}
-      <div className="flex items-start gap-0.5 pb-4 overflow-x-auto -mx-1 px-1">
+      <div ref={tablero} className="flex items-start gap-0.5 pb-4 overflow-x-auto -mx-1 px-1">
         {activeStages.map((stage) => (
           <PipelineColumn
             key={stage}
             stage={stage}
             leads={filteredLeads.filter((l) => l.stage === stage)}
-            onDrop={handleDrop}
+            onMover={handleDrop}
+            resaltada={!!arrastre && columnaSobre === stage && stage !== origenArrastre}
+            propsTarjeta={propsTarjeta}
+            idArrastrado={arrastre?.id || null}
           />
         ))}
       </div>
+      <AvisoArrastre arrastre={arrastre} regreso={regreso} destino={columnaSobre ? STAGE_CONFIG[columnaSobre as LeadStage]?.label : undefined} />
 
 
       {showNewLead && (

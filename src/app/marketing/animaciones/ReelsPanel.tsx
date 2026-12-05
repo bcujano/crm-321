@@ -16,6 +16,8 @@ import type { Semaforo } from '@/lib/semaforo-viral'
 import type { DatosClip } from '@/lib/marketing/clipping'
 import { textoPuntaje } from './CriteriosClip'
 import { ChipViral, useResumenViral } from '../viralidad/ChipViral'
+import { BotonDescargar } from '@/components/marketing/BotonDescargar'
+import { mediosDePieza } from '@/lib/descarga'
 
 const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string; pagina_nombre: string; es_la_de_siempre: boolean }
@@ -160,6 +162,7 @@ export function ReelsPanel({ refresco, enviando = [], origenes = ['tema'], vacio
             </div>
             <div className="flex min-w-0 flex-col gap-1">
               <span className={`w-fit rounded-full border px-2 py-0.5 text-[11px] ${est.chip}`}>{est.label}</span>
+              <BotonDescargar urls={mediosDePieza(p as never)} nombre={String(p.parametros?.tema || p.propiedad_nombre || 'reel')} />
               <EtiquetasContenido etiquetas={(p.parametros as { etiquetas?: string[] } | undefined)?.etiquetas || []} cuenta={p.parametros?.cuenta_ig || ''}
                 cuentas={cuentas} extras={(p.parametros as { cuentas_extra?: string[] } | undefined)?.cuentas_extra || []} deshabilitado={ocupado === p.id + 'etiquetar'} alCambiar={(c) => etiquetar(p, c)} />
               {(() => {

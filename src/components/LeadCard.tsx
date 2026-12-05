@@ -6,8 +6,8 @@
 // **Todas las filas se pintan siempre**, aunque el dato falte, y cada una ocupa una sola línea con
 // corte por puntos suspensivos. Antes la tarjeta crecía o encogía según los datos que tuviera el lead
 // y en el tablero se veían tarjetas de alturas distintas en la misma fila, con textos desbordados.
-import { Lead, SERVICE_LABELS } from '@/types'
-import { Phone } from 'lucide-react'
+import { Lead, LeadStage, SERVICE_LABELS, STAGE_CONFIG, STAGE_ORDER } from '@/types'
+import { ArrowRightLeft, Phone } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import Link from 'next/link'
@@ -38,7 +38,21 @@ function montoCorto(n: number) {
   return '$' + Math.round(n).toLocaleString('es-EC')
 }
 
-export function LeadCard({ lead }: { lead: Lead }) {
+/** «Mover a…»: icono pequeño con el menú nativo encima (en el celular abre la lista de etapas del sistema; con teclado se opera igual). */
+function MoverA({ lead, onMover }: { lead: Lead; onMover: (stage: LeadStage) => void }) {
+  return (
+    <label title="Mover a otra etapa" className="absolute right-1 top-1 flex h-9 w-9 sm:h-6 sm:w-6 items-center justify-center rounded-md text-text-muted hover:bg-surface-alt hover:text-text focus-within:ring-2 focus-within:ring-accent/30 cursor-pointer">
+      <ArrowRightLeft size={12} aria-hidden="true" />
+      <select aria-label={`Mover a ${lead.nombre} a otra etapa`} value={lead.stage}
+        onChange={(e) => { const s = e.target.value as LeadStage; if (s !== lead.stage) onMover(s) }}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+        {STAGE_ORDER.map((s) => <option key={s} value={s}>{STAGE_CONFIG[s].label}{s === lead.stage ? ' (actual)' : ''}</option>)}
+      </select>
+    </label>
+  )
+}
+
+export function LeadCard({ lead, onMover }: { lead: Lead; onMover?: (stage: LeadStage) => void }) {
   const timeAgo = lead.ultimo_contacto
     ? formatDistanceToNow(new Date(lead.ultimo_contacto), { locale: es, addSuffix: true })
     : 'Sin contacto'
@@ -52,6 +66,7 @@ export function LeadCard({ lead }: { lead: Lead }) {
   const queQuiere = lead.servicio_detalle || SERVICE_LABELS[lead.service_type] || 'Sin detalle'
 
   return (
+    <div className="relative">
     <Link href={`/leads/${lead.id}`} className="block">
       <div
         className={`lead-card bg-white rounded-lg px-2.5 py-2 border cursor-pointer ${
@@ -111,5 +126,7 @@ export function LeadCard({ lead }: { lead: Lead }) {
         </div>
       </div>
     </Link>
+    {onMover && <MoverA lead={lead} onMover={onMover} />}
+    </div>
   )
 }

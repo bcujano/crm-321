@@ -15,6 +15,8 @@ import { lecturasFicha } from '@/lib/lecturas-ficha'
 import type { Semaforo } from '@/lib/semaforo-viral'
 import { CriteriosClip } from './CriteriosClip'
 import { PrediccionViral } from './PrediccionViral'
+import { BotonDescargar } from '@/components/marketing/BotonDescargar'
+import { mediosDePieza } from '@/lib/descarga'
 
 type Json = Record<string, any>   // la pieza trae parametros/generacion libres (jsonb): se leen con cuidado campo por campo
 interface Evento { tipo: TipoEvento; detalle: Json | null; actor_id: string | null; actor: string | null; created_at: string }
@@ -88,6 +90,7 @@ export function FichaPieza({ id, cerrar }: { id: string; cerrar: () => void }) {
             <Lecturas items={lecturasFicha(p as never, f.eventos, f.publicado.instagram)} titulo="¿Qué hago con esta pieza?" className="rounded-xl border border-border bg-white" />
 
             <Bloque n={1} titulo="Qué es">
+              {Array.isArray(p.media_urls) && p.media_urls.length > 0 && <div className="mb-2"><BotonDescargar urls={mediosDePieza(p)} nombre={String(par.tema || p.propiedad_nombre || 'pieza')} /></div>}
               <dl>
                 <Fila k="Tipo">{p.tipo === 'carrusel' ? `Carrusel${Array.isArray(p.media_urls) ? ` · ${p.media_urls.length} láminas` : ''}` : p.tipo === 'reel' ? `Reel${est.segundos ? ` · ${Math.round(est.segundos)} s` : ''}` : p.tipo}</Fila>
                 <Fila k="Estado">{estado ? <span className={`rounded-full border px-2 py-0.5 text-[11px] ${estado.chip}`}>{estado.label}</span> : p.estado}</Fila>

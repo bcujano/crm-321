@@ -6,6 +6,8 @@ import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import type { PiezaContenido } from '@/types'
 import { FichaPieza } from '@/app/marketing/animaciones/FichaPieza'
+import { BotonDescargar } from '@/components/marketing/BotonDescargar'
+import { mediosDePieza } from '@/lib/descarga'
 import { ECUADOR_TZ, ESTADOS, LINEAS, ORIGENES, TIPOS, esVideo } from './constantes'
 
 const EDITABLES = ['propuesta', 'por_generar', 'por_aprobar', 'pendiente', 'error_generacion', 'error']
@@ -80,6 +82,7 @@ export function DetallePieza({ pieza, onClose, onCambio }: Props) {
               ))}
             </div>
           )}
+          {media.length > 0 && <div className="p-2"><BotonDescargar urls={mediosDePieza(pieza)} nombre={pieza.propiedad_nombre || 'pieza'} /></div>}
         </div>
 
         <div className="md:w-1/2 flex flex-col overflow-y-auto">

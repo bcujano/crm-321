@@ -1,5 +1,6 @@
 // Estudio de reels: biblioteca (prompts, estilos, personajes, marca, archivos…), estado de la cadena de agentes y subida de archivos propios.
 // Lo de la biblioteca nunca es obligatorio: el agente solo usa lo que se adjunta al pedir un reel. Solo administradores.
+import { estudioVivo } from '@/lib/marketing/estudio-vivo'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { verifyAuth } from '@/lib/auth-helpers'
@@ -27,8 +28,8 @@ export async function GET(request: NextRequest) {
     db.from('estudio_estado').select('*'),
   ])
   const local = (estado.data || []).find((x: { clave: string }) => x.clave === 'estudio_local') as { valor?: Record<string, unknown>; updated_at?: string } | undefined
-  // La PC avisa cada minuto (2026-10-26); 3 min de margen para que una demora de red no la muestre «apagada»
-  const vivo = !!local?.updated_at && Date.now() - new Date(local.updated_at).getTime() < 180000 && local?.valor?.estado !== 'apagado'
+  // La PC avisa cada minuto; la regla de «encendida» es una sola (lib/marketing/estudio-vivo.ts)
+  const vivo = estudioVivo(local?.updated_at, local?.valor as { estado?: string } | undefined)
   return NextResponse.json({
     items: items.data || [],
     falta_sql: !!items.error && /estudio_biblioteca/.test(items.error.message),

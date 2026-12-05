@@ -1,3 +1,4 @@
+import { estudioVivo } from '@/lib/marketing/estudio-vivo'
 import { after, NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
@@ -251,11 +252,11 @@ export async function POST(request: NextRequest) {
         let aviso_render: string | undefined
         if ((parametros as { motor_imagen?: string }).motor_imagen === 'carrusel') {
           const est = await db.from('estudio_estado').select('updated_at,valor').eq('clave', 'estudio_local').maybeSingle()
-          const vivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 180000 && (est.data.valor as { estado?: string } | null)?.estado !== 'apagado'
+          const vivo = estudioVivo(est.data?.updated_at, est.data?.valor as { estado?: string } | null)
           aviso_render = vivo ? 'Tu PC lo hace en su turno (misma cola que los reels, por orden de llegada).' : 'Tu PC está apagada: el carrusel espera en la cola hasta que la enciendas.'
         } else if (parametros.origen === 'tema' && ['hyperframes', 'remotion', 'comparar'].includes(String((parametros as { motor_imagen?: string }).motor_imagen))) {
           const est = await db.from('estudio_estado').select('updated_at,valor').eq('clave', 'estudio_local').maybeSingle()
-          const localVivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 180000 && (est.data.valor as { estado?: string } | null)?.estado !== 'apagado'
+          const localVivo = estudioVivo(est.data?.updated_at, est.data?.valor as { estado?: string } | null)
           const tk = process.env.GITHUB_ACTIONS_TOKEN
           if (localVivo && (parametros as { motor_imagen?: string }).motor_imagen !== 'comparar') aviso_render = 'Tu PC (Claude Code con plan Max) lo está tomando ahora.'
           else if (!tk) aviso_render = 'Sin conexión directa con GitHub: el reel empezará en la próxima corrida horaria.'
@@ -380,7 +381,7 @@ export async function POST(request: NextRequest) {
         const clave = await pedirAnalisis(db, entrada, cuenta, auth.agent.id)
         const est = await db.from('estudio_estado').select('valor,updated_at').eq('clave', 'estudio_local').maybeSingle()
         const v = (est.data?.valor || {}) as { estado?: string; capacidades?: string[] }
-        const vivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 180000 && v.estado !== 'apagado'
+        const vivo = estudioVivo(est.data?.updated_at, v)
         return NextResponse.json({ clave, aviso: !(v.capacidades || []).includes('viralidad') ? 'La medición del video todavía no está instalada en tu PC: queda en cola.' : vivo ? 'Tu PC lo mide en su turno (1 a 3 minutos).' : 'Tu PC está apagada: queda en cola.' })
       }
 
@@ -441,7 +442,7 @@ export async function POST(request: NextRequest) {
         // La PC anuncia en su latido qué sabe hacer (estudio_estado.estudio_local.valor.capacidades); hasta que diga «clipping», el pedido espera.
         const est = await db.from('estudio_estado').select('updated_at,valor').eq('clave', 'estudio_local').maybeSingle()
         const v = (est.data?.valor || {}) as { estado?: string; capacidades?: string[] }
-        const vivo = !!est.data?.updated_at && Date.now() - new Date(est.data.updated_at).getTime() < 180000 && v.estado !== 'apagado'
+        const vivo = estudioVivo(est.data?.updated_at, v)
         const aviso = !(v.capacidades || []).includes('clipping') ? 'El motor de clipping todavía no está instalado en tu PC: el pedido queda guardado y se hace cuando se instale.'
           : vivo ? 'Tu PC lo toma en su turno.' : 'Tu PC está apagada: el pedido espera en la cola hasta que la enciendas.'
         return NextResponse.json({ pieza: pedido, aviso })

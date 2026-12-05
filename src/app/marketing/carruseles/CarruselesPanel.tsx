@@ -18,6 +18,7 @@ import { FichaPieza } from '../animaciones/FichaPieza'
 import type { Semaforo } from '@/lib/semaforo-viral'
 import { lecturasCarrusel } from '@/lib/lecturas-carrusel'
 import { ChipViral, useResumenViral } from '../viralidad/ChipViral'
+import { BotonDescargar } from '@/components/marketing/BotonDescargar'
 
 const EN_PROCESO = ['por_generar', 'generando']
 interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string }
@@ -209,6 +210,7 @@ export function CarruselesPanel({ refresco, enviando = [] }: { refresco: number;
                 <ChipViral texto={viral[p.id]} />
                 <p className="line-clamp-3 text-xs font-medium leading-snug">{pr.tema}</p>
                 <button type="button" onClick={() => setFicha(p.id)} className="w-fit text-[11px] font-medium text-accent hover:underline">Ver ficha completa →</button>
+                <BotonDescargar urls={urls} nombre={pr.tema || 'carrusel'} />
                 {pr.rehacer_indicaciones && EN_PROCESO.includes(p.estado) && <p className="rounded-md bg-blue-50 p-2 text-[11px] text-blue-800">Rehaciéndose con: «{pr.rehacer_indicaciones}»</p>}
                 {p.estado === 'error_generacion' && <p className="rounded-md bg-red-50 p-2 text-[11px] text-red-700">{p.error_mensaje || 'No se pudo generar.'}</p>}
                 {p.caption && <p className="line-clamp-2 whitespace-pre-line text-[11px] text-text-muted">{p.caption}</p>}

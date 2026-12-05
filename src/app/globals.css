@@ -141,3 +141,9 @@ html, body {
   .pp-lava, .pp-texto-lava, .pp-texto-lima, .pp-cinta { animation: none; }
   .pp-foto .pp-marco { clip-path: none; transition: none; } .pp-foto img { transform: none; filter: none; transition: none; } .pp-foto .pp-rejilla, .pp-foto .pp-scan { display: none; }
 }
+
+/* Pipeline: arrastre de tarjetas con ratón, dedo y lápiz (components/pipeline/useArrastreTarjetas.ts) */
+.tarjeta-arrastrable { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.tarjeta-arrastrable a { -webkit-user-drag: none; }
+body.pipeline-arrastrando { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+body.pipeline-arrastrando * { cursor: grabbing !important; }

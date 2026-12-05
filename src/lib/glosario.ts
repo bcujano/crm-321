@@ -1638,6 +1638,20 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se administra en Academy → Facilitadores → Organizaciones, con su logo.',
     efecto: 'Su nombre y logo salen en la landing y en el certificado.',
   },
+  cierre_por_fecha: {
+    titulo: 'Cierre por fecha',
+    que_es: 'Un interruptor por curso: cuando está encendido y ya pasó la última fecha del curso, el sistema lo pasa solo a «cerrado».',
+    de_donde: 'Lo enciendes en cada curso (pestaña Datos). Usa las fechas de «Precios y fechas»: si el curso no tiene fechas cargadas, nunca se cierra solo.',
+    efecto: 'Un curso cerrado deja de vender: la landing muestra «cerrado» y no abre inscripciones nuevas. No se borra nada ni se tocan inscripciones o pagos ya hechos. Viene apagado.',
+    ejemplo: 'Taller con una sola fecha el 10 de diciembre: el 11 amanece cerrado y te llega un aviso en la campana.',
+  },
+  filtros_pipeline: {
+    titulo: 'Buscar y filtrar el Pipeline',
+    que_es: 'Reduce lo que ves en el tablero: buscas por nombre, teléfono o lo que pide, y filtras por asesor, fuente o etapa exacta.',
+    de_donde: 'Los datos son los de siempre de cada lead: su asesor, por dónde llegó (fuente) y en qué etapa está.',
+    efecto: 'Solo cambia la vista: no mueve a nadie de etapa ni borra nada, y puedes seguir arrastrando las tarjetas que ves. Se recuerda mientras tengas esta pestaña abierta.',
+    ejemplo: 'Filtras «Instagram» y «Negociación» para ver quién llegó por redes y ya está negociando.',
+  },
   nivel_admitido: {
     titulo: 'Nivel de IA que admite el curso',
     que_es: 'El máximo de «uso de IA» (de 0 a 100) que puede tener una persona para entrar al curso. Se mide con el diagnóstico de la landing.',
