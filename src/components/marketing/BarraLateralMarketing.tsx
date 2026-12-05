@@ -28,28 +28,29 @@ function useLeer<T>(leer: () => Promise<T>, cada: number): T | null | undefined 
   return d
 }
 
-function Seccion({ titulo, ayuda, detalle, children }: { titulo: string; ayuda: string; detalle: string; children: React.ReactNode }) {
+function Seccion({ titulo, ayuda, detalle, children, relleno }: { titulo: string; ayuda: string; detalle: string; children: React.ReactNode; relleno?: boolean }) {
   return (
-    <section className="min-w-0">
-      <div className="mb-1.5 flex items-center justify-between gap-2">
+    <section className={`flex min-w-0 flex-col ${relleno ? 'flex-1' : ''}`}>
+      <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted">{titulo} <Ayuda termino={ayuda} lado="izquierda" /></h3>
         <Link href={detalle} className="text-[11px] text-accent hover:underline">Ver todo</Link>
       </div>
-      <div className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1.5 [scrollbar-width:thin]">{children}</div>
+      <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-2">{children}</div>
     </section>
   )
 }
 
-function Carta({ href, titulo, children }: { href: string; titulo: string; children: React.ReactNode }) {
+/** Baldosa del bento: ocupa 1 o 2 columnas y se estira a lo alto de su fila. */
+function Carta({ href, titulo, ancho, children }: { href: string; titulo: string; ancho?: boolean; children: React.ReactNode }) {
   return (
-    <Link href={href} className="block w-[13.25rem] shrink-0 snap-start rounded-lg border border-border bg-white px-2.5 py-2 hover:border-accent">
-      <p className="text-[10px] uppercase tracking-wide text-text-muted">{titulo}</p>
-      {children}
+    <Link href={href} className={`flex min-w-0 flex-col gap-1.5 rounded-xl border border-border bg-white p-2.5 transition-colors hover:border-accent ${ancho ? 'col-span-2' : ''}`}>
+      <p className="text-[10px] font-medium uppercase tracking-wide text-text-muted">{titulo}</p>
+      <div className="min-w-0">{children}</div>
     </Link>
   )
 }
 
-function Contenido() {
+function Contenido({ fija }: { fija?: boolean }) {
   const m = useLeer(() => acaFetch<{ medidor: Medidor }>('/api/marketing/medidor-claude').then((r) => r.medidor), 60000)
   const e = useLeer(() => acaFetch<{ estado: Estudio }>('/api/marketing/estudio').then((r) => r.estado), 30000)
   const c = useLeer<Cola>(async () => {
@@ -64,12 +65,12 @@ function Contenido() {
   const pct = L?.pct ?? null
   const color = pct == null ? 'bg-gray-300' : pct >= 90 ? 'bg-red-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500'
   return (
-    <div className="grid gap-3">
-      <Seccion titulo="Plan de Claude" ayuda="medidor_claude" detalle="/marketing/plan-claude#uso-claude">
-        {m === undefined ? <Carta href="/marketing/plan-claude#uso-claude" titulo="Límite de 5 horas">{nada('Leyendo…')}</Carta>
-          : m === null ? <Carta href="/marketing/plan-claude#uso-claude" titulo="Límite de 5 horas">{nada('No se pudo leer el uso del plan.')}</Carta>
+    <div className={fija ? 'flex h-full flex-col gap-4' : 'grid gap-4 sm:grid-cols-3'}>
+      <Seccion titulo="Plan de Claude" ayuda="medidor_claude" detalle="/marketing/plan-claude#uso-claude" relleno>
+        {m === undefined ? <Carta href="/marketing/plan-claude#uso-claude" titulo="Límite de 5 horas" ancho>{nada('Leyendo…')}</Carta>
+          : m === null ? <Carta href="/marketing/plan-claude#uso-claude" titulo="Límite de 5 horas" ancho>{nada('No se pudo leer el uso del plan.')}</Carta>
           : (<>
-            <Carta href="/marketing/plan-claude#uso-claude" titulo="Límite de 5 horas">
+            <Carta href="/marketing/plan-claude#uso-claude" titulo="Límite de 5 horas" ancho>
               <p className="flex items-center gap-1 text-lg font-semibold text-text">{pct == null ? 'Sin dato' : `${pct} %`} <Ayuda termino="limite_5h_plan" lado="izquierda" /></p>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-alt"><div className={`h-full ${color}`} style={{ width: `${Math.min(100, pct ?? 0)}%` }} /></div>
               <p className="mt-1 text-[11px] text-text-muted">
@@ -89,35 +90,35 @@ function Contenido() {
               <p className="text-[11px] text-text-muted">{m.siete_dias.reels} reels · {m.siete_dias.carruseles} carruseles</p>
               <p className="text-[11px] text-text-muted">{m.siete_dias.corridas && !m.siete_dias.con_tokens ? 'tokens: sin dato' : `${tokensCorto(m.siete_dias.tokens)} tokens`}</p>
             </Carta>
-            <Carta href="/marketing/plan-claude#uso-claude" titulo="Con llave este mes">
+            <Carta href="/marketing/plan-claude#uso-claude" titulo="Con llave este mes" ancho>
               <p className="text-lg font-semibold text-text">{usd(m.api_mes.usd)}</p>
               <p className="text-[11px] text-text-muted">{m.api_mes.llamadas} llamada{m.api_mes.llamadas === 1 ? '' : 's'} a Claude por API</p>
             </Carta>
           </>)}
       </Seccion>
 
-      <Seccion titulo="Estudio" ayuda="estado_estudio" detalle="/marketing/plan-claude#estudio">
-        {e === undefined ? <Carta href="/marketing/plan-claude#estudio" titulo="Tu PC">{nada('Leyendo…')}</Carta>
-          : e === null ? <Carta href="/marketing/plan-claude#estudio" titulo="Tu PC">{nada('No se pudo leer el estudio.')}</Carta>
+      <Seccion titulo="Estudio" ayuda="estado_estudio" detalle="/marketing/plan-claude#estudio" relleno>
+        {e === undefined ? <Carta href="/marketing/plan-claude#estudio" titulo="Tu PC" ancho>{nada('Leyendo…')}</Carta>
+          : e === null ? <Carta href="/marketing/plan-claude#estudio" titulo="Tu PC" ancho>{nada('No se pudo leer el estudio.')}</Carta>
           : (<>
-            <Carta href="/marketing/plan-claude#estudio" titulo="Tu PC">
+            <Carta href="/marketing/plan-claude#estudio" titulo="Tu PC" ancho>
               <p className="text-sm font-semibold text-text">{pt(e.local.vivo)}{e.local.vivo ? (e.local.estado === 'trabajando' ? 'Trabajando' : 'Conectado') : 'Apagado'}</p>
               {nada(e.local.vivo ? 'Hace las piezas con tu plan de Claude, sin costo extra.' : 'Sin la PC, las piezas esperan o salen por la nube.')}
             </Carta>
-            <Carta href="/marketing/plan-claude#estudio" titulo="Nube y llaves">
+            <Carta href="/marketing/plan-claude#estudio" titulo="Nube y llaves" ancho>
               <p className="text-[11px] text-text-muted">{pt(e.llaves.anthropic)}Claude por API · {pt(e.llaves.openai)}OpenAI</p>
               <p className="text-[11px] text-text-muted">{pt(e.llaves.google)}Voz de Google · {pt(e.llaves.github)}Arranque en la nube</p>
             </Carta>
           </>)}
       </Seccion>
 
-      <Seccion titulo="Cola" ayuda="cola_estudio" detalle="/marketing/cola">
-        {c === undefined ? <Carta href="/marketing/cola" titulo="En cola">{nada('Leyendo…')}</Carta>
-          : c === null ? <Carta href="/marketing/cola" titulo="En cola">{nada('No se pudo leer la cola.')}</Carta>
+      <Seccion titulo="Cola" ayuda="cola_estudio" detalle="/marketing/cola" relleno>
+        {c === undefined ? <Carta href="/marketing/cola" titulo="En cola" ancho>{nada('Leyendo…')}</Carta>
+          : c === null ? <Carta href="/marketing/cola" titulo="En cola" ancho>{nada('No se pudo leer la cola.')}</Carta>
           : (<>
             <Carta href="/marketing/cola" titulo="En cola"><p className="text-lg font-semibold text-text">{c.enCola}</p>{nada(c.armando ? `Se está armando ${c.armando} ahora` : 'Esperando turno del estudio')}</Carta>
             <Carta href="/marketing/cola" titulo="Por aprobar"><p className="text-lg font-semibold text-text">{c.porAprobar}</p>{nada('Listas para que las revises')}</Carta>
-            <Carta href="/marketing/cola" titulo="Con error"><p className={`text-lg font-semibold ${c.conError ? 'text-red-600' : 'text-text'}`}>{c.conError}</p>{nada(c.conError ? 'Se pueden reponer a la cola' : 'Ninguna')}</Carta>
+            <Carta href="/marketing/cola" titulo="Con error" ancho><p className={`text-lg font-semibold ${c.conError ? 'text-red-600' : 'text-text'}`}>{c.conError}</p>{nada(c.conError ? 'Se pueden reponer a la cola' : 'Ninguna')}</Carta>
           </>)}
       </Seccion>
     </div>
@@ -131,7 +132,7 @@ export function ConBarraLateral({ children }: { children: React.ReactNode }) {
   return (
     <>
       <aside className="fixed right-0 top-0 z-30 hidden h-screen w-64 overflow-y-auto border-l border-border bg-surface p-3 xl:block" aria-label="Estudio, plan de Claude y cola">
-        <Contenido />
+        <Contenido fija />
       </aside>
       <div className="mb-4 xl:hidden"><Contenido /></div>
       {children}
