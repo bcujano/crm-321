@@ -7,7 +7,7 @@
 // corte por puntos suspensivos. Antes la tarjeta crecía o encogía según los datos que tuviera el lead
 // y en el tablero se veían tarjetas de alturas distintas en la misma fila, con textos desbordados.
 import { Lead, LeadStage, SERVICE_LABELS, STAGE_CONFIG, STAGE_ORDER } from '@/types'
-import { ArrowRightLeft, Phone } from 'lucide-react'
+import { ArrowRightLeft, MessageSquare, Phone } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import Link from 'next/link'
@@ -127,6 +127,12 @@ export function LeadCard({ lead, onMover }: { lead: Lead; onMover?: (stage: Lead
       </div>
     </Link>
     {onMover && <MoverA lead={lead} onMover={onMover} />}
+    {onMover && lead.telefono && (
+      <Link href={`/leads/${lead.id}?conversacion=1`} title="Ir a la conversación" aria-label={`Ir a la conversación con ${lead.nombre}`}
+        className="absolute right-1 bottom-1 flex h-9 w-9 sm:h-6 sm:w-6 items-center justify-center rounded-md text-text-muted hover:bg-surface-alt hover:text-accent">
+        <MessageSquare size={12} aria-hidden="true" />
+      </Link>
+    )}
     </div>
   )
 }

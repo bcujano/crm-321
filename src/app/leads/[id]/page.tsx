@@ -113,6 +113,14 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
     }
   }, [id, isAdmin])
 
+  // Llegar desde el Pipeline con «Conversación» (?conversacion=1) abre directo el chat del lead.
+  useEffect(() => {
+    if (!lead?.telefono || new URLSearchParams(window.location.search).get('conversacion') !== '1') return
+    setChatwootLoading(true)
+    getChatwootConversation(lead.telefono).then(setChatwootData).catch(() => {}).finally(() => { setChatwootLoading(false); setShowChatwoot(true) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lead?.id])
+
   // Un pago confirmado cambia la venta y la etapa del lead: se vuelve a leer la ficha.
   useEffect(() => {
     const recargar = () => fetchLead(id).then(({ lead, activities }) => { setLead(lead); setActivities(activities) }).catch(() => {})

@@ -10,14 +10,13 @@
 **Hecho (subido a `main`):**
 - **N12 · Descargar.** Botón «Descargar» en Reels, Carruseles, ficha de la pieza y detalle de pieza: un archivo tal cual, o varios (carrusel, reel con sus portadas) en un ZIP armado en el navegador (`lib/descarga.ts`, `lib/zip.ts`). Respaldo `GET /api/marketing/descargar` solo para direcciones del almacenamiento de la empresa (R2 y Supabase, `lib/descarga-permitida.ts`).
 - **N14 · «Estudio encendido» con una sola regla.** `lib/marketing/estudio-vivo.ts`: señal de hace menos de 2 min y no cerrado a propósito. Reemplaza los 5 sitios que tenían 3 min cada uno. El aviso por WhatsApp a dirección sigue esperando 30 min.
-- **N4 · Cierre por fecha (APAGADO por defecto).** Interruptor por curso en Datos («Cierre por fecha»). Cron diario `/api/cron/cerrar-cursos` (06:30 UTC): pasa a «cerrado» los cursos publicados que lo encendieron y cuyas fechas ya pasaron; avisa en la campana. Sin fechas nunca cierra; no toca inscripciones ni pagos. Se apaga todo con «cierre_cursos» en Automatizaciones. Ojo: cuando entren las cuotas (N1) habrá que decidir qué pasa con quien debe cuotas de un curso cerrado.
+- **N4 · Cierre por fecha: RETIRADO** (Byron marcó «No aplicar»; se quitó el cron, el interruptor y la regla).
 - **N5 · Pipeline.** Se mantienen las 8 etapas. Arrastre con ratón, dedo (mantener 0,35 s) y lápiz, desplazamiento automático en los bordes, «Mover a…» en cada tarjeta, buscador y filtros (asesor —solo Dirección—, fuente, etapa exacta; solo cambian la vista). Nunca se suelta una tarjeta en «Cerrado ✓»: pide abrir la ficha y registrar el monto. Mover una tarjeta SÍ cambia la secuencia de seguimiento (decisión de Byron), mirando el historial del lead (`lib/secuencia-historial.ts`): si se le escribió hace menos de 3 días, nada sale antes de que pasen; si lleva más de 30 días sin contacto, arranca con reactivación.
 
 **Verificado:** tsc, 987 pruebas, `next build`, `revisar-repo`. No probado a mano en el navegador: el arrastre con dedo y el ZIP deben mirarse en producción.
 
 ### Para dirección
 - Probar en producción: arrastrar una tarjeta con el dedo y descargar un carrusel (ZIP).
-- Decidir si algún curso enciende «Cierre por fecha» (viene apagado).
 
 ## 2026-12-05 · Fábricas solo con el plan Claude (`FABRICAS_SOLO_PLAN`, postpro-321 `c9ce7b5`)
 **LEER si** tocas el motor, Railway o `render.yml`. Orden de Byron: las fábricas no usan las API por ahora; se reactiva más adelante.

@@ -1638,13 +1638,6 @@ export const GLOSARIO: Record<string, Termino> = {
     de_donde: 'Se administra en Academy → Facilitadores → Organizaciones, con su logo.',
     efecto: 'Su nombre y logo salen en la landing y en el certificado.',
   },
-  cierre_por_fecha: {
-    titulo: 'Cierre por fecha',
-    que_es: 'Un interruptor por curso: cuando está encendido y ya pasó la última fecha del curso, el sistema lo pasa solo a «cerrado».',
-    de_donde: 'Lo enciendes en cada curso (pestaña Datos). Usa las fechas de «Precios y fechas»: si el curso no tiene fechas cargadas, nunca se cierra solo.',
-    efecto: 'Un curso cerrado deja de vender: la landing muestra «cerrado» y no abre inscripciones nuevas. No se borra nada ni se tocan inscripciones o pagos ya hechos. Viene apagado.',
-    ejemplo: 'Taller con una sola fecha el 10 de diciembre: el 11 amanece cerrado y te llega un aviso en la campana.',
-  },
   filtros_pipeline: {
     titulo: 'Buscar y filtrar el Pipeline',
     que_es: 'Reduce lo que ves en el tablero: buscas por nombre, teléfono o lo que pide, y filtras por asesor, fuente o etapa exacta.',
