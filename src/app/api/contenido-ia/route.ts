@@ -10,7 +10,7 @@ import { motivoPalabra } from '@/lib/marketing/palabra-matriz'
 import { dmConEnlace, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
-import { moverEnCola, MOVIMIENTOS_COLA, type MovimientoCola, type PiezaEnCola } from '@/lib/marketing/cola'
+import { moverEnCola, ordenarCola, MOVIMIENTOS_COLA, type MovimientoCola, type PiezaEnCola } from '@/lib/marketing/cola'
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { entregableDeRecurso, listarRecursos, resolverRecurso } from '@/lib/marketing/recursos'
 import { aplicarMarca, fichaPorCuenta, fichasDeMarca, puedeSalirPor, reglasDe } from '@/lib/marketing/marcas'
@@ -692,6 +692,47 @@ export async function POST(request: NextRequest) {
         if (!data?.length) return NextResponse.json({ error: 'Esta pieza ya no se puede borrar' }, { status: 409 })
         await registrarEvento(db, body.id, 'cancelada', { borrada: true, estaba: pz.estado }, { id: auth.agent.id })
         return NextResponse.json({ ok: true })
+      }
+
+      case 'cola_lote': {
+        // Acciones en lote sobre la cola (2026-12-05): pausar, reanudar, mandar primero o quitar varias piezas que todavía no empezaron.
+        // Hasta 100 por vez y solo piezas que siguen «por generar» (lo que ya se está haciendo no se toca).
+        const mov = String(body.mov || '')
+        if (!['pausar', 'reanudar', 'primero', 'borrar'].includes(mov)) return NextResponse.json({ error: 'Acción de lote desconocida' }, { status: 400 })
+        const ids: string[] = Array.isArray(body.ids) ? body.ids.filter((x: unknown): x is string => typeof x === 'string' && /^[0-9a-f-]{36}$/.test(x)).slice(0, 100) : []
+        if (!ids.length) return NextResponse.json({ error: 'No hay piezas elegidas' }, { status: 400 })
+        const { data: cola, error: eCola } = await db.from('publicaciones_programadas').select('id,created_at,fecha_programada,parametros')
+          .eq('estado', 'por_generar').order('created_at', { ascending: true }).limit(300)
+        if (eCola) throw eCola
+        const filas = (cola || []) as (PiezaEnCola & { parametros: Record<string, unknown> | null })[]
+        const elegidas = filas.filter((f) => ids.includes(f.id))
+        if (!elegidas.length) return NextResponse.json({ error: 'Esas piezas ya no están en cola: puede que el estudio ya las esté haciendo' }, { status: 409 })
+        let cambiadas = 0
+        if (mov === 'primero') {
+          const orden = ordenarCola(filas)
+          const nuevo = [...orden.filter((f) => ids.includes(f.id)), ...orden.filter((f) => !ids.includes(f.id))]
+          for (const [k, f] of nuevo.entries()) {
+            if (Number(f.parametros?.orden_cola) === k + 1) continue
+            const { error } = await db.from('publicaciones_programadas').update({ parametros: { ...(f.parametros || {}), orden_cola: k + 1 }, updated_at: ahora }).eq('id', f.id).eq('estado', 'por_generar')
+            if (error) throw error
+            cambiadas++; await new Promise((r) => setTimeout(r, 30))
+          }
+        } else {
+          for (const f of elegidas) {
+            let cambio: Record<string, unknown>
+            if (mov === 'borrar') cambio = { estado: 'cancelado', updated_at: ahora, parametros: { ...(f.parametros || {}), borrada: { at: ahora, por: auth.agent.id, estaba: 'por_generar' } } }
+            else {
+              const par: Record<string, unknown> = { ...(f.parametros || {}), en_pausa: mov === 'pausar' }
+              if (mov === 'reanudar') delete par.en_pausa
+              cambio = { parametros: par, updated_at: ahora }
+            }
+            const { data, error } = await db.from('publicaciones_programadas').update(cambio).eq('id', f.id).eq('estado', 'por_generar').select('id')
+            if (error) throw error
+            if (data?.length) { cambiadas++; await registrarEvento(db, f.id, mov === 'borrar' ? 'cancelada' : 'editada', mov === 'borrar' ? { borrada: true, estaba: 'por_generar' } : { campos: ['en_pausa'], en_pausa: mov === 'pausar' }, { id: auth.agent.id }) }
+            await new Promise((r) => setTimeout(r, 30))
+          }
+        }
+        return NextResponse.json({ ok: true, cambiadas })
       }
 
       case 'reponer_errores': {

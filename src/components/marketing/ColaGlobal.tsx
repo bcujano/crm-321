@@ -36,6 +36,7 @@ export function ColaGlobal() {
   const [marcas, setMarcas] = useState<Record<string, string>>({})
   const [ocupado, setOcupado] = useState('')
   const [conError, setConError] = useState(0)
+  const [sel, setSel] = useState<Set<string>>(new Set())
   const cargar = useCallback(async () => {
     try {
       const d = await fetchContenidoIA(new Date(Date.now() - 20 * 86400e3).toISOString(), new Date(Date.now() + 30 * 86400e3).toISOString())
@@ -63,6 +64,19 @@ export function ColaGlobal() {
   async function quitar(id: string) {
     setOcupado(id + 'quitar')
     try { await accionContenidoIA('borrar', { id }); toast.success('Quitada de la cola'); await cargar() } catch (e) { toast.error((e as Error).message) }
+    setOcupado('')
+  }
+  const alternar = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  async function lote(mov: 'pausar' | 'reanudar' | 'primero' | 'borrar') {
+    const ids = [...sel].filter((id) => cola.some((p) => p.id === id))
+    if (!ids.length) return
+    if (mov === 'borrar' && !confirm(`¿Quitar ${ids.length} pieza${ids.length === 1 ? '' : 's'} de la cola? Se cancelan y salen de todas las listas.`)) return
+    setOcupado('lote')
+    try {
+      const r = await accionContenidoIA<{ cambiadas: number }>('cola_lote', { ids, mov })
+      toast.success(`${r.cambiadas} pieza${r.cambiadas === 1 ? '' : 's'}: ${{ pausar: 'en pausa', reanudar: 'reanudadas', primero: 'al principio de la cola', borrar: 'quitadas' }[mov]}`)
+      setSel(new Set()); await cargar()
+    } catch (e) { toast.error((e as Error).message) }
     setOcupado('')
   }
   async function reponer() {
@@ -93,6 +107,7 @@ export function ColaGlobal() {
     const pct = i === null ? avancePieza(progreso, gen?.progreso_at) : null
     return (
       <li key={p.id} className={`flex min-w-0 flex-wrap items-center gap-2 rounded-lg border px-2 py-1.5 text-xs ${i === null ? 'border-accent/40 bg-accent/5' : pausa ? 'border-amber-300 bg-amber-50/60' : 'border-border'}`}>
+        {i !== null && <input type="checkbox" className="h-4 w-4 shrink-0" checked={sel.has(p.id)} onChange={() => alternar(p.id)} aria-label="Elegir esta pieza" />}
         <span className="w-6 shrink-0 text-center font-semibold text-text-muted">{i === null ? <Loader2 size={14} className="mx-auto animate-spin text-accent" /> : i + 1}</span>
         <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent">{origenDePieza(p)}</span>
         <span className="shrink-0 rounded-full bg-surface-alt px-2 py-0.5 text-[11px]">{TIPO[p.tipo] || p.tipo}</span>
@@ -117,6 +132,20 @@ export function ColaGlobal() {
     <details open={ahora.length > 0 || cola.length <= 4} className="min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-surface p-3">
       <summary className="cursor-pointer text-sm font-semibold">Cola del estudio · {ahora.length ? `${ahora.length} haciéndose` : ''}{ahora.length && cola.length ? ' · ' : ''}{cola.length ? `${cola.length} esperando` : ''}{conError ? `${ahora.length || cola.length ? ' · ' : ''}${conError} con error` : ''} <Ayuda termino="cola_estudio" />
         <span className="ml-2 text-xs font-normal text-text-muted">El estudio las hace de arriba hacia abajo.</span></summary>
+      {cola.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          <label className="inline-flex items-center gap-1.5"><input type="checkbox" className="h-4 w-4" checked={sel.size > 0 && cola.every((p) => sel.has(p.id))}
+            onChange={(e) => setSel(e.target.checked ? new Set(cola.map((p) => p.id)) : new Set())} /> Elegir todas</label>
+          {sel.size > 0 && <>
+            <span className="font-medium">{sel.size} elegida{sel.size === 1 ? '' : 's'}</span>
+            <button type="button" className={boton} disabled={!!ocupado} onClick={() => void lote('primero')}><ChevronsUp size={13} /> Primero</button>
+            <button type="button" className={boton} disabled={!!ocupado} onClick={() => void lote('pausar')}><Pause size={13} /> Pausar</button>
+            <button type="button" className={boton} disabled={!!ocupado} onClick={() => void lote('reanudar')}><Play size={13} /> Reanudar</button>
+            <button type="button" className={`${boton} text-red-600`} disabled={!!ocupado} onClick={() => void lote('borrar')}><Trash2 size={13} /> Quitar</button>
+            <button type="button" className={boton} onClick={() => setSel(new Set())}>Limpiar</button>
+          </>}
+        </div>
+      )}
       <ol className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5">{ahora.map((p) => fila(p, null))}{cola.map((p, i) => fila(p, i))}</ol>
       {cola.length > 0 && !ahora.length && <button type="button" onClick={() => void empezar()} className="mt-2 inline-flex items-center gap-1 rounded-lg border border-accent/40 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent/10"><Play size={12} /> Empezar ahora</button>}
       {conError > 0 && (
