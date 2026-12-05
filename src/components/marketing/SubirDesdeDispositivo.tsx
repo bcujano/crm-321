@@ -4,7 +4,7 @@
 import { useRef, useState } from 'react'
 import { Loader2, Upload } from 'lucide-react'
 import { toast } from '@/lib/toast'
-import { pesoLegible, subirArchivo, type ArchivoSubido } from '@/lib/marketing/subir-archivo'
+import { ErrorSubida, pesoLegible, subirArchivo, type ArchivoSubido } from '@/lib/marketing/subir-archivo'
 
 export function SubirDesdeDispositivo({ accept = 'video/*', texto = 'Subir desde este dispositivo', alSubir, deshabilitado }: {
   accept?: string; texto?: string; alSubir: (a: ArchivoSubido) => void; deshabilitado?: boolean
@@ -15,7 +15,7 @@ export function SubirDesdeDispositivo({ accept = 'video/*', texto = 'Subir desde
     if (!f) return
     setPct(0)
     try { alSubir(await subirArchivo(f, setPct)); toast.success(`Subido: ${f.name} (${pesoLegible(f.size)})`) }
-    catch (e) { toast.error((e as Error).message) }
+    catch (e) { if (e instanceof ErrorSubida) toast.errorTal(e.message); else toast.error((e as Error).message) }
     setPct(null)
     if (ref.current) ref.current.value = ''
   }

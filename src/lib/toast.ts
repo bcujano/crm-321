@@ -32,6 +32,8 @@ export const toast = {
   success: (message: string) => emit('success', message),
   // Todo aviso de error dice qué tipo de error es si viene de un servicio (crédito, límite del plan, llave…): lib/errores-ia.ts
   error: (message: string) => emit('error', explicarError(message)),
+  /** Error ya explicado con palabras del usuario: no se le agrega la clasificación de servicio (llave, crédito…). */
+  errorTal: (message: string) => emit('error', message),
   warning: (message: string) => emit('warning', message),
   info: (message: string) => emit('info', message),
   /** Internal: called by <Toaster> component to register the listener */

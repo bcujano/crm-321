@@ -117,7 +117,9 @@ export async function POST(request: NextRequest) {
       // Diagnóstico de la subida directa a R2 (2026-12-05): desde el servidor, sin CORS de por medio, se prueba (1) que la firma sirve (un PUT de
       // 1 byte) y (2) qué contesta R2 a la pregunta previa del navegador (OPTIONS con el origen del CRM). Así se sabe si falla la firma o el CORS.
       if (!r2Configurado()) return NextResponse.json({ ok: false, causa: 'sin_r2', detalle: 'R2 no está configurado en el servidor del CRM' })
-      const origen = new URL(request.url).origin
+      // El origen es el de la página que sube (el dominio del CRM), no el del servidor: Vercel ve su dirección interna *.vercel.app
+      const pedido = String(b.origen || '')
+      const origen = /^https?:\/\/[^/\s]+$/.test(pedido) ? pedido : new URL(request.url).origin
       const f = firmarSubidaR2(BUCKET, 'estudio/pruebas/subida.txt', 300)
       const put = await fetch(f.url_subida, { method: 'PUT', body: 'x', headers: { 'Content-Type': 'text/plain' }, signal: AbortSignal.timeout(20000) }).catch((e) => e as Error)
       const pre = await fetch(f.url_subida, { method: 'OPTIONS', headers: { Origin: origen, 'Access-Control-Request-Method': 'PUT', 'Access-Control-Request-Headers': 'content-type' }, signal: AbortSignal.timeout(20000) }).catch((e) => e as Error)
