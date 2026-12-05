@@ -10,6 +10,88 @@
 
 ---
 
+## 2026-12-05 — TRASPASO PARA LA SESIÓN NUEVA DE DIRECCIÓN: lo hecho, cómo trabajar con Byron y lo que sigue (LEER ENTERO ANTES DE HACER NADA)
+> Escrito por la sesión «DIRECTOR EJECUTIVO» (`local_9f45e1a6-33ad-4dca-860a-4420b839101c`) al cerrar. Byron: «necesito que sepa todo y entienda
+> todo para continuar y avanzar». Todo lo de abajo está comprobado el 4 y 5-dic; lo que no, lo dice. Regla C: ninguna cifra sin su origen.
+
+### 1. Quién es Byron y cómo se trabaja con él (no negociable)
+- **Tiene TDAH.** Formato: tarjetas, tablas cortas, semáforo (🔴 hoy · 🟡 decidir · 🟢 sin apuro), títulos de 6 palabras, **máximo 3 decisiones por mensaje**
+  con tu recomendación; contesta por número. Lotes, no goteo: las sesiones te escriben a ti, tú le llevas un resumen «corto pero completo».
+  Primero responde lo que preguntó. Memoria: `byron-formato-visual-corto`, `byron-habla-solo-con-direccion`.
+- **Byron decide, tú no.** No ejecutas nada del sistema sin su «dale»; das órdenes por HANDOFF + SendMessage. Lo interno y reversible sigue con lo
+  recomendado; **todo lo que llega a clientes, Meta o dinero espera su «dale»** (anuncios, plantillas, mensajes, pagos).
+- **Antes de pasarle un dato, compruébalo.** Dos errores míos: el 22-nov le dije «OpenAI sin crédito» (falso: eran las plantillas de WhatsApp
+  pausadas por Meta) y el 4-dic «Meta caído, reconecta» (falso: la llave de producción es válida; el error era de una copia local vieja).
+- **Regla 12 de CLAUDE.md:** ninguna sesión le pregunta a Byron; todas escriben «Para dirección» en su HANDOFF y te mandan mensaje. Registras sus
+  decisiones en **Dirección → Decisiones** (`POST /api/direccion/decisiones/registrar`, Bearer = `SUPABASE_SERVICE_ROLE_KEY` de `.env.local`; JSON en UTF-8
+  con `--data-binary`). Él las contesta con Sí / No / Después en **Hoy** (carrusel) o en `/direccion/decisiones`; tú las lees en `estudio_estado`
+  (`clave like 'decision:%'`, `valor` = numero, titulo, contexto, urgencia, recomendacion, sesion, handoff, estado, nota, detalle).
+  «Preguntar» del tablero usa Haiku con herramientas de lectura (≈ US$ 0,0004 por respuesta); la lectura cada 60 s no usa IA (costo $0).
+- **Otras reglas de Byron vigentes:** nada a clientes ni a Meta sin su «dale» · llaves nunca al chat, repo ni a un agente · n8n: respaldo primero
+  · lo ajeno no se toca · migraciones solo con `node scripts/nuevo-sql.mjs` · nada de git destructivo · preguntar antes de gastar en servicios
+  de pago · siempre en español, nunca inventar números · no iniciar sesión en Instagram por él · mensajes a nombre de Byron, su «dale» cada vez.
+  Agentes: se presentan «Soy el asistente IA de {marca}» (nunca «soy una IA» seco). Marca: «321» se dice «tres dos uno».
+- **No uses subsesiones si él no las pide** («hazlo tú todo»). Las que existen están en «Directorio» (§6).
+
+### 2. Qué se hizo (22-nov → 5-dic), comprobado
+| Área | Resultado |
+|---|---|
+| **Matriz «Líneas y ofertas»** | Una sola matriz en el sistema (Marketing → Líneas y ofertas): marca → líneas (público, peso %, encuesta) → ofertas (`marketing_recursos` con `linea_id`) + mezcla. `sql/116` pegada (la corrió Byron). Regla: **una palabra = un regalo = una línea = una marca**. Lectura: `lineasYOfertas()` en `src/lib/marketing/lineas-ofertas.ts`. 16 líneas activas, todas con ≥1 oferta aprobada; sin avisos (palabra-unica, 23-nov). |
+| **Palabras clave sin cruces** | Retiradas SOCIO (se cruzaba), KIT en Byron, SISTEMA en AiUDA, OBRA en 321, TERRENO como principal. Cola limpiada (44 canceladas, con respaldo en `C:\dev\respaldos-crm`). Control de palabras encendido en la fábrica. |
+| **Regalos nuevos** | RETORNO, RENTA, PRESUPUESTO, PREGUNTAS (páginas 200). **Ebook GUIA** «Tu negocio con IA en 7 días»: 47 págs., 5 regalos con QR (ASISTENTE, MADRUGADA, FICHAS, CLIENTES, DIAGNOSTICO), oferta GUIA aprobada (decisión #23). |
+| **Registro del QR del ebook** | Arreglado y en producción: el lead entra «Nuevo», la ficha dice «Ebook GUIA → regalo X», la landing del curso sale prellenada. **Academy no guardaba inscripciones desde el 21-oct** (disparador de la 063): arreglado con `sql/118` + `117` (pegadas, comprobadas). Quedan 2 personas de Academy (21 y 29-oct) sin seguimiento: escribirles espera «dale». |
+| **Tablero de decisiones** | En Hoy (carrusel por urgencia, Sí/No/Después, Preguntar) y en `/direccion/decisiones`. Decisiones 1–29 creadas; ver §3. |
+| **Pautas aprobadas** | AiUDA R-ZV8U DIAGNOSTICO $3/día 1→8-dic (tope $21) y aportantes PROYECTO+SOCIO $2/día 24-nov→1-dic (**tope $14 en total**, no $28). Las leyó ADS en vivo el 23-nov; **desde el 4-dic nadie puede leer Meta** (§4). |
+| **Black Friday** | Byron: NO a anuncios y NO a WhatsApp («ya murió»). Los 2 anuncios de Le Paysage se quedan («Déjalos así»). La tarea del 28-nov que los pausaba se dejó correr (ya pasó). Cierre BF: $11,32 · 28 conversaciones · 1 lead calificado · 0 ventas. |
+| **Precio CRM IA Básico (#14)** | $3.500 + **$150**/mes + IVA, ya en `catalogo_aiuda` (fila CRM_BASICO) y en `/api/publico/precios`. (La «Licencia en tu infraestructura» sigue en $250/mes: es otro producto.) |
+| **Otros** | #9 agente de privados AiUDA+Byron: Sí (falta encender `redes_privados_marcas`, §5). #12 Google AI Studio: ver nota 24-nov (Sí). #22 Supabase a Free: **No**. #13 comisión: ver #27. |
+
+### 3. Decisiones: estado al 5-dic (leído de `estudio_estado` el 4-dic noche)
+- **Contestadas:** #1 Después · #2 Después · #3 No · #4 No · #5 Sí · #6 hecho · #9 Sí · #12 Después (luego Sí el 24-nov) · #14 Sí 150 · #22 No · #23 hecho · #24 Sí · #25 hecho · #26 Sí · #28 hecho (no aplica).
+- **Abiertas 🟡:** **#27** monto comisión de aliados (Comercial recomienda **3 % del contrato firmado, sin IVA, en dos mitades: al pagar el 50 % y al pagar el 30 %**; ojo: el 24-nov Byron dijo «IVA incluido», aclarar con Comercial cuál manda) · **#7** mezcla de intenciones (rec. Sí) · **#8** aportantes: privado de 4 reels + reel OBRA AP2-11B + frase del fideicomiso (rec. Sí si la frase es legalmente exacta) · **#10** reel AUDIOS (rec. rehacerlo) · **#11** rutinas cierran con informe (rec. Sí).
+- **Abiertas 🟢 sin apuro:** #15 Supabase de VIP Laundry/Creator · #16 Instagram a mano · #17 Referencias/Estilo/Marca · #18 WhatsApp de AiUDA (pago y nombre) · #19 video largo para clipping · #20 Kit (rec. dejarlo así) · #21 tope de la nube.
+- **Registradas por otras sesiones:** #29 «Pagar saldo pendiente de Meta» ($2,05, cuenta 321 Arquitectura; Byron dijo que **ya encendió los anuncios**: confirmar que se pagó) · #30 CONTENIDO: con qué corre la fábrica (Byron: **plan Claude, la API se recarga «más adelante»**; queda resuelta de hecho).
+- **Por registrar (yo no alcancé, ver §5):** cambio del webhook de WhatsApp de 321, 🔴.
+
+### 4. 🔴 Lo grave y abierto AHORA (5-dic)
+1. **Supabase `crm-321` no responde.** Comprobado el 5-dic: `…supabase.co/rest/v1` y `/auth/v1/health` devuelven **522 (timeout de Cloudflare, 20 s)**, repetido 2 veces; el CRM (Vercel) sí abre pero sin datos; `status.supabase.com` dice «All Systems Operational» (su última actualización es del 24-nov), así que es del proyecto, no global. ADS ya lo vio ese día («la base no respondió»). Causas posibles, **sin confirmar**: proyecto pausado, disco/IO agotado (plan gratis, regla H; ya pasó el 27-sep) o mantenimiento. Qué hacer: Infraestructura (`local_c86caaf7-ec11-4727-a575-b6a6cd68049f`) abre el panel de Supabase (proyecto `ouvbfijqyzhqnbsddbxr`) y dice el estado real; si está pausado, **Byron lo reanuda** (o dirección le dice el botón). Mientras no responda: nadie escribe en la base, no hay leads, ni tablero, ni agente. Después de que vuelva: releer las decisiones antes de actuar.
+2. **El WhatsApp de 321 no recibe desde el 27-nov 11:52 UTC** (informe de SEGUIMIENTO, 4-dic 23:45): el número +593 96 397 0078 no tiene webhook propio y usa el de la app «N8N - Medic House», que apunta a **otro Chatwoot**. Arreglo propuesto: POST a la Graph API sobre el número `937260122807094` con webhook propio hacia `https://chatwoot-production-8564.up.railway.app/webhooks/whatsapp/+593963970078` (verify_token del inbox 1), sin tocar la app de Medic House. Es un cambio de configuración en Meta: **pedir el «dale» de Byron (rec. Sí, urgente)** y registrarlo en Decisiones. Mientras tanto todo WhatsApp de 321 se pierde, justo cuando Byron encendió los anuncios.
+3. **Nadie puede leer Meta** (ADS, 4 y 5-dic: «no Meta ad account is connected»): sin gasto, sin conversaciones, sin pausa automática. AiUDA R-ZV8U corre hasta el 8-dic (techo $21 por fechas y tope). Informe del 30-nov, cierre de aportantes (1-dic) y revisión de AiUDA, sin hacer. **Ojo:** Infraestructura comprobó que `META_PAGE_ACCESS_TOKEN` de producción es válido (usuario del sistema «N8N iA 321 Soluciones Inmo», sin vencimiento); lo que no tiene es el conector de anuncios de esa sesión. Pedir a Byron que vincule la cuenta `146375004761568` (AiUDA) y `6202275859821282` (321 Arquitectura) al conector, o que ADS lea con la llave del CRM por ruta interna.
+4. **Anuncios de 321:** cuenta «321 Arquitectura» con saldo pendiente de $2,05 (tarjeta *9002) desde el 27-nov; Byron dijo que los **encendió el 4-dic**. Verificar con ADS que corren y que los leads llegan con `anuncio_id`/`ctwa_clid` (hasta el 4-dic, **0 leads de anuncio desde el 24-nov**).
+5. **Agente de IA:** Anthropic (400 sin saldo) y OpenAI (429) caídas; **Gemini funciona** (llave GOOGLE_AI_API_KEY). El CRM ya cae a Gemini: `gemini-3.1-flash-lite` primero y `flash-latest` de respaldo (commit 50e8ab50; antes tardaba 15–20 s y daba la respuesta genérica corta). Camino sin recarga = Gemini gratis. Cuando Byron recargue Anthropic, Claude vuelve a ir primero solo. Instagram sí recibe (n8n «Redes · Respuestas multimarca» con ejecuciones hasta el 4-dic 20:09).
+6. **Fábricas de contenido:** habían parado por un error de código (`_medir` inexistente en `motor/agente.py`, commit 6427aa5; 34 piezas en error) y por el plan Claude desconectado. CONTENIDO lo arregló (postpro ff3807b), pasó el texto al plan (ebc7dec), reinició el estudio **una vez** el 4-dic 23:42 UTC y la primera pieza real (c9505cac) salió «por aprobar». 23 vencidas reprogramadas del 5 al 15-dic, sin aprobar. Infraestructura reactivó el Motor de Contenido IA de n8n el 5-dic (`Kl0fYMqT2vCYB8Kv`, cada 10 min a `postpro.321archlab.com/api/motor/procesar`). Interruptor `FABRICAS_SOLO_PLAN` (postpro `c9ce7b5`): las fábricas solo usan el plan. **Pendiente de Byron:** pegar `ESTUDIO_CLAUDE_TOKEN` (de `C:\dev\postpro-321\.env.local`) en Railway → postpro → Variables y como secreto de GitHub de `postpro-321`; sin él la nube no toma piezas (el estudio de la PC sí trabaja).
+7. **Seguimientos retenidos** (≈102 de 321 + los del lunes 23): intactos; las plantillas de WhatsApp siguen pausadas por el saldo de Meta. Nada sale sin su «dale». Bolívar Sánchez (US$ 200.000): «para después».
+
+### 5. Lo que hay que hacer (en este orden)
+1. 🔴 Supabase: que Infraestructura diga el estado real y Byron lo reanude si está pausado. Todo lo demás depende de esto.
+2. 🔴 Registrar en Decisiones y pedir el «dale» del webhook de WhatsApp de 321 (§4.2). Orden ya entendida por SEGUIMIENTO (`local_cb3e17de-652a-4633-9441-e7de6f18036f`); **no se ha hecho** nada en Meta.
+3. 🔴 Que Byron conecte Meta a ADS (§4.3) y ADS haga: cierre de aportantes (1-dic), control de AiUDA, informe del 30-nov. Regla del corte de aportantes: si no hubo conversaciones de aportante, **no renovar y cambiar el ángulo** (Byron aún no lo decidió; hoy 0 leads con anuncio en el CRM).
+4. 🟡 SEGUIMIENTO terminó su cupo con pendientes de limpieza: borrar 3 leads de prueba (tags `ig:prueba-diag-{321,aiuda,byron}-0412`), archivar flujos n8n `nCqDVKBGuKOTitTZ` e `icOvpH9y3DmSRGvF` y la tabla `vQ7Tx1NyCjP4nksY`, **encender `redes_privados_marcas`** (decisión #9 ya aprobada) y **escribir su sección en `docs/handoff/agente-whatsapp.md`** (no la escribió). Reasignar a otra sesión o pedírselo cuando vuelva a tener cupo. (n8n: respaldo primero.)
+5. 🟡 Llevar a Byron en un lote (máx. 3): #27 comisión, #8 aportantes, #7 mezcla; las #10 y #11 con recomendación por defecto. Confirmar con Comercial IVA incluido vs sin IVA.
+6. 🟡 Pegar token del plan en Railway/GitHub (§4.6) y, cuando haya dinero, recargar las API y pegar las 5 llaves de R2 (postpro).
+7. 🟡 Que CONTENIDO decida con Byron: privado de DIAGNÓSTICO de R-VRRZ («Invalid message id», sin sesión de privados) y las 23 vencidas (rec. reprogramadas, nunca en bloque).
+8. 🟢 Clips y reels de SpaceX (crédito a ConquerAI, palabra DIAGNOSTICO/ASISTENTE): clipping-yapping rehizo los 10 clips con el motor arreglado (pedido 874ce426) y hay 5 reels en cola; revisar cuando salgan antes de aprobar. Los 7 clips malos de la primera tanda se cancelan al salir la nueva.
+9. 🟢 Metas: **$20.000 al 19-feb-2027**; hoy 0 ventas con monto y 0 cobros pagados (plan-estrategico.md, 19-nov; sin dato más nuevo). Revisión de los lunes con Plan estratégico.
+
+### 6. Directorio de sesiones (SendMessage `to` = id) y dónde leer cada cosa
+| Sesión | Id | Su HANDOFF |
+|---|---|---|
+| DIRECTOR EJECUTIVO (esta, se retira) | `local_9f45e1a6-33ad-4dca-860a-4420b839101c` | `direccion-general.md` |
+| ADS (madre) / Anuncios AiUDA | `local_d50b4b1f-c8a4-4a9b-8001-de555fe588f4` / `local_966ced0b-ea46-4492-8e4d-3ef52d1d6814` | `anuncios.md`, `anuncios-aiuda.md` |
+| CONTENIDO (marketing, fábricas, estudio) | `local_da0fa639-9a92-46b6-9b9f-5e4e8abca8af` | `marketing.md`, `marketing-estrategia-contenido.md` |
+| SEGUIMIENTO, AGENTE Y CITAS | `local_cb3e17de-652a-4633-9441-e7de6f18036f` | `agente-whatsapp.md` |
+| COMERCIAL 321 | `local_d45bd85f-df33-40d7-b6bc-32f5cce1c321` | `comercial.md` |
+| SERVIDORES 321 (Infraestructura) | `local_c86caaf7-ec11-4727-a575-b6a6cd68049f` | `infraestructura.md` |
+| Plan estratégico | `local_668f5b4f-1338-4adf-838f-68835c137199` | `plan-estrategico.md` |
+| Clipping y yapping | `local_7c89caaa-a285-4b37-8eb6-c9f4164edfe9` | `marketing.md` |
+| Palabra clave única / Ebook GUIA | `local_257a6c61-756f-48fc-82b6-e70bd721060e` / `local_44ce0142-51c0-4e8c-a773-27e853c172a8` | `marketing.md` |
+| Revisión de redes (4 marcas), Copiloto, Radar, Guardados, lectura de anuncios | rutinas programadas del plan Claude (si se suspende el plan, se apagan; el CRM ya reemplaza al copiloto y la lectura) | — |
+- **Cómo mirar el estado vivo:** scripts de solo lectura con la llave de servicio de `C:/dev/crm-321/.env.local` (REST de Supabase): `decision:%` en `estudio_estado`, `estudio_local` (latido del estudio), `ia_uso` (qué motor de IA se usó), `publicaciones_programadas` (cola y errores), `leads` / `academy_leads` / `lead_activities`.
+- **Qué pasa si Byron deja de pagar el plan de Claude:** se apagan las sesiones y las rutinas; siguen el CRM, n8n, los agentes (API de pago por uso, hoy Gemini) y el estudio (con tope de la nube US$ 50). Hoy el plan SÍ está conectado a las fábricas, por orden de Byron.
+- Tu worktree: `C:\dev\crm-321\.claude\worktrees\direccion-general` (rama `claude/direccion-general`); sube a `main` con `git pull --rebase origin main`.
+
+---
+
 ## 2026-11-24 — Dirección retoma: estado vigente y lo que sigue abierto (leído de los HANDOFF de las áreas hasta el 24-nov)
 > Esta sesión (cloud) no tiene llave de Supabase: **no leí Dirección → Decisiones en vivo**. Lo de abajo sale solo de los HANDOFF; antes
 > de llevarle algo a Byron hay que cruzarlo con esa pantalla. No ejecuto nada; solo ordeno y propongo.
