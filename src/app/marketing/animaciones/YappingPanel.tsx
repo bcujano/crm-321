@@ -3,7 +3,9 @@
 // Yapping: hablar a cámara con puntos, no con guion (docs/50-clipping-y-yapping.md §3 y §5.3). Tema escrito o nota de voz → 3 ganchos y
 // 3–5 puntos → teleprompter en el celular → la toma en Drive «Material 321/Yapping» → tu PC corta silencios y muletillas y la deja por aprobar.
 import { useEffect, useRef, useState } from 'react'
-import { Loader2, Mic, MonitorPlay, Square, Wand2 } from 'lucide-react'
+import { Loader2, Mic, MonitorPlay, Square, Wand2, X } from 'lucide-react'
+import { SubirDesdeDispositivo } from '@/components/marketing/SubirDesdeDispositivo'
+import { pesoLegible, type ArchivoSubido } from '@/lib/marketing/subir-archivo'
 import Ayuda from '@/components/Ayuda'
 import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
@@ -27,6 +29,7 @@ export function YappingPanel({ creado }: { creado: () => void }) {
   const [guiones, setGuiones] = useState<Guion[]>([])
   const [abierto, setAbierto] = useState('')
   const [archivo, setArchivo] = useState('')
+  const [subido, setSubido] = useState<ArchivoSubido | null>(null)
   const [gancho, setGancho] = useState('')
   const cargar = () => accionContenidoIA<{ guiones: Guion[] }>('yapping_lista').then((d) => setGuiones(d.guiones)).catch(() => undefined)
   useEffect(() => { accionContenidoIA<{ cuentas: Opcion[] }>('clipping_opciones').then((d) => setOpciones(d.cuentas)).catch((e) => toast.error((e as Error).message)); cargar() }, [])
@@ -64,8 +67,8 @@ export function YappingPanel({ creado }: { creado: () => void }) {
   async function editar(g: Guion) {
     setOcupado(true)
     try {
-      const r = await accionContenidoIA<{ aviso: string }>('yapping_editar', { id: g.id, archivo: archivo.trim(), gancho: gancho || g.contenido.ganchos[0] })
-      toast.success(`Toma en cola. ${r.aviso}`); setArchivo(''); creado()
+      const r = await accionContenidoIA<{ aviso: string }>('yapping_editar', { id: g.id, archivo: subido ? { tipo: 'subido', url: subido.url, archivo: subido.nombre } : archivo.trim(), gancho: gancho || g.contenido.ganchos[0] })
+      toast.success(`Toma en cola. ${r.aviso}`); setArchivo(''); setSubido(null); creado()
     } catch (e) { toast.error((e as Error).message) }
     setOcupado(false)
   }
@@ -113,9 +116,11 @@ export function YappingPanel({ creado }: { creado: () => void }) {
                   <a href={`/marketing/yapping/${g.id}?gancho=${encodeURIComponent(gancho)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-accent px-3 py-1.5 text-accent"><MonitorPlay size={13} /> Abrir el teleprompter</a>
                 </div>
                 <div className="grid gap-1 rounded-lg bg-surface-alt/60 p-2">
-                  <span className="font-medium">¿Ya lo grabaste? Deja la toma en {CARPETA_YAPPING} y escribe su nombre:</span>
-                  <div className="flex flex-wrap gap-2"><input className={`${campo} max-w-xs`} value={archivo} onChange={(e) => setArchivo(e.target.value)} placeholder="IMG_1234.MOV" />
-                    <button type="button" disabled={ocupado || !archivo.trim()} onClick={() => editar(g)} className="rounded-lg bg-primary px-3 py-2 text-white disabled:opacity-50">Editar la toma</button></div>
+                  <span className="font-medium">¿Ya lo grabaste? Sube la toma desde este dispositivo o escribe el nombre del archivo que dejaste en {CARPETA_YAPPING}:</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {subido ? <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5"><b className="truncate">{subido.nombre}</b><span className="text-text-muted">· {pesoLegible(subido.bytes)}</span><button type="button" onClick={() => setSubido(null)} aria-label="Quitar la toma"><X size={13} /></button></span>
+                      : <><SubirDesdeDispositivo alSubir={setSubido} /><input className={`${campo} max-w-xs`} value={archivo} onChange={(e) => setArchivo(e.target.value)} placeholder="IMG_1234.MOV" aria-label="Nombre del archivo en Drive" /></>}
+                    <button type="button" disabled={ocupado || (!archivo.trim() && !subido)} onClick={() => editar(g)} className="rounded-lg bg-primary px-3 py-2 text-white disabled:opacity-50">Editar la toma</button></div>
                 </div>
               </div>}
             </div>

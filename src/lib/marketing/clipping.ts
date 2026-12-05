@@ -3,6 +3,7 @@
 // CRITERIOS_CLIP y deja cada clip «por aprobar» en Reels. Investigación y fuentes: docs/50-clipping-y-yapping.md.
 // Regla C: ningún número lo pone un modelo. El modelo solo responde sí/no con la cita; el puntaje es la cuenta de criterios cumplidos
 // (puntajeClip), sin pesos porque ninguna fuente justifica dar más peso a uno que a otro.
+import { esDireccionNuestra } from '@/lib/direccion-nuestra'
 import type { FichaMarca } from '@/lib/marketing/marcas'
 import type { PalabraDestino } from '@/lib/marketing/produccion-continua'
 import type { MatrizMarca } from '@/lib/marketing/lineas-ofertas'
@@ -64,10 +65,18 @@ export function puntajeClip(resultados: ResultadoCriterio[] | null | undefined) 
   return { cumplidos: evaluados.filter((r) => r.cumple === true).length, evaluables: evaluados.length, total: CRITERIOS_CLIP.length }
 }
 
-export type FuenteVideo = { tipo: 'youtube'; id: string; url: string } | { tipo: 'drive'; archivo: string }
+export type FuenteVideo = { tipo: 'youtube'; id: string; url: string } | { tipo: 'drive'; archivo: string } | { tipo: 'subido'; url: string; archivo: string }
 
 /** El enlace de YouTube o el nombre del archivo dejado en la carpeta de Drive. Nada más se acepta. */
 export function fuenteDeVideo(entrada: unknown): FuenteVideo | { error: string } {
+  // Un video subido desde el celular o la PC (2026-12-05): ya está en nuestro almacenamiento y el estudio lo baja de ahí.
+  if (entrada && typeof entrada === 'object' && (entrada as { tipo?: string }).tipo === 'subido') {
+    const x = entrada as { url?: unknown; archivo?: unknown }
+    const url = String(x.url || ''), archivo = String(x.archivo || '').replace(/[\\/]/g, '_').slice(0, 200)
+    if (!esDireccionNuestra(url)) return { error: 'El archivo subido no es válido: vuelve a subirlo' }
+    if (!/\.(mp4|mov|m4v|mkv|webm)$/i.test(archivo)) return { error: 'El archivo tiene que ser un video (.mp4, .mov, .m4v, .mkv o .webm)' }
+    return { tipo: 'subido', url, archivo }
+  }
   const t = String(entrada || '').trim()
   if (!t) return { error: 'Pega el enlace de YouTube o escribe el nombre del archivo que dejaste en la carpeta de Drive' }
   if (/^https?:\/\//i.test(t)) {

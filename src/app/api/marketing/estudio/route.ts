@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
-import { subirR2 } from '@/lib/r2'
+import { firmarSubidaR2, r2Configurado, subirR2 } from '@/lib/r2'
 import { destinoDe, limpiarConfiguracion, limpiarDestino, marcasDeContenido, textoConfiguracion, type ConfiguracionEstilo } from '@/lib/marketing/destino-referencia'
 
 export const maxDuration = 300
@@ -16,6 +16,7 @@ const MIMES: Record<string, string> = {
   'video/mp4': 'video', 'video/quicktime': 'video', 'video/webm': 'video', 'audio/mpeg': 'audio', 'audio/wav': 'audio', 'audio/x-wav': 'audio', 'font/ttf': 'fuente', 'font/otf': 'fuente', 'application/octet-stream': 'archivo',
 }
 const MAX_BYTES = 50 * 1024 * 1024
+const MAX_BYTES_R2 = 2 * 1024 * 1024 * 1024
 const LARGO_INDICACIONES = 16000   // la configuración profunda del estilo entra completa en el encargo de la PC (2026-11-19)
 const nombreSeguro = (n: string) => n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(-80) || 'archivo'
 
@@ -100,8 +101,14 @@ export async function POST(request: NextRequest) {
       // Subida DIRECTA del navegador al almacenamiento (fotos, videos, logos, música, fuentes; HEIC incluido: el agente lo convierte)
       const mime = String(b.mime || 'application/octet-stream')
       if (!MIMES[mime]) return NextResponse.json({ error: 'Formato no permitido. Usa imagen (PNG, JPG, WEBP, HEIC, SVG), video (MP4, MOV, WEBM), audio (MP3, WAV) o fuente (TTF, OTF).' }, { status: 400 })
-      if (Number(b.bytes) > MAX_BYTES) return NextResponse.json({ error: 'El archivo pesa más de 50 MB. Comprímelo antes de subirlo.' }, { status: 413 })
       const path = `estudio/archivos/${Date.now()}-${randomBytes(3).toString('hex')}-${nombreSeguro(String(b.nombre || 'archivo'))}`
+      if (Number(b.bytes) > MAX_BYTES) {
+        // Más de 50 MB (un video largo, una toma del celular): directo a R2 con una dirección firmada, sin pasar por el servidor ni por el Storage gratis
+        if (!r2Configurado()) return NextResponse.json({ error: 'El archivo pesa más de 50 MB. Comprímelo antes de subirlo.' }, { status: 413 })
+        if (Number(b.bytes) > MAX_BYTES_R2) return NextResponse.json({ error: 'El archivo pesa más de 2 GB. Recórtalo o comprímelo antes de subirlo.' }, { status: 413 })
+        const f = firmarSubidaR2(BUCKET, path)
+        return NextResponse.json({ modo: 'r2', path, url_subida: f.url_subida, url_publica: f.url_publica, clase: MIMES[mime] })
+      }
       const { data, error } = await db.storage.from(BUCKET).createSignedUploadUrl(path)
       if (error || !data) return NextResponse.json({ error: error?.message || 'No se pudo preparar la subida' }, { status: 500 })
       return NextResponse.json({ path, token: data.token, bucket: BUCKET, url_publica: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, clase: MIMES[mime] })

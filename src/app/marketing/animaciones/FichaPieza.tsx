@@ -110,7 +110,7 @@ export function FichaPieza({ id, cerrar }: { id: string; cerrar: () => void }) {
               <dl>
                 <Fila k="Video largo">{par.fuente_video ? (par.fuente_video.tipo === 'youtube'
                   ? <><a href={par.fuente_video.url} target="_blank" rel="noreferrer" className="text-accent underline">{par.fuente_video.titulo || par.fuente_video.url}</a>{par.fuente_video.canal ? ` · canal ${par.fuente_video.canal}` : ''}{par.fuente_video.canal_propio ? ' (canal de la marca)' : ''}</>
-                  : `Archivo «${par.fuente_video.archivo}» de la carpeta ${par.fuente_video.carpeta || 'Material 321/Clipping'}`) : null}</Fila>
+                  : par.fuente_video.tipo === 'subido' ? `Archivo «${par.fuente_video.archivo}» subido desde el dispositivo` : `Archivo «${par.fuente_video.archivo}» de la carpeta ${par.fuente_video.carpeta || 'Material 321/Clipping'}`) : null}</Fila>
                 <Fila k="Derechos">{par.derechos?.declarado_por ? <>{`${quien(par.derechos.declarado_por)} confirmó que el video es propio o con permiso · ${fecha(par.derechos.cuando)}`} <Ayuda termino="video_propio" /></> : null}</Fila>
                 <Fila k="Clips pedidos">{par.origen === 'largo' ? `${par.clips} clips de ${par.duracion_clip?.min ?? 15} a ${par.duracion_clip?.max ?? 90} s · cierran con ${par.palabra_clave} (${par.destino})` : null}</Fila>
                 <Fila k="La pidió">{`${quien(p.created_by)} · ${fecha(p.created_at)}`}</Fila>

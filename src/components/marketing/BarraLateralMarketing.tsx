@@ -27,7 +27,7 @@ interface DatosMedidor { medidor: Medidor; corridas7d: Corrida[]; proveedores_me
 const DETALLE_PLAN = '/marketing/plan-claude#uso-claude'
 const DETALLE_ESTUDIO = '/marketing/plan-claude#estudio'
 const DETALLE_COLA = '/marketing/animaciones#cola'
-const TIPO: Record<string, string> = { reel: 'Reel', carrusel: 'Carrusel', post: 'Post', story: 'Historia' }
+const TIPO: Record<string, string> = { reel: 'Reel', carrusel: 'Carrusel', post: 'Imagen', imagen: 'Imagen', story: 'Historia' }
 const usd = (x: number) => `US$ ${x.toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const plural = (n: number, a: string, b: string) => `${n} ${n === 1 ? a : b}`
 
@@ -223,11 +223,9 @@ function ListaCola({ lista, fija }: { lista: ItemCola[]; fija?: boolean }) {
                   <div className="flex items-center gap-1.5">
                     <span className={`w-4 shrink-0 text-right ${i.haciendose ? 'text-accent' : 'text-text-muted'}`}>{i.haciendose ? '▶' : pos + 1}</span>
                     <span className="rounded bg-white px-1 font-mono text-[10px] font-semibold text-text" title="Código de la pieza">{i.codigo}</span>
-                    <span className="truncate text-text-muted">{TIPO[i.tipo] || i.tipo} · {i.origen}</span>
-                    {i.nube && <span className="shrink-0 rounded-full bg-amber-100 px-1.5 text-[10px] font-medium text-amber-800" title="Esta pieza espera a la nube; tu PC no la toma">Nube</span>}
+                    <span className="truncate text-text">{TIPO[i.tipo] || i.tipo}</span><span className="truncate text-text-muted">· {i.origen}{i.pausa ? ' · en pausa' : ''}</span>
                   </div>
-                  <p className="mt-0.5 truncate pl-5 text-text" title={i.tema}>{i.tema}{i.pausa ? ' · en pausa' : ''}</p>
-                  {!i.haciendose && (
+                                    {!i.haciendose && (
                     <div className="mt-1 flex gap-1 pl-5">
                       <button type="button" className={btn} disabled={ocupado || pos === 0} onClick={() => void hacer(i.id, 'primero')} title="Mandar primero" aria-label="Mandar primero"><ChevronsUp size={12} /></button>
                       <button type="button" className={btn} disabled={ocupado || pos === 0} onClick={() => void hacer(i.id, 'subir')} title="Subir" aria-label="Subir un lugar"><ArrowUp size={12} /></button>

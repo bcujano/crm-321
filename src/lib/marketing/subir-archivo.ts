@@ -1,0 +1,39 @@
+// Subir un archivo desde el dispositivo (celular, PC, tableta) al almacenamiento del CRM (dueño, 2026-12-05: «en clipping, yapping… ahora solo recibe urls»).
+// Hasta 50 MB va directo al Storage; más grande (un video largo, una toma del celular) va directo a R2 con una dirección firmada, hasta 2 GB.
+// Nada pasa por el servidor del CRM: solo se pide la firma. Devuelve la dirección pública que el estudio usa para bajarlo.
+import { acaFetch } from '@/lib/academy/cliente'
+import { supabase } from '@/lib/supabase'
+
+export interface ArchivoSubido { url: string; nombre: string; clase: string; bytes: number }
+interface Firma { modo?: 'r2'; path: string; token?: string; bucket?: string; url_subida?: string; url_publica: string; clase: string }
+
+const MIME_POR_EXTENSION: Record<string, string> = { mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/mp4', webm: 'video/webm', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif' }
+/** El tipo del archivo: el que dice el navegador o, si viene vacío (pasa con .mov y .heic en algunos equipos), el de su extensión. */
+export const mimeDe = (f: File) => f.type || MIME_POR_EXTENSION[f.name.split('.').pop()?.toLowerCase() || ''] || 'application/octet-stream'
+
+function putConProgreso(url: string, f: File, mime: string, alProgreso?: (pct: number) => void): Promise<void> {
+  return new Promise((ok, mal) => {
+    const x = new XMLHttpRequest()
+    x.open('PUT', url)
+    x.setRequestHeader('Content-Type', mime)
+    x.upload.onprogress = (e) => { if (e.lengthComputable) alProgreso?.(Math.round((e.loaded / e.total) * 100)) }
+    x.onload = () => (x.status >= 200 && x.status < 300 ? ok() : mal(new Error(`El almacenamiento respondió ${x.status}`)))
+    x.onerror = () => mal(new Error('No se pudo subir el archivo grande. Revisa tu conexión; si pasa siempre, falta permitir las subidas desde el CRM en el almacenamiento R2 (CORS).'))
+    x.send(f)
+  })
+}
+
+export async function subirArchivo(f: File, alProgreso?: (pct: number) => void): Promise<ArchivoSubido> {
+  const mime = mimeDe(f)
+  const firma = await acaFetch<Firma>('/api/marketing/estudio', { body: { accion: 'firmar', nombre: f.name, mime, bytes: f.size } })
+  if (firma.modo === 'r2' && firma.url_subida) await putConProgreso(firma.url_subida, f, mime, alProgreso)
+  else {
+    alProgreso?.(5)
+    const { error } = await supabase.storage.from(firma.bucket!).uploadToSignedUrl(firma.path, firma.token!, f, { contentType: mime })
+    if (error) throw new Error(error.message)
+    alProgreso?.(100)
+  }
+  return { url: firma.url_publica, nombre: f.name, clase: firma.clase, bytes: f.size }
+}
+
+export const pesoLegible = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`)

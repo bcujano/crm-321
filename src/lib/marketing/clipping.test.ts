@@ -82,3 +82,13 @@ describe('parametrosClipping', () => {
     expect('parametros' in nada && nada.parametros.clips).toBe(CLIPS_POR_DEFECTO)
   })
 })
+
+describe('video subido desde el dispositivo', () => {
+  it('acepta solo direcciones de nuestro almacenamiento y videos', () => {
+    process.env.R2_PUBLIC_URL = 'https://pub.ejemplo.dev'
+    expect(fuenteDeVideo({ tipo: 'subido', url: 'https://pub.ejemplo.dev/ai-generated-ads/estudio/archivos/1-a-charla.mp4', archivo: 'charla.mp4' }))
+      .toEqual({ tipo: 'subido', url: 'https://pub.ejemplo.dev/ai-generated-ads/estudio/archivos/1-a-charla.mp4', archivo: 'charla.mp4' })
+    expect('error' in fuenteDeVideo({ tipo: 'subido', url: 'https://otro.com/charla.mp4', archivo: 'charla.mp4' })).toBe(true)
+    expect('error' in fuenteDeVideo({ tipo: 'subido', url: 'https://pub.ejemplo.dev/x/foto.jpg', archivo: 'foto.jpg' })).toBe(true)
+  })
+})

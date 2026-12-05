@@ -35,3 +35,21 @@ export async function subirR2(bucket: string, ruta: string, datos: Buffer, tipo:
   if (h.status !== 200) throw new Error(`R2 no sirve ${publica} después de subirlo (${h.status})`)
   return publica
 }
+
+/** Dirección para que el NAVEGADOR suba un archivo grande directo a R2 (PUT firmado, vale `expira` segundos) y la dirección pública que tendrá.
+ *  El archivo no pasa por el servidor (Vercel limita el cuerpo a 4,5 MB). Requiere que el bucket permita PUT desde el dominio del CRM (CORS). */
+export function firmarSubidaR2(bucket: string, ruta: string, expira = 3600, ahoraMs = Date.now()): { url_subida: string; url_publica: string } {
+  if (!r2Configurado()) throw new Error('R2 no está configurado en el servidor')
+  const e = process.env as Record<string, string>
+  const endpoint = e.R2_ENDPOINT.replace(/\/$/, ''), llave = `${bucket}/${ruta.replace(/^\//, '')}`
+  const camino = `/${e.R2_BUCKET}/${codificar(llave)}`
+  const ahora = new Date(ahoraMs).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), fecha = ahora.slice(0, 8)
+  const alcance = `${fecha}/auto/s3/aws4_request`, host = new URL(endpoint).host
+  const q: Record<string, string> = { 'X-Amz-Algorithm': 'AWS4-HMAC-SHA256', 'X-Amz-Credential': `${e.R2_ACCESS_KEY_ID}/${alcance}`, 'X-Amz-Date': ahora, 'X-Amz-Expires': String(expira), 'X-Amz-SignedHeaders': 'host' }
+  const consulta = Object.keys(q).sort().map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(q[k])}`).join('&')
+  const canonica = ['PUT', camino, consulta, `host:${host}\n`, 'host', 'UNSIGNED-PAYLOAD'].join('\n')
+  const texto = ['AWS4-HMAC-SHA256', ahora, alcance, sha(canonica)].join('\n')
+  const k = hmac(hmac(hmac(hmac(`AWS4${e.R2_SECRET_ACCESS_KEY}`, fecha), 'auto'), 's3'), 'aws4_request')
+  const firma = createHmac('sha256', k).update(texto).digest('hex')
+  return { url_subida: `${endpoint}${camino}?${consulta}&X-Amz-Signature=${firma}`, url_publica: `${e.R2_PUBLIC_URL.replace(/\/$/, '')}/${codificar(llave)}` }
+}

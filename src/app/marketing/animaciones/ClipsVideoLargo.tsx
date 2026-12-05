@@ -3,7 +3,9 @@
 // Clips de un video largo (Byron, 2026-11-19). Pegas el enlace de YouTube o dejas el archivo en la carpeta de Drive; tu PC lo transcribe, elige
 // los mejores tramos con criterios que tienen fuente (docs/50-clipping-y-yapping.md) y deja cada clip «por aprobar» en Reels.
 import { useEffect, useState } from 'react'
-import { Loader2, Scissors } from 'lucide-react'
+import { Loader2, Scissors, X } from 'lucide-react'
+import { SubirDesdeDispositivo } from '@/components/marketing/SubirDesdeDispositivo'
+import { pesoLegible, type ArchivoSubido } from '@/lib/marketing/subir-archivo'
 import Ayuda from '@/components/Ayuda'
 import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
@@ -16,6 +18,7 @@ export function ClipsVideoLargo({ creado }: { creado: () => void }) {
   const [opciones, setOpciones] = useState<Opcion[]>([])
   const [cuenta, setCuenta] = useState('')
   const [fuente, setFuente] = useState('')
+  const [subido, setSubido] = useState<ArchivoSubido | null>(null)
   const [clips, setClips] = useState(CLIPS_POR_DEFECTO)
   const [palabra, setPalabra] = useState('')
   const [derechos, setDerechos] = useState(false)
@@ -28,20 +31,30 @@ export function ClipsVideoLargo({ creado }: { creado: () => void }) {
   async function pedir() {
     setOcupado(true)
     try {
-      const r = await accionContenidoIA<{ aviso?: string }>('crear_clipping', { cuenta_ig: cuenta, fuente: fuente.trim(), clips, palabra, derechos })
+      const r = await accionContenidoIA<{ aviso?: string }>('crear_clipping', { cuenta_ig: cuenta, fuente: subido ? { tipo: 'subido', url: subido.url, archivo: subido.nombre } : fuente.trim(), clips, palabra, derechos })
       toast.success(`Pedido en cola. ${r.aviso || ''}`.trim())
-      setFuente(''); setDerechos(false); creado()
+      setFuente(''); setSubido(null); setDerechos(false); creado()
     } catch (e) { toast.error((e as Error).message) }
     setOcupado(false)
   }
 
   return (
     <div className="grid gap-3">
-      <p className="text-xs text-text-muted">Pega el enlace de un video tuyo en YouTube o deja el archivo en la carpeta <b>{CARPETA_CLIPPING}</b> de tu Drive y escribe su nombre. Tu PC lo transcribe, elige los tramos que mejor se sostienen solos (de {DURACION_CLIP.min} a {DURACION_CLIP.max} s), los pasa a vertical con subtítulos y los deja «Por aprobar» en Reels. Cada clip dice por qué se eligió. <Ayuda termino="clipping" /></p>
+      <p className="text-xs text-text-muted">Sube un video tuyo desde tu celular o tu PC, pega su enlace de YouTube o deja el archivo en la carpeta <b>{CARPETA_CLIPPING}</b> de tu Drive y escribe su nombre. Tu PC lo transcribe, elige los tramos que mejor se sostienen solos (de {DURACION_CLIP.min} a {DURACION_CLIP.max} s), los pasa a vertical con subtítulos y los deja «Por aprobar» en Reels. Cada clip dice por qué se eligió. <Ayuda termino="clipping" /></p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block sm:col-span-2"><span className="mb-1 block text-xs font-medium text-text-muted">Video largo</span>
-          <input className={campo} value={fuente} onChange={(e) => setFuente(e.target.value)} maxLength={300} placeholder="https://www.youtube.com/watch?v=…  o  Charla constructores.mp4" />
-          <span className="mt-0.5 block text-[11px] text-text-muted">{fuente.trim() ? (esEnlace ? 'Enlace de YouTube: público o «no listado».' : `Archivo dentro de ${CARPETA_CLIPPING}.`) : 'Solo videos tuyos o de la marca.'}</span></label>
+        <div className="block sm:col-span-2"><span className="mb-1 block text-xs font-medium text-text-muted">Video largo</span>
+          {subido ? (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm">
+              <span className="min-w-0 truncate"><b>{subido.nombre}</b> <span className="text-text-muted">· {pesoLegible(subido.bytes)} · subido desde este dispositivo</span></span>
+              <button type="button" onClick={() => setSubido(null)} aria-label="Quitar el archivo" className="shrink-0 rounded p-1 hover:bg-white"><X size={14} /></button>
+            </div>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+              <input className={campo} value={fuente} onChange={(e) => setFuente(e.target.value)} maxLength={300} aria-label="Enlace de YouTube o nombre del archivo en Drive" placeholder="https://www.youtube.com/watch?v=…  o  Charla constructores.mp4" />
+              <SubirDesdeDispositivo alSubir={setSubido} />
+            </div>
+          )}
+          <span className="mt-0.5 block text-[11px] text-text-muted">{subido ? 'Se usa el archivo que subiste.' : fuente.trim() ? (esEnlace ? 'Enlace de YouTube: público o «no listado».' : `Archivo dentro de ${CARPETA_CLIPPING}.`) : 'Sube el video desde tu celular o tu PC, pega un enlace de YouTube o escribe el nombre del archivo de Drive. Solo videos tuyos o de la marca.'}</span></div>
         <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">Cuenta donde salen los clips</span>
           <select className={campo} value={cuenta} onChange={(e) => setCuenta(e.target.value)}>
             <option value="">Elige la cuenta</option>
@@ -71,7 +84,7 @@ export function ClipsVideoLargo({ creado }: { creado: () => void }) {
         <p className="font-medium">Costo por un video de 1 hora: menos de US$ 0,50 <Ayuda termino="costo_clipping" /></p>
         <p className="mt-1 text-text-muted">La transcripción se hace en tu PC (sin costo) y la lectura de cada tramo, por API. El costo real queda en la ficha de cada clip.</p>
       </div>
-      <div><button type="button" onClick={pedir} disabled={ocupado || !fuente.trim() || !cuenta || !palabra || !derechos}
+      <div><button type="button" onClick={pedir} disabled={ocupado || (!fuente.trim() && !subido) || !cuenta || !palabra || !derechos}
         className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">{ocupado ? <Loader2 size={15} className="animate-spin" /> : <Scissors size={15} />} Pedir clips</button></div>
       <p className="text-[11px] text-text-muted">Nada se publica solo: cada clip queda «Por aprobar» y tú decides.</p>
     </div>

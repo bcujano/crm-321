@@ -310,7 +310,7 @@ export async function POST(request: NextRequest) {
         if (!g) return NextResponse.json({ error: 'No encuentro esos puntos' }, { status: 404 })
         const c = g.contenido as { cuenta_ig: string; palabra: string; destino: string; ganchos: string[]; puntos: string[]; cierre: string; situacion: string }
         const fuente = fuenteDeVideo(body.archivo)
-        if ('error' in fuente || fuente.tipo !== 'drive') return NextResponse.json({ error: 'Escribe el nombre del archivo que dejaste en la carpeta Material 321/Yapping de tu Drive' }, { status: 400 })
+        if ('error' in fuente || fuente.tipo === 'youtube') return NextResponse.json({ error: 'error' in fuente && fuente.error.startsWith('El archivo') ? fuente.error : 'Sube la toma desde tu dispositivo o escribe el nombre del archivo que dejaste en la carpeta Material 321/Yapping de tu Drive' }, { status: 400 })
         const gancho = typeof body.gancho === 'string' && c.ganchos.includes(body.gancho) ? body.gancho : c.ganchos[0] || c.situacion
         const parametros: Record<string, unknown> = { origen: 'yapping', motor: 'yapping', motor_imagen: 'yapping', solo_local: true, aprobacion_manual: true, herramienta: 'animaciones',
           tema: gancho, fuente_video: { ...fuente, carpeta: CARPETA_YAPPING }, guion_id: g.id, guion: { gancho, puntos: c.puntos, cierre: c.cierre },
