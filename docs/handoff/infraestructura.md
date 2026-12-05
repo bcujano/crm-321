@@ -5,6 +5,11 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-12-05 · Motor de Contenido IA (n8n `Kl0fYMqT2vCYB8Kv`) REACTIVADO (orden de Byron: «plan y APIs ready… 1, 2, 3 sí»)
+Dirección lo había apagado el 26-nov (sin saldo). Vuelve a llamar cada 10 min a `postpro.321archlab.com/api/motor/procesar` (la nube). Ojo: con `FABRICAS_SOLO_PLAN`,
+sin `ESTUDIO_CLAUDE_TOKEN` en Railway la nube no toma piezas (esperan sin error). El estudio de la PC trabaja aparte, sin n8n.
+**Para dirección:** confirmar que el token del plan está pegado en Railway (postpro → Variables) y en GitHub de `postpro-321`.
+
 ## 2026-12-05 · Ola 1 de lo traído de montestechec (N12, N14, N4, N5)
 
 **Hecho (subido a `main`):**
