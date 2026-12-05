@@ -1,5 +1,6 @@
 // Comisión de cada aliado, calculada con datos del CRM (regla C: nada estimado; si falta el dato, se dice).
-//  · Contrato firmado = la cotización ACEPTADA más reciente del cliente (su total ya trae el IVA; la comisión es sobre el total con IVA).
+//  · Contrato firmado = la cotización ACEPTADA más reciente del cliente. La comisión es el 3 % del COSTO DEL PROYECTO (subtotal sin IVA de esa
+//    cotización) y ese 3 % ya incluye el IVA del pago al aliado (Byron, 2026-12-05). El total con IVA solo sirve para medir cuánto ha pagado el cliente.
 //  · Lo que pagó el cliente = sus cobros pagados en el CRM (sin reembolsados).
 //  · Cada mitad se puede pagar cuando el cliente lleva pagado, en total, el porcentaje del contrato que dice el programa
 //    (50 % de inicio; 50 + 30 = 80 %). Sin inicio no hay comisión.
@@ -8,7 +9,7 @@ import programa from '@/data/aliados-programa.json'
 
 export interface AliadoFila { id: string; nombre: string; empresa: string | null; tipo: string; telefono: string; email: string | null; estado: string; created_at: string }
 export interface LeadReferido { id: string; nombre: string | null; stage: string; aliado_id: string; aliado_at: string | null; created_at: string; es_prueba?: boolean | null }
-export interface ContratoLead { lead_id: string; numero: string; total: number | null; fecha: string }
+export interface ContratoLead { lead_id: string; numero: string; total: number | null; subtotal?: number | null; fecha: string }
 export interface PagoLead { lead_id: string; monto: number }
 
 export interface Mitad { monto: number | null; habilitada: boolean; requisito: string }
@@ -33,7 +34,8 @@ export function calcularReferido(l: LeadReferido, contratos: ContratoLead[], pag
   const c = contratos.filter((x) => x.lead_id === l.id && Number(x.total) > 0).sort((a, b) => b.fecha.localeCompare(a.fecha))[0]
   const pagado = r2(pagos.filter((p) => p.lead_id === l.id).reduce((s, p) => s + (Number(p.monto) || 0), 0))
   const contrato = c ? r2(Number(c.total)) : null
-  const comision = contrato != null ? r2(contrato * programa.comision_pct / 100) : null
+  const costo = c && Number(c.subtotal) > 0 ? r2(Number(c.subtotal)) : null
+  const comision = costo != null ? r2(costo * programa.comision_pct / 100) : null
   const pagadoPct = contrato ? Math.round((pagado / contrato) * 1000) / 10 : null
   const mitades: Mitad[] = programa.pagos.map((p) => ({
     monto: comision != null ? r2(comision * p.parte_pct / 100) : null,
@@ -43,7 +45,7 @@ export function calcularReferido(l: LeadReferido, contratos: ContratoLead[], pag
   const listas = mitades.filter((m) => m.habilitada).length
   return {
     leadId: l.id, nombre: l.nombre || 'Sin nombre', etapa: l.stage, registrado: l.aliado_at || l.created_at,
-    contrato, contratoOrigen: c ? `Cotización ${c.numero} aceptada (total con IVA)` : 'Sin dato: el cliente no tiene una cotización aceptada en el CRM',
+    contrato, contratoOrigen: c ? `Cotización ${c.numero} aceptada (total con IVA). Comisión sobre el costo del proyecto sin IVA: ${costo != null ? '$' + costo.toFixed(2) : 'sin dato'}` : 'Sin dato: el cliente no tiene una cotización aceptada en el CRM',
     pagado, pagadoPct, comision, mitades,
     estado: contrato == null ? 'sin_contrato' : listas === 0 ? 'esperando_inicio' : listas < mitades.length ? 'primera' : 'completa',
   }

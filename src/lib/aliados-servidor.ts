@@ -20,9 +20,9 @@ export async function cargarAliados(db: Db) {
       db.from('cobros').select('lead_id,monto').in('lead_id', t).eq('estado', 'pagado'),
     ])
     for (const x of c.data || []) {
-      let total: number | null = null
-      try { total = totalesOpcion(opcionRecomendada(x as unknown as Cotizacion), x as unknown as Cotizacion).total || null } catch { total = null }
-      contratos.push({ lead_id: x.lead_id, numero: x.numero, total: total || Number(x.monto_referencia) || null, fecha: x.updated_at })
+      let total: number | null = null, subtotal: number | null = null
+      try { const t = totalesOpcion(opcionRecomendada(x as unknown as Cotizacion), x as unknown as Cotizacion); total = t.total || null; subtotal = t.subtotal || null } catch { total = null; subtotal = null }
+      contratos.push({ lead_id: x.lead_id, numero: x.numero, total: total || Number(x.monto_referencia) || null, subtotal, fecha: x.updated_at })
     }
     pagos.push(...((p.data || []) as PagoLead[]))
   }

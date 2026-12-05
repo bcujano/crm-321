@@ -7,8 +7,9 @@
 - **Regla de Byron (5-dic, corrige mi primera orden):** la comisión es el **3 % del valor del costo del proyecto**, y **ese 3 % ya incluye el IVA**
   del pago al comisionista (el aliado no recibe 3 % más IVA). Pagada en dos mitades: al cobrar el 50 % de inicio y al cobrar el 30 %.
 - **El texto de la landing /aliados («IVA incluido») está bien: no se toca.** Mi primera orden decía «3 % sobre el total con IVA»: era un error de dirección.
-- **Por revisar (Comercial o dirección, con el «dale» de Byron):** `src/lib/aliados-comision.ts` calcula hoy sobre el total de la cotización aceptada
-  **con IVA**. Falta que Byron confirme la base exacta de «costo del proyecto» (¿el valor sin IVA de la cotización aceptada?). No se cambia el código hasta eso.
+- **Hecho por dirección (5-dic, Byron confirmó):** «costo del proyecto» = subtotal **sin IVA** de la cotización aceptada. `src/lib/aliados-comision.ts` y
+  `aliados-servidor.ts` ya calculan el 3 % sobre ese subtotal; el total con IVA solo mide cuánto pagó el cliente (50 % y 80 %). Si la cotización no tiene
+  subtotal, la comisión sale «sin dato». Ejemplo: contrato $11.500 con IVA → costo $10.000 → comisión $300. Pruebas (7), tsc y build en verde.
 - El mensaje a los aliados no sale sin el «dale» de Byron.
 
 ## 2026-11-26 — Órdenes de dirección general: aliados y Bolívar

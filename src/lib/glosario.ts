@@ -1796,7 +1796,7 @@ export const GLOSARIO: Record<string, Termino> = {
   comision_aliado: {
     titulo: 'Comisión del aliado',
     que_es: 'Lo que 321 le paga al aliado por un cliente que firma: el porcentaje del programa sobre el contrato firmado, IVA incluido, en dos mitades.',
-    de_donde: 'Porcentaje y mitades: reglas del programa de aliados. Contrato: la cotización aceptada más reciente del cliente (su total con IVA). Si el cliente no tiene una cotización aceptada, dice «Sin dato».',
+    de_donde: 'Porcentaje y mitades: reglas del programa de aliados. Costo del proyecto: el subtotal sin IVA de la cotización aceptada más reciente del cliente; el 3 % ya incluye el IVA del pago al aliado. El total con IVA solo mide cuánto ha pagado el cliente. Si el cliente no tiene una cotización aceptada, dice «Sin dato».',
     efecto: 'Es lo que hay que pagarle al aliado cuando cada mitad queda lista. Si el contrato real difiere de la cotización aceptada, corrige la cotización y la comisión se recalcula.',
     ejemplo: '«Contrato $20.000 · comisión $600 · 1.ª mitad $300 lista para pagar».',
   },
