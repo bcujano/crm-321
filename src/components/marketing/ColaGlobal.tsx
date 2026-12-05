@@ -35,12 +35,14 @@ export function ColaGlobal() {
   const [ahora, setAhora] = useState<PiezaContenido[]>([])
   const [marcas, setMarcas] = useState<Record<string, string>>({})
   const [ocupado, setOcupado] = useState('')
+  const [conError, setConError] = useState(0)
   const cargar = useCallback(async () => {
     try {
       const d = await fetchContenidoIA(new Date(Date.now() - 20 * 86400e3).toISOString(), new Date(Date.now() + 30 * 86400e3).toISOString())
       const todas = new Map([...(d.piezas || []), ...(d.por_aprobar || []), ...(d.en_proceso || [])].map((p) => [p.id, p as PiezaContenido]))
       setCola(ordenarCola([...todas.values()].filter((p) => p.estado === 'por_generar')))
       setAhora([...todas.values()].filter((p) => p.estado === 'generando'))
+      setConError([...todas.values()].filter((p) => p.estado === 'error_generacion' && !(p.parametros as { borrada?: unknown } | undefined)?.borrada).length)
     } catch { /* la cola es un aviso: si falla, no estorba */ }
   }, [])
   useEffect(() => {
@@ -63,6 +65,16 @@ export function ColaGlobal() {
     try { await accionContenidoIA('borrar', { id }); toast.success('Quitada de la cola'); await cargar() } catch (e) { toast.error((e as Error).message) }
     setOcupado('')
   }
+  async function reponer() {
+    if (!confirm(`¿Volver a poner en la cola las piezas que fallaron (hasta 40 por vez)? Se reparten en horas libres del calendario y se hacen de nuevo.`)) return
+    setOcupado('reponer')
+    try {
+      const r = await accionContenidoIA<{ repuestas: number; quedan: number }>('reponer_errores')
+      toast.success(`${r.repuestas} vuelven a la cola${r.quedan ? ` · quedan ${r.quedan} con error: toca el botón otra vez` : ''}`)
+      await cargar()
+    } catch (e) { toast.error((e as Error).message) }
+    setOcupado('')
+  }
   async function empezar() {
     try {
       const r = await accionContenidoIA<{ ocupado?: boolean }>('generar_ahora')
@@ -70,7 +82,7 @@ export function ColaGlobal() {
     } catch (e) { toast.error((e as Error).message) }
   }
 
-  if (!cola.length && !ahora.length) return null
+  if (!cola.length && !ahora.length && !conError) return null
   const fila = (p: PiezaContenido, i: number | null) => {
     const par = (p.parametros || {}) as Par
     const pausa = enPausa(p)
@@ -103,10 +115,16 @@ export function ColaGlobal() {
   }
   return (
     <details open={ahora.length > 0 || cola.length <= 4} className="min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-surface p-3">
-      <summary className="cursor-pointer text-sm font-semibold">Cola del estudio · {ahora.length ? `${ahora.length} haciéndose` : ''}{ahora.length && cola.length ? ' · ' : ''}{cola.length ? `${cola.length} esperando` : ''} <Ayuda termino="cola_estudio" />
+      <summary className="cursor-pointer text-sm font-semibold">Cola del estudio · {ahora.length ? `${ahora.length} haciéndose` : ''}{ahora.length && cola.length ? ' · ' : ''}{cola.length ? `${cola.length} esperando` : ''}{conError ? `${ahora.length || cola.length ? ' · ' : ''}${conError} con error` : ''} <Ayuda termino="cola_estudio" />
         <span className="ml-2 text-xs font-normal text-text-muted">El estudio las hace de arriba hacia abajo.</span></summary>
       <ol className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5">{ahora.map((p) => fila(p, null))}{cola.map((p, i) => fila(p, i))}</ol>
       {cola.length > 0 && !ahora.length && <button type="button" onClick={() => void empezar()} className="mt-2 inline-flex items-center gap-1 rounded-lg border border-accent/40 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent/10"><Play size={12} /> Empezar ahora</button>}
+      {conError > 0 && (
+        <button type="button" disabled={!!ocupado} onClick={() => void reponer()}
+          className="mt-2 ml-0 inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100 disabled:opacity-40">
+          {ocupado === 'reponer' ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} />} Reponer {conError} con error a la cola
+        </button>
+      )}
     </details>
   )
 }

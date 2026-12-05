@@ -694,6 +694,48 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ ok: true })
       }
 
+      case 'reponer_errores': {
+        // Reponer a la cola las piezas que fallaron al generarse (2026-12-05): vuelven a «por generar» con un lugar nuevo en el calendario,
+        // repartidas en horas libres (08:15, 11:15, 16:15 y 20:15 de Quito; como mucho 2 por cuenta y día) para que, al terminar, no salgan todas juntas.
+        // Escrituras en tandas pequeñas (regla H): como mucho 40 por vez; el botón se vuelve a tocar para las demás.
+        const { data: fallidas, error: eF } = await db.from('publicaciones_programadas').select('id,parametros,created_at')
+          .eq('estado', 'error_generacion').order('created_at', { ascending: true }).limit(40)
+        if (eF) throw eF
+        const piezas = (fallidas || []).filter((f) => !(f.parametros as { borrada?: unknown } | null)?.borrada)
+        const { data: ocupadas } = await db.from('publicaciones_programadas').select('fecha_programada,parametros')
+          .in('estado', ['por_generar', 'generando', 'por_aprobar', 'pendiente']).gte('fecha_programada', ahora).limit(1000)
+        const usos = new Map<string, number>()   // «cuenta|día» → piezas ya puestas ese día
+        const horas = new Set<string>()          // «cuenta|hora» ocupadas
+        const cuentaDe = (p: unknown) => String((p as { cuenta_ig?: string } | null)?.cuenta_ig || '-')
+        for (const o of ocupadas || []) {
+          const c = cuentaDe(o.parametros), t = String(o.fecha_programada)
+          usos.set(`${c}|${t.slice(0, 10)}`, (usos.get(`${c}|${t.slice(0, 10)}`) || 0) + 1); horas.add(`${c}|${t.slice(0, 16)}`)
+        }
+        const HORAS_UTC = [13, 16, 21, 25]   // 08:15, 11:15, 16:15 y 20:15 de Quito (UTC−5, sin cambio de hora)
+        const base = new Date(); base.setUTCHours(0, 0, 0, 0)
+        let repuestas = 0
+        for (const f of piezas) {
+          const c = cuentaDe(f.parametros)
+          let fecha = ''
+          buscar: for (let d = 0; d < 60; d++) for (const h of HORAS_UTC) {
+            const t = new Date(base.getTime() + d * 86400e3 + h * 3600e3 + 15 * 60e3)
+            if (t.getTime() < Date.now() + 3600e3) continue
+            const iso = t.toISOString(), dia = iso.slice(0, 10)
+            if ((usos.get(`${c}|${dia}`) || 0) >= 2 || horas.has(`${c}|${iso.slice(0, 16)}`)) continue
+            fecha = iso; usos.set(`${c}|${dia}`, (usos.get(`${c}|${dia}`) || 0) + 1); horas.add(`${c}|${iso.slice(0, 16)}`); break buscar
+          }
+          if (!fecha) continue
+          const { data, error } = await db.from('publicaciones_programadas')
+            .update({ estado: 'por_generar', intentos: 0, error_mensaje: null, fecha_programada: fecha, updated_at: ahora })
+            .eq('id', f.id).eq('estado', 'error_generacion').select('id')
+          if (error) throw error
+          if (data?.length) { repuestas++; await registrarEvento(db, f.id, 'editada', { campos: ['estado', 'fecha_programada'], repuesta: true }, { id: auth.agent.id }) }
+          await new Promise((r) => setTimeout(r, 40))
+        }
+        const { count } = await db.from('publicaciones_programadas').select('id', { count: 'exact', head: true }).eq('estado', 'error_generacion')
+        return NextResponse.json({ ok: true, repuestas, quedan: count || 0 })
+      }
+
       case 'cancelar': {
         const { data, error } = await db.from('publicaciones_programadas')
           .update({ estado: 'cancelado', updated_at: ahora })
