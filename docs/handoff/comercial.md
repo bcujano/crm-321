@@ -3,12 +3,13 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
-## 2026-12-05 — Órdenes de dirección general: monto de la comisión de aliados (Byron: «Sí», decisión #27)
-- **Monto aprobado: 3 % del contrato firmado, calculado sobre el total con IVA** (así lo dijo Byron el 24-nov y lo reafirma el 5-dic),
-  pagado en dos mitades: al cobrar el 50 % de inicio y al cobrar el 30 %. Corrige cualquier texto que diga «sin IVA».
-- Deja la propuesta, el mensaje a los aliados y el registro del aliado en el CRM con ese monto y un ejemplo con números reales
-  (p. ej., contrato de $X con IVA → comisión y cada mitad). **El mensaje no sale a nadie sin el «dale» de Byron.**
-- Avisa a dirección cuándo está la lista de aliados (inmobiliarias, corredores, lotizadoras, arquitectos de Quito y valles) para llevarla en un lote.
+## 2026-12-05 — Órdenes de dirección general: monto de la comisión de aliados (Byron: «Sí», decisión #27) · CORREGIDA el mismo día
+- **Regla de Byron (5-dic, corrige mi primera orden):** la comisión es el **3 % del valor del costo del proyecto**, y **ese 3 % ya incluye el IVA**
+  del pago al comisionista (el aliado no recibe 3 % más IVA). Pagada en dos mitades: al cobrar el 50 % de inicio y al cobrar el 30 %.
+- **El texto de la landing /aliados («IVA incluido») está bien: no se toca.** Mi primera orden decía «3 % sobre el total con IVA»: era un error de dirección.
+- **Por revisar (Comercial o dirección, con el «dale» de Byron):** `src/lib/aliados-comision.ts` calcula hoy sobre el total de la cotización aceptada
+  **con IVA**. Falta que Byron confirme la base exacta de «costo del proyecto» (¿el valor sin IVA de la cotización aceptada?). No se cambia el código hasta eso.
+- El mensaje a los aliados no sale sin el «dale» de Byron.
 
 ## 2026-11-26 — Órdenes de dirección general: aliados y Bolívar
 - **Aliados (Byron: «debemos trabajar sobre eso»):** no existe lista de aliados en el sistema. Armar la lista (inmobiliarias, corredores,

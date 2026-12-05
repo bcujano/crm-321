@@ -15,9 +15,9 @@
 #27 (decidir) y #31 (hoy). Cola de `publicaciones_programadas`: 606 publicadas, 23 por aprobar, 29 por generar, **137 `error_generacion`**, 6 `error`,
 180 canceladas. Leads por día en `leads`: 1 (5-dic), 3 (4-dic), 1 (30-nov), 1 (26-nov), 2/día antes; sin ventas con monto (plan-estrategico.md, 19-nov).
 Faltó leer: el origen de cada lead (la columna `fuente` no existe) y el latido del estudio (`estudio_local` no existe; ver `estudio_estado`).
-**Byron contestó «Sí» a las 3 (5-dic, en chat):**
+**Byron contestó «Sí» a las 3 (5-dic, en chat). Después: **pidió que dirección lo haga sola, sin otras sesiones** (las órdenes enviadas se detuvieron sin cambios); probó el WhatsApp del agente y **funciona**; el webhook del número lo puso él; y pidió **eliminar todo lo de Medic House**:**
 - **#31** WhatsApp de 321 → orden a SEGUIMIENTO (`agente-whatsapp.md` 5-dic). Nada hecho en Meta por dirección.
-- **#27** Comisión de aliados: **3 % sobre el total con IVA**, dos mitades (50 % y 30 %) → orden a COMERCIAL (`comercial.md` 5-dic).
+- **#27** Comisión de aliados: **3 % del valor del costo del proyecto, y ese 3 % ya incluye el IVA del pago al comisionista**, dos mitades (50 % y 30 %). Mi primera orden («sobre el total con IVA») era un error y se corrigió en `comercial.md`; la landing /aliados está bien. Falta confirmar la base exacta (¿sin IVA?) antes de tocar `aliados-comision.ts`.
 - **#8** Aportantes: privados, reel OBRA y frase → orden a CONTENIDO (`marketing.md` 5-dic); el abogado ya aprobó la frase (anuncios.md 26-nov).
 **Por hacer de dirección:** marcar #8, #27 y #31 como Sí en Dirección → Decisiones (Byron las contestó en chat; no hay ruta documentada para
 cambiar el estado desde aquí, se le pide a Byron que las pulse o se le pregunta a Infraestructura por la ruta). Pedir a Infraestructura la causa de la
