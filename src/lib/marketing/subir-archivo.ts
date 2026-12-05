@@ -23,10 +23,25 @@ function putConProgreso(url: string, f: File, mime: string, alProgreso?: (pct: n
   })
 }
 
+interface PruebaR2 { ok: boolean; causa?: string; detalle?: string; origen?: string; bucket?: string; firma?: { status?: number; cuerpo?: string; error?: string }; cors?: { status?: number; permite_origen?: string | null; permite_metodos?: string | null; permite_cabeceras?: string | null; error?: string } }
+/** Si el PUT directo a R2 falla, el servidor prueba la firma y el CORS y se dice cuál de los dos falló (el navegador solo ve «error de red»). */
+async function explicarFallaR2(e: Error): Promise<string> {
+  try {
+    const r = await acaFetch<PruebaR2>('/api/marketing/estudio', { body: { accion: 'probar_r2' } })
+    if (r.causa === 'sin_r2') return r.detalle || e.message
+    if (r.firma?.error || (r.firma?.status && r.firma.status >= 300)) return `R2 rechazó la subida (${r.firma.status ?? 'sin respuesta'}): ${r.firma.cuerpo || r.firma.error || ''}`.trim()
+    if (!r.cors || r.cors.error || !r.cors.permite_origen) return `Falta el permiso CORS: en Cloudflare → R2 → el bucket «${r.bucket}» → Settings → CORS, agrega el origen ${r.origen} con el método PUT. (R2 contestó ${r.cors?.status ?? 'sin respuesta'} y no dio permiso a ese origen.)`
+    return `R2 acepta la firma y el origen (${r.origen}), pero el navegador no pudo subir: ${e.message}`
+  } catch { return e.message }
+}
+
 export async function subirArchivo(f: File, alProgreso?: (pct: number) => void): Promise<ArchivoSubido> {
   const mime = mimeDe(f)
   const firma = await acaFetch<Firma>('/api/marketing/estudio', { body: { accion: 'firmar', nombre: f.name, mime, bytes: f.size } })
-  if (firma.modo === 'r2' && firma.url_subida) await putConProgreso(firma.url_subida, f, mime, alProgreso)
+  if (firma.modo === 'r2' && firma.url_subida) {
+    try { await putConProgreso(firma.url_subida, f, mime, alProgreso) }
+    catch (e) { throw new Error(await explicarFallaR2(e as Error)) }
+  }
   else {
     alProgreso?.(5)
     const { error } = await supabase.storage.from(firma.bucket!).uploadToSignedUrl(firma.path, firma.token!, f, { contentType: mime })

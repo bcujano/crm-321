@@ -113,6 +113,22 @@ export async function POST(request: NextRequest) {
       if (error || !data) return NextResponse.json({ error: error?.message || 'No se pudo preparar la subida' }, { status: 500 })
       return NextResponse.json({ path, token: data.token, bucket: BUCKET, url_publica: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, clase: MIMES[mime] })
     }
+    case 'probar_r2': {
+      // Diagnóstico de la subida directa a R2 (2026-12-05): desde el servidor, sin CORS de por medio, se prueba (1) que la firma sirve (un PUT de
+      // 1 byte) y (2) qué contesta R2 a la pregunta previa del navegador (OPTIONS con el origen del CRM). Así se sabe si falla la firma o el CORS.
+      if (!r2Configurado()) return NextResponse.json({ ok: false, causa: 'sin_r2', detalle: 'R2 no está configurado en el servidor del CRM' })
+      const origen = new URL(request.url).origin
+      const f = firmarSubidaR2(BUCKET, 'estudio/pruebas/subida.txt', 300)
+      const put = await fetch(f.url_subida, { method: 'PUT', body: 'x', headers: { 'Content-Type': 'text/plain' }, signal: AbortSignal.timeout(20000) }).catch((e) => e as Error)
+      const pre = await fetch(f.url_subida, { method: 'OPTIONS', headers: { Origin: origen, 'Access-Control-Request-Method': 'PUT', 'Access-Control-Request-Headers': 'content-type' }, signal: AbortSignal.timeout(20000) }).catch((e) => e as Error)
+      const h = (r: Response | Error, n: string) => (r instanceof Response ? r.headers.get(n) : null)
+      return NextResponse.json({
+        ok: put instanceof Response && put.ok && pre instanceof Response && h(pre, 'access-control-allow-origin') !== null,
+        origen, bucket: process.env.R2_BUCKET || '',
+        firma: put instanceof Response ? { status: put.status, cuerpo: put.ok ? '' : (await put.text()).slice(0, 200) } : { error: put.message },
+        cors: pre instanceof Response ? { status: pre.status, permite_origen: h(pre, 'access-control-allow-origin'), permite_metodos: h(pre, 'access-control-allow-methods'), permite_cabeceras: h(pre, 'access-control-allow-headers') } : { error: pre.message },
+      })
+    }
     case 'referencia': {
       // Recrear desde una referencia (2026-10-27): enlace de Instagram → video en nuestro Storage + ficha en la Biblioteca (para volver a usarla)
       const { buscarReferencia } = await import('@/lib/referencia-reel')
