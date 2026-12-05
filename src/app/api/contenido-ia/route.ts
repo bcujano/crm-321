@@ -653,6 +653,16 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ ok: true })
       }
 
+      case 'cola_lista': {
+        // Lectura liviana para la barra lateral (2026-12-05): solo lo que espera y lo que se está haciendo, con las pocas claves que se muestran.
+        // La barra consulta esto cada minuto en todas las pantallas de Marketing: nada de traer el historial completo (disco limitado, regla H).
+        const { data, error } = await db.from('publicaciones_programadas')
+          .select('id,estado,tipo,created_at,fecha_programada,tema:parametros->>tema,orden:parametros->>orden_cola,pausa:parametros->>en_pausa,ejec:parametros->>ejecutor,motor:parametros->>motor_imagen,origen:parametros->>origen,herr:parametros->>herramienta,video_base:parametros->>video_base,codigo:parametros->>codigo_pieza')
+          .in('estado', ['por_generar', 'generando']).order('created_at', { ascending: true }).limit(150)
+        if (error) throw error
+        return NextResponse.json({ piezas: data || [] })
+      }
+
       case 'cola': {
         // Ordenar la cola del estudio (2026-11-16): mandar primero, subir, bajar, pausar o reanudar una pieza que todavía no empezó.
         // Sin migración: `parametros.orden_cola` y `parametros.en_pausa` (lib/marketing/cola.ts; el estudio los lee en motor/motor/cola.py).
@@ -664,6 +674,16 @@ export async function POST(request: NextRequest) {
         const filas = (cola || []) as (PiezaEnCola & { parametros: Record<string, unknown> | null })[]
         const pz = filas.find((f) => f.id === body.id)
         if (!pz) return NextResponse.json({ error: 'Esta pieza ya no está en cola: puede que el estudio ya la esté haciendo' }, { status: 409 })
+        // «Hacer en mi PC»: una pieza que la PC no pudo terminar (límite del plan) pasa a «nube» y la PC ya no la toma; si la nube no está lista
+        // (p. ej. sin R2) se queda esperando. Quitar esa marca la devuelve a la PC y borra el error viejo.
+        if (mov === 'a_pc') {
+          const par: Record<string, unknown> = { ...(filas.find((x) => x.id === pz.id)?.parametros || {}) }
+          delete par.ejecutor; delete par.motivo_nube
+          const { error } = await db.from('publicaciones_programadas').update({ parametros: par, error_mensaje: null, updated_at: ahora }).eq('id', pz.id).eq('estado', 'por_generar')
+          if (error) throw error
+          await registrarEvento(db, pz.id, 'editada', { campos: ['ejecutor'], ejecutor: 'pc' }, { id: auth.agent.id })
+          return NextResponse.json({ ok: true, cambiadas: 1 })
+        }
         const cambios: Record<string, Record<string, unknown>> = mov === 'pausar' || mov === 'reanudar'
           ? { [pz.id]: { en_pausa: mov === 'pausar' } }
           : Object.fromEntries(Object.entries(moverEnCola(filas, pz.id, mov)).map(([id, n]) => [id, { orden_cola: n }]))

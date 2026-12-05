@@ -3,9 +3,9 @@
 // antes) y `en_pausa`. El estudio toma las piezas con este mismo orden (motor/motor/cola.py): primero las que tienen orden, de menor a
 // mayor; después las demás por orden de llegada. Las que están en pausa no se toman, pero conservan su lugar.
 
-export interface PiezaEnCola { id: string; created_at?: string | null; fecha_programada?: string | null; parametros?: { orden_cola?: unknown; en_pausa?: unknown } | null }
-export type MovimientoCola = 'primero' | 'subir' | 'bajar' | 'pausar' | 'reanudar'
-export const MOVIMIENTOS_COLA: MovimientoCola[] = ['primero', 'subir', 'bajar', 'pausar', 'reanudar']
+export interface PiezaEnCola { id: string; created_at?: string | null; fecha_programada?: string | null; parametros?: { orden_cola?: unknown; en_pausa?: unknown; ejecutor?: unknown } | null }
+export type MovimientoCola = 'primero' | 'subir' | 'bajar' | 'pausar' | 'reanudar' | 'a_pc'
+export const MOVIMIENTOS_COLA: MovimientoCola[] = ['primero', 'subir', 'bajar', 'pausar', 'reanudar', 'a_pc']
 
 const ordenDe = (p: PiezaEnCola): number | null => {
   const n = Number(p.parametros?.orden_cola)

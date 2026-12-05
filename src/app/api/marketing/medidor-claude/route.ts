@@ -12,9 +12,11 @@ export async function GET(request: NextRequest) {
   const db = await clienteDe(auth)
   const ahora = new Date()
   const desde8 = new Date(ahora.getTime() - 8 * 24 * 3600_000).toISOString()
-  const [estado, ia, ev] = await Promise.all([
+  const [estado, ia, iaOtros, ev] = await Promise.all([
     db.from('estudio_estado').select('clave,valor').in('clave', ['uso_claude', 'estudio_local']),
-    db.from('ia_uso').select('modelo,tokens_entrada,tokens_salida,costo_usd').gte('created_at', inicioDelMes(ahora).toISOString()).limit(20000),
+    db.from('ia_uso').select('modelo,tokens_entrada,tokens_salida,costo_usd').ilike('modelo', 'claude%').gte('created_at', inicioDelMes(ahora).toISOString()).limit(20000),
+    // Gasto con llave de los otros proveedores (solo modelo y costo, tope de filas para cuidar el disco)
+    db.from('ia_uso').select('modelo,costo_usd').not('modelo', 'ilike', 'claude%').gte('created_at', inicioDelMes(ahora).toISOString()).limit(5000),
     // Lo que el estudio ya hizo antes de anotar tokens: inicio y fin de cada pieza (publicaciones_eventos)
     db.from('publicaciones_eventos').select('pieza_id,tipo,detalle,created_at').in('tipo', ['generando', 'entregada', 'error']).gte('created_at', desde8).order('created_at').limit(5000),
   ])
@@ -32,5 +34,5 @@ export async function GET(request: NextRequest) {
   const medidas = uso.corridas || []
   const corridas7d = [...medidas, ...historicas.filter((h) => !medidas.some((c) => c.pieza === h.pieza && Math.abs(Date.parse(c.at) - Date.parse(h.at)) < 30 * 60_000))]
     .filter((c) => Date.parse(c.at) > desde7)
-  return NextResponse.json({ medidor, corridas7d, proveedores_mes: gastoPorProveedor(ia.data || []) })
+  return NextResponse.json({ medidor, corridas7d, proveedores_mes: gastoPorProveedor([...(ia.data || []), ...(iaOtros.data || [])]) })
 }

@@ -7,10 +7,11 @@
 // Las cuentas las hace lib/medidor-claude.ts; aquí solo se muestran. En pantallas angostas se muestra arriba, sin fijarse.
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, ChevronsUp, Pause, Play, Trash2 } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { ArrowDown, ArrowUp, ChevronsUp, Layers, Monitor, Pause, Play, Trash2, X } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { acaFetch } from '@/lib/academy/cliente'
-import { accionContenidoIA, fetchContenidoIA } from '@/lib/api'
+import { accionContenidoIA } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { siVisible } from '@/lib/useVivo'
 import { origenDePieza } from '@/components/marketing/ColaGlobal'
@@ -19,7 +20,8 @@ import type { PiezaContenido } from '@/types'
 import { gastoPorTipo, tokensCorto, usoDelLimite, type Corrida, type GastoProveedor, type Medidor } from '@/lib/medidor-claude'
 
 interface Estudio { local: { vivo: boolean; estado?: string }; llaves: { anthropic: boolean; openai: boolean; google: boolean; github: boolean } }
-interface ItemCola { id: string; codigo: string; tema: string; origen: string; tipo: string; haciendose: boolean; pausa: boolean }
+interface ItemCola { id: string; codigo: string; tema: string; origen: string; tipo: string; haciendose: boolean; pausa: boolean; nube: boolean }
+interface FilaCola { id: string; estado: string; tipo: string; created_at: string; fecha_programada: string | null; tema?: string | null; orden?: string | null; pausa?: string | null; ejec?: string | null; motor?: string | null; origen?: string | null; herr?: string | null; video_base?: string | null; codigo?: string | null }
 interface DatosMedidor { medidor: Medidor; corridas7d: Corrida[]; proveedores_mes?: GastoProveedor[] }
 
 const DETALLE_PLAN = '/marketing/plan-claude#uso-claude'
@@ -198,7 +200,7 @@ function TarjetaEstudio({ e, proveedores }: { e: Estudio; proveedores: GastoProv
   )
 }
 
-function ListaCola({ lista }: { lista: ItemCola[] }) {
+function ListaCola({ lista, fija }: { lista: ItemCola[]; fija?: boolean }) {
   const [ocupado, setOcupado] = useState(false)
   const armando = lista.filter((i) => i.haciendose).length
   async function hacer(id: string, mov: MovimientoCola | 'quitar') {
@@ -210,7 +212,7 @@ function ListaCola({ lista }: { lista: ItemCola[] }) {
   }
   const btn = 'inline-flex h-6 min-w-6 items-center justify-center rounded border border-border bg-white px-1 text-text-muted hover:border-accent hover:text-text disabled:opacity-30'
   return (
-    <div className={`${caja} h-full`}>
+    <div className={`${caja} ${fija ? 'h-full' : 'max-h-[45vh]'}`}>
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
         {lista.length === 0 ? <p className={suave}>No hay piezas en la cola.</p> : (
           <ol className="grid gap-1.5">
@@ -222,6 +224,7 @@ function ListaCola({ lista }: { lista: ItemCola[] }) {
                     <span className={`w-4 shrink-0 text-right ${i.haciendose ? 'text-accent' : 'text-text-muted'}`}>{i.haciendose ? '▶' : pos + 1}</span>
                     <span className="rounded bg-white px-1 font-mono text-[10px] font-semibold text-text" title="Código de la pieza">{i.codigo}</span>
                     <span className="truncate text-text-muted">{TIPO[i.tipo] || i.tipo} · {i.origen}</span>
+                    {i.nube && <span className="shrink-0 rounded-full bg-amber-100 px-1.5 text-[10px] font-medium text-amber-800" title="Esta pieza espera a la nube; tu PC no la toma">Nube</span>}
                   </div>
                   <p className="mt-0.5 truncate pl-5 text-text" title={i.tema}>{i.tema}{i.pausa ? ' · en pausa' : ''}</p>
                   {!i.haciendose && (
@@ -229,6 +232,7 @@ function ListaCola({ lista }: { lista: ItemCola[] }) {
                       <button type="button" className={btn} disabled={ocupado || pos === 0} onClick={() => void hacer(i.id, 'primero')} title="Mandar primero" aria-label="Mandar primero"><ChevronsUp size={12} /></button>
                       <button type="button" className={btn} disabled={ocupado || pos === 0} onClick={() => void hacer(i.id, 'subir')} title="Subir" aria-label="Subir un lugar"><ArrowUp size={12} /></button>
                       <button type="button" className={btn} disabled={ocupado || k === lista.length - 1} onClick={() => void hacer(i.id, 'bajar')} title="Bajar" aria-label="Bajar un lugar"><ArrowDown size={12} /></button>
+                      {i.nube && <button type="button" className={`${btn} gap-1 text-[10px] font-medium text-amber-800`} disabled={ocupado} onClick={() => void hacer(i.id, 'a_pc')} title="Que la haga tu PC con el plan (hoy esperaba a la nube)"><Monitor size={12} />Mi PC</button>}
                       <button type="button" className={btn} disabled={ocupado} onClick={() => void hacer(i.id, i.pausa ? 'reanudar' : 'pausar')} title={i.pausa ? 'Reanudar' : 'Pausar'} aria-label={i.pausa ? 'Reanudar' : 'Pausar'}>{i.pausa ? <Play size={12} /> : <Pause size={12} />}</button>
                       <button type="button" className={`${btn} ml-auto hover:text-red-600`} disabled={ocupado} onClick={() => void hacer(i.id, 'quitar')} title="Quitar de la cola" aria-label="Quitar de la cola"><Trash2 size={12} /></button>
                     </div>
@@ -244,16 +248,20 @@ function ListaCola({ lista }: { lista: ItemCola[] }) {
 }
 
 function Contenido({ fija }: { fija?: boolean }) {
-  const d = useLeer(() => acaFetch<DatosMedidor>('/api/marketing/medidor-claude'), 60000)
-  const e = useLeer(() => acaFetch<{ estado: Estudio }>('/api/marketing/estudio').then((r) => r.estado), 30000)
+  const d = useLeer(() => acaFetch<DatosMedidor>('/api/marketing/medidor-claude'), 300000)
+  const e = useLeer(() => acaFetch<{ estado: Estudio }>('/api/marketing/estudio').then((r) => r.estado), 120000)
   const lista = useLeer<ItemCola[]>(async () => {
-    const r = await fetchContenidoIA(new Date(Date.now() - 20 * 86400e3).toISOString(), new Date(Date.now() + 30 * 86400e3).toISOString())
-    const piezas = [...new Map([...(r.piezas || []), ...(r.por_aprobar || []), ...(r.en_proceso || [])].map((p) => [p.id, p as PiezaContenido])).values()]
-    const item = (p: PiezaContenido, haciendose: boolean): ItemCola => ({
-      id: p.id, codigo: codigoPieza(p), tema: String((p.parametros as { tema?: string } | undefined)?.tema || 'Sin tema'), origen: origenDePieza(p), tipo: p.tipo, haciendose, pausa: enPausa(p),
-    })
-    return [...piezas.filter((p) => p.estado === 'generando').map((p) => item(p, true)), ...ordenarCola(piezas.filter((p) => p.estado === 'por_generar')).map((p) => item(p, false))]
-  }, 30000)
+    const r = await accionContenidoIA<{ piezas: FilaCola[] }>('cola_lista')
+    const aPieza = (f: FilaCola) => ({ id: f.id, estado: f.estado, tipo: f.tipo, created_at: f.created_at, fecha_programada: f.fecha_programada,
+      parametros: { orden_cola: f.orden, en_pausa: f.pausa === 'true' ? true : undefined, ejecutor: f.ejec, motor_imagen: f.motor, origen: f.origen, herramienta: f.herr, video_base: f.video_base === 'true', codigo_pieza: f.codigo } }) as unknown as PiezaContenido
+    const item = (f: FilaCola, haciendose: boolean): ItemCola => {
+      const p = aPieza(f)
+      return { id: f.id, codigo: codigoPieza(p), tema: f.tema || 'Sin tema', origen: origenDePieza(p), tipo: f.tipo, haciendose, pausa: enPausa(p), nube: f.ejec === 'nube' }
+    }
+    const espera = r.piezas.filter((f) => f.estado === 'por_generar')
+    const orden = new Map(ordenarCola(espera.map(aPieza)).map((p, k) => [p.id, k]))
+    return [...r.piezas.filter((f) => f.estado === 'generando').map((f) => item(f, true)), ...espera.sort((x, y) => (orden.get(x.id) ?? 0) - (orden.get(y.id) ?? 0)).map((f) => item(f, false))]
+  }, 45000)
   const aviso = (txt: string) => <div className={caja}><p className={suave}>{txt}</p></div>
 
   const tarjetas = d && d.medidor.hay_datos ? [
@@ -262,7 +270,7 @@ function Contenido({ fija }: { fija?: boolean }) {
     { clave: 'pausa', titulo: 'Estado y último límite', cuerpo: <TarjetaUltimoLimite m={d.medidor} /> },
   ] : []
   return (
-    <div className={fija ? 'flex h-full flex-col gap-3' : 'grid gap-4 sm:grid-cols-3'}>
+    <div className={fija ? 'flex h-full flex-col gap-3' : 'grid gap-4 md:grid-cols-3'}>
       <Seccion titulo="Plan de Claude" ayuda="medidor_claude" detalle={DETALLE_PLAN} peso={2.1}>
         {d === undefined ? aviso('Leyendo…') : d === null ? aviso('No se pudo leer el uso del plan.')
           : !d.medidor.hay_datos ? aviso('Todavía no hay corridas de Claude registradas: aparecen después del primer reel o carrusel que haga el estudio.')
@@ -274,8 +282,44 @@ function Contenido({ fija }: { fija?: boolean }) {
       </Seccion>
 
       <Seccion titulo="Cola" ayuda="cola_estudio" detalle={DETALLE_COLA} peso={2.4}>
-        {lista === undefined ? aviso('Leyendo…') : lista === null ? aviso('No se pudo leer la cola.') : <ListaCola lista={lista} />}
+        {lista === undefined ? aviso('Leyendo…') : lista === null ? aviso('No se pudo leer la cola.') : <ListaCola lista={lista} fija={fija} />}
       </Seccion>
+    </div>
+  )
+}
+
+/** En el celular la barra no cabe: un botón flotante abre lo mismo en una hoja (solo se lee y se refresca mientras está abierta). */
+function HojaMovil() {
+  const [abierta, setAbierta] = useState(false)
+  const ruta = usePathname()
+  useEffect(() => { setAbierta(false) }, [ruta])
+  useEffect(() => {
+    if (!abierta) return
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierta(false) }
+    window.addEventListener('keydown', tecla)
+    const antes = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', tecla); document.body.style.overflow = antes }
+  }, [abierta])
+  return (
+    <div className="xl:hidden">
+      <button type="button" onClick={() => setAbierta(true)} aria-label="Abrir el panel del estudio: plan de Claude, estudio y cola"
+        className="fixed bottom-4 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-4 text-sm font-medium text-white shadow-lg active:scale-95">
+        <Layers size={18} /> Estudio
+      </button>
+      {abierta && (
+        <div className="fixed inset-0 z-[60] flex items-end bg-black/50" onClick={() => setAbierta(false)}>
+          <div role="dialog" aria-modal="true" aria-label="Estudio, plan de Claude y cola"
+            className="max-h-[88vh] w-full overflow-y-auto rounded-t-2xl bg-surface p-3 pb-6 shadow-xl"
+            onClick={(e) => { e.stopPropagation(); if ((e.target as HTMLElement).closest('a')) setAbierta(false) }}>
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-sm font-semibold text-text">Estudio, plan de Claude y cola</p>
+              <button type="button" onClick={() => setAbierta(false)} aria-label="Cerrar" className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface-alt"><X size={18} /></button>
+            </div>
+            <Contenido />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -289,7 +333,7 @@ export function ConBarraLateral({ children }: { children: React.ReactNode }) {
       <aside className="fixed right-0 top-0 z-30 hidden h-screen w-64 overflow-hidden border-l border-border bg-surface p-3 xl:block" aria-label="Estudio, plan de Claude y cola">
         <Contenido fija />
       </aside>
-      <div className="mb-4 xl:hidden"><Contenido /></div>
+      <HojaMovil />
       {children}
     </>
   )

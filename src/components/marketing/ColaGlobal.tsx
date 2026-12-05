@@ -4,7 +4,7 @@
 // Cada pieza se identifica (de qué herramienta viene, qué tipo es, para qué marca y qué dice) y se administra: mandar primero, subir, bajar,
 // pausar, empezar ahora o quitar. Arriba va lo que el estudio está haciendo en este momento.
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronsUp, Loader2, Pause, Play, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronsUp, Loader2, Monitor, Pause, Play, Trash2 } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { accionContenidoIA, fetchContenidoIA } from '@/lib/api'
 import { acaFetch } from '@/lib/academy/cliente'
@@ -124,6 +124,7 @@ export function ColaGlobal() {
         <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent">{origenDePieza(p)}</span>
         <span className="shrink-0 rounded-full bg-surface-alt px-2 py-0.5 text-[11px]">{TIPO[p.tipo] || p.tipo}</span>
         {marca && <span className="shrink-0 rounded-full bg-surface-alt px-2 py-0.5 text-[11px]">{marca}</span>}
+        {par.ejecutor === 'nube' && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800" title="Esta pieza espera a la nube; tu PC no la toma">Espera la nube</span>}
         {par.ejecutor === 'pc' && <span className="shrink-0 rounded-full bg-surface-alt px-2 py-0.5 text-[11px]">En la PC</span>}
         {pausa && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">En pausa</span>}
         <span className="min-w-0 flex-1 truncate" title={tema}>{i === null && progreso ? `Ahora: ${progreso}` : tema || 'Sin tema'}</span>
@@ -133,6 +134,7 @@ export function ColaGlobal() {
             <button type="button" className={boton} disabled={!!ocupado || i === 0} onClick={() => void mover(p.id, 'primero')} title="Mandar primero"><ChevronsUp size={13} /><span className="hidden sm:inline">Primero</span></button>
             <button type="button" className={boton} disabled={!!ocupado || i === 0} onClick={() => void mover(p.id, 'subir')} aria-label="Subir un lugar" title="Subir"><ArrowUp size={13} /></button>
             <button type="button" className={boton} disabled={!!ocupado || i === cola.length - 1} onClick={() => void mover(p.id, 'bajar')} aria-label="Bajar un lugar" title="Bajar"><ArrowDown size={13} /></button>
+            {par.ejecutor === 'nube' && <button type="button" className={boton} disabled={!!ocupado} onClick={() => void mover(p.id, 'a_pc')} title="Que la haga tu PC con el plan"><Monitor size={13} /><span className="hidden sm:inline">Mi PC</span></button>}
             <button type="button" className={boton} disabled={!!ocupado} onClick={() => void mover(p.id, pausa ? 'reanudar' : 'pausar')}>{pausa ? <Play size={13} /> : <Pause size={13} />}{pausa ? 'Reanudar' : 'Pausar'}</button>
             <button type="button" className={boton} disabled={!!ocupado} onClick={() => void quitar(p.id)} aria-label="Quitar de la cola" title="Quitar de la cola"><Trash2 size={13} /></button>
           </span>
