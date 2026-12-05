@@ -161,7 +161,7 @@ export default function PipelinePage() {
     )
     guardando.current = true
     try {
-      // desde_tablero: mover una tarjeta nunca arranca secuencias de seguimiento a clientes.
+      // El servidor cambia la secuencia de seguimiento según la nueva etapa y el historial del lead.
       await patchLead(leadId, { stage: newStage, desde_tablero: true } as Partial<Lead>)
     } catch (error) {
       console.error('Error updating lead stage:', error)

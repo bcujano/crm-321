@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getLeadById, updateLead, getActivities, createActivity, deleteLead, autoActivateSequence, shouldActivateSequence } from '@/lib/leads-service'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { opcionesPorHistorial } from '@/lib/secuencia-historial'
 import { esDeOtraEmpresa } from '@/lib/empresa-sesion'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { guardarPlazo } from '@/lib/plazo-inicio-servidor'
@@ -47,9 +48,7 @@ export async function PATCH(
       }
     }
     const body = await request.json()
-    // Mover una tarjeta en el tablero (arrastre o «Mover a…») no arranca secuencias de seguimiento a clientes: un arrastre accidental no debe escribirle a nadie.
-    const desdeTablero = body.desde_tablero === true
-    delete body.desde_tablero
+    delete body.desde_tablero   // marca del tablero: mover una tarjeta SÍ cambia la secuencia, según el historial del lead
     // Only admins can reassign leads to other agents
     if (body.agent_id && !auth.isAdmin) {
       body.agent_id = auth.agent.id
@@ -73,8 +72,9 @@ export async function PATCH(
     const lead = Object.keys(body).length ? await updateLead(id, body) : await getLeadById(id)
 
     // Auto-activate follow-up sequence on stage change
-    if (!desdeTablero && body.stage && shouldActivateSequence(oldStage, body.stage)) {
-      await autoActivateSequence(id, body.stage)
+    if (body.stage && shouldActivateSequence(oldStage, body.stage)) {
+      const { data: env } = await (await clienteDe(auth)).from('scheduled_follow_ups').select('sent_at').eq('lead_id', id).eq('status', 'sent').order('sent_at', { ascending: false }).limit(1)
+      await autoActivateSequence(id, body.stage, opcionesPorHistorial({ ultimoEnvio: env?.[0]?.sent_at, ultimoContacto: oldLead.ultimo_contacto }))
     }
 
     return NextResponse.json({ success: true, lead })
