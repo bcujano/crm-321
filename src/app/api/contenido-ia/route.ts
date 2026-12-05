@@ -10,6 +10,7 @@ import { motivoPalabra } from '@/lib/marketing/palabra-matriz'
 import { dmConEnlace, listarEntregables } from '@/lib/entregables'
 import { idCuentaValido, limpiarEtiquetas } from '@/lib/marketing/etiquetas'
 import { registrarEvento, registrarEventos } from '@/lib/marketing/eventos'
+import { moverEnCola, MOVIMIENTOS_COLA, type MovimientoCola, type PiezaEnCola } from '@/lib/marketing/cola'
 import { prepararParaFabrica } from '@/lib/marketing/fabrica'
 import { entregableDeRecurso, listarRecursos, resolverRecurso } from '@/lib/marketing/recursos'
 import { aplicarMarca, fichaPorCuenta, fichasDeMarca, puedeSalirPor, reglasDe } from '@/lib/marketing/marcas'
@@ -648,6 +649,48 @@ export async function POST(request: NextRequest) {
         const { error } = await db.from('publicaciones_programadas').update({ parametros: { ...((pz?.parametros as object) || {}), portada_url: url }, updated_at: ahora }).eq('id', body.id)
         if (error) throw error
         await registrarEvento(db, body.id, 'portada', { url }, { id: auth.agent.id })
+        return NextResponse.json({ ok: true })
+      }
+
+      case 'cola': {
+        // Ordenar la cola del estudio (2026-11-16): mandar primero, subir, bajar, pausar o reanudar una pieza que todavía no empezó.
+        // Sin migración: `parametros.orden_cola` y `parametros.en_pausa` (lib/marketing/cola.ts; el estudio los lee en motor/motor/cola.py).
+        const mov = String(body.mov || '') as MovimientoCola
+        if (!MOVIMIENTOS_COLA.includes(mov) || typeof body.id !== 'string') return NextResponse.json({ error: 'Movimiento de cola desconocido' }, { status: 400 })
+        const { data: cola, error: eCola } = await db.from('publicaciones_programadas').select('id,created_at,fecha_programada,parametros')
+          .eq('estado', 'por_generar').order('created_at', { ascending: true }).limit(200)
+        if (eCola) throw eCola
+        const filas = (cola || []) as (PiezaEnCola & { parametros: Record<string, unknown> | null })[]
+        const pz = filas.find((f) => f.id === body.id)
+        if (!pz) return NextResponse.json({ error: 'Esta pieza ya no está en cola: puede que el estudio ya la esté haciendo' }, { status: 409 })
+        const cambios: Record<string, Record<string, unknown>> = mov === 'pausar' || mov === 'reanudar'
+          ? { [pz.id]: { en_pausa: mov === 'pausar' } }
+          : Object.fromEntries(Object.entries(moverEnCola(filas, pz.id, mov)).map(([id, n]) => [id, { orden_cola: n }]))
+        // Pocas escrituras (solo las piezas cuyo lugar cambia) y solo sobre piezas que siguen en cola
+        for (const [id, c] of Object.entries(cambios)) {
+          const f = filas.find((x) => x.id === id)
+          const par: Record<string, unknown> = { ...(f?.parametros || {}), ...c }
+          if (par.en_pausa !== true) delete par.en_pausa   // reanudar = quitar la marca
+          const { error } = await db.from('publicaciones_programadas').update({ parametros: par, updated_at: ahora }).eq('id', id).eq('estado', 'por_generar')
+          if (error) throw error
+        }
+        if (mov === 'pausar' || mov === 'reanudar') await registrarEvento(db, pz.id, 'editada', { campos: ['en_pausa'], en_pausa: mov === 'pausar' }, { id: auth.agent.id })
+        return NextResponse.json({ ok: true, cambiadas: Object.keys(cambios).length })
+      }
+
+      case 'borrar': {
+        // Borrar del sistema (2026-11-24, dueño: «botón borrar en las piezas que el usuario quiera borrar»): cualquier pieza menos la que
+        // el estudio está generando en este momento. Se quita de todas las listas (estado «cancelado») y queda marcada como borrada; lo ya
+        // publicado sigue en Instagram, Facebook o TikTok.
+        const { data: pz } = await db.from('publicaciones_programadas').select('estado,parametros').eq('id', body.id).maybeSingle()
+        if (!pz) return NextResponse.json({ error: 'No encontré esa pieza' }, { status: 404 })
+        if (pz.estado === 'generando') return NextResponse.json({ error: 'El estudio la está haciendo ahora: espera a que termine para borrarla.' }, { status: 409 })
+        const { data, error } = await db.from('publicaciones_programadas')
+          .update({ estado: 'cancelado', updated_at: ahora, parametros: { ...((pz.parametros as object) || {}), borrada: { at: ahora, por: auth.agent.id, estaba: pz.estado } } })
+          .eq('id', body.id).neq('estado', 'generando').select('id')
+        if (error) throw error
+        if (!data?.length) return NextResponse.json({ error: 'Esta pieza ya no se puede borrar' }, { status: 409 })
+        await registrarEvento(db, body.id, 'cancelada', { borrada: true, estaba: pz.estado }, { id: auth.agent.id })
         return NextResponse.json({ ok: true })
       }
 

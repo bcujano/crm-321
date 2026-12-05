@@ -3,6 +3,13 @@
 export type Termino = { titulo: string; que_es: string; de_donde: string; efecto?: string; ejemplo?: string }
 
 export const GLOSARIO: Record<string, Termino> = {
+  cola_estudio: {
+    titulo: 'Cola del estudio',
+    que_es: 'Las piezas pedidas que todavía no empiezan a hacerse, en el orden en que el estudio las va a tomar.',
+    de_donde: 'Primero las que ordenaste con «Primero», subir o bajar; después las demás por orden de llegada.',
+    efecto: 'El estudio hace una pieza a la vez, de arriba hacia abajo. Una pieza «En pausa» conserva su lugar pero se salta hasta que la reanudes. Lo que ya se está haciendo no se puede pausar.',
+    ejemplo: 'Tienes 5 reels en cola y necesitas el del curso nuevo para hoy: toca «Primero» y es el siguiente en hacerse.',
+  },
   medidor_claude: {
     titulo: 'Uso de Claude',
     que_es: 'Cuánto está usando el estudio a Claude para crear reels y carruseles: corridas, tokens procesados, minutos y costo equivalente, en las últimas 5 horas, hoy y en 7 días. Dice también si el plan está en pausa por su límite y hasta qué hora.',
