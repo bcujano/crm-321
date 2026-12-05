@@ -354,6 +354,14 @@ Lo de estrategia de contenido (no tocar): métricas por pieza e historias, Radar
 
 Cifras de Meta (conector de anuncios) y del CRM (Supabase). Corte de 72 h: 13-nov. Black Friday termina el 27-nov a las 23:59.
 
+- **2026-12-05 · META Y CRM SIN LEER (lectura automática)** · Igual que el 4-dic: el conector de anuncios de esta sesión no tiene ninguna
+  cuenta de Meta vinculada («no Meta ad account is connected») y no existe `ads_update_entity`. Además, hoy la base del CRM (Supabase) no
+  respondió: primero devolvió una página HTML en vez de datos y la segunda consulta no contestó en 120 s (no se insistió, por la regla H).
+  **Sin dato** de Meta (estado, revisión, gasto, impresiones, alcance, clics, conversaciones, fechas del conjunto) y **sin dato** del CRM de
+  hoy. **No se pudo pausar nada aunque hiciera falta.** Último dato del CRM (4-dic): 0 leads con `anuncio_id` o `ctwa_clid` desde el 24-nov.
+  Cortes vencidos sin lectura: cierre de A (1-dic) y revisión de B (1 y 2-dic). Próximo corte: cierre de B el 8-dic (sin lectura de Meta no
+  se puede cerrar). Para dirección: vincular la cuenta 146375004761568 al conector de anuncios o renovar `META_PAGE_ACCESS_TOKEN`.
+
 - **2026-12-04 · META SIN LEER: no hay acceso (lectura automática)** · El conector de anuncios de esta sesión no tiene ninguna cuenta de
   Meta vinculada («no Meta ad account is connected»), no existe la herramienta `ads_update_entity` y la llave de página del CRM
   (`META_PAGE_ACCESS_TOKEN`) está **invalidada** por Meta (error 190/460: cambio de contraseña o sesión cerrada por seguridad). Por eso
