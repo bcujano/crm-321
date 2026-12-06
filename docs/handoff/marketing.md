@@ -4,6 +4,11 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-12-06 · Uso real del plan y velocidad de las fábricas
+
+- Hecho: `motor/limites_plan.py` (postpro) lee el % real del límite de 5 h y semanal (`estudio_estado` clave `limites_plan`, con consumo por pieza); la barra del CRM lo muestra o dice «Sin dato». Endpoint `api/oauth/usage` sin verificar hasta la primera lectura de la PC. Variable `ESTUDIO_AGENTE_MODELO_PC` (por defecto opus).
+- Pendiente: reel por plantilla (el modelo solo entrega JSON corto; Python hace voz, tiempos y render). Medido: reel 27–35 min, 77–117 turnos, hasta 143 mil tokens de salida; carrusel 5–7 min. Empezar midiendo minutos por fase y probando Sonnet para reels.
+
 ## 2026-12-05 — Órdenes de dirección general (CONTENIDO): aportantes aprobado (#8) y errores de la cola · LEER primero
 **1. Byron dijo «Sí» a la decisión #8** (5-dic): privado de los 4 reels de aportantes del 16-nov, reel OBRA AP2-11B y la frase del
 fideicomiso. La condición era que la frase fuera legalmente exacta: anuncios.md (26-nov) anota que **el abogado ya aprobó la frase**. Si
