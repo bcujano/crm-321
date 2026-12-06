@@ -305,7 +305,7 @@ export default function AnimacionesYReelsPage() {
         </Paso>
         <Paso n={6} titulo="Modelo y costo" detalle="Qué modelo usa la nube y cuánto cuesta." resumen={resumenModelo}>
           <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Modelo si tu PC no está (por API)' : 'Modelo de IA'} <Ayuda termino="modelo_ia" /></span>
+          <label className="block"><span className="mb-1 block text-xs font-medium text-text-muted">{agente ? 'Modelo del agente (tu PC y respaldo por API)' : 'Modelo de IA'} <Ayuda termino="modelo_ia" /></span>
             <select className={campo} value={modeloIA} onChange={(e) => setModeloIA(e.target.value)}>
               {(Object.keys(MODELOS_IA) as (keyof typeof MODELOS_IA)[]).map((k) => (
                 <option key={k} value={k}>{MODELOS_IA[k].nombre} — ≈ {usd(estimarCostoReel(duracion, nivel, k, motorImagen).ia)} de IA</option>
@@ -314,7 +314,7 @@ export default function AnimacionesYReelsPage() {
           </div>
         {agente ? (
           <div className="rounded-lg border border-border bg-surface-alt/50 p-3 text-xs">
-            <p className="font-medium">Costo: con tu PC encendida, Claude no cobra (plan Max); la voz de Google y el arte cuestan centavos.</p>
+            <p className="font-medium">Costo: con tu PC encendida, Claude no cobra (plan Max) y usa el modelo que elegiste arriba (Sonnet por defecto); la voz de Google y el arte cuestan centavos.</p>
             <p className="mt-1 text-text-muted">Si tu PC está apagada o se acaba el cupo de Max, lo arma la nube: Claude por API (tope US$ 3 por reel) y, si falla, OpenAI. Cada reel muestra por dónde salió y cuánto costó de verdad.</p>
           </div>
         ) : (<div className="rounded-lg border border-border bg-surface-alt/50 p-3 text-xs">

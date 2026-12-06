@@ -24,6 +24,8 @@ interface ItemCola { id: string; codigo: string; tema: string; origen: string; t
 interface FilaCola { id: string; estado: string; tipo: string; created_at: string; fecha_programada: string | null; tema?: string | null; orden?: string | null; pausa?: string | null; ejec?: string | null; motor?: string | null; origen?: string | null; herr?: string | null; video_base?: string | null; codigo?: string | null }
 interface LimitesPlan {
   leido_at?: string
+  error?: string | null
+  intento_at?: string | null
   cinco_horas?: { pct: number | null; reinicia?: string | null }
   semanal?: { pct: number | null; reinicia?: string | null }
   consumo?: { at: string; tipo: string; pct_antes: number | null; pct_despues: number | null; reinicia?: string | null; sube: number | null }[]
@@ -123,7 +125,7 @@ function TarjetaLimite({ m, lp }: { m: Medidor; lp?: LimitesPlan | null }) {
       <Barra pct={pct ?? 0} color={colorPct(pct)} />
       <p className={suave}>
         {m.pausa.en_pausa ? `En pausa hasta las ${m.pausa.hora}`
-          : pct == null ? 'Sin lectura reciente del plan: la PC del estudio debe estar encendida y actualizada.'
+          : pct == null ? (lp?.error ? `No se pudo leer el plan: ${lp.error}` : 'Sin lectura reciente del plan: la PC del estudio debe estar encendida y actualizada.')
           : `Se restablece ${horaDe(reinicia) || 'más tarde'}`}
       </p>
       {sem != null && (
