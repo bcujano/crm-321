@@ -1,7 +1,12 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 vi.mock('@/lib/supabase', () => ({ getServiceClient: () => ({}) }))
 import { costoDe, extraerJSON, prepararParaClaude } from '@/lib/ia-chat'
 import { conFirmaIA, clavePersona } from '@/lib/aviso-ia'
+
+// Las pruebas de la presentación fija corren con ella ENCENDIDA (AGENTE_PRESENTA_IA=1); por defecto está apagada (Byron, 6-dic).
+let antes: string | undefined
+beforeAll(() => { antes = process.env.AGENTE_PRESENTA_IA; process.env.AGENTE_PRESENTA_IA = '1' })
+afterAll(() => { if (antes === undefined) delete process.env.AGENTE_PRESENTA_IA; else process.env.AGENTE_PRESENTA_IA = antes })
 
 describe('prepararParaClaude', () => {
   it('saca los system, une turnos seguidos y empieza y termina con el usuario', () => {
@@ -65,5 +70,24 @@ describe('presentación como IA', () => {
     expect(n('Tu iAgente responde con IA las 24 horas.', 'AiUDA', despues)).toBe('Tu iAgente responde con IA las 24 horas.')
     // La instrucción pide la frase exacta y prohíbe las secas.
     expect(instruccionPresentacionIA('321')).toContain('«Soy el asistente IA de 321»')
+  })
+})
+
+describe('presentación apagada (por defecto, Byron 6-dic)', () => {
+  const apagada = { primera: true, activa: false }
+  it('quita «Soy el asistente IA de {marca}» y deja el saludo y la conversación', async () => {
+    const { normalizarPresentacionIA: n } = await import('@/lib/aviso-ia')
+    expect(n('¡Hola! Soy el asistente IA de 321. Retomamos con tu hotel, ¿en qué zona sería?', '321', apagada)).toBe('¡Hola! Retomamos con tu hotel, ¿en qué zona sería?')
+    expect(n('Hola, ¿en qué zona sería?', '321', apagada)).toBe('Hola, ¿en qué zona sería?')
+  })
+  it('una respuesta sincera a «¿eres un bot?» no se toca ni se reescribe', async () => {
+    const { normalizarPresentacionIA: n } = await import('@/lib/aviso-ia')
+    expect(n('Soy el asistente virtual de 321; si prefieres, te conecto con Byron.', '321', apagada)).toBe('Soy el asistente virtual de 321; si prefieres, te conecto con Byron.')
+  })
+  it('sin la variable encendida, tocaAvisoIA dice que no toca', async () => {
+    delete process.env.AGENTE_PRESENTA_IA
+    const { tocaAvisoIA } = await import('@/lib/aviso-ia')
+    expect(await tocaAvisoIA('whatsapp_321', 'tel:123456789')).toBe(false)
+    process.env.AGENTE_PRESENTA_IA = '1'
   })
 })

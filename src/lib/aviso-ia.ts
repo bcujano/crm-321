@@ -8,6 +8,12 @@
 // Nunca en mensajes escritos por una persona ni en seguimientos programados (esos no son el inicio de una conversación).
 import { getServiceClient } from '@/lib/supabase'
 
+// Byron, 6-dic: «no quiero que diga que es la IA de 321, es más, no debe mencionarlo; solo se debe enfocar en la conversación con el lead».
+// Por defecto la presentación está APAGADA: el agente no se presenta ni dice que es una IA por su cuenta (y si lo hace, se le quita). Siguen
+// valiendo dos reglas fijas: nunca se hace pasar por una persona, y si le preguntan directamente quién es, dice la verdad en una frase.
+// `AGENTE_PRESENTA_IA=1` vuelve a encender la presentación fija «Soy el asistente IA de {marca}» (Política de Uso de Anthropic, 12-nov).
+export const presentacionActiva = () => process.env.AGENTE_PRESENTA_IA === '1'
+
 const VIGENCIA_DIAS = 30
 
 /** La única presentación permitida (Byron, 23-nov: «ningún agente se presenta como IA así seco, debe ser más sutil, tipo soy el asistente
@@ -39,9 +45,15 @@ const SALUDO_CORTO = new RegExp(String.raw`^(${PALABRA_SALUDO}),?(\s*)`, 'iu')
  * artificial»…) a «Soy el asistente IA de {marca}» y deja la presentación una sola vez. Si `primera` (inicio de la conversación) y no se
  * presentó, la mete en el saludo. Si no es la primera, la quita (va una sola vez por conversación).
  */
-export function normalizarPresentacionIA(texto: string, marca: string, o: { primera: boolean }): string {
+export function normalizarPresentacionIA(texto: string, marca: string, o: { primera: boolean; activa?: boolean }): string {
   let t = String(texto || '').replace(FIRMA_VIEJA, '').trim()
   if (!t) return t
+  if (!(o.activa ?? presentacionActiva())) {
+    // Apagada: se quita solo la presentación fija («Soy el asistente IA de {marca}»); una respuesta sincera a «¿eres un bot?» se deja como está.
+    const FIJA = new RegExp(String.raw`\s*(?:[Ss]oy|[Tt]e (?:escribe|habla|atiende)|[Ee]s)\s+(?:el|tu)\s+asistente IA de ${esc(marca)}[,.]?`, 'g')
+    const sin = t.replace(FIJA, ' ').replace(/^[,.\s]+/, '').replace(/([!¡?¿])\s*[,.]\s*/g, '$1 ').replace(/\s{2,}/g, ' ').trim()
+    return sin || t
+  }
   const frase = presentacionIA(marca)
   t = t.replace(SOY_SECO, (m) => (m[0] === 's' ? frase[0].toLowerCase() + frase.slice(1) : frase)).replace(ASISTENTE_LARGO, (_m, art: string | undefined) => `${art || ''}asistente IA`)
   // «asistente IA» sin la marca → con la marca.
@@ -83,6 +95,7 @@ export function clavePersona(p: { leadId?: string | null; telefono?: string | nu
 
 /** ¿Toca avisar? Sí si el agente de este canal no le ha dado el aviso en los últimos 30 días. Si la base falla, se avisa. */
 export async function tocaAvisoIA(canal: string, clave: string | null) {
+  if (!presentacionActiva()) return false
   if (!clave) return true
   const desde = new Date(Date.now() - VIGENCIA_DIAS * 86400e3).toISOString()
   const { data, error } = await getServiceClient().from('trazas').select('id').eq('entidad', 'aviso_ia').eq('entidad_id', clave).eq('evento', canal).gte('created_at', desde).limit(1)
@@ -98,6 +111,7 @@ export async function anotarAvisoIA(canal: string, clave: string | null) {
 /** Control fijo en CADA respuesta de un agente: presentación buena al iniciar la conversación (y se anota), nunca formas secas ni repetida. */
 export async function avisarSiToca(texto: string, o: { canal: string; marca: string; leadId?: string | null; telefono?: string | null; deId?: string | null; probar?: boolean }) {
   if (!texto.trim()) return texto
+  if (!presentacionActiva()) return normalizarPresentacionIA(texto, o.marca, { primera: false, activa: false })
   const clave = clavePersona(o)
   const primera = await tocaAvisoIA(o.canal, clave).catch(() => true)
   if (primera && !o.probar) await anotarAvisoIA(o.canal, clave)
