@@ -45,7 +45,7 @@ export function ClipsVideoLargo({ creado }: { creado: () => void }) {
         <div className="block sm:col-span-2"><span className="mb-1 block text-xs font-medium text-text-muted">Video largo</span>
           {subido ? (
             <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm">
-              <span className="min-w-0 truncate"><b>{subido.nombre}</b> <span className="text-text-muted">· {pesoLegible(subido.bytes)} · subido desde este dispositivo</span></span>
+              <span className="min-w-0 truncate"><b>{subido.nombre}</b> <span className="text-text-muted">· {pesoLegible(subido.bytes)} · subido desde este dispositivo (se borra solo al terminar)</span></span>
               <button type="button" onClick={() => setSubido(null)} aria-label="Quitar el archivo" className="shrink-0 rounded p-1 hover:bg-white"><X size={14} /></button>
             </div>
           ) : (

@@ -37,9 +37,9 @@ async function explicarFallaR2(e: Error): Promise<string> {
   } catch { return e.message }
 }
 
-export async function subirArchivo(f: File, alProgreso?: (pct: number) => void): Promise<ArchivoSubido> {
+export async function subirArchivo(f: File, alProgreso?: (pct: number) => void, temporal = false): Promise<ArchivoSubido> {
   const mime = mimeDe(f)
-  const firma = await acaFetch<Firma>('/api/marketing/estudio', { body: { accion: 'firmar', nombre: f.name, mime, bytes: f.size } })
+  const firma = await acaFetch<Firma>('/api/marketing/estudio', { body: { accion: 'firmar', nombre: f.name, mime, bytes: f.size, temporal } })
   if (firma.modo === 'r2' && firma.url_subida) {
     try { await putConProgreso(firma.url_subida, f, mime, alProgreso) }
     catch (e) { throw new ErrorSubida(await explicarFallaR2(e as Error)) }

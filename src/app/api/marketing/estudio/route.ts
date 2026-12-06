@@ -101,8 +101,11 @@ export async function POST(request: NextRequest) {
       // Subida DIRECTA del navegador al almacenamiento (fotos, videos, logos, música, fuentes; HEIC incluido: el agente lo convierte)
       const mime = String(b.mime || 'application/octet-stream')
       if (!MIMES[mime]) return NextResponse.json({ error: 'Formato no permitido. Usa imagen (PNG, JPG, WEBP, HEIC, SVG), video (MP4, MOV, WEBM), audio (MP3, WAV) o fuente (TTF, OTF).' }, { status: 400 })
-      const path = `estudio/archivos/${Date.now()}-${randomBytes(3).toString('hex')}-${nombreSeguro(String(b.nombre || 'archivo'))}`
-      if (Number(b.bytes) > MAX_BYTES) {
+      // `temporal`: material de trabajo de una sola vez (el video largo de Clipping, la toma de Yapping). Va a R2 bajo «temporales/», sin ocupar el Storage,
+      // y se borra solo: el estudio lo borra al terminar y una regla de R2 lo vence a los pocos días si nadie lo usó.
+      const temporal = b.temporal === true && r2Configurado()
+      const path = `${temporal ? 'temporales/subidas' : 'estudio/archivos'}/${Date.now()}-${randomBytes(3).toString('hex')}-${nombreSeguro(String(b.nombre || 'archivo'))}`
+      if (Number(b.bytes) > MAX_BYTES || temporal) {
         // Más de 50 MB (un video largo, una toma del celular): directo a R2 con una dirección firmada, sin pasar por el servidor ni por el Storage gratis
         if (!r2Configurado()) return NextResponse.json({ error: 'El archivo pesa más de 50 MB. Comprímelo antes de subirlo.' }, { status: 413 })
         if (Number(b.bytes) > MAX_BYTES_R2) return NextResponse.json({ error: 'El archivo pesa más de 2 GB. Recórtalo o comprímelo antes de subirlo.' }, { status: 413 })
