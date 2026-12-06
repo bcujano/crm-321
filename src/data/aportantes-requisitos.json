@@ -1,6 +1,6 @@
 {
-  "_fuente": "Byron, 2026-11-12 (docs/handoff/anuncios-aportantes.md §2): «zonas: quito y valles», «tamaño mínimo: 600m2» (cambiado a 200 m² por Byron el 2026-11-25), «aportante calificado además debe decir el precio deseado por su terreno», «321 gestiona todo», «tres salidas para dueños». Otra empresa cambia este archivo, no el código.",
-  "m2_minimo": 200,
+  "_fuente": "Byron, 2026-11-12 (docs/handoff/anuncios-aportantes.md §2): «zonas: quito y valles», «tamaño mínimo: 600m2» (200 m² el 2026-11-25; vuelve a 600 m² el 2026-12-06 por Byron), «aportante calificado además debe decir el precio deseado por su terreno», «321 gestiona todo», «tres salidas para dueños». Otra empresa cambia este archivo, no el código.",
+  "m2_minimo": 600,
   "zonas": "Quito y los valles",
   "valles": [
     "Cumbayá",
@@ -29,7 +29,7 @@
   ],
   "precalificacion": {
     "_nota": "m2_minimo y zona vienen de Byron (12-nov). pisos_minimos=2 confirmado por Byron el 2026-11-25. Los riesgos del Municipio no cambian el veredicto: se anotan para el equipo. Sin dato del catastro nunca se rechaza: pasa a revisión del equipo.",
-    "m2_minimo": 200,
+    "m2_minimo": 600,
     "pisos_minimos": 2,
     "usos_sin_desarrollo": "protecc",
     "usos_a_revisar": "agr[ií]cola|rural|recursos naturales"
