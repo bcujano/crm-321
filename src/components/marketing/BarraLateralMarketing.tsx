@@ -17,12 +17,18 @@ import { siVisible } from '@/lib/useVivo'
 import { origenDePieza } from '@/components/marketing/ColaGlobal'
 import { codigoPieza, enPausa, ordenarCola, type MovimientoCola } from '@/lib/marketing/cola'
 import type { PiezaContenido } from '@/types'
-import { gastoPorTipo, tokensCorto, usoDelLimite, type Corrida, type GastoProveedor, type Medidor } from '@/lib/medidor-claude'
+import { tokensCorto, type Corrida, type GastoProveedor, type Medidor } from '@/lib/medidor-claude'
 
 interface Estudio { local: { vivo: boolean; estado?: string }; llaves: { anthropic: boolean; openai: boolean; google: boolean; github: boolean } }
 interface ItemCola { id: string; codigo: string; tema: string; origen: string; tipo: string; haciendose: boolean; pausa: boolean; nube: boolean }
 interface FilaCola { id: string; estado: string; tipo: string; created_at: string; fecha_programada: string | null; tema?: string | null; orden?: string | null; pausa?: string | null; ejec?: string | null; motor?: string | null; origen?: string | null; herr?: string | null; video_base?: string | null; codigo?: string | null }
-interface DatosMedidor { medidor: Medidor; corridas7d: Corrida[]; proveedores_mes?: GastoProveedor[] }
+interface LimitesPlan {
+  leido_at?: string
+  cinco_horas?: { pct: number | null; reinicia?: string | null }
+  semanal?: { pct: number | null; reinicia?: string | null }
+  consumo?: { at: string; tipo: string; pct_antes: number | null; pct_despues: number | null; reinicia?: string | null; sube: number | null }[]
+}
+interface DatosMedidor { medidor: Medidor; corridas7d: Corrida[]; limites_plan?: LimitesPlan | null; proveedores_mes?: GastoProveedor[] }
 
 const DETALLE_PLAN = '/marketing/plan-claude#uso-claude'
 const DETALLE_ESTUDIO = '/marketing/plan-claude#estudio'
@@ -91,29 +97,48 @@ function Barra({ pct, color }: { pct: number; color: string }) {
   return <div className="h-1.5 overflow-hidden rounded-full bg-surface-alt"><div className={`h-full ${color}`} style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} /></div>
 }
 
-function TarjetaLimite({ m, corridas }: { m: Medidor; corridas: Corrida[] }) {
-  const L = usoDelLimite(m)
-  const pct = L.pct
-  const color = pct == null ? 'bg-gray-300' : pct >= 90 ? 'bg-red-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500'
-  const g = gastoPorTipo(corridas)
+function horaDe(iso?: string | null) {
+  if (!iso) return null
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleString('es-EC', { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
+}
+const colorPct = (pct: number | null) => (pct == null ? 'bg-gray-300' : pct >= 90 ? 'bg-red-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500')
+
+// Porcentaje REAL del plan (el mismo de «Límites de uso del plan» de Claude), leído por la PC del estudio. Sin lectura reciente: «Sin dato».
+function TarjetaLimite({ m, lp }: { m: Medidor; lp?: LimitesPlan | null }) {
+  const leido = lp?.leido_at ? new Date(lp.leido_at).getTime() : 0
+  const fresco = leido > 0 && Date.now() - leido < 20 * 60_000
+  const pct = fresco ? lp?.cinco_horas?.pct ?? null : null
+  const sem = fresco ? lp?.semanal?.pct ?? null : null
+  const reinicia = fresco ? lp?.cinco_horas?.reinicia : null
+  const delLimite = (lp?.consumo || []).filter((c) => c.sube != null && c.reinicia === lp?.cinco_horas?.reinicia)
+  const porTipo = new Map<string, number>()
+  for (const c of delLimite) porTipo.set(c.tipo, (porTipo.get(c.tipo) || 0) + (c.sube || 0))
+  const partidas = [...porTipo.entries()].map(([tipo, sube]) => ({ tipo, sube: Math.round(sube * 10) / 10 })).filter((x) => x.sube > 0).sort((x, y) => y.sube - x.sube)
   const t = m.cinco_horas
   return (
     <>
       <p className="flex items-baseline gap-1.5 text-xl font-semibold leading-none text-text">{pct == null ? 'Sin dato' : `${pct} %`} <Ayuda termino="limite_5h_plan" lado="izquierda" />
         <span className="text-[11px] font-normal text-text-muted">del límite de 5 h</span></p>
-      <Barra pct={pct ?? 0} color={color} />
+      <Barra pct={pct ?? 0} color={colorPct(pct)} />
       <p className={suave}>
         {m.pausa.en_pausa ? `En pausa hasta las ${m.pausa.hora}`
-          : pct == null ? (L.tope == null ? 'Aún no hay tope medido: el plan no ha parado al estudio.' : 'Faltan tokens medidos de las últimas 5 h.')
-          : `${tokensCorto(L.tokens)} de ${tokensCorto(L.tope!)} tokens del tope medido`}
+          : pct == null ? 'Sin lectura reciente del plan: la PC del estudio debe estar encendida y actualizada.'
+          : `Se restablece ${horaDe(reinicia) || 'más tarde'}`}
       </p>
-      <p className={`${rotulo} mt-0.5`}>En qué se gasta {g.partidas.length ? <span className="normal-case tracking-normal">(sobre {g.base})</span> : null}</p>
-      {g.partidas.length === 0 ? <p className={suave}>Sin corridas en las últimas 5 horas.</p> : (
+      {sem != null && (
+        <div className="grid gap-0.5 text-[11px]">
+          <div className="flex justify-between gap-2"><span className="text-text">Límite semanal</span><span className="text-text-muted">{sem} %{lp?.semanal?.reinicia ? ` · se restablece ${horaDe(lp.semanal.reinicia)}` : ''}</span></div>
+          <Barra pct={sem} color={colorPct(sem)} />
+        </div>
+      )}
+      <p className={`${rotulo} mt-0.5`}>En qué se gasta (puntos del límite)</p>
+      {partidas.length === 0 ? <p className={suave}>{fresco ? 'Aún no se ha medido ninguna pieza en este límite.' : 'Sin dato.'}</p> : (
         <ul className="grid gap-1">
-          {g.partidas.map((x) => (
-            <li key={x.clave} className="grid gap-0.5 text-[11px]">
-              <div className="flex justify-between gap-2"><span className="text-text">{x.etiqueta}</span><span className="text-text-muted">{x.pct} %{x.costo_usd ? ` · ${usd(x.costo_usd)}` : ''}</span></div>
-              <Barra pct={x.pct} color="bg-accent/70" />
+          {partidas.map((x) => (
+            <li key={x.tipo} className="grid gap-0.5 text-[11px]">
+              <div className="flex justify-between gap-2"><span className="text-text">{x.tipo === 'carrusel' ? 'Carruseles' : 'Reels'}</span><span className="text-text-muted">{x.sube} %</span></div>
+              <Barra pct={x.sube} color="bg-accent/70" />
             </li>
           ))}
         </ul>
@@ -263,7 +288,7 @@ function Contenido({ fija }: { fija?: boolean }) {
   const aviso = (txt: string) => <div className={caja}><p className={suave}>{txt}</p></div>
 
   const tarjetas = d && d.medidor.hay_datos ? [
-    { clave: 'limite', titulo: 'Límite de 5 horas', cuerpo: <TarjetaLimite m={d.medidor} corridas={d.corridas7d} /> },
+    { clave: 'limite', titulo: 'Límite de 5 horas', cuerpo: <TarjetaLimite m={d.medidor} lp={d.limites_plan} /> },
     { clave: 'uso', titulo: 'Uso del plan', cuerpo: <TarjetaUso m={d.medidor} /> },
     { clave: 'pausa', titulo: 'Estado y último límite', cuerpo: <TarjetaUltimoLimite m={d.medidor} /> },
   ] : []

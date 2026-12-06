@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const ahora = new Date()
   const desde8 = new Date(ahora.getTime() - 8 * 24 * 3600_000).toISOString()
   const [estado, ia, iaOtros, ev] = await Promise.all([
-    db.from('estudio_estado').select('clave,valor').in('clave', ['uso_claude', 'estudio_local']),
+    db.from('estudio_estado').select('clave,valor').in('clave', ['uso_claude', 'estudio_local', 'limites_plan']),
     db.from('ia_uso').select('modelo,tokens_entrada,tokens_salida,costo_usd').ilike('modelo', 'claude%').gte('created_at', inicioDelMes(ahora).toISOString()).limit(20000),
     // Gasto con llave de los otros proveedores (solo modelo y costo, tope de filas para cuidar el disco)
     db.from('ia_uso').select('modelo,costo_usd').not('modelo', 'ilike', 'claude%').gte('created_at', inicioDelMes(ahora).toISOString()).limit(5000),
@@ -34,5 +34,5 @@ export async function GET(request: NextRequest) {
   const medidas = uso.corridas || []
   const corridas7d = [...medidas, ...historicas.filter((h) => !medidas.some((c) => c.pieza === h.pieza && Math.abs(Date.parse(c.at) - Date.parse(h.at)) < 30 * 60_000))]
     .filter((c) => Date.parse(c.at) > desde7)
-  return NextResponse.json({ medidor, corridas7d, proveedores_mes: gastoPorProveedor([...(ia.data || []), ...(iaOtros.data || [])]) })
+  return NextResponse.json({ medidor, corridas7d, limites_plan: filas.find((f) => f.clave === 'limites_plan')?.valor ?? null, proveedores_mes: gastoPorProveedor([...(ia.data || []), ...(iaOtros.data || [])]) })
 }
