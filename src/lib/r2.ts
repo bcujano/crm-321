@@ -9,7 +9,7 @@ export const r2Configurado = () => VARIABLES.every((v) => !!process.env[v])
 
 /** La dirección pública del bucket, aunque la variable se haya pegado sin «https://», entre comillas o con «/» al final. */
 export const baseR2Publica = () => {
-  const v = String(process.env.R2_PUBLIC_URL || '').trim().replace(/^["']+|["']+$/g, '').replace(/\/+$/, '')
+  const v = String(process.env.R2_PUBLIC_URL || '').replace(/[^\x21-\x7E]/g, '').replace(/^["']+|["']+$/g, '').replace(/\/+$/, '')   // sin espacios ni caracteres invisibles
   return v && !/^https?:\/\//i.test(v) ? `https://${v}` : v
 }
 

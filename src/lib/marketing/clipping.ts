@@ -72,8 +72,8 @@ export function fuenteDeVideo(entrada: unknown): FuenteVideo | { error: string }
   // Un video subido desde el celular o la PC (2026-12-05): ya está en nuestro almacenamiento y el estudio lo baja de ahí.
   if (entrada && typeof entrada === 'object' && (entrada as { tipo?: string }).tipo === 'subido') {
     const x = entrada as { url?: unknown; archivo?: unknown }
-    const url = String(x.url || ''), archivo = String(x.archivo || '').replace(/[\\/]/g, '_').slice(0, 200)
-    if (!esDireccionNuestra(url)) { let h = ''; try { h = new URL(url).host } catch { /* dirección ilegible */ } return { error: `El archivo subido no es válido: su dirección ${h ? `(${h})` : `«${url.slice(0, 50) || 'vacía'}»`} no es de nuestro almacenamiento. Avísale a soporte.` } }
+    const url = String(x.url || '').replace(/[^\x21-\x7E]/g, ''), archivo = String(x.archivo || '').replace(/[\\/]/g, '_').slice(0, 200)
+    if (!esDireccionNuestra(url)) { let h = ''; try { h = new URL(url).host } catch { /* dirección ilegible */ } return { error: `El archivo subido no es válido: su dirección ${h ? `(${h})` : `${JSON.stringify(url.slice(0, 160) || 'vacía')}`} no es de nuestro almacenamiento. Avísale a soporte.` } }
     if (!/\.(mp4|mov|m4v|mkv|webm)$/i.test(archivo)) return { error: 'El archivo tiene que ser un video (.mp4, .mov, .m4v, .mkv o .webm)' }
     return { tipo: 'subido', url, archivo }
   }

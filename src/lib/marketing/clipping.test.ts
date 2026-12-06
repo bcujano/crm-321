@@ -96,4 +96,8 @@ describe('video subido desde el dispositivo', () => {
     process.env.R2_PUBLIC_URL = ' "pub.ejemplo.dev/" '
     expect(fuenteDeVideo({ tipo: 'subido', url: 'https://pub.ejemplo.dev/ai-generated-ads/temporales/subidas/1-a-IMG_1770.mov', archivo: 'IMG_1770.mov' })).toMatchObject({ tipo: 'subido' })
   })
+  it('quita caracteres invisibles de la dirección', () => {
+    process.env.R2_PUBLIC_URL = 'https://pub-8837.r2.dev'
+    expect(fuenteDeVideo({ tipo: 'subido', url: 'https://pub-8837.r2.dev\u200b/ai/temporales/1-IMG_1770.mov', archivo: 'IMG_1770.mov' })).toMatchObject({ tipo: 'subido', url: 'https://pub-8837.r2.dev/ai/temporales/1-IMG_1770.mov' })
+  })
 })

@@ -1,6 +1,6 @@
 // Sin librerías de servidor: lo usan lib/marketing/clipping.ts (que también carga el navegador) y las rutas.
 const host = (b?: string) => {
-  const v = String(b || '').trim().replace(/^["']+|["']+$/g, '')
+  const v = String(b || '').replace(/[^\x21-\x7E]/g, '').replace(/^["']+|["']+$/g, '')
   try { return v ? new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`).host : '' } catch { return '' }
 }
 
