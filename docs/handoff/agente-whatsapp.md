@@ -4,6 +4,14 @@
 > con fecha y «LEER si…»), no en `docs/HANDOFF.md`. Reglas entre sesiones: `CLAUDE.md` → «Trabajo entre sesiones».
 
 
+## 2026-12-06 (3) — Prueba real, 600 m² y evaluación de SalesGPT
+
+- **Prueba de Byron (exec 529833):** «escribiendo» desde el segundo 0, respuesta partida en 2 sin cambiar palabras (pausa ~2,5 s), sin presentación ni oferta de Byron. Falla vista: el agente enumeró «me faltan tres cosas» (rompe «una sola pregunta»). Corregido en el prompt (sección 1).
+- **Mínimo de terreno de aportantes = 600 m²** (Byron, 6-dic, vuelve del 200 del 25-nov): `aportantes-requisitos.json`, `agente-prompt.ts`, `filtro-24h.ts` y su prueba; landing y precalificador lo leen del JSON. n8n publicado con versión `04aec815-6746-4993-b6e5-3bfa72330820` (anterior: `451f31b2-…`). Los anuncios ya decían 600: coherente.
+- **Videollamada a quien cumple todo: se mantiene** (Byron).
+- **SalesGPT (filip-michalsky) — no se adopta el código.** Es un agente de llamada en frío con 8 etapas fijas (introducción → cierre) y una llamada extra al modelo por turno para decidir la etapa. Nuestro caso es entrante (el lead escribe primero, con anuncio), con filtro de requisitos. Además «Ask for the sale» empuja a vender, contra «sin presión». No trae nada de humanización (ni escribiendo, ni partir, ni reacciones). Lo único útil —saber en qué etapa va— ya existe: la ficha del CRM (stage, next_action, temperatura, datos_lead) entra al prompt en cada turno. Una llamada extra subiría costo y demora con Haiku sin ganancia clara.
+- **Pendiente real:** medir con conversaciones reales (tono, longitud, reacciones) y ajustar el prompt con lo que se vea.
+
 ## 2026-12-06 — Agente de WhatsApp más humano y sin presentarse como IA (orden de Byron; hecho por Dirección)
 > Byron, 6-dic: «no quiero que diga que es la IA de 321, es más, no debe mencionarlo; solo se debe enfocar en la conversación con el lead, debe saber de qué
 > anuncio llega y continuar con ese contexto, ajustarse a medida que conversa, entenderlo y llevarlo sin presión a que nos compre. Necesito que aprendas a hacer mi agente lo más humano posible».
