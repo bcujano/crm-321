@@ -92,4 +92,8 @@ describe('video subido desde el dispositivo', () => {
     expect('error' in fuenteDeVideo({ tipo: 'subido', url: 'https://otro.com/charla.mp4', archivo: 'charla.mp4' })).toBe(true)
     expect('error' in fuenteDeVideo({ tipo: 'subido', url: 'https://pub.ejemplo.dev/x/foto.jpg', archivo: 'foto.jpg' })).toBe(true)
   })
+  it('funciona aunque la dirección pública se haya pegado sin https://', () => {
+    process.env.R2_PUBLIC_URL = ' "pub.ejemplo.dev/" '
+    expect(fuenteDeVideo({ tipo: 'subido', url: 'https://pub.ejemplo.dev/ai-generated-ads/temporales/subidas/1-a-IMG_1770.mov', archivo: 'IMG_1770.mov' })).toMatchObject({ tipo: 'subido' })
+  })
 })

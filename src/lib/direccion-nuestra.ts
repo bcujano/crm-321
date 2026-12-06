@@ -1,5 +1,8 @@
 // Sin librerías de servidor: lo usan lib/marketing/clipping.ts (que también carga el navegador) y las rutas.
-const host = (b?: string) => { try { return b ? new URL(b.trim()).host : '' } catch { return '' } }
+const host = (b?: string) => {
+  const v = String(b || '').trim().replace(/^["']+|["']+$/g, '')
+  try { return v ? new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`).host : '' } catch { return '' }
+}
 
 /** Los dominios de NUESTRO almacenamiento: el público de R2, el del S3 de R2 y el Storage de Supabase (más los de R2 gratuitos *.r2.dev). */
 export function hostsNuestros(): string[] {

@@ -7,6 +7,12 @@ import { createHash, createHmac } from 'crypto'
 const VARIABLES = ['R2_ENDPOINT', 'R2_BUCKET', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_PUBLIC_URL'] as const
 export const r2Configurado = () => VARIABLES.every((v) => !!process.env[v])
 
+/** La dirección pública del bucket, aunque la variable se haya pegado sin «https://», entre comillas o con «/» al final. */
+export const baseR2Publica = () => {
+  const v = String(process.env.R2_PUBLIC_URL || '').trim().replace(/^["']+|["']+$/g, '').replace(/\/+$/, '')
+  return v && !/^https?:\/\//i.test(v) ? `https://${v}` : v
+}
+
 const sha = (d: Buffer | string) => createHash('sha256').update(d).digest('hex')
 const hmac = (k: Buffer | string, t: string) => createHmac('sha256', k).update(t).digest()
 const codificar = (llave: string) => llave.split('/').map((p) => encodeURIComponent(p)).join('/')
@@ -30,7 +36,7 @@ export async function subirR2(bucket: string, ruta: string, datos: Buffer, tipo:
   const r = await fetch(endpoint + camino, { method: 'PUT', body: new Uint8Array(datos), signal: AbortSignal.timeout(120000),
     headers: { ...enviar, Authorization: `AWS4-HMAC-SHA256 Credential=${e.R2_ACCESS_KEY_ID}/${alcance}, SignedHeaders=${firmadas}, Signature=${firma}` } })
   if (!r.ok) throw new Error(`R2 respondió ${r.status}: ${(await r.text()).slice(0, 160)}`)
-  const publica = `${e.R2_PUBLIC_URL.replace(/\/$/, '')}/${codificar(llave)}`
+  const publica = `${baseR2Publica()}/${codificar(llave)}`
   const h = await fetch(publica, { method: 'HEAD', signal: AbortSignal.timeout(30000) })
   if (h.status !== 200) throw new Error(`R2 no sirve ${publica} después de subirlo (${h.status})`)
   return publica
@@ -51,5 +57,5 @@ export function firmarSubidaR2(bucket: string, ruta: string, expira = 3600, ahor
   const texto = ['AWS4-HMAC-SHA256', ahora, alcance, sha(canonica)].join('\n')
   const k = hmac(hmac(hmac(hmac(`AWS4${e.R2_SECRET_ACCESS_KEY}`, fecha), 'auto'), 's3'), 'aws4_request')
   const firma = createHmac('sha256', k).update(texto).digest('hex')
-  return { url_subida: `${endpoint}${camino}?${consulta}&X-Amz-Signature=${firma}`, url_publica: `${e.R2_PUBLIC_URL.replace(/\/$/, '')}/${codificar(llave)}` }
+  return { url_subida: `${endpoint}${camino}?${consulta}&X-Amz-Signature=${firma}`, url_publica: `${baseR2Publica()}/${codificar(llave)}` }
 }
