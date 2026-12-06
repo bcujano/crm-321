@@ -354,6 +354,12 @@ describe('presentación de IA y razonamiento interno', () => {
     expect(r.texto).toContain('wa.me/593963970078')
     expect(r.quitado).toContain('razonamiento interno de la IA')
   })
+  it('privado: un DM de solo emoji no sale con la descripción de la tarea («Mensaje solo con emoji: una frase corta…», 2026-12-06)', () => {
+    const r = filtrar('Mensaje solo con emoji: una frase corta y cálida, sin vender ni enlaces. Como ya están en el chat privado, no hace falta derivar.\n\n¡Jaja, buena energía! 😎', m321, '', 500, '😎', true)
+    expect(r.texto).toMatch(/^¡Jaja, buena energía!/)
+    expect(r.texto).not.toMatch(/Mensaje solo|sin vender|derivar/)
+    expect(r.quitado).toContain('razonamiento interno de la IA')
+  })
   it('una respuesta normal que habla de un mensaje no se toca', () => {
     const r = filtrar('Respondo tus dudas por aquí. El canal de pedidos es el WhatsApp wa.me/593963970078.', m321, '', 500, '¿Cómo pido?', true)
     expect(r.texto).toBe('Respondo tus dudas por aquí. El canal de pedidos es el WhatsApp wa.me/593963970078.')
