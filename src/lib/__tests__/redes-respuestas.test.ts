@@ -409,3 +409,25 @@ describe('revisión 2026-11-23 noche: recurso en frío con enlace y razonamiento
     expect(r.quitado).toContain('razonamiento interno de la IA')
   })
 })
+
+describe('revisión 2026-12-07: «permisos» como parte del servicio no es afirmar legalidad', () => {
+  it('«ponemos diseño, permisos, obra y venta» se queda (caso 321, Andy)', () => {
+    const t = 'Entiendo la idea, pero en 321 el dueño entra como socio y nosotros ponemos diseño, permisos, obra y venta. Si quieres ver si tu terreno encaja, escríbenos a wa.me/593111111111.'
+    const r = filtrar(t, choch, '', 400)
+    expect(r.texto).toContain("diseño, permisos, obra y venta")
+    expect(r.quitado).not.toContain('habla de permisos o legalidad')
+  })
+  it('afirmar que algo está autorizado o con permisos sigue quitándose', () => {
+    const r = filtrar('Todo está legal y con todos los permisos. Escríbenos.', choch, '', 280)
+    expect(r.quitado).toContain('habla de permisos o legalidad')
+  })
+})
+
+describe('revisión 2026-12-07 noche: RAZONA con límites de palabra reales', () => {
+  it('«no hace falta derivar» y «sin vender» dentro de una frase son razonamiento, no respuesta', () => {
+    const m = marca('321', 'P3', 'I3', { enlaces: ['wa.me/593963970078'] })
+    const r = filtrar('Como es un privado, no hace falta derivar a nadie. Cuéntame qué buscas.', m, '', 400, 'hola', true)
+    expect(r.quitado).toContain('razonamiento interno de la IA')
+    expect(r.texto).toContain('Cuéntame qué buscas')
+  })
+})

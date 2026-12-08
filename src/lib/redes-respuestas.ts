@@ -132,7 +132,7 @@ export function pideLaPalabra(entrante: string, publicacion: string): boolean {
 // La IA narra el encargo antes de responder («Canal: mensaje directo. El mensaje dice: "…". Respondo como asesor de 321, sin mencionar
 // "interno"…», 321, 2026-11-21): esas frases son su razonamiento, no la respuesta. También «Como esto es un chat privado, la respuesta
 // va directa…» y «Te paso el paso a paso que tienes en el mensaje» (Byron Cujano, 2026-11-23)
-const RAZONA = /^(el |este )?(mensaje|comentario) (solo|sólo|con|de|que) [^.?!:]{0,50}:|(sin vender|no hace falta derivar)|^como ya (est[aá]n|estamos|est[aá]s) en (el|este) chat|^(canal|mensaje|quien escribe|texto de la publicaci[oó]n|instrucci[oó]n(es)?)\s*:|^(el|este|su) (mensaje|comentario) (dice|es|pide|pregunta)\s*:|^respondo (como|en (tono|calidad)|sin|con (la voz|el tono))\b|\bsin (mencionar|decir) [«"“']?(por )?interno|\b(seg[uú]n|cumpliendo|siguiendo) (las|mis) (reglas|instrucciones)\b|^como (esto|este) es un (chat|mensaje|canal) (privado|directo)|\bla respuesta va (directa|dirigida)\b|\bsin pedir(te|le) que (busques|busque|vayas|vaya) (a |por )?otro canal|^te (paso|copio|repito|devuelvo) (el|lo) [^.?!]{0,40}que (tienes|est[aá]|viene) en (el|tu|su) mensaje/i
+const RAZONA = /^(el |este )?(mensaje|comentario) (solo|sólo|con|de|que) [^.?!:]{0,50}:|\b(sin vender|no hace falta derivar)\b|^como ya (est[aá]n|estamos|est[aá]s) en (el|este) chat|^(canal|mensaje|quien escribe|texto de la publicaci[oó]n|instrucci[oó]n(es)?)\s*:|^(el|este|su) (mensaje|comentario) (dice|es|pide|pregunta)\s*:|^respondo (como|en (tono|calidad)|sin|con (la voz|el tono))\b|\bsin (mencionar|decir) [«"“']?(por )?interno|\b(seg[uú]n|cumpliendo|siguiendo) (las|mis) (reglas|instrucciones)\b|^como (esto|este) es un (chat|mensaje|canal) (privado|directo)|\bla respuesta va (directa|dirigida)\b|\bsin pedir(te|le) que (busques|busque|vayas|vaya) (a |por )?otro canal|^te (paso|copio|repito|devuelvo) (el|lo) [^.?!]{0,40}que (tienes|est[aá]|viene) en (el|tu|su) mensaje/i
 // Frase que presenta al agente como asistente de IA (aviso del primer contacto, lib/aviso-ia.ts)
 const PRESENTA_IA = /\basistente\b[^.?!]{0,80}(\bIA\b|inteligencia artificial)|(\bIA\b|inteligencia artificial)[^.?!]{0,60}\basistente\b/i
 const COLGADA =/[\s,;:]+(por|al?|del?|en|con|para|sin|sobre|y|e|o|u|que|si|el|la|los|las|un|una|unos|unas|mi|tu|su|nuestr[oa]s?|te|me|se|lo|le|nos)$/i
@@ -191,6 +191,8 @@ const DUENO_FIJO = 'La mostramos como referente: en ningún momento dijimos que 
 // Nunca afirmar permisos, autorizaciones ni legalidad: el agente no lo sabe (caso 2026-11-07: «están autorizadas… cumplen con todos los
 // permisos legales», falso, y la dueña lo desmintió en el mismo hilo)
 export const AFIRMA_PERMISO = /\b(autorizad[ao]s?|autorizaci[oó]n|permisos?|legal(es|mente)?|licencia(s|das?)?|derechos)\b/i
+/** «Diseño, permisos, obra y venta» enumera lo que hace la marca: no afirma que algo esté autorizado ni legal (caso 321, 2026-12-07). */
+const PERMISOS_COMO_SERVICIO = /\b(dise(?:ñ|ñ|n)o|tr[aá]mites?|gesti[oó]n)\s*,?\s*(y\s+)?permisos\b(\s*,?\s*(y\s+)?(obra|construcci[oó]n|venta|ventas))?|\bpermisos\s*,\s*(y\s+)?(obra|construcci[oó]n|venta|ventas)\b/gi
 const PROMESA = /\b(retir|elimin|borr|baj)(a|amos|aremos|ar[eé]|o)\b|\b(te|le|les) (escribimos|escribiremos|contactamos|contactaremos)\b/i
 
 /** Control fijo de la respuesta a una acusación en un referente: sin insultos, sin adjudicarse la obra, sin enlaces ni números, máximo 2
@@ -279,7 +281,7 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
     if (RAZONA.test(s)) { if (!quitado.includes('razonamiento interno de la IA')) quitado.push('razonamiento interno de la IA'); return false }
     const mala = [...PROHIBIDAS, ...m.redes.prohibido.map((x) => x.toLowerCase())].find((p) => p && baja.includes(p))
     if (mala) { quitado.push(`frase prohibida «${mala}»`); return false }
-    if (AFIRMA_PERMISO.test(s)) { quitado.push('habla de permisos o legalidad'); return false }
+    if (AFIRMA_PERMISO.test(s.replace(PERMISOS_COMO_SERVICIO, ''))) { quitado.push('habla de permisos o legalidad'); return false }
     // «El costo varía según el proyecto» dice lo mismo que «depende» sin dar nada (caso 321, 2026-11-05): se lleva al cierre
     const depende = s.match(/\b(precios?|costos?|valor(es)?|tarifas?|inversi[oó]n)\b[^.?!]{0,20}\b(depende|dependen|var[ií]a|var[ií]an)\b/i)
     if (depende) { quitado.push(`frase prohibida «${depende[0]}»`); return false }
