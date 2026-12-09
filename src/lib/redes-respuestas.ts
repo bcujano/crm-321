@@ -112,6 +112,8 @@ const RECLAMO = /(\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b[^.?!]{0,60}\b(publi
  *  enlace), Byron Cujano 2026-11-23. */
 const RECURSO_FRIO = /\b(aqu[ií] (tienes|te va|va)|te (dejo|paso|comparto|env[ií]o) (mi|la|el|una|un|tu)|(mi|la|una) (plantilla|gu[ií]a) (gratis|gratuita|para que)|(ac[aá]|aqu[ií]) te (explico|muestro|enseño)|here(['’]s| is))\b[^?]{0,140}\b(plantillas?|gu[ií]as?|recursos?|ebooks?|masterclass|training|checklist|tutorial|paso a paso|webinar|replay)\b/i
 // Y su saludo de bienvenida que le ofrece ayuda a la marca («¡Hola! ¿Cómo podemos ayudarte?», Byron Cujano, 2026-11-19): un cliente pide, no ofrece
+// Promoción de servicios propios de otra cuenta (caso 2026-12-09: psicoterapeuta que invita a escribirle TERAPIA). Distingue mayúsculas a propósito: la palabra clave va en mayúsculas.
+const PROMO_AJENA = /\bescr[ií]b(eme|enos|ime)\s+[A-ZÁÉÍÓÚÑ]{4,}\b|\b(te|les) cuento c[oó]mo trabajo\b|\bdoy (sesiones|clases|asesor[ií]as|consultas) (online|en l[ií]nea|virtuales)/
 const AUTO_NEGOCIO =/(gracias por (tu|su) inter[eé]s|(en este momento|ahora mismo|por el momento|por ahora) no (podemos|puedo) (responder|atender|contestar)|(nos pondremos|me pondr[eé]) en contacto contigo|te (responderemos|contestaremos|atenderemos) (a la brevedad|pronto|en breve)|te (env[ií]o|paso|dejo|compartimos|enviamos) nuestr[ao]s (precios|tarifas|cat[aá]logo|men[uú])|(c[oó]mo|en qu[eé]) (te |le )?podemos (ayudar|servir)|gracias por comunicarte con nosotros)/i
 // En un privado, un saludo que trae algo más («Hola en la playa») es alguien que busca algo, no cortesía (caso 321, 2026-11-05)
 // Una risa («jaja», «jsjs», «xd») tampoco es un tema (caso Byron Cujano, 2026-11-15: «Jaja» → 4 frases de venta)
@@ -225,7 +227,7 @@ export function filtrarReferente(crudo: string, m: MarcaRedes, dueno = false): {
 
 /** Spam o mensaje automático de otra cuenta: no se responde por ningún camino (ni la voz de la marca ni el setter de 321). */
 export function noResponder(entrante: string): string | null {
-  if (SPAM.test(entrante)) return 'spam de promoción'
+  if (SPAM.test(entrante) || PROMO_AJENA.test(entrante)) return 'spam de promoción'
   if (BOT_AJENO.test(entrante) || AUTO_NEGOCIO.test(entrante) || (RECURSO_FRIO.test(entrante) && /https?:\/\//i.test(entrante))) return 'mensaje automático de otra cuenta'
   return null
 }

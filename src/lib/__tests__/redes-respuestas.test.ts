@@ -51,6 +51,13 @@ describe('control fijo antes de enviar', () => {
   it('el spam de promoción no se responde aunque la IA conteste', () => {
     expect(filtrar('¡Gracias por escribir!', choch, '', 280, 'WOW🔥Dm your pic @royal.fitness.point').texto).toBe('')
   })
+  it('la promoción de servicios propios de otra cuenta (escríbeme TERAPIA) no se responde', () => {
+    // Caso real 2026-12-09, Byron Cujano IG DM: psicoterapeuta invitando a escribirle TERAPIA; el agente le contestó con cortesía
+    const promo = 'Por cierto 🤩\nSoy Montse, psicoterapeuta Gestalt y doy sesiones de psicoterapia online.\n\nSi te da curiosidad, escríbeme TERAPIA y te cuento cómo trabajo y cómo agendar.'
+    expect(filtrar('Qué gusto leerte por aquí.', choch, '', 500, promo).texto).toBe('')
+    // Una persona que pide una palabra normal sí se responde
+    expect(filtrar('Claro, te cuento.', choch, '', 500, 'Hola, ¿me escribes por favor? quiero información').texto).toBe('Claro, te cuento.')
+  })
   it('el mensaje frío de otro negocio que ofrece su guía no se responde', () => {
     expect(filtrar('Hola, me interesa la guía.', choch, '', 280, 'Buenas! por aquí Jose. Pulsa el botón y te envio la guía que he creado para vender tu SaaS').texto).toBe('')
     expect(filtrar('Hola', choch, '', 280, 'Hola, te envío la guía gratis para tu negocio').texto).toBe('')

@@ -190,6 +190,7 @@ El token nunca va al chat ni al repo.
 
 ## 8 · Bitácora de revisiones
 
+- 2026-12-09 · Byron Cujano · IG DM de «Montse» (psicoterapeuta: «escríbeme TERAPIA y te cuento cómo trabajo») · error (promoción ajena respondida con cortesía) · nueva `PROMO_AJENA` en `noResponder` (palabra clave en mayúsculas tras «escríbeme», «te cuento cómo trabajo», «doy sesiones online»); con prueba · (commit abajo)
 - 2026-12-06 · Byron Cujano · IG DM «😎» · error · salió al cliente la descripción interna de la IA («Mensaje solo con emoji: una frase corta y cálida, sin vender ni enlaces») porque el control de razonamiento solo detectaba «Mensaje:» · `RAZONA` ahora cubre «Mensaje/Comentario solo con…:», «sin vender», «no hace falta derivar» y «como ya están en el chat»; con prueba · commit de esta corrida.
 - 2026-10-30 · 321 · IG «Siwet» (palabra clave SUITE mal escrita) · floja · la IA respondió «Parece que quisiste decir SUITE.» y el control de cortesía cortó la invitación · ya corregido en `trae` (`lib/palabra-clave.ts`, §6c), con pruebas.
 
