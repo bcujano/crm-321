@@ -11,7 +11,7 @@ import { payphoneConfigurado } from '@/lib/academy/payphone'
 async function plataforma(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth || auth.agent.role !== 'superadmin') return null
-  const e = auth.agent.empresa_id
+  const e = auth.agent.empresa_propia_id ?? auth.agent.empresa_id
   return !e || e === EMPRESA_321 ? auth : null
 }
 

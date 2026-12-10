@@ -2872,4 +2872,11 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Es la cifra para medir si el negocio de suscripciones crece o se cae mes a mes.',
     ejemplo: '10 empresas en Básico mensual: $1.500 al mes.',
   },
+  soporte_plataforma: {
+    titulo: 'Soporte de plataforma',
+    que_es: 'Lo que solo tú puedes hacer sobre una empresa cliente: entrar como ella, suspenderla, regalarle días o marcar su pago.',
+    de_donde: 'Es exclusivo del superadmin de la plataforma. Los administradores de las empresas no ven esta pantalla.',
+    efecto: 'Entrar te muestra el sistema tal como lo ve esa empresa, con una franja arriba. Todo lo que cambies queda registrado y la empresa puede verlo en «Mi suscripción».',
+    ejemplo: 'Una inmobiliaria dice que no ve sus leads: entras, lo ves igual que ella, lo resuelves y sales.',
+  },
 }

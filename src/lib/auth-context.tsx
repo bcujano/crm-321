@@ -26,7 +26,9 @@ const AuthContext = createContext<AuthState | undefined>(undefined)
 export async function getAuthHeaders(): Promise<Record<string, string>> {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session?.access_token) return {}
-  return { Authorization: `Bearer ${session.access_token}` }
+  // Soporte de plataforma: si el superadmin entró «como» una empresa, todas sus llamadas lo declaran (el servidor lo valida).
+  const activa = typeof window !== 'undefined' ? window.sessionStorage.getItem('empresa_activa_id') : null
+  return { Authorization: `Bearer ${session.access_token}`, ...(activa ? { 'x-empresa-activa': activa } : {}) }
 }
 
 async function fetchAgentProfile(accessToken: string): Promise<Agent | null> {

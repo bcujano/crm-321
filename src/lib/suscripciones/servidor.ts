@@ -10,6 +10,8 @@ import { crearCobro, enlaceCobro, formasActivas } from '@/lib/cobros/servidor'
 import { redondear, type Cobro } from '@/lib/cobros/reglas'
 import { clienteDeEmpresa } from '@/lib/cliente-empresa'
 import { cuentaDe, olvidarCuenta } from './cuenta'
+import { auditar } from './soporte'
+import { confirmarCobro } from '@/lib/cobros/servidor'
 import { cancelarSuscripcionPaypal, consultarSuscripcionPaypal, crearPlanPaypal, crearProductoPaypal, crearSuscripcionPaypal, paypalConfigurado, webhookPaypalConfigurado } from './paypal'
 import {
   diasEntre, errorDelRegistro, estadoDeCuenta, hoyISO, precioDelPeriodo, puedeEntrar, slugDeEmpresa, sumarPeriodo, textoEstado, tocaCrearCobro,
@@ -300,6 +302,7 @@ export async function pasadaDiaria(db: Cliente = getServiceClient()) {
         const { data: ag } = await db.from('agents').select('nombre,email').eq('empresa_id', s.empresa_id).eq('role', 'admin').order('created_at').limit(1)
         if (plan) { await iniciarPago(db, s, { plan: normalizarPlan(plan as Record<string, unknown>), nombre: ag?.[0]?.nombre || '', email: ag?.[0]?.email || '' }); res.cobros_creados++ }
       }
+      if ((s as Suscripcion & { suspension_manual?: boolean }).suspension_manual) continue // suspendida a mano: solo «reactivar» la abre
       const cuenta = estadoDeCuenta(s, hoy)
       const estadoSus: EstadoSuscripcion = cuenta === 'cancelada' ? 'cancelada' : cuenta === 'suspendida' ? 'suspendida' : cuenta === 'por_pagar' ? 'por_pagar' : 'activa'
       if (estadoSus !== s.estado) {
@@ -321,7 +324,7 @@ export async function pasadaDiaria(db: Cliente = getServiceClient()) {
 export async function panelDePlanes() {
   const db = getServiceClient()
   const planes = await leerPlanes(db, false)
-  const { data: sus } = await db.from('suscripciones').select('id,empresa_id,plan_id,periodo,estado,forma,precio,proximo_cobro,cancelar_al_final,created_at').order('created_at', { ascending: false }).limit(300)
+  const { data: sus } = await db.from('suscripciones').select('id,empresa_id,plan_id,periodo,estado,forma,precio,proximo_cobro,cancelar_al_final,suspension_manual,created_at').order('created_at', { ascending: false }).limit(300)
   const ids = [...new Set((sus || []).map((x) => x.empresa_id as string))]
   const { data: emps } = ids.length ? await db.from('empresas').select('id,nombre,estado_cuenta,email_contacto,telefono_contacto').in('id', ids) : { data: [] }
   const porId = new Map((emps || []).map((e) => [e.id as string, e]))
@@ -344,4 +347,65 @@ export async function cupoDeUsuarios(empresaId: string): Promise<{ max: number |
   if (!s?.[0]) return { max: null, usados: count || 0 }
   const { data: plan } = await db.from('planes_saas').select('usuarios_max').eq('id', s[0].plan_id).maybeSingle()
   return { max: plan?.usuarios_max == null ? null : Number(plan.usuarios_max), usados: count || 0 }
+}
+
+// ── Acciones manuales del superadmin de la plataforma sobre una empresa ──────────────────────────────────────────
+
+export type AccionSoporte = 'entrar' | 'salir' | 'suspender' | 'reactivar' | 'regalar_dias' | 'marcar_pago'
+
+/** Entrar/salir de una empresa y gestionar su suscripción a mano. Todo queda en `plataforma_auditoria`. Devuelve el nombre de la empresa. */
+export async function accionDeSoporte(agente: { id: string; nombre: string }, p: { accion: AccionSoporte; empresaId: string; dias?: number }) {
+  const db = getServiceClient()
+  const { data: emp } = await db.from('empresas').select('id,nombre').eq('id', p.empresaId).maybeSingle()
+  if (!emp) throw new Error('Esa empresa no existe.')
+  const { data: ss } = await db.from('suscripciones').select('*').eq('empresa_id', p.empresaId).neq('estado', 'cancelada').limit(1)
+  const s = ss?.[0] as (Suscripcion & { suspension_manual?: boolean }) | undefined
+  const hoy = hoyISO()
+  const ahora = new Date().toISOString()
+  let detalle: Record<string, unknown> = {}
+
+  if (p.accion === 'entrar' || p.accion === 'salir') { await auditar(p.empresaId, agente, p.accion); return { empresa: emp.nombre as string } }
+  if (!s) throw new Error('Esa empresa no tiene una suscripción vigente.')
+
+  if (p.accion === 'suspender') {
+    await db.from('suscripciones').update({ estado: 'suspendida', suspension_manual: true, updated_at: ahora }).eq('id', s.id)
+    await ponerCuenta(db, p.empresaId, 'suspendida')
+  } else if (p.accion === 'reactivar') {
+    await db.from('suscripciones').update({ suspension_manual: false, updated_at: ahora }).eq('id', s.id)
+    const cuenta = estadoDeCuenta({ ...s, estado: s.estado === 'suspendida' ? 'activa' : s.estado }, hoy)
+    const estado: EstadoSuscripcion = cuenta === 'suspendida' ? 'por_pagar' : cuenta === 'cancelada' ? 'cancelada' : cuenta === 'por_pagar' ? 'por_pagar' : 'activa'
+    await db.from('suscripciones').update({ estado }).eq('id', s.id)
+    // Reactivar una cuenta vencida le da su período de gracia desde hoy, no la deja en suspendida otra vez al instante.
+    await ponerCuenta(db, p.empresaId, cuenta === 'suspendida' ? 'por_pagar' : cuenta)
+  } else if (p.accion === 'regalar_dias') {
+    const dias = Math.floor(Number(p.dias))
+    if (!(dias >= 1 && dias <= 365)) throw new Error('Los días deben estar entre 1 y 365.')
+    const base = s.proximo_cobro && diasEntre(hoy, s.proximo_cobro) > 0 ? s.proximo_cobro : hoy
+    const nuevo = new Date(new Date(`${base}T12:00:00Z`).getTime() + dias * 86400e3).toISOString().slice(0, 10)
+    await db.from('suscripciones').update({ estado: s.estado === 'pendiente' ? 'activa' : 'activa', proximo_cobro: nuevo, suspension_manual: false, inicio: s.inicio || hoy, updated_at: ahora }).eq('id', s.id)
+    await ponerCuenta(db, p.empresaId, 'activa', nuevo)
+    detalle = { dias, hasta: nuevo }
+  } else if (p.accion === 'marcar_pago') {
+    if (s.forma === 'paypal') throw new Error('Esta empresa paga con PayPal: el pago lo confirma PayPal solo.')
+    let { data: pend } = await db.from('cobros').select('id').eq('suscripcion_id', s.id).in('estado', ['pendiente', 'por_verificar']).limit(1)
+    if (!pend?.length) {
+      const plan = (await db.from('planes_saas').select(COLUMNAS_PLAN).eq('id', s.plan_id).maybeSingle()).data
+      if (!plan) throw new Error('El plan de esta empresa ya no existe.')
+      const paso = await iniciarPago(db, s, { plan: normalizarPlan(plan as Record<string, unknown>), nombre: '', email: '' })
+      if (paso.tipo === 'enlace') pend = [{ id: paso.cobroId }]
+    }
+    if (!pend?.length) throw new Error('No hay un cobro por confirmar.')
+    await confirmarCobro(db, pend[0].id as string, { por: `${agente.nombre} (plataforma)` })
+    await db.from('suscripciones').update({ suspension_manual: false }).eq('id', s.id)
+    detalle = { cobro: pend[0].id }
+  } else throw new Error('Acción no válida.')
+
+  await auditar(p.empresaId, agente, p.accion, detalle)
+  return { empresa: emp.nombre as string }
+}
+
+/** Registro de lo que el superadmin hizo dentro de una empresa (para mostrárselo a ella). */
+export async function registroDeSoporte(empresaId: string, limite = 100) {
+  const { data } = await getServiceClient().from('plataforma_auditoria').select('accion,agente_nombre,detalle,created_at').eq('empresa_id', empresaId).order('created_at', { ascending: false }).limit(limite)
+  return data || []
 }

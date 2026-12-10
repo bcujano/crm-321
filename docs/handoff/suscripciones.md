@@ -2,6 +2,16 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-10 (tarde) — Soporte de plataforma: «yo necesito ser superadmin de todo» (Byron: «dale»)
+**LEER si** tocas `verifyAuth`, `x-empresa-activa` o `/direccion/planes`.
+- El superadmin de la plataforma (rol `superadmin` en la empresa 321) puede **entrar como una empresa cliente**: botón «Entrar» en Dirección → Planes. El navegador manda
+  `x-empresa-activa` (sessionStorage, por pestaña); `verifyAuth` solo lo honra si el usuario es superadmin de la plataforma y la empresa existe, y cambia el `empresa_id` de la
+  sesión (`empresa_propia_id` guarda el suyo). Franja roja fija arriba mientras está dentro.
+- **Auditoría** (`sql/121_soporte_plataforma.sql`, tabla `plataforma_auditoria`): entrar, salir y **cada escritura** estando dentro. La empresa lo ve en «Mi suscripción → Accesos de soporte».
+- Acciones por empresa: **suspender** (a mano; la pasada diaria no la deshace, `suspension_manual`), **reactivar**, **+ días** de regalo, **pago recibido** (transferencia/PayPhone). Todas auditadas.
+- **Pegar `sql/121` junto con la 120** (en ese orden). Sin la 121 el código sigue funcionando: la auditoría falla en silencio y «suspender» no persiste la marca manual.
+- Un `admin` de empresa cliente no puede usar la cabecera (probado). Regla: nada nuevo se abre al superadmin de una empresa cliente; `superadmin` solo existe en la plataforma.
+
 ## 2026-12-10 — Construido el ciclo completo de suscripción (Byron: «registro y planes ya; resolvamos todo; PayPal recurrente; PayPhone con enlace y recordatorio»)
 **LEER si** vas a tocar cobros, `verifyAuth`, `leads-service`, la cadencia/vigilancia de 321, `/registro`, `/suscripcion` o `/direccion/planes`.
 

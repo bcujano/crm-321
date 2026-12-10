@@ -8,6 +8,7 @@ import { Toaster } from '@/components/Toaster'
 import { Loader2 } from 'lucide-react'
 import { AgenteProvider, BarraAgente } from '@/components/agente/AgenteIntegrado'
 import { AvisoPago } from '@/components/suscripcion/AvisoPago'
+import { FranjaSoporte } from '@/components/suscripcion/FranjaSoporte'
 
 // Página personal del fundador (doc 35): pública, sin barra lateral ni sesión.
 const PAGINA_PERSONAL = `/${(process.env.NEXT_PUBLIC_PAGINA_PERSONAL || 'byroncujano').toLowerCase()}`
@@ -70,6 +71,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       <Sidebar />
       <AgenteProvider>
         <main className="pt-16 px-4 pb-20 lg:pt-8 lg:px-8 lg:pb-8 lg:ml-64 overflow-x-hidden min-w-0">
+          <FranjaSoporte />
           {pathname !== '/suscripcion' && <AvisoPago />}
           <BarraAgente />
           {children}

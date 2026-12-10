@@ -12,7 +12,7 @@ import { getAuthHeaders } from '@/lib/auth-context'
 import type { Lectura } from '@/lib/hoy-lectura'
 
 interface Plan { id: string; codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; cuota_inicial: number; usuarios_max: number | null; publicado: boolean }
-interface Sus { id: string; empresa: { nombre: string; estado_cuenta: string; email_contacto: string | null; telefono_contacto: string | null } | null; plan: string; periodo: string; estado: string; forma: string; precio: number; proximo_cobro: string | null; cancelar_al_final: boolean; created_at: string }
+interface Sus { id: string; empresa_id: string; suspension_manual?: boolean; empresa: { nombre: string; estado_cuenta: string; email_contacto: string | null; telefono_contacto: string | null } | null; plan: string; periodo: string; estado: string; forma: string; precio: number; proximo_cobro: string | null; cancelar_al_final: boolean; created_at: string }
 interface Datos { planes: Plan[]; suscripciones: Sus[]; mrr: number; formas: string[]; cobro: { paypal: boolean; paypal_aviso: boolean; payphone: boolean } }
 const usd = (n: number) => '$' + Number(n).toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })
 const campo = 'w-full rounded-lg border border-border bg-white px-3 py-1.5 text-sm'
@@ -29,6 +29,21 @@ export default function PlanesPage() {
     if (r.ok) setD(j); else setError(j.error || 'No se pudieron leer los planes.')
   }, [])
   useEffect(() => { void cargar() }, [cargar])
+
+  async function soporte(s: Sus, accion: string, dias?: number) {
+    setError(null); setGuardando(s.id)
+    const r = await fetch('/api/saas/soporte', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()) }, body: JSON.stringify({ accion, empresa_id: s.empresa_id, dias }) })
+    const j = await r.json().catch(() => ({}))
+    setGuardando(null)
+    if (!r.ok) { setError(j.error || 'No se pudo completar.'); return }
+    if (accion === 'entrar') {
+      window.sessionStorage.setItem('empresa_activa_id', s.empresa_id)
+      window.sessionStorage.setItem('empresa_activa_nombre', s.empresa?.nombre || 'Empresa')
+      window.location.href = '/'
+      return
+    }
+    await cargar()
+  }
 
   async function guardar(p: Plan, extra: Partial<Plan> = {}) {
     setGuardando(p.id); setError(null)
@@ -106,13 +121,23 @@ export default function PlanesPage() {
 
       <h2 className="mb-3 mt-8 font-semibold text-text">Empresas suscritas <Ayuda termino="estado_cuenta" /></h2>
       <div className="overflow-x-auto rounded-xl border border-border bg-white">
-        <table className="w-full text-sm"><thead><tr className="text-left text-xs text-text-muted"><th className="p-3">Empresa</th><th>Plan</th><th>Pago</th><th>Estado</th><th>Próximo cobro</th></tr></thead><tbody>
-          {d.suscripciones.length === 0 && <tr><td colSpan={5} className="p-4 text-text-muted">Todavía nadie se ha registrado.</td></tr>}
+        <table className="w-full text-sm"><thead><tr className="text-left text-xs text-text-muted"><th className="p-3">Empresa</th><th>Plan</th><th>Pago</th><th>Estado</th><th>Próximo cobro</th><th className="pr-3">Soporte <Ayuda termino="soporte_plataforma" /></th></tr></thead><tbody>
+          {d.suscripciones.length === 0 && <tr><td colSpan={6} className="p-4 text-text-muted">Todavía nadie se ha registrado.</td></tr>}
           {d.suscripciones.map((s) => (
             <tr key={s.id} className="border-t border-border">
               <td className="p-3"><b>{s.empresa?.nombre}</b><span className="block text-xs text-text-muted">{s.empresa?.email_contacto} · {s.empresa?.telefono_contacto}</span></td>
               <td>{s.plan} · {s.periodo} · {usd(s.precio)}</td><td>{s.forma}</td>
               <td>{s.estado}{s.cancelar_al_final ? ' (baja pedida)' : ''}</td><td>{s.proximo_cobro || '—'}</td>
+              <td className="py-2 pr-3">
+                <div className="flex flex-wrap gap-1.5">
+                  <button disabled={guardando === s.id} onClick={() => soporte(s, 'entrar')} className="rounded-md bg-accent px-2.5 py-1 text-xs font-semibold text-white">Entrar</button>
+                  {s.estado === 'suspendida' || s.suspension_manual
+                    ? <button disabled={guardando === s.id} onClick={() => soporte(s, 'reactivar')} className="rounded-md border border-border px-2.5 py-1 text-xs">Reactivar</button>
+                    : <button disabled={guardando === s.id} onClick={() => window.confirm(`¿Suspender a ${s.empresa?.nombre}? Dejará de entrar hasta que la reactives.`) && soporte(s, 'suspender')} className="rounded-md border border-border px-2.5 py-1 text-xs">Suspender</button>}
+                  <button disabled={guardando === s.id} onClick={() => { const d = Number(window.prompt('¿Cuántos días de regalo?', '30')); if (d > 0) void soporte(s, 'regalar_dias', d) }} className="rounded-md border border-border px-2.5 py-1 text-xs">+ días</button>
+                  {s.forma !== 'paypal' && <button disabled={guardando === s.id} onClick={() => window.confirm(`¿Confirmas que recibiste el pago de ${s.empresa?.nombre}?`) && soporte(s, 'marcar_pago')} className="rounded-md border border-border px-2.5 py-1 text-xs">Pago recibido</button>}
+                </div>
+              </td>
             </tr>
           ))}
         </tbody></table>

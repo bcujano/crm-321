@@ -19,8 +19,13 @@ anual. PayPhone: cada fecha se genera un link de pago y un recordatorio en el si
 6. **Pasada diaria** (`/api/cron/suscripciones`, 11:00 UTC en `vercel.json`): crea los enlaces que tocan, cambia estados, consulta a PayPal si se perdió un aviso y
    cierra los registros que nunca pagaron (7 días).
 
+## Soporte de plataforma (el superadmin de todo)
+En **Dirección → Planes y suscripciones**, cada empresa tiene: **Entrar** (trabajas dentro de su cuenta con una franja roja «Estás dentro de…»; **Salir** vuelve a la tuya), **Suspender / Reactivar**,
+**+ días** y **Pago recibido**. Todo queda en el registro de auditoría (`sql/121`) y la empresa lo ve en «Mi suscripción». Solo funciona para el superadmin de la plataforma; la cabecera
+`x-empresa-activa` de cualquier otro usuario se ignora.
+
 ## Qué hay que hacer para empezar a vender (en este orden)
-1. **Pegar `sql/120_suscripciones_saas.sql`** en el SQL Editor de Supabase (crea planes, suscripciones, estado de cuenta, claves únicas por empresa).
+1. **Pegar `sql/120_suscripciones_saas.sql` y luego `sql/121_soporte_plataforma.sql`** en el SQL Editor de Supabase (planes, suscripciones, estado de cuenta, claves únicas por empresa; auditoría de soporte).
    El código ya subido funciona sin el SQL (no bloquea a nadie y `/registro` dice «muy pronto»).
 2. **PayPal** (para el cobro automático): en developer.paypal.com crear una app en vivo; en Vercel poner `PAYPAL_CLIENT_ID` y `PAYPAL_CLIENT_SECRET`;
    crear un webhook a `https://crm.321archlab.com/api/publico/saas/paypal-aviso` con los eventos `BILLING.SUBSCRIPTION.ACTIVATED`, `.CANCELLED`, `.SUSPENDED`, `.EXPIRED`,

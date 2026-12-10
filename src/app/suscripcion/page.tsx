@@ -28,12 +28,14 @@ export default function SuscripcionPage() {
   const [trabajando, setTrabajando] = useState(false)
   const [baja, setBaja] = useState(false)
   const [motivo, setMotivo] = useState('')
+  const [accesos, setAccesos] = useState<{ accion: string; agente_nombre: string | null; created_at: string; detalle: { ruta?: string } }[]>([])
 
   const cargar = useCallback(async () => {
     const r = await fetch('/api/suscripcion', { headers: await getAuthHeaders() })
     if (r.ok) setE(await r.json()); else setError('No se pudo leer tu suscripción.')
   }, [])
   useEffect(() => { void cargar() }, [cargar])
+  useEffect(() => { (async () => { const r = await fetch('/api/suscripcion/accesos', { headers: await getAuthHeaders() }); if (r.ok) setAccesos((await r.json()).registro || []) })() }, [])
 
   async function accion(cuerpo: Record<string, unknown>) {
     setTrabajando(true); setError(null)
@@ -126,6 +128,15 @@ export default function SuscripcionPage() {
           )}
         </>
       ) : <p className="rounded-xl border border-border bg-white p-5 text-sm text-text-muted">Tu empresa no tiene una suscripción: usa el sistema sin cobro.</p>}
+      {isAdmin && accesos.length > 0 && (
+        <div className="mt-4 rounded-xl border border-border bg-white p-5">
+          <h2 className="mb-1 font-semibold text-text">Accesos de soporte a tu empresa</h2>
+          <p className="mb-3 text-xs text-text-muted">Cuando nuestro equipo entra a tu cuenta para ayudarte, queda aquí: quién, cuándo y qué.</p>
+          <table className="w-full text-sm"><tbody>
+            {accesos.slice(0, 30).map((a, i) => <tr key={i} className="border-t border-border"><td className="py-1.5">{a.created_at.slice(0, 16).replace('T', ' ')}</td><td>{a.agente_nombre || 'Soporte'}</td><td className="text-text-muted">{{ entrar: 'Entró a tu cuenta', salir: 'Salió', cambio: 'Hizo un cambio', suspender: 'Suspendió la cuenta', reactivar: 'Reactivó la cuenta', regalar_dias: 'Regaló días', marcar_pago: 'Confirmó un pago' }[a.accion] || a.accion}</td></tr>)}
+          </tbody></table>
+        </div>
+      )}
       {error && <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
     </div>
   )

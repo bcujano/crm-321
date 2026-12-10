@@ -1,5 +1,6 @@
 import { getServiceClient } from '@/lib/supabase'
 import { bloqueadaPorPago } from '@/lib/suscripciones/cuenta'
+import { empresaActiva } from '@/lib/suscripciones/soporte'
 
 export interface Agent {
   id: string
@@ -20,6 +21,9 @@ export interface Agent {
   empresa_id?: string | null
   /** Estado de pago de su empresa (suscripción): lo agrega /api/auth/me. */
   cuenta_estado?: 'activa' | 'por_pagar' | 'suspendida' | 'cancelada'
+  /** Solo el superadmin de la plataforma: trabaja dentro de esta empresa cliente (soporte); su empresa propia queda en `empresa_propia_id`. */
+  viendo_empresa?: boolean
+  empresa_propia_id?: string | null
 }
 
 export interface AuthContext {
@@ -49,8 +53,12 @@ export async function verifyAuth(request: Request): Promise<AuthContext | null> 
   // Empresa cliente suspendida o cancelada por falta de pago: solo ve su suscripción (lib/suscripciones/cuenta.ts).
   if (agent.role !== 'superadmin' && await bloqueadaPorPago(agent.empresa_id, new URL(request.url).pathname)) return null
 
+  // Soporte: el superadmin de la plataforma puede trabajar «como» una empresa cliente (cabecera x-empresa-activa; queda auditado).
+  const enEmpresa = agent.role === 'superadmin' ? await empresaActiva(request, agent) : null
+  const yo = enEmpresa ? { ...agent, empresa_propia_id: agent.empresa_id, empresa_id: enEmpresa, viendo_empresa: true } : agent
+
   return {
-    agent: agent as Agent,
+    agent: yo as Agent,
     isAdmin: agent.role === 'superadmin' || agent.role === 'admin',
   }
 }
