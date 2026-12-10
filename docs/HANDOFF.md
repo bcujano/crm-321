@@ -36,6 +36,7 @@
 | Anuncios Byron | [`handoff/anuncios-byron.md`](handoff/anuncios-byron.md) | Pauta de la marca personal @soybyroncujano: cuenta, píxel propio, públicos, creativos regalones, presupuesto y corte |
 | Página personal | [`handoff/pagina-personal.md`](handoff/pagina-personal.md) | crm.321archlab.com/byroncujano, su link tree, fotos, copy, SEO y precios de promoción de la página |
 | Comercial | [`handoff/comercial.md`](handoff/comercial.md) | Plan comercial, ofertas, precio único, botones de pago, clientes y actas, metas (docs/47) |
+| Suscripciones (SaaS) | [`handoff/suscripciones.md`](handoff/suscripciones.md) | Venta del sistema como suscripción: planes, registro `/registro`, cobro PayPal recurrente y PayPhone por enlace, bloqueo por impago, aislamiento entre empresas, borradores legales (docs/48) |
 | Anuncios | [`handoff/anuncios.md`](handoff/anuncios.md) | Pauta en Meta de 321, Byron Cujano y AiUDA (una subsesión por marca: `anuncios-321.md`, `anuncios-byron.md`, `anuncios-aiuda.md`), medición de anuncios a WhatsApp (ctwa_clid, CAPI), cuentas y píxeles |
 | Anuncios AiUDA | [`handoff/anuncios-aiuda.md`](handoff/anuncios-aiuda.md) | Pauta de Meta de AiUDA: cuenta, página, creativos, regalos, presupuesto y corte |
 | Material propio | [`handoff/marketing-material-propio.md`](handoff/marketing-material-propio.md) | Banco de fotos y videos reales de Byron (carpeta «Material 321» de Drive → PC → Biblioteca): clasificación, puntaje viral, privacidad, uso en las fábricas y «qué grabar» (doc 49) |

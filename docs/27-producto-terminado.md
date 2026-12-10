@@ -25,10 +25,10 @@ Una empresa nueva se registra, paga y usa el sistema sin que tú intervengas.
 - [x] Las rutas pendientes aisladas (`scripts/revisar-clientes.mjs` en 0, 2026-11-01).
 - [ ] Clave de empresa conectada en todos los webhooks, rutas públicas y tareas programadas.
 - [ ] RLS por empresa dentro de la base (defensa en profundidad), probado con dos empresas de prueba.
-- [ ] Claves únicas por empresa (el mismo teléfono puede ser lead de dos empresas).
-- [ ] Registro, planes, cobro automático, baja y exportación de datos.
-- [ ] SLA, acuerdo de tratamiento de datos, términos comerciales.
-- [ ] Prueba con **dos empresas reales de prueba** sin cruces de datos (informe firmado).
+- [ ] Claves únicas por empresa (el mismo teléfono puede ser lead de dos empresas). *(en sql/120; falta pegarla)*
+- [ ] Registro, planes, cobro automático, baja y exportación de datos. *(construido 2026-12-10, docs/48; falta probarlo con PayPal sandbox y un pago real)*
+- [ ] SLA, acuerdo de tratamiento de datos, términos comerciales. *(borrador en docs/legal/; falta el abogado)*
+- [ ] Prueba con **dos empresas reales de prueba** sin cruces de datos (informe firmado). *(script listo: `scripts/prueba-aislamiento.mts`; falta correrlo tras pegar el SQL)*
 
 ## Nivel 4 · Listo para inversión y visa de startup — ≈ 15 %
 - [ ] Clientes de pago medidos: ingresos mensuales, bajas, costo de captación.
