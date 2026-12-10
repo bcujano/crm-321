@@ -11,6 +11,23 @@
 ---
 
 
+## 2026-12-10 — Fuga del anuncio de WhatsApp: causa raíz probada y guardia en código
+
+- **Causa raíz (leída en Meta el 10-dic):** el conjunto de aportantes `120249393045650408` tiene `promoted_object = {page_id}` y **no lleva
+  `whatsapp_phone_number`**. Sin el número, Meta abre el WhatsApp vinculado a la página (el celular de 321 de Byron), no el del agente
+  (+593 96 397 0078, `937260122807094`, calidad GREEN). El conector de Meta que usaban las sesiones de anuncios no deja fijarlo.
+- **Arreglo:** el número se fija al CREAR el conjunto (Meta no deja agregarlo a uno existente). `POST /act_…/adsets` con
+  `promoted_object: {page_id, whatsapp_phone_number: "+593963970078"}` + `destination_type: WHATSAPP` fue **validada por Meta**
+  (`execution_options: ["validate_only"]` → `success: true`, sin crear nada). La ruta del CRM (`api/ads-manager`) ya lo hace; el conector no.
+  Regla: todo anuncio a WhatsApp se crea por la ruta del CRM o por Graph con ese campo; nunca por el conector.
+- **Guardia (subida, `ca694ac3`):** `src/lib/guardia-whatsapp.ts`, dentro del cron diario `/api/cron/anuncios`. Revisa los conjuntos ENCENDIDOS
+  hacia WhatsApp; si falta el número o es otro, **pausa** el conjunto, lo confirma y avisa. Nunca enciende ni edita. 4 pruebas. Números por
+  cuenta: configuración `lectura_anuncios`, clave `numeros_whatsapp` (`{"act_6202275859821282":"593963970078"}`); sin ella revisa la cuenta del CRM.
+  **AiUDA usa otro número (593985663057):** cargarlo ahí antes de encender su pauta, o la guardia la pausaría.
+- **Estado del dinero (10-dic):** 48 leads reales desde el 10-nov, 37 en «contactado», 0 ganados; 0 leads con `anuncio_id`; Kit Reels Inmo ($25,
+  publicado desde el 19-nov, PayPhone y transferencia): **1 compra iniciada, 0 pagadas**. Sin monto cerrado en ningún lead.
+- **Siguiente (propuesto, falta «dale»):** piloto de pauta del Kit $25 a corredores, con medición de compra. Ver decisión en Dirección → Decisiones.
+
 ## 2026-12-09 (noche) — Gobernador del plan y rutinas de Claude duplicadas
 - **Por qué:** el plan de Claude (Pro) se agotaba en <1 h. La IA por API del CRM son ~US$ 7/mes; lo que gasta el plan son rutinas de Claude duplicadas y las sesiones.
 - **Hecho (Byron: «60 % reels, 40 % yo»):** postpro `9314c23` — el estudio pausa piezas nuevas con el límite de 5 h ≥ 60 % (semanal ≥ 80 %), `ESTUDIO_TOPE_5H` / `ESTUDIO_TOPE_SEMANAL`; si no puede leer el plan, no frena. El lector del plan ya no falla con 403: el token `setup-token` no trae `user:profile`, así que lee el uso de las cabeceras `anthropic-ratelimit-unified-*` de una llamada mínima (Haiku, 1 token). Probado: 5 h 3 %, semanal 26 %. **El estudio de la PC debe reiniciarse (una sola sesión, entre trabajos) para tomarlo; hoy estaba apagado.**
