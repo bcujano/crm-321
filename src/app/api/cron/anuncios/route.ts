@@ -6,6 +6,7 @@ import { sincronizarAnuncios } from '@/lib/anuncios'
 import { guardarFotoMeta } from '@/lib/meta-diario'
 import { sincronizarEventosWhatsapp } from '@/lib/meta-eventos-whatsapp'
 import { leerPauta } from '@/lib/lectura-anuncios'
+import { aplicarPausas } from '@/lib/pausa-por-tope'
 import { guardarFoto } from '@/lib/copiloto'
 import { activa, registrarEjecucion } from '@/lib/automatizaciones'
 import { getServiceClient } from '@/lib/supabase'
@@ -28,5 +29,7 @@ export async function GET(request: NextRequest) {
       await registrarEjecucion('lectura_anuncios', `${l.cuentas.length} cuenta(s) leídas · ${l.propuestas.length} propuesta(s) · gasto de ayer $${l.gasto_ayer.toFixed(2)}`)
     } catch (e) { lectura = { error: (e as Error).message } }
   }
-  return NextResponse.json({ anuncios: r(anuncios), foto_meta: r(foto), eventos_whatsapp: r(eventos), lectura })
+  // Pausa por regla (solo PAUSAR, nunca encender): campañas con fechas o tope en la configuración; sin configuración no hace nada.
+  const pausas = await aplicarPausas().catch((e) => ({ error: (e as Error).message }))
+  return NextResponse.json({ anuncios: r(anuncios), foto_meta: r(foto), eventos_whatsapp: r(eventos), lectura, pausas })
 }

@@ -15,7 +15,8 @@
 - **Por qué:** el plan de Claude (Pro) se agotaba en <1 h. La IA por API del CRM son ~US$ 7/mes; lo que gasta el plan son rutinas de Claude duplicadas y las sesiones.
 - **Hecho (Byron: «60 % reels, 40 % yo»):** postpro `9314c23` — el estudio pausa piezas nuevas con el límite de 5 h ≥ 60 % (semanal ≥ 80 %), `ESTUDIO_TOPE_5H` / `ESTUDIO_TOPE_SEMANAL`; si no puede leer el plan, no frena. El lector del plan ya no falla con 403: el token `setup-token` no trae `user:profile`, así que lee el uso de las cabeceras `anthropic-ratelimit-unified-*` de una llamada mínima (Haiku, 1 token). Probado: 5 h 3 %, semanal 26 %. **El estudio de la PC debe reiniciarse (una sola sesión, entre trabajos) para tomarlo; hoy estaba apagado.**
 - **Rutinas de Claude apagadas** (ya hay cron en código con corrida diaria comprobada): `anuncios-lectura-diaria` (campañas A y B pausadas; antes de una pauta nueva hace falta código que pause por tope de gasto), `plan-estrategico-lunes`. `revision-redes` pasó de 3 a 1 vez al día (20:00). Siguen en Claude por necesitar IA/navegador: radar, guardados de Instagram.
-- **Pendiente:** apagar `copiloto-321-diario` y `copiloto-321-semanal` (reemplazo `cron/copiloto`); el permiso fue denegado en esta sesión.
+- **Copilotos apagados** el 2026-12-09 (diario y semanal; los reemplaza `cron/copiloto`).
+- **Pausa por tope en código:** `lib/pausa-por-tope.ts`, la corre `cron/anuncios` cada día. Solo PAUSA (nunca enciende). Se activa en Panel → `lectura_anuncios` → config: `{"pausa_auto":true,"limites":[{"campana":"<id>","nombre":"…","tope_total":14,"desde":"ISO","hasta":"ISO"}]}`. Sin eso no hace nada. Al crear una campaña nueva, agregar su límite ahí.
 
 ## 2026-12-05 (2) — Nueva sesión de dirección toma el mando: lectura en vivo y primeras órdenes
 **Lectura en vivo (solo lectura, 5-dic):** Supabase responde (448 ms). Decisiones 1–31 leídas de `estudio_estado`: abiertas #7, #8, #10, #11,
