@@ -7,6 +7,7 @@ import { guardarFotoMeta } from '@/lib/meta-diario'
 import { sincronizarEventosWhatsapp } from '@/lib/meta-eventos-whatsapp'
 import { leerPauta } from '@/lib/lectura-anuncios'
 import { aplicarPausas } from '@/lib/pausa-por-tope'
+import { guardarNumeroWhatsapp } from '@/lib/guardia-whatsapp'
 import { guardarFoto } from '@/lib/copiloto'
 import { activa, registrarEjecucion } from '@/lib/automatizaciones'
 import { getServiceClient } from '@/lib/supabase'
@@ -31,5 +32,7 @@ export async function GET(request: NextRequest) {
   }
   // Pausa por regla (solo PAUSAR, nunca encender): campañas con fechas o tope en la configuración; sin configuración no hace nada.
   const pausas = await aplicarPausas().catch((e) => ({ error: (e as Error).message }))
-  return NextResponse.json({ anuncios: r(anuncios), foto_meta: r(foto), eventos_whatsapp: r(eventos), lectura, pausas })
+  // Guardia: todo conjunto encendido hacia WhatsApp debe llevar el número del agente; si no, se pausa y se avisa.
+  const guardia = await guardarNumeroWhatsapp().catch((e) => ({ error: (e as Error).message }))
+  return NextResponse.json({ anuncios: r(anuncios), foto_meta: r(foto), eventos_whatsapp: r(eventos), lectura, pausas, guardia })
 }
