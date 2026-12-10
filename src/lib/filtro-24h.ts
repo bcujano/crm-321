@@ -18,6 +18,8 @@ import { esCargotectura } from '@/lib/enlace-proyectos'
 import { primerNombre } from '@/lib/inmo-plantillas-copy'
 import { puedeAtender } from '@/lib/clasificacion'
 import { traza } from '@/lib/trazabilidad'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 const H = 3600e3
 const ORIGEN = 'filtro_24h'
@@ -92,7 +94,7 @@ type Envio = { paso: number; at: number }
 /** Corre el filtro de 24 h. simular = no envía ni escribe, solo dice qué haría. */
 export async function filtro24h(opts: { simular?: boolean; ahora?: number } = {}) {
   const ahora = opts.ahora ?? Date.now()
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   // 48 h: el cierre puede caer de noche y la vigilancia no corre de madrugada; con 30 h el lead se salía antes de cerrarlo (MSS, 2026-11-11).
   const desde = new Date(ahora - 48 * H).toISOString()
   const campos = 'id,nombre,telefono,stage,tags,familia,es_prueba,ultimo_inbound_at,ubicacion_proyecto,tiene_terreno,presupuesto_estimado,service_type,servicio_detalle,metros_cuadrados,no_contactar,pausa_hasta'

@@ -7,6 +7,7 @@ import { Sidebar } from '@/components/Sidebar'
 import { Toaster } from '@/components/Toaster'
 import { Loader2 } from 'lucide-react'
 import { AgenteProvider, BarraAgente } from '@/components/agente/AgenteIntegrado'
+import { AvisoPago } from '@/components/suscripcion/AvisoPago'
 
 // Página personal del fundador (doc 35): pública, sin barra lateral ni sesión.
 const PAGINA_PERSONAL = `/${(process.env.NEXT_PUBLIC_PAGINA_PERSONAL || 'byroncujano').toLowerCase()}`
@@ -17,7 +18,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   const isLoginPage = pathname === '/login'
-  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica') || pathname.startsWith('/calculadora-roi') || pathname.startsWith('/catalogo-publico') || pathname.startsWith('/proyectos') || pathname.startsWith('/cargotectura') || pathname.startsWith('/aportantes') || pathname.startsWith('/aliados') || pathname === '/a' || pathname.startsWith('/a/') || pathname.startsWith('/l/') || pathname.startsWith('/regalo/') || pathname.startsWith('/recurso/') || pathname.startsWith('/cobro/') || pathname === '/privacidad' || pathname === '/terminos' || pathname.startsWith('/p/') || pathname === PAGINA_PERSONAL || pathname.startsWith(`${PAGINA_PERSONAL}/`)
+  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica') || pathname.startsWith('/calculadora-roi') || pathname.startsWith('/catalogo-publico') || pathname.startsWith('/proyectos') || pathname.startsWith('/cargotectura') || pathname.startsWith('/aportantes') || pathname.startsWith('/aliados') || pathname === '/a' || pathname.startsWith('/a/') || pathname.startsWith('/l/') || pathname.startsWith('/regalo/') || pathname.startsWith('/recurso/') || pathname.startsWith('/cobro/') || pathname === '/registro' || pathname === '/privacidad' || pathname === '/terminos' || pathname.startsWith('/p/') || pathname === PAGINA_PERSONAL || pathname.startsWith(`${PAGINA_PERSONAL}/`)
 
   useEffect(() => {
     if (!loading && !agent && !isLoginPage && !isPublicPage) {
@@ -30,6 +31,12 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (soloAcademy && !pathname.startsWith('/academy') && !isLoginPage && !isPublicPage) router.replace('/academy')
   }, [soloAcademy, pathname, isLoginPage, isPublicPage, router])
+
+  // Empresa cliente suspendida o cancelada por falta de pago: solo ve «Mi suscripción» (el servidor ya le corta lo demás).
+  const sinCuenta = !!agent && (agent.cuenta_estado === 'suspendida' || agent.cuenta_estado === 'cancelada')
+  useEffect(() => {
+    if (sinCuenta && pathname !== '/suscripcion' && !isLoginPage && !isPublicPage) router.replace('/suscripcion')
+  }, [sinCuenta, pathname, isLoginPage, isPublicPage, router])
 
   // Loading state (skip for public pages)
   if (loading && !isPublicPage) {
@@ -54,12 +61,16 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     )
   }
 
+  // Sin acceso por falta de pago: solo la pantalla de suscripción, sin menú.
+  if (sinCuenta) return <main className="px-4 py-6">{pathname === '/suscripcion' ? children : null}</main>
+
   // Authenticated - show full app shell
   return (
     <>
       <Sidebar />
       <AgenteProvider>
         <main className="pt-16 px-4 pb-20 lg:pt-8 lg:px-8 lg:pb-8 lg:ml-64 overflow-x-hidden min-w-0">
+          {pathname !== '/suscripcion' && <AvisoPago />}
           <BarraAgente />
           {children}
         </main>

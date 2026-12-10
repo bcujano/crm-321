@@ -16,8 +16,8 @@ export async function GET(
   try {
     const { id } = await params
     const [lead, activities] = await Promise.all([
-      getLeadById(id),
-      getActivities(id),
+      getLeadById(id, await clienteDe(auth)),
+      getActivities(id, await clienteDe(auth)),
     ])
     // Non-admin can only see their own assigned leads
     if (esDeOtraEmpresa(auth, lead) || (!auth.isAdmin && lead.agent_id !== auth.agent.id)) {
@@ -39,10 +39,10 @@ export async function PATCH(
 
   try {
     const { id } = await params
-    if (esDeOtraEmpresa(auth, await getLeadById(id))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+    if (esDeOtraEmpresa(auth, await getLeadById(id, await clienteDe(auth)))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
     // Non-admin: verify ownership before allowing update
     if (!auth.isAdmin) {
-      const existing = await getLeadById(id)
+      const existing = await getLeadById(id, await clienteDe(auth))
       if (existing.agent_id !== auth.agent.id) {
         return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
       }
@@ -55,7 +55,7 @@ export async function PATCH(
     }
 
     // Check if stage is changing (for auto-sequence activation)
-    const oldLead = await getLeadById(id)
+    const oldLead = await getLeadById(id, await clienteDe(auth))
     const oldStage = oldLead.stage
 
     // Plazo de inicio escrito a mano en la ficha: la fecha estimada sale de las mismas reglas que usa el agente (lib/plazo-inicio.ts).
@@ -69,7 +69,7 @@ export async function PATCH(
       else await db.from('leads').update({ plazo_inicio: null, inicio_estimado: null, plazo_inicio_at: new Date().toISOString() }).eq('id', id)
     }
 
-    const lead = Object.keys(body).length ? await updateLead(id, body) : await getLeadById(id)
+    const lead = Object.keys(body).length ? await updateLead(id, body, await clienteDe(auth)) : await getLeadById(id, await clienteDe(auth))
 
     // Auto-activate follow-up sequence on stage change
     if (body.stage && shouldActivateSequence(oldStage, body.stage)) {
@@ -94,8 +94,8 @@ export async function DELETE(
 
   try {
     const { id } = await params
-    if (esDeOtraEmpresa(auth, await getLeadById(id))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
-    await deleteLead(id)
+    if (esDeOtraEmpresa(auth, await getLeadById(id, await clienteDe(auth)))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+    await deleteLead(id, await clienteDe(auth))
     return NextResponse.json({ success: true, message: 'Lead eliminado' })
   } catch (error) {
     console.error('Error deleting lead:', error)
@@ -112,10 +112,10 @@ export async function POST(
 
   try {
     const { id } = await params
-    if (esDeOtraEmpresa(auth, await getLeadById(id))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+    if (esDeOtraEmpresa(auth, await getLeadById(id, await clienteDe(auth)))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
     // Non-admin: verify ownership before allowing activity creation
     if (!auth.isAdmin) {
-      const lead = await getLeadById(id)
+      const lead = await getLeadById(id, await clienteDe(auth))
       if (lead.agent_id !== auth.agent.id) {
         return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
       }
@@ -126,7 +126,7 @@ export async function POST(
       type: body.type,
       description: body.description,
       metadata: body.metadata,
-    })
+    }, await clienteDe(auth))
     return NextResponse.json({ success: true, activity }, { status: 201 })
   } catch (error) {
     console.error('Error creating activity:', error)

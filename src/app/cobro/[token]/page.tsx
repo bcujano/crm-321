@@ -43,7 +43,7 @@ export default async function PaginaCobro({ params, searchParams }: { params: Pr
           {c.estado === 'pagado' && (
             <div className="mt-6 rounded-xl bg-emerald-50 p-4 text-emerald-900 flex gap-3">
               <CheckCircle2 className="shrink-0" size={20} />
-              <div><p className="font-medium">Pago recibido</p><p className="text-sm">Gracias. Te escribimos por WhatsApp para el siguiente paso.</p></div>
+              <div><p className="font-medium">Pago recibido</p><p className="text-sm">{c.tipo === 'suscripcion' ? <>Gracias. Tu suscripción quedó al día. <a className="underline" href="/login">Entra a tu sistema</a>.</> : 'Gracias. Te escribimos por WhatsApp para el siguiente paso.'}</p></div>
             </div>
           )}
           {c.estado === 'reembolsado' && <p className="mt-6 rounded-xl bg-neutral-100 p-4 text-sm">Este pago fue reembolsado.</p>}

@@ -5,6 +5,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { autorizadoSistema } from '@/lib/auth-sistema'
 import { evaluarEtapa, calificarLead } from '@/lib/pipeline'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 export const maxDuration = 300
 const ABIERTAS = '(nuevo,contactado,calificado,cotizado)'
@@ -13,7 +15,7 @@ const ABIERTAS = '(nuevo,contactado,calificado,cotizado)'
 const autorizado = (request: NextRequest) => autorizadoSistema(request)
 
 async function reordenar(calificar: boolean, desde = 0, limite = 1000) {
-  const s = getServiceClient()
+  const s = (await clienteDeEmpresa(EMPRESA_321))
   const { data: leads } = await s.from('leads').select('id').filter('stage', 'in', ABIERTAS).not('es_prueba', 'is', true).order('created_at').range(desde, desde + limite - 1)
   const cambios: unknown[] = [], calificados: unknown[] = [], errores: string[] = []
   for (const l of leads || []) {

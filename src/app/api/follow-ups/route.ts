@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const status = searchParams.get('status') || 'pending'
-    const followUps = await getScheduledFollowUps({ status })
+    const followUps = await getScheduledFollowUps({ status }, await clienteDe(auth))
     // Non-admin agents only see follow-ups for their own leads
     const filtered = auth.isAdmin
       ? followUps
@@ -39,7 +39,7 @@ export async function DELETE(request: NextRequest) {
 
     // Non-admin: verify ownership
     if (!auth.isAdmin) {
-      const lead = await getLeadById(leadId)
+      const lead = await getLeadById(leadId, await clienteDe(auth))
       if (lead.agent_id !== auth.agent.id) {
         return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
       }
@@ -59,14 +59,14 @@ export async function DELETE(request: NextRequest) {
     await updateLead(leadId, {
       secuencia_activa: null,
       proximo_seguimiento: null,
-    } as any)
+    } as any, await clienteDe(auth))
 
     // Log activity
     await createActivity({
       lead_id: leadId,
       type: 'seguimiento_auto',
       description: `Secuencia cancelada. ${cancelled?.length || 0} seguimientos pendientes cancelados.`,
-    })
+    }, await clienteDe(auth))
 
     return NextResponse.json({ success: true, cancelled: cancelled?.length || 0 })
   } catch (error) {
@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
           description: isImmediate
             ? `Mensaje manual enviado: "${message.substring(0, 80)}..."`
             : `Mensaje manual programado para ${formatEcuador(scheduleTime)}: "${message.substring(0, 60)}..."`,
-        })
+        }, await clienteDe(auth))
       }
 
       // If immediate, trigger n8n workflow to process now
@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
 
     // Non-admin: verify ownership before activating sequence
     if (!auth.isAdmin) {
-      const lead = await getLeadById(lead_id)
+      const lead = await getLeadById(lead_id, await clienteDe(auth))
       if (lead.agent_id !== auth.agent.id) {
         return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
       }
@@ -177,14 +177,14 @@ export async function POST(request: NextRequest) {
     await updateLead(lead_id, {
       secuencia_activa: sequence_id,
       proximo_seguimiento: firstStep.scheduled_at,
-    } as any)
+    } as any, await clienteDe(auth))
 
     // Log activity
     await createActivity({
       lead_id,
       type: 'seguimiento_auto',
       description: `Secuencia "${sequence_id}" activada con ${steps.length} pasos`,
-    })
+    }, await clienteDe(auth))
 
     return NextResponse.json({ success: true, followUps: data }, { status: 201 })
   } catch (error) {

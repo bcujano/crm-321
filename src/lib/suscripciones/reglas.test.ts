@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { ahorroAnual, diasEntre, errorDelRegistro, estadoDeCuenta, precioDelPeriodo, puedeEntrar, slugDeEmpresa, sumarPeriodo, tocaCrearCobro } from './reglas'
+
+const plan = { precio_mensual: 150, precio_anual: 1500 }
+
+describe('precios', () => {
+  it('mensual y anual', () => { expect(precioDelPeriodo(plan, 'mensual')).toBe(150); expect(precioDelPeriodo(plan, 'anual')).toBe(1500) })
+  it('sin anual no se ofrece', () => expect(precioDelPeriodo({ precio_mensual: 150, precio_anual: null }, 'anual')).toBeNull())
+  it('ahorro del año', () => { expect(ahorroAnual(plan)).toBe(300); expect(ahorroAnual({ precio_mensual: 150, precio_anual: null })).toBe(0) })
+})
+
+describe('fechas', () => {
+  it('suma un mes sin pasarse', () => { expect(sumarPeriodo('2026-01-31', 'mensual')).toBe('2026-02-28'); expect(sumarPeriodo('2026-03-15', 'mensual')).toBe('2026-04-15') })
+  it('suma un año (bisiesto)', () => { expect(sumarPeriodo('2028-02-29', 'anual')).toBe('2029-02-28'); expect(sumarPeriodo('2026-12-10', 'anual')).toBe('2027-12-10') })
+  it('diasEntre', () => expect(diasEntre('2026-12-10', '2026-12-17')).toBe(7))
+})
+
+describe('estado de la cuenta', () => {
+  const s = (o = {}) => ({ estado: 'activa' as const, proximo_cobro: '2026-12-10', cancelar_al_final: false, ...o })
+  it('al día hasta el día del cobro', () => expect(estadoDeCuenta(s(), '2026-12-10')).toBe('activa'))
+  it('gracia de 5 días', () => { expect(estadoDeCuenta(s(), '2026-12-15')).toBe('por_pagar'); expect(estadoDeCuenta(s(), '2026-12-16')).toBe('suspendida') })
+  it('baja pedida: al vencer se cierra', () => expect(estadoDeCuenta(s({ cancelar_al_final: true }), '2026-12-11')).toBe('cancelada'))
+  it('pendiente = por pagar', () => expect(estadoDeCuenta(s({ estado: 'pendiente', proximo_cobro: null }), '2026-12-10')).toBe('por_pagar'))
+  it('quién entra', () => { expect(puedeEntrar('activa')).toBe(true); expect(puedeEntrar('por_pagar')).toBe(true); expect(puedeEntrar('suspendida')).toBe(false); expect(puedeEntrar('cancelada')).toBe(false) })
+})
+
+describe('cuándo crear el enlace de pago', () => {
+  const s = (o = {}) => ({ estado: 'activa' as const, forma: 'payphone' as const, proximo_cobro: '2026-12-17', cancelar_al_final: false, ...o })
+  it('7 días antes', () => { expect(tocaCrearCobro(s(), '2026-12-10')).toBe(true); expect(tocaCrearCobro(s(), '2026-12-09')).toBe(false) })
+  it('PayPal cobra solo', () => expect(tocaCrearCobro(s({ forma: 'paypal' }), '2026-12-15')).toBe(false))
+  it('con baja pedida no se cobra', () => expect(tocaCrearCobro(s({ cancelar_al_final: true }), '2026-12-15')).toBe(false))
+})
+
+describe('registro', () => {
+  const ok = { empresa: 'Inmobiliaria Sol', nombre: 'Ana', email: 'ana@sol.ec', password: '12345678', telefono: '0991234567', plan: 'BASICO', periodo: 'mensual' as const, forma: 'paypal' as const, consentimiento: true }
+  it('válido', () => expect(errorDelRegistro(ok)).toBeNull())
+  it('errores', () => {
+    expect(errorDelRegistro({ ...ok, email: 'x' })).toMatch(/correo/)
+    expect(errorDelRegistro({ ...ok, password: '123' })).toMatch(/8 caracteres/)
+    expect(errorDelRegistro({ ...ok, consentimiento: false })).toMatch(/términos/)
+  })
+  it('slug', () => expect(slugDeEmpresa('Inmobiliaria Sol & Ñandú S.A.')).toBe('inmobiliaria-sol-nandu-s-a'))
+})

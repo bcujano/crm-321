@@ -5,6 +5,8 @@ import { getServiceClient } from '@/lib/supabase'
 import { secuencias } from '@/lib/sequences'
 import type { Lectura } from '@/lib/hoy-lectura'
 import { esAvance, etapaDestino, grupoPrueba, INICIO_PRUEBA, MINIMO_POR_GRUPO, PORCENTAJE_CONTROL } from '@/lib/prueba-seguimiento'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 export const MINIMO_PARA_CONCLUIR = 30
 
@@ -37,7 +39,7 @@ async function todo<T>(consulta: (desde: number, hasta: number) => PromiseLike<{
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
 export async function calcularRendimiento(): Promise<Rendimiento> {
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   const [acts, envios, leads, secs] = await Promise.all([
     todo<{ lead_id: string; type: string; created_at: string; description: string; metadata: { to?: string } | null }>((a, b) => db.from('lead_activities').select('lead_id,type,created_at,description,metadata').in('type', ['mensaje', 'cambio_etapa', 'seguimiento_auto']).order('created_at').range(a, b)),
     todo<{ lead_id: string; sequence_id: string | null; step_number: number; status: string; sent_at: string | null; created_at: string }>((a, b) => db.from('scheduled_follow_ups').select('lead_id,sequence_id,step_number,status,sent_at,created_at').range(a, b)),

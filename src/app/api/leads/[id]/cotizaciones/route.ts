@@ -14,7 +14,7 @@ import { limpiarCotizacion, pendientesDe, type Cotizacion } from '@/lib/cotizaci
 const ETAPAS_QUE_NO_RETROCEDEN = ['negociacion', 'cerrado_ganado', 'cerrado_perdido']
 
 async function leadPermitido(auth: AuthContext, id: string) {
-  const lead = await getLeadById(id)
+  const lead = await getLeadById(id, await clienteDe(auth))
   if (esDeOtraEmpresa(auth, lead) || (!auth.isAdmin && lead.agent_id !== auth.agent.id)) return null
   return lead
 }
@@ -66,13 +66,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       }
       const pasaACotizado = lead.stage !== 'cotizado' && !ETAPAS_QUE_NO_RETROCEDEN.includes(lead.stage)
       if (pasaACotizado) cambios.stage = 'cotizado'
-      const actualizado = await updateLead(id, cambios)
+      const actualizado = await updateLead(id, cambios, await clienteDe(auth))
       if (pasaACotizado && shouldActivateSequence(lead.stage, 'cotizado')) await autoActivateSequence(id, 'cotizado')
       await createActivity({
         lead_id: id, type: 'cotizacion',
         description: `Cotización ${cot.numero} enviada por ${auth.agent.nombre}` + (cot.monto_referencia ? ` · $${Number(cot.monto_referencia).toLocaleString('en-US', { minimumFractionDigits: 2 })}` : ''),
         metadata: { cotizacion_id: cot.id },
-      }).catch(() => undefined)
+      }, await clienteDe(auth)).catch(() => undefined)
       return NextResponse.json({ success: true, cotizacion: enviada, lead: actualizado })
     }
 

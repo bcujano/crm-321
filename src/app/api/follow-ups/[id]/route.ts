@@ -20,14 +20,14 @@ export async function PATCH(
       const db = await clienteDe(auth)
       const { data: fu } = await db.from('scheduled_follow_ups').select('lead_id').eq('id', id).single()
       if (fu) {
-        const lead = await getLeadById(fu.lead_id)
+        const lead = await getLeadById(fu.lead_id, await clienteDe(auth))
         if (lead.agent_id !== auth.agent.id) {
           return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
         }
       }
     }
 
-    const result = await updateFollowUpStatus(id, status, status === 'sent' ? new Date().toISOString() : undefined)
+    const result = await updateFollowUpStatus(id, status, status === 'sent' ? new Date().toISOString() : undefined, await clienteDe(auth))
 
     // If marked as sent, find next pending follow-up for this lead and update proximo_seguimiento
     if (status === 'sent') {
@@ -44,7 +44,7 @@ export async function PATCH(
           lead_id: followUp.lead_id,
           type: 'seguimiento_auto',
           description: `Seguimiento enviado: "${followUp.message_template}"`,
-        })
+        }, await clienteDe(auth))
 
         // Find next pending
         const { data: nextFollowUp } = await db

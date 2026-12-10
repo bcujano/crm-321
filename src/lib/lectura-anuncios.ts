@@ -6,6 +6,8 @@ import { getServiceClient } from '@/lib/supabase'
 import { cuentasEnUso, cuentasMeta } from '@/lib/meta-cuentas'
 import { config } from '@/lib/automatizaciones'
 import { REGLAS_POR_DEFECTO, metricas, proponer, r2, sumar, vacia, type AnuncioLeido, type CuentaLeida, type Lectura, type Reglas } from './lectura-anuncios-reglas'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 export * from './lectura-anuncios-reglas'
 
 const GRAPH = 'https://graph.facebook.com/v22.0'
@@ -61,7 +63,7 @@ export async function leerPauta(ahora = Date.now(), cfgPrueba?: { cuentas?: stri
   const cuentas = await Promise.all((await cuentasALeer(cfg.cuentas || [])).map((c) => leerCuenta(c.id, c.nombre)))
 
   // Cruce con el CRM: leads que llegaron por anuncio en 7 días y eventos enviados a Meta.
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   const desde = new Date(ahora - 7 * DIA).toISOString()
   const [{ data: leads }, { data: eventos }] = await Promise.all([
     db.from('leads').select('anuncio_id,stage,es_prueba').not('anuncio_id', 'is', null).gte('created_at', desde).limit(2000),

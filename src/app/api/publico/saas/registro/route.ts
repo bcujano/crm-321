@@ -1,0 +1,37 @@
+// Registro de una empresa nueva (autoservicio): crea su empresa y su usuario administrador y devuelve el paso de pago
+// (aprobar en PayPal, o el enlace de cobro de PayPhone / transferencia). La cuenta queda «por pagar» hasta el primer pago confirmado.
+// Trampa para bots (campo `sitio`), límite por IP y lista blanca de campos.
+import { NextRequest, NextResponse } from 'next/server'
+import { getServiceClient } from '@/lib/supabase'
+import { limitar } from '@/lib/limite-peticiones'
+import { iniciarPago, registrarEmpresa } from '@/lib/suscripciones/servidor'
+import { errorDelRegistro, type Periodo, type FormaSuscripcion } from '@/lib/suscripciones/reglas'
+
+const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
+
+export async function POST(request: NextRequest) {
+  const limite = limitar(request, 'saas-registro', 5, 30 * 60_000)
+  if (limite) return limite
+  const b = await request.json().catch(() => ({}))
+  if (b.sitio) return NextResponse.json({ ok: true }) // bot: se finge éxito
+  const datos = {
+    empresa: t(b.empresa, 120), nombre: t(b.nombre, 120), email: t(b.email, 120), password: String(b.password ?? '').slice(0, 100), telefono: t(b.telefono, 30),
+    plan: t(b.plan, 40), periodo: t(b.periodo, 10) as Periodo, forma: t(b.forma, 20) as FormaSuscripcion, consentimiento: b.consentimiento === true,
+  }
+  const error = errorDelRegistro(datos)
+  if (error) return NextResponse.json({ error }, { status: 400 })
+  const db = getServiceClient()
+  try {
+    const { suscripcion, plan } = await registrarEmpresa(db, datos)
+    try {
+      const paso = await iniciarPago(db, suscripcion, { plan, nombre: datos.nombre, email: datos.email.toLowerCase() })
+      return NextResponse.json({ ok: true, paso })
+    } catch (e) {
+      // Quedó registrada pero no se pudo armar el pago (PayPal caído, etc.): puede entrar y pagar desde «Mi suscripción».
+      console.error('[saas] iniciarPago', e)
+      return NextResponse.json({ ok: true, paso: null, aviso: 'Tu cuenta quedó creada. Inicia sesión y paga desde «Mi suscripción».' })
+    }
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : 'No se pudo registrar.' }, { status: 400 })
+  }
+}

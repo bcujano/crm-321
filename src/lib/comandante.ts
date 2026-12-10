@@ -8,6 +8,8 @@ import { inscribirOleada } from '@/lib/cadencia'
 import { analizarYGuardar } from '@/lib/aprendizaje'
 import { agenteConHerramientas, SIN_IA } from '@/lib/ia-herramientas'
 import { buscarLeads, fichaLead, enviarALead, fijarObjetivo, cambiarEtapa, pausarLead, bajaLead, notaLead, reglaAgente, modoHumano } from '@/lib/acciones-lead'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 const ult9 = (t: string) => String(t || '').replace(/\D/g, '').slice(-9)
 export function esDireccion(tel: string) {
@@ -46,7 +48,7 @@ export async function ejecutarOrdenDireccion(nombre: string, args: Record<string
 }
 
 async function resumen() {
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   const hoy = new Date(); hoy.setUTCHours(5, 0, 0, 0); if (hoy > new Date()) hoy.setUTCDate(hoy.getUTCDate() - 1)
   const [{ data: leads }, { data: env }, pend, { data: prio }, { data: resp }] = await Promise.all([
     db.from('leads').select('stage').limit(5000),
@@ -84,7 +86,7 @@ REGLAS: respuestas cortas, claras, en español, estilo WhatsApp (sin tablas ni m
 
 /** Procesa una orden de dirección y devuelve la respuesta (también la envía por WhatsApp). */
 export async function comandar(telefono: string, orden: string) {
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   const responder = async (t: string) => { await traza('comandante', ult9(telefono), 'respuesta', { texto: t.slice(0, 1500) }); await enviarWhatsApp(telefono, t.slice(0, 3800), { plantilla: false }).catch(() => undefined); return t }
   await traza('comandante', ult9(telefono), 'orden', { texto: orden.slice(0, 1500) })
   // Memoria corta: las últimas órdenes y respuestas de las últimas 3 horas (para «sí, confirmo»).

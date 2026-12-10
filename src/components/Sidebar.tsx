@@ -60,6 +60,7 @@ import { PenTool, PiggyBank, UserRound, Handshake,
   MessagesSquare,
   Globe2,
   Tags,
+  CreditCard,
 } from 'lucide-react'
 
 /* ── Navigation grouped by logical sections ── */
@@ -165,6 +166,7 @@ const navSections: NavSection[] = [
     title: 'Dirección',
     items: [
       { href: '/direccion/decisiones', label: 'Decisiones', icon: ListChecks, soloAdmin: true },
+      { href: '/direccion/planes', label: 'Planes y suscripciones', icon: CreditCard, soloSuperadmin: true },
       { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
       { href: '/reportes', label: 'Reportes', icon: PieChart },
       { href: '/documentos', label: 'Documentos', icon: FileText, ia: true },

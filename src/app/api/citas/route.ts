@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAllCitas, getUpcomingCitas, createCita, createActivity } from '@/lib/leads-service'
 import { createCalendarEvent } from '@/lib/google-calendar'
+import { clienteDe } from '@/lib/cliente-empresa'
 import { verifyAuth } from '@/lib/auth-helpers'
 
 // GET - Fetch citas (with optional filters)
@@ -16,11 +17,11 @@ export async function GET(request: NextRequest) {
 
     if (upcoming === 'true') {
       const agentId = auth.isAdmin ? undefined : auth.agent.id
-      const citas = await getUpcomingCitas(agentId)
+      const citas = await getUpcomingCitas(agentId, await clienteDe(auth))
       return NextResponse.json({ citas })
     }
 
-    const citas = await getAllCitas({ lead_id, estado })
+    const citas = await getAllCitas({ lead_id, estado }, await clienteDe(auth))
     return NextResponse.json({ citas })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
       estado: 'programada',
       notas,
       ubicacion,
-    })
+    }, await clienteDe(auth))
 
     // Create Google Calendar event
     try {
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest) {
       await updateCita(cita.id, {
         google_event_id: calResult.eventId,
         google_calendar_link: calResult.htmlLink,
-      })
+      }, await clienteDe(auth))
 
       cita.google_event_id = calResult.eventId
       cita.google_calendar_link = calResult.htmlLink
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
         type: 'cita',
         description: `Cita agendada manualmente: ${tipo}`,
         metadata: { cita_id: cita.id, agent_name: auth.agent.nombre },
-      })
+      }, await clienteDe(auth))
     }
 
     return NextResponse.json({ cita })

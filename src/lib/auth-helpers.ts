@@ -1,4 +1,5 @@
 import { getServiceClient } from '@/lib/supabase'
+import { bloqueadaPorPago } from '@/lib/suscripciones/cuenta'
 
 export interface Agent {
   id: string
@@ -17,6 +18,8 @@ export interface Agent {
   academy_rol?: 'admin' | 'asesor' | 'facilitador' | null
   /** Empresa a la que pertenece (existe desde la migración 060 (multiempresa)). */
   empresa_id?: string | null
+  /** Estado de pago de su empresa (suscripción): lo agrega /api/auth/me. */
+  cuenta_estado?: 'activa' | 'por_pagar' | 'suspendida' | 'cancelada'
 }
 
 export interface AuthContext {
@@ -43,6 +46,8 @@ export async function verifyAuth(request: Request): Promise<AuthContext | null> 
   if (!agent || !agent.active) return null
   // Quien solo tiene acceso a Academy no entra a las rutas de 321 INMO (Academy usa verifyAcademyAuth).
   if (agent.acceso_inmo === false && agent.role !== 'superadmin') return null
+  // Empresa cliente suspendida o cancelada por falta de pago: solo ve su suscripción (lib/suscripciones/cuenta.ts).
+  if (agent.role !== 'superadmin' && await bloqueadaPorPago(agent.empresa_id, new URL(request.url).pathname)) return null
 
   return {
     agent: agent as Agent,

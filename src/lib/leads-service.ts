@@ -7,6 +7,8 @@ import { guardarCtwa, normalizarCtwa } from './meta-eventos-whatsapp'
 import { guardarPlazo } from './plazo-inicio-servidor'
 
 const db = () => getServiceClient()
+/** Cliente de base. Las rutas con sesión pasan el de su empresa (`clienteDe(auth)`); sin él, el de servicio (webhooks y tareas de 321). */
+type Cliente = ReturnType<typeof getServiceClient>
 
 // =============================================
 // UTILS
@@ -95,8 +97,8 @@ export async function getLeads(filters?: {
   return data as Lead[]
 }
 
-export async function getLeadById(id: string) {
-  const { data, error } = await db()
+export async function getLeadById(id: string, c?: Cliente) {
+  const { data, error } = await (c ?? db())
     .from('leads')
     .select('*')
     .eq('id', id)
@@ -114,9 +116,9 @@ export async function createLead(
       notes?: string | null
     }>
   }
-) {
+, c?: Cliente) {
   const { interests, ...leadData } = lead
-  const { data, error } = await db()
+  const { data, error } = await (c ?? db())
     .from('leads')
     .insert(leadData)
     .select()
@@ -136,7 +138,7 @@ export async function createLead(
         notes: i.notes ?? null,
       }))
     if (rows.length > 0) {
-      const { error: interestsError } = await db().from('lead_interests').insert(rows)
+      const { error: interestsError } = await (c ?? db()).from('lead_interests').insert(rows)
       if (interestsError) {
         console.error('Error inserting lead interests:', interestsError)
       }
@@ -146,18 +148,18 @@ export async function createLead(
   return created
 }
 
-export async function updateLead(id: string, updates: Partial<Lead>) {
+export async function updateLead(id: string, updates: Partial<Lead>, c?: Cliente) {
   // Al cerrar un lead (ganado o perdido) se cortan sus seguimientos y, si es ganado, se registra la fecha de cierre.
   // Antes los leads cerrados seguían recibiendo WhatsApp y los ingresos de Reportes salían vacíos.
   // Perdido no es baja: la nutrición de largo plazo lo retoma (ver cadencia.ts). Solo la baja expresa del lead la apaga.
   if (typeof updates.stage === 'string' && updates.stage.startsWith('cerrado')) {
-    await db().from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('lead_id', id).eq('status', 'pending')
+    await (c ?? db()).from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('lead_id', id).eq('status', 'pending')
     updates = { ...updates, secuencia_activa: null } as Partial<Lead>
     if (updates.stage === 'cerrado_ganado' && !updates.fecha_cierre) {
       updates = { ...updates, fecha_cierre: new Date().toISOString() } as Partial<Lead>
     }
   }
-  const { data, error } = await db()
+  const { data, error } = await (c ?? db())
     .from('leads')
     .update(updates)
     .eq('id', id)
@@ -167,8 +169,8 @@ export async function updateLead(id: string, updates: Partial<Lead>) {
   return data as Lead
 }
 
-export async function deleteLead(id: string) {
-  const { error } = await db().from('leads').delete().eq('id', id)
+export async function deleteLead(id: string, c?: Cliente) {
+  const { error } = await (c ?? db()).from('leads').delete().eq('id', id)
   if (error) throw error
 }
 
@@ -365,8 +367,8 @@ export async function upsertLeadByPhone(leadData: Record<string, unknown>): Prom
 // ACTIVITIES
 // =============================================
 
-export async function getActivities(leadId: string) {
-  const { data, error } = await db()
+export async function getActivities(leadId: string, c?: Cliente) {
+  const { data, error } = await (c ?? db())
     .from('lead_activities')
     .select('*')
     .eq('lead_id', leadId)
@@ -380,8 +382,8 @@ export async function createActivity(activity: {
   type: string
   description?: string
   metadata?: Record<string, unknown>
-}) {
-  const { data, error } = await db()
+}, c?: Cliente) {
+  const { data, error } = await (c ?? db())
     .from('lead_activities')
     .insert(activity)
     .select()
@@ -510,8 +512,8 @@ export function shouldActivateSequence(oldStage: string, newStage: string): bool
 // FOLLOW-UPS
 // =============================================
 
-export async function getScheduledFollowUps(filters?: { status?: string }) {
-  let query = db()
+export async function getScheduledFollowUps(filters?: { status?: string }, c?: Cliente) {
+  let query = (c ?? db())
     .from('scheduled_follow_ups')
     .select('*, leads(nombre, telefono, stage, temperature, agent_id)')
     .order('scheduled_at', { ascending: true })
@@ -525,11 +527,11 @@ export async function getScheduledFollowUps(filters?: { status?: string }) {
   return data as (ScheduledFollowUp & { leads: Partial<Lead> })[]
 }
 
-export async function updateFollowUpStatus(id: string, status: string, sent_at?: string) {
+export async function updateFollowUpStatus(id: string, status: string, sent_at?: string, c?: Cliente) {
   const updates: Record<string, unknown> = { status }
   if (sent_at) updates.sent_at = sent_at
 
-  const { data, error } = await db()
+  const { data, error } = await (c ?? db())
     .from('scheduled_follow_ups')
     .update(updates)
     .eq('id', id)
@@ -543,43 +545,43 @@ export async function updateFollowUpStatus(id: string, status: string, sent_at?:
 // PROPERTIES & PROJECTS
 // =============================================
 
-export async function getProperties() {
-  const { data, error } = await db().from('properties').select('*').order('created_at', { ascending: false })
+export async function getProperties(c?: Cliente) {
+  const { data, error } = await (c ?? db()).from('properties').select('*').order('created_at', { ascending: false })
   if (error) throw error
   return data
 }
 
-export async function getPropertyById(id: string) {
-  const { data, error } = await db().from('properties').select('*').eq('id', id).single()
+export async function getPropertyById(id: string, c?: Cliente) {
+  const { data, error } = await (c ?? db()).from('properties').select('*').eq('id', id).single()
   if (error) throw error
   return data
 }
 
-export async function createProperty(property: Record<string, unknown>) {
-  const { data, error } = await db().from('properties').insert(property).select().single()
+export async function createProperty(property: Record<string, unknown>, c?: Cliente) {
+  const { data, error } = await (c ?? db()).from('properties').insert(property).select().single()
   if (error) throw error
   return data
 }
 
-export async function updateProperty(id: string, updates: Record<string, unknown>) {
-  const { data, error } = await db().from('properties').update(updates).eq('id', id).select().single()
+export async function updateProperty(id: string, updates: Record<string, unknown>, c?: Cliente) {
+  const { data, error } = await (c ?? db()).from('properties').update(updates).eq('id', id).select().single()
   if (error) throw error
   return data
 }
 
-export async function deleteProperty(id: string) {
-  const { error } = await db().from('properties').delete().eq('id', id)
+export async function deleteProperty(id: string, c?: Cliente) {
+  const { error } = await (c ?? db()).from('properties').delete().eq('id', id)
   if (error) throw error
 }
 
-export async function getProjects() {
-  const { data, error } = await db().from('projects').select('*').order('created_at', { ascending: false })
+export async function getProjects(c?: Cliente) {
+  const { data, error } = await (c ?? db()).from('projects').select('*').order('created_at', { ascending: false })
   if (error) throw error
   return data
 }
 
-export async function createProject(project: Record<string, unknown>) {
-  const { data, error } = await db().from('projects').insert(project).select().single()
+export async function createProject(project: Record<string, unknown>, c?: Cliente) {
+  const { data, error } = await (c ?? db()).from('projects').insert(project).select().single()
   if (error) throw error
   return data
 }
@@ -600,25 +602,25 @@ export async function createCita(cita: {
   ubicacion?: string
   google_event_id?: string
   google_calendar_link?: string
-}) {
-  const { data, error } = await db().from('citas').insert(cita).select().single()
+}, c?: Cliente) {
+  const { data, error } = await (c ?? db()).from('citas').insert(cita).select().single()
   if (error) throw error
   return data
 }
 
-export async function updateCita(id: string, updates: Record<string, unknown>) {
-  const { data, error } = await db().from('citas').update(updates).eq('id', id).select().single()
+export async function updateCita(id: string, updates: Record<string, unknown>, c?: Cliente) {
+  const { data, error } = await (c ?? db()).from('citas').update(updates).eq('id', id).select().single()
   if (error) throw error
   return data
 }
 
-export async function deleteCita(id: string) {
-  const { error } = await db().from('citas').delete().eq('id', id)
+export async function deleteCita(id: string, c?: Cliente) {
+  const { error } = await (c ?? db()).from('citas').delete().eq('id', id)
   if (error) throw error
 }
 
-export async function getCitasByLead(leadId: string) {
-  const { data, error } = await db()
+export async function getCitasByLead(leadId: string, c?: Cliente) {
+  const { data, error } = await (c ?? db())
     .from('citas')
     .select('*')
     .eq('lead_id', leadId)
@@ -627,8 +629,8 @@ export async function getCitasByLead(leadId: string) {
   return data
 }
 
-export async function getUpcomingCitas(agentId?: string) {
-  let query = db()
+export async function getUpcomingCitas(agentId?: string, c?: Cliente) {
+  let query = (c ?? db())
     .from('citas')
     .select('*, leads(nombre, telefono, service_type, servicio_detalle)')
     .gte('fecha_hora', new Date().toISOString())
@@ -644,8 +646,8 @@ export async function getUpcomingCitas(agentId?: string) {
   return data
 }
 
-export async function getAllCitas(filters?: { lead_id?: string; estado?: string }) {
-  let query = db()
+export async function getAllCitas(filters?: { lead_id?: string; estado?: string }, c?: Cliente) {
+  let query = (c ?? db())
     .from('citas')
     .select('*, leads(nombre, telefono, service_type, servicio_detalle)')
     .order('fecha_hora', { ascending: false })
@@ -662,8 +664,8 @@ export async function getAllCitas(filters?: { lead_id?: string; estado?: string 
 // DASHBOARD METRICS
 // =============================================
 
-export async function getDashboardMetrics(agentId?: string) {
-  let query = db()
+export async function getDashboardMetrics(agentId?: string, c?: Cliente) {
+  let query = (c ?? db())
     .from('leads')
     .select('id, stage, temperature, source, presupuesto_estimado, monto_cerrado, proximo_seguimiento')
 

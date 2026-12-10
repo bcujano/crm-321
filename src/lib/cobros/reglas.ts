@@ -4,7 +4,7 @@
 import { randomBytes } from 'crypto'
 
 export type Linea = '321' | 'aiuda'
-export type TipoCobro = 'pago' | 'reserva' | 'anticipo' | 'cuota'
+export type TipoCobro = 'pago' | 'reserva' | 'anticipo' | 'cuota' | 'suscripcion'
 /** Stripe y PayPal ya caben en la tabla, pero no se ofrecen hasta que Byron entregue sus credenciales (ver docs/handoff/comercial.md). */
 export type FormaCobro = 'payphone' | 'transferencia' | 'stripe' | 'paypal'
 export type EstadoCobro = 'pendiente' | 'pagado' | 'por_verificar' | 'cancelado' | 'reembolsado'
@@ -39,9 +39,11 @@ export interface Cobro {
   pagado_at: string | null
   reembolsado_at: string | null
   motivo_reembolso: string | null
+  /** Suscripción del sistema (SaaS) a la que paga este cobro; null en los demás. */
+  suscripcion_id?: string | null
 }
 
-export const TIPOS_COBRO: Record<TipoCobro, string> = { pago: 'Pago', reserva: 'Reserva', anticipo: 'Anticipo', cuota: 'Cuota' }
+export const TIPOS_COBRO: Record<TipoCobro, string> = { pago: 'Pago', reserva: 'Reserva', anticipo: 'Anticipo', cuota: 'Cuota', suscripcion: 'Suscripción' }
 export const FORMAS_COBRO: Record<FormaCobro, string> = { payphone: 'Tarjeta (PayPhone)', transferencia: 'Transferencia', stripe: 'Tarjeta en USD (Stripe)', paypal: 'PayPal' }
 export const ESTADOS_COBRO: Record<EstadoCobro, string> = { pendiente: 'Por pagar', pagado: 'Pagado', por_verificar: 'Por verificar', cancelado: 'Cancelado', reembolsado: 'Reembolsado' }
 
@@ -75,6 +77,7 @@ export interface PedidoCobro {
   venceEl?: string | null
   fuente?: string
   detalle?: Record<string, unknown>
+  suscripcionId?: string | null
 }
 
 /** Revisa un pedido de cobro. Devuelve el error en palabras del usuario o null si está bien. */

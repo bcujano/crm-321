@@ -9,6 +9,8 @@ import { getServiceClient } from './supabase'
 import { secuencias } from './sequences'
 import { createActivity } from './leads-service'
 import { lineaDeLead } from './clasificacion'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 export const HORIZONTE_DIAS = 365
 /** Minutos entre un lead y el siguiente dentro de una oleada (máximo 1, pedido de Byron). */
@@ -140,7 +142,7 @@ export async function aplicarPausa(leadId: string, dias: number, motivo: string)
 // ───────── Cron: renovar horizonte e inscribir leads sin cadencia
 
 export async function renovarCadencias() {
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   const seqs = await secuencias()
   const { data: leads } = await db.from('leads').select('*').not('secuencia_activa', 'is', null)
   const hasta = new Date(Date.now() + HORIZONTE_DIAS * 86400e3)
@@ -185,7 +187,7 @@ export async function secuenciaDeEtapa(stage: string, familia?: string | null) {
 
 /** Inscribe en oleadas pequeñas a los leads que no tienen cadencia. Los que ya estuvieron en contacto reciben primero una plantilla de reactivación. */
 export async function inscribirOleada(limite: number, simular: boolean) {
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   const [{ data: leads }, { data: pend }] = await Promise.all([
     db.from('leads').select('*').not('telefono', 'is', null).is('secuencia_activa', null),
     db.from('scheduled_follow_ups').select('lead_id').eq('status', 'pending'),
@@ -220,7 +222,7 @@ export async function inscribirOleada(limite: number, simular: boolean) {
  * pero si pasan 72 h sin que nadie les escriba, entran solos a la secuencia de su etapa (Byron, 2026-10-26: «seguimiento totalmente automatizado»).
  */
 export async function activarPrioritariosSinAtender(limite = 10) {
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   const { data: leads } = await db.from('leads').select('id,nombre,stage,tags,no_contactar,es_prueba,telefono,ultimo_contacto,familia').is('secuencia_activa', null).not('telefono', 'is', null)
   const prioritarios = await leadsPrioritarios()
   const candidatos = (leads || []).filter((l) => (prioritarios.has(l.id) || (l.tags || []).includes('prioridad')) && !l.no_contactar && !l.es_prueba && !esClienteAiuda(l) && !String(l.stage).startsWith('cerrado'))

@@ -1,0 +1,122 @@
+'use client'
+
+// DIRECCIÓN → PLANES: qué se vende, a cuánto y quién ya contrató. Solo el superadmin de la plataforma. Nada se ofrece en /registro
+// hasta que un plan se marca como publicado y hay al menos una forma de pago abierta.
+import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { CheckCircle2, Loader2, XCircle } from 'lucide-react'
+import { PageHeader } from '@/components/ui'
+import Ayuda from '@/components/Ayuda'
+import { Lecturas } from '@/components/Lecturas'
+import { getAuthHeaders } from '@/lib/auth-context'
+import type { Lectura } from '@/lib/hoy-lectura'
+
+interface Plan { id: string; codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; cuota_inicial: number; usuarios_max: number | null; publicado: boolean }
+interface Sus { id: string; empresa: { nombre: string; estado_cuenta: string; email_contacto: string | null; telefono_contacto: string | null } | null; plan: string; periodo: string; estado: string; forma: string; precio: number; proximo_cobro: string | null; cancelar_al_final: boolean; created_at: string }
+interface Datos { planes: Plan[]; suscripciones: Sus[]; mrr: number; formas: string[]; cobro: { paypal: boolean; paypal_aviso: boolean; payphone: boolean } }
+const usd = (n: number) => '$' + Number(n).toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })
+const campo = 'w-full rounded-lg border border-border bg-white px-3 py-1.5 text-sm'
+
+export default function PlanesPage() {
+  const [d, setD] = useState<Datos | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [guardando, setGuardando] = useState<string | null>(null)
+  const [edit, setEdit] = useState<Record<string, Partial<Plan> & { texto?: string }>>({})
+
+  const cargar = useCallback(async () => {
+    const r = await fetch('/api/saas/planes', { headers: await getAuthHeaders() })
+    const j = await r.json().catch(() => ({}))
+    if (r.ok) setD(j); else setError(j.error || 'No se pudieron leer los planes.')
+  }, [])
+  useEffect(() => { void cargar() }, [cargar])
+
+  async function guardar(p: Plan, extra: Partial<Plan> = {}) {
+    setGuardando(p.id); setError(null)
+    const e = edit[p.id] || {}
+    const cuerpo = { id: p.id, ...e, ...extra, ...(e.texto !== undefined ? { caracteristicas: e.texto.split('\n') } : {}) }
+    delete (cuerpo as { texto?: string }).texto
+    const r = await fetch('/api/saas/planes', { method: 'PATCH', headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()) }, body: JSON.stringify(cuerpo) })
+    const j = await r.json().catch(() => ({}))
+    setGuardando(null)
+    if (!r.ok) { setError(j.error || 'No se pudo guardar.'); return }
+    setEdit((x) => { const n = { ...x }; delete n[p.id]; return n })
+    await cargar()
+  }
+
+  if (!d) return <div className="flex justify-center py-24">{error ? <p className="text-sm text-red-700">{error}</p> : <Loader2 className="animate-spin text-accent" size={28} />}</div>
+
+  const listos = [
+    { ok: d.cobro.paypal, texto: 'PayPal con credenciales (PAYPAL_CLIENT_ID y PAYPAL_CLIENT_SECRET en Vercel)' },
+    { ok: d.cobro.paypal_aviso, texto: 'PayPal con el aviso configurado (PAYPAL_WEBHOOK_ID); sin él no se ofrece el cobro automático' },
+    { ok: d.cobro.payphone, texto: 'PayPhone configurado (enlace de pago cada período)' },
+    { ok: d.planes.some((p) => p.publicado), texto: 'Al menos un plan publicado' },
+  ]
+  const vivas = d.suscripciones.filter((s) => s.estado === 'activa' || s.estado === 'por_pagar')
+  const lecturas: Lectura[] = []
+  if (vivas.length) {
+    const anuales = vivas.filter((s) => s.periodo === 'anual').length
+    lecturas.push({ titulo: 'Cuánto de tu ingreso ya está asegurado', texto: `${anuales} de ${vivas.length} empresas pagan por año. Más anuales significa dinero cobrado por adelantado y menos bajas; si son pocas, el plan anual necesita un empujón (más ahorro o mejor oferta en la página de registro).`, fuente: 'Suscripciones activas o por pagar', tono: 'dato', para: 'Dirección' })
+  }
+  const porPagar = d.suscripciones.filter((s) => s.estado === 'por_pagar' || s.estado === 'suspendida')
+  if (porPagar.length) lecturas.push({ titulo: 'Hay empresas con el pago atrasado', texto: `${porPagar.length} empresa${porPagar.length > 1 ? 's' : ''} sin pagar a tiempo. Un mensaje tuyo a quien se atrasó suele recuperar más que esperar la suspensión.`, fuente: 'Estado de las suscripciones', tono: 'alerta', para: 'Dirección', cruzar: { texto: 'Cruza con la tabla de empresas suscritas, más abajo' } })
+
+  return (
+    <div className="mx-auto max-w-5xl p-4 sm:p-6">
+      <PageHeader eyebrow="Dirección" title={<>Planes y suscripciones <Ayuda termino="plan_saas" /></>} subtitle="Lo que vendes, a cuánto, y quién ya contrató."
+        actions={<Link href="/registro" target="_blank" className="rounded-lg border border-border px-4 py-2 text-sm">Ver la página de registro</Link>} />
+      <Lecturas items={lecturas} />
+
+      <div className="mb-6 rounded-xl border border-border bg-white p-5">
+        <h2 className="mb-3 font-semibold text-text">Para empezar a vender</h2>
+        <ul className="space-y-1.5 text-sm">{listos.map((l) => <li key={l.texto} className="flex items-start gap-2">{l.ok ? <CheckCircle2 size={16} className="mt-0.5 text-emerald-600" /> : <XCircle size={16} className="mt-0.5 text-red-500" />}<span className={l.ok ? 'text-text' : 'text-text-muted'}>{l.texto}</span></li>)}</ul>
+        <p className="mt-3 text-sm text-text">Ingreso mensual recurrente <Ayuda termino="ingreso_mensual_recurrente" />: <b>{usd(d.mrr)}</b> · {vivas.length} empresa{vivas.length === 1 ? '' : 's'}</p>
+      </div>
+
+      {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+      <div className="space-y-4">
+        {d.planes.length === 0 && <p className="rounded-xl border border-border bg-white p-5 text-sm text-text-muted">No hay planes. Falta pegar la migración 120 en Supabase (o el catálogo no tiene CRM_BASICO con precio mensual).</p>}
+        {d.planes.map((p) => {
+          const e = edit[p.id] || {}
+          const v = <K extends keyof Plan>(k: K) => (e[k] ?? p[k]) as Plan[K]
+          const cambia = (k: string, val: unknown) => setEdit((x) => ({ ...x, [p.id]: { ...x[p.id], [k]: val } }))
+          return (
+            <div key={p.id} className="rounded-xl border border-border bg-white p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-semibold text-text">{p.nombre} <span className="text-xs font-normal text-text-muted">({p.codigo})</span></h3>
+                <span className={`rounded-full px-3 py-0.5 text-xs font-semibold ${p.publicado ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-100 text-neutral-600'}`}>{p.publicado ? 'Publicado' : 'Sin publicar'}</span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-4">
+                <label className="text-xs text-text-muted">Precio al mes<input className={campo} type="number" step="0.01" value={v('precio_mensual')} onChange={(x) => cambia('precio_mensual', x.target.value)} /></label>
+                <label className="text-xs text-text-muted">Precio al año (vacío = no hay anual)<input className={campo} type="number" step="0.01" value={v('precio_anual') ?? ''} onChange={(x) => cambia('precio_anual', x.target.value)} /></label>
+                <label className="text-xs text-text-muted">Instalación (primer pago)<input className={campo} type="number" step="0.01" value={v('cuota_inicial')} onChange={(x) => cambia('cuota_inicial', x.target.value)} /></label>
+                <label className="text-xs text-text-muted">Usuarios máximos<input className={campo} type="number" value={v('usuarios_max') ?? ''} onChange={(x) => cambia('usuarios_max', x.target.value)} /></label>
+                <label className="text-xs text-text-muted sm:col-span-4">Descripción corta<input className={campo} value={v('descripcion')} onChange={(x) => cambia('descripcion', x.target.value)} /></label>
+                <label className="text-xs text-text-muted sm:col-span-4">Qué incluye (una frase por línea)<textarea className={campo} rows={4} value={e.texto ?? p.caracteristicas.join('\n')} onChange={(x) => cambia('texto', x.target.value)} /></label>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button disabled={guardando === p.id || !Object.keys(e).length} onClick={() => guardar(p)} className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50">Guardar cambios</button>
+                <button disabled={guardando === p.id} onClick={() => guardar(p, { publicado: !p.publicado })} className="rounded-lg border border-border px-4 py-1.5 text-sm">{p.publicado ? 'Dejar de vender' : 'Publicar y vender'}</button>
+              </div>
+              <p className="mt-2 text-xs text-text-muted">Cambiar un precio no toca a quien ya contrató: su precio quedó fijo al registrarse.</p>
+            </div>
+          )
+        })}
+      </div>
+
+      <h2 className="mb-3 mt-8 font-semibold text-text">Empresas suscritas <Ayuda termino="estado_cuenta" /></h2>
+      <div className="overflow-x-auto rounded-xl border border-border bg-white">
+        <table className="w-full text-sm"><thead><tr className="text-left text-xs text-text-muted"><th className="p-3">Empresa</th><th>Plan</th><th>Pago</th><th>Estado</th><th>Próximo cobro</th></tr></thead><tbody>
+          {d.suscripciones.length === 0 && <tr><td colSpan={5} className="p-4 text-text-muted">Todavía nadie se ha registrado.</td></tr>}
+          {d.suscripciones.map((s) => (
+            <tr key={s.id} className="border-t border-border">
+              <td className="p-3"><b>{s.empresa?.nombre}</b><span className="block text-xs text-text-muted">{s.empresa?.email_contacto} · {s.empresa?.telefono_contacto}</span></td>
+              <td>{s.plan} · {s.periodo} · {usd(s.precio)}</td><td>{s.forma}</td>
+              <td>{s.estado}{s.cancelar_al_final ? ' (baja pedida)' : ''}</td><td>{s.proximo_cobro || '—'}</td>
+            </tr>
+          ))}
+        </tbody></table>
+      </div>
+    </div>
+  )
+}

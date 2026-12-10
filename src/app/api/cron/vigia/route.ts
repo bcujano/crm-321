@@ -4,6 +4,8 @@ import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
 import { cuentasEnUso, cuentasMeta } from '@/lib/meta-cuentas'
 import { vigiaPrecios } from '@/lib/precios/vigia'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 export const maxDuration = 60
 
@@ -19,7 +21,7 @@ export async function GET(request: NextRequest) {
     secretoN8n(cabecera)
   if (!valido) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const s = getServiceClient()
+  const s = (await clienteDeEmpresa(EMPRESA_321))
   const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
   const hallazgos: string[] = []
   const criticos: string[] = []

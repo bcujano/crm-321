@@ -5,6 +5,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { autorizadoSistema } from '@/lib/auth-sistema'
 import { activa, config, registrarEjecucion } from '@/lib/automatizaciones'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 export const maxDuration = 60
 const INSTRUCCION = 'Reactivación: el cliente escribió hace tiempo y no avanzó. Mensaje corto y cordial, recordar quiénes somos, preguntar si sigue interesado y ofrecer resolver dudas. Sin precios ni promesas.'
@@ -13,7 +15,7 @@ const INSTRUCCION = 'Reactivación: el cliente escribió hace tiempo y no avanz�
 const autorizado = (request: NextRequest) => autorizadoSistema(request)
 
 async function reactivar(limite: number, simular: boolean) {
-  const s = getServiceClient()
+  const s = (await clienteDeEmpresa(EMPRESA_321))
   const hace45 = new Date(Date.now() - 45 * 86400e3).toISOString()
   // Candidatos: abiertos, con teléfono, sin seguimiento pendiente y sin contacto reciente.
   const { data: leads } = await s.from('leads')

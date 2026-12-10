@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import type { Agent } from '@/lib/auth-helpers'
+import { cuentaDe } from '@/lib/suscripciones/cuenta'
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization')
@@ -32,5 +33,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Cuenta desactivada' }, { status: 401 })
   }
 
-  return NextResponse.json({ agent: agent as Agent })
+  const cuenta_estado = agent.role === 'superadmin' ? 'activa' : await cuentaDe(agent.empresa_id)
+  return NextResponse.json({ agent: { ...(agent as Agent), cuenta_estado } })
 }

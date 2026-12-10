@@ -1,0 +1,347 @@
+// Suscripciones del sistema (SaaS), lado servidor. Todo corre con el cliente de servicio: la plataforma (321) es la dueña de planes,
+// suscripciones y cobros; las empresas clientes solo los ven por /api/suscripcion, siempre acotado a su empresa.
+// Dos caminos de cobro: PayPal automático (PayPal cobra solo y avisa por webhook) y PayPhone o transferencia (el cron crea el enlace
+// de cada período y la empresa lo ve dentro de su sistema). Reglas puras en ./reglas.ts.
+import { randomBytes } from 'crypto'
+import { getServiceClient } from '@/lib/supabase'
+import { appUrl, EMPRESA } from '@/lib/empresa'
+import { notificar } from '@/lib/notificar'
+import { crearCobro, enlaceCobro, formasActivas } from '@/lib/cobros/servidor'
+import { redondear, type Cobro } from '@/lib/cobros/reglas'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { cuentaDe, olvidarCuenta } from './cuenta'
+import { cancelarSuscripcionPaypal, consultarSuscripcionPaypal, crearPlanPaypal, crearProductoPaypal, crearSuscripcionPaypal, paypalConfigurado, webhookPaypalConfigurado } from './paypal'
+import {
+  diasEntre, errorDelRegistro, estadoDeCuenta, hoyISO, precioDelPeriodo, puedeEntrar, slugDeEmpresa, sumarPeriodo, textoEstado, tocaCrearCobro,
+  type DatosRegistro, type EstadoCuenta, type EstadoSuscripcion, type FormaSuscripcion, type PlanSaas, type Periodo,
+} from './reglas'
+
+type Cliente = ReturnType<typeof getServiceClient>
+
+export interface Suscripcion {
+  id: string; empresa_id: string; plan_id: string; periodo: Periodo; estado: EstadoSuscripcion; forma: FormaSuscripcion
+  precio: number; cuota_inicial: number; paypal_subscription_id: string | null; inicio: string | null; proximo_cobro: string | null
+  cancelar_al_final: boolean; cancelada_at: string | null; motivo_baja: string | null; created_at: string
+}
+
+const COLUMNAS_PLAN = 'id,codigo,nombre,descripcion,caracteristicas,precio_mensual,precio_anual,cuota_inicial,usuarios_max,leads_max,publicado,orden,paypal_planes'
+const num = (v: unknown) => Number(v) || 0
+const normalizarPlan = (p: Record<string, unknown>): PlanSaas => ({
+  ...(p as unknown as PlanSaas), precio_mensual: num(p.precio_mensual), precio_anual: p.precio_anual == null ? null : num(p.precio_anual), cuota_inicial: num(p.cuota_inicial),
+  caracteristicas: Array.isArray(p.caracteristicas) ? (p.caracteristicas as string[]) : [],
+  paypal_planes: (p.paypal_planes as PlanSaas['paypal_planes']) || {},
+})
+
+export async function leerPlanes(db: Cliente, soloPublicados: boolean): Promise<PlanSaas[]> {
+  let q = db.from('planes_saas').select(COLUMNAS_PLAN).order('orden')
+  if (soloPublicados) q = q.eq('publicado', true)
+  const { data, error } = await q
+  if (error) throw new Error(/planes_saas/.test(error.message) ? 'Falta pegar la migración 120 en Supabase.' : 'No se pudieron leer los planes.')
+  return (data || []).map((p) => normalizarPlan(p as Record<string, unknown>))
+}
+
+export async function leerPlan(db: Cliente, codigo: string): Promise<PlanSaas | null> {
+  const { data } = await db.from('planes_saas').select(COLUMNAS_PLAN).eq('codigo', codigo).maybeSingle()
+  return data ? normalizarPlan(data as Record<string, unknown>) : null
+}
+
+/** Formas de pago que hoy se pueden ofrecer: PayPal solo con credenciales Y webhook (sin aviso no hay cobro automático confiable). */
+export async function formasDisponibles(): Promise<FormaSuscripcion[]> {
+  const otras = await formasActivas().catch(() => [] as string[])
+  const f: FormaSuscripcion[] = []
+  if (paypalConfigurado() && webhookPaypalConfigurado()) f.push('paypal')
+  if (otras.includes('payphone')) f.push('payphone')
+  if (otras.includes('transferencia')) f.push('transferencia')
+  return f
+}
+
+// ── Registro de una empresa nueva ──────────────────────────────────────────────────────────────────────────────
+
+/** Crea empresa, usuario administrador y suscripción pendiente. Si algo falla, deshace lo anterior (nunca queda una empresa a medias). */
+export async function registrarEmpresa(db: Cliente, d: DatosRegistro): Promise<{ empresaId: string; suscripcion: Suscripcion; plan: PlanSaas }> {
+  const error = errorDelRegistro(d)
+  if (error) throw new Error(error)
+  const plan = await leerPlan(db, d.plan)
+  if (!plan || !plan.publicado) throw new Error('Ese plan no está disponible.')
+  const precio = precioDelPeriodo(plan, d.periodo)
+  if (precio == null) throw new Error('Ese plan no se ofrece en ese período.')
+  if (!(await formasDisponibles()).includes(d.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
+
+  const email = d.email.trim().toLowerCase()
+  const { data: existe } = await db.from('agents').select('id').ilike('email', email).limit(1)
+  if (existe?.length) throw new Error('Ya hay una cuenta con ese correo. Inicia sesión o usa otro.')
+
+  const slug = `${slugDeEmpresa(d.empresa)}-${randomBytes(2).toString('hex')}`
+  const { data: emp, error: eEmp } = await db.from('empresas').insert({
+    nombre: d.empresa.trim().slice(0, 120), slug, estado_cuenta: 'por_pagar', origen: 'registro', clave_api: randomBytes(24).toString('hex'),
+    email_contacto: email, telefono_contacto: d.telefono.trim().slice(0, 30),
+  }).select('id').single()
+  if (eEmp || !emp) throw new Error('No se pudo crear la empresa. Intenta de nuevo.')
+  const empresaId = emp.id as string
+  const deshacer = async (usuario?: string) => {
+    if (usuario) await db.auth.admin.deleteUser(usuario).catch(() => undefined)
+    await db.from('agents').delete().eq('empresa_id', empresaId)
+    await db.from('suscripciones').delete().eq('empresa_id', empresaId)
+    await db.from('empresas').delete().eq('id', empresaId)
+  }
+
+  const { data: au, error: eAuth } = await db.auth.admin.createUser({ email, password: d.password, email_confirm: true })
+  if (eAuth || !au.user) { await deshacer(); throw new Error(/registered|exists/i.test(eAuth?.message || '') ? 'Ya hay una cuenta con ese correo.' : 'No se pudo crear tu usuario. Revisa el correo y la contraseña.') }
+
+  const { error: eAg } = await db.from('agents').insert({
+    auth_user_id: au.user.id, nombre: d.nombre.trim().slice(0, 120), email, role: 'admin', active: true, empresa_id: empresaId, telefono: d.telefono.trim().slice(0, 30), acceso_inmo: true,
+  })
+  if (eAg) { await deshacer(au.user.id); throw new Error('No se pudo crear tu perfil.') }
+
+  const { data: sus, error: eSus } = await db.from('suscripciones').insert({
+    empresa_id: empresaId, plan_id: plan.id, periodo: d.periodo, forma: d.forma, precio, cuota_inicial: plan.cuota_inicial, estado: 'pendiente',
+  }).select('*').single()
+  if (eSus || !sus) { await deshacer(au.user.id); throw new Error('No se pudo registrar tu suscripción.') }
+
+  await notificar({ nivel: 'info', departamento: 'ventas', clave: `registro-${empresaId}`, titulo: `Nueva empresa registrada: ${d.empresa.trim()}`, detalle: `${plan.nombre} · ${d.periodo} · ${d.forma} · ${email} · ${d.telefono}. Falta su primer pago.` }).catch(() => undefined)
+  return { empresaId, suscripcion: sus as Suscripcion, plan }
+}
+
+// ── Pago ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+async function planPaypalDe(db: Cliente, plan: PlanSaas, periodo: Periodo, precio: number): Promise<string> {
+  const guardado = plan.paypal_planes?.[periodo]
+  if (guardado && Math.abs(guardado.precio - precio) < 0.005) return guardado.id
+  const productoId = (plan.paypal_planes as Record<string, unknown>).producto as string | undefined || await crearProductoPaypal(`${EMPRESA.marca} · ${plan.nombre}`, `prod-${plan.id}`)
+  const id = await crearPlanPaypal({ productoId, nombre: plan.nombre, periodo, precio, cuotaInicial: 0, idPeticion: `plan-${plan.id}-${periodo}-${precio}` })
+  await db.from('planes_saas').update({ paypal_planes: { ...plan.paypal_planes, producto: productoId, [periodo]: { id, precio } } }).eq('id', plan.id)
+  return id
+}
+
+export type PasoPago = { tipo: 'paypal'; url: string } | { tipo: 'enlace'; url: string; cobroId: string }
+
+/** Genera el pago pendiente de una suscripción: aprobación en PayPal, o cobro con enlace (PayPhone / transferencia). */
+export async function iniciarPago(db: Cliente, s: Suscripcion, p: { plan: PlanSaas; nombre: string; email: string }): Promise<PasoPago> {
+  if (s.forma === 'paypal') {
+    const planId = await planPaypalDe(db, p.plan, s.periodo, s.precio)
+    const { id, aprobar } = await crearSuscripcionPaypal({
+      planId, suscripcionId: s.id, nombre: p.nombre, email: p.email, marca: EMPRESA.nombre,
+      retorno: `${appUrl()}/api/publico/saas/paypal-retorno?s=${s.id}`, cancelar: `${appUrl()}/registro?cancelado=1`,
+    })
+    await db.from('suscripciones').update({ paypal_subscription_id: id, updated_at: new Date().toISOString() }).eq('id', s.id)
+    return { tipo: 'paypal', url: aprobar }
+  }
+  // PayPhone / transferencia: un cobro por período. El primero lleva la cuota inicial si el plan la tiene.
+  const primera = s.estado === 'pendiente'
+  const monto = redondear(s.precio + (primera ? s.cuota_inicial : 0))
+  const { data: previo } = await db.from('cobros').select('*').eq('suscripcion_id', s.id).in('estado', ['pendiente', 'por_verificar']).limit(1)
+  if (previo?.[0]) return { tipo: 'enlace', url: enlaceCobro(previo[0] as Cobro), cobroId: (previo[0] as Cobro).id }
+  const cobro = await crearCobro(db, {
+    linea: 'aiuda', tipo: 'suscripcion', concepto: `Suscripción ${p.plan.nombre} · ${s.periodo}`, monto, forma: s.forma as 'payphone' | 'transferencia',
+    codigoCatalogo: p.plan.codigo, suscripcionId: s.id, fuente: 'saas', detalle: { empresa_id: s.empresa_id, periodo: s.periodo, primera },
+  }, { creadoPor: 'sistema' })
+  return { tipo: 'enlace', url: enlaceCobro(cobro), cobroId: cobro.id }
+}
+
+async function ponerCuenta(db: Cliente, empresaId: string, estado: EstadoCuenta, accesoHasta?: string | null) {
+  await db.from('empresas').update({ estado_cuenta: estado, ...(accesoHasta !== undefined ? { acceso_hasta: accesoHasta } : {}), activa: estado !== 'cancelada' }).eq('id', empresaId)
+  olvidarCuenta(empresaId)
+}
+
+/** Un pago confirmado (PayPhone, transferencia o PayPal) extiende el período y abre la cuenta. Lo llama confirmarCobro. */
+export async function registrarPagoSuscripcion(db: Cliente, c: Pick<Cobro, 'suscripcion_id' | 'monto' | 'concepto'>, proximoCobroPaypal?: string | null) {
+  const { data } = await db.from('suscripciones').select('*').eq('id', c.suscripcion_id!).maybeSingle()
+  const s = data as Suscripcion | null
+  if (!s) return
+  const hoy = hoyISO()
+  // Renovación a tiempo: el nuevo período arranca donde terminaba el anterior; atrasada o primera vez: desde hoy.
+  const base = s.proximo_cobro && diasEntre(hoy, s.proximo_cobro) > 0 ? s.proximo_cobro : hoy
+  const nuevo = proximoCobroPaypal || sumarPeriodo(base, s.periodo)
+  await db.from('suscripciones').update({ estado: 'activa', inicio: s.inicio || hoy, proximo_cobro: nuevo, updated_at: new Date().toISOString() }).eq('id', s.id)
+  await ponerCuenta(db, s.empresa_id, 'activa', nuevo)
+  const { data: emp } = await db.from('empresas').select('nombre').eq('id', s.empresa_id).maybeSingle()
+  await notificar({ nivel: 'importante', departamento: 'ventas', clave: `suscripcion-pago-${s.id}-${nuevo}`, titulo: `Suscripción pagada: $${c.monto} · ${emp?.nombre || 'empresa'}`, detalle: `${c.concepto}. Próximo cobro: ${nuevo}.` }).catch(() => undefined)
+}
+
+/** PayPal avisó un cobro automático. Idempotente por el id de la venta (índice único). */
+export async function registrarPagoPaypal(db: Cliente, p: { suscripcionPaypalId: string; ventaId: string; monto: number }) {
+  const { data } = await db.from('suscripciones').select('*').eq('paypal_subscription_id', p.suscripcionPaypalId).maybeSingle()
+  const s = data as Suscripcion | null
+  if (!s) return false
+  const { data: plan } = await db.from('planes_saas').select('nombre,codigo').eq('id', s.plan_id).maybeSingle()
+  const { error } = await db.from('cobros').insert({
+    linea: 'aiuda', tipo: 'suscripcion', concepto: `Suscripción ${plan?.nombre || ''} · ${s.periodo}`.trim(), codigo_catalogo: plan?.codigo || null, monto: redondear(p.monto),
+    forma: 'paypal', estado: 'pagado', pagado_at: new Date().toISOString(), pasarela_id: p.ventaId, suscripcion_id: s.id, fuente: 'saas',
+    token: randomBytes(9).toString('base64url'), referencia: 'PP' + randomBytes(6).toString('hex').toUpperCase(), detalle: { empresa_id: s.empresa_id, periodo: s.periodo },
+  })
+  if (error) return false // la venta ya estaba registrada (índice único) o falló: no se extiende dos veces
+  const est = await consultarSuscripcionPaypal(p.suscripcionPaypalId).catch(() => null)
+  await registrarPagoSuscripcion(db, { suscripcion_id: s.id, monto: p.monto, concepto: `PayPal · ${s.periodo}` }, est?.proximoCobro)
+  return true
+}
+
+/** PayPal avisó que la suscripción quedó suspendida (falló el cobro varias veces) o cancelada. */
+export async function paypalDejoDeCobrar(db: Cliente, suscripcionPaypalId: string, nuevo: 'suspendida' | 'cancelada') {
+  const { data } = await db.from('suscripciones').select('*').eq('paypal_subscription_id', suscripcionPaypalId).maybeSingle()
+  const s = data as Suscripcion | null
+  if (!s || s.estado === 'cancelada') return
+  // Cancelada en PayPal: la empresa conserva lo ya pagado hasta `proximo_cobro`; el cron la cierra después. Suspendida: por pagar.
+  await db.from('suscripciones').update({ ...(nuevo === 'cancelada' ? { cancelar_al_final: true } : {}), updated_at: new Date().toISOString() }).eq('id', s.id)
+  const cuenta = estadoDeCuenta({ ...s, cancelar_al_final: s.cancelar_al_final || nuevo === 'cancelada' }, hoyISO())
+  await db.from('suscripciones').update({ estado: cuenta === 'cancelada' ? 'cancelada' : cuenta === 'suspendida' ? 'suspendida' : 'por_pagar' }).eq('id', s.id)
+  await ponerCuenta(db, s.empresa_id, cuenta === 'activa' && nuevo === 'suspendida' ? 'por_pagar' : cuenta)
+  await notificar({ nivel: 'importante', departamento: 'ventas', clave: `paypal-${nuevo}-${s.id}`, titulo: `PayPal ${nuevo === 'cancelada' ? 'canceló' : 'suspendió'} una suscripción`, detalle: `Empresa ${s.empresa_id}. Revisa Dirección → Suscripciones.` }).catch(() => undefined)
+}
+
+/** Vuelta desde PayPal: si la persona aprobó, la suscripción queda activa sin esperar el aviso (el aviso la confirma después). */
+export async function confirmarRetornoPaypal(db: Cliente, suscripcionId: string): Promise<'ok' | 'pendiente'> {
+  const { data } = await db.from('suscripciones').select('*').eq('id', suscripcionId).maybeSingle()
+  const s = data as Suscripcion | null
+  if (!s?.paypal_subscription_id) return 'pendiente'
+  const est = await consultarSuscripcionPaypal(s.paypal_subscription_id).catch(() => null)
+  if (est?.estado === 'ACTIVE' && s.estado === 'pendiente') {
+    // El cobro lo trae el aviso de PayPal (PAYMENT.SALE.COMPLETED); aquí solo se abre la cuenta con el período que PayPal declara.
+    const hasta = est.proximoCobro || sumarPeriodo(hoyISO(), s.periodo)
+    await db.from('suscripciones').update({ estado: 'activa', inicio: hoyISO(), proximo_cobro: hasta, updated_at: new Date().toISOString() }).eq('id', s.id)
+    await ponerCuenta(db, s.empresa_id, 'activa', hasta)
+    return 'ok'
+  }
+  return s.estado === 'activa' ? 'ok' : 'pendiente'
+}
+
+// ── Lo que ve la empresa ───────────────────────────────────────────────────────────────────────────────────────
+
+export { cuentaDe, olvidarCuenta, puedeEntrar }
+
+export async function estadoParaEmpresa(empresaId: string) {
+  const db = getServiceClient()
+  const { data } = await db.from('suscripciones').select('*').eq('empresa_id', empresaId).neq('estado', 'cancelada').order('created_at', { ascending: false }).limit(1)
+  let s = (data?.[0] as Suscripcion | undefined) || null
+  if (!s) { const { data: u } = await db.from('suscripciones').select('*').eq('empresa_id', empresaId).order('created_at', { ascending: false }).limit(1); s = (u?.[0] as Suscripcion | undefined) || null }
+  const { data: emp } = await db.from('empresas').select('nombre,estado_cuenta,acceso_hasta').eq('id', empresaId).maybeSingle()
+  if (!s) return { empresa: emp?.nombre || '', cuenta: 'activa' as EstadoCuenta, suscripcion: null, plan: null, texto: '', cobros: [], pendiente: null, formas: [] as FormaSuscripcion[] }
+  const { data: plan } = await db.from('planes_saas').select(COLUMNAS_PLAN).eq('id', s.plan_id).maybeSingle()
+  const { data: cobros } = await db.from('cobros').select('id,concepto,monto,forma,estado,pagado_at,created_at,token').eq('suscripcion_id', s.id).order('created_at', { ascending: false }).limit(24)
+  const hoy = hoyISO()
+  const cuenta = (emp?.estado_cuenta as EstadoCuenta) || 'activa'
+  const pend = (cobros || []).find((c) => c.estado === 'pendiente' || c.estado === 'por_verificar')
+  return {
+    empresa: emp?.nombre || '', cuenta, suscripcion: s, plan: plan ? normalizarPlan(plan as Record<string, unknown>) : null,
+    texto: textoEstado(cuenta, s.proximo_cobro, hoy), cobros: cobros || [],
+    pendiente: pend ? { enlace: `${appUrl()}/cobro/${pend.token}`, monto: Number(pend.monto), concepto: pend.concepto as string } : null,
+    formas: await formasDisponibles(),
+  }
+}
+
+/** Pagar ahora / pagar el período que viene: devuelve el enlace (PayPhone o transferencia) o la aprobación de PayPal si aún no se aprobó. */
+export async function pagarAhora(empresaId: string, nombre: string, email: string): Promise<PasoPago> {
+  const db = getServiceClient()
+  const { data } = await db.from('suscripciones').select('*').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
+  const s = data?.[0] as Suscripcion | undefined
+  if (!s) throw new Error('No tienes una suscripción para pagar.')
+  const plan = (await db.from('planes_saas').select(COLUMNAS_PLAN).eq('id', s.plan_id).maybeSingle()).data
+  if (!plan) throw new Error('Tu plan ya no existe. Escríbenos.')
+  if (s.forma === 'paypal' && s.estado !== 'pendiente') throw new Error('Tu pago con PayPal es automático: si no se cobró, revisa tu cuenta de PayPal o cambia la forma de pago.')
+  return iniciarPago(db, s, { plan: normalizarPlan(plan as Record<string, unknown>), nombre, email })
+}
+
+/** La empresa pide la baja: sigue entrando hasta que termine lo que ya pagó; no se le vuelve a cobrar. */
+export async function pedirBaja(empresaId: string, motivo: string) {
+  const db = getServiceClient()
+  const { data } = await db.from('suscripciones').select('*').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
+  const s = data?.[0] as Suscripcion | undefined
+  if (!s) throw new Error('No hay una suscripción activa.')
+  if (s.paypal_subscription_id && !(await cancelarSuscripcionPaypal(s.paypal_subscription_id, motivo))) throw new Error('No se pudo cancelar en PayPal. Intenta de nuevo o cancélala desde tu cuenta de PayPal.')
+  // Sin nada pagado (pendiente) la baja es inmediata; con período pagado, se cierra al llegar su fecha.
+  const inmediata = s.estado === 'pendiente' || !s.proximo_cobro
+  await db.from('suscripciones').update({
+    cancelar_al_final: true, motivo_baja: motivo.slice(0, 300) || null, updated_at: new Date().toISOString(),
+    ...(inmediata ? { estado: 'cancelada', cancelada_at: new Date().toISOString() } : {}),
+  }).eq('id', s.id)
+  await db.from('cobros').update({ estado: 'cancelado' }).eq('suscripcion_id', s.id).in('estado', ['pendiente', 'por_verificar'])
+  if (inmediata) await ponerCuenta(db, empresaId, 'cancelada')
+  await notificar({ nivel: 'importante', departamento: 'ventas', clave: `baja-${s.id}`, titulo: 'Una empresa pidió la baja de su suscripción', detalle: `${empresaId} · hasta ${s.proximo_cobro || 'ya'} · motivo: ${motivo || 'sin motivo'}` }).catch(() => undefined)
+  return { hasta: s.proximo_cobro, inmediata }
+}
+
+/** Datos de la empresa, para que se los lleve (portabilidad). Solo tablas con empresa_id, acotadas a esa empresa; nunca las de la plataforma. */
+const TABLAS_DE_PLATAFORMA = new Set(['empresas', 'planes_saas', 'suscripciones', 'suscripcion_eventos', 'cobros', 'agents', 'notificaciones'])
+export async function exportarDatos(empresaId: string) {
+  const raiz = getServiceClient()
+  const { data: nombres } = await raiz.rpc('tablas_con_empresa')
+  const db = await clienteDeEmpresa(empresaId)
+  const salida: Record<string, unknown[]> = {}
+  for (const t of ((nombres as string[]) || []).filter((x) => !TABLAS_DE_PLATAFORMA.has(x)).sort()) {
+    const { data, error } = await db.from(t).select('*').limit(20000)
+    if (!error && data?.length) salida[t] = data
+  }
+  const { data: equipo } = await raiz.from('agents').select('nombre,email,role,telefono,active,created_at').eq('empresa_id', empresaId)
+  salida.equipo = equipo || []
+  return { exportado: new Date().toISOString(), empresa_id: empresaId, tablas: salida }
+}
+
+// ── Cron diario ────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Una pasada diaria: crea los enlaces de pago que tocan, pone cada cuenta en su estado y cierra lo que quedó sin pagar. */
+export async function pasadaDiaria(db: Cliente = getServiceClient()) {
+  const hoy = hoyISO()
+  const res = { cobros_creados: 0, por_pagar: 0, suspendidas: 0, canceladas: 0, pendientes_vencidas: 0, errores: [] as string[] }
+  const { data, error } = await db.from('suscripciones').select('*').neq('estado', 'cancelada').limit(2000)
+  if (error) throw new Error(error.message)
+  for (const s of (data || []) as Suscripcion[]) {
+    try {
+      // PayPal que ya pasó su fecha: el aviso pudo perderse; se pregunta a PayPal antes de dar nada por impago.
+      if (s.forma === 'paypal' && s.paypal_subscription_id && s.proximo_cobro && diasEntre(s.proximo_cobro, hoy) > 0 && s.estado !== 'pendiente') {
+        const est = await consultarSuscripcionPaypal(s.paypal_subscription_id).catch(() => null)
+        if (est?.estado === 'ACTIVE' && est.proximoCobro && est.proximoCobro > s.proximo_cobro) { s.proximo_cobro = est.proximoCobro; await db.from('suscripciones').update({ proximo_cobro: est.proximoCobro }).eq('id', s.id) }
+      }
+      if (s.estado === 'pendiente') {
+        // Registrada y nunca pagó: a los 7 días se cierra para no dejar empresas fantasma.
+        if (diasEntre(s.created_at.slice(0, 10), hoy) > 7) { await db.from('suscripciones').update({ estado: 'cancelada', cancelada_at: new Date().toISOString(), motivo_baja: 'Nunca pagó el primer período' }).eq('id', s.id); await ponerCuenta(db, s.empresa_id, 'cancelada'); res.pendientes_vencidas++ }
+        continue
+      }
+      if (tocaCrearCobro(s, hoy)) {
+        const plan = (await db.from('planes_saas').select(COLUMNAS_PLAN).eq('id', s.plan_id).maybeSingle()).data
+        const { data: ag } = await db.from('agents').select('nombre,email').eq('empresa_id', s.empresa_id).eq('role', 'admin').order('created_at').limit(1)
+        if (plan) { await iniciarPago(db, s, { plan: normalizarPlan(plan as Record<string, unknown>), nombre: ag?.[0]?.nombre || '', email: ag?.[0]?.email || '' }); res.cobros_creados++ }
+      }
+      const cuenta = estadoDeCuenta(s, hoy)
+      const estadoSus: EstadoSuscripcion = cuenta === 'cancelada' ? 'cancelada' : cuenta === 'suspendida' ? 'suspendida' : cuenta === 'por_pagar' ? 'por_pagar' : 'activa'
+      if (estadoSus !== s.estado) {
+        await db.from('suscripciones').update({ estado: estadoSus, updated_at: new Date().toISOString(), ...(estadoSus === 'cancelada' ? { cancelada_at: new Date().toISOString() } : {}) }).eq('id', s.id)
+        if (estadoSus === 'cancelada') await db.from('cobros').update({ estado: 'cancelado' }).eq('suscripcion_id', s.id).in('estado', ['pendiente', 'por_verificar'])
+        await ponerCuenta(db, s.empresa_id, cuenta)
+        if (cuenta === 'por_pagar') res.por_pagar++
+        if (cuenta === 'suspendida') { res.suspendidas++; await notificar({ nivel: 'importante', departamento: 'ventas', clave: `suspendida-${s.id}`, titulo: 'Cuenta suspendida por falta de pago', detalle: `Empresa ${s.empresa_id}` }).catch(() => undefined) }
+        if (cuenta === 'cancelada') res.canceladas++
+      }
+    } catch (e) { res.errores.push(`${s.id}: ${e instanceof Error ? e.message : 'error'}`) }
+  }
+  return res
+}
+
+// ── Panel de la plataforma (Dirección → Planes) ─────────────────────────────────────────────────────────────────
+
+/** Todos los planes y todas las suscripciones con su empresa, más el ingreso mensual recurrente. Solo para el superadmin de la plataforma. */
+export async function panelDePlanes() {
+  const db = getServiceClient()
+  const planes = await leerPlanes(db, false)
+  const { data: sus } = await db.from('suscripciones').select('id,empresa_id,plan_id,periodo,estado,forma,precio,proximo_cobro,cancelar_al_final,created_at').order('created_at', { ascending: false }).limit(300)
+  const ids = [...new Set((sus || []).map((x) => x.empresa_id as string))]
+  const { data: emps } = ids.length ? await db.from('empresas').select('id,nombre,estado_cuenta,email_contacto,telefono_contacto').in('id', ids) : { data: [] }
+  const porId = new Map((emps || []).map((e) => [e.id as string, e]))
+  const suscripciones = (sus || []).map((x) => ({ ...x, empresa: porId.get(x.empresa_id as string) || null, plan: planes.find((p) => p.id === x.plan_id)?.nombre || '' }))
+  const mrr = suscripciones.filter((x) => x.estado === 'activa' || x.estado === 'por_pagar').reduce((t, x) => t + (x.periodo === 'anual' ? Number(x.precio) / 12 : Number(x.precio)), 0)
+  return { planes, suscripciones, mrr: Math.round(mrr * 100) / 100, formas: await formasDisponibles(), cobro: { paypal: paypalConfigurado(), paypal_aviso: webhookPaypalConfigurado() } }
+}
+
+export async function editarPlan(id: string, cambios: Record<string, unknown>) {
+  const { data, error } = await getServiceClient().from('planes_saas').update(cambios).eq('id', id).select('*').single()
+  if (error) throw new Error('No se pudo guardar el plan.')
+  return data
+}
+
+/** Cuántos usuarios activos tiene la empresa y cuántos permite su plan (null = sin tope; 321 y las instalaciones propias no tienen suscripción). */
+export async function cupoDeUsuarios(empresaId: string): Promise<{ max: number | null; usados: number }> {
+  const db = getServiceClient()
+  const { count } = await db.from('agents').select('id', { count: 'exact', head: true }).eq('empresa_id', empresaId).eq('active', true)
+  const { data: s } = await db.from('suscripciones').select('plan_id').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
+  if (!s?.[0]) return { max: null, usados: count || 0 }
+  const { data: plan } = await db.from('planes_saas').select('usuarios_max').eq('id', s[0].plan_id).maybeSingle()
+  return { max: plan?.usuarios_max == null ? null : Number(plan.usuarios_max), usados: count || 0 }
+}

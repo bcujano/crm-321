@@ -8,6 +8,8 @@ import { enviarPorChatwoot } from '@/lib/chatwoot-envio'
 import { enviarNativo } from '@/lib/whatsapp-nativo'
 import { traza } from '@/lib/trazabilidad'
 import { createActivity } from '@/lib/leads-service'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 export type TipoRecurso = 'audio' | 'video' | 'documento' | 'imagen' | 'texto'
 export interface RecursoSeguimiento { id: string; plantilla: string; boton: string | null; orden: number; tipo: TipoRecurso; titulo: string | null; url: string | null; texto: string | null; descripcion: string | null; activo: boolean }
@@ -60,7 +62,7 @@ const diaHora = (iso: string) => new Date(iso).toLocaleString('es-EC', { weekday
 
 /** Lo que pasó en el seguimiento de un lead, en texto, para que el agente continúe sin huecos (plantillas recibidas, botones tocados, recursos enviados). */
 export async function historialSeguimiento(telefono: string, limite = 8) {
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   const ult = String(telefono || '').replace(/\D/g, '').slice(-9)
   if (ult.length < 9) return null
   const { data: lead } = await db.from('leads').select('id,nombre,stage,temperature,servicio_detalle,ubicacion_proyecto,metros_cuadrados,presupuesto_estimado,tiene_terreno,no_contactar,pausa_hasta').like('telefono', `%${ult}`).order('created_at', { ascending: false }).limit(1).maybeSingle()

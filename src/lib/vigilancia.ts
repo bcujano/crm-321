@@ -11,6 +11,8 @@ import { opcionesDeLinea } from '@/lib/aiuda/canal'
 import { telefonoWa } from '@/lib/whatsapp-nativo'
 import { traza } from '@/lib/trazabilidad'
 import { aplicarPausa, clasificarRespuesta } from '@/lib/cadencia'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 const URL_RE = /https?:\/\/[^\s)>"']+/i
 
@@ -83,7 +85,7 @@ export async function recordatoriosCitas() {
 
 /** Mueve el pipeline en vivo: re-evalúa la etapa de los leads con actividad o cita en los últimos 20 minutos (antes solo ocurría una vez al día). */
 export async function moverPipeline() {
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   const desde = new Date(Date.now() - 20 * 60e3).toISOString()
   // También los que llevan más de un día en «nuevo» sin actividad reciente: así la columna no se llena de leads que ya contactamos.
   const unDia = new Date(Date.now() - HORAS_EN_NUEVO * 3600e3).toISOString()
@@ -171,7 +173,7 @@ export async function destrabarHumano() {
   const h = { api_access_token: token, 'Content-Type': 'application/json' }
   const r = await fetch(`${base}/api/v1/accounts/1/conversations?status=open&labels[]=humano`, { headers: h, signal: AbortSignal.timeout(15000) }).then((x) => x.json()).catch(() => null)
   const convs = (r?.data?.payload || []) as { id: number; labels?: string[]; meta?: { sender?: { phone_number?: string; name?: string } } }[]
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   let destrabadas = 0
   for (const c of convs) {
     const tel = String(c.meta?.sender?.phone_number || '')

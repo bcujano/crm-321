@@ -245,7 +245,7 @@ Máximo 4 perfiles, concretos y accionables para Ecuador. Nada genérico.` },
       servicio_detalle: `Prospección: ${p.datos?.por_que || p.tipo}`,
       notas: `Prospecto captado por el sistema. Origen: ${p.origen}${p.origen_url ? ` (${p.origen_url})` : ''}. Base legal: ${p.base_legal}.`,
       stage: 'nuevo', temperature: p.puntaje >= 70 ? 'tibio' : 'frio',
-    } as any)
+    } as any, s)
     await s.from('prospectos').update({ estado: 'convertido', lead_id: lead.id, updated_at: new Date().toISOString() }).eq('id', p.id)
     return NextResponse.json({ lead_id: lead.id })
   }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import type { Agent } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { cupoDeUsuarios } from '@/lib/suscripciones/servidor'
 
 export async function GET(request: Request) {
   const auth = await verifyAuth(request)
@@ -60,6 +61,14 @@ export async function POST(request: Request) {
       { error: 'Solo un superadmin puede crear otros superadmins' },
       { status: 403 },
     )
+  }
+
+  // Tope de usuarios del plan contratado (suscripción): al llegar al límite se pide subir de plan.
+  if (auth.agent.empresa_id) {
+    const cupo = await cupoDeUsuarios(auth.agent.empresa_id).catch(() => null)
+    if (cupo?.max != null && cupo.usados >= cupo.max) {
+      return NextResponse.json({ error: `Tu plan permite hasta ${cupo.max} usuarios y ya tienes ${cupo.usados}. Escríbenos para subir de plan.` }, { status: 403 })
+    }
   }
 
   const db = await clienteDe(auth)

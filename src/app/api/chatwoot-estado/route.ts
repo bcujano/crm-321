@@ -12,6 +12,8 @@ import { responderConRecurso } from '@/lib/recursos-seguimiento'
 import { entregarColaDireccion, notificar } from '@/lib/notificar'
 import { aplicarBaja, aplicarCambioDeSituacion, aplicarPausa, clasificarRespuesta, detectarCambioDeSituacion } from '@/lib/cadencia'
 import { actualizarEstadoEnvio, marcarRespuesta, traza, type EstadoEnvio } from '@/lib/trazabilidad'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 export const maxDuration = 120
 
@@ -43,7 +45,7 @@ export async function POST(request: NextRequest) {
     // 0) Escalamiento a una persona: el agente dice «le contacta un asesor» y deja la conversación en modo humano. Antes NADIE se enteraba: ahora llega un aviso de inmediato.
     const aviso = async (convId: unknown, tel: string, motivo: string) => {
       const t9 = tel.replace(/\D/g, '').slice(-9); if (t9.length < 9) return
-      const { data: l } = await getServiceClient().from('leads').select('id,nombre,telefono,es_prueba,temperature,stage').like('telefono', `%${t9}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
+      const { data: l } = await (await clienteDeEmpresa(EMPRESA_321)).from('leads').select('id,nombre,telefono,es_prueba,temperature,stage').like('telefono', `%${t9}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
       if (!l || l.es_prueba) return
       await getServiceClient().from('scheduled_follow_ups').update({ status: 'cancelled' }).eq('lead_id', l.id).eq('status', 'pending')   // si lo atiende una persona, el automático se calla
       await notificar({ nivel: 'importante', departamento: 'ventas', clave: `escalado-${convId}-${new Date().toISOString().slice(0, 10)}`, titulo: `🙋 ${l.nombre || 'Un lead'} necesita a una persona`, detalle: `${motivo}\nTeléfono ${l.telefono}. El agente ya no responde en esa conversación (modo humano): llámalo o escríbele tú.`, enlace: `/leads/${l.id}` }).catch(() => undefined)
@@ -81,7 +83,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ ok: true, direccion: true })
       }
       if (tel.length >= 9) {
-        const { data: lead } = await getServiceClient().from('leads').select('id,nombre,es_prueba,stage').like('telefono', `%${tel.slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
+        const { data: lead } = await (await clienteDeEmpresa(EMPRESA_321)).from('leads').select('id,nombre,es_prueba,stage').like('telefono', `%${tel.slice(-9)}`).order('created_at', { ascending: false }).limit(1).maybeSingle()
         if (lead) {
           const texto = String(b.content || '')
           // Respuesta automática de un negocio («Gracias por comunicarte con…, ¿cómo podemos ayudarte?»): no es el lead respondiendo. No cuenta como respuesta, no avisa ni pausa.

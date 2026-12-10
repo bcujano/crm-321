@@ -24,6 +24,8 @@ import { empresaDe, enlacePropuesta, primerNombre } from './seguimiento-reglas'
 import { leerConfig } from './seguimiento'
 import { detectarPalabra, etiquetasDePalabra, palabrasDelLead, respuestaPalabra, type PalabraAnuncio } from './palabras-anuncio'
 import { enlacePropio } from '@/lib/enlace-propio'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 const db = () => getServiceClient()
 const MODELO = process.env.ACADEMY_AGENTE_MODELO || 'gpt-4.1-mini'
@@ -33,7 +35,7 @@ type Lead = { id: string; nombre: string; telefono: string | null; familia: stri
 type Entrada = { telefono: string; nombre?: string; texto: string; slug?: string; referral?: ReferenciaAnuncio | null }
 
 async function leadPorTelefono(ult9: string) {
-  const { data } = await db().from('leads').select(CAMPOS).like('telefono', `%${ult9}`).order('updated_at', { ascending: false }).limit(1).maybeSingle()
+  const { data } = await (await clienteDeEmpresa(EMPRESA_321)).from('leads').select(CAMPOS).like('telefono', `%${ult9}`).order('updated_at', { ascending: false }).limit(1).maybeSingle()
   return (data || null) as Lead | null
 }
 

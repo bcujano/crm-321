@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getProperties, getPropertyById, createProperty, updateProperty, deleteProperty, getProjects, createProject } from '@/lib/leads-service'
+import { clienteDe } from '@/lib/cliente-empresa'
 import { verifyAuth } from '@/lib/auth-helpers'
 
 export async function GET(request: NextRequest) {
@@ -12,16 +13,16 @@ export async function GET(request: NextRequest) {
     const id = searchParams.get('id')
 
     if (type === 'projects') {
-      const projects = await getProjects()
+      const projects = await getProjects(await clienteDe(auth))
       return NextResponse.json({ success: true, projects })
     }
 
     if (id) {
-      const property = await getPropertyById(id)
+      const property = await getPropertyById(id, await clienteDe(auth))
       return NextResponse.json({ success: true, property })
     }
 
-    const properties = await getProperties()
+    const properties = await getProperties(await clienteDe(auth))
     return NextResponse.json({ success: true, properties })
   } catch (error) {
     console.error('Error fetching:', error)
@@ -38,11 +39,11 @@ export async function POST(request: NextRequest) {
     const { type, data } = body
 
     if (type === 'project') {
-      const project = await createProject(data)
+      const project = await createProject(data, await clienteDe(auth))
       return NextResponse.json({ success: true, project }, { status: 201 })
     }
 
-    const property = await createProperty(data)
+    const property = await createProperty(data, await clienteDe(auth))
     return NextResponse.json({ success: true, property }, { status: 201 })
   } catch (error) {
     console.error('Error creating:', error)
@@ -59,7 +60,7 @@ export async function PATCH(request: NextRequest) {
     const { id, ...updates } = body
     if (!id) return NextResponse.json({ error: 'ID requerido' }, { status: 400 })
 
-    const property = await updateProperty(id, updates)
+    const property = await updateProperty(id, updates, await clienteDe(auth))
     return NextResponse.json({ success: true, property })
   } catch (error: any) {
     console.error('Error updating property:', error)
@@ -76,7 +77,7 @@ export async function DELETE(request: NextRequest) {
     const id = searchParams.get('id')
     if (!id) return NextResponse.json({ error: 'ID requerido' }, { status: 400 })
 
-    await deleteProperty(id)
+    await deleteProperty(id, await clienteDe(auth))
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error deleting property:', error)

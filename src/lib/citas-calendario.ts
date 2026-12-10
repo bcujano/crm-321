@@ -5,6 +5,8 @@ import { listarEventos, deleteCalendarEvent, marcarEstadoEvento, restaurarEvento
 import { getServiceClient } from '@/lib/supabase'
 import { traza } from '@/lib/trazabilidad'
 import { createActivity } from '@/lib/leads-service'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 /**
  * Teléfono REAL de la persona: el que agrega el sistema al final («📱 Tel: …», sale del WhatsApp de quien escribe).
@@ -40,7 +42,7 @@ export async function limpiarCitasRepetidas(simular = false) {
   const eventos = await listarEventos(new Date(ahora.getTime() - 86400e3), new Date(ahora.getTime() + 120 * 86400e3))
   const sobran = eventosRepetidos(eventos, ahora)
   if (simular) return { revisados: eventos.length, borrados: 0, candidatos: sobran.map((s) => ({ borrar: `${s.evento.inicio.slice(0, 16)} ${s.evento.resumen}`, conservar: `${s.vigente.inicio.slice(0, 16)} ${s.vigente.resumen}` })) }
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   let borrados = 0
   for (const s of sobran) {
     try {
@@ -74,7 +76,7 @@ export async function ultimoMensajeDelLead(telefono: string, antesDe: string): P
 
 export async function sincronizarCitas() {
   const { notificar } = await import('@/lib/notificar')
-  const db = getServiceClient()
+  const db = (await clienteDeEmpresa(EMPRESA_321))
   const ahora = new Date()
   const eventos = await listarEventos(new Date(ahora.getTime() - 3 * 3600e3), new Date(ahora.getTime() + 45 * 86400e3))
   const { data: citas } = await db.from('citas').select('id,lead_id,fecha_hora,estado,google_event_id').not('google_event_id', 'is', null).gte('fecha_hora', new Date(ahora.getTime() - 3 * 3600e3).toISOString())

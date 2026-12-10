@@ -12,6 +12,8 @@ import { enviarPlantilla, estadosEnMeta } from '@/lib/academy/plantillas'
 import { getMarca } from '@/lib/academy/servidor'
 import { bandejaAiuda, notaEnChatwoot } from './chatwoot'
 import { decidir, dentroDeHorario, rellenarTexto, variablesDeLead, type ConfigAiuda, type HistoriaAiuda, type LeadAiuda } from './seguimiento-reglas'
+import { clienteDeEmpresa } from '@/lib/cliente-empresa'
+import { EMPRESA_321 } from '@/lib/empresa-solicitud'
 
 const db = () => getServiceClient()
 const CLAVE = 'seguimiento_aiuda' as const
@@ -54,7 +56,7 @@ export async function seguimientoAiuda({ simular = false, ahora = new Date(), pr
   const enHorario = dentroDeHorario(ahora, cfg.horario)
   if (!simular && !enHorario) return { encendido, fuera_de_horario: true }
 
-  const { data: leads, error } = await db().from('leads').select(CAMPOS).eq('familia', 'servicios_ia').not('stage', 'in', '(cerrado_ganado,cerrado_perdido)').limit(500)
+  const { data: leads, error } = await (await clienteDeEmpresa(EMPRESA_321)).from('leads').select(CAMPOS).eq('familia', 'servicios_ia').not('stage', 'in', '(cerrado_ganado,cerrado_perdido)').limit(500)
   if (error) throw new Error(`No se pudieron leer los clientes de IA: ${error.message}`)
   const lista = (leads || []) as (LeadAiuda & { seguimientos_enviados?: number | null })[]
   const hist = await historias(lista.map((l) => l.id))

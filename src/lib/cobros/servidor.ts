@@ -107,6 +107,7 @@ export async function crearCobro(db: Cliente, p: PedidoCobro, o: { creadoPor?: s
     forma: p.forma, token: nuevoToken(), referencia: nuevaReferenciaCobro(), acuerdo_ref: p.acuerdoRef || null,
     cuota_n: p.cuotaN || null, cuotas_total: p.cuotasTotal || null, vence_el: p.venceEl || null,
     fuente: (p.fuente || 'crm').slice(0, 60), detalle: p.detalle || {}, creado_por: o.creadoPor || null,
+    suscripcion_id: p.suscripcionId || null,
   }
   const { data, error: e } = await db.from('cobros').insert(fila).select('*').single()
   if (e || !data) throw new Error(/cobros/.test(e?.message || '') ? 'Falta pegar la migración 097 en Supabase.' : 'No se pudo registrar el cobro.')
@@ -156,6 +157,12 @@ export async function confirmarCobro(db: Cliente, id: string, p: { pasarelaId?: 
     .eq('id', id).in('estado', ['pendiente', 'por_verificar']).select('*')
   const c = filas?.[0] as Cobro | undefined
   if (!c) { const { data } = await db.from('cobros').select('*').eq('id', id).maybeSingle(); return data as Cobro | null }
+  // Cobro de una suscripción del sistema: extiende el período de la empresa (lib/suscripciones/servidor.ts) y no toca ningún lead.
+  if (c.tipo === 'suscripcion' && c.suscripcion_id) {
+    const { registrarPagoSuscripcion } = await import('@/lib/suscripciones/servidor')
+    await registrarPagoSuscripcion(db, c).catch((e) => console.error('[suscripciones] pago', e))
+    return c
+  }
   const lead = c.lead_id ? await leerLead(db, c.lead_id) : null
   if (lead) {
     const cambios: Record<string, unknown> = { monto_cerrado: nuevaVenta(lead.monto_cerrado, c.monto), fecha_cierre: ahora, updated_at: ahora }

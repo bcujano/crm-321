@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
       const d = (p.datos || {}) as Record<string, unknown>
       const detalle = `Terreno ${p.clave_catastral}${d.parroquia ? ` · ${d.parroquia}` : ''}${d.area_terreno_m2 ? ` · ${Math.round(Number(d.area_terreno_m2)).toLocaleString('es-EC')} m²` : ''}`
       try {
-        const lead = await createLead({ nombre, telefono, source: 'otro', stage: 'nuevo', temperature: 'tibio', service_type: 'compra', servicio_detalle: detalle, notas: `Origen: predio marcado en Municipio → Oportunidades (${p.origen}). ${((p.notas as { texto: string }[])?.[0]?.texto) || ''}`.slice(0, 600), agent_id: a.agent.id } as never)
+        const lead = await createLead({ nombre, telefono, source: 'otro', stage: 'nuevo', temperature: 'tibio', service_type: 'compra', servicio_detalle: detalle, notas: `Origen: predio marcado en Municipio → Oportunidades (${p.origen}). ${((p.notas as { texto: string }[])?.[0]?.texto) || ''}`.slice(0, 600), agent_id: a.agent.id } as never, db)
         await db.from('predios_marcados').update({ estado: 'lead', lead_id: lead.id, updated_at: new Date().toISOString() }).eq('id', p.id)
         return NextResponse.json({ ok: true, lead_id: lead.id })
       } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : 'No se pudo crear el lead' }, { status: 400 }) }
