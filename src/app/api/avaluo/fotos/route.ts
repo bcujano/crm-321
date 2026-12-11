@@ -5,7 +5,7 @@
 // Visión: Gemini 3.1 Flash Lite (~$0,002 por lote de fotos). Respaldo: gpt-4.1-mini.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { llavesDe } from '@/lib/ia-llaves'
+import { esPlataforma, llavesDe } from '@/lib/ia-llaves'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { chatIA } from '@/lib/ia-chat'
 
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   // Una empresa cliente lee las fotos con SU llave de Google; la de la plataforma es solo de 321.
   const llaveGoogle = (await llavesDe(auth.agent.empresa_id)).google
-  if (!llaveGoogle) return NextResponse.json({ error: 'Conecta tu llave de Google en Configuración → Mis llaves de IA para leer fotos.' }, { status: 400 })
+  if (!llaveGoogle && !esPlataforma(auth.agent.empresa_id)) return NextResponse.json({ error: 'Conecta tu llave de Google en Configuración → Mis llaves de IA para leer fotos.' }, { status: 400 })
 
   const b = await request.json()
   const fotos: Foto[] = (b.fotos || []).slice(0, 12)
