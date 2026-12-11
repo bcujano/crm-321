@@ -134,7 +134,7 @@ export default function LandingSistema() {
           <nav className="hidden items-center gap-1 whitespace-nowrap rounded-full border border-border bg-surface/80 p-1 text-sm backdrop-blur lg:flex">
             {SECCIONES.map(([id, t]) => <a key={id} href={`#${id}`} onClick={ir(id)} className={`rounded-full px-4 py-1.5 transition-colors ${activa === id ? 'bg-accent text-white' : 'text-text-muted hover:text-text'}`}>{t}</a>)}
           </nav>
-          <div className="flex items-center gap-2"><TemaToggle /><Link href="/login" className="hidden px-2 text-sm text-text-muted hover:text-text sm:inline">Entrar</Link><Link href="/registro?plan=FREE" className="btn btn-primario !min-h-9 !rounded-full !px-4 whitespace-nowrap">Probar gratis</Link></div>
+          <div className="flex items-center gap-2"><TemaToggle /><Link href="/demo" className="hidden px-2 text-sm text-text-muted hover:text-text md:inline">Ver demo</Link><Link href="/login" className="hidden px-2 text-sm text-text-muted hover:text-text sm:inline">Entrar</Link><Link href="/registro?plan=FREE" className="btn btn-primario !min-h-9 !rounded-full !px-4 whitespace-nowrap">Probar gratis</Link></div>
         </div>
       </header>
 
@@ -157,7 +157,7 @@ export default function LandingSistema() {
               <p className="text-lg leading-relaxed text-text-muted">No es un chatbot pegado a un CRM. Tus gerentes consultan tus datos reales, mueven tu embudo, programan seguimientos y te dicen qué hacer primero hoy. <b className="text-text">Tú decides; ellos ejecutan.</b></p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <Link href="/registro?plan=FREE" className="btn btn-primario !min-h-12 !rounded-full !px-7 !text-base">Crear mi demo gratis <ArrowRight size={16} /></Link>
-                <a href="#recorrido" onClick={ir('recorrido')} className="btn btn-borde !min-h-12 !rounded-full !px-7 !text-base">Ver cómo funciona</a>
+                <Link href="/demo" className="btn btn-borde !min-h-12 !rounded-full !px-7 !text-base">Explorar el demo en vivo</Link>
               </div>
               <p className="mt-3 text-sm italic text-text-muted">Sin tarjeta. Sin llamadas. Lo pruebas hoy.</p>
               <ul className="mt-6 flex flex-wrap gap-2 text-xs">
@@ -299,6 +299,7 @@ export default function LandingSistema() {
           <h2 data-rev className="mt-6 font-display text-3xl text-text sm:text-5xl">Tu primer gerente de IA te espera <Acento>en dos minutos</Acento></h2>
           <div data-rev className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link href="/registro?plan=FREE" className="btn btn-primario !min-h-12 !rounded-full !px-8 !text-base">Crear mi demo gratis <ArrowRight size={16} /></Link>
+            <Link href="/demo" className="btn btn-borde !min-h-12 !rounded-full !px-8 !text-base">Explorar el demo en vivo</Link>
             <a href={wa} className="btn btn-borde !min-h-12 !rounded-full !px-8 !text-base">Hablar por WhatsApp</a>
           </div>
         </div>

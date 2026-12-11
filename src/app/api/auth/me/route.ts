@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import type { Agent } from '@/lib/auth-helpers'
 import { cuentaDe, modulosDe } from '@/lib/suscripciones/cuenta'
+import { EMPRESA_DEMO_ID, MODULOS } from '@/lib/suscripciones/reglas'
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization')
@@ -34,6 +35,8 @@ export async function GET(request: Request) {
   }
 
   const cuenta_estado = agent.role === 'superadmin' ? 'activa' : await cuentaDe(agent.empresa_id)
-  const modulos = agent.role === 'superadmin' ? null : await modulosDe(agent.empresa_id)
-  return NextResponse.json({ agent: { ...(agent as Agent), cuenta_estado, modulos } })
+  const demo_visita = agent.role !== 'superadmin' && agent.empresa_id === EMPRESA_DEMO_ID
+  // El visitante del demo ve todos los módulos abiertos (para explorar); el servidor solo le deja leer.
+  const modulos = agent.role === 'superadmin' ? null : demo_visita ? [...MODULOS] : await modulosDe(agent.empresa_id)
+  return NextResponse.json({ agent: { ...(agent as Agent), cuenta_estado, modulos, demo_visita } })
 }

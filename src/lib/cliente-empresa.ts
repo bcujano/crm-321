@@ -37,7 +37,10 @@ export function ponerEmpresa<T>(filas: T, empresaId: string): T {
 type Funcion = (...args: unknown[]) => unknown
 
 /** Envuelve el cliente para que las tablas con empresa queden acotadas a `empresaId`. */
-export function acotar(db: Cliente, empresaId: string, tablas: Set<string>): Cliente {
+/** Datos de mercado de la plataforma (series, índice y noticias): en el demo se LEEN de la plataforma aunque el resto sea de la empresa de demostración. Solo lectura. */
+export const COMPARTIDAS_EN_DEMO: Record<string, string> = { index_321: '00000000-0000-0000-0000-000000000321', index_series: '00000000-0000-0000-0000-000000000321', noticias: '00000000-0000-0000-0000-000000000321' }
+
+export function acotar(db: Cliente, empresaId: string, tablas: Set<string>, compartidas?: Record<string, string>): Cliente {
   return new Proxy(db, {
     get(destino, prop) {
       const valor = Reflect.get(destino, prop, destino)
@@ -50,7 +53,8 @@ export function acotar(db: Cliente, empresaId: string, tablas: Set<string>): Cli
             const f = Reflect.get(qd, p, qd)
             if (typeof f !== 'function') return f
             const fn = f as Funcion
-            if (p === 'select' || p === 'update' || p === 'delete') {
+            if (p === 'select') return (...a: unknown[]) => (fn.apply(qd, a) as { eq: Funcion }).eq('empresa_id', compartidas?.[tabla] ?? empresaId)
+            if (p === 'update' || p === 'delete') {
               return (...a: unknown[]) => (fn.apply(qd, a) as { eq: Funcion }).eq('empresa_id', empresaId)
             }
             if (p === 'insert' || p === 'upsert') return (filas: unknown, ...resto: unknown[]) => fn.call(qd, ponerEmpresa(filas, empresaId), ...resto)
@@ -85,14 +89,14 @@ export async function clienteDe(auth: AuthContext): Promise<Cliente> {
     if (esEmpresaUnica()) return getServiceClient()
     throw new SinAislamientoError('la sesión no trae empresa')
   }
-  return clienteDeEmpresa(empresaId)
+  return clienteDeEmpresa(empresaId, auth.agent.demo ? COMPARTIDAS_EN_DEMO : undefined)
 }
 
 /** Cliente de servicio acotado a una empresa dada (crons que recorren todas las empresas sin sesión). Falla cerrado igual. */
-export async function clienteDeEmpresa(empresaId: string): Promise<Cliente> {
+export async function clienteDeEmpresa(empresaId: string, compartidas?: Record<string, string>): Promise<Cliente> {
   const db = getServiceClient()
   const tablas = await tablasConEmpresa(db)
-  if (tablas) return acotar(db, empresaId, tablas)
+  if (tablas) return acotar(db, empresaId, tablas, compartidas)
   if (esEmpresaUnica()) return db
   throw new SinAislamientoError('falta la función tablas_con_empresa de la migración 061')
 }

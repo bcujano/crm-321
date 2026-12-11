@@ -1,6 +1,6 @@
 import { getServiceClient } from '@/lib/supabase'
 import { bloqueadaPorPago, consumirDemo, modulosDe, rutaSinCuenta } from '@/lib/suscripciones/cuenta'
-import { demoPermite, EMPRESA_DEMO_ID, herramientaDemo, puedeUsarRuta, TOPE_DEMO } from '@/lib/suscripciones/reglas'
+import { demoPermite, EMPRESA_DEMO_ID, herramientaDemo, moduloDeRuta, puedeUsarRuta, TOPE_DEMO } from '@/lib/suscripciones/reglas'
 import { empresaActiva } from '@/lib/suscripciones/soporte'
 
 export interface Agent {
@@ -26,6 +26,8 @@ export interface Agent {
   modulos?: string[] | null
   /** Esta llamada se sirve en modo demo (lectura de un módulo que el plan no incluye): los handlers que gasten recursos de la plataforma deben negarse. */
   demo?: boolean
+  /** Visitante del demo público: explora la empresa de demostración sin pagar y sin escribir. Lo agrega /api/auth/me. */
+  demo_visita?: boolean
   /** Solo el superadmin de la plataforma: trabaja dentro de esta empresa cliente (soporte); su empresa propia queda en `empresa_propia_id`. */
   viendo_empresa?: boolean
   empresa_propia_id?: string | null
@@ -60,7 +62,17 @@ export async function verifyAuth(request: Request): Promise<AuthContext | null> 
 
   let demoActivo = false
   // Módulos del plan: una empresa cliente solo llama a las rutas de los módulos que contrató (Pro abre Mercado y Operación, etc.).
-  if (agent.role !== 'superadmin') {
+  if (agent.role !== 'superadmin' && agent.empresa_id === EMPRESA_DEMO_ID) {
+    // Visitante del demo público (un lead que explora antes de pagar): solo LEE, con los datos ficticios de la demo. Nada de lo que escribe, genera o gasta
+    // recursos de la plataforma sale de aquí, y las consultas de datos oficiales tienen su tope de 5 por herramienta y por visitante.
+    const ruta = new URL(request.url).pathname
+    if (request.method !== 'GET' && request.method !== 'HEAD') return null
+    const m = moduloDeRuta(ruta)
+    if (m === 'plataforma' || (m !== null && !demoPermite(request.method, ruta))) return null
+    const herramienta = herramientaDemo(ruta)
+    if (herramienta && !(await consumirDemo(EMPRESA_DEMO_ID, `${agent.id}/${herramienta}`, ruta + new URL(request.url).search, TOPE_DEMO))) return null
+    demoActivo = true
+  } else if (agent.role !== 'superadmin') {
     const ruta = new URL(request.url).pathname
     if (!rutaSinCuenta(ruta) && !puedeUsarRuta(await modulosDe(agent.empresa_id), ruta)) {
       // Módulo cerrado: solo se dejan pasar las lecturas seguras del demo; cualquier otra cosa se corta aquí.
