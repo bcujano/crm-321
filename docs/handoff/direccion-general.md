@@ -11,6 +11,33 @@
 ---
 
 
+## 2026-12-11 — PEDIDO DE BYRON: producir 9 reels de aiuda. INMO en las fábricas (orden de venta)
+
+**Byron aprobó** estos 9 reels (la idea 2 «tu asesor se fue y se llevó tus contactos» NO se aprobó) y pidió ordenarlos del **más vendedor al menos**
+y que las fábricas los produzcan **usando Sonnet (guion) y HyperFrames (render)**. Las fábricas ya tienen sonido (música y efectos): no hay que agregarlo aparte.
+Dirección reparte el trabajo; nadie le pregunta nada a Byron (regla 12).
+
+**Reglas comunes**
+- Marca **aiuda. INMO** (sin «un servicio de Aiuda Empresas»). Paleta de la lámina aprobada: naranja `#FF6A1A`, tinta `#17171A`, fondo crema `#F3EEE4` u oscuro `#0A0A0C`; cifras de puntos para números; medidores para indicadores. Referencia: `ai-generated-ads/anuncios/aiuda-inmo/biblioteca/` (reels R1–R7 en `reels-mp4/`, su código en `reels-fuentes/`, lámina en `linea-grafica/`).
+- 1080×1920, 30 fps, 16–20 s, una sola toma fluida (skill `reels-hyperframes`, doc 32). Texto entre y=168 y y=1330. Gancho visible en el fotograma 0.
+- **«CON IA» tres veces** (tres golpes) y cierre con **«CRM con IA desde $19,90 al mes» + «Pruébalo gratis» + «aiuda. INMO»**, salvo el reel 9, que no lleva precio (Leyenda aún no abre; es lista de espera).
+- Estructura HeyGen (`heygen-com/hyperframes-launches`): `index.html` + escenas en `compositions/` + `STORYBOARD.md` por reel; bloques del registro de HyperFrames para transiciones y tipografía en movimiento.
+- **Sin cifras, clientes ni testimonios inventados.** Lo que sea de ejemplo se rotula «Datos de ejemplo». Capturas de pantalla: del demo público `/demo` (celular 390×844) con `capturas-movil/capturar.cjs`.
+- Cada reel queda **«por aprobar»** en su sistema (regla «todo reel en su sistema»). **Nada va a Meta ni a clientes sin el «dale» de Byron.**
+
+**Orden (del más vendedor al menos)**
+1. **El lead de las 11 pm** — reloj 11:03 p. m., el cliente escribe, nadie responde; CON IA el gerente contesta en segundos y califica. Dolor universal.
+2. **Excel vs gerente de IA** — pantalla dividida, el mismo lead en cada lado y el tiempo corriendo; la IA llega, el Excel sigue abierto.
+3. **El lead que dijiste «luego te llamo»** — seguimiento automático a las 24 horas, 3 días y 1 semana; CON IA nadie se enfría.
+4. **De cero a vender en 2 minutos** — grabación de pantalla del registro y el demo (celular), del correo al embudo con leads de ejemplo.
+5. **Pregúntale a tu gerente** — escribes «¿cuántos leads calientes tengo?» y responde con datos reales del tablero (demo).
+6. **5 errores que matan una venta por WhatsApp** — cifras de puntos 1 a 5 con la corrección de cada uno (contenido de valor, compartible).
+7. **¿Qué hace cada asesor?** — el dueño abre Reportes y ve a su equipo en tarjetas y medidores; cierre «Habla con nosotros» (sistema propio desde $2.500 + $150 al mes).
+8. **Un día de tu inmobiliaria con IA** — de 7 a. m. a 8 p. m.: atiende, califica, agenda, da seguimiento y entrega el reporte.
+9. **Antes de ofertar un terreno** — lote en Quito con datos del Municipio; **sin precio**, cierre «Únete a la lista» (Leyenda, muy pronto).
+
+**Entrega:** los 9 como borrador por aprobar, con su `STORYBOARD.md`, y un mensaje de vuelta a «Sistema de suscripciones» con la lista de lo producido y lo que falte.
+
 ## 2026-12-10 — Fuga del anuncio de WhatsApp: causa raíz probada y guardia en código
 
 - **Causa raíz (leída en Meta el 10-dic):** el conjunto de aportantes `120249393045650408` tiene `promoted_object = {page_id}` y **no lleva
