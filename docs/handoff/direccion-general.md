@@ -11,6 +11,14 @@
 ---
 
 
+## 2026-12-11 (noche) — Sección «SaaS inmo» y skill de HyperFrames al día
+
+- **Barra lateral:** nueva sección **SaaS inmo** (solo superadmin) con Resumen, Suscriptores, Planes y precios, Página de venta (`/sistema`), Demo público y Registro.
+  La página vive ahora en `/saas-inmo?vista=…`; `/direccion/planes` redirige. `/saas-inmo` está en el módulo «plataforma» (cerrado a las empresas). Commit `1c49b624`.
+- **Skill de HyperFrames (postpro `83649c9`, aprobado por Byron):** `motion.md`, `format.md` y `captions.md` se actualizaron desde `heygen-com/hyperframes`, más 3 reglas del `SKILL.md`.
+  **No** se copió el resto del SKILL de upstream: pide mandar notas de uso y un «beacon» a HeyGen. El resto de las propuestas de los repos de HeyGen sigue sin aplicar (falta el «dale»).
+- **Reel 1 de 9 «Espera la nube»:** la PC lo mandó a la nube porque el plan de Claude llegó a su límite de sesión; al renovarse lo retomó la PC (modo «solo plan»). La etiqueta se queda hasta que termine.
+
 ## 2026-12-11 (tarde) — Los 9 reels aiuda. INMO en producción y revisión de los repos de HeyGen
 
 - **Producción:** Byron dijo «sí, enciéndelo y prodúcelos». El estudio de la PC ya estaba corriendo (proceso del 11-dic 11:36, posterior al gobernador del plan).
