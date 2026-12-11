@@ -89,8 +89,8 @@ export default function SoloAqui() {
       <Puntos color="#22d3ee" densidad={0.6} />
       <div className="relative space-y-6">
         <Panel color="#22d3ee" ojo="Solo aquí · Municipio" icono={MapPin} titulo="Sabes qué se puede construir antes de ofertar"
-          texto="Ningún otro sistema inmobiliario te da la información del municipio dentro del mismo CRM. Pasas de un lead a un lote viable sin cambiar de herramienta ni pedir un informe aparte."
-          lista={['Consulta de predio', 'Oportunidades de lotes', 'Valor del suelo', 'Factibilidad: qué permite construir la ordenanza']}><MapaMunicipio /></Panel>
+          texto="Ningún otro sistema inmobiliario te da, dentro del mismo CRM, los datos oficiales del Municipio de Quito: catastro, valor del suelo y normas. Pasas de un lead a un lote viable sin cambiar de herramienta ni pedir un informe aparte."
+          lista={['Consulta de predio (datos oficiales del Municipio de Quito)', 'Oportunidades de lotes sobre el catastro', 'Valor del suelo con la variación oficial', 'Factibilidad: qué permite construir la ordenanza']}><MapaMunicipio /></Panel>
         <Panel color="#f472b6" ojo="Solo aquí · Marketing" icono={Sparkles} titulo="Una fábrica de contenido que sabe qué se hace viral"
           texto="Ningún otro sistema ofrece, junto a tu CRM, una fábrica de contenido, un radar de referentes y un medidor de viralidad. Creas, comparas y publicas con datos, no con corazonadas."
           lista={['Fábrica de contenido: reels, carruseles y anuncios', 'Radar de referentes: qué publican los que mejor lo hacen', 'Medidor de viralidad: un puntaje antes de publicar', 'Gerentes de Marketing y Publicidad que te dicen qué escalar']}>

@@ -248,8 +248,8 @@ export default function AdminPage() {
                 </select>
               )}
 
-              {/* Acceso por sistema: el mismo usuario puede tener 321 INMO, Academy o los dos */}
-              <div className="flex items-center gap-2 text-xs">
+              {/* Acceso por sistema: el mismo usuario puede tener 321 INMO, Academy o los dos. Solo de la plataforma: una empresa suscrita no ve ni da acceso a Academy. */}
+              {!me?.modulos && <div className="flex items-center gap-2 text-xs">
                 <label className={`flex items-center gap-1 ${me?.role === 'superadmin' && agent.role !== 'superadmin' ? 'cursor-pointer' : 'opacity-60'}`} title="Acceso al sistema de 321 INMO">
                   <input type="checkbox" checked={agent.role === 'superadmin' || agent.acceso_inmo !== false}
                     disabled={me?.role !== 'superadmin' || agent.role === 'superadmin'}
@@ -268,7 +268,7 @@ export default function AdminPage() {
                     <option value="facilitador">Facilitador</option>
                   </select>
                 )}
-              </div>
+              </div>}
 
               {/* Active/Deactivate toggle */}
               {agent.id !== me?.id && (

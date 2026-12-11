@@ -13,10 +13,11 @@ import type { Lectura } from '@/lib/hoy-lectura'
 
 interface Estado {
   empresa: string; cuenta: 'activa' | 'por_pagar' | 'suspendida' | 'cancelada'; texto: string
-  suscripcion: { periodo: 'mensual' | 'anual'; forma: 'paypal' | 'payphone' | 'transferencia'; estado: string; precio: number; proximo_cobro: string | null; cancelar_al_final: boolean } | null
+  suscripcion: { periodo: 'mensual' | 'anual'; forma: 'paypal' | 'payphone' | 'transferencia' | 'gratis'; estado: string; precio: number; proximo_cobro: string | null; cancelar_al_final: boolean } | null
   plan: { nombre: string; precio_mensual: number; precio_anual: number | null; usuarios_max: number | null } | null
   cobros: { id: string; concepto: string; monto: number; forma: string; estado: string; pagado_at: string | null; created_at: string; token: string }[]
   pendiente: { enlace: string; monto: number; concepto: string } | null
+  formas: string[]
 }
 const usd = (n: number) => '$' + Number(n).toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })
 const ESTADO: Record<string, string> = { activa: 'Al día', por_pagar: 'Por pagar', suspendida: 'Suspendida', cancelada: 'Cancelada' }
@@ -90,6 +91,14 @@ export default function SuscripcionPage() {
             {e.pendiente && isAdmin && <a href={e.pendiente.enlace} className="mt-4 inline-block rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white">Pagar {usd(e.pendiente.monto)}</a>}
             {!e.pendiente && isAdmin && !s.cancelar_al_final && (e.cuenta !== 'activa' || s.estado === 'pendiente') && s.forma !== 'paypal' && (
               <button disabled={trabajando} onClick={() => accion({ accion: 'pagar' })} className="mt-4 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">Generar mi enlace de pago</button>
+            )}
+            {isAdmin && (s.estado === 'pendiente' || (s.estado === 'por_pagar' && s.forma !== 'paypal')) && e.formas.length > 1 && (
+              <div className="mt-4 border-t border-black/10 pt-3">
+                <p className="text-xs text-text-muted">¿Prefieres pagar de otra forma? Elígela y te damos el enlace nuevo.</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {e.formas.filter((f) => f !== s.forma).map((f) => <button key={f} disabled={trabajando} onClick={() => accion({ accion: 'cambiar_forma', forma: f })} className="btn btn-borde !min-h-9 text-xs">{ETIQUETA_FORMA[f as keyof typeof ETIQUETA_FORMA] || f}</button>)}
+                </div>
+              </div>
             )}
             {isAdmin && s.forma === 'paypal' && s.estado === 'pendiente' && (
               <button disabled={trabajando} onClick={() => accion({ accion: 'pagar' })} className="mt-4 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">Aprobar la suscripción en PayPal</button>

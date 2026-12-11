@@ -149,8 +149,16 @@ export async function iniciarPago(db: Cliente, s: Suscripcion, p: { plan: PlanSa
   // PayPhone / transferencia: un cobro por período. El primero lleva la cuota inicial si el plan la tiene.
   const primera = s.estado === 'pendiente'
   const monto = redondear(s.precio + (primera ? s.cuota_inicial : 0))
-  const { data: previo } = await db.from('cobros').select('*').eq('suscripcion_id', s.id).in('estado', ['pendiente', 'por_verificar']).limit(1)
-  if (previo?.[0]) return { tipo: 'enlace', url: enlaceCobro(previo[0] as Cobro), cobroId: (previo[0] as Cobro).id }
+  const { data: previos } = await db.from('cobros').select('*').eq('suscripcion_id', s.id).in('estado', ['pendiente', 'por_verificar'])
+  const lista = (previos || []) as Cobro[]
+  // Una transferencia ya enviada y por verificar no se toca. Un cobro pendiente solo se reutiliza si es de la misma forma y el mismo monto:
+  // si la empresa cambió de método o de plan, el enlace viejo se cancela y se crea uno nuevo (antes quedaba pegada al método anterior).
+  const verificando = lista.find((c) => c.estado === 'por_verificar')
+  if (verificando) return { tipo: 'enlace', url: enlaceCobro(verificando), cobroId: verificando.id }
+  const igual = lista.find((c) => c.estado === 'pendiente' && c.forma === s.forma && Math.abs(Number(c.monto) - monto) < 0.005)
+  if (igual) return { tipo: 'enlace', url: enlaceCobro(igual), cobroId: igual.id }
+  const viejos = lista.filter((c) => c.estado === 'pendiente')
+  if (viejos.length) await db.from('cobros').update({ estado: 'cancelado' }).in('id', viejos.map((c) => c.id))
   const cobro = await crearCobro(db, {
     linea: 'aiuda', tipo: 'suscripcion', concepto: `Suscripción ${p.plan.nombre} · ${s.periodo}`, monto, forma: s.forma as 'payphone' | 'transferencia',
     codigoCatalogo: p.plan.codigo, suscripcionId: s.id, fuente: 'saas', detalle: { empresa_id: s.empresa_id, periodo: s.periodo, primera },
@@ -259,6 +267,22 @@ export async function pagarAhora(empresaId: string, nombre: string, email: strin
   if (!plan) throw new Error('Tu plan ya no existe. Escríbenos.')
   if (s.forma === 'paypal' && s.estado !== 'pendiente') throw new Error('Tu pago con PayPal es automático: si no se cobró, revisa tu cuenta de PayPal o cambia la forma de pago.')
   return iniciarPago(db, s, { plan: normalizarPlan(plan as Record<string, unknown>), nombre, email })
+}
+
+/** Cambiar la forma de pago de lo que está por pagar (la primera vez o un período vencido), sin cambiar de plan. */
+export async function cambiarForma(empresaId: string, p: { forma: FormaSuscripcion; nombre: string; email: string }): Promise<PasoPago> {
+  const db = getServiceClient()
+  const { data } = await db.from('suscripciones').select('*').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
+  const s = data?.[0] as Suscripcion | undefined
+  if (!s) throw new Error('No tienes una suscripción.')
+  if (!(s.estado === 'pendiente' || s.estado === 'por_pagar')) throw new Error('Tu plan está al día: puedes cambiar el método cuando te toque pagar de nuevo.')
+  if (p.forma === 'gratis' || !(await formasDisponibles()).includes(p.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
+  if (s.forma === 'paypal' && s.estado === 'por_pagar') throw new Error('Tu pago con PayPal es automático; para cambiar de método escríbenos y lo hacemos sin perder nada.')
+  const plan = (await db.from('planes_saas').select(COLUMNAS_PLAN).eq('id', s.plan_id).maybeSingle()).data
+  if (!plan) throw new Error('Tu plan ya no existe. Escríbenos.')
+  const { data: nueva, error } = await db.from('suscripciones').update({ forma: p.forma, paypal_subscription_id: null, updated_at: new Date().toISOString() }).eq('id', s.id).select('*').single()
+  if (error || !nueva) throw new Error('No se pudo cambiar el método de pago.')
+  return iniciarPago(db, nueva as Suscripcion, { plan: normalizarPlan(plan as Record<string, unknown>), nombre: p.nombre, email: p.email })
 }
 
 /**

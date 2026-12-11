@@ -2,6 +2,16 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-11 (tarde) — Prueba real de Byron como suscriptor: vista previa, cambio de método de pago y Academy/Dirección cerrados
+**LEER si** tocas módulos bloqueados, `iniciarPago`/`cambiarForma`, `verifyAcademyAuth` o la barra lateral de un suscriptor.
+- **Módulos cerrados = vista previa, no muro.** El menú los muestra con candado y al abrirlos (misma URL) sale `VistaPrevia`: qué hace la pantalla, ejemplo animado y las demás pantallas del módulo para explorar; todo con «Mejorar mi plan». Catálogo de textos: `lib/suscripciones/catalogo-modulos.ts` (una entrada por pantalla; la prueba exige que cada pantalla del menú tenga la suya).
+  **No es la pantalla real:** abrir las pantallas reales a un plan que no las tiene exigiría abrir lecturas que tocan cuentas y llaves de la plataforma (p. ej. Meta Ads, consultas externas). La alternativa futura es una empresa demo con datos ficticios.
+- **Cambiar método de pago antes de pagar:** el cobro pendiente solo se reutiliza si es de la misma forma y el mismo monto; si no, se cancela y se crea uno nuevo (antes quedaba pegado al método anterior y al plan anterior). Nuevo `cambiarForma` + botones «¿Prefieres pagar de otra forma?» en Mi suscripción. El aviso de pago ahora muestra «$249,90».
+- **Academy y Dirección:** `verifyAcademyAuth` rechaza a cualquier empresa que no sea la plataforma (antes un suscriptor con el interruptor de Academy habría entrado a Academy); `/api/agents/[id]` ignora `acceso_academy`/`academy_rol` de una empresa cliente; `/admin` oculta el bloque INMO/Academy a suscriptores; la barra lateral no muestra Academy y llama «Mi empresa» a lo que antes se veía como «Dirección» (Reportes, Documentos y Configuración, que son de la empresa).
+- Gerente de la barra: si el gerente de la pantalla no está en el plan, atiende el **Gerente de Ventas** (`MODULO_DE_GERENTE` en `gerentes.ts`); antes decía «se abre con Leyenda» en cualquier pantalla.
+- **`sql/125`:** `CRM_BASICO` pasa de $3.500 a **$2.500** de instalación (Byron: «alinéalo a 2500»); el glosario ya dice $2.500. Hay que pegarla.
+- Municipio = **datos abiertos del Municipio de Quito** (catastro, valor del suelo por bienio): la landing y los planes lo dicen así; fuera de Quito esos datos no aplican.
+
 ## 2026-12-11 — Marca aiuda. INMO, plan Empresas, landing como recorrido por scroll (Byron: «scroll journey obligatorio, más motion, marcas y testimonios»)
 **LEER si** tocas la landing `/sistema`, la marca de los suscriptores o el plan Empresas.
 - **Marca de los suscriptores = «aiuda. INMO — un servicio de Aiuda Empresas»** (`components/MarcaInmo.tsx`, igual que «aiuda. ADS»). La ven la landing, `/registro` y la barra lateral de toda empresa con plan (`agent.modulos` no nulo). **321 conserva su marca**; solo los clientes del sistema a la medida llevarán marca propia.

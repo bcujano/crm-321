@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { moduloDeRuta, planQueIncluye, precioDelPeriodo, puedeUsarRuta } from './reglas'
+import { pantallaDe, PANTALLAS } from './catalogo-modulos'
 
 describe('módulos por plan', () => {
   const free = ['ventas']
@@ -37,5 +38,16 @@ describe('módulos por plan', () => {
   it('el plan gratis cuesta cero y se puede contratar', () => {
     expect(precioDelPeriodo({ precio_mensual: 0, precio_anual: null }, 'mensual')).toBe(0)
     expect(precioDelPeriodo({ precio_mensual: 0, precio_anual: null }, 'anual')).toBeNull()
+  })
+  it('toda pantalla con vista previa pertenece al módulo que el plan cierra (y se puede explorar)', () => {
+    for (const p of PANTALLAS) {
+      expect(moduloDeRuta(p.ruta), p.ruta).toBe(p.modulo)
+      expect(puedeUsarRuta(['ventas'], p.ruta), p.ruta).toBe(false)
+      expect(pantallaDe(p.ruta + '/algo')?.ruta).toBe(p.ruta)
+      expect(p.hace.length).toBeGreaterThanOrEqual(3)
+    }
+  })
+  it('las pantallas del menú de cada módulo cerrado tienen su vista previa', () => {
+    for (const r of ['/mercado/acm', '/mercado/avaluo', '/mercado/index', '/cruce', '/mercado/simulador', '/mercado/inversion', '/noticias', '/properties', '/catalogo-321', '/admin-airbnb', '/obras', '/municipio/predio', '/municipio/lotes', '/municipio/suelo', '/municipio/factibilidad', '/marketing/contenido', '/marketing/publicidad', '/marketing/vectorial', '/marketing/animaciones', '/marketing/clipping', '/marketing/yapping', '/marketing/viralidad', '/marketing/carruseles', '/marketing/landings', '/marketing/radar', '/marketing/recursos', '/marketing/respuestas', '/marketing/sitio-web', '/marketing/resultados', '/super-agente', '/prospeccion']) expect(pantallaDe(r), r).not.toBeNull()
   })
 })

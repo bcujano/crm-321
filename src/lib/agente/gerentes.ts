@@ -80,3 +80,8 @@ CÓMO TRABAJAS
 - Si detectas algo urgente (lead caliente abandonado, obra atrasada, gasto anormal), dilo aunque no te lo pregunten.
 - Si algo está fuera de tu alcance, dilo y sugiere quién o qué pantalla lo resuelve.`
 }
+
+/** Módulo del plan que abre a cada gerente IA: cada módulo trae su gerente; el Super Agente (general) es de Leyenda. */
+export const MODULO_DE_GERENTE: Record<Departamento, 'ventas' | 'mercado' | 'operacion' | 'marketing' | 'municipio' | 'agente'> = {
+  general: 'agente', ventas: 'ventas', seguimientos: 'ventas', inventario: 'operacion', obras: 'operacion', airbnb: 'operacion', reportes: 'mercado', marketing: 'marketing', publicidad: 'marketing',
+}

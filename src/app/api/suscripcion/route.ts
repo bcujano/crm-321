@@ -5,7 +5,7 @@
 // Solo administración de la empresa. Nunca devuelve datos de otra empresa: todo se busca por el empresa_id de la sesión.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
-import { estadoParaEmpresa, mejorarPlan, pagarAhora, pedirBaja } from '@/lib/suscripciones/servidor'
+import { cambiarForma, estadoParaEmpresa, mejorarPlan, pagarAhora, pedirBaja } from '@/lib/suscripciones/servidor'
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
@@ -28,6 +28,7 @@ export async function POST(request: NextRequest) {
   try {
     if (b.accion === 'pagar') return NextResponse.json({ paso: await pagarAhora(empresaId, auth.agent.nombre, auth.agent.email) })
     if (b.accion === 'mejorar') return NextResponse.json({ paso: await mejorarPlan(empresaId, { plan: String(b.plan || ''), periodo: b.periodo === 'anual' ? 'anual' : 'mensual', forma: b.forma, nombre: auth.agent.nombre, email: auth.agent.email }) })
+    if (b.accion === 'cambiar_forma') return NextResponse.json({ paso: await cambiarForma(empresaId, { forma: b.forma, nombre: auth.agent.nombre, email: auth.agent.email }) })
     if (b.accion === 'baja') return NextResponse.json(await pedirBaja(empresaId, String(b.motivo || '').trim()))
     return NextResponse.json({ error: 'Acción no válida' }, { status: 400 })
   } catch (e) {

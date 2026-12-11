@@ -241,7 +241,8 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   }
   // Cada usuario ve solo los sistemas a los que tiene acceso: 321 INMO, Academy o los dos.
   const verInmo = agent?.role === 'superadmin' || agent?.acceso_inmo !== false
-  const verAcademy = agent?.role === 'superadmin' || !!agent?.acceso_academy
+  // Academy es de la plataforma: una empresa suscrita (con plan) nunca la ve.
+  const verAcademy = agent?.role === 'superadmin' || (!agent?.modulos && !!agent?.acceso_academy)
   const rolAcademy = agent?.role === 'superadmin' ? 'admin' : (agent?.academy_rol || 'asesor')
   const visiblesDe = (section: NavSection) => section.items.filter((i) => (!i.soloAdmin || isAdmin) && (!i.soloSuperadmin || agent?.role === 'superadmin') && (!i.rolesAcademy || i.rolesAcademy.includes(rolAcademy)) && (moduloDeRuta(i.href.split('?')[0]) !== 'plataforma' || agent?.role === 'superadmin' || !agent?.modulos))
   // Cada quien ve los sistemas a los que tiene acceso, todos en la misma barra (Academy al final, como siempre).
@@ -259,7 +260,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
     const cerrado = !!agent?.modulos && agent.role !== 'superadmin' && !puedeUsarRuta(agent.modulos, href.split('?')[0])
     if (cerrado) return (
       <div key={`${prefijo}-${href}`} className="relative">
-        <Link href="/suscripcion#planes" onClick={onNav} title="Este módulo no está en tu plan. Toca para mejorar." className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] text-white/30 hover:text-white/60 hover:bg-white/5">
+        <Link href={href} onClick={onNav} title="Este módulo no está en tu plan: puedes explorarlo en vista previa." className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] transition-colors ${active ? 'bg-white/[0.08] text-white/80' : 'text-white/45 hover:text-white/75 hover:bg-white/5'}`}>
           <Icon size={16} /><span className="flex-1 truncate">{label}</span><Lock size={12} />
         </Link>
       </div>
@@ -317,7 +318,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
             <div key={section.title} className="mt-2">
               <button onClick={() => alternarSeccion(section.title)} aria-expanded={abierta}
                 className="w-full flex items-center justify-between px-3 mb-1 text-[10px] uppercase tracking-wider text-white/30 hover:text-white/60 font-semibold transition-colors">
-                <span>{section.title}</span>
+                <span>{section.title === 'Dirección' && agent?.modulos && agent.role !== 'superadmin' ? 'Mi empresa' : section.title}</span>
                 <ChevronDown size={12} className={`transition-transform ${abierta ? '' : '-rotate-90'}`} />
               </button>
               {abierta && (
@@ -339,7 +340,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           }`}>
           <ATAJO.icon size={18} />
           <span className="flex-1 truncate">{ATAJO.label}</span>
-          <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>
+          {!!agent?.modulos && agent.role !== 'superadmin' && !puedeUsarRuta(agent.modulos, ATAJO.href) ? <Lock size={12} className="text-white/40" /> : <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>}
         </Link>}
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-sm font-bold">

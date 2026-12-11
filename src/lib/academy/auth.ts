@@ -2,6 +2,7 @@
 // para INMO y otro para Academy, y un rol propio de Academy. El superadmin entra a todo.
 import { getServiceClient } from '@/lib/supabase'
 import type { RolAcademy } from './tipos'
+import { esPlataforma } from '@/lib/ia-llaves'
 
 export interface UsuarioAcademy {
   id: string
@@ -19,8 +20,10 @@ export async function verifyAcademyAuth(request: Request): Promise<UsuarioAcadem
   const db = getServiceClient()
   const { data: { user }, error } = await db.auth.getUser(h.slice(7))
   if (error || !user) return null
-  const { data: a } = await db.from('agents').select('id,nombre,email,role,active,acceso_academy,academy_rol').eq('auth_user_id', user.id).single()
+  const { data: a } = await db.from('agents').select('id,nombre,email,role,active,acceso_academy,academy_rol,empresa_id').eq('auth_user_id', user.id).single()
   if (!a || !a.active) return null
+  // Academy es de la plataforma: una empresa que se suscribe al CRM nunca entra, aunque alguien le marque el acceso.
+  if (!esPlataforma(a.empresa_id as string | null)) return null
   const esSuper = a.role === 'superadmin'
   if (!esSuper && !a.acceso_academy) return null
   const rol: RolAcademy = esSuper ? 'admin' : (['admin', 'asesor', 'facilitador'].includes(a.academy_rol) ? a.academy_rol : 'asesor')

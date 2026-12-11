@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import type { Agent } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { esPlataforma } from '@/lib/ia-llaves'
 
 interface RouteContext {
   params: Promise<{ id: string }>
@@ -59,8 +60,10 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (body.avatar_url !== undefined) updates.avatar_url = body.avatar_url
   if (body.bio !== undefined) updates.bio = body.bio
   // Acceso por sistema: un usuario puede tener INMO, Academy o los dos. Quitar INMO es decisión del superadmin.
-  if (body.acceso_academy !== undefined) updates.acceso_academy = !!body.acceso_academy
-  if (body.academy_rol !== undefined && ['admin', 'asesor', 'facilitador'].includes(body.academy_rol)) updates.academy_rol = body.academy_rol
+  // Academy es de la plataforma: una empresa suscrita no puede dar ese acceso a nadie.
+  const deLaPlataforma = esPlataforma(auth.agent.empresa_id)
+  if (deLaPlataforma && body.acceso_academy !== undefined) updates.acceso_academy = !!body.acceso_academy
+  if (deLaPlataforma && body.academy_rol !== undefined && ['admin', 'asesor', 'facilitador'].includes(body.academy_rol)) updates.academy_rol = body.academy_rol
   if (body.acceso_inmo !== undefined) {
     if (auth.agent.role !== 'superadmin') return NextResponse.json({ error: 'Solo un superadmin decide el acceso a INMO' }, { status: 403 })
     updates.acceso_inmo = !!body.acceso_inmo

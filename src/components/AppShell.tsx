@@ -9,6 +9,8 @@ import { Loader2 } from 'lucide-react'
 import { AgenteProvider, BarraAgente } from '@/components/agente/AgenteIntegrado'
 import { AvisoPago } from '@/components/suscripcion/AvisoPago'
 import { FranjaSoporte } from '@/components/suscripcion/FranjaSoporte'
+import VistaPrevia from '@/components/suscripcion/VistaPrevia'
+import { pantallaDe } from '@/lib/suscripciones/catalogo-modulos'
 import { moduloDeRuta, planQueIncluye, puedeUsarRuta, ETIQUETA_MODULO } from '@/lib/suscripciones/reglas'
 import Link from 'next/link'
 import { Lock } from 'lucide-react'
@@ -22,7 +24,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   const isLoginPage = pathname === '/login'
-  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica') || pathname.startsWith('/calculadora-roi') || pathname.startsWith('/catalogo-publico') || pathname.startsWith('/proyectos') || pathname.startsWith('/cargotectura') || pathname.startsWith('/aportantes') || pathname.startsWith('/aliados') || pathname === '/a' || pathname.startsWith('/a/') || pathname.startsWith('/l/') || pathname.startsWith('/regalo/') || pathname.startsWith('/recurso/') || pathname.startsWith('/cobro/') || pathname === '/registro' || pathname === '/sistema' || pathname === '/privacidad' || pathname === '/terminos' || pathname.startsWith('/p/') || pathname === PAGINA_PERSONAL || pathname.startsWith(`${PAGINA_PERSONAL}/`)
+  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica') || pathname.startsWith('/calculadora-roi') || pathname.startsWith('/catalogo-publico') || pathname.startsWith('/proyectos') || pathname.startsWith('/cargotectura') || pathname.startsWith('/aportantes') || pathname.startsWith('/aliados') || pathname === '/a' || pathname.startsWith('/a/') || pathname.startsWith('/l/') || pathname.startsWith('/regalo/') || pathname.startsWith('/recurso/') || pathname.startsWith('/cobro/') || pathname === '/registro' || pathname.startsWith('/sistema') || pathname === '/privacidad' || pathname === '/terminos' || pathname.startsWith('/p/') || pathname === PAGINA_PERSONAL || pathname.startsWith(`${PAGINA_PERSONAL}/`)
 
   useEffect(() => {
     if (!loading && !agent && !isLoginPage && !isPublicPage) {
@@ -43,7 +45,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   }, [sinCuenta, pathname, isLoginPage, isPublicPage, router])
 
   // Tema único del sistema (claro/oscuro): el CRM, el login y las páginas de venta del sistema lo usan; las landings de proyectos y Academy conservan su propio diseño.
-  const conTema = !isPublicPage || pathname === '/registro' || pathname === '/sistema'
+  const conTema = !isPublicPage || pathname === '/registro' || pathname.startsWith('/sistema')
   useEffect(() => {
     document.body.classList.toggle('tema-crm', conTema)
     return () => document.body.classList.remove('tema-crm')
@@ -88,7 +90,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
           <FranjaSoporte />
           {pathname !== '/suscripcion' && <AvisoPago />}
           <BarraAgente />
-          {cerrado ? (
+          {cerrado && modulo && modulo !== 'plataforma' && pantallaDe(pathname) ? <VistaPrevia pathname={pathname} /> : cerrado ? (
             <div className="mx-auto mt-16 max-w-md rounded-2xl border border-border bg-surface p-8 text-center">
               <Lock className="mx-auto text-accent" size={32} />
               <h1 className="mt-4 text-xl font-semibold text-text">{modulo && modulo !== 'plataforma' ? `${ETIQUETA_MODULO[modulo]} no está en tu plan` : 'Esta sección no está disponible'}</h1>

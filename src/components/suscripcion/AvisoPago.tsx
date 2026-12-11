@@ -29,7 +29,7 @@ export function AvisoPago() {
       <AlertTriangle size={18} className="shrink-0" />
       <span className="min-w-0 flex-1">{d.texto}</span>
       {isAdmin && (d.enlace
-        ? <a href={d.enlace} className="rounded-lg bg-accent px-4 py-1.5 font-semibold text-white">Pagar{d.monto ? ` $${d.monto}` : ''}</a>
+        ? <a href={d.enlace} className="rounded-lg bg-accent px-4 py-1.5 font-semibold text-white">Pagar{d.monto ? ` $${Number(d.monto).toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''}</a>
         : <Link href="/suscripcion" className="rounded-lg bg-accent px-4 py-1.5 font-semibold text-white">Ir a pagar</Link>)}
     </div>
   )

@@ -35,7 +35,7 @@ values
  '["Todo lo del Básico","Mercado: ACM, avalúos, simulador, inversión y noticias","Operación: propiedades, obras y administración","Gerentes IA de Inventario, Obras y Analista de Negocio","Hasta 10 usuarios"]'::jsonb,
  59.90, 599, 0, 10, null, '{ventas,mercado,operacion}', true, false, false, 20),
 ('LEYENDA', 'Leyenda', 'Toda la empresa dirigida por tu Super Agente.',
- '["Todo lo del Pro","Super Agente: el gerente general IA que ve toda tu empresa","Gerentes IA de Marketing y Publicidad","Marketing: contenido, reels, carruseles y anuncios","Municipio: predios, lotes, suelo y factibilidad","Agente de WhatsApp que atiende y califica 24/7","Hasta 25 usuarios"]'::jsonb,
+ '["Todo lo del Pro","Super Agente: el gerente general IA que ve toda tu empresa","Gerentes IA de Marketing y Publicidad","Marketing: contenido, reels, carruseles y anuncios","Municipio de Quito: predios, lotes, suelo y factibilidad","Agente de WhatsApp que atiende y califica 24/7","Hasta 25 usuarios"]'::jsonb,
  249.90, 2499, 0, 25, null, '{ventas,mercado,operacion,marketing,municipio,agente}', false, true, false, 30)
 on conflict (codigo) do update set
   nombre = excluded.nombre, descripcion = excluded.descripcion, caracteristicas = excluded.caracteristicas, modulos = excluded.modulos,

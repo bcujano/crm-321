@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { esPlataforma } from '@/lib/ia-llaves'
 import { modulosDe } from '@/lib/suscripciones/cuenta'
-import { planQueIncluye, type Modulo } from '@/lib/suscripciones/reglas'
+import { planQueIncluye } from '@/lib/suscripciones/reglas'
 import { turnoAgente, gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
-import { departamentoDe, GERENTES, type Departamento } from '@/lib/agente/gerentes'
+import { departamentoDe, GERENTES, MODULO_DE_GERENTE, type Departamento } from '@/lib/agente/gerentes'
 import { clienteDe } from '@/lib/cliente-empresa'
 
 export const maxDuration = 60
@@ -26,9 +26,6 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ conversaciones: data || [], gerentes: GERENTES })
 }
 
-/** Módulo del plan que abre a cada gerente IA: cada módulo trae su gerente; el Super Agente (general) es de Leyenda. */
-const MODULO_DE_GERENTE: Record<Departamento, Modulo> = { general: 'agente', ventas: 'ventas', seguimientos: 'ventas', inventario: 'operacion', obras: 'operacion', airbnb: 'operacion', reportes: 'mercado', marketing: 'marketing', publicidad: 'marketing' }
-
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -39,11 +36,13 @@ export async function POST(request: NextRequest) {
   const pregunta = String(body.mensaje || '').trim().slice(0, 4000)
   if (!pregunta) return NextResponse.json({ error: 'Escribe una pregunta' }, { status: 400 })
   const pantalla = String(body.pantalla || '/').slice(0, 200)
-  const dep: Departamento = (body.departamento && body.departamento in GERENTES) ? body.departamento : departamentoDe(pantalla)
+  let dep: Departamento = (body.departamento && body.departamento in GERENTES) ? body.departamento : departamentoDe(pantalla)
 
   // Cada gerente pertenece a un módulo del plan; el Super Agente (gerente general) es del plan Leyenda.
   if (!deLaPlataforma && auth.agent.role !== 'superadmin') {
     const modulos = await modulosDe(auth.agent.empresa_id)
+    // Si el gerente que le tocaba por la pantalla no está en su plan y no eligió uno a mano, atiende el Gerente de Ventas (todos los planes lo tienen).
+    if (modulos && !modulos.includes(MODULO_DE_GERENTE[dep]) && !body.departamento) dep = 'ventas'
     const necesita = MODULO_DE_GERENTE[dep]
     if (modulos && !modulos.includes(necesita)) return NextResponse.json({ error: `Este gerente IA se abre con el plan ${planQueIncluye(necesita)}. Mejora tu plan desde «Mi suscripción».` }, { status: 403 })
   }

@@ -2772,7 +2772,7 @@ export const GLOSARIO: Record<string, Termino> = {
     que_es: 'La fila del catálogo de precios (AiUDA, 321 o un curso) a la que lleva el recurso.',
     de_donde: 'Se elige de los catálogos de precios; el precio se lee en vivo de ahí, no se copia.',
     efecto: 'Dice a qué venta apunta cada palabra y permite medir los dólares por recurso.',
-    ejemplo: 'SISTEMA → CRM IA · Básico ($3.500 + $150/mes).',
+    ejemplo: 'SISTEMA → CRM IA · Básico ($2.500 + $150/mes).',
   },
   recurso_panel: {
     titulo: 'Resultado por recurso',

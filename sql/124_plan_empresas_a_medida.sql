@@ -17,5 +17,5 @@ on conflict (codigo) do update set
 
 -- Leyenda: la semana de personalización y la configuración propia entran en lo que incluye.
 update public.planes_saas set
-  caracteristicas = '["Todo lo del Pro","Super Agente: el gerente general IA que ve toda tu empresa","Gerentes IA de Marketing y Publicidad","Marketing: fábrica de contenido, radar de referentes y medidor de viralidad","Municipio: predios, lotes, suelo y factibilidad","Agente de WhatsApp que atiende y califica 24/7","1 semana de ajustes y personalización incluida","Configuras todo desde tu propio sistema","Hasta 25 usuarios"]'::jsonb
+  caracteristicas = '["Todo lo del Pro","Super Agente: el gerente general IA que ve toda tu empresa","Gerentes IA de Marketing y Publicidad","Marketing: fábrica de contenido, radar de referentes y medidor de viralidad","Municipio de Quito: predios, lotes, suelo y factibilidad","Agente de WhatsApp que atiende y califica 24/7","1 semana de ajustes y personalización incluida","Configuras todo desde tu propio sistema","Hasta 25 usuarios"]'::jsonb
 where codigo = 'LEYENDA';

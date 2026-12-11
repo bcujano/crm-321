@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { Plus, Sparkles, X } from 'lucide-react'
-import { departamentoDe, GERENTES, type Departamento } from '@/lib/agente/gerentes'
+import { departamentoDe, GERENTES, MODULO_DE_GERENTE, type Departamento } from '@/lib/agente/gerentes'
+import { useAuth } from '@/lib/auth-context'
 import { ChatAgente } from './ChatAgente'
 import { Campana } from './Campana'
 
@@ -15,9 +16,11 @@ export const useAgente = () => useContext(Ctx)
 
 function useDepartamento(): Departamento {
   const ruta = usePathname()
+  const { agent } = useAuth()
   const [dep, setDep] = useState<Departamento>(departamentoDe(ruta))
   useEffect(() => { setDep(departamentoDe(ruta + window.location.search)) }, [ruta])
-  return dep
+  // Si el gerente de esta pantalla no está en el plan de la empresa, atiende el Gerente de Ventas (lo tienen todos los planes).
+  return agent?.modulos && agent.role !== 'superadmin' && !agent.modulos.includes(MODULO_DE_GERENTE[dep]) ? 'ventas' : dep
 }
 
 export function AgenteProvider({ children }: { children: ReactNode }) {
