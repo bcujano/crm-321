@@ -44,7 +44,7 @@ function normalizePhoneForWhatsApp(phone: string): string {
 // C2 (2026-09-28): las secuencias ya no se escriben aquí. Viven en la base (follow_up_sequences) y se
 // editan desde esta misma pantalla; antes había dos copias en el código y ya no coincidían.
 type SecuenciaUI = { id: string; name: string; trigger: string; color: string; steps: { day: number; message: string; plantilla?: string; media_url?: string; media_tipo?: 'imagen' | 'video' }[]; activa: boolean; triggerStage: string; descripcion: string | null }
-const COLORES = ['#6366f1', '#f59e0b', '#ef4444', '#10b981', '#0ea5e9', '#a855f7']
+const COLORES = ['#ff6a1a', '#f59e0b', '#ef4444', '#10b981', '#0ea5e9', '#a855f7']
 
 export default function FollowUpsPage() {
   const [allLeads, setAllLeads] = useState<Lead[]>([])

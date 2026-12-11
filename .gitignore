@@ -45,3 +45,6 @@ docs/capturas/**/*.mp4
 
 # videos explicativos generados (van a Storage, no a git)
 salida-videos/
+
+# Piezas de anuncios generadas localmente (reels, imágenes, carruseles): pesan y se cargan al sistema, no al repositorio
+ai-generated-ads/

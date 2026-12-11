@@ -169,7 +169,7 @@ export interface Project {
 }
 
 export const STAGE_CONFIG: Record<LeadStage, { label: string; color: string; bgColor: string }> = {
-  nuevo: { label: 'Nuevo', color: '#6366f1', bgColor: '#eef2ff' },
+  nuevo: { label: 'Nuevo', color: '#ff6a1a', bgColor: '#fff4ec' },
   contactado: { label: 'Contactado', color: '#8b5cf6', bgColor: '#f5f3ff' },
   calificado: { label: 'Calificado', color: '#0ea5e9', bgColor: '#f0f9ff' },
   cotizado: { label: 'Cotizado', color: '#f59e0b', bgColor: '#fffbeb' },

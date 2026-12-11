@@ -22,7 +22,7 @@ const usd = (n: number) => '$' + Number(n || 0).toLocaleString('es-EC', { maximu
 const usd2 = (n: number) => '$' + Number(n || 0).toFixed(2)
 const hora = (f: string) => new Date(f).toLocaleString('es-EC', { timeZone: 'America/Guayaquil', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const COLOR = 'var(--color-accent)'
-const PALETA = ['#0891b2', '#f59e0b', '#22c55e', '#6366f1', '#ef4444', '#94a3b8', '#a21d2b']
+const PALETA = ['#0891b2', '#f59e0b', '#22c55e', '#ff6a1a', '#ef4444', '#94a3b8', '#a21d2b']
 
 function Celda({ label, valor, detalle, tono = '' }: { label: string; valor: React.ReactNode; detalle?: React.ReactNode; tono?: string }) {
   return (

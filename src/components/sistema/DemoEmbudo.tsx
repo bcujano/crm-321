@@ -51,7 +51,7 @@ export default function DemoEmbudo() {
   const enProceso = filas.reduce((t, f) => t + f.valor, 0)
 
   return (
-    <div ref={raiz} className="relative overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_40px_120px_-40px_rgba(99,102,241,0.45)]">
+    <div ref={raiz} className="relative overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_40px_120px_-40px_rgba(255,106,26,0.45)]">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent opacity-70" />
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5 text-sm">
         <div className="flex items-center gap-2 text-text-muted"><span>Embudo</span><span>/</span><b className="text-text">Ventas del mes</b></div>

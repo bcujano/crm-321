@@ -275,7 +275,7 @@ function RevenueChart({ data }: { data: MonthRevenue[] }) {
 // ---------------------------------------------------------------------------
 
 const SOURCE_COLORS = [
-  '#6366f1', '#f59e0b', '#22c55e', '#e94560', '#8b5cf6',
+  '#ff6a1a', '#f59e0b', '#22c55e', '#e94560', '#8b5cf6',
   '#06b6d4', '#ec4899', '#14b8a6', '#f97316', '#64748b',
 ]
 
@@ -499,7 +499,7 @@ export default function ReportesPage() {
           label="Total Leads"
           value={totals.leads.toLocaleString()}
           icon={Users}
-          color="#6366f1"
+          color="#ff6a1a"
         />
         <MetricCard
           label="Pipeline Value"

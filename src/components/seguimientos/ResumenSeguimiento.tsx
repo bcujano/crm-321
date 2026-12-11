@@ -91,7 +91,7 @@ export function SeguimientoPanel() {
                 <XAxis dataKey="fecha" tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} axisLine={false} tickLine={false} tickFormatter={(f) => String(f).slice(5)} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid var(--color-border)', fontSize: 12 }} />
-                <Area type="monotone" dataKey="enviados" name="Enviados" stroke="#6366f1" fill="#6366f1" fillOpacity={0.08} strokeWidth={2} />
+                <Area type="monotone" dataKey="enviados" name="Enviados" stroke="#ff6a1a" fill="#ff6a1a" fillOpacity={0.08} strokeWidth={2} />
                 <Area type="monotone" dataKey="entregados" name="Entregados" stroke="#14b8a6" fill="none" strokeWidth={1.5} />
                 <Area type="monotone" dataKey="respondieron" name="Respondieron" stroke="#e8501c" fill="none" strokeWidth={2} />
               </AreaChart>

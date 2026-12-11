@@ -5,7 +5,7 @@ export type EtapaAcademy = 'nuevo' | 'inscrito' | 'contactado' | 'pagado' | 'asi
 
 export const ETAPAS: { id: EtapaAcademy; nombre: string; color: string; ayuda: string }[] = [
   { id: 'nuevo', nombre: 'Nuevo', color: '#94a3b8', ayuda: 'Dejó sus datos por un regalo de un ebook (botón o QR). No se ha inscrito en ningún curso: es el momento de escribirle.' },
-  { id: 'inscrito', nombre: 'Inscrito', color: '#6366f1', ayuda: 'Dejó sus datos en la landing o escribió por WhatsApp. Todavía no ha pagado.' },
+  { id: 'inscrito', nombre: 'Inscrito', color: '#ff6a1a', ayuda: 'Dejó sus datos en la landing o escribió por WhatsApp. Todavía no ha pagado.' },
   { id: 'contactado', nombre: 'Contactado', color: '#8b5cf6', ayuda: 'Ya hubo una conversación real con la persona.' },
   { id: 'pagado', nombre: 'Pagó', color: '#0ea5e9', ayuda: 'Pagó el curso: su lugar está confirmado.' },
   { id: 'asistio', nombre: 'Asistió', color: '#f59e0b', ayuda: 'Vino al curso. Es el mejor momento para ofrecer la consultoría.' },

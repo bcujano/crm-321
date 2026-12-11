@@ -45,7 +45,7 @@ export default function PlanesLanding() {
           const valor = anual ? p.precio_anual! : p.precio_mensual
           const destacado = p.codigo === recomendado
           return (
-            <div key={p.codigo} data-rev className={`relative flex flex-col rounded-3xl border p-6 ${destacado ? 'border-accent bg-surface shadow-[0_30px_90px_-40px_rgba(99,102,241,0.7)]' : 'border-border bg-surface'}`}>
+            <div key={p.codigo} data-rev className={`relative flex flex-col rounded-3xl border p-6 ${destacado ? 'border-accent bg-surface shadow-[0_30px_90px_-40px_rgba(255,106,26,0.7)]' : 'border-border bg-surface'}`}>
               {destacado && <span className="absolute -top-3 left-6 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-white">Recomendado</span>}
               <h3 className="font-display text-xl text-text">{p.nombre}</h3>
               <p className="mt-1 min-h-10 text-sm text-text-muted">{p.descripcion}</p>

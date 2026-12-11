@@ -41,7 +41,7 @@ export function ChatSuperAgente() {
     return () => { io.disconnect(); timers.forEach(clearTimeout) }
   }, [])
   return (
-    <div ref={raiz} className="rounded-3xl border border-border bg-surface p-5 shadow-[0_30px_100px_-40px_rgba(99,102,241,0.5)] sm:p-6">
+    <div ref={raiz} className="rounded-3xl border border-border bg-surface p-5 shadow-[0_30px_100px_-40px_rgba(255,106,26,0.5)] sm:p-6">
       <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-text"><span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-white"><Sparkles size={16} /></span>Super Agente</span>
         <span className="rounded-full border border-border px-2.5 py-1 text-[11px] text-text-muted">Conversación de ejemplo</span>
@@ -72,7 +72,7 @@ function Tarjeta({ p }: { p: (typeof PUESTOS)[number] }) {
   const Icono = p.icono
   return (
     <div onMouseMove={alMover} data-rev className={`group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-accent/60 ${'grande' in p && p.grande ? 'sm:col-span-2 lg:col-span-1 lg:row-span-1' : ''}`}>
-      <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: 'radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(99,102,241,.18), transparent 70%)' }} />
+      <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: 'radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(255,106,26,.18), transparent 70%)' }} />
       <div className="relative">
         <div className="flex items-start justify-between gap-2">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent"><Icono size={20} /></span>

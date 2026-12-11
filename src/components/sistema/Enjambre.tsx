@@ -19,7 +19,7 @@ export default function Enjambre({ palabras, className = '' }: { palabras: strin
     let w = 0, h = 0, dpr = 1, raf = 0, visible = true, indice = -1
     let particulas: P[] = []
     const mouse = { x: -9999, y: -9999 }
-    let colorTexto = '#e6e8ee', colorAcento = '#818cf8'
+    let colorTexto = '#e6e8ee', colorAcento = '#ff8a45'
 
     const leerColores = () => {
       const cs = getComputedStyle(document.body)

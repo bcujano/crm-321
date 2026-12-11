@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { PUESTOS, RejillaPuestos } from './SuperAgente'
 import Puntos from './Puntos'
 
-const VIVOS = ['#8b5cf6', '#38bdf8', '#34d399', '#fbbf24', '#fb7185', '#22d3ee', '#a78bfa', '#f472b6', '#4ade80']
+const VIVOS = ['#ff6a1a', '#ff8a45', '#34d399', '#fbbf24', '#ff5a3c', '#ffb020', '#ffab72', '#ea580c', '#4ade80']
 
 export default function GaleriaGerentes() {
   const raiz = useRef<HTMLDivElement>(null)
@@ -39,7 +39,7 @@ export default function GaleriaGerentes() {
 
   return (
     <div ref={raiz} className="relative h-screen min-h-[600px] overflow-hidden bg-surface">
-      <Puntos color="#a78bfa" densidad={0.7} />
+      <Puntos color="#ffab72" densidad={0.7} />
       <div className="relative flex h-full flex-col justify-center">
         <div className="mx-auto w-full max-w-6xl px-5">
           <p className="eyebrow">Tu equipo de gerentes de IA</p>

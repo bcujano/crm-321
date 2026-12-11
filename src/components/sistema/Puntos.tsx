@@ -4,7 +4,7 @@
 // Se pausa fuera de pantalla y, si el equipo pide «reducir movimiento», se dibuja quieto.
 import { useEffect, useRef } from 'react'
 
-export default function Puntos({ color = '#818cf8', densidad = 1, lineas = true, className = '' }: { color?: string; densidad?: number; lineas?: boolean; className?: string }) {
+export default function Puntos({ color = '#ff8a45', densidad = 1, lineas = true, className = '' }: { color?: string; densidad?: number; lineas?: boolean; className?: string }) {
   const caja = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
 

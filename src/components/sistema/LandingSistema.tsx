@@ -5,6 +5,7 @@
 // Escenas fijas con scroll (Recorrido y Galería de gerentes), puntos flotantes en cada sección y gráficos en movimiento. GSAP + Lenis a demanda;
 // con «reducir movimiento» todo queda quieto y legible. Lo que se muestra del sistema son DATOS DE EJEMPLO rotulados; nada de cifras ni testimonios inventados.
 import { useEffect, useRef, useState } from 'react'
+import { NumeroPuntos } from '@/components/NumeroPuntos'
 import Link from 'next/link'
 import { ArrowRight, Check, Database, FileSearch, KeyRound, MapPinned, MessageCircle, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react'
 import Enjambre from './Enjambre'
@@ -25,7 +26,7 @@ const SECCIONES = [['porque', 'Por qué'], ['recorrido', 'Cómo trabaja'], ['ger
 const PALABRAS = ['vende.', 'ordena.', 'cierra.']
 const PALABRAS_CIERRE = ['empieza.']
 const CINTA = ['Super Agente', 'Gerentes de IA', 'Municipio', 'Fábrica de contenido', 'Radar de referentes', 'Medidor de viralidad', 'Embudo de ventas', 'Index de mercado', 'Avalúos y ACM', 'Obras', 'WhatsApp 24/7']
-const CIFRAS = [['9', 'puestos de IA que trabajan para ti', '#8b5cf6'], ['6', 'módulos: de las ventas a la obra', '#38bdf8'], ['5', 'proveedores de IA con tus propias llaves', '#34d399'], ['0%', 'de recargo sobre el costo de tu IA', '#fbbf24']] as const
+const CIFRAS = [['9', 'puestos de IA que trabajan para ti', '#ff6a1a'], ['6', 'módulos: de las ventas a la obra', '#ff8a45'], ['5', 'proveedores de IA con tus propias llaves', '#34d399'], ['0%', 'de recargo sobre el costo de tu IA', '#fbbf24']] as const
 
 const PREGUNTAS = [
   { p: '¿En qué se diferencia de un CRM normal?', r: 'Un CRM guarda tus datos y te deja trabajar. Aquí además hay gerentes de IA que consultan esos datos, te dicen a quién atender primero y ejecutan acciones (mover un lead, anotar, programar un seguimiento) dejando todo registrado. Y trae lo que ningún otro sistema inmobiliario junta: información del municipio y una fábrica de contenido con radar de referentes y medidor de viralidad.' },
@@ -125,7 +126,7 @@ export default function LandingSistema() {
 
   return (
     <div ref={raiz} className="relative min-h-screen bg-surface-alt text-text">
-      <div className="fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent"><div ref={barra} className="h-full origin-left scale-x-0 bg-gradient-to-r from-violet-500 via-sky-400 to-emerald-400" /></div>
+      <div className="fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent"><div ref={barra} className="h-full origin-left scale-x-0 bg-gradient-to-r from-orange-500 via-orange-400 to-emerald-400" /></div>
 
       {/* Menú: píldora flotante */}
       <header className="fixed inset-x-0 top-3 z-40 px-3">
@@ -140,10 +141,10 @@ export default function LandingSistema() {
 
       {/* Portada */}
       <section id="inicio" className="relative overflow-hidden pt-24">
-        <Puntos color="#818cf8" densidad={0.9} />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(139,92,246,0.28),transparent_70%)]" />
-        <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl [animation:flota_9s_ease-in-out_infinite]" />
-        <div className="pointer-events-none absolute -right-20 top-72 h-80 w-80 rounded-full bg-pink-400/15 blur-3xl [animation:flota_11s_ease-in-out_infinite]" />
+        <Puntos color="#ff8a45" densidad={0.9} />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(255,106,26,0.28),transparent_70%)]" />
+        <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-orange-400/20 blur-3xl [animation:flota_9s_ease-in-out_infinite]" />
+        <div className="pointer-events-none absolute -right-20 top-72 h-80 w-80 rounded-full bg-orange-400/15 blur-3xl [animation:flota_11s_ease-in-out_infinite]" />
         <div className="relative mx-auto max-w-6xl px-5">
           <Enjambre palabras={PALABRAS} className="h-[220px] w-full sm:h-[300px]" />
           <div className="mt-6 grid gap-8 border-t border-border pt-10 lg:grid-cols-2 lg:gap-16">
@@ -159,7 +160,7 @@ export default function LandingSistema() {
                 <Link href="/registro?plan=FREE" className="btn btn-primario !min-h-12 !rounded-full !px-7 !text-base">Crear mi demo gratis <ArrowRight size={16} /></Link>
                 <Link href="/demo" className="btn btn-borde !min-h-12 !rounded-full !px-7 !text-base">Explorar el demo en vivo</Link>
               </div>
-              <p className="mt-3 text-sm italic text-text-muted">Sin tarjeta. Sin llamadas. Lo pruebas hoy.</p>
+              <p className="mt-3 text-sm text-text-muted"><b className="text-base text-text">CRM con IA desde $19,90 al mes.</b> Demo gratis, sin tarjeta. Lo pruebas hoy.</p>
               <ul className="mt-6 flex flex-wrap gap-2 text-xs">
                 {['Demo gratis, sin vencimiento', 'La IA corre con tus propias llaves', 'Tus datos son tuyos y exportables'].map((c) => <li key={c} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-text"><i className="h-1.5 w-1.5 rounded-full bg-accent" />{c}</li>)}
               </ul>
@@ -182,9 +183,9 @@ export default function LandingSistema() {
       {/* Cifras del producto (hechos, no promesas) */}
       <section className="mx-auto max-w-6xl px-5 py-16">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CIFRAS.map(([n, t, c]) => (
+          {CIFRAS.map(([n, t, c], i) => (
             <div key={t} data-rev className="rounded-3xl border p-6 text-center" style={{ borderColor: c + '55', background: `linear-gradient(160deg, ${c}22, transparent 65%)` }}>
-              <b className="font-display text-5xl" style={{ color: c }} data-cuenta={parseInt(n)} data-sufijo={n.endsWith('%') ? '%' : ''}>0</b>
+              <NumeroPuntos texto={n} color={c} punto={6} retraso={i * 120} />
               <p className="mt-2 text-sm text-text-muted">{t}</p>
             </div>
           ))}
@@ -196,8 +197,8 @@ export default function LandingSistema() {
         <Titulo ojo="El problema de siempre" sub="Tus clientes están repartidos entre chats, hojas de Excel y la memoria de cada asesor. Un CRM común solo te da un lugar donde anotar todo eso. Alguien todavía tiene que mirar, decidir y hacer.">Un CRM guarda datos. <Acento>Este los trabaja.</Acento></Titulo>
         <div className="mt-14 grid gap-4 md:grid-cols-3">
           {[
-            ['Antes', 'Revisas a mano quién se enfrió, quién no tiene seguimiento y qué cita viene. Si no miras, se pierde.', 'text-text-muted', '#fb7185'],
-            ['Con tus gerentes IA', 'Cada mañana ya sabes a quién llamar primero y por qué. Los seguimientos vencidos y las citas sin preparar te los muestran antes de que duelan.', 'text-accent', '#8b5cf6'],
+            ['Antes', 'Revisas a mano quién se enfrió, quién no tiene seguimiento y qué cita viene. Si no miras, se pierde.', 'text-text-muted', '#ff5a3c'],
+            ['Con tus gerentes IA', 'Cada mañana ya sabes a quién llamar primero y por qué. Los seguimientos vencidos y las citas sin preparar te los muestran antes de que duelan.', 'text-accent', '#ff6a1a'],
             ['Y mientras tanto', 'Ejecutan lo repetitivo: mueven etapas con señales claras, anotan, programan mensajes. Todo queda en el historial del cliente.', 'text-text', '#34d399'],
           ].map(([t, x, c, col]) => (
             <div key={t} data-rev className="rounded-3xl border p-7" style={{ borderColor: col + '44', background: `linear-gradient(160deg, ${col}1c, transparent 60%)` }}><p className={`text-xs font-semibold uppercase tracking-wider ${c}`}>{t}</p><p className="mt-3 leading-relaxed text-text">{x}</p></div>
@@ -210,8 +211,8 @@ export default function LandingSistema() {
 
       {/* Gerentes IA */}
       <section id="gerentes" className="relative scroll-mt-20 overflow-hidden bg-surface py-24">
-        <Puntos color="#a78bfa" densidad={0.6} />
-        <div data-paralaje className="pointer-events-none absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-violet-500/15 blur-3xl" />
+        <Puntos color="#ffab72" densidad={0.6} />
+        <div data-paralaje className="pointer-events-none absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-orange-500/15 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-5">
           <Titulo ojo="Lo que nadie te da en un CRM" sub="Un Super Agente que conoce toda tu empresa y gerentes por área que consultan tus datos reales, ejecutan acciones dentro de límites claros y te escalan lo que se sale de rango. Es como sumar un equipo de gerentes que no duerme.">Un <Acento>equipo de gerentes de IA</Acento> trabajando para ti</Titulo>
           <div className="mt-14 grid items-center gap-10 lg:grid-cols-2">
@@ -237,23 +238,23 @@ export default function LandingSistema() {
 
       {/* Ventajas */}
       <section id="ventaja" className="relative overflow-hidden border-y border-border bg-surface py-24">
-        <Puntos color="#38bdf8" densidad={0.5} lineas={false} />
+        <Puntos color="#ff8a45" densidad={0.5} lineas={false} />
         <div className="relative mx-auto max-w-6xl px-5">
           <Titulo ojo="Ventajas injustas" sub="Esto nació dentro de una inmobiliaria real que lo usa todos los días para vender. No es una plantilla: es el sistema con el que trabajamos.">Lo que tu competencia <Acento>no tiene a la mano</Acento></Titulo>
           <div className="mt-14 grid gap-4 md:grid-cols-12">
-            <Loseta color="#8b5cf6" className="md:col-span-7" icono={Sparkles} titulo="Gerentes con reglas, no un chat suelto" plan="Básico">
+            <Loseta color="#ff6a1a" className="md:col-span-7" icono={Sparkles} titulo="Gerentes con reglas, no un chat suelto" plan="Básico">
               <p>El gerente consulta tus datos, ejecuta la acción permitida y lo anota. Lo que se sale de rango no lo hace solo: te lo escala.</p>
               <ol className="mt-4 grid gap-2 sm:grid-cols-4">{['Consulta tus datos', 'Decide con reglas', 'Ejecuta y anota', 'Te escala lo dudoso'].map((s, i) => <li key={s} className="rounded-xl border border-border bg-surface-alt px-3 py-2.5 text-xs text-text"><b className="mr-1 text-accent">{i + 1}</b>{s}</li>)}</ol>
             </Loseta>
-            <Loseta color="#38bdf8" className="md:col-span-5" icono={TrendingUp} titulo="Inteligencia de mercado propia" plan="Pro">
+            <Loseta color="#ff8a45" className="md:col-span-5" icono={TrendingUp} titulo="Inteligencia de mercado propia" plan="Pro">
               <p>Estudio de mercado, comparables, simulador de inversión y el Index de mercado en el mismo sistema donde llevas tus clientes.</p>
-              <svg viewBox="0 0 240 64" className="mt-4 h-16 w-full" aria-hidden><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#38bdf8" stopOpacity=".4" /><stop offset="1" stopColor="#38bdf8" stopOpacity="0" /></linearGradient></defs><path d="M0 48 L30 42 L60 46 L90 30 L120 34 L150 20 L180 24 L210 10 L240 14 L240 64 L0 64Z" fill="url(#g)" /><path d="M0 48 L30 42 L60 46 L90 30 L120 34 L150 20 L180 24 L210 10 L240 14" fill="none" stroke="#38bdf8" strokeWidth="2" strokeDasharray="400" style={{ animation: 'trazo 4s ease-in-out infinite' }} /></svg>
+              <svg viewBox="0 0 240 64" className="mt-4 h-16 w-full" aria-hidden><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff8a45" stopOpacity=".4" /><stop offset="1" stopColor="#ff8a45" stopOpacity="0" /></linearGradient></defs><path d="M0 48 L30 42 L60 46 L90 30 L120 34 L150 20 L180 24 L210 10 L240 14 L240 64 L0 64Z" fill="url(#g)" /><path d="M0 48 L30 42 L60 46 L90 30 L120 34 L150 20 L180 24 L210 10 L240 14" fill="none" stroke="#ff8a45" strokeWidth="2" strokeDasharray="400" style={{ animation: 'trazo 4s ease-in-out infinite' }} /></svg>
               <p className="text-[11px]">Ilustración, no es un dato real.</p>
             </Loseta>
             <Loseta color="#fbbf24" className="md:col-span-4" icono={FileSearch} titulo="Avalúos y ACM con sustento" plan="Pro"><p>Avalúos con comparables y lectura de fotos, y estudio de mercado listo para mostrarle al cliente.</p></Loseta>
             <Loseta color="#34d399" className="md:col-span-4" icono={MapPinned} titulo="Obras y operación al día" plan="Pro"><p>Avance, pagos y desviaciones de cada obra, con su gerente de obras que te avisa lo que se atrasa.</p></Loseta>
-            <Loseta color="#fb7185" className="md:col-span-4" icono={MessageCircle} titulo="Un agente de WhatsApp que no se rinde" plan="Leyenda"><p>Atiende, califica y agenda 24/7 con tu propio número, y hace seguimiento hasta que el cliente decide. Lo que no resuelve, lo pasa a una persona.</p></Loseta>
-            <Loseta color="#f472b6" className="md:col-span-12" icono={KeyRound} titulo="Tus llaves, tu costo, tu control" plan="Todos">
+            <Loseta color="#ff5a3c" className="md:col-span-4" icono={MessageCircle} titulo="Un agente de WhatsApp que no se rinde" plan="Leyenda"><p>Atiende, califica y agenda 24/7 con tu propio número, y hace seguimiento hasta que el cliente decide. Lo que no resuelve, lo pasa a una persona.</p></Loseta>
+            <Loseta color="#ea580c" className="md:col-span-12" icono={KeyRound} titulo="Tus llaves, tu costo, tu control" plan="Todos">
               <p>La IA corre con tus propias llaves de OpenAI, Anthropic o Google. Pagas el uso directo a ellos, sin recargo. Tus llaves se guardan cifradas y las quitas cuando quieras.</p>
               <ul className="mt-3 flex flex-wrap gap-2 text-xs">{['OpenAI', 'Anthropic', 'Google', 'ElevenLabs', 'Groq'].map((p) => <li key={p} className="rounded-full border border-border bg-surface-alt px-2.5 py-1 text-text">{p}</li>)}</ul>
             </Loseta>
@@ -292,8 +293,8 @@ export default function LandingSistema() {
 
       {/* Cierre */}
       <section className="relative overflow-hidden border-t border-border pb-32 pt-24 sm:pb-24">
-        <Puntos color="#818cf8" densidad={0.9} />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-96 bg-[radial-gradient(60%_80%_at_50%_100%,rgba(139,92,246,0.3),transparent_70%)]" />
+        <Puntos color="#ff8a45" densidad={0.9} />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-96 bg-[radial-gradient(60%_80%_at_50%_100%,rgba(255,106,26,0.3),transparent_70%)]" />
         <div className="relative mx-auto max-w-4xl px-5 text-center">
           <Enjambre palabras={PALABRAS_CIERRE} className="mx-auto h-[150px] w-full max-w-xl sm:h-[200px]" />
           <h2 data-rev className="mt-6 font-display text-3xl text-text sm:text-5xl">Tu primer gerente de IA te espera <Acento>en dos minutos</Acento></h2>

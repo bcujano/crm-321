@@ -12,11 +12,11 @@ function MapaMunicipio() {
     <div className="relative overflow-hidden rounded-3xl border border-border bg-surface p-5">
       <span className="absolute right-4 top-3 rounded-full border border-border px-2.5 py-0.5 text-[11px] text-text-muted">Ejemplo ilustrativo</span>
       <svg viewBox="0 0 300 130" className="mt-6 w-full" aria-hidden>
-        <defs><linearGradient id="barrido" x1="0" x2="1"><stop offset="0" stopColor="#22d3ee" stopOpacity="0" /><stop offset="1" stopColor="#22d3ee" stopOpacity=".55" /></linearGradient></defs>
+        <defs><linearGradient id="barrido" x1="0" x2="1"><stop offset="0" stopColor="#ffb020" stopOpacity="0" /><stop offset="1" stopColor="#ffb020" stopOpacity=".55" /></linearGradient></defs>
         {LOTES.map(([x, y, w, h], i) => (
           <rect key={i} x={x} y={y} width={w} height={h} rx="5" className="fill-accent/10 stroke-border" strokeWidth="1" style={{ animation: `lote 7s ${i * 0.9}s infinite` }} />
         ))}
-        {[[45, 40], [118, 33], [195, 50], [265, 60]].map(([x, y], i) => (<g key={i}><circle cx={x} cy={y} r="4" fill="#22d3ee" /><circle cx={x} cy={y} r="4" fill="none" stroke="#22d3ee" style={{ transformOrigin: `${x}px ${y}px`, animation: `pulso 2.4s ${i * 0.6}s infinite` }} /></g>))}
+        {[[45, 40], [118, 33], [195, 50], [265, 60]].map(([x, y], i) => (<g key={i}><circle cx={x} cy={y} r="4" fill="#ffb020" /><circle cx={x} cy={y} r="4" fill="none" stroke="#ffb020" style={{ transformOrigin: `${x}px ${y}px`, animation: `pulso 2.4s ${i * 0.6}s infinite` }} /></g>))}
         <rect x="0" y="0" width="40" height="130" fill="url(#barrido)" style={{ animation: 'barrer 5s linear infinite' }} />
       </svg>
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
@@ -32,7 +32,7 @@ function Medidor() {
       <svg viewBox="0 0 120 70" className="mx-auto w-full max-w-[150px]" aria-hidden>
         <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="currentColor" className="text-border" strokeWidth="9" strokeLinecap="round" />
         <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="url(#gv)" strokeWidth="9" strokeLinecap="round" strokeDasharray="157" style={{ animation: 'medir 5s ease-in-out infinite' }} />
-        <defs><linearGradient id="gv" x1="0" x2="1"><stop offset="0" stopColor="#34d399" /><stop offset=".6" stopColor="#fbbf24" /><stop offset="1" stopColor="#fb7185" /></linearGradient></defs>
+        <defs><linearGradient id="gv" x1="0" x2="1"><stop offset="0" stopColor="#34d399" /><stop offset=".6" stopColor="#fbbf24" /><stop offset="1" stopColor="#ff5a3c" /></linearGradient></defs>
         <g style={{ transformOrigin: '60px 62px', animation: 'aguja 5s ease-in-out infinite' }}><line x1="60" y1="62" x2="60" y2="22" stroke="currentColor" className="text-text" strokeWidth="2.5" strokeLinecap="round" /><circle cx="60" cy="62" r="4" className="fill-text" /></g>
       </svg>
       <p className="text-xs font-semibold text-text">Medidor de viralidad</p><p className="text-[11px] text-text-muted">Puntaje antes de publicar</p>
@@ -45,8 +45,8 @@ function Radar() {
     <div className="rounded-2xl border border-border bg-surface-alt p-4 text-center">
       <div className="relative mx-auto h-[100px] w-[100px] overflow-hidden rounded-full border border-border">
         {[34, 66].map((p) => <i key={p} className="absolute rounded-full border border-border" style={{ inset: `${(100 - p) / 2}%` }} />)}
-        <div className="absolute inset-0" style={{ background: 'conic-gradient(from 0deg, rgba(244,114,182,.55), transparent 28%)', animation: 'giro 3.2s linear infinite' }} />
-        {[[30, 28], [66, 40], [48, 70], [72, 68]].map(([x, y], i) => <i key={i} className="absolute h-2 w-2 rounded-full bg-pink-400" style={{ left: `${x}%`, top: `${y}%`, animation: `pulso 2.4s ${i * 0.5}s infinite` }} />)}
+        <div className="absolute inset-0" style={{ background: 'conic-gradient(from 0deg, rgba(255,138,69,.55), transparent 28%)', animation: 'giro 3.2s linear infinite' }} />
+        {[[30, 28], [66, 40], [48, 70], [72, 68]].map(([x, y], i) => <i key={i} className="absolute h-2 w-2 rounded-full bg-orange-400" style={{ left: `${x}%`, top: `${y}%`, animation: `pulso 2.4s ${i * 0.5}s infinite` }} />)}
       </div>
       <p className="mt-2 text-xs font-semibold text-text">Radar de referentes</p><p className="text-[11px] text-text-muted">Quién publica qué y qué funciona</p>
     </div>
@@ -57,7 +57,7 @@ function Fabrica() {
   return (
     <div className="rounded-2xl border border-border bg-surface-alt p-4">
       <div className="space-y-2">
-        {[['Reel', '#8b5cf6', 82], ['Carrusel', '#38bdf8', 56], ['Anuncio', '#fbbf24', 34]].map(([t, c, w], i) => (
+        {[['Reel', '#ff6a1a', 82], ['Carrusel', '#ff8a45', 56], ['Anuncio', '#fbbf24', 34]].map(([t, c, w], i) => (
           <div key={t as string} className="flex items-center gap-2 text-xs"><span className="w-16 text-left text-text">{t}</span><span className="h-2 flex-1 overflow-hidden rounded-full bg-border"><i className="block h-full rounded-full" style={{ width: `${w}%`, background: c as string, animation: `llenar 4s ${i * 0.5}s ease-in-out infinite` }} /></span></div>
         ))}
       </div>
@@ -86,12 +86,12 @@ function Panel({ color, ojo, icono: I, titulo, texto, lista, children }: { color
 export default function SoloAqui() {
   return (
     <div className="relative">
-      <Puntos color="#22d3ee" densidad={0.6} />
+      <Puntos color="#ffb020" densidad={0.6} />
       <div className="relative space-y-6">
-        <Panel color="#22d3ee" ojo="Solo aquí · Municipio" icono={MapPin} titulo="Sabes qué se puede construir antes de ofertar"
+        <Panel color="#ffb020" ojo="Solo aquí · Municipio" icono={MapPin} titulo="Sabes qué se puede construir antes de ofertar"
           texto="Ningún otro sistema inmobiliario te da, dentro del mismo CRM, los datos oficiales del Municipio de Quito: catastro, valor del suelo y normas. Pasas de un lead a un lote viable sin cambiar de herramienta ni pedir un informe aparte."
           lista={['Consulta de predio (datos oficiales del Municipio de Quito)', 'Oportunidades de lotes sobre el catastro', 'Valor del suelo con la variación oficial', 'Factibilidad: qué permite construir la ordenanza']}><MapaMunicipio /></Panel>
-        <Panel color="#f472b6" ojo="Solo aquí · Marketing" icono={Sparkles} titulo="Una fábrica de contenido que sabe qué se hace viral"
+        <Panel color="#ea580c" ojo="Solo aquí · Marketing" icono={Sparkles} titulo="Una fábrica de contenido que sabe qué se hace viral"
           texto="Ningún otro sistema ofrece, junto a tu CRM, una fábrica de contenido, un radar de referentes y un medidor de viralidad. Creas, comparas y publicas con datos, no con corazonadas."
           lista={['Fábrica de contenido: reels, carruseles y anuncios', 'Radar de referentes: qué publican los que mejor lo hacen', 'Medidor de viralidad: un puntaje antes de publicar', 'Gerentes de Marketing y Publicidad que te dicen qué escalar']}>
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3"><Fabrica /><Radar /><Medidor /></div>

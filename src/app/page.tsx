@@ -416,7 +416,7 @@ export default function DashboardPage() {
           value={activeLeads.length.toString()}
           subtitle={`${hotCount} calientes`}
           icon={Users}
-          color="#6366f1"
+          color="#ff6a1a"
         />
         <MetricCard
           label="Pipeline"

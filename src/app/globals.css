@@ -11,7 +11,7 @@
   --color-border: #e5e7eb;
   --color-text: #1f2937;
   --color-text-muted: #6b7280;
-  --color-nuevo: #6366f1;
+  --color-nuevo: #ff6a1a;
   --color-contactado: #8b5cf6;
   --color-calificado: #0ea5e9;
   --color-cotizado: #f59e0b;
@@ -159,7 +159,7 @@ body.pipeline-arrastrando * { cursor: grabbing !important; }
 @keyframes giro { to { transform: rotate(360deg); } }
 @keyframes pulso { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
 @keyframes barrer { from { transform: translateX(-40px); } to { transform: translateX(300px); } }
-@keyframes lote { 0%, 70%, 100% { fill: rgba(99,102,241,.10); } 80% { fill: rgba(34,211,238,.45); } }
+@keyframes lote { 0%, 70%, 100% { fill: rgba(255,106,26,.10); } 80% { fill: rgba(34,211,238,.45); } }
 @keyframes llenar { 0%, 100% { transform: scaleX(.25); transform-origin: left; } 50% { transform: scaleX(1); transform-origin: left; } }
 @keyframes aguja { 0%, 100% { transform: rotate(-80deg); } 50% { transform: rotate(52deg); } }
 @keyframes medir { 0%, 100% { stroke-dashoffset: 150; } 50% { stroke-dashoffset: 28; } }

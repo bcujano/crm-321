@@ -209,7 +209,7 @@ interface Asistencia {
 // ============================================================
 
 const ESTADO_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  planificacion: { label: 'Planificación', color: '#6366f1', bg: '#eef2ff' },
+  planificacion: { label: 'Planificación', color: '#ff6a1a', bg: '#fff4ec' },
   en_curso: { label: 'En Curso', color: '#0891b2', bg: '#ecfeff' },
   pausada: { label: 'Pausada', color: '#f59e0b', bg: '#fffbeb' },
   completada: { label: 'Completada', color: '#22c55e', bg: '#f0fdf4' },
@@ -224,7 +224,7 @@ const FASE_ESTADO_CONFIG: Record<string, { label: string; icon: React.ElementTyp
 }
 
 const TIPO_CONFIG: Record<string, { label: string; icon: React.ElementType; color: string }> = {
-  nota: { label: 'Nota', icon: FileText, color: '#6366f1' },
+  nota: { label: 'Nota', icon: FileText, color: '#ff6a1a' },
   foto: { label: 'Foto', icon: Camera, color: '#06b6d4' },
   avance: { label: 'Avance', icon: TrendingUp, color: '#22c55e' },
   problema: { label: 'Problema', icon: AlertOctagon, color: '#ef4444' },

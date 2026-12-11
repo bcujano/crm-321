@@ -11,7 +11,7 @@ import { lecturaAgenda } from '@/lib/lecturas'
 
 const TIPO_CONFIG: Record<string, { label: string; icon: typeof Video; color: string }> = {
   presencial: { label: 'Presencial', icon: MapPin, color: '#10b981' },
-  videollamada: { label: 'Videollamada', icon: Video, color: '#6366f1' },
+  videollamada: { label: 'Videollamada', icon: Video, color: '#ff6a1a' },
   telefono: { label: 'Teléfono', icon: Phone, color: '#f59e0b' },
 }
 

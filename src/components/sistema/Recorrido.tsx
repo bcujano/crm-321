@@ -37,7 +37,7 @@ export default function Recorrido() {
         gsap.set(q('[data-lead]'), { x: 160, opacity: 0 }); gsap.set(qa('[data-tag]'), { scale: 0.6, opacity: 0 }); gsap.set(q('[data-toast]'), { y: -30, opacity: 0 }); gsap.set(q('[data-burbuja]'), { y: 20, opacity: 0 })
         const tl = gsap.timeline({ defaults: { ease: 'power2.out' }, scrollTrigger: { trigger: el, start: 'top top', end: '+=3600', pin: true, scrub: 0.9, anticipatePin: 1 } })
         const cap = (i: number, t: number) => { tl.to(qa('[data-cap]')[i], { opacity: 1, y: 0, duration: 0.25 }, t); if (i < 3) tl.to(qa('[data-cap]')[i], { opacity: 0, y: -30, duration: 0.2 }, t + 0.8) }
-        const punto = (i: number, t: number) => tl.to(qa('[data-punto]')[i], { scale: 1.5, backgroundColor: '#6366f1', duration: 0.2 }, t)
+        const punto = (i: number, t: number) => tl.to(qa('[data-punto]')[i], { scale: 1.5, backgroundColor: '#ff6a1a', duration: 0.2 }, t)
         // 1 · entra el lead
         cap(0, 0); punto(0, 0)
         tl.to(q('[data-lead]'), { x: 0, opacity: 1, duration: 0.5 }, 0.1)
@@ -73,7 +73,7 @@ export default function Recorrido() {
 
   return (
     <div ref={raiz} className="relative h-screen min-h-[640px] overflow-hidden bg-surface-alt">
-      <Puntos color="#6366f1" densidad={0.8} />
+      <Puntos color="#ff6a1a" densidad={0.8} />
       <div className="relative mx-auto grid h-full max-w-6xl items-center gap-8 px-5 pt-16 lg:grid-cols-[1fr_1.1fr] lg:pt-0">
         {/* Texto del capítulo */}
         <div className="relative h-[220px] lg:h-[340px]">
@@ -90,7 +90,7 @@ export default function Recorrido() {
 
         {/* Escenario */}
         <div className="relative h-[330px] sm:h-[420px]">
-          <div className="absolute inset-0 rounded-3xl border border-border bg-surface shadow-[0_40px_120px_-50px_rgba(99,102,241,0.6)]" />
+          <div className="absolute inset-0 rounded-3xl border border-border bg-surface shadow-[0_40px_120px_-50px_rgba(255,106,26,0.6)]" />
           <span className="absolute right-4 top-3 z-10 rounded-full border border-border px-2.5 py-0.5 text-[11px] text-text-muted">Datos de ejemplo</span>
 
           <div data-capa="a" className="absolute inset-0 p-5 sm:p-7">
@@ -99,7 +99,7 @@ export default function Recorrido() {
               <p className="mt-3 rounded-xl bg-surface p-3 text-sm text-text"><MessageCircle size={13} className="mr-1 inline text-accent" />Hola, busco un terreno en Cumbayá para construir. Tengo unos $90.000.</p>
               <div className="mt-4 flex items-center gap-5">
                 <div className="relative h-24 w-24 shrink-0">
-                  <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="9" className="text-border" /><circle data-anillo cx="50" cy="50" r="42" fill="none" stroke="#6366f1" strokeWidth="9" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C} /></svg>
+                  <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="9" className="text-border" /><circle data-anillo cx="50" cy="50" r="42" fill="none" stroke="#ff6a1a" strokeWidth="9" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C} /></svg>
                   <span className="absolute inset-0 flex flex-col items-center justify-center"><b data-score className="text-2xl text-text">0</b><span className="text-[10px] text-text-muted">de 100</span></span>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs">{['Presupuesto: $90.000', 'Urgencia alta', 'Terreno en Cumbayá', 'Caliente'].map((t, i) => <span key={t} data-tag className={`rounded-full border px-2.5 py-1 ${i === 3 ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-border text-text'}`}>{t}</span>)}</div>

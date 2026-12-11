@@ -4,18 +4,18 @@
    (error, éxito, aviso). El oscuro se logra redefiniendo la paleta, sin tocar cada pantalla. Solo dentro de body.tema-crm. */
 
 body.tema-crm {
-  --acento: #4f46e5; --acento-claro: #6366f1;
-  --ac-50: #eef2ff;
-  --ac-100: #e0e7ff;
-  --ac-200: #c7d2fe;
-  --ac-300: #a5b4fc;
-  --ac-400: #818cf8;
-  --ac-500: #6366f1;
-  --ac-600: #4f46e5;
-  --ac-700: #4338ca;
-  --ac-800: #3730a3;
-  --ac-900: #312e81;
-  --ac-950: #1e1b4b;
+  --acento: #ea580c; --acento-claro: #ff6a1a;
+  --ac-50: #fff4ec;
+  --ac-100: #ffe6d3;
+  --ac-200: #ffcba6;
+  --ac-300: #ffab72;
+  --ac-400: #ff8a45;
+  --ac-500: #ff6a1a;
+  --ac-600: #ea580c;
+  --ac-700: #c2410c;
+  --ac-800: #9a3412;
+  --ac-900: #7c2d12;
+  --ac-950: #431407;
   --color-blue-50: var(--ac-50);
   --color-blue-100: var(--ac-100);
   --color-blue-200: var(--ac-200);
@@ -126,70 +126,82 @@ body.tema-crm {
   --color-rose-800: var(--ac-800);
   --color-rose-900: var(--ac-900);
   --color-rose-950: var(--ac-950);
-  --color-accent: #4f46e5; --color-accent-light: #6366f1;
-  --color-primary: #14151c; --color-primary-light: #1d2030;
+  --color-orange-50: var(--ac-50);
+  --color-orange-100: var(--ac-100);
+  --color-orange-200: var(--ac-200);
+  --color-orange-300: var(--ac-300);
+  --color-orange-400: var(--ac-400);
+  --color-orange-500: var(--ac-500);
+  --color-orange-600: var(--ac-600);
+  --color-orange-700: var(--ac-700);
+  --color-orange-800: var(--ac-800);
+  --color-orange-900: var(--ac-900);
+  --color-orange-950: var(--ac-950);
+  --color-accent: #ea580c; --color-accent-light: #ff6a1a;
+  --color-surface: #fffdf8; --color-surface-alt: #f2efe8; --color-border: #e6e1d6; --color-text: #17171a; --color-text-muted: #6b675b;
+  --color-primary: #17171a; --color-primary-light: #232328;
 }
 
 html.oscuro body.tema-crm {
   color-scheme: dark;
-  --color-surface: #12151b; --color-surface-alt: #0a0c10; --color-border: #232832; --color-text: #e6e8ee; --color-text-muted: #8a92a3;
-  --color-primary: #232938; --color-primary-light: #1b2029;
-  --color-accent: #6366f1; --color-accent-light: #818cf8; --acento: #6366f1; --acento-claro: #818cf8;
-  --color-gray-50: #161a22;
-  --color-gray-100: #1b2029;
-  --color-gray-200: #262c37;
-  --color-gray-300: #343b49;
-  --color-gray-400: #6b7385;
-  --color-gray-500: #8a92a3;
-  --color-gray-600: #a3abba;
-  --color-gray-700: #c3c9d6;
-  --color-gray-800: #dfe3ea;
-  --color-gray-900: #f1f3f7;
-  --color-gray-950: #f8f9fb;
-  --color-slate-50: #161a22;
-  --color-slate-100: #1b2029;
-  --color-slate-200: #262c37;
-  --color-slate-300: #343b49;
-  --color-slate-400: #6b7385;
-  --color-slate-500: #8a92a3;
-  --color-slate-600: #a3abba;
-  --color-slate-700: #c3c9d6;
-  --color-slate-800: #dfe3ea;
-  --color-slate-900: #f1f3f7;
-  --color-slate-950: #f8f9fb;
-  --color-zinc-50: #161a22;
-  --color-zinc-100: #1b2029;
-  --color-zinc-200: #262c37;
-  --color-zinc-300: #343b49;
-  --color-zinc-400: #6b7385;
-  --color-zinc-500: #8a92a3;
-  --color-zinc-600: #a3abba;
-  --color-zinc-700: #c3c9d6;
-  --color-zinc-800: #dfe3ea;
-  --color-zinc-900: #f1f3f7;
-  --color-zinc-950: #f8f9fb;
-  --color-neutral-50: #161a22;
-  --color-neutral-100: #1b2029;
-  --color-neutral-200: #262c37;
-  --color-neutral-300: #343b49;
-  --color-neutral-400: #6b7385;
-  --color-neutral-500: #8a92a3;
-  --color-neutral-600: #a3abba;
-  --color-neutral-700: #c3c9d6;
-  --color-neutral-800: #dfe3ea;
-  --color-neutral-900: #f1f3f7;
-  --color-neutral-950: #f8f9fb;
-  --color-stone-50: #161a22;
-  --color-stone-100: #1b2029;
-  --color-stone-200: #262c37;
-  --color-stone-300: #343b49;
-  --color-stone-400: #6b7385;
-  --color-stone-500: #8a92a3;
-  --color-stone-600: #a3abba;
-  --color-stone-700: #c3c9d6;
-  --color-stone-800: #dfe3ea;
-  --color-stone-900: #f1f3f7;
-  --color-stone-950: #f8f9fb;
+  --color-surface: #141417; --color-surface-alt: #0a0a0c; --color-border: #26262b; --color-text: #f5f2ec; --color-text-muted: #9a968c;
+  --color-primary: #26262b; --color-primary-light: #1c1c20;
+  --color-accent: #ea580c; --color-accent-light: #ff8a45; --acento: #ff6a1a; --acento-claro: #ff8a45;
+  --color-gray-50: #17171a;
+  --color-gray-100: #1c1c20;
+  --color-gray-200: #27272c;
+  --color-gray-300: #35353b;
+  --color-gray-400: #6e6b66;
+  --color-gray-500: #8d8a84;
+  --color-gray-600: #a8a59e;
+  --color-gray-700: #c8c5be;
+  --color-gray-800: #e3e0d9;
+  --color-gray-900: #f2efe8;
+  --color-gray-950: #f9f7f2;
+  --color-slate-50: #17171a;
+  --color-slate-100: #1c1c20;
+  --color-slate-200: #27272c;
+  --color-slate-300: #35353b;
+  --color-slate-400: #6e6b66;
+  --color-slate-500: #8d8a84;
+  --color-slate-600: #a8a59e;
+  --color-slate-700: #c8c5be;
+  --color-slate-800: #e3e0d9;
+  --color-slate-900: #f2efe8;
+  --color-slate-950: #f9f7f2;
+  --color-zinc-50: #17171a;
+  --color-zinc-100: #1c1c20;
+  --color-zinc-200: #27272c;
+  --color-zinc-300: #35353b;
+  --color-zinc-400: #6e6b66;
+  --color-zinc-500: #8d8a84;
+  --color-zinc-600: #a8a59e;
+  --color-zinc-700: #c8c5be;
+  --color-zinc-800: #e3e0d9;
+  --color-zinc-900: #f2efe8;
+  --color-zinc-950: #f9f7f2;
+  --color-neutral-50: #17171a;
+  --color-neutral-100: #1c1c20;
+  --color-neutral-200: #27272c;
+  --color-neutral-300: #35353b;
+  --color-neutral-400: #6e6b66;
+  --color-neutral-500: #8d8a84;
+  --color-neutral-600: #a8a59e;
+  --color-neutral-700: #c8c5be;
+  --color-neutral-800: #e3e0d9;
+  --color-neutral-900: #f2efe8;
+  --color-neutral-950: #f9f7f2;
+  --color-stone-50: #17171a;
+  --color-stone-100: #1c1c20;
+  --color-stone-200: #27272c;
+  --color-stone-300: #35353b;
+  --color-stone-400: #6e6b66;
+  --color-stone-500: #8d8a84;
+  --color-stone-600: #a8a59e;
+  --color-stone-700: #c8c5be;
+  --color-stone-800: #e3e0d9;
+  --color-stone-900: #f2efe8;
+  --color-stone-950: #f9f7f2;
   --color-red-50: rgba(239,68,68,0.1);
   --color-red-100: rgba(239,68,68,0.16);
   --color-red-200: rgba(239,68,68,0.28);
@@ -238,22 +250,14 @@ html.oscuro body.tema-crm {
   --color-yellow-800: #fef08a;
   --color-yellow-900: #fef08a;
   --color-yellow-950: #fef08a;
-  --color-orange-50: rgba(249,115,22,0.1);
-  --color-orange-100: rgba(249,115,22,0.16);
-  --color-orange-200: rgba(249,115,22,0.28);
-  --color-orange-300: rgba(249,115,22,0.4);
-  --color-orange-700: #fdba74;
-  --color-orange-800: #fed7aa;
-  --color-orange-900: #fed7aa;
-  --color-orange-950: #fed7aa;
-  --color-ac-50: rgba(99,102,241,0.1);
-  --color-ac-100: rgba(99,102,241,0.16);
-  --color-ac-200: rgba(99,102,241,0.28);
-  --color-ac-300: rgba(99,102,241,0.4);
-  --color-ac-700: #a5b4fc;
-  --color-ac-800: #c7d2fe;
-  --color-ac-900: #c7d2fe;
-  --color-ac-950: #c7d2fe;
+  --color-ac-50: rgba(255,106,26,0.1);
+  --color-ac-100: rgba(255,106,26,0.16);
+  --color-ac-200: rgba(255,106,26,0.28);
+  --color-ac-300: rgba(255,106,26,0.4);
+  --color-ac-700: #ffab72;
+  --color-ac-800: #ffcba6;
+  --color-ac-900: #ffcba6;
+  --color-ac-950: #ffcba6;
   --color-blue-50: var(--color-ac-50);
   --color-blue-100: var(--color-ac-100);
   --color-blue-200: var(--color-ac-200);
@@ -334,10 +338,23 @@ html.oscuro body.tema-crm {
   --color-rose-800: var(--color-ac-800);
   --color-rose-900: var(--color-ac-900);
   --color-rose-950: var(--color-ac-950);
+  --color-orange-50: var(--color-ac-50);
+  --color-orange-100: var(--color-ac-100);
+  --color-orange-200: var(--color-ac-200);
+  --color-orange-300: var(--color-ac-300);
+  --color-orange-700: var(--color-ac-700);
+  --color-orange-800: var(--color-ac-800);
+  --color-orange-900: var(--color-ac-900);
+  --color-orange-950: var(--color-ac-950);
 }
 
 /* Base común */
-body.tema-crm { background: var(--color-surface-alt); color: var(--color-text); }
+body.tema-crm { background-color: var(--color-surface-alt); color: var(--color-text); background-image: radial-gradient(var(--punto-fondo, rgba(23,23,26,.07)) 1px, transparent 1px); background-size: 22px 22px; }
+html.oscuro body.tema-crm { --punto-fondo: rgba(255,255,255,.06); }
+body.tema-crm .bg-white { background-color: var(--color-surface); }
+body.tema-crm { --font-display: var(--font-inter), 'Inter', system-ui, sans-serif; }
+body.tema-crm .font-display { font-weight: 700; letter-spacing: -0.025em; }
+body.tema-crm main .bg-white.border, body.tema-crm main .bg-surface.border { border-radius: 1.5rem; border-color: var(--color-border); }
 html.oscuro body.tema-crm .bg-white { background-color: var(--color-surface); }
 html.oscuro body.tema-crm :where(input, select, textarea) { background-color: var(--color-surface); color: var(--color-text); border-color: var(--color-border); }
 html.oscuro body.tema-crm :where(input, textarea)::placeholder { color: var(--color-text-muted); }
