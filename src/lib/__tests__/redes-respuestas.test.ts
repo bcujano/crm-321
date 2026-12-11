@@ -438,3 +438,17 @@ describe('revisión 2026-12-07 noche: RAZONA con límites de palabra reales', ()
     expect(r.texto).toContain('Cuéntame qué buscas')
   })
 })
+
+describe('revisión 2026-12-10: grupo ajeno y negativa del modelo', () => {
+  it('invitación a un grupo de WhatsApp de otra cuenta no se responde (Byron Cujano, IG DM)', () => {
+    const msg = '¡Hola! Muchas gracias por seguirme. Como agradecimiento he creado un grupo privado en WhatsApp para aprender sobre el mercado bursátil. Si te interesa, responde Sí.'
+    expect(noResponder(msg)).toBe('spam de promoción')
+    expect(noResponder('Quiero comprar un terreno')).toBe(null)
+  })
+  it('«No puedo responder a este mensaje como…» es razonamiento de la IA y no sale', () => {
+    const m = marca('321', 'P4', 'I4', { enlaces: ['wa.me/593963970078'] })
+    const r = filtrar('No puedo responder a este mensaje como Byron Cujano: no tengo datos sobre ese grupo.', m, '', 400, 'hola', true)
+    expect(r.quitado).toContain('razonamiento interno de la IA')
+    expect(r.texto).not.toMatch(/No puedo responder/)
+  })
+})

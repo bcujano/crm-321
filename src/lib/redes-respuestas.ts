@@ -114,6 +114,8 @@ const RECURSO_FRIO = /\b(aqu[ií] (tienes|te va|va)|te (dejo|paso|comparto|env[i
 // Y su saludo de bienvenida que le ofrece ayuda a la marca («¡Hola! ¿Cómo podemos ayudarte?», Byron Cujano, 2026-11-19): un cliente pide, no ofrece
 // Promoción de servicios propios de otra cuenta (caso 2026-12-09: psicoterapeuta que invita a escribirle TERAPIA). Distingue mayúsculas a propósito: la palabra clave va en mayúsculas.
 const PROMO_AJENA = /\bescr[ií]b(eme|enos|ime)\s+[A-ZÁÉÍÓÚÑ]{4,}\b|\b(te|les) cuento c[oó]mo trabajo\b|\bdoy (sesiones|clases|asesor[ií]as|consultas) (online|en l[ií]nea|virtuales)/
+// Invitación a un grupo de WhatsApp/Telegram de otra cuenta (caso Byron Cujano 2026-12-10: «grupo privado… mercado bursátil… responde Sí»)
+const GRUPO_AJENO = /\b(he|hemos) creado un (grupo|canal|comunidad)\b[^.?!]{0,60}\b(whatsapp|telegram)\b|\b(grupo|canal|comunidad) (privad[oa]|exclusiv[oa]|vip) (en|de) (whatsapp|telegram)\b|\bmercado burs[aá]til\b/i
 const AUTO_NEGOCIO =/(gracias por (tu|su) inter[eé]s|(en este momento|ahora mismo|por el momento|por ahora) no (podemos|puedo) (responder|atender|contestar)|(nos pondremos|me pondr[eé]) en contacto contigo|te (responderemos|contestaremos|atenderemos) (a la brevedad|pronto|en breve)|te (env[ií]o|paso|dejo|compartimos|enviamos) nuestr[ao]s (precios|tarifas|cat[aá]logo|men[uú])|(c[oó]mo|en qu[eé]) (te |le )?podemos (ayudar|servir)|gracias por comunicarte con nosotros)/i
 // En un privado, un saludo que trae algo más («Hola en la playa») es alguien que busca algo, no cortesía (caso 321, 2026-11-05)
 // Una risa («jaja», «jsjs», «xd») tampoco es un tema (caso Byron Cujano, 2026-11-15: «Jaja» → 4 frases de venta)
@@ -134,7 +136,7 @@ export function pideLaPalabra(entrante: string, publicacion: string): boolean {
 // La IA narra el encargo antes de responder («Canal: mensaje directo. El mensaje dice: "…". Respondo como asesor de 321, sin mencionar
 // "interno"…», 321, 2026-11-21): esas frases son su razonamiento, no la respuesta. También «Como esto es un chat privado, la respuesta
 // va directa…» y «Te paso el paso a paso que tienes en el mensaje» (Byron Cujano, 2026-11-23)
-const RAZONA = /^(el |este )?(mensaje|comentario) (solo|sólo|con|de|que) [^.?!:]{0,50}:|\b(sin vender|no hace falta derivar)\b|^como ya (est[aá]n|estamos|est[aá]s) en (el|este) chat|^(canal|mensaje|quien escribe|texto de la publicaci[oó]n|instrucci[oó]n(es)?)\s*:|^(el|este|su) (mensaje|comentario) (dice|es|pide|pregunta)\s*:|^respondo (como|en (tono|calidad)|sin|con (la voz|el tono))\b|\bsin (mencionar|decir) [«"“']?(por )?interno|\b(seg[uú]n|cumpliendo|siguiendo) (las|mis) (reglas|instrucciones)\b|^como (esto|este) es un (chat|mensaje|canal) (privado|directo)|\bla respuesta va (directa|dirigida)\b|\bsin pedir(te|le) que (busques|busque|vayas|vaya) (a |por )?otro canal|^te (paso|copio|repito|devuelvo) (el|lo) [^.?!]{0,40}que (tienes|est[aá]|viene) en (el|tu|su) mensaje/i
+const RAZONA = /^no (puedo|voy a|debo) (responder|contestar|respaldar|animar)\b|^(el |este )?(mensaje|comentario) (solo|sólo|con|de|que) [^.?!:]{0,50}:|\b(sin vender|no hace falta derivar)\b|^como ya (est[aá]n|estamos|est[aá]s) en (el|este) chat|^(canal|mensaje|quien escribe|texto de la publicaci[oó]n|instrucci[oó]n(es)?)\s*:|^(el|este|su) (mensaje|comentario) (dice|es|pide|pregunta)\s*:|^respondo (como|en (tono|calidad)|sin|con (la voz|el tono))\b|\bsin (mencionar|decir) [«"“']?(por )?interno|\b(seg[uú]n|cumpliendo|siguiendo) (las|mis) (reglas|instrucciones)\b|^como (esto|este) es un (chat|mensaje|canal) (privado|directo)|\bla respuesta va (directa|dirigida)\b|\bsin pedir(te|le) que (busques|busque|vayas|vaya) (a |por )?otro canal|^te (paso|copio|repito|devuelvo) (el|lo) [^.?!]{0,40}que (tienes|est[aá]|viene) en (el|tu|su) mensaje/i
 // Frase que presenta al agente como asistente de IA (aviso del primer contacto, lib/aviso-ia.ts)
 const PRESENTA_IA = /\basistente\b[^.?!]{0,80}(\bIA\b|inteligencia artificial)|(\bIA\b|inteligencia artificial)[^.?!]{0,60}\basistente\b/i
 const COLGADA =/[\s,;:]+(por|al?|del?|en|con|para|sin|sobre|y|e|o|u|que|si|el|la|los|las|un|una|unos|unas|mi|tu|su|nuestr[oa]s?|te|me|se|lo|le|nos)$/i
@@ -227,7 +229,7 @@ export function filtrarReferente(crudo: string, m: MarcaRedes, dueno = false): {
 
 /** Spam o mensaje automático de otra cuenta: no se responde por ningún camino (ni la voz de la marca ni el setter de 321). */
 export function noResponder(entrante: string): string | null {
-  if (SPAM.test(entrante) || PROMO_AJENA.test(entrante)) return 'spam de promoción'
+  if (SPAM.test(entrante) || PROMO_AJENA.test(entrante) || GRUPO_AJENO.test(entrante)) return 'spam de promoción'
   if (BOT_AJENO.test(entrante) || AUTO_NEGOCIO.test(entrante) || (RECURSO_FRIO.test(entrante) && /https?:\/\//i.test(entrante))) return 'mensaje automático de otra cuenta'
   return null
 }
