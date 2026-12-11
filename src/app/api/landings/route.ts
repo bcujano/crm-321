@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   const { data: met } = await db.from('landings_metricas').select('landing_id,vistas,clics,envios').gte('dia', desde)
   const m: Record<string, { vistas: number; clics: number; envios: number }> = {}
   for (const x of met || []) { const k = x.landing_id as string; (m[k] ||= { vistas: 0, clics: 0, envios: 0 }); m[k].vistas += x.vistas; m[k].clics += x.clics; m[k].envios += x.envios }
-  const fuentes = await listarFuentes()
+  const fuentes = await listarFuentes(db)
   return NextResponse.json({
     landings: (data || []).map((l) => ({ ...l, url: urlPublica(l.slug), metricas_30d: m[l.id] || { vistas: 0, clics: 0, envios: 0 } })),
     fuentes, marca: await getMarcaLanding(), es_admin: a.isAdmin,

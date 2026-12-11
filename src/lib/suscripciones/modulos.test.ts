@@ -57,7 +57,7 @@ describe('módulos por plan', () => {
     for (const m of ['POST', 'PUT', 'PATCH', 'DELETE']) for (const r of ['/api/mercado', '/api/municipio/predio', '/api/obras/1/ia', '/api/marketing/contenido']) expect(demoPermite(m, r), `${m} ${r}`).toBe(false)
   })
   it('modo demo: nunca sirve lecturas que usan cuentas o servicios de la plataforma', () => {
-    for (const r of ['/api/adsboom/metricas', '/api/ads-manager', '/api/post-pro/schedule', '/api/marketing/estudio', '/api/marketing/radar', '/api/marketing/redes', '/api/landings/abc', '/api/pagina', '/api/municipio/ubicar', '/api/retell/status']) expect(demoPermite('GET', r), r).toBe(false)
+    for (const r of ['/api/adsboom/metricas', '/api/ads-manager', '/api/post-pro/schedule', '/api/marketing/estudio', '/api/marketing/radar', '/api/marketing/redes', '/api/landings/abc', '/api/marketing/vectorial', '/api/pagina', '/api/municipio/ubicar', '/api/retell/status']) expect(demoPermite('GET', r), r).toBe(false)
   })
   it('modo demo: no aplica a lo común ni a lo interno de la plataforma', () => {
     expect(demoPermite('GET', '/api/leads')).toBe(false)

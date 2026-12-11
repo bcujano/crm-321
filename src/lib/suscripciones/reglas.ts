@@ -48,7 +48,7 @@ export function puedeUsarRuta(modulos: string[] | null | undefined, pathname: st
 /** Lecturas de módulos cerrados que NO se sirven en el demo porque llaman a cuentas, llaves o servicios de pago de la plataforma. */
 const DEMO_GET_BLOQUEADOS: RegExp[] = [
   /^\/api\/(adsboom|ads-manager|post-pro|pagina|retell|chatwoot|supervisor|comandante|seguimiento)(\/|$)/,
-  /^\/api\/marketing\/(descargar|estudio|redes|cuentas-ig|metricas-piezas|radar|semaforo)(\/|$)/,
+  /^\/api\/marketing\/(descargar|estudio|redes|cuentas-ig|metricas-piezas|radar|semaforo|vectorial)(\/|$)/,
   /^\/api\/landings\/[^/]+/,
   /^\/api\/municipio\/ubicar/,
 ]

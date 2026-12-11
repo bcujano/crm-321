@@ -13,8 +13,8 @@ const sinNulos = <T,>(xs: (T | null)[]): T[] => xs.filter((x): x is T => !!x)
 /** Una fuente de datos para crear una landing (Catálogo 321 o Propiedades), con lo que se traería de ahí. */
 export interface FuenteListada { tabla: 'catalogo_321' | 'properties'; id: string; titulo: string; tipo: TipoLanding; categoria: string; foto: string | null; precio: string | null; n_fotos: number; descripcion: boolean; ubicacion: string | null }
 
-export async function listarFuentes(): Promise<FuenteListada[]> {
-  const db = getServiceClient()
+/** Las fuentes de la EMPRESA de la sesión (su catálogo y sus propiedades): el cliente ya viene acotado a ella. */
+export async function listarFuentes(db: ReturnType<typeof getServiceClient>): Promise<FuenteListada[]> {
   const [c, p] = await Promise.all([
     db.from('catalogo_321').select('id,nombre,categoria,subcategoria,galeria,precio,precio_desde,precio_hasta,descripcion,descripcion_corta').eq('activo', true).order('orden'),
     db.from('properties').select('id,ref,titulo,tipo,ubicacion,sector,ciudad,galeria,estado,operacion,precio_venta,precio_alquiler,descripcion').order('created_at', { ascending: false }).limit(300),
