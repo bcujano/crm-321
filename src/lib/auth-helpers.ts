@@ -1,6 +1,6 @@
 import { getServiceClient } from '@/lib/supabase'
 import { bloqueadaPorPago, modulosDe, rutaSinCuenta } from '@/lib/suscripciones/cuenta'
-import { puedeUsarRuta } from '@/lib/suscripciones/reglas'
+import { demoPermite, puedeUsarRuta } from '@/lib/suscripciones/reglas'
 import { empresaActiva } from '@/lib/suscripciones/soporte'
 
 export interface Agent {
@@ -24,6 +24,8 @@ export interface Agent {
   cuenta_estado?: 'activa' | 'por_pagar' | 'suspendida' | 'cancelada'
   /** Módulos que incluye el plan de su empresa. null o ausente = sin límites (321 e instalaciones propias). Lo agrega /api/auth/me. */
   modulos?: string[] | null
+  /** Esta llamada se sirve en modo demo (lectura de un módulo que el plan no incluye): los handlers que gasten recursos de la plataforma deben negarse. */
+  demo?: boolean
   /** Solo el superadmin de la plataforma: trabaja dentro de esta empresa cliente (soporte); su empresa propia queda en `empresa_propia_id`. */
   viendo_empresa?: boolean
   empresa_propia_id?: string | null
@@ -56,15 +58,20 @@ export async function verifyAuth(request: Request): Promise<AuthContext | null> 
   // Empresa cliente suspendida o cancelada por falta de pago: solo ve su suscripción (lib/suscripciones/cuenta.ts).
   if (agent.role !== 'superadmin' && await bloqueadaPorPago(agent.empresa_id, new URL(request.url).pathname)) return null
 
+  let demoActivo = false
   // Módulos del plan: una empresa cliente solo llama a las rutas de los módulos que contrató (Pro abre Mercado y Operación, etc.).
   if (agent.role !== 'superadmin') {
     const ruta = new URL(request.url).pathname
-    if (!rutaSinCuenta(ruta) && !puedeUsarRuta(await modulosDe(agent.empresa_id), ruta)) return null
+    if (!rutaSinCuenta(ruta) && !puedeUsarRuta(await modulosDe(agent.empresa_id), ruta)) {
+      // Módulo cerrado: solo se dejan pasar las lecturas seguras del demo; cualquier otra cosa se corta aquí.
+      if (!demoPermite(request.method, ruta)) return null
+      demoActivo = true
+    }
   }
 
   // Soporte: el superadmin de la plataforma puede trabajar «como» una empresa cliente (cabecera x-empresa-activa; queda auditado).
   const enEmpresa = agent.role === 'superadmin' ? await empresaActiva(request, agent) : null
-  const yo = enEmpresa ? { ...agent, empresa_propia_id: agent.empresa_id, empresa_id: enEmpresa, viendo_empresa: true } : agent
+  const yo = enEmpresa ? { ...agent, empresa_propia_id: agent.empresa_id, empresa_id: enEmpresa, viendo_empresa: true } : demoActivo ? { ...agent, demo: true } : agent
 
   return {
     agent: yo as Agent,

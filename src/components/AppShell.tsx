@@ -9,8 +9,7 @@ import { Loader2 } from 'lucide-react'
 import { AgenteProvider, BarraAgente } from '@/components/agente/AgenteIntegrado'
 import { AvisoPago } from '@/components/suscripcion/AvisoPago'
 import { FranjaSoporte } from '@/components/suscripcion/FranjaSoporte'
-import VistaPrevia from '@/components/suscripcion/VistaPrevia'
-import { pantallaDe } from '@/lib/suscripciones/catalogo-modulos'
+import ModoDemo from '@/components/suscripcion/ModoDemo'
 import { moduloDeRuta, planQueIncluye, puedeUsarRuta, ETIQUETA_MODULO } from '@/lib/suscripciones/reglas'
 import Link from 'next/link'
 import { Lock } from 'lucide-react'
@@ -90,7 +89,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
           <FranjaSoporte />
           {pathname !== '/suscripcion' && <AvisoPago />}
           <BarraAgente />
-          {cerrado && modulo && modulo !== 'plataforma' && pantallaDe(pathname) ? <VistaPrevia pathname={pathname} /> : cerrado ? (
+          {cerrado && modulo && modulo !== 'plataforma' ? <ModoDemo modulo={modulo} pathname={pathname}>{children}</ModoDemo> : cerrado ? (
             <div className="mx-auto mt-16 max-w-md rounded-2xl border border-border bg-surface p-8 text-center">
               <Lock className="mx-auto text-accent" size={32} />
               <h1 className="mt-4 text-xl font-semibold text-text">{modulo && modulo !== 'plataforma' ? `${ETIQUETA_MODULO[modulo]} no está en tu plan` : 'Esta sección no está disponible'}</h1>

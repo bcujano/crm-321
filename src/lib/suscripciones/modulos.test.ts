@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { moduloDeRuta, planQueIncluye, precioDelPeriodo, puedeUsarRuta } from './reglas'
+import { demoCorta, demoPermite, moduloDeRuta, planQueIncluye, precioDelPeriodo, puedeUsarRuta } from './reglas'
 import { pantallaDe, PANTALLAS } from './catalogo-modulos'
 
 describe('módulos por plan', () => {
@@ -49,5 +49,20 @@ describe('módulos por plan', () => {
   })
   it('las pantallas del menú de cada módulo cerrado tienen su vista previa', () => {
     for (const r of ['/mercado/acm', '/mercado/avaluo', '/mercado/index', '/cruce', '/mercado/simulador', '/mercado/inversion', '/noticias', '/properties', '/catalogo-321', '/admin-airbnb', '/obras', '/municipio/predio', '/municipio/lotes', '/municipio/suelo', '/municipio/factibilidad', '/marketing/contenido', '/marketing/publicidad', '/marketing/vectorial', '/marketing/animaciones', '/marketing/clipping', '/marketing/yapping', '/marketing/viralidad', '/marketing/carruseles', '/marketing/landings', '/marketing/radar', '/marketing/recursos', '/marketing/respuestas', '/marketing/sitio-web', '/marketing/resultados', '/super-agente', '/prospeccion']) expect(pantallaDe(r), r).not.toBeNull()
+  })
+  it('modo demo: se leen las herramientas reales, pero no se ejecuta nada que genere resultados', () => {
+    expect(demoPermite('GET', '/api/properties')).toBe(true)
+    expect(demoPermite('GET', '/api/municipio/predio')).toBe(true)
+    expect(demoPermite('GET', '/api/mercado')).toBe(true)
+    for (const m of ['POST', 'PUT', 'PATCH', 'DELETE']) for (const r of ['/api/mercado', '/api/municipio/predio', '/api/obras/1/ia', '/api/marketing/contenido']) expect(demoPermite(m, r), `${m} ${r}`).toBe(false)
+  })
+  it('modo demo: nunca sirve lecturas que usan cuentas o servicios de la plataforma', () => {
+    for (const r of ['/api/adsboom/metricas', '/api/ads-manager', '/api/post-pro/schedule', '/api/marketing/estudio', '/api/marketing/radar', '/api/marketing/redes', '/api/landings/abc', '/api/pagina', '/api/municipio/ubicar', '/api/retell/status']) expect(demoPermite('GET', r), r).toBe(false)
+  })
+  it('modo demo: no aplica a lo común ni a lo interno de la plataforma', () => {
+    expect(demoPermite('GET', '/api/leads')).toBe(false)
+    expect(demoPermite('GET', '/api/academy/cursos')).toBe(false)
+    expect(demoPermite('GET', '/api/direccion/planes')).toBe(false)
+    expect(demoCorta('POST', '/api/mercado')).toBe(true)
   })
 })

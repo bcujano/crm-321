@@ -44,6 +44,24 @@ export function puedeUsarRuta(modulos: string[] | null | undefined, pathname: st
   if (m === 'plataforma') return false
   return modulos.includes(m)
 }
+// ── Modo demo de un módulo cerrado (Byron, 2026-12-11): se ve y se manipula la herramienta REAL, pero no se ejecuta lo que genera resultados ──
+/** Lecturas de módulos cerrados que NO se sirven en el demo porque llaman a cuentas, llaves o servicios de pago de la plataforma. */
+const DEMO_GET_BLOQUEADOS: RegExp[] = [
+  /^\/api\/(adsboom|ads-manager|post-pro|pagina|retell|chatwoot|supervisor|comandante|seguimiento)(\/|$)/,
+  /^\/api\/marketing\/(descargar|estudio|redes|cuentas-ig|metricas-piezas|radar|semaforo)(\/|$)/,
+  /^\/api\/landings\/[^/]+/,
+  /^\/api\/municipio\/ubicar/,
+]
+/** ¿Se sirve esta llamada en modo demo? Solo lecturas (GET/HEAD) de un módulo real que el plan no incluye, y que no toquen servicios de la plataforma. */
+export function demoPermite(metodo: string, pathname: string): boolean {
+  const m = moduloDeRuta(pathname)
+  if (m === null || m === 'plataforma') return false
+  if (metodo !== 'GET' && metodo !== 'HEAD') return false
+  return !DEMO_GET_BLOQUEADOS.some((r) => r.test(pathname))
+}
+/** Lo que el demo corta antes de salir del navegador: toda escritura de ese módulo y las lecturas bloqueadas. Es la misma regla que aplica el servidor. */
+export const demoCorta = (metodo: string, pathname: string) => !demoPermite(metodo, pathname)
+
 /** Plan más barato que incluye el módulo (para decirle al usuario qué plan lo abre). */
 export function planQueIncluye(modulo: Modulo | 'plataforma' | null): string {
   if (modulo === 'mercado' || modulo === 'operacion') return 'Pro'

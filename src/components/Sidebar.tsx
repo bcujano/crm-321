@@ -260,7 +260,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
     const cerrado = !!agent?.modulos && agent.role !== 'superadmin' && !puedeUsarRuta(agent.modulos, href.split('?')[0])
     if (cerrado) return (
       <div key={`${prefijo}-${href}`} className="relative">
-        <Link href={href} onClick={onNav} title="Este módulo no está en tu plan: puedes explorarlo en vista previa." className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] transition-colors ${active ? 'bg-white/[0.08] text-white/80' : 'text-white/45 hover:text-white/75 hover:bg-white/5'}`}>
+        <Link href={href} onClick={onNav} title="Este módulo no está en tu plan: puedes explorarlo en modo demo." className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] transition-colors ${active ? 'bg-white/[0.08] text-white/80' : 'text-white/45 hover:text-white/75 hover:bg-white/5'}`}>
           <Icon size={16} /><span className="flex-1 truncate">{label}</span><Lock size={12} />
         </Link>
       </div>
