@@ -67,7 +67,7 @@ function Formulario() {
       <ShieldCheck className="mx-auto text-accent" size={40} />
       <h1 className="mt-4 font-display text-2xl text-text">Cuenta creada</h1>
       <p className="mt-2 text-sm text-text-muted">{hecho}</p>
-      <Link href="/login" className="mt-6 inline-block rounded-lg bg-accent px-6 py-2.5 text-sm font-semibold text-white">Iniciar sesión</Link>
+      <Link href="/login?m=inmo" className="mt-6 inline-block rounded-lg bg-accent px-6 py-2.5 text-sm font-semibold text-white">Iniciar sesión</Link>
     </div>
   )
 
@@ -158,7 +158,7 @@ function Formulario() {
         <button disabled={enviando || (!gratis && (!forma || !precio))} className="mt-5 w-full rounded-lg bg-accent py-3 text-sm font-semibold text-white hover:bg-accent-light disabled:opacity-60">
           {enviando ? 'Creando tu cuenta…' : gratis ? 'Crear mi demo gratis' : precio ? `Crear mi cuenta y pagar ${usd(precio + (elegido?.cuota_inicial || 0))}` : 'Elige un plan'}
         </button>
-        <p className="mt-3 text-center text-xs text-text-muted">¿Ya tienes cuenta? <Link href="/login" className="underline">Inicia sesión</Link></p>
+        <p className="mt-3 text-center text-xs text-text-muted">¿Ya tienes cuenta? <Link href="/login?m=inmo" className="underline">Inicia sesión</Link></p>
       </div>
     </form>
   )

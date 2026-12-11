@@ -382,7 +382,7 @@ export function Sidebar() {
         <button onClick={() => setOpen(true)} className="p-1">
           <Menu size={24} />
         </button>
-        <p className="font-display text-xl ml-3">321</p>
+        <span className="ml-3">{agent?.modulos ? <MarcaInmo subtitulo={false} sobreOscuro /> : <p className="font-display text-xl">321</p>}</span>
       </div>
 
       {/* Mobile sidebar (overlay) */}

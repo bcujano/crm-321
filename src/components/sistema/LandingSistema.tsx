@@ -135,7 +135,7 @@ export default function LandingSistema() {
           <nav className="hidden items-center gap-1 whitespace-nowrap rounded-full border border-border bg-surface/80 p-1 text-sm backdrop-blur lg:flex">
             {SECCIONES.map(([id, t]) => <a key={id} href={`#${id}`} onClick={ir(id)} className={`rounded-full px-4 py-1.5 transition-colors ${activa === id ? 'bg-accent text-white' : 'text-text-muted hover:text-text'}`}>{t}</a>)}
           </nav>
-          <div className="flex items-center gap-2"><TemaToggle /><Link href="/demo" className="hidden px-2 text-sm text-text-muted hover:text-text md:inline">Ver demo</Link><Link href="/login" className="hidden px-2 text-sm text-text-muted hover:text-text sm:inline">Entrar</Link><Link href="/registro?plan=FREE" className="btn btn-primario !min-h-9 !rounded-full !px-4 whitespace-nowrap">Probar gratis</Link></div>
+          <div className="flex items-center gap-2"><TemaToggle /><Link href="/demo" className="hidden px-2 text-sm text-text-muted hover:text-text md:inline">Ver demo</Link><Link href="/login?m=inmo" className="hidden px-2 text-sm text-text-muted hover:text-text sm:inline">Entrar</Link><Link href="/registro?plan=FREE" className="btn btn-primario !min-h-9 !rounded-full !px-4 whitespace-nowrap">Probar gratis</Link></div>
         </div>
       </header>
 
