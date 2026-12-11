@@ -3,6 +3,7 @@
 // (tasas, IPCO, remesas del BCE), los precios por zona y la demanda real del CRM.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { esPlataforma } from '@/lib/ia-llaves'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { tasasBCE } from '@/lib/bce'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
@@ -165,6 +166,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth?.isAdmin) return NextResponse.json({ error: 'Solo administradores actualizan el Index' }, { status: 403 })
+  // El Index 321 es un dato de la plataforma: lo actualiza 321, no cada empresa (gastaría las llaves de la plataforma y mezclaría series).
+  if (!esPlataforma(auth.agent.empresa_id)) return NextResponse.json({ error: 'El Index lo actualiza la plataforma; tú lo consultas.' }, { status: 403 })
   const b = await request.json().catch(() => ({}))
   const s = await clienteDe(auth)
   const resultado: Record<string, unknown> = {}

@@ -2837,6 +2837,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Solo se ofrecen en la página de registro los planes que marcas como publicados. Cambiar un precio no toca a quien ya contrató.',
     ejemplo: 'Básico: $150 al mes o $1.500 al año (dos meses gratis), hasta 5 usuarios.',
   },
+  llaves_ia: {
+    titulo: 'Llaves de IA',
+    que_es: 'La contraseña que te da OpenAI, Anthropic, Google u otro proveedor para que un programa use su inteligencia artificial y te la cobren a ti.',
+    de_donde: 'La creas en la cuenta que abras en cada proveedor (hay un enlace en cada tarjeta) y la pegas aquí. Se guarda cifrada.',
+    efecto: 'Todo lo que hace la IA en tu sistema (gerentes IA, calificar leads, leer fotos) corre con tus llaves y se paga en tu cuenta del proveedor. Sin llave conectada, esas funciones avisan en vez de funcionar.',
+    ejemplo: 'Pegas tu llave de OpenAI; cuando el Gerente de Ventas IA responde, el costo (centavos) sale de tu saldo en OpenAI.',
+  },
   proximo_cobro: {
     titulo: 'Próximo cobro',
     que_es: 'La fecha hasta la que está pagado el período de una empresa y en la que le toca pagar el siguiente.',

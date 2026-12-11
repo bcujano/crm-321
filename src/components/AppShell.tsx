@@ -9,6 +9,9 @@ import { Loader2 } from 'lucide-react'
 import { AgenteProvider, BarraAgente } from '@/components/agente/AgenteIntegrado'
 import { AvisoPago } from '@/components/suscripcion/AvisoPago'
 import { FranjaSoporte } from '@/components/suscripcion/FranjaSoporte'
+import { moduloDeRuta, planQueIncluye, puedeUsarRuta, ETIQUETA_MODULO } from '@/lib/suscripciones/reglas'
+import Link from 'next/link'
+import { Lock } from 'lucide-react'
 
 // Página personal del fundador (doc 35): pública, sin barra lateral ni sesión.
 const PAGINA_PERSONAL = `/${(process.env.NEXT_PUBLIC_PAGINA_PERSONAL || 'byroncujano').toLowerCase()}`
@@ -39,6 +42,13 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     if (sinCuenta && pathname !== '/suscripcion' && !isLoginPage && !isPublicPage) router.replace('/suscripcion')
   }, [sinCuenta, pathname, isLoginPage, isPublicPage, router])
 
+  // Tema único del sistema (claro/oscuro): el CRM, el login y las páginas de venta del sistema lo usan; las landings de proyectos y Academy conservan su propio diseño.
+  const conTema = !isPublicPage || pathname === '/registro' || pathname === '/sistema'
+  useEffect(() => {
+    document.body.classList.toggle('tema-crm', conTema)
+    return () => document.body.classList.remove('tema-crm')
+  }, [conTema])
+
   // Loading state (skip for public pages)
   if (loading && !isPublicPage) {
     return (
@@ -65,6 +75,10 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   // Sin acceso por falta de pago: solo la pantalla de suscripción, sin menú.
   if (sinCuenta) return <main className="px-4 py-6">{pathname === '/suscripcion' ? children : null}</main>
 
+  // Módulo que el plan de la empresa no incluye: en vez de la pantalla, se le dice qué plan lo abre.
+  const modulo = moduloDeRuta(pathname)
+  const cerrado = !!agent.modulos && agent.role !== 'superadmin' && !puedeUsarRuta(agent.modulos, pathname)
+
   // Authenticated - show full app shell
   return (
     <>
@@ -74,7 +88,14 @@ function AuthGate({ children }: { children: React.ReactNode }) {
           <FranjaSoporte />
           {pathname !== '/suscripcion' && <AvisoPago />}
           <BarraAgente />
-          {children}
+          {cerrado ? (
+            <div className="mx-auto mt-16 max-w-md rounded-2xl border border-border bg-surface p-8 text-center">
+              <Lock className="mx-auto text-accent" size={32} />
+              <h1 className="mt-4 text-xl font-semibold text-text">{modulo && modulo !== 'plataforma' ? `${ETIQUETA_MODULO[modulo]} no está en tu plan` : 'Esta sección no está disponible'}</h1>
+              <p className="mt-2 text-sm text-text-muted">{modulo && modulo !== 'plataforma' ? `Lo abre el plan ${planQueIncluye(modulo)}. Mejoras tu plan en un minuto y sigues con todos tus datos.` : 'Es una sección interna de la plataforma.'}</p>
+              {modulo && modulo !== 'plataforma' && <Link href="/suscripcion#planes" className="btn btn-primario mt-5">Ver planes</Link>}
+            </div>
+          ) : children}
         </main>
       </AgenteProvider>
     </>

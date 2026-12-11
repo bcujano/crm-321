@@ -4,18 +4,52 @@
 import { redondear } from '@/lib/cobros/reglas'
 
 export type Periodo = 'mensual' | 'anual'
-export type FormaSuscripcion = 'paypal' | 'payphone' | 'transferencia'
+export type FormaSuscripcion = 'paypal' | 'payphone' | 'transferencia' | 'gratis'
 export type EstadoSuscripcion = 'pendiente' | 'activa' | 'por_pagar' | 'suspendida' | 'cancelada'
 export type EstadoCuenta = 'activa' | 'por_pagar' | 'suspendida' | 'cancelada'
 
 export const PERIODOS: Periodo[] = ['mensual', 'anual']
-export const FORMAS_SUSCRIPCION: FormaSuscripcion[] = ['paypal', 'payphone', 'transferencia']
-export const ETIQUETA_FORMA: Record<FormaSuscripcion, string> = { paypal: 'PayPal (cobro automático)', payphone: 'Tarjeta (PayPhone)', transferencia: 'Transferencia' }
+export const FORMAS_SUSCRIPCION: FormaSuscripcion[] = ['paypal', 'payphone', 'transferencia', 'gratis']
+export const ETIQUETA_FORMA: Record<FormaSuscripcion, string> = { paypal: 'PayPal (cobro automático)', payphone: 'Tarjeta (PayPhone)', transferencia: 'Transferencia', gratis: 'Sin costo' }
 
 /** Días antes del vencimiento en que aparece el enlace de pago dentro del sistema de la empresa. */
 export const DIAS_AVISO = 7
 /** Días después del vencimiento en que la empresa sigue entrando (con aviso) antes de quedar suspendida. */
 export const DIAS_GRACIA = 5
+
+// ── Módulos por plan (Byron, 2026-12-10): el plan decide qué partes del sistema se abren. Todo lo que no figura aquí es «Ventas». ──
+export type Modulo = 'ventas' | 'mercado' | 'operacion' | 'marketing' | 'municipio' | 'agente'
+export const MODULOS: Modulo[] = ['ventas', 'mercado', 'operacion', 'marketing', 'municipio', 'agente']
+export const ETIQUETA_MODULO: Record<Modulo, string> = { ventas: 'Ventas', mercado: 'Mercado', operacion: 'Operación', marketing: 'Marketing', municipio: 'Municipio', agente: 'Super Agente y WhatsApp' }
+/** Pantallas y rutas de cada módulo. «plataforma» nunca se concede a una empresa cliente (panel de 321, Academy, dirección). */
+const RUTAS_MODULO: [Modulo | 'plataforma', string[]][] = [
+  ['mercado', ['/mercado', '/cruce', '/noticias', '/inversion', '/api/mercado', '/api/cruce', '/api/index-mercado', '/api/noticias', '/api/inversion', '/api/simulador', '/api/avaluo']],
+  ['operacion', ['/properties', '/catalogo-321', '/admin-airbnb', '/obras', '/api/properties', '/api/obras', '/api/admin-airbnb', '/api/catalogo', '/api/roi-units']],
+  ['marketing', ['/marketing', '/marketing-ia', '/ads-manager', '/api/marketing', '/api/marketing-ia', '/api/ads-manager', '/api/adsboom', '/api/anuncios', '/api/contenido-ia', '/api/post-pro', '/api/landings', '/api/sitio', '/api/pagina']],
+  ['municipio', ['/municipio', '/api/municipio', '/api/factibilidad']],
+  ['agente', ['/super-agente', '/prospeccion', '/api/prospeccion', '/api/chatwoot', '/api/retell', '/api/supervisor', '/api/comandante', '/api/seguimiento']],
+  ['plataforma', ['/panel', '/direccion', '/academy', '/precios', '/api/academy', '/api/direccion', '/api/panel', '/api/reuniones', '/api/precios']],
+]
+const empiezaEn = (ruta: string, base: string) => ruta === base || ruta.startsWith(base + '/')
+/** Módulo al que pertenece una ruta (null = Ventas o común a todos: Hoy, leads, agenda, reportes, configuración). */
+export function moduloDeRuta(pathname: string): Modulo | 'plataforma' | null {
+  for (const [m, rutas] of RUTAS_MODULO) if (rutas.some((r) => empiezaEn(pathname, r))) return m
+  return null
+}
+/** ¿Puede esta empresa usar esta ruta? `modulos` null = sin límites por plan (321 y las instalaciones propias). */
+export function puedeUsarRuta(modulos: string[] | null | undefined, pathname: string): boolean {
+  if (!modulos) return true
+  const m = moduloDeRuta(pathname)
+  if (m === null) return true
+  if (m === 'plataforma') return false
+  return modulos.includes(m)
+}
+/** Plan más barato que incluye el módulo (para decirle al usuario qué plan lo abre). */
+export function planQueIncluye(modulo: Modulo | 'plataforma' | null): string {
+  if (modulo === 'mercado' || modulo === 'operacion') return 'Pro'
+  if (modulo === 'marketing' || modulo === 'municipio' || modulo === 'agente') return 'Leyenda'
+  return 'Básico'
+}
 
 export interface PlanSaas {
   id: string
@@ -28,6 +62,11 @@ export interface PlanSaas {
   cuota_inicial: number
   usuarios_max: number | null
   leads_max: number | null
+  /** Módulos que incluye (ventas, mercado, operacion, marketing, municipio, agente). */
+  modulos: Modulo[]
+  /** Se muestra en la landing con su precio pero todavía no se vende. */
+  proximamente: boolean
+  es_demo: boolean
   publicado: boolean
   orden: number
   paypal_planes: Partial<Record<Periodo, { id: string; precio: number }>>
@@ -35,7 +74,7 @@ export interface PlanSaas {
 
 /** Precio del período elegido. null si el plan no ofrece ese período (el anual es opcional). */
 export function precioDelPeriodo(plan: Pick<PlanSaas, 'precio_mensual' | 'precio_anual'>, periodo: Periodo): number | null {
-  if (periodo === 'mensual') return plan.precio_mensual > 0 ? redondear(plan.precio_mensual) : null
+  if (periodo === 'mensual') return plan.precio_mensual >= 0 ? redondear(plan.precio_mensual) : null
   return plan.precio_anual && plan.precio_anual > 0 ? redondear(plan.precio_anual) : null
 }
 

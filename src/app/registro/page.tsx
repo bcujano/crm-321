@@ -9,7 +9,7 @@ import { Check, Loader2, ShieldCheck } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
 import { EMPRESA } from '@/lib/empresa'
 
-interface Plan { codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; ahorro_anual: number; cuota_inicial: number; usuarios_max: number | null }
+interface Plan { codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; ahorro_anual: number; cuota_inicial: number; usuarios_max: number | null; leads_max: number | null; modulos: string[]; proximamente: boolean; es_demo: boolean }
 type Forma = 'paypal' | 'payphone' | 'transferencia'
 const FORMA: Record<Forma, { titulo: string; detalle: string }> = {
   paypal: { titulo: 'PayPal', detalle: 'Cobro automático: PayPal cobra solo cada período. No tienes que acordarte.' },
@@ -35,19 +35,20 @@ function Formulario() {
   useEffect(() => {
     fetch('/api/publico/saas/planes').then((r) => r.json()).then((j) => {
       setPlanes(j.planes || []); setFormas(j.formas || [])
-      setPlan((p) => (j.planes || []).some((x: Plan) => x.codigo === p) ? p : (j.planes?.[0]?.codigo || ''))
+      setPlan((p) => (j.planes || []).some((x: Plan) => x.codigo === p && !x.proximamente) ? p : ((j.planes || []).find((x: Plan) => !x.proximamente && !x.es_demo) || j.planes?.[0])?.codigo || '')
       setForma((f) => f || (j.formas?.[0] ?? ''))
     }).catch(() => setPlanes([]))
   }, [])
 
   const elegido = useMemo(() => planes?.find((p) => p.codigo === plan) || null, [planes, plan])
-  const precio = elegido ? (periodo === 'anual' ? elegido.precio_anual : elegido.precio_mensual) : null
+  const gratis = !!elegido && elegido.precio_mensual === 0
+  const precio = elegido ? (gratis ? 0 : periodo === 'anual' ? elegido.precio_anual : elegido.precio_mensual) : null
   useEffect(() => { if (elegido && periodo === 'anual' && !elegido.precio_anual) setPeriodo('mensual') }, [elegido, periodo])
 
   async function enviar(e: FormEvent) {
     e.preventDefault(); setError(null); setEnviando(true)
     try {
-      const r = await fetch('/api/publico/saas/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, plan, periodo, forma, consentimiento: acepto }) })
+      const r = await fetch('/api/publico/saas/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, plan, periodo: gratis ? 'mensual' : periodo, forma: gratis ? 'gratis' : forma, consentimiento: acepto }) })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) { setError(j.error || 'No se pudo registrar.'); return }
       if (j.paso?.url) { window.location.href = j.paso.url; return }
@@ -74,7 +75,7 @@ function Formulario() {
   )
 
   return (
-    <form onSubmit={enviar} className="mx-auto max-w-4xl space-y-8">
+    <form onSubmit={enviar} className="mx-auto max-w-5xl space-y-8">
       <div className="text-center">
         <p className="eyebrow">Empieza hoy</p>
         <h1 className="mt-2 font-display text-3xl sm:text-4xl text-white">Tu inmobiliaria con su propio sistema</h1>
@@ -84,7 +85,7 @@ function Formulario() {
       <section className="rounded-2xl bg-surface p-6 shadow-xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold text-text">1. Tu plan <Ayuda termino="plan_saas" /></h2>
-          {planes.some((p) => p.precio_anual) && (
+          {planes.some((p) => p.precio_anual) && !gratis && (
             <div className="inline-flex rounded-lg border border-border p-0.5 text-sm" role="group" aria-label="Período de pago">
               {(['mensual', 'anual'] as const).map((x) => (
                 <button type="button" key={x} onClick={() => setPeriodo(x)} className={`rounded-md px-4 py-1.5 ${periodo === x ? 'bg-accent text-white' : 'text-text-muted'}`}>{x === 'mensual' ? 'Mensual' : 'Anual'}</button>
@@ -93,15 +94,15 @@ function Formulario() {
             </div>
           )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {planes.map((p) => {
             const valor = periodo === 'anual' ? p.precio_anual : p.precio_mensual
             const activo = p.codigo === plan
             return (
-              <button type="button" key={p.codigo} onClick={() => setPlan(p.codigo)} className={`rounded-xl border-2 p-5 text-left transition ${activo ? 'border-accent bg-accent/5' : 'border-border'}`}>
+              <button type="button" key={p.codigo} disabled={p.proximamente} onClick={() => setPlan(p.codigo)} className={`rounded-xl border-2 p-5 text-left transition ${activo ? 'border-accent bg-accent/5' : 'border-border'} ${p.proximamente ? 'opacity-60' : ''}`}>
                 <div className="flex items-baseline justify-between"><span className="font-semibold text-text">{p.nombre}</span>{activo && <Check size={18} className="text-accent" />}</div>
                 <p className="mt-1 text-xs text-text-muted">{p.descripcion}</p>
-                <p className="mt-3 text-3xl font-bold text-text">{valor ? usd(valor) : '—'}<span className="text-sm font-normal text-text-muted"> / {periodo === 'anual' ? 'año' : 'mes'}</span></p>
+                <p className="mt-3 text-3xl font-bold text-text">{p.precio_mensual === 0 ? 'Gratis' : valor ? usd(valor) : usd(p.precio_mensual)}{p.precio_mensual > 0 && <span className="text-sm font-normal text-text-muted"> / {periodo === 'anual' && valor ? 'año' : 'mes'}</span>}</p>{p.proximamente && <p className="mt-1 text-xs font-semibold text-accent">Muy pronto</p>}
                 {periodo === 'anual' && p.ahorro_anual > 0 && <p className="text-xs text-emerald-700">Ahorras {usd(p.ahorro_anual)} frente a pagar mes a mes</p>}
                 {p.cuota_inicial > 0 && <p className="text-xs text-text-muted">+ {usd(p.cuota_inicial)} de instalación (solo el primer pago)</p>}
                 <ul className="mt-3 space-y-1 text-sm text-text">{p.caracteristicas.map((c) => <li key={c} className="flex gap-2"><Check size={14} className="mt-1 shrink-0 text-accent" />{c}</li>)}</ul>
@@ -126,7 +127,7 @@ function Formulario() {
       </section>
 
       <section className="rounded-2xl bg-surface p-6 shadow-xl">
-        <h2 className="mb-4 font-semibold text-text">3. Cómo pagas <Ayuda termino="cobro_automatico" /></h2>
+        {gratis ? <p className="text-sm text-text-muted">Tu demo no lleva pago ni tarjeta. Cuando quieras más, mejoras tu plan desde «Mi suscripción».</p> : <><h2 className="mb-4 font-semibold text-text">3. Cómo pagas <Ayuda termino="cobro_automatico" /></h2>
         {formas.length === 0 ? <p className="text-sm text-text-muted">Todavía no hay formas de pago abiertas. Escríbenos por WhatsApp.</p> : (
           <div className="grid gap-3 sm:grid-cols-3">
             {formas.map((f) => (
@@ -138,6 +139,7 @@ function Formulario() {
           </div>
         )}
         {forma && forma !== 'paypal' && <p className="mt-3 text-xs text-text-muted">Cobro con enlace <Ayuda termino="cobro_con_enlace" /></p>}
+        </>}
       </section>
 
       <div className="rounded-2xl bg-surface p-6 shadow-xl">
@@ -146,8 +148,8 @@ function Formulario() {
           <span>Acepto los <Link href="/terminos" target="_blank" className="underline">términos</Link> y la <Link href="/privacidad" target="_blank" className="underline">política de privacidad</Link>. Puedo pedir la baja y llevarme mis datos cuando quiera.</span>
         </label>
         {error && <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-        <button disabled={enviando || !forma || !precio} className="mt-5 w-full rounded-lg bg-accent py-3 text-sm font-semibold text-white hover:bg-accent-light disabled:opacity-60">
-          {enviando ? 'Creando tu cuenta…' : precio ? `Crear mi cuenta y pagar ${usd(precio + (elegido?.cuota_inicial || 0))}` : 'Elige un plan'}
+        <button disabled={enviando || (!gratis && (!forma || !precio))} className="mt-5 w-full rounded-lg bg-accent py-3 text-sm font-semibold text-white hover:bg-accent-light disabled:opacity-60">
+          {enviando ? 'Creando tu cuenta…' : gratis ? 'Crear mi demo gratis' : precio ? `Crear mi cuenta y pagar ${usd(precio + (elegido?.cuota_inicial || 0))}` : 'Elige un plan'}
         </button>
         <p className="mt-3 text-center text-xs text-text-muted">¿Ya tienes cuenta? <Link href="/login" className="underline">Inicia sesión</Link></p>
       </div>

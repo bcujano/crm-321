@@ -211,7 +211,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const { data: rubros } = await s.from('catalogo_rubros').select('codigo,descripcion,unidad,costo_directo').limit(1200)
     let r
     try {
-      const ia = await chatIA({
+      const ia = await chatIA({ empresaId: auth.agent.empresa_id,
         modulo: 'obras_materiales', nivel: 'rapido', temperature: 0, json: true, openaiModelo: 'gpt-4.1-mini', maxTokens: 4000, timeoutMs: 80000,
         extra: { agent_id: auth.agent.id },
         mensajes: [
@@ -243,7 +243,7 @@ Devuelve JSON {"items":[{"codigo","descripcion","unidad","cantidad","formula"}],
     const datos = await (await fetch(new URL(request.url).origin + `/api/obras/${id}/pro`, { headers: { authorization: request.headers.get('authorization') || '' } })).json()
     let plan: string
     try {
-      const ia = await chatIA({
+      const ia = await chatIA({ empresaId: auth.agent.empresa_id,
         modulo: 'obras_plan', nivel: 'rapido', temperature: 0.2, openaiModelo: 'gpt-4.1-mini', maxTokens: 2000, timeoutMs: 80000,
         extra: { agent_id: auth.agent.id },
         mensajes: [

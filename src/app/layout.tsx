@@ -26,7 +26,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const host = (await headers()).get('host') || ''
   const esAcademy = host.startsWith('academy.')
   return (
-    <html lang="es" className={`${inter.variable} ${newsreader.variable}`}>
+    <html lang="es" className={`${inter.variable} ${newsreader.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Tema claro/oscuro: se decide antes de pintar (preferencia guardada; sin preferencia, oscuro en la landing y claro en el CRM) para que no parpadee. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('tema');var v=/^\\/(sistema|registro)(\\/|$)/.test(location.pathname);if(t==='oscuro'||(!t&&v))document.documentElement.classList.add('oscuro')}catch(e){}" }} />
+      </head>
       <body className="min-h-screen">
         {esAcademy ? children : <AppShell>{children}</AppShell>}
       </body>

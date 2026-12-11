@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
 
   let doc
   try {
-    const r = await chatIA({
+    const r = await chatIA({ empresaId: auth.agent.empresa_id,
       modulo: 'documentos', nivel: 'rapido', temperature: 0.2, json: true, openaiModelo: 'gpt-4.1', maxTokens: 8000, timeoutMs: 110000,
       extra: { agent_id: auth.agent.id },
       mensajes: [

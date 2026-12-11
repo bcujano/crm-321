@@ -28,3 +28,28 @@ export async function bloqueadaPorPago(empresaId: string | null | undefined, pat
   if (!empresaId || rutaSinCuenta(pathname)) return false
   return !puedeEntrar(await cuentaDe(empresaId))
 }
+
+const cacheModulos = new Map<string, { modulos: string[] | null; hasta: number }>()
+/**
+ * Módulos que incluye el plan de la empresa (caché de 60 s). null = sin límites: 321, instalaciones propias, o una base sin la migración 123.
+ * Una empresa con suscripción vigente solo usa lo que su plan abre; si la lectura falla, NO se abre todo: se queda con Ventas.
+ */
+export async function modulosDe(empresaId: string | null | undefined): Promise<string[] | null> {
+  if (!empresaId || empresaId === '00000000-0000-0000-0000-000000000321') return null
+  const g = cacheModulos.get(empresaId)
+  if (g && g.hasta > Date.now()) return g.modulos
+  let modulos: string[] | null = null
+  try {
+    const db = getServiceClient()
+    const { data: s, error } = await db.from('suscripciones').select('plan_id,estado').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
+    // Sin primer pago confirmado (pendiente) no se abre nada más que Ventas: un plan de pago se abre al pagar, no al elegirlo.
+    if (!error && s?.[0] && s[0].estado === 'pendiente') modulos = ['ventas']
+    else if (!error && s?.[0]) {
+      const { data: p, error: e2 } = await db.from('planes_saas').select('modulos').eq('id', s[0].plan_id).maybeSingle()
+      modulos = !e2 && p && Array.isArray(p.modulos) && p.modulos.length ? (p.modulos as string[]) : ['ventas']
+    }
+  } catch { modulos = ['ventas'] }
+  cacheModulos.set(empresaId, { modulos, hasta: Date.now() + 60_000 })
+  return modulos
+}
+export const olvidarModulos = (empresaId: string) => cacheModulos.delete(empresaId)

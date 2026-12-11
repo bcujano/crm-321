@@ -5,6 +5,7 @@
 // Visión: Gemini 3.1 Flash Lite (~$0,002 por lote de fotos). Respaldo: gpt-4.1-mini.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { llavesDe } from '@/lib/ia-llaves'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { chatIA } from '@/lib/ia-chat'
 
@@ -44,6 +45,9 @@ type Foto = { base64: string; mime?: string }
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  // Una empresa cliente lee las fotos con SU llave de Google; la de la plataforma es solo de 321.
+  const llaveGoogle = (await llavesDe(auth.agent.empresa_id)).google
+  if (!llaveGoogle) return NextResponse.json({ error: 'Conecta tu llave de Google en Configuración → Mis llaves de IA para leer fotos.' }, { status: 400 })
 
   const b = await request.json()
   const fotos: Foto[] = (b.fotos || []).slice(0, 12)
@@ -60,7 +64,7 @@ export async function POST(request: NextRequest) {
   let modelo = MODELO_VISION
 
   try {
-    const r = await fetch(`${GEMINI}/${MODELO_VISION}:generateContent?key=${process.env.GOOGLE_AI_API_KEY}`, {
+    const r = await fetch(`${GEMINI}/${MODELO_VISION}:generateContent?key=${llaveGoogle}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [
@@ -78,7 +82,7 @@ export async function POST(request: NextRequest) {
   } catch (e) {
     // Respaldo con la puerta única (Claude y, si falla, OpenAI): la inspección no se cae porque Gemini quede sin cuota.
     try {
-      const r = await chatIA({
+      const r = await chatIA({ empresaId: auth.agent.empresa_id,
         modulo: 'avaluo_fotos', nivel: 'rapido', json: true, temperature: 0.1, openaiModelo: 'gpt-4.1-mini', timeoutMs: 110000, maxTokens: 2000,
         mensajes: [{ role: 'user', content: `${INSTRUCCION}\n\n${contexto}` }],
         imagenes: fotos.map((f) => `data:${f.mime || 'image/jpeg'};base64,${f.base64}`),

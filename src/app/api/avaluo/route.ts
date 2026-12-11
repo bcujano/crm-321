@@ -206,7 +206,7 @@ Estructura markdown, empezando en el número 1 y SALTANDO el 3 (esa sección la 
 ## 1. Objeto y alcance · ## 2. Descripción del inmueble y su entorno · ## 4. Metodología aplicada (por qué cada método y con qué peso) · ## 5. Análisis comparativo (interpreta la homologación y la dispersión) · ## 6. Enfoque de costo (avance de obra, edad-mantenimiento o depreciación, alícuota si aplica) · ## 7. Enfoque de renta y residual (solo si se aplicaron) · ## 8. Incidencia de la normativa municipal en el valor · ## 9. Conciliación de valores · ## 10. Conclusión: valor comercial y valor de realización · ## 11. Limitaciones y supuestos.
 Omite las secciones de métodos que no se aplicaron. Español de Ecuador.`
   const pedirMemoria = async (correccion?: string): Promise<string> => {
-    const r = await chatIA({
+    const r = await chatIA({ empresaId: auth.agent.empresa_id,
       modulo: 'avaluo', nivel: 'rapido', system: SISTEMA, temperature: 0.2, openaiModelo: 'gpt-4.1', maxTokens: 8000, timeoutMs: 120000,
       mensajes: [
         { role: 'user', content: payloadJson },

@@ -4,7 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { limitar } from '@/lib/limite-peticiones'
-import { iniciarPago, registrarEmpresa } from '@/lib/suscripciones/servidor'
+import { iniciarPago, leerPlan, registrarEmpresa } from '@/lib/suscripciones/servidor'
 import { errorDelRegistro, type Periodo, type FormaSuscripcion } from '@/lib/suscripciones/reglas'
 
 const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
@@ -18,11 +18,15 @@ export async function POST(request: NextRequest) {
     empresa: t(b.empresa, 120), nombre: t(b.nombre, 120), email: t(b.email, 120), password: String(b.password ?? '').slice(0, 100), telefono: t(b.telefono, 30),
     plan: t(b.plan, 40), periodo: t(b.periodo, 10) as Periodo, forma: t(b.forma, 20) as FormaSuscripcion, consentimiento: b.consentimiento === true,
   }
+  const db = getServiceClient()
+  // Plan sin costo (demo): no hay período ni forma de pago que elegir.
+  const elegido = await leerPlan(db, datos.plan).catch(() => null)
+  if (elegido && elegido.publicado && elegido.precio_mensual === 0) { datos.forma = 'gratis'; datos.periodo = 'mensual' }
   const error = errorDelRegistro(datos)
   if (error) return NextResponse.json({ error }, { status: 400 })
-  const db = getServiceClient()
   try {
     const { suscripcion, plan } = await registrarEmpresa(db, datos)
+    if (datos.forma === 'gratis') return NextResponse.json({ ok: true, gratis: true, aviso: 'Tu demo está lista. Inicia sesión y empieza a probar.' })
     try {
       const paso = await iniciarPago(db, suscripcion, { plan, nombre: datos.nombre, email: datos.email.toLowerCase() })
       return NextResponse.json({ ok: true, paso })

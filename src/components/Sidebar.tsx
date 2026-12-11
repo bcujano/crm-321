@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import Logo321 from '@/components/Logo321'
+import TemaToggle from '@/components/TemaToggle'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
@@ -61,7 +62,9 @@ import { PenTool, PiggyBank, UserRound, Handshake,
   Globe2,
   Tags,
   CreditCard,
+  Lock,
 } from 'lucide-react'
+import { moduloDeRuta, puedeUsarRuta } from '@/lib/suscripciones/reglas'
 
 /* ── Navigation grouped by logical sections ── */
 
@@ -239,7 +242,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   const verInmo = agent?.role === 'superadmin' || agent?.acceso_inmo !== false
   const verAcademy = agent?.role === 'superadmin' || !!agent?.acceso_academy
   const rolAcademy = agent?.role === 'superadmin' ? 'admin' : (agent?.academy_rol || 'asesor')
-  const visiblesDe = (section: NavSection) => section.items.filter((i) => (!i.soloAdmin || isAdmin) && (!i.soloSuperadmin || agent?.role === 'superadmin') && (!i.rolesAcademy || i.rolesAcademy.includes(rolAcademy)))
+  const visiblesDe = (section: NavSection) => section.items.filter((i) => (!i.soloAdmin || isAdmin) && (!i.soloSuperadmin || agent?.role === 'superadmin') && (!i.rolesAcademy || i.rolesAcademy.includes(rolAcademy)) && (moduloDeRuta(i.href.split('?')[0]) !== 'plataforma' || agent?.role === 'superadmin' || !agent?.modulos))
   // Cada quien ve los sistemas a los que tiene acceso, todos en la misma barra (Academy al final, como siempre).
   const secciones = navSections.filter((sec) => (sec.sistema === 'academy' ? verAcademy : verInmo))
   const seccionActiva = secciones.find((sec) => sec.items.some((i) => enRutaDe(i.href)))?.title
@@ -251,6 +254,15 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
 
   const fila = ({ href, label, icon: Icon, ia, exclusivo }: NavItem, prefijo: string) => {
     const active = estaActivo(href)
+    // Módulo que el plan no incluye: se ve (para que sepan qué hay) pero lleva a mejorar el plan.
+    const cerrado = !!agent?.modulos && agent.role !== 'superadmin' && !puedeUsarRuta(agent.modulos, href.split('?')[0])
+    if (cerrado) return (
+      <div key={`${prefijo}-${href}`} className="relative">
+        <Link href="/suscripcion#planes" onClick={onNav} title="Este módulo no está en tu plan. Toca para mejorar." className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] text-white/30 hover:text-white/60 hover:bg-white/5">
+          <Icon size={16} /><span className="flex-1 truncate">{label}</span><Lock size={12} />
+        </Link>
+      </div>
+    )
     return (
       <div key={`${prefijo}-${href}`} className="relative">
         <Link href={href} onClick={onNav}
@@ -334,6 +346,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
             <p className="text-sm font-medium truncate">{agent?.nombre || 'Usuario'}</p>
             <p className="text-xs text-white/40">{ROLE_LABELS[agent?.role || 'agent']}</p>
           </div>
+          <TemaToggle className="!h-8 !w-8 !border-white/15 !bg-transparent !text-white/60 hover:!text-white" />
           <button
             onClick={handleLogout}
             className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-colors"

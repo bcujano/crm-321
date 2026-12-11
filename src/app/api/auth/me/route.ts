@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import type { Agent } from '@/lib/auth-helpers'
-import { cuentaDe } from '@/lib/suscripciones/cuenta'
+import { cuentaDe, modulosDe } from '@/lib/suscripciones/cuenta'
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization')
@@ -34,5 +34,6 @@ export async function GET(request: Request) {
   }
 
   const cuenta_estado = agent.role === 'superadmin' ? 'activa' : await cuentaDe(agent.empresa_id)
-  return NextResponse.json({ agent: { ...(agent as Agent), cuenta_estado } })
+  const modulos = agent.role === 'superadmin' ? null : await modulosDe(agent.empresa_id)
+  return NextResponse.json({ agent: { ...(agent as Agent), cuenta_estado, modulos } })
 }

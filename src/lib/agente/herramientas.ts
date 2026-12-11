@@ -2,6 +2,8 @@
 // Todo corre en el servidor con la llave de servicio, pero SIEMPRE filtrado por el rol de quien pregunta:
 // un agente comercial solo ve sus leads y obras; admin y superadmin ven todo.
 import { getServiceClient } from '@/lib/supabase'
+import { clienteDe } from '@/lib/cliente-empresa'
+import { esPlataforma } from '@/lib/ia-llaves'
 import type { AuthContext } from '@/lib/auth-helpers'
 import { cuentasMeta, cuentaValida } from '@/lib/meta-cuentas'
 import { autoActivateSequence, createActivity, shouldActivateSequence, updateLead } from '@/lib/leads-service'
@@ -123,7 +125,7 @@ export const DEFINICIONES = [
 ] as const
 
 async function leadPermitido(auth: AuthContext, leadId: string) {
-  const { data } = await db().from('leads').select('id,nombre,stage,agent_id').eq('id', leadId).single()
+  const { data } = await (await clienteDe(auth)).from('leads').select('id,nombre,stage,agent_id').eq('id', leadId).single()
   if (!data) throw new Error('Lead no encontrado')
   if (!auth.isAdmin && data.agent_id !== auth.agent.id) throw new Error('Ese lead no está asignado a ti')
   return data
@@ -138,7 +140,11 @@ export async function estadoPausaPlantillas(): Promise<{ activa: boolean; reteni
 }
 
 export async function ejecutar(nombre: string, args: any, auth: AuthContext, acciones: ResultadoAccion[]): Promise<unknown> {
-  const s = db()
+  // Aislamiento: toda consulta pasa por el cliente de la empresa de la sesión. Una empresa cliente nunca toca datos de otra ni los canales de la plataforma.
+  const s = await clienteDe(auth)
+  if (!esPlataforma(auth.agent.empresa_id) && ['consultar_tabla', 'listar_tablas', 'anuncios_meta', 'programar_whatsapp'].includes(nombre)) {
+    throw new Error('Esa función todavía no está disponible para tu empresa.')
+  }
   const propio = <T,>(q: T): T => (auth.isAdmin ? q : (q as any).eq('agent_id', auth.agent.id))
 
   switch (nombre) {
@@ -345,16 +351,16 @@ export async function ejecutar(nombre: string, args: any, auth: AuthContext, acc
     case 'mover_etapa': {
       const lead = await leadPermitido(auth, args.lead_id)
       if (lead.stage === args.etapa) return { ok: true, nota: 'Ya estaba en esa etapa' }
-      await updateLead(lead.id, { stage: args.etapa } as any)
+      await updateLead(lead.id, { stage: args.etapa } as any, s)
       if (shouldActivateSequence(lead.stage, args.etapa)) await autoActivateSequence(lead.id, args.etapa)
-      await createActivity({ lead_id: lead.id, type: 'cambio_etapa', description: `Gerente IA movió de ${lead.stage} a ${args.etapa}: ${args.motivo}`, metadata: { agente_ia: true, por: auth.agent.nombre, desde: lead.stage } } as any)
+      await createActivity({ lead_id: lead.id, type: 'cambio_etapa', description: `Gerente IA movió de ${lead.stage} a ${args.etapa}: ${args.motivo}`, metadata: { agente_ia: true, por: auth.agent.nombre, desde: lead.stage } } as any, s)
       acciones.push({ tipo: 'mover_etapa', lead_id: lead.id, detalle: `${lead.nombre}: ${lead.stage} → ${args.etapa}` })
       return { ok: true }
     }
 
     case 'registrar_nota': {
       const lead = await leadPermitido(auth, args.lead_id)
-      await createActivity({ lead_id: lead.id, type: 'nota', description: `[Gerente IA] ${args.texto}`, metadata: { agente_ia: true, por: auth.agent.nombre } } as any)
+      await createActivity({ lead_id: lead.id, type: 'nota', description: `[Gerente IA] ${args.texto}`, metadata: { agente_ia: true, por: auth.agent.nombre } } as any, s)
       acciones.push({ tipo: 'registrar_nota', lead_id: lead.id, detalle: `Nota en ${lead.nombre}` })
       return { ok: true }
     }
@@ -367,7 +373,7 @@ export async function ejecutar(nombre: string, args: any, auth: AuthContext, acc
         message_type: 'whatsapp', status: 'pending', step_number: 0,
       })
       if (error) throw error
-      await createActivity({ lead_id: lead.id, type: 'seguimiento_auto', description: `WhatsApp programado por el Gerente IA: "${String(args.mensaje).slice(0, 80)}"`, metadata: { agente_ia: true, por: auth.agent.nombre } } as any)
+      await createActivity({ lead_id: lead.id, type: 'seguimiento_auto', description: `WhatsApp programado por el Gerente IA: "${String(args.mensaje).slice(0, 80)}"`, metadata: { agente_ia: true, por: auth.agent.nombre } } as any, s)
       acciones.push({ tipo: 'programar_whatsapp', lead_id: lead.id, detalle: `WhatsApp a ${lead.nombre} (${args.fecha_hora || 'lo antes posible'})` })
       return { ok: true, nota: 'Se envía en horario 8:00–20:00' }
     }

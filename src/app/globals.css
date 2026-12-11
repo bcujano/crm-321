@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./tema.css";
 
 @theme {
   --color-primary: #1a1a2e;
@@ -150,3 +151,8 @@ body.pipeline-arrastrando * { cursor: grabbing !important; }
 
 /* Barra lateral derecha de Marketing (components/marketing/BarraLateralMarketing.tsx): deja su ancho libre en pantallas grandes */
 @media (min-width: 1280px) { body.con-barra-derecha main { margin-right: 16rem; } }
+
+/* Landing /sistema: animaciones propias */
+@keyframes aparece { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes cinta { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .cinta-anim { animation: none !important; } }

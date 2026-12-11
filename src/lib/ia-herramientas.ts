@@ -4,6 +4,7 @@
 // envíos o cambios). Nunca devuelve un error técnico: si fallan todos, devuelve `fallo` con el detalle (para registrarlo) y el texto lo pone quien llama.
 import { costoDe, errorDeRespaldo, gastoClaudeDelMes, modeloClaude, prepararParaClaude, respaldos, TOPE_ANTHROPIC_USD, type MensajeIA, type NivelIA, type ProveedorIA, type Respaldo } from '@/lib/ia-chat'
 import { getServiceClient } from '@/lib/supabase'
+import { esPlataforma, hayAlguna, llavesDe, SinLlaveIA } from '@/lib/ia-llaves'
 import { aHoraQuito, sinUTC } from '@/lib/hora-quito'
 
 export type Herramienta = { name: string; description: string; parameters: Record<string, unknown> }
@@ -18,7 +19,7 @@ export const SIN_IA = 'No pude responder ahora: falló el servicio de inteligenc
 
 type Ejecutar = (nombre: string, args: Record<string, unknown>) => Promise<unknown>
 
-async function conClaude(modelo: string, system: string, historial: MensajeIA[], herramientas: Herramienta[], ejecutar: Ejecutar, o: { maxPasos: number; maxTokens: number; timeoutMs: number; limiteSalida: number; forzarHerramienta?: boolean }, cuenta: { usadas: number }) {
+async function conClaude(llave: string, modelo: string, system: string, historial: MensajeIA[], herramientas: Herramienta[], ejecutar: Ejecutar, o: { maxPasos: number; maxTokens: number; timeoutMs: number; limiteSalida: number; forzarHerramienta?: boolean }, cuenta: { usadas: number }) {
   const p = prepararParaClaude(system, historial)
   const messages: { role: 'user' | 'assistant'; content: unknown }[] = p.messages
   const tools = herramientas.map((h, i) => ({
@@ -30,7 +31,7 @@ async function conClaude(modelo: string, system: string, historial: MensajeIA[],
   for (let paso = 0; paso < o.maxPasos; paso++) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      headers: { 'x-api-key': llave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       // Sonnet 5.5 no acepta «disabled»: su mínimo es «between_tools» (no piensa antes de responder; las notas entre herramientas
       // vuelven como bloques de razonamiento y se devuelven tal cual en el siguiente turno, como hace este bucle).
       body: JSON.stringify({ model: modelo, max_tokens: o.maxTokens, system: sistema, tools, messages, ...(o.forzarHerramienta && paso === 0 ? { tool_choice: { type: 'any' } } : {}), thinking: { type: /^claude-sonnet-5-5/.test(modelo) ? 'between_tools' : 'disabled' } }),
@@ -120,21 +121,26 @@ export async function agenteConHerramientas(o: {
   /** Control fijo (regla C): si responde con cifras sin haber consultado ninguna herramienta en este turno, se repite obligándolo a consultar. */
   cifrasConHerramienta?: boolean
   extra?: Record<string, unknown>
+  /** Empresa que consulta: una empresa cliente usa SOLO sus llaves de IA; sin dato, las del servidor. */
+  empresaId?: string | null
 }): Promise<ResultadoAgente> {
   const maxPasos = o.maxPasos || 6, timeoutMs = o.timeoutMs || 45000, limiteSalida = o.limiteSalida || 24000, extra = o.extra || {}
   // La conversación previa también en hora de Quito: si el modelo ve «UTC» en un mensaje viejo, intenta «corregirlo» y la frase sale rara.
   o = { ...o, historial: o.historial.map((m) => ({ ...m, content: sinUTC(String(m.content || '')) })) }
   const cuenta = { usadas: 0 }
   const fallos: string[] = []
-  if (process.env.ANTHROPIC_API_KEY && process.env.IA_PROVEEDOR !== 'openai') {
+  const propias = o.empresaId && !esPlataforma(o.empresaId) ? await llavesDe(o.empresaId) : null
+  if (propias && !hayAlguna(propias)) return { texto: new SinLlaveIA().message, proveedor: null, modelo: '', costo: 0, entrada: 0, salida: 0, herramientasUsadas: 0, fallo: 'sin llave de IA' }
+  const llaveClaude = propias ? propias.anthropic : process.env.ANTHROPIC_API_KEY
+  if (llaveClaude && process.env.IA_PROVEEDOR !== 'openai') {
     const modelo = modeloClaude(o.modulo)
     try {
-      if ((await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
-      let r = await conClaude(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida }, cuenta)
+      if (!propias && (await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
+      let r = await conClaude(llaveClaude, modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida }, cuenta)
       // Cifras sin consulta en este turno (las sacó de mensajes anteriores): se repite obligando a usar una herramienta. Sonnet 5.5 no acepta forzarla.
       // También si dice que «no pudo consultar» sin haber intentado ninguna herramienta (pasó con Haiku el 22-nov).
       if (o.cifrasConHerramienta && !cuenta.usadas && (/\d{2,}/.test(r.texto) || /no (pude|puedo|logr[eé]) (consultar|revisar|acceder|ver|obtener)/i.test(r.texto)) && !/^claude-sonnet-5-5/.test(modelo)) {
-        const r2 = await conClaude(modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida, forzarHerramienta: true }, cuenta)
+        const r2 = await conClaude(llaveClaude, modelo, o.system, o.historial, o.herramientas, o.ejecutar, { maxPasos, maxTokens: o.maxTokens || 1500, timeoutMs, limiteSalida, forzarHerramienta: true }, cuenta)
         r = { texto: r2.texto, entrada: r.entrada + r2.entrada, salida: r.salida + r2.salida }
       }
       const costo = costoDe(modelo, r.entrada, r.salida)
@@ -147,7 +153,7 @@ export async function agenteConHerramientas(o: {
     // Ya ejecutó acciones con Claude: no se repite el turno con otro modelo.
     if (cuenta.usadas) return { texto: '', proveedor: null, modelo: modeloClaude(o.modulo), costo: 0, entrada: 0, salida: 0, herramientasUsadas: cuenta.usadas, fallo: fallos.join(' · ') }
   }
-  const lista = respaldos(o.nivel, o.openaiModelo)
+  const lista = respaldos(o.nivel, o.openaiModelo, propias || undefined)
   if (!lista.length) fallos.push('sin llave de ningún respaldo')
   for (const rs of lista) {
     try {

@@ -4,6 +4,7 @@
 // prueba). Respaldo: OpenAI Responses con web_search. Cada consulta queda en `ia_uso` con su costo (tokens + $0,01 por búsqueda de Claude).
 import { getServiceClient } from '@/lib/supabase'
 import { costoDe, gastoClaudeDelMes, modeloClaude, TOPE_ANTHROPIC_USD } from '@/lib/ia-chat'
+import { esPlataforma, hayAlguna, llavesDe, SinLlaveIA } from '@/lib/ia-llaves'
 
 export type Fuente = { titulo?: string; url: string }
 export type ResultadoBusqueda = { texto: string; fuentes: Fuente[]; costo: number; modelo: string; busquedas: number
@@ -16,7 +17,7 @@ Prioriza fuentes de Ecuador y del año en curso. Español de Ecuador.`
 
 type Bloque = { type: string; text?: string; citations?: { url?: string; title?: string }[]; content?: { type?: string; url?: string; title?: string }[] }
 
-async function conClaude(modelo: string, entrada: string, o: { maxUsos: number; maxTokens: number; timeoutMs: number }) {
+async function conClaude(llave: string, modelo: string, entrada: string, o: { maxUsos: number; maxTokens: number; timeoutMs: number }) {
   const messages: { role: 'user' | 'assistant'; content: unknown }[] = [{ role: 'user', content: entrada }]
   const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: o.maxUsos }]
   const bloques: Bloque[] = []
@@ -25,7 +26,7 @@ async function conClaude(modelo: string, entrada: string, o: { maxUsos: number; 
   for (let vuelta = 0; vuelta < 3; vuelta++) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      headers: { 'x-api-key': llave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({ model: modelo, max_tokens: o.maxTokens, tools, messages, thinking: { type: /^claude-sonnet-5-5/.test(modelo) ? 'between_tools' : 'disabled' } }),
       signal: AbortSignal.timeout(o.timeoutMs),
     })
@@ -50,10 +51,10 @@ async function conClaude(modelo: string, entrada: string, o: { maxUsos: number; 
   return { texto, fuentes, citas, entrada: entradaT, salida: salidaT, busquedas }
 }
 
-async function conOpenAI(modelo: string, entrada: string, timeoutMs: number) {
+async function conOpenAI(llave: string, modelo: string, entrada: string, timeoutMs: number) {
   const res = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${llave}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: modelo, tools: [{ type: 'web_search' }], input: entrada }),
     signal: AbortSignal.timeout(timeoutMs),
   })
@@ -75,7 +76,15 @@ async function conOpenAI(modelo: string, entrada: string, timeoutMs: number) {
 export async function buscarWebIA(entrada: string, o: {
   modulo: string; agentId?: string | null; crudo?: boolean; maxUsos?: number; maxTokens?: number; timeoutMs?: number
   openaiModelo?: string; extra?: Record<string, unknown>
+  /** Empresa que pide la búsqueda; si falta se deduce del `agentId`. Una empresa cliente usa SOLO sus llaves. */
+  empresaId?: string | null
 }): Promise<ResultadoBusqueda> {
+  let empresaId = o.empresaId ?? null
+  if (!empresaId && o.agentId) { const { data } = await getServiceClient().from('agents').select('empresa_id').eq('id', o.agentId).maybeSingle(); empresaId = (data?.empresa_id as string | null) || null }
+  const propias = empresaId && !esPlataforma(empresaId) ? await llavesDe(empresaId) : null
+  if (propias && !hayAlguna(propias)) throw new SinLlaveIA()
+  const llaveClaude = propias ? propias.anthropic : process.env.ANTHROPIC_API_KEY
+  const llaveOpenAI = propias ? propias.openai : process.env.OPENAI_API_KEY
   const texto = o.crudo ? entrada : `${entrada}\n\n${REGLAS}`
   const timeoutMs = o.timeoutMs || 180000
   const anotar = async (modelo: string, ent: number, sal: number, costo: number) => {
@@ -85,11 +94,11 @@ export async function buscarWebIA(entrada: string, o: {
     if (r.error) await db.from('ia_uso').insert(fila)
   }
   let aviso = ''
-  if (process.env.ANTHROPIC_API_KEY && process.env.IA_PROVEEDOR !== 'openai') {
+  if (llaveClaude && process.env.IA_PROVEEDOR !== 'openai') {
     const modelo = modeloClaude(o.modulo)
     try {
-      if ((await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
-      const r = await conClaude(modelo, texto, { maxUsos: o.maxUsos || 5, maxTokens: o.maxTokens || 2500, timeoutMs })
+      if (!propias && (await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
+      const r = await conClaude(llaveClaude, modelo, texto, { maxUsos: o.maxUsos || 5, maxTokens: o.maxTokens || 2500, timeoutMs })
       const costo = costoDe(modelo, r.entrada, r.salida) + r.busquedas * USD_POR_BUSQUEDA_CLAUDE
       await anotar(modelo, r.entrada, r.salida, costo).catch(() => undefined)
       return { texto: r.texto, fuentes: r.fuentes, citas: r.citas, costo, modelo, busquedas: r.busquedas }
@@ -99,7 +108,8 @@ export async function buscarWebIA(entrada: string, o: {
     }
   }
   const modelo = o.openaiModelo || 'gpt-4.1'
-  const r = await conOpenAI(modelo, texto, timeoutMs)
+  if (!llaveOpenAI) throw new SinLlaveIA('Para buscar en la web conecta tu llave de OpenAI o de Anthropic en Configuración → Mis llaves de IA.')
+  const r = await conOpenAI(llaveOpenAI, modelo, texto, timeoutMs)
   // OpenAI cobra la búsqueda aparte de los tokens: se suma aproximado (≈ $0,025 por consulta).
   const costo = costoDe(modelo, r.entrada, r.salida) + 0.025
   await anotar(modelo, r.entrada, r.salida, costo).catch(() => undefined)

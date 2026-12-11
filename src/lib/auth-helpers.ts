@@ -1,5 +1,6 @@
 import { getServiceClient } from '@/lib/supabase'
-import { bloqueadaPorPago } from '@/lib/suscripciones/cuenta'
+import { bloqueadaPorPago, modulosDe, rutaSinCuenta } from '@/lib/suscripciones/cuenta'
+import { puedeUsarRuta } from '@/lib/suscripciones/reglas'
 import { empresaActiva } from '@/lib/suscripciones/soporte'
 
 export interface Agent {
@@ -21,6 +22,8 @@ export interface Agent {
   empresa_id?: string | null
   /** Estado de pago de su empresa (suscripción): lo agrega /api/auth/me. */
   cuenta_estado?: 'activa' | 'por_pagar' | 'suspendida' | 'cancelada'
+  /** Módulos que incluye el plan de su empresa. null o ausente = sin límites (321 e instalaciones propias). Lo agrega /api/auth/me. */
+  modulos?: string[] | null
   /** Solo el superadmin de la plataforma: trabaja dentro de esta empresa cliente (soporte); su empresa propia queda en `empresa_propia_id`. */
   viendo_empresa?: boolean
   empresa_propia_id?: string | null
@@ -52,6 +55,12 @@ export async function verifyAuth(request: Request): Promise<AuthContext | null> 
   if (agent.acceso_inmo === false && agent.role !== 'superadmin') return null
   // Empresa cliente suspendida o cancelada por falta de pago: solo ve su suscripción (lib/suscripciones/cuenta.ts).
   if (agent.role !== 'superadmin' && await bloqueadaPorPago(agent.empresa_id, new URL(request.url).pathname)) return null
+
+  // Módulos del plan: una empresa cliente solo llama a las rutas de los módulos que contrató (Pro abre Mercado y Operación, etc.).
+  if (agent.role !== 'superadmin') {
+    const ruta = new URL(request.url).pathname
+    if (!rutaSinCuenta(ruta) && !puedeUsarRuta(await modulosDe(agent.empresa_id), ruta)) return null
+  }
 
   // Soporte: el superadmin de la plataforma puede trabajar «como» una empresa cliente (cabecera x-empresa-activa; queda auditado).
   const enEmpresa = agent.role === 'superadmin' ? await empresaActiva(request, agent) : null

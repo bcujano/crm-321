@@ -4,6 +4,7 @@
 // Imagen y visión: Gemini (GOOGLE_AI_API_KEY). Texto y decisiones: OpenAI.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
+import { llavesDe } from '@/lib/ia-llaves'
 import { buscarWeb } from '@/lib/busqueda-web'
 import { EMPRESA, postproUrl } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
@@ -15,8 +16,9 @@ const MODELO_IMAGEN = process.env.GEMINI_MODELO_IMAGEN || 'gemini-3.1-flash-imag
 const MODELO_VISION = process.env.GEMINI_MODELO_VISION || 'gemini-3.1-flash-lite'
 const num = (v: unknown) => Number(v || 0)
 
-async function gemini(modelo: string, cuerpo: object) {
-  const r = await fetch(`${GEMINI}/${modelo}:generateContent?key=${process.env.GOOGLE_AI_API_KEY}`, {
+async function gemini(modelo: string, llave: string, cuerpo: object) {
+  if (!llave) throw new Error('Conecta tu llave de Google en Configuración → Mis llaves de IA para usar imágenes y lectura de planos.')
+  const r = await fetch(`${GEMINI}/${modelo}:generateContent?key=${llave}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo),
     signal: AbortSignal.timeout(180000),
   })
@@ -53,6 +55,8 @@ async function contexto(s: Awaited<ReturnType<typeof clienteDe>>, id: string) {
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  // Una empresa cliente usa SU llave de Google; la de la plataforma es solo de 321.
+  const llaveGoogle = (await llavesDe(auth.agent.empresa_id)).google || ''
   const { id } = await params
   const b = await request.json()
   const s = await clienteDe(auth)
@@ -80,7 +84,7 @@ Reglas: respeta la geometría, las proporciones y la posición de puertas y vent
         if (!r.ok) throw new Error(d.detail || `motor ${r.status}`)
         base64 = d.imagen_base64; mime = d.mime || 'image/png'
       } catch (e: any) {
-        const d = await gemini(MODELO_IMAGEN, { contents: [{ role: 'user', parts: partes }] })
+        const d = await gemini(MODELO_IMAGEN, llaveGoogle, { contents: [{ role: 'user', parts: partes }] })
         const img = imagenDe(d)
         if (!img) return NextResponse.json({ error: `No se pudo generar el render. Motor: ${String(e.message).slice(0, 120)}` }, { status: 502 })
         base64 = img.data; mime = img.mimeType || 'image/png'
@@ -103,7 +107,7 @@ Reglas: respeta la geometría, las proporciones y la posición de puertas y vent
     // ── Plano o foto → cantidades de obra y costo con la base CAMICON.
     if (b.accion === 'plano') {
       const { data: rubros } = await s.from('catalogo_rubros').select('codigo,descripcion,unidad,costo_directo').limit(700)
-      const d = await gemini(MODELO_VISION, {
+      const d = await gemini(MODELO_VISION, llaveGoogle, {
         contents: [{ role: 'user', parts: [
           { text: `Eres cuantificador de obra en Ecuador. Lee el plano o la foto y devuelve SOLO JSON:
 {"lectura":"qué se ve (1-2 frases)","dimensiones":[{"elemento","largo_m","ancho_m","alto_m","area_m2"}],"partidas":[{"codigo","descripcion","unidad","cantidad","formula"}],"supuestos":["..."],"confianza":0-100}
@@ -128,7 +132,7 @@ ${b.instrucciones ? `\nPedido del usuario: ${String(b.instrucciones).slice(0, 40
     // ── Foto de avance → qué se ve, % sugerido, riesgos; se puede guardar en la bitácora.
     if (b.accion === 'avance') {
       const ctx = await contexto(s, id)
-      const d = await gemini(MODELO_VISION, {
+      const d = await gemini(MODELO_VISION, llaveGoogle, {
         contents: [{ role: 'user', parts: [
           { text: `Eres residente de obra en Ecuador. Analiza la foto de avance y devuelve SOLO JSON:
 {"descripcion":"qué se observa","fase_probable":"","avance_sugerido_pct":0,"calidad":"buena|regular|mala","riesgos":["..."],"siguiente_paso":"","seguridad":["hallazgos de seguridad si los hay"]}
@@ -150,7 +154,7 @@ No inventes: si la foto no permite ver algo, dilo. Contexto de la obra: ${JSON.s
 
     // ── Foto de factura → gasto listo para registrar (con doble verificación de montos).
     if (b.accion === 'factura') {
-      const d = await gemini(MODELO_VISION, {
+      const d = await gemini(MODELO_VISION, llaveGoogle, {
         contents: [{ role: 'user', parts: [
           { text: `Lee esta factura ecuatoriana y devuelve SOLO JSON:
 {"proveedor":"","ruc":"","numero":"","fecha":"YYYY-MM-DD","subtotal":0,"iva":0,"total":0,"rubro":"materiales|mano_obra|equipo|transporte|servicios|otro","items":[{"descripcion","cantidad","precio_unitario","total"}],"confianza":0-100,"dudas":["campos que no se leen bien"]}
@@ -211,6 +215,7 @@ Cierra con "Precio de referencia:" indicando el rango y una recomendación de co
       let respuesta: string
       try {
         const r = await chatIA({
+          empresaId: auth.agent.empresa_id,
           modulo: 'obras_gerente', nivel: 'rapido', temperature: 0.2, openaiModelo: 'gpt-4.1', maxTokens: 2000, timeoutMs: 120000,
           extra: { agent_id: auth.agent.id },
           mensajes: [

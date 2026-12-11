@@ -4,6 +4,7 @@
 //  - Secuencias de WhatsApp: solo si el lead estuvo activo en los últimos 7 días (nada de envíos masivos a leads viejos).
 import { getServiceClient } from '@/lib/supabase'
 import { chatIA } from '@/lib/ia-chat'
+import { esPlataforma } from '@/lib/ia-llaves'
 import { autoActivateSequence } from '@/lib/leads-service'
 import { activa, registrarEjecucion } from '@/lib/automatizaciones'
 import { EMPRESA } from '@/lib/empresa'
@@ -73,8 +74,11 @@ export async function evaluarEtapa(leadId: string, opciones: { activarSecuencia?
 
 /** Calificación IA: temperatura + necesidad/urgencia (1-5) + motivo. Nunca cambia la etapa. */
 export async function calificarLead(leadId: string) {
-  if ((!process.env.ANTHROPIC_API_KEY && !process.env.OPENAI_API_KEY) || !(await activa('calificacion_ia'))) return null
   const s = db()
+  // La IA de una empresa cliente corre con SUS llaves; las del servidor son solo de 321 (ia-llaves.ts).
+  const { data: duena } = await s.from('leads').select('empresa_id').eq('id', leadId).maybeSingle()
+  const empresaId = (duena?.empresa_id as string | null | undefined) || null
+  if ((esPlataforma(empresaId) && !process.env.ANTHROPIC_API_KEY && !process.env.OPENAI_API_KEY) || !(await activa('calificacion_ia'))) return null
   const [{ data: lead }, { data: acts }] = await Promise.all([
     s.from('leads').select('nombre,stage,temperature,source,service_type,servicio_detalle,presupuesto_estimado,ubicacion_proyecto,metros_cuadrados,tiene_terreno,tiene_financiamiento,tipo_proyecto,notas,ultimo_inbound_at,created_at').eq('id', leadId).single(),
     s.from('lead_activities').select('type,description,created_at').eq('lead_id', leadId).in('type', ['mensaje', 'llamada_ia', 'cita']).order('created_at', { ascending: false }).limit(12),
@@ -84,12 +88,13 @@ export async function calificarLead(leadId: string) {
   // Sin la temperatura actual: si la ve, la copia (pasó en la primera corrida: 197 de 197 iguales).
   const { temperature: _t, ...resto } = lead
   const ficha = { ...resto, notas: String(lead.notas || '').slice(-1500) }
-  const res = await chatIA({ modulo: 'calificacion_ia', nivel: 'rapido', json: true, maxTokens: 300, temperature: 0, openaiModelo: 'gpt-4.1-mini', extra: { accion: `conv:${leadId.slice(0, 8)}` },
+  const res = await chatIA({ empresaId, modulo: 'calificacion_ia', nivel: 'rapido', json: true, maxTokens: 300, temperature: 0, openaiModelo: 'gpt-4.1-mini', extra: { accion: `conv:${leadId.slice(0, 8)}` },
     system: `Calificas leads de ${EMPRESA.nombre} (Quito): construcción, cargotectura con contenedores, corretaje, Airbnb. Hoy: ${new Date().toISOString().slice(0, 10)}.
 Devuelve JSON: {"temperatura":"frio|tibio|caliente","necesidad":1-5,"urgencia":1-5,"motivo":"máx 140 caracteres, basado SOLO en los datos"}.
 caliente = presupuesto o intención concreta y conversación activa (≤14 días); tibio = interés real pero sin datos clave o frío en el tiempo; frio = solo curiosidad, sin respuesta, spam, o sin actividad >60 días.
 No inventes nada que no esté en los datos.`,
-    mensajes: [{ role: 'user', content: `FICHA: ${JSON.stringify(ficha)}\n\nÚLTIMAS INTERACCIONES:\n${conversacion || '(ninguna)'}` }] })
+    mensajes: [{ role: 'user', content: `FICHA: ${JSON.stringify(ficha)}\n\nÚLTIMAS INTERACCIONES:\n${conversacion || '(ninguna)'}` }] }).catch((e: Error) => { if (e.name === 'SinLlaveIA') return null; throw e })
+  if (!res) return null
   let r: any = {}
   try { r = JSON.parse(res.texto) } catch { return null }
   const temp = ['frio', 'tibio', 'caliente'].includes(r.temperatura) ? r.temperatura : null

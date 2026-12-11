@@ -5,6 +5,7 @@ import type { AuthContext } from '@/lib/auth-helpers'
 import { DEFINICIONES, ejecutar, estadoPausaPlantillas, type ResultadoAccion } from '@/lib/agente/herramientas'
 import { GERENTES, promptSistema, type Departamento } from '@/lib/agente/gerentes'
 import { agenteConHerramientas, SIN_IA } from '@/lib/ia-herramientas'
+import { esPlataforma } from '@/lib/ia-llaves'
 import { HERRAMIENTAS_DIRECCION, ejecutarOrdenDireccion, esOrdenDireccion } from '@/lib/comandante'
 
 // Gerentes de departamento: Claude Haiku (rápido). Super Agente: Claude Sonnet (capaz). OpenAI queda de respaldo (lib/ia-herramientas.ts).
@@ -81,7 +82,7 @@ export async function turnoAgente(p: {
         throw e
       }
     },
-    maxPasos: MAX_PASOS, temperature: 0.3, extra: { agent_id: auth.agent.id }, cifrasConHerramienta: true,
+    maxPasos: MAX_PASOS, temperature: 0.3, extra: { agent_id: auth.agent.id }, cifrasConHerramienta: true, empresaId: auth.agent.empresa_id,
   })
   let respuesta: string
   if (r.fallo && !r.texto) {
@@ -94,7 +95,7 @@ export async function turnoAgente(p: {
     respuesta = frenar(r.texto || 'No alcancé a completar la respuesta. Pregúntame algo más específico.', acciones)
   }
   // Veracidad (control fijo): si habla de seguimientos con la pausa de plantillas activa y no lo dice, se agrega el aviso con la cifra real.
-  if (/seguimiento/i.test(respuesta) && !/pausa/i.test(respuesta)) {
+  if (esPlataforma(auth.agent.empresa_id) && /seguimiento/i.test(respuesta) && !/pausa/i.test(respuesta)) {
     const pausa = await estadoPausaPlantillas().catch(() => ({ activa: false, retenidos: 0 }))
     if (pausa.activa) respuesta += `
 

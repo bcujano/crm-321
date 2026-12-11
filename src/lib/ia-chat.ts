@@ -4,6 +4,7 @@
 // IA_TOPE_ANTHROPIC_USD (por defecto 200, los créditos de API del plan de Byron); al llegar al tope, todo pasa a los respaldos hasta el mes siguiente.
 import { getServiceClient } from '@/lib/supabase'
 import { sinUTC } from '@/lib/hora-quito'
+import { esPlataforma, hayAlguna, llavesDe, SinLlaveIA, type Llaves } from '@/lib/ia-llaves'
 
 export type MensajeIA = { role: string; content: string } // 'system' | 'user' | 'assistant' (otro valor cuenta como usuario)
 export type NivelIA = 'rapido' | 'capaz'
@@ -19,15 +20,16 @@ export type Respaldo = { proveedor: Exclude<ProveedorIA, 'anthropic'>; nombre: s
 // con el agente de privados: flash-lite respondió el JSON completo en ~2 s; gemini-flash-latest tardó 15-20 s, a veces devolvió 503 por
 // demanda y con 600 tokens se le cortaba el JSON porque su razonamiento gasta del mismo tope).
 const geminiModelos = () => (process.env.IA_GEMINI_MODELO || 'gemini-3.1-flash-lite,gemini-flash-latest').split(',').map((s) => s.trim()).filter(Boolean)
-export function respaldos(nivel: NivelIA, openaiModelo?: string): Respaldo[] {
+/** `llaves`: las de una empresa cliente. Con ellas se usan SOLO esas; sin ellas, las del servidor (321 e instalaciones propias). */
+export function respaldos(nivel: NivelIA, openaiModelo?: string, llaves?: Llaves): Respaldo[] {
   const todos: Record<Respaldo['proveedor'], Respaldo[]> = {
     google: geminiModelos().map((modelo) => ({
       proveedor: 'google' as const, nombre: 'Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-      llave: process.env.GOOGLE_AI_API_KEY || '', modelo, aceptaPdf: false,
+      llave: llaves ? (llaves.google || '') : (process.env.GOOGLE_AI_API_KEY || ''), modelo, aceptaPdf: false,
     })),
     openai: [{
       proveedor: 'openai', nombre: 'OpenAI', url: 'https://api.openai.com/v1/chat/completions',
-      llave: process.env.OPENAI_API_KEY || '', modelo: openaiModelo || (nivel === 'capaz' ? 'gpt-4.1' : 'gpt-4.1-mini'), aceptaPdf: true,
+      llave: llaves ? (llaves.openai || '') : (process.env.OPENAI_API_KEY || ''), modelo: openaiModelo || (nivel === 'capaz' ? 'gpt-4.1' : 'gpt-4.1-mini'), aceptaPdf: true,
     }],
   }
   const orden = (process.env.IA_RESPALDOS || 'google,openai').split(',').map((s) => s.trim()).filter((s): s is Respaldo['proveedor'] => s in todos)
@@ -131,12 +133,12 @@ function conImagenes<T extends { role: string; content: unknown }>(mensajes: T[]
   return mensajes.map((m, j) => (j === i ? { ...m, content: partes } : m))
 }
 
-async function llamarClaude(modelo: string, system: string, messages: { role: string; content: unknown }[], maxTokens: number, timeoutMs: number) {
+async function llamarClaude(modelo: string, system: string, messages: { role: string; content: unknown }[], maxTokens: number, timeoutMs: number, llave = process.env.ANTHROPIC_API_KEY || '') {
   // Caché de las instrucciones: dentro de la misma conversación (turnos a minutos) se cobran al 10 %.
   const sistema = [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }]
   const pedir = (sinPensar: boolean) => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    headers: { 'x-api-key': llave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify(sinPensar
       ? { model: modelo, max_tokens: maxTokens, system: sistema, messages, thinking: { type: 'disabled' } }
       : { model: modelo, max_tokens: maxTokens + 2000, system: sistema, messages, output_config: { effort: 'low' } }),
@@ -201,17 +203,22 @@ export async function chatIA(o: {
   imagenes?: ImagenIA[]
   /** PDF (en base64, sin el prefijo data:) que acompañan al último mensaje del usuario. */
   pdfs?: string[]
+  /** Empresa que pide la IA. Una empresa cliente usa SOLO sus propias llaves (Configuración → Mis llaves de IA); sin este dato se usan las del servidor. */
+  empresaId?: string | null
 }): Promise<ResultadoIA> {
   const maxTokens = o.maxTokens || 800
   const timeoutMs = o.timeoutMs || 45000
   const extra = o.extra || {}
   const fallos: string[] = []
-  if (process.env.ANTHROPIC_API_KEY && process.env.IA_PROVEEDOR !== 'openai') {
+  const propias = o.empresaId && !esPlataforma(o.empresaId) ? await llavesDe(o.empresaId) : null
+  if (propias && !hayAlguna(propias)) throw new SinLlaveIA()
+  const llaveClaude = propias ? propias.anthropic : process.env.ANTHROPIC_API_KEY
+  if (llaveClaude && process.env.IA_PROVEEDOR !== 'openai') {
     try {
-      if ((await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
+      if (!propias && (await gastoClaudeDelMes()) >= TOPE_ANTHROPIC_USD) throw new Error(`tope mensual de Claude (${TOPE_ANTHROPIC_USD} USD) alcanzado`)
       const modelo = modeloClaude(o.modulo)
       const p = prepararParaClaude([o.system, o.json ? PIDE_JSON : ''].filter(Boolean).join('\n\n'), o.mensajes)
-      const r = await llamarClaude(modelo, p.system, conImagenes(p.messages, o.imagenes, 'anthropic', o.pdfs), maxTokens, timeoutMs)
+      const r = await llamarClaude(modelo, p.system, conImagenes(p.messages, o.imagenes, 'anthropic', o.pdfs), maxTokens, timeoutMs, llaveClaude)
       const costo = costoDe(modelo, r.entrada, r.salida)
       await anotarUso(o.modulo, modelo, r.entrada, r.salida, costo, extra)
       const texto = o.json ? extraerJSON(r.texto) : sinUTC(r.texto)
@@ -221,8 +228,8 @@ export async function chatIA(o: {
       fallos.push((e as Error).message)
     }
   }
-  const lista = respaldos(o.nivel, o.openaiModelo)
-  if (!lista.length) throw new Error([...fallos, 'sin llave de ningún respaldo'].join(' · '))
+  const lista = respaldos(o.nivel, o.openaiModelo, propias || undefined)
+  if (!lista.length) throw propias ? new SinLlaveIA('Tu llave de IA no cubre esta función. Conecta una de OpenAI, Google o Anthropic en Configuración → Mis llaves de IA.') : new Error([...fallos, 'sin llave de ningún respaldo'].join(' · '))
   for (const rs of lista) {
     // Gemini en formato OpenAI no lee PDF: si el pedido trae uno, ese respaldo se salta.
     if (o.pdfs?.length && !rs.aceptaPdf) { fallos.push(`${rs.nombre} no lee PDF`); continue }

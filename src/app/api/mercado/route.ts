@@ -129,7 +129,7 @@ Cita cada dato con su enlace y su fecha.`,
 
     let texto: string
     try {
-      const r = await chatIA({
+      const r = await chatIA({ empresaId: auth.agent.empresa_id,
         modulo: 'estudio_mercado', nivel: 'rapido', temperature: 0.3, openaiModelo: 'gpt-4.1', maxTokens: 6000, timeoutMs: 100000,
         extra: { agent_id: auth.agent.id },
         mensajes: [

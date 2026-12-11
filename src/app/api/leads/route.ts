@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getLeads, createLead, deleteLeadsInBulk, deleteAllLeads } from '@/lib/leads-service'
+import { errorPorCupoDeLeads } from '@/lib/suscripciones/servidor'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { empresaDe } from '@/lib/empresa-sesion'
 
@@ -66,6 +67,8 @@ export async function POST(request: NextRequest) {
     // La empresa sale de la sesión, nunca de lo que mande el navegador.
     delete body.empresa_id
     const empresaId = empresaDe(auth)
+    const tope = empresaId ? await errorPorCupoDeLeads(empresaId) : null
+    if (tope) return NextResponse.json({ error: tope }, { status: 402 })
     const lead = await createLead(empresaId ? { ...body, empresa_id: empresaId } : body)
     return NextResponse.json({ success: true, lead }, { status: 201 })
   } catch (error) {
