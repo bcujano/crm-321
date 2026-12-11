@@ -28,7 +28,7 @@ const RUTAS_MODULO: [Modulo | 'plataforma', string[]][] = [
   ['marketing', ['/marketing', '/marketing-ia', '/ads-manager', '/api/marketing', '/api/marketing-ia', '/api/ads-manager', '/api/adsboom', '/api/anuncios', '/api/contenido-ia', '/api/post-pro', '/api/landings', '/api/sitio', '/api/pagina']],
   ['municipio', ['/municipio', '/api/municipio', '/api/factibilidad']],
   ['agente', ['/super-agente', '/prospeccion', '/api/prospeccion', '/api/chatwoot', '/api/retell', '/api/supervisor', '/api/comandante', '/api/seguimiento']],
-  ['plataforma', ['/panel', '/direccion', '/academy', '/precios', '/api/academy', '/api/direccion', '/api/panel', '/api/reuniones', '/api/precios', '/api/meta', '/api/follow-ups/plantillas', '/api/aprendizaje']],  // las dos últimas leen cuentas y plantillas de WhatsApp/Meta de la plataforma
+  ['plataforma', ['/panel', '/direccion', '/saas-inmo', '/academy', '/precios', '/api/academy', '/api/direccion', '/api/panel', '/api/reuniones', '/api/precios', '/api/meta', '/api/follow-ups/plantillas', '/api/aprendizaje']],  // las dos últimas leen cuentas y plantillas de WhatsApp/Meta de la plataforma
 ]
 const empiezaEn = (ruta: string, base: string) => ruta === base || ruta.startsWith(base + '/')
 /** Módulo al que pertenece una ruta (null = Ventas o común a todos: Hoy, leads, agenda, reportes, configuración). */

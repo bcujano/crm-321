@@ -20,7 +20,7 @@ describe('módulos por plan', () => {
     expect(puedeUsarRuta([...pro, 'marketing', 'municipio', 'agente'], '/municipio/suelo')).toBe(true)
   })
   it('lo interno de la plataforma nunca se abre a una empresa cliente', () => {
-    for (const r of ['/panel', '/direccion/planes', '/academy', '/precios', '/api/academy/leads', '/api/meta/cuentas', '/api/follow-ups/plantillas', '/api/aprendizaje']) expect(puedeUsarRuta(['ventas', 'mercado', 'operacion', 'marketing', 'municipio', 'agente'], r), r).toBe(false)
+    for (const r of ['/panel', '/direccion/planes', '/saas-inmo', '/academy', '/precios', '/api/academy/leads', '/api/meta/cuentas', '/api/follow-ups/plantillas', '/api/aprendizaje']) expect(puedeUsarRuta(['ventas', 'mercado', 'operacion', 'marketing', 'municipio', 'agente'], r), r).toBe(false)
   })
   it('321 y las instalaciones propias no tienen límites (módulos null)', () => {
     expect(puedeUsarRuta(null, '/panel')).toBe(true)

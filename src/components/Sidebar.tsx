@@ -170,11 +170,21 @@ const navSections: NavSection[] = [
     title: 'Dirección',
     items: [
       { href: '/direccion/decisiones', label: 'Decisiones', icon: ListChecks, soloAdmin: true },
-      { href: '/direccion/planes', label: 'Planes y suscripciones', icon: CreditCard, soloSuperadmin: true },
       { href: '/panel', label: 'Panel de Control', icon: Gauge, soloAdmin: true },
       { href: '/reportes', label: 'Reportes', icon: PieChart },
       { href: '/documentos', label: 'Documentos', icon: FileText, ia: true },
       { href: '/settings', label: 'Configuración', icon: Settings },
+    ],
+  },
+  {
+    title: 'SaaS inmo',
+    items: [
+      { href: '/saas-inmo?vista=resumen', label: 'Resumen', icon: PieChart, soloSuperadmin: true },
+      { href: '/saas-inmo?vista=suscriptores', label: 'Suscriptores', icon: UsersRound, soloSuperadmin: true },
+      { href: '/saas-inmo?vista=planes', label: 'Planes y precios', icon: CreditCard, soloSuperadmin: true },
+      { href: '/sistema', label: 'Página de venta', icon: Globe2, soloSuperadmin: true },
+      { href: '/demo', label: 'Demo público', icon: Presentation, soloSuperadmin: true },
+      { href: '/registro', label: 'Registro', icon: UserRound, soloSuperadmin: true },
     ],
   },
   {

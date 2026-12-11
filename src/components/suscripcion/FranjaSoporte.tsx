@@ -17,7 +17,7 @@ export function FranjaSoporte() {
     const e = empresa!
     await fetch('/api/saas/soporte', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()), 'x-empresa-activa': '' }, body: JSON.stringify({ accion: 'salir', empresa_id: e.id }) }).catch(() => undefined)
     window.sessionStorage.removeItem('empresa_activa_id'); window.sessionStorage.removeItem('empresa_activa_nombre')
-    window.location.href = '/direccion/planes'
+    window.location.href = '/saas-inmo'
   }
 
   return (
