@@ -2,6 +2,12 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-11 · Tema naranja y piezas de anuncio nuevas
+- **Tema:** el acento de todo el CRM, la landing, el registro y el demo pasó a naranja `#FF6A1A` (botones `#EA580C` por contraste), neutros cálidos, fondo de puntos y títulos en Inter. Se regenera con `scripts/generar-tema.py`. Academy y las landings públicas no cambian (usan su propio acento).
+- **Nuevo:** `components/NumeroPuntos.tsx` (cifras de puntos y `Medidor`), usado en las cifras de `/sistema`.
+- **Piezas (carpeta local ignorada `ai-generated-ads/anuncios/aiuda-inmo/para-aprobar`):** 4 reels aprobados por Byron (no se repintan: orden suya), 3 reels nuevos con «desde $19,90» y 4 imágenes con el Soul Byron 3.0. Nada se ha enviado a fábrica ni a Meta.
+- **Pendiente de Byron:** aprobar las piezas nuevas; después, subirlas como «por aprobar» y armar la campaña en pausa.
+
 ## 2026-12-11 (tarde) — Prueba real de Byron como suscriptor: vista previa, cambio de método de pago y Academy/Dirección cerrados
 **LEER si** tocas módulos bloqueados, `iniciarPago`/`cambiarForma`, `verifyAcademyAuth` o la barra lateral de un suscriptor.
 - **ACTUALIZADO (Byron, mismo día: «no quiero ejemplos animados; quiero las herramientas como son, manipulables, sin ejecutar las acciones principales») → MODO DEMO REAL.** La pantalla verdadera se abre dentro de `components/suscripcion/ModoDemo.tsx`: franja «Modo demo», todo se puede recorrer y manipular; cualquier escritura (POST/PUT/PATCH/DELETE) del módulo se corta y abre un aviso con lo que hace la herramienta y «Mejorar mi plan».
