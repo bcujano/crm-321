@@ -1,0 +1,76 @@
+{
+  "nombre": "aiuda. INMO · Registro demo gratis · dic-2026",
+  "estado_al_crear": "PAUSED",
+  "nota": "Nada se enciende sin el «dale» de Byron. Cuenta act_146375004761568, página 835033990167463, IG 17841412271290888, Pixel INMO_PIXEL_ID (o el de AiUDA).",
+  "campana": {
+    "objetivo": "OUTCOME_LEADS",
+    "presupuesto": "CBO $10/día (prueba 7 días = $70)",
+    "buying_type": "AUCTION",
+    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+    "categoria_especial": "ninguna (software B2B)"
+  },
+  "conjuntos": [
+    {
+      "nombre": "A · Corredores e inmobiliarias · Ecuador 25-60",
+      "optimizacion": "OFFSITE_CONVERSIONS",
+      "evento": "CompleteRegistration",
+      "pais": "EC",
+      "edad": [25, 60],
+      "advantage_audience": 1,
+      "nota_edad": "Con advantage_audience=1 Meta usa la edad solo como sugerencia; el máximo duro es 65.",
+      "intereses": ["Bienes raíces", "Agente inmobiliario", "Corredor de bienes raíces", "Inmobiliaria"],
+      "ubicaciones": "automáticas",
+      "anuncios": ["A-super-agente", "C-pruebalo-2-min"]
+    },
+    {
+      "nombre": "B · Constructoras y desarrolladores · Ecuador 25-60",
+      "optimizacion": "OFFSITE_CONVERSIONS",
+      "evento": "CompleteRegistration",
+      "pais": "EC",
+      "edad": [25, 60],
+      "advantage_audience": 1,
+      "intereses": ["Construcción", "Arquitectura", "Desarrollo inmobiliario", "Ingeniería civil"],
+      "ubicaciones": "automáticas",
+      "anuncios": ["B-municipio-quito", "D-precio"]
+    }
+  ],
+  "destino_base": "https://crm.321archlab.com/sistema?utm_source=meta&utm_medium=paid&utm_campaign=inmo-registro-dic&utm_content=",
+  "anuncios": {
+    "A-super-agente": {
+      "utm_content": "super-agente",
+      "texto": "¿Y si tu CRM tuviera un gerente de IA que te dice a quién llamar primero? aiuda. INMO califica tus leads, mueve tu embudo y programa tus seguimientos. Pruébalo gratis, sin tarjeta.",
+      "titular": "Un gerente de IA para tu inmobiliaria",
+      "descripcion": "Demo gratis, sin tarjeta",
+      "cta": "SIGN_UP"
+    },
+    "B-municipio-quito": {
+      "utm_content": "municipio-quito",
+      "texto": "Antes de ofertar, sabe qué se puede construir. Consulta de predio, valor del suelo y factibilidad con datos oficiales del Municipio de Quito, dentro del mismo sistema donde llevas tus clientes.",
+      "titular": "Qué se puede construir en tu lote, en 1 clic",
+      "descripcion": "Prueba gratis",
+      "cta": "SIGN_UP"
+    },
+    "C-pruebalo-2-min": {
+      "utm_content": "demo-2min",
+      "texto": "Sin registrarte: entra al demo de aiuda. INMO y mira cómo se ordena una inmobiliaria con IA. Si te gusta, empiezas gratis.",
+      "titular": "Mira el sistema funcionando",
+      "descripcion": "Demo en vivo",
+      "cta": "LEARN_MORE",
+      "destino_directo": "https://crm.321archlab.com/demo?utm_source=meta&utm_medium=paid&utm_campaign=inmo-registro-dic&utm_content=demo-2min"
+    },
+    "D-precio": {
+      "utm_content": "precio",
+      "texto": "CRM con inteligencia artificial para inmobiliarias desde $19,90 al mes. Embudo, agenda, calificación de leads y tu gerente de IA. La IA corre con tus propias llaves: sin recargo nuestro.",
+      "titular": "CRM con IA desde $19,90/mes",
+      "descripcion": "Empieza gratis",
+      "cta": "SIGN_UP"
+    }
+  },
+  "creativos": "Los videos/imágenes están en C:\\dev\\crm-321\\.claude\\worktrees\\suscripciones\\ai-generated-ads\\anuncios\\aiuda-inmo\\biblioteca (sin subir al repo). Asignar un reel por anuncio y subirlo con scripts/anuncios/aiuda-2026-11/subir_storage.py.",
+  "reglas_de_decision": {
+    "no_tocar_antes_de": "72 h y ~1.000 impresiones por anuncio",
+    "apagar": "costo por registro claramente peor que el mejor del conjunto",
+    "escalar": "+20 % cada 3 días al mejor; con ~50 Purchase/semana pasar a optimizar por Purchase",
+    "retargeting_fase_2": "visitantes de /demo (Lead) que no se registraron, 14 días"
+  }
+}
