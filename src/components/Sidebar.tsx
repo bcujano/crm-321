@@ -365,6 +365,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
 }
 
 export function Sidebar() {
+  const { agent } = useAuth()
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
 
