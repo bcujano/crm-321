@@ -8,7 +8,7 @@ import { Check, Minus } from 'lucide-react'
 import { EMPRESA } from '@/lib/empresa'
 import { ETIQUETA_MODULO, MODULOS, type Modulo } from '@/lib/suscripciones/reglas'
 
-interface Plan { codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; ahorro_anual: number; cuota_inicial: number; usuarios_max: number | null; leads_max: number | null; modulos: Modulo[]; proximamente: boolean; es_demo: boolean }
+interface Plan { codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; ahorro_anual: number; cuota_inicial: number; usuarios_max: number | null; leads_max: number | null; modulos: Modulo[]; proximamente: boolean; es_demo: boolean; a_medida?: boolean }
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
 export default function PlanesLanding() {
@@ -26,8 +26,10 @@ export default function PlanesLanding() {
     </div>
   )
 
-  const recomendado = planes.find((p) => p.codigo === 'PRO')?.codigo
-  const hayAnual = planes.some((p) => p.precio_anual)
+  const medida = planes.find((p) => p.a_medida)
+  const lista = planes.filter((p) => !p.a_medida)
+  const recomendado = lista.find((p) => p.codigo === 'PRO')?.codigo
+  const hayAnual = lista.some((p) => p.precio_anual)
   return (
     <div>
       {hayAnual && (
@@ -38,7 +40,7 @@ export default function PlanesLanding() {
         </div>
       )}
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {planes.map((p) => {
+        {lista.map((p) => {
           const anual = periodo === 'anual' && !!p.precio_anual
           const valor = anual ? p.precio_anual! : p.precio_mensual
           const destacado = p.codigo === recomendado
@@ -61,18 +63,38 @@ export default function PlanesLanding() {
         })}
       </div>
 
+      {medida && (
+        <div data-rev className="relative mt-6 overflow-hidden rounded-3xl border border-accent/40 bg-surface p-6 sm:p-8">
+          <div className="pointer-events-none absolute -left-10 -top-10 h-48 w-48 rounded-full bg-accent/20 blur-3xl" />
+          <div className="relative grid items-center gap-6 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <p className="eyebrow">Sistema propio a la medida</p>
+              <h3 className="mt-1 font-display text-3xl text-text">{medida.nombre}</h3>
+              <p className="mt-2 text-text-muted">{medida.descripcion}</p>
+              <ul className="mt-4 grid gap-2 text-sm text-text sm:grid-cols-2">{medida.caracteristicas.map((c) => <li key={c} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-accent" />{c}</li>)}</ul>
+            </div>
+            <div className="text-center lg:text-right">
+              <p className="text-xs text-text-muted">Desde</p>
+              <p className="text-4xl font-bold tracking-tight text-text">{usd(medida.cuota_inicial)}<span className="text-sm font-normal text-text-muted"> de instalación</span></p>
+              <p className="text-lg text-text">+ desde {usd(medida.precio_mensual)}<span className="text-sm text-text-muted"> al mes</span></p>
+              <a href={`https://wa.me/${EMPRESA.whatsapp}?text=${encodeURIComponent('Hola, quiero cotizar el sistema propio (plan Empresas)')}`} className="btn btn-primario mt-4">Hablar con el equipo</a>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div data-rev className="mt-10 overflow-x-auto rounded-3xl border border-border bg-surface">
         <table className="w-full min-w-[640px] text-sm">
-          <thead><tr className="border-b border-border text-left text-xs uppercase tracking-wider text-text-muted"><th className="px-5 py-3 font-medium">Qué incluye</th>{planes.map((p) => <th key={p.codigo} className="px-3 py-3 text-center font-medium">{p.nombre}</th>)}</tr></thead>
+          <thead><tr className="border-b border-border text-left text-xs uppercase tracking-wider text-text-muted"><th className="px-5 py-3 font-medium">Qué incluye</th>{lista.map((p) => <th key={p.codigo} className="px-3 py-3 text-center font-medium">{p.nombre}</th>)}</tr></thead>
           <tbody>
             {MODULOS.map((m) => (
               <tr key={m} className="border-b border-border last:border-0">
                 <td className="px-5 py-3 text-text">{ETIQUETA_MODULO[m]}</td>
-                {planes.map((p) => <td key={p.codigo} className="px-3 py-3 text-center">{p.modulos.includes(m) ? <Check size={16} className="mx-auto text-accent" /> : <Minus size={16} className="mx-auto text-text-muted/40" />}</td>)}
+                {lista.map((p) => <td key={p.codigo} className="px-3 py-3 text-center">{p.modulos.includes(m) ? <Check size={16} className="mx-auto text-accent" /> : <Minus size={16} className="mx-auto text-text-muted/40" />}</td>)}
               </tr>
             ))}
-            <tr className="border-b border-border"><td className="px-5 py-3 text-text">Usuarios</td>{planes.map((p) => <td key={p.codigo} className="px-3 py-3 text-center text-text-muted">{p.usuarios_max ?? 'Sin tope'}</td>)}</tr>
-            <tr><td className="px-5 py-3 text-text">Leads</td>{planes.map((p) => <td key={p.codigo} className="px-3 py-3 text-center text-text-muted">{p.leads_max ?? 'Sin tope'}</td>)}</tr>
+            <tr className="border-b border-border"><td className="px-5 py-3 text-text">Usuarios</td>{lista.map((p) => <td key={p.codigo} className="px-3 py-3 text-center text-text-muted">{p.usuarios_max ?? 'Sin tope'}</td>)}</tr>
+            <tr><td className="px-5 py-3 text-text">Leads</td>{lista.map((p) => <td key={p.codigo} className="px-3 py-3 text-center text-text-muted">{p.leads_max ?? 'Sin tope'}</td>)}</tr>
           </tbody>
         </table>
       </div>

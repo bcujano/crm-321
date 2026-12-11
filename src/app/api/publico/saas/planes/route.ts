@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   try {
     const planes = await leerPlanesVisibles(getServiceClient())
     return NextResponse.json({
-      planes: planes.map((p) => ({ codigo: p.codigo, nombre: p.nombre, descripcion: p.descripcion, caracteristicas: p.caracteristicas, precio_mensual: p.precio_mensual, precio_anual: p.precio_anual, ahorro_anual: ahorroAnual(p), cuota_inicial: p.cuota_inicial, usuarios_max: p.usuarios_max, leads_max: p.leads_max, modulos: p.modulos, proximamente: p.proximamente && !p.publicado, es_demo: p.es_demo })),
+      planes: planes.map((p) => ({ codigo: p.codigo, nombre: p.nombre, descripcion: p.descripcion, caracteristicas: p.caracteristicas, precio_mensual: p.precio_mensual, precio_anual: p.precio_anual, ahorro_anual: ahorroAnual(p), cuota_inicial: p.cuota_inicial, usuarios_max: p.usuarios_max, leads_max: p.leads_max, modulos: p.modulos, proximamente: p.proximamente && !p.publicado && !p.a_medida, es_demo: p.es_demo, a_medida: p.a_medida })),
       formas: await formasDisponibles(),
     })
   } catch (e) {

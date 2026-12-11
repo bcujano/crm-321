@@ -67,6 +67,8 @@ export interface PlanSaas {
   /** Se muestra en la landing con su precio pero todavía no se vende. */
   proximamente: boolean
   es_demo: boolean
+  /** No se compra en autoservicio: se muestra con su precio y lleva a hablar con el equipo (plan Empresas). */
+  a_medida: boolean
   publicado: boolean
   orden: number
   paypal_planes: Partial<Record<Periodo, { id: string; precio: number }>>

@@ -26,32 +26,40 @@ export interface Suscripcion {
   cancelar_al_final: boolean; cancelada_at: string | null; motivo_baja: string | null; created_at: string
 }
 
-const COLUMNAS_PLAN = 'id,codigo,nombre,descripcion,caracteristicas,precio_mensual,precio_anual,cuota_inicial,usuarios_max,leads_max,modulos,proximamente,es_demo,publicado,orden,paypal_planes'
+const COLUMNAS_BASE = 'id,codigo,nombre,descripcion,caracteristicas,precio_mensual,precio_anual,cuota_inicial,usuarios_max,leads_max,publicado,orden,paypal_planes'
+const COLUMNAS_PLAN = 'id,codigo,nombre,descripcion,caracteristicas,precio_mensual,precio_anual,cuota_inicial,usuarios_max,leads_max,modulos,proximamente,es_demo,a_medida,publicado,orden,paypal_planes'
 const num = (v: unknown) => Number(v) || 0
 const normalizarPlan = (p: Record<string, unknown>): PlanSaas => ({
   ...(p as unknown as PlanSaas), precio_mensual: num(p.precio_mensual), precio_anual: p.precio_anual == null ? null : num(p.precio_anual), cuota_inicial: num(p.cuota_inicial),
   caracteristicas: Array.isArray(p.caracteristicas) ? (p.caracteristicas as string[]) : [],
-  modulos: (Array.isArray(p.modulos) && p.modulos.length ? p.modulos : ['ventas']) as PlanSaas['modulos'], proximamente: p.proximamente === true, es_demo: p.es_demo === true,
+  modulos: (Array.isArray(p.modulos) && p.modulos.length ? p.modulos : ['ventas']) as PlanSaas['modulos'], proximamente: p.proximamente === true, es_demo: p.es_demo === true, a_medida: p.a_medida === true,
   paypal_planes: (p.paypal_planes as PlanSaas['paypal_planes']) || {},
 })
 
 export async function leerPlanes(db: Cliente, soloPublicados: boolean): Promise<PlanSaas[]> {
-  let q = db.from('planes_saas').select(COLUMNAS_PLAN).order('orden')
-  if (soloPublicados) q = q.eq('publicado', true)
-  const { data, error } = await q
+  const pedir = (cols: string) => { let q = db.from('planes_saas').select(cols).order('orden'); if (soloPublicados) q = q.eq('publicado', true); return q }
+  // Antes de pegar las migraciones 123/124 faltan columnas: se lee con las de siempre en vez de romper la landing y el registro.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let { data, error } = (await pedir(COLUMNAS_PLAN)) as { data: any[] | null; error: { message: string } | null }
+  if (error && /column/i.test(error.message)) ({ data, error } = (await pedir(COLUMNAS_BASE)) as { data: any[] | null; error: { message: string } | null })
   if (error) throw new Error(/planes_saas/.test(error.message) ? 'Falta pegar la migración 120 en Supabase.' : 'No se pudieron leer los planes.')
   return (data || []).map((p) => normalizarPlan(p as Record<string, unknown>))
 }
 
 /** Planes que se muestran en la landing: los publicados (se pueden comprar) y los «próximamente» (solo se ven con su precio). */
 export async function leerPlanesVisibles(db: Cliente): Promise<PlanSaas[]> {
-  const { data, error } = await db.from('planes_saas').select(COLUMNAS_PLAN).or('publicado.eq.true,proximamente.eq.true').order('orden')
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let { data, error } = (await db.from('planes_saas').select(COLUMNAS_PLAN).or('publicado.eq.true,proximamente.eq.true,a_medida.eq.true').order('orden')) as { data: any[] | null; error: { message: string } | null }
+  if (error && /column/i.test(error.message)) ({ data, error } = (await db.from('planes_saas').select(COLUMNAS_BASE).eq('publicado', true).order('orden')) as { data: any[] | null; error: { message: string } | null })
   if (error) throw new Error(/planes_saas/.test(error.message) ? 'Falta pegar la migración 120 en Supabase.' : 'No se pudieron leer los planes.')
   return (data || []).map((p) => normalizarPlan(p as Record<string, unknown>))
 }
 
 export async function leerPlan(db: Cliente, codigo: string): Promise<PlanSaas | null> {
-  const { data } = await db.from('planes_saas').select(COLUMNAS_PLAN).eq('codigo', codigo).maybeSingle()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let { data, error } = (await db.from('planes_saas').select(COLUMNAS_PLAN).eq('codigo', codigo).maybeSingle()) as { data: any; error: { message: string } | null }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  if (error && /column/i.test(error.message)) ({ data } = (await db.from('planes_saas').select(COLUMNAS_BASE).eq('codigo', codigo).maybeSingle()) as { data: any })
   return data ? normalizarPlan(data as Record<string, unknown>) : null
 }
 

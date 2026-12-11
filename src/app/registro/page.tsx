@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Check, Loader2, ShieldCheck } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
+import MarcaInmo from '@/components/MarcaInmo'
 import { EMPRESA } from '@/lib/empresa'
 
 interface Plan { codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; ahorro_anual: number; cuota_inicial: number; usuarios_max: number | null; leads_max: number | null; modulos: string[]; proximamente: boolean; es_demo: boolean }
@@ -77,6 +78,7 @@ function Formulario() {
   return (
     <form onSubmit={enviar} className="mx-auto max-w-5xl space-y-8">
       <div className="text-center">
+        <div className="mb-6 flex justify-center"><MarcaInmo sobreOscuro /></div>
         <p className="eyebrow">Empieza hoy</p>
         <h1 className="mt-2 font-display text-3xl sm:text-4xl text-white">Tu inmobiliaria con su propio sistema</h1>
         <p className="mt-2 text-sm text-white/70">Elige tu plan, crea tu cuenta y paga. Sin llamadas ni instalaciones.</p>

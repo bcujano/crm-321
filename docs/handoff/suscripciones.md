@@ -2,6 +2,15 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-11 — Marca aiuda. INMO, plan Empresas, landing como recorrido por scroll (Byron: «scroll journey obligatorio, más motion, marcas y testimonios»)
+**LEER si** tocas la landing `/sistema`, la marca de los suscriptores o el plan Empresas.
+- **Marca de los suscriptores = «aiuda. INMO — un servicio de Aiuda Empresas»** (`components/MarcaInmo.tsx`, igual que «aiuda. ADS»). La ven la landing, `/registro` y la barra lateral de toda empresa con plan (`agent.modulos` no nulo). **321 conserva su marca**; solo los clientes del sistema a la medida llevarán marca propia.
+- **`sql/124_plan_empresas_a_medida.sql`** (pegar después de la 123): plan `EMPRESAS` (a medida, no se compra en autoservicio): desde $2.500 de instalación + desde $150/mes; columna `a_medida`. Leyenda suma «1 semana de ajustes y personalización» y «configuras todo desde tu propio sistema» (**promesa: esa configuración propia aún no existe**; hoy el Panel de Control es de plataforma). Las lecturas de planes caen a las columnas antiguas si faltan las migraciones, para no romper la landing.
+- **Landing** (`components/sistema/*`): *Recorrido* (escena fija con scroll en 4 tiempos: entra el lead, se califica, actúa, tú decides), *GaleriaGerentes* (scroll horizontal fijo por los 9 puestos de IA, colores vivos), *SoloAqui* (Municipio y Marketing con gráficos animados: mapa de lotes, fábrica, radar, medidor), *Puntos* (campo de puntos en cada sección), cifras que cuentan, bento de colores vivos, planes + banner Empresas + *Comparativa* suscripción vs sistema propio, FAQ con seguimientos por WhatsApp. Colores vivos solo en la landing; el sistema sigue con un solo acento.
+- **Marcas y testimonios:** `src/data/prueba-social.json`. **No se inventó ninguno.** Hoy solo hay dos marcas (Aiuda Empresas y 321, ciertas). Un testimonio entra solo con `"autorizado": true` (permiso escrito); sin testimonios la sección no aparece.
+- Afirmaciones «ningún otro sistema ofrece municipio / fábrica de contenido / radar / viralidad» son de Byron (2026-12-11); conviene tener cómo sustentarlas si alguien las discute.
+- **Seguimientos automáticos en suscripciones:** diseño en `docs/52-seguimientos-en-suscripciones.md` (WhatsApp propio por empresa, ventana de 24 h, plantillas por empresa, Tech Provider de Meta). Sin construir.
+
 ## 2026-12-10 (madrugada) — Cuatro planes por módulos, llaves de IA propias, tema único y landing nueva (Byron: «línea más económica porque no es a la medida»)
 **LEER si** tocas planes, `verifyAuth`, IA (`ia-chat`, `ia-herramientas`, `busqueda-web`) o la landing `/sistema`.
 - **Pegar `sql/123_planes_modulos_llaves_ia.sql`** (reemplaza a la 122: deja EQUIPO sin vender). Planes: **FREE** $0 (1 usuario, 25 leads) · **BASICO** $19,90 (ventas) · **PRO** $59,90 (+mercado +operación) · **LEYENDA** $249,90 (+marketing +municipio +agente), **solo visible «muy pronto»** (`proximamente`, no publicada).

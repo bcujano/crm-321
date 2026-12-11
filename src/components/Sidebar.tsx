@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Logo321 from '@/components/Logo321'
 import TemaToggle from '@/components/TemaToggle'
+import MarcaInmo from '@/components/MarcaInmo'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
@@ -281,6 +282,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   return (
     <>
       <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        {agent?.modulos ? <MarcaInmo sobreOscuro /> : (
         <div className="flex items-center gap-3">
           <Logo321 variante="emblema-oscuro" alto={40} texto={null} />
           {/* Mismo alto que el emblema (40 px): «321» arriba, alineado con su borde superior; el nombre abajo, alineado con el inferior. */}
@@ -289,6 +291,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
             <p className="text-[9px] uppercase leading-none tracking-[0.14em] text-white/50">Soluciones Inmobiliarias</p>
           </div>
         </div>
+        )}
         {onNav && (
           <button onClick={onNav} className="p-1">
             <X size={20} />

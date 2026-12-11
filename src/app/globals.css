@@ -156,3 +156,13 @@ body.pipeline-arrastrando * { cursor: grabbing !important; }
 @keyframes aparece { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes cinta { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .cinta-anim { animation: none !important; } }
+@keyframes giro { to { transform: rotate(360deg); } }
+@keyframes pulso { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+@keyframes barrer { from { transform: translateX(-40px); } to { transform: translateX(300px); } }
+@keyframes lote { 0%, 70%, 100% { fill: rgba(99,102,241,.10); } 80% { fill: rgba(34,211,238,.45); } }
+@keyframes llenar { 0%, 100% { transform: scaleX(.25); transform-origin: left; } 50% { transform: scaleX(1); transform-origin: left; } }
+@keyframes aguja { 0%, 100% { transform: rotate(-80deg); } 50% { transform: rotate(52deg); } }
+@keyframes medir { 0%, 100% { stroke-dashoffset: 150; } 50% { stroke-dashoffset: 28; } }
+@keyframes flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes brilla { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes trazo { 0% { stroke-dashoffset: 400; } 60%, 100% { stroke-dashoffset: 0; } }
