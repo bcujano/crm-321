@@ -11,6 +11,18 @@
 ---
 
 
+## 2026-12-11 (tarde) — Los 9 reels aiuda. INMO en producción y revisión de los repos de HeyGen
+
+- **Producción:** Byron dijo «sí, enciéndelo y prodúcelos». El estudio de la PC ya estaba corriendo (proceso del 11-dic 11:36, posterior al gobernador del plan).
+  Se quitó `en_pausa` a las 9 piezas (`plan_orden` «aiuda-inmo-2026-12-11/1…9», `orden_cola` 100–108, motor hyperframes). Cuenta que publica: **@aiuda.ia**
+  (Byron: «aiuda.ia es lo correcto y soybyroncujano también»: al aprobar, decidir si alguno sale también en soybyroncujano). Cada reel queda «por aprobar»; nada a Meta sin el «dale».
+- **Repos de HeyGen (34 públicos, revisados el 11-dic; NADA aplicado, falta la aprobación de Byron):**
+  1. `hyperframes` (Apache-2.0): el estudio usa una copia de la skill del 23-oct (`motor/hf_skill`). Hay versión nueva (`skills update`), `lint`/`inspect` y ~450 bloques. **Propuesta:** refrescar la copia y correr `lint` antes de renderizar.
+  2. `hyperframes-community-skills`: `duo` (celular lado a lado, sirve a los reels 4 y 5 del demo), `day-in-my-life` (reel 8), `camera-3d-captions` y `p5-paint-animation`. Revisar cada SKILL.md antes: pueden correr comandos o gastar dinero.
+  3. `hyperframes-launch-video`: estructura `STORYBOARD.md` + `SCRIPT.md` + `compositions/` por reel (la que pide la sección de los 9 reels).
+  4. `hyperframes-launches`: plantillas re-marcables (`heygen-apple-motion`, `texture-launch-video`). El código es Apache-2.0; medios, marcas y fuentes no.
+  5. `skills`/`heygen-cli`: avatares con la API de HeyGen, de pago: no se toca.
+
 ## 2026-12-11 — PEDIDO DE BYRON: producir 9 reels de aiuda. INMO en las fábricas (orden de venta)
 
 **Byron aprobó** estos 9 reels (la idea 2 «tu asesor se fue y se llevó tus contactos» NO se aprobó) y pidió ordenarlos del **más vendedor al menos**
