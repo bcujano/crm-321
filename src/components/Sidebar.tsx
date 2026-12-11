@@ -273,7 +273,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
           }`}>
           <Icon size={16} />
           <span className="flex-1 truncate">{label}</span>
-          {exclusivo && <span title="Solo 321: datos y herramientas que nadie más tiene" className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-white/15 text-white/80">321</span>}
+          {exclusivo && !agent?.modulos && <span title="Solo 321: datos y herramientas que nadie más tiene" className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-white/15 text-white/80">321</span>}
           {ia && <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>}
         </Link>
       </div>
