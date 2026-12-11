@@ -1,7 +1,12 @@
-// Embudo de venta del Kit Reels Inmo IA (marca 321). Página propia, sin la marca personal de Byron.
+// Embudo de venta del Kit Reels Inmo IA (marca aiuda. INMO). Página propia, sin la marca personal de Byron. Compra completa dentro de la página: PayPhone o transferencia.
 // El precio sale del catálogo (fila KIT_REELS_INMO): un solo lugar. Los clips son reels reales de 321 (noticias) y salidas reales del kit.
 import { getServiceClient } from '@/lib/supabase'
 import { whatsappRedes } from '@/lib/empresa'
+import { VERSIONES_KIT } from '@/lib/kit-reels/kit'
+
+// La compra reutiliza el motor de cobro de la página «byroncujano» (PayPhone + transferencia a nombre de Tresdosuno Soluciones Inmobiliarias SAS).
+// Es solo el nombre interno de ese motor: la persona nunca lo ve en esta página.
+const PAGINA_COBRO = 'byroncujano'
 
 export const revalidate = 300
 
@@ -40,24 +45,24 @@ export async function GET() {
     `<figure class="kc"><video muted loop playsinline preload="none" poster="/kit-reels-321/${c.f}.jpg" data-src="/kit-reels-321/${c.f}.mp4"></video><figcaption><b>${c.t}</b><span>${c.s}</span></figcaption></figure>`
 
   const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kit Reels Inmo IA · 321 Soluciones Inmobiliarias</title>
+<title>Kit Reels Inmo IA · aiuda. INMO</title>
 <meta name="description" content="Haz tú mismo reels de tus propiedades con motion graphics: plano animado, recorrido, cifras y comparativa. Tu IA investiga la zona y escribe el guion. $${precio} + IVA, entrega al instante.">
 <link rel="canonical" href="https://crm.321archlab.com/reels-inmobiliarios">
-<meta property="og:title" content="Kit Reels Inmo IA · 321"><meta property="og:description" content="Reels de tus propiedades con motion graphics, hechos por ti.">
+<meta property="og:title" content="Kit Reels Inmo IA · aiuda. INMO"><meta property="og:description" content="Reels de tus propiedades con motion graphics, hechos por ti.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0a0a0a;--mut:#6b6b6b;--line:#e8e8e8;--bg:#fff;--soft:#f5f5f4;--azul:#2f6bff}
+:root{--ink:#0a0a0a;--mut:#6b6b6b;--line:#e8e8e8;--bg:#fff;--soft:#f5f5f4;--azul:#e2b21b;--oroTxt:#a77d00}
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
 body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 .mono{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
 nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:16px 4vw;background:rgba(255,255,255,.82);backdrop-filter:blur(14px)}
-nav .logo{font-weight:800;font-size:24px;letter-spacing:-.05em}nav .logo i{color:var(--azul);font-style:normal}
+nav .logo{display:inline-flex;align-items:center;gap:2px;background:#17171a;color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;font-size:20px;letter-spacing:-.04em}nav .logo i{color:var(--azul);font-style:normal}nav .logo small{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.14em;color:var(--azul);margin-left:8px}
 nav ul{display:flex;gap:30px;list-style:none;font-size:14px;color:var(--mut);font-weight:500}nav ul a:hover{color:var(--ink)}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:999px;padding:12px 22px;font-weight:600;font-size:14px;transition:transform .2s,background .2s}
-.pill:hover{transform:translateY(-2px);background:var(--azul)}.pill.lg{padding:18px 34px;font-size:17px}
+.pill:hover{transform:translateY(-2px);background:var(--azul);color:#17171a}.pill.lg{padding:18px 34px;font-size:17px}
 .pill.out{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}.pill.out:hover{background:var(--ink);color:#fff}
 section{padding:120px 4vw}.wrap{max-width:1180px;margin:0 auto}
 h1{font-weight:700;font-size:clamp(46px,8.4vw,128px);line-height:.92;letter-spacing:-.055em}
@@ -67,7 +72,7 @@ h1 em,h2 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:4
 .hero .mono{margin-bottom:26px}
 .hero p.sub{max-width:640px;margin:30px auto 0;font-size:clamp(17px,1.6vw,21px);color:var(--mut);line-height:1.5}
 .hero .acc{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap;justify-content:center}
-.swap{display:inline-block;position:relative;color:var(--azul);min-width:3ch}
+.swap{display:inline-block;position:relative;color:var(--oroTxt);min-width:3ch}
 .swap span{transition:opacity .35s,filter .35s}
 .price-tag{margin-top:18px;font-size:14px;color:var(--mut)}
 /* abanico */
@@ -89,13 +94,13 @@ h1 em,h2 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:4
 .dark{background:var(--ink);color:#fff;border-radius:36px;margin:0 2vw}.dark .mono{color:#9a9a9a}.dark .head p{color:#a8a8a8}
 .vers{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:56px}
 .ver{border:1px solid #2b2b2b;border-radius:26px;padding:34px;display:flex;flex-direction:column;gap:18px;background:#111}
-.ver h3{font-size:28px;letter-spacing:-.035em}.ver .tag{align-self:flex-start;background:var(--azul);color:#fff;font-size:11px;padding:5px 12px;border-radius:99px;font-family:'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.ver h3{font-size:28px;letter-spacing:-.035em}.ver .tag{align-self:flex-start;background:var(--azul);color:#17171a;font-size:11px;padding:5px 12px;border-radius:99px;font-family:'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
 .ver ul{list-style:none;display:flex;flex-direction:column;gap:11px;font-size:15.5px;color:#cfcfcf;line-height:1.45}.ver li::before{content:'→ ';color:var(--azul)}
 .ver .para{font-size:14px;color:#8d8d8d;border-top:1px solid #2b2b2b;padding-top:16px;margin-top:auto}
 .regla{margin-top:22px;text-align:center;color:#a8a8a8;font-size:15px}
 /* pasos */
 .pasos{margin-top:60px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:p}
-.paso{border-top:2px solid var(--ink);padding-top:18px;counter-increment:p}.paso::before{content:'0' counter(p);font-family:'DM Mono',monospace;font-size:12px;color:var(--azul)}
+.paso{border-top:2px solid var(--ink);padding-top:18px;counter-increment:p}.paso::before{content:'0' counter(p);font-family:'DM Mono',monospace;font-size:12px;color:var(--oroTxt)}
 .paso b{display:block;font-size:19px;letter-spacing:-.03em;margin:8px 0}.paso p{font-size:14.5px;color:var(--mut);line-height:1.5}
 .skill{margin-top:60px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:start}
 .term{background:#0d0d0d;color:#e6e6e6;border-radius:20px;padding:26px;font-family:'DM Mono',monospace;font-size:13px;line-height:1.75;overflow:auto}
@@ -104,7 +109,7 @@ h1 em,h2 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:4
 /* para quién */
 .quien{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:50px}
 .quien div{background:var(--soft);border-radius:24px;padding:32px}.quien h3{font-size:22px;letter-spacing:-.03em;margin-bottom:16px}
-.quien ul{list-style:none;display:flex;flex-direction:column;gap:11px;font-size:15.5px;color:#4a4a4a;line-height:1.45}.quien li::before{content:'✓ ';color:var(--azul);font-weight:700}.quien .no li::before{content:'× ';color:#c33}
+.quien ul{list-style:none;display:flex;flex-direction:column;gap:11px;font-size:15.5px;color:#4a4a4a;line-height:1.45}.quien li::before{content:'✓ ';color:var(--oroTxt);font-weight:700}.quien .no li::before{content:'× ';color:#c33}
 /* precio */
 .oferta{text-align:center}.oferta .big{font-size:clamp(90px,16vw,220px);font-weight:800;letter-spacing:-.07em;line-height:.9;margin:20px 0 8px}.oferta .big sup{font-size:.32em;vertical-align:top;position:relative;top:.18em;margin-right:4px}
 .oferta .iva{color:var(--mut);font-size:15px}.oferta .incl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:820px;margin:36px auto}
@@ -112,27 +117,54 @@ h1 em,h2 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:4
 .oferta .acc{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .garantia{max-width:560px;margin:34px auto 0;color:var(--mut);font-size:14.5px;line-height:1.55}
 /* faq */
-.faq{max-width:820px;margin:50px auto 0}details{border-bottom:1px solid var(--line);padding:22px 0}summary{cursor:pointer;font-size:19px;font-weight:600;letter-spacing:-.02em;list-style:none;display:flex;justify-content:space-between;gap:20px}summary::after{content:'+';font-size:26px;line-height:.8;color:var(--azul);transition:transform .2s}details[open] summary::after{transform:rotate(45deg)}
+.faq{max-width:820px;margin:50px auto 0}details{border-bottom:1px solid var(--line);padding:22px 0}summary{cursor:pointer;font-size:19px;font-weight:600;letter-spacing:-.02em;list-style:none;display:flex;justify-content:space-between;gap:20px}summary::after{content:'+';font-size:26px;line-height:.8;color:var(--oroTxt);transition:transform .2s}details[open] summary::after{transform:rotate(45deg)}
 details p{margin-top:14px;color:var(--mut);line-height:1.6;font-size:16px}
 footer{padding:60px 4vw 120px;text-align:center;color:var(--mut);font-size:13.5px;line-height:1.7}footer b{color:var(--ink)}
 .barra{position:fixed;left:50%;bottom:18px;transform:translate(-50%,120px);z-index:40;transition:transform .4s;display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:99px;padding:8px 8px 8px 24px;box-shadow:0 14px 40px -10px rgba(0,0,0,.5)}
-.barra.on{transform:translate(-50%,0)}.barra span{font-size:14px;font-weight:600}.barra a{background:#fff;color:var(--ink);border-radius:99px;padding:11px 20px;font-weight:700;font-size:14px}
+.barra.on{transform:translate(-50%,0)}.barra span{font-size:14px;font-weight:600}.barra button{background:var(--azul);color:#17171a;border:0;border-radius:99px;padding:11px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1.5px solid var(--ink)}
 @media(max-width:900px){nav ul{display:none}section{padding:80px 5vw}.kitgrid{grid-template-columns:repeat(2,1fr)}.vers,.quien,.skill{grid-template-columns:1fr}.pasos{grid-template-columns:1fr 1fr}.dark{margin:0}.card{border-radius:16px}}
+
+/* caja de compra */
+.vel{position:fixed;inset:0;z-index:100;background:rgba(10,10,10,.55);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;padding:0}
+.vel.on{display:flex}
+.caja{background:#fff;width:100%;max-width:560px;max-height:94svh;overflow:auto;border-radius:28px 28px 0 0;padding:30px 26px 34px;position:relative;animation:sube .3s ease}
+@keyframes sube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:700px){.vel{align-items:center}.caja{border-radius:28px}}
+.caja h3{font-size:26px;letter-spacing:-.04em;margin-bottom:6px}.caja .mut{color:var(--mut);font-size:14.5px;line-height:1.5}
+.caja .x{position:absolute;top:14px;right:16px;border:0;background:var(--soft);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+.caja .tot{display:flex;justify-content:space-between;align-items:baseline;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:18px 0}.caja .tot b{font-size:26px;letter-spacing:-.04em}
+.caja label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+.caja input[type=text],.caja input[type=email],.caja input[type=tel]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:14px;font-size:16px;font-family:inherit;outline:0}
+.caja input:focus{border-color:var(--ink)}
+.caja .chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);margin-top:16px;line-height:1.45}.caja .chk input{margin-top:3px}
+.caja .btn{width:100%;margin-top:18px;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:700;background:var(--ink);color:#fff;cursor:pointer;font-family:inherit}
+.caja .btn:hover{background:var(--azul);color:#17171a}.caja .btn[disabled]{opacity:.5;cursor:wait}
+.caja .btn.sec{background:var(--soft);color:var(--ink)}.caja .btn.sec:hover{background:#e9e9e7}
+.caja .err{color:#c0322b;font-size:14px;margin-top:12px}
+.formas{display:grid;gap:10px;margin-top:16px}.formas button{display:flex;align-items:center;justify-content:space-between;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:16px 18px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+.formas button:hover{border-color:var(--ink)}.formas small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
+.cuenta{background:var(--soft);border-radius:16px;padding:16px 18px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;margin-top:14px}
+.ref{display:inline-block;background:#17171a;color:var(--azul);font-family:'DM Mono',monospace;border-radius:10px;padding:8px 14px;font-size:18px;letter-spacing:.08em;margin:6px 0}
+.eleg{display:grid;gap:10px;margin-top:14px}.eleg button{text-align:left;border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:16px;cursor:pointer;font-family:inherit;font-size:14px;line-height:1.45}
+.eleg button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}.eleg b{display:block;font-size:16px;margin-bottom:3px}.eleg em{font-style:normal;color:var(--mut)}
+.paso-n{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--oroTxt);text-transform:uppercase;margin-bottom:8px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .7s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes g{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style></head><body>
-<nav><a class="logo" href="#top">321<i>.</i></a><ul><li><a href="#kit">Qué sale del kit</a></li><li><a href="#recibes">Qué recibes</a></li><li><a href="#skill">La skill</a></li><li><a href="#preguntas">Preguntas</a></li></ul><a class="pill" href="#comprar">Lo quiero →</a></nav>
+<nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#kit">Qué sale del kit</a></li><li><a href="#recibes">Qué recibes</a></li><li><a href="#skill">La skill</a></li><li><a href="#preguntas">Preguntas</a></li></ul><button class="pill" data-comprar>Lo quiero →</button></nav>
 
 <header class="hero" id="top">
-<div class="mono">321 Soluciones Inmobiliarias · Entrega al instante</div>
+<div class="mono">aiuda. INMO · Entrega al instante</div>
 <h1>Reels de tus propiedades,<br><em>hechos por </em><span class="swap" id="swap"><span>ti.</span></span></h1>
 <p class="sub">Motion graphics inmobiliarios: plano animado, recorrido, cifras y comparativa. Tu IA investiga la zona y escribe el guion con gancho. Tú solo subes los datos y descargas el video.</p>
-<div class="acc"><a class="pill lg" href="#comprar">Lo quiero · $${precio}</a><a class="pill lg out" href="#kit">Ver qué sale</a></div>
+<div class="acc"><button class="pill lg" data-comprar>Lo quiero · $${precio}</button><a class="pill lg out" href="#kit">Ver qué sale</a></div>
 <p class="price-tag">$${precio} + IVA · pago único · sin mensualidades</p>
 </header>
 
 <div class="fan" id="fan"><div class="stick"><h2>Así se ve cuando<br><em>un reel está bien hecho.</em></h2>
 <div class="stage" id="stage">${NOTICIAS.map(card).join('')}</div>
-<p class="nota mono">Reels reales de 321, hechos con nuestra fábrica de contenido.</p></div></div>
+<p class="nota mono">Reels reales de noticias inmobiliarias, hechos con nuestra fábrica de contenido.</p></div></div>
 
 <section id="kit"><div class="wrap">
 <div class="head"><span class="mono">Lo que sale del kit</span><h2>Cuatro estilos de <em>motion graphics</em>, con tus datos.</h2>
@@ -153,7 +185,7 @@ footer{padding:60px 4vw 120px;text-align:center;color:var(--mut);font-size:13.5p
 <li>Guía en 5 pasos y licencia de uso</li></ul>
 <div class="para">Para ti si: no programas y quieres abrir un archivo y listo. Todo corre en tu navegador; nada se sube a ningún servidor.</div></div>
 <div class="ver"><span class="tag">Versión B</span><h3>Skill para Claude Code</h3><ul>
-<li><b>La skill reels-inmo</b>: tu Claude Code hace todo el proceso, de los datos al MP4</li>
+<li><b>La skill reels-inmo</b>: tu Claude Code hace todo el proceso, de los datos al MP4 (requiere Claude Pro o superior)</li>
 <li>Investiga la zona con fuentes y escribe el guion con 3 ganchos</li>
 <li>Voz gratis con marcas por palabra, o la tuya</li>
 <li>Render con HyperFrames (código abierto): el proyecto queda editable</li>
@@ -184,22 +216,22 @@ footer{padding:60px 4vw 120px;text-align:center;color:var(--mut);font-size:13.5p
 <div class="head"><span class="mono">Para quién es</span><h2>Hecho para quien <em>vende propiedades.</em></h2></div>
 <div class="quien"><div><h3>Es para ti si…</h3><ul><li>Eres corredor, inmobiliaria o dueño directo y publicas propiedades</li><li>Quieres reels con cifras y planos, no solo fotos con música</li><li>Prefieres hacerlo tú mismo y no depender de un editor</li><li>Tienes una cuenta de ChatGPT o Claude para el guion</li></ul></div>
 <div class="no"><h3>No es para ti si…</h3><ul><li>Buscas que se publique solo en tus redes (el kit entrega el video, tú lo subes)</li><li>Quieres video generado con IA con personas o actores</li><li>Necesitas reels diarios en automático para varias cuentas</li></ul></div></div>
-<p style="margin-top:24px;color:var(--mut);font-size:15px">¿Quieres que los reels salgan solos todos los días, con estilos propios y publicación automática? Eso es la fábrica completa de 321; pregúntanos por WhatsApp.</p>
+<p style="margin-top:24px;color:var(--mut);font-size:15px">¿Quieres que los reels salgan solos todos los días, con estilos propios y publicación automática? Eso es nuestra fábrica completa; escríbenos cuando quieras dar ese paso.</p>
 </div></section>
 
 <section id="comprar" class="oferta"><div class="wrap">
 <span class="mono">Kit Reels Inmo IA</span>
 <div class="big"><sup>$</sup>${precio}</div><p class="iva">+ IVA · pago único · entrega al instante</p>
 <div class="incl"><span>4 estilos de motion graphics</span><span>3 estilos con fotos</span><span>Prompt guionista para tu IA</span><span>Armador HTML o skill Claude Code</span><span>Voz tuya o voz gratis</span><span>Licencia a tu nombre</span></div>
-<div class="acc"><a class="pill lg" href="${waUrl}" target="_blank" rel="noopener">Lo quiero · escríbenos por WhatsApp</a><a class="pill lg out" href="${waDuda}" target="_blank" rel="noopener">Tengo una pregunta</a></div>
-<p class="garantia">Te respondemos por WhatsApp, te enviamos el enlace de pago (transferencia o tarjeta) y, apenas se confirma, recibes el ZIP al instante.</p>
+<div class="acc"><button class="pill lg" data-comprar>Comprar ahora · $${precio}</button></div>
+<p class="garantia">Pagas con tarjeta (PayPhone) o por transferencia bancaria. Apenas se confirma, eliges tu versión y descargas el ZIP aquí mismo. El cobro es a nombre de Tresdosuno Soluciones Inmobiliarias SAS.</p>
 </div></section>
 
 <section id="preguntas"><div class="wrap">
 <div class="head" style="margin:0 auto;text-align:center"><span class="mono">Preguntas</span><h2>Lo que <em>nos preguntan.</em></h2></div>
 <div class="faq">
 <details><summary>¿Necesito saber de edición de video o de programación?</summary><p>No. En la versión A abres un archivo y sigues cinco pasos. En la B, tu Claude Code hace el trabajo y tú apruebas el guion.</p></details>
-<details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>Los cuatro de «Lo que sale del kit» sí: son salidas reales del kit con datos de prueba. Los reels de noticias del abanico los hace la fábrica de 321 (generación diaria, estilos propios y publicación); el kit te da el motor de motion graphics para tus propiedades, no esa fábrica.</p></details>
+<details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>Los cuatro de «Lo que sale del kit» sí: son salidas reales del kit con datos de prueba. Los reels de noticias del abanico los hace nuestra fábrica (generación diaria, estilos propios y publicación); el kit te da el motor de motion graphics para tus propiedades, no esa fábrica.</p></details>
 <details><summary>¿Qué diferencia hay entre la versión A y la B?</summary><p>La A es un archivo que abres con doble clic y corre en tu navegador. La B es una skill para Claude Code que además investiga la zona, escribe el guion y hace la voz gratis. Eliges una sola, después de pagar, y no se cambia.</p></details>
 <details><summary>¿Qué más tengo que pagar?</summary><p>Solo tu cuenta de IA para el guion (ChatGPT o Claude). El kit usa herramientas de código abierto y no tiene mensualidades.</p></details>
 <details><summary>¿Se inventan las cifras?</summary><p>No. Toda cifra sale de los datos que tú pones o de una fuente que la IA debe citar. Un dato sin fuente no entra al reel.</p></details>
@@ -207,10 +239,12 @@ footer{padding:60px 4vw 120px;text-align:center;color:var(--mut);font-size:13.5p
 <details><summary>¿Puedo usarlo para mis clientes?</summary><p>La licencia es de uso personal, a tu nombre: puedes hacer reels de tus propias propiedades y de las que corretees. No se puede revender ni redistribuir el kit.</p></details>
 </div></div></section>
 
-<footer><b>321 Soluciones Inmobiliarias</b><br>Quito y los Valles · Ecuador<br>© 2026 Todos los derechos reservados</footer>
-<div class="barra" id="barra"><span>Kit Reels Inmo IA · $${precio}</span><a href="#comprar">Lo quiero</a></div>
+<footer><b>aiuda. INMO</b><br>Cobros a nombre de Tresdosuno Soluciones Inmobiliarias SAS · Ecuador<br>¿Dudas? <a href="${waDuda}" target="_blank" rel="noopener" style="text-decoration:underline">Escríbenos por WhatsApp</a><br>© 2026 Todos los derechos reservados</footer>
+<div class="barra" id="barra"><span>Kit Reels Inmo IA · $${precio}</span><button data-comprar>Lo quiero</button></div>
 
+<div class="vel" id="vel" role="dialog" aria-modal="true" aria-label="Comprar el kit"><div class="caja" id="caja"></div></div>
 <script>
+var VERS=${JSON.stringify(VERSIONES_KIT).replace(/</g,'\u003c')},PAGINA=${JSON.stringify(PAGINA_COBRO)},PRECIO=${precio};
 (function(){
 var $=function(s){return document.querySelector(s)};
 // palabra que cambia
@@ -230,6 +264,104 @@ document.querySelectorAll('video').forEach(function(v){io.observe(v)});
 var b=$('#barra'),cmp=$('#comprar'),fanEl=$('#fan');
 function bar(){var cr=cmp.getBoundingClientRect(),fr=fanEl.getBoundingClientRect();b.classList.toggle('on',fr.bottom<innerHeight*0.5&&(cr.top>innerHeight||cr.bottom<0))}
 addEventListener('scroll',bar,{passive:true});bar();
+
+// ───── compra dentro de la página (PayPhone o transferencia), sin salir a WhatsApp ─────
+var caja=$('#caja'),vel=$('#vel'),LS='aiudaInmoKit',est={pase:'',compra:'',estado:'',monto:0,forma:'',tr:null,link:'',ver:'',timer:0};
+function guardar(){try{localStorage.setItem(LS,JSON.stringify({pase:est.pase,compra:est.compra}))}catch(e){}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(ruta,cuerpo){return fetch('/api/publico/pagina/'+ruta,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cuerpo)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||'No se pudo completar. Intenta de nuevo.');return j})})}
+function abrir(){vel.classList.add('on');document.body.style.overflow='hidden'}
+function cerrar(){vel.classList.remove('on');document.body.style.overflow='';clearInterval(est.timer)}
+vel.addEventListener('click',function(e){if(e.target===vel||e.target.classList.contains('x'))cerrar()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrar()});
+function cab(n,t,sub){return '<button class="x" aria-label="Cerrar">×</button><div class="paso-n">'+n+'</div><h3>'+t+'</h3>'+(sub?'<p class="mut">'+sub+'</p>':'')}
+function cuerpoVersion(v){var x=VERS[v];return '<b>Versión '+x.letra+' · '+esc(x.nombre)+'</b>'+esc(x.para)+'<br><em>Necesitas: '+x.necesitas.map(esc).join(' · ')+'</em>'}
+
+function pantallaDatos(error){
+  caja.innerHTML=cab('Paso 1 de 3','Tus datos','Para entregarte el kit y tu comprobante. Total: <b>$'+PRECIO+' + IVA</b>, pago único.')+
+  '<label for="n">Nombre completo</label><input id="n" type="text" autocomplete="name">'+
+  '<label for="t">WhatsApp</label><input id="t" type="tel" autocomplete="tel" placeholder="09 9999 9999">'+
+  '<label for="e">Correo</label><input id="e" type="email" autocomplete="email">'+
+  '<label class="chk"><input id="c" type="checkbox"><span>Autorizo que aiuda. INMO me contacte para entregarme el kit y darme soporte.</span></label>'+
+  (error?'<p class="err">'+esc(error)+'</p>':'')+'<button class="btn" id="sig">Continuar al pago</button>';
+  $('#sig').onclick=registrar}
+function utm(){var o={},q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){if(q.get(k))o[k]=q.get(k)});return o}
+function registrar(){
+  var b=$('#sig'),n=$('#n').value.trim(),t=$('#t').value.trim(),e=$('#e').value.trim();
+  if(n.length<3||t.replace(/\\D/g,'').length<9||!/.+@.+\\..+/.test(e)||!$('#c').checked){return pantallaDatos('Escribe tu nombre, un WhatsApp, un correo válido y acepta la autorización.')}
+  b.disabled=true;b.innerHTML='<span class="spin"></span>Un momento…';
+  api('registro',{slug:PAGINA,nombre:n,telefono:t,email:e,consentimiento:true,compra:'KIT_REELS_INMO',origen:'reels-inmobiliarios',utm:utm(),sitio:''}).then(function(j){
+    est.pase=j.pase;guardar();return api('comprar',{pase:est.pase,codigo:'KIT_REELS_INMO',accion:'revisar'})
+  }).then(function(r){est.monto=r.precio;pantallaForma()}).catch(function(x){pantallaDatos(x.message)})}
+
+function pantallaForma(error){
+  caja.innerHTML=cab('Paso 2 de 3','¿Cómo pagas?','Cobro a nombre de Tresdosuno Soluciones Inmobiliarias SAS.')+
+  '<div class="tot"><span>Kit Reels Inmo IA</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
+  '<p class="mut" style="margin-top:-8px">Más IVA. Verás el total exacto antes de pagar.</p>'+
+  '<div class="formas"><button data-f="payphone"><span>Tarjeta (PayPhone)<small>Débito o crédito, confirmación inmediata</small></span><span>→</span></button>'+
+  '<button data-f="transferencia"><span>Transferencia bancaria<small>Recibes los datos y subes tu comprobante</small></span><span>→</span></button></div>'+
+  (error?'<p class="err">'+esc(error)+'</p>':'');
+  [].forEach.call(caja.querySelectorAll('[data-f]'),function(bt){bt.onclick=function(){crear(bt.dataset.f)}})}
+function crear(f){
+  caja.innerHTML=cab('Paso 2 de 3','Preparando tu pago…')+'<p class="mut"><span class="spin"></span>Un momento.</p>';
+  api('comprar',{pase:est.pase,codigo:'KIT_REELS_INMO',forma:f}).then(function(j){
+    est.compra=j.compra;est.monto=j.monto;est.forma=f;est.tr=j.transferencia||null;est.link=j.url||'';guardar();
+    f==='payphone'?pantallaPayphone():pantallaTransferencia()}).catch(function(x){pantallaForma(x.message)})}
+
+function pantallaPayphone(){
+  caja.innerHTML=cab('Paso 2 de 3','Paga con tu tarjeta','Se abrirá la página segura de PayPhone en otra pestaña. Cuando termines, vuelve aquí: esta pantalla se actualiza sola.')+
+  '<div class="tot"><span>Total a pagar</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
+  '<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+esc(est.link)+'">Ir a pagar con PayPhone →</a>'+
+  '<p class="mut" id="esp" style="margin-top:16px"><span class="spin"></span>Esperando tu pago…</p>';
+  vigilar()}
+function pantallaTransferencia(){
+  var t=est.tr||{};
+  caja.innerHTML=cab('Paso 2 de 3','Paga por transferencia','Transfiere el valor exacto y escribe esta referencia en la descripción.')+
+  '<div class="tot"><span>Total a transferir</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
+  '<div>Referencia: <span class="ref">'+esc(t.referencia)+'</span></div>'+
+  '<div class="cuenta">'+esc(t.texto)+'</div>'+
+  '<label for="f">Sube la foto o PDF de tu comprobante</label><input id="f" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">'+
+  '<p class="mut" id="esp" style="margin-top:16px"><span class="spin"></span>Esperando la confirmación del banco… Apenas llegue, avanzas solo a elegir tu versión.</p>';
+  $('#f').onchange=subirComprobante;vigilar()}
+function subirComprobante(){
+  var f=this.files[0];if(!f)return;var esp=$('#esp');esp.innerHTML='<span class="spin"></span>Subiendo comprobante…';
+  api('comprobante',{pase:est.pase,compra:est.compra,accion:'firmar',mime:f.type}).then(function(j){
+    return fetch(j.url,{method:'PUT',headers:{'Content-Type':f.type},body:f}).then(function(r){if(!r.ok)throw new Error('No se pudo subir el archivo.');return api('comprobante',{pase:est.pase,compra:est.compra,accion:'listo',path:j.path})})
+  }).then(function(){esp.innerHTML='✓ Comprobante recibido. Apenas el banco avise, tu compra se confirma sola y avanzas aquí.'}).catch(function(x){esp.textContent=x.message})}
+
+function leer(){return api('compras',{pase:est.pase}).then(function(j){return (j.compras||[]).filter(function(c){return c.id===est.compra})[0]||null})}
+function vigilar(){clearInterval(est.timer);var n=0;est.timer=setInterval(function(){n++;leer().then(function(c){if(!c)return;est.estado=c.estado;
+  if(c.estado==='entregado'||c.estado==='pagado'){clearInterval(est.timer);c.version_kit?pantallaEntrega(c):pantallaElegir()}}).catch(function(){})},n>200?10000:4000)}
+
+function pantallaElegir(error){
+  caja.innerHTML=cab('Paso 3 de 3','¡Pago confirmado! Elige tu versión','Es una sola vez: no se puede cambiar ni recibir las dos.')+
+  '<div class="eleg"><button data-v="a">'+cuerpoVersion('a')+'</button><button data-v="b">'+cuerpoVersion('b')+'</button></div>'+
+  '<div id="conf"></div>'+(error?'<p class="err">'+esc(error)+'</p>':'');
+  [].forEach.call(caja.querySelectorAll('[data-v]'),function(bt){bt.onclick=function(){
+    [].forEach.call(caja.querySelectorAll('[data-v]'),function(o){o.classList.remove('on')});bt.classList.add('on');est.ver=bt.dataset.v;
+    $('#conf').innerHTML='<button class="btn" id="ok">Quiero la versión '+VERS[est.ver].letra+'</button>';$('#ok').onclick=confirmar}})}
+function confirmar(){
+  $('#conf').innerHTML='<p class="mut" style="margin-top:14px">Elegiste la <b>versión '+VERS[est.ver].letra+' · '+esc(VERS[est.ver].nombre)+'</b>. <b>No se puede cambiar.</b> ¿Confirmas?</p><button class="btn" id="si">Sí, confirmo la '+VERS[est.ver].letra+'</button><button class="btn sec" id="no">Volver</button>';
+  $('#no').onclick=function(){$('#conf').innerHTML=''};
+  $('#si').onclick=function(){this.disabled=true;this.innerHTML='<span class="spin"></span>Armando tu kit…';
+    api('kit',{pase:est.pase,compra:est.compra,version:est.ver,confirmo:true}).then(function(){return leer()}).then(function(c){pantallaEntrega(c)}).catch(function(x){pantallaElegir(x.message)})}}
+function pantallaEntrega(c){
+  var v=c&&c.version_kit;
+  caja.innerHTML=cab('Listo','Tu kit está entregado','Versión '+(v?VERS[v].letra+' · '+esc(VERS[v].nombre):'')+'. El enlace dura 7 días: descárgalo ahora.')+
+  (c&&c.descarga?'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(c.descarga)+'">Descargar mi kit (ZIP)</a>':'<p class="mut" style="margin-top:16px"><span class="spin"></span>Preparando la descarga…</p>')+
+  '<p class="mut" style="margin-top:16px">Dentro del ZIP está la guía paso a paso y tu licencia. Gracias por comprar en aiuda. INMO.</p>';
+  if(!(c&&c.descarga)){setTimeout(function(){leer().then(pantallaEntrega)},3000)}}
+
+function iniciar(){
+  abrir();
+  if(est.pase&&est.compra){leer().then(function(c){
+    if(!c)return pantallaDatos();
+    if(c.estado==='entregado'||c.estado==='pagado'){return c.version_kit?pantallaEntrega(c):pantallaElegir()}
+    est.monto=Number(c.monto);est.forma=c.forma;pantallaForma()}).catch(function(){pantallaDatos()});return}
+  pantallaDatos()}
+try{var g=JSON.parse(localStorage.getItem(LS)||'null');if(g&&g.pase){est.pase=g.pase;est.compra=g.compra||''}}catch(e){}
+document.querySelectorAll('[data-comprar]').forEach(function(b){b.addEventListener('click',iniciar)});
+if(est.pase&&est.compra){leer().then(function(c){if(c&&c.estado==='pagado'&&!c.version_kit){iniciar()}}).catch(function(){})}
 })();
 </script></body></html>`
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, s-maxage=300, stale-while-revalidate=600' } })

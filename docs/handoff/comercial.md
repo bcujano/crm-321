@@ -3,13 +3,14 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
-## 2026-12-11 — Embudo del Kit Reels Inmo IA, página propia de 321 (sin Byron)
+## 2026-12-11 — Embudo del Kit Reels Inmo IA: marca **aiuda. INMO**, compra cerrada dentro de la página
 
-- **URL:** https://crm.321archlab.com/reels-inmobiliarios (ruta `src/app/reels-inmobiliarios/route.ts`, HTML propio; estilo de referencia: portafolio de motion en blanco, tipografía grande, abanico de tarjetas que se abre con el scroll).
-- **Contenido real:** abanico con 6 reels de noticias publicados de 321 (estilos diorama, planta, pizarra, papel, 3D, cartoon) y los 4 reels que salen del kit (plano, recorrido, cifras, comparativa; salidas reales de `docs/capturas/kit-reels/motion`). Clips livianos en `public/kit-reels-321/` (360 px, sin audio, 12-14 s).
-- **Precio:** sale de `catalogo_aiuda` (`KIT_REELS_INMO`), hoy $25 + IVA. Un solo lugar.
-- **Cobro:** el botón abre WhatsApp de 321 (`whatsappRedes()`, ref `P-321-kit-reels`); el cobro en línea sigue siendo el de la página de Byron. Falta un cobro con marca 321 si Byron lo quiere en la misma página.
-- **Falta:** captura de leads con UTM, píxel, y las dos páginas de seguimiento (gracias / elegir versión). Nada enviado a clientes ni a Meta.
+- **URL:** https://crm.321archlab.com/reels-inmobiliarios (`src/app/reels-inmobiliarios/route.ts`). Marca aiuda. INMO (Byron, 11-dic: «la marca no es 321 es aiuda inmo»). Sin Byron ni 321 en la vista.
+- **Compra sin salir de la página** (Byron: «nada de mandar a WhatsApp, ahí se debe cerrar la compra»): datos → PayPhone o transferencia → elegir versión A/B (definitiva) → descarga del ZIP. Reutiliza el motor existente (`registro` con `compra=KIT_REELS_INMO`, `comprar`, `comprobante`, `compras`, `kit`) con el slug interno `byroncujano`; el comprador no lo ve. El lead entra con las etiquetas `aiuda` y `pagina-personal`, y la nota de origen dice «Página personal de Byron» (solo interno).
+- **Cobros a nombre de Tresdosuno Soluciones Inmobiliarias SAS** (PayPhone y datos de transferencia salen de la configuración del motor). PayPal no se ofrece aquí.
+- **Precio:** `catalogo_aiuda` → `KIT_REELS_INMO`, $25 + IVA. Un recargo de tarjeta, si Byron lo fijó en Mi página, se suma solo en PayPhone.
+- **Probado:** pantallas de punta a punta con respuestas simuladas (no se escribió nada en la base real); el motor de cobro ya estaba probado el 19-nov. **No probado:** un pago real con PayPhone desde esta página ni una transferencia real; antes de pautar, que Byron compre uno.
+- **Falta:** píxel de Meta en esta página, página de gracias con evento propio, seguimiento de quien dejó datos y no pagó.
 
 ## 2026-12-05 — Órdenes de dirección general: monto de la comisión de aliados (Byron: «Sí», decisión #27) · CORREGIDA el mismo día
 - **Regla de Byron (5-dic, corrige mi primera orden):** la comisión es el **3 % del valor del costo del proyecto**, y **ese 3 % ya incluye el IVA**
