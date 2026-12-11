@@ -52,6 +52,17 @@ const DEMO_GET_BLOQUEADOS: RegExp[] = [
   /^\/api\/landings\/[^/]+/,
   /^\/api\/municipio\/ubicar/,
 ]
+/** Empresa de demostración con datos ficticios: de ella leen los módulos cerrados en modo demo (se arma en Dirección → Planes). */
+export const EMPRESA_DEMO_ID = '00000000-0000-0000-0000-0000000000d3'
+/** Consultas gratis por herramienta en el demo (Byron, 2026-12-11: «lecturas gratuitas en demo con tope = 5»). */
+export const TOPE_DEMO = 5
+/** Lecturas que entregan datos oficiales o de la plataforma sin costo: son las que se cuentan (el resto del demo lee solo lo propio de la empresa y no gasta cupo). */
+const DEMO_CONSULTAS: RegExp[] = [/^\/api\/municipio\/(predio|lotes|suelo|historico)$/, /^\/api\/factibilidad$/, /^\/api\/(index-mercado|cruce|inversion|noticias)$/]
+/** Clave de la herramienta cuyo cupo gasta esta lectura (ej. «municipio/predio»), o null si no se cuenta. */
+export function herramientaDemo(pathname: string): string | null {
+  return DEMO_CONSULTAS.some((r) => r.test(pathname)) ? pathname.replace(/^\/api\//, '') : null
+}
+
 /** ¿Se sirve esta llamada en modo demo? Solo lecturas (GET/HEAD) de un módulo real que el plan no incluye, y que no toquen servicios de la plataforma. */
 export function demoPermite(metodo: string, pathname: string): boolean {
   const m = moduloDeRuta(pathname)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { demoCorta, demoPermite, moduloDeRuta, planQueIncluye, precioDelPeriodo, puedeUsarRuta } from './reglas'
+import { demoCorta, demoPermite, herramientaDemo, TOPE_DEMO, moduloDeRuta, planQueIncluye, precioDelPeriodo, puedeUsarRuta } from './reglas'
 import { pantallaDe, PANTALLAS } from './catalogo-modulos'
 
 describe('módulos por plan', () => {
@@ -64,5 +64,12 @@ describe('módulos por plan', () => {
     expect(demoPermite('GET', '/api/academy/cursos')).toBe(false)
     expect(demoPermite('GET', '/api/direccion/planes')).toBe(false)
     expect(demoCorta('POST', '/api/mercado')).toBe(true)
+  })
+  it('demo: solo se cuentan las consultas de datos oficiales o de la plataforma, con tope de 5 por herramienta', () => {
+    expect(TOPE_DEMO).toBe(5)
+    expect(herramientaDemo('/api/municipio/predio')).toBe('municipio/predio')
+    expect(herramientaDemo('/api/index-mercado')).toBe('index-mercado')
+    expect(herramientaDemo('/api/factibilidad')).toBe('factibilidad')
+    for (const r of ['/api/properties', '/api/obras', '/api/mercado', '/api/municipio/marcados', '/api/leads']) expect(herramientaDemo(r), r).toBeNull()
   })
 })

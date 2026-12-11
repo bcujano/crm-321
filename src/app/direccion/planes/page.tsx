@@ -23,6 +23,7 @@ export default function PlanesPage() {
   const [d, setD] = useState<Datos | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [guardando, setGuardando] = useState<string | null>(null)
+  const [demo, setDemo] = useState<{ cargando: boolean; informe: { tabla: string; filas: number; descartadas?: string[]; error?: string }[] | null; error: string | null }>({ cargando: false, informe: null, error: null })
   const [vista, setVista] = useState<'resumen' | 'suscriptores' | 'planes'>('resumen')
   const [edit, setEdit] = useState<Record<string, Partial<Plan> & { texto?: string }>>({})
 
@@ -32,6 +33,13 @@ export default function PlanesPage() {
     const lineas = filas.map((x) => [x.empresa?.nombre, x.empresa?.email_contacto, x.empresa?.telefono_contacto, x.plan, x.periodo, x.precio, x.forma, x.estado, x.proximo_cobro, x.created_at.slice(0, 10)].map(celda).join(';'))
     const blob = new Blob(['\ufeff' + [cab.map(celda).join(';'), ...lineas].join('\r\n')], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `suscriptores-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href)
+  }
+
+  async function empresaDemo(accion: 'sembrar' | 'quitar') {
+    setDemo({ cargando: true, informe: null, error: null })
+    const r = await fetch('/api/saas/demo', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()) }, body: JSON.stringify({ accion }) })
+    const j = await r.json().catch(() => ({}))
+    setDemo({ cargando: false, informe: r.ok ? j.informe : null, error: r.ok ? null : (j.error || 'No se pudo completar.') })
   }
 
   const cargar = useCallback(async () => {
@@ -161,6 +169,22 @@ export default function PlanesPage() {
 
       {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
+      {vista === 'planes' && (
+        <div className="mb-6 rounded-xl border border-border bg-white p-5">
+          <h2 className="font-semibold text-text">Empresa de demostración</h2>
+          <p className="mt-1 text-sm text-text-muted">Datos ficticios (propiedades, obras, Airbnb, catálogo, avalúos, mercado y noticias) que ven los suscriptores cuando exploran en modo demo un módulo que su plan no incluye. Cada tabla se arma con lo que existe en la base; el informe dice qué entró y qué no.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button disabled={demo.cargando} onClick={() => empresaDemo('sembrar')} className="btn btn-primario">{demo.cargando ? 'Armando…' : 'Armar o actualizar la demo'}</button>
+            <button disabled={demo.cargando} onClick={() => window.confirm('¿Quitar todos los datos de la demo?') && empresaDemo('quitar')} className="btn btn-borde">Quitar los datos</button>
+          </div>
+          {demo.error && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{demo.error}</p>}
+          {demo.informe && (
+            <table className="mt-3 w-full text-sm"><thead><tr className="text-left text-xs text-text-muted"><th className="py-1">Tabla</th><th>Filas</th><th>Detalle</th></tr></thead><tbody>
+              {demo.informe.map((t) => <tr key={t.tabla} className="border-t border-border"><td className="py-1.5 font-medium">{t.tabla}</td><td>{t.filas}</td><td className={t.error ? 'text-red-700' : 'text-text-muted'}>{t.error || (t.descartadas?.length ? `Columnas que no existen y se omitieron: ${t.descartadas.join(', ')}` : 'Bien')}</td></tr>)}
+            </tbody></table>
+          )}
+        </div>
+      )}
       {vista === 'planes' && <div className="space-y-4">
         {d.planes.length === 0 && <p className="rounded-xl border border-border bg-white p-5 text-sm text-text-muted">No hay planes. Falta pegar la migración 120 en Supabase (o el catálogo no tiene CRM_BASICO con precio mensual).</p>}
         {d.planes.map((p) => {

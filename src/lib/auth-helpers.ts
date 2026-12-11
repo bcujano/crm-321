@@ -1,6 +1,6 @@
 import { getServiceClient } from '@/lib/supabase'
-import { bloqueadaPorPago, modulosDe, rutaSinCuenta } from '@/lib/suscripciones/cuenta'
-import { demoPermite, puedeUsarRuta } from '@/lib/suscripciones/reglas'
+import { bloqueadaPorPago, consumirDemo, modulosDe, rutaSinCuenta } from '@/lib/suscripciones/cuenta'
+import { demoPermite, EMPRESA_DEMO_ID, herramientaDemo, puedeUsarRuta, TOPE_DEMO } from '@/lib/suscripciones/reglas'
 import { empresaActiva } from '@/lib/suscripciones/soporte'
 
 export interface Agent {
@@ -65,13 +65,16 @@ export async function verifyAuth(request: Request): Promise<AuthContext | null> 
     if (!rutaSinCuenta(ruta) && !puedeUsarRuta(await modulosDe(agent.empresa_id), ruta)) {
       // Módulo cerrado: solo se dejan pasar las lecturas seguras del demo; cualquier otra cosa se corta aquí.
       if (!demoPermite(request.method, ruta)) return null
+      // Las consultas de datos oficiales tienen cupo: 5 por herramienta, y repetir la misma no gasta otra.
+      const herramienta = herramientaDemo(ruta)
+      if (herramienta && !(await consumirDemo(agent.empresa_id, herramienta, ruta + new URL(request.url).search, TOPE_DEMO))) return null
       demoActivo = true
     }
   }
 
   // Soporte: el superadmin de la plataforma puede trabajar «como» una empresa cliente (cabecera x-empresa-activa; queda auditado).
   const enEmpresa = agent.role === 'superadmin' ? await empresaActiva(request, agent) : null
-  const yo = enEmpresa ? { ...agent, empresa_propia_id: agent.empresa_id, empresa_id: enEmpresa, viendo_empresa: true } : demoActivo ? { ...agent, demo: true } : agent
+  const yo = enEmpresa ? { ...agent, empresa_propia_id: agent.empresa_id, empresa_id: enEmpresa, viendo_empresa: true } : demoActivo ? { ...agent, demo: true, empresa_propia_id: agent.empresa_id, empresa_id: EMPRESA_DEMO_ID } : agent
 
   return {
     agent: yo as Agent,

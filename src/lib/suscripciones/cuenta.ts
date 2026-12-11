@@ -53,3 +53,15 @@ export async function modulosDe(empresaId: string | null | undefined): Promise<s
   return modulos
 }
 export const olvidarModulos = (empresaId: string) => cacheModulos.delete(empresaId)
+
+/**
+ * Gasta una consulta gratis del demo de una herramienta. Repetir la misma consulta en 10 minutos (recargar, volver a la pantalla) no gasta otra.
+ * Si la función de la base no existe todavía (falta pegar la migración 126), NO se regala nada: devuelve false.
+ */
+export async function consumirDemo(empresaId: string | null | undefined, herramienta: string, clave: string, tope: number): Promise<boolean> {
+  if (!empresaId) return false
+  try {
+    const { data, error } = await getServiceClient().rpc('demo_consumir', { p_empresa: empresaId, p_herramienta: herramienta, p_clave: clave.slice(0, 300), p_tope: tope })
+    return !error && data === true
+  } catch { return false }
+}
