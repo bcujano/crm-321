@@ -2,6 +2,11 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-11 (tarde) · Login con marca de suscriptor y biblioteca de anuncios
+- **Login:** `/login` muestra aiuda. INMO si llega con `?m=inmo` (landing y registro) o si ese navegador ya entró como suscriptor; sin eso, el logo de 321. El encabezado móvil del CRM también usa la marca del suscriptor.
+- **Anuncios:** biblioteca única en `ai-generated-ads/anuncios/aiuda-inmo/biblioteca/` (ignorada por git) con `LEEME.md` y `ANUNCIOS.md` (segmentos A–F, M1–M7, textos para Meta). Los 7 reels quedaron aprobados por Byron. Nada se publicó.
+- **Aprendido de HeyGen (`heygen-com/hyperframes-launches`):** cada video lleva `index.html` + escenas en `compositions/` + `STORYBOARD.md`; usan música y efectos de sonido; hay ~450 bloques listos en el registro de HyperFrames.
+
 ## 2026-12-11 · Tema naranja y piezas de anuncio nuevas
 - **Tema:** el acento de todo el CRM, la landing, el registro y el demo pasó a naranja `#FF6A1A` (botones `#EA580C` por contraste), neutros cálidos, fondo de puntos y títulos en Inter. Se regenera con `scripts/generar-tema.py`. Academy y las landings públicas no cambian (usan su propio acento).
 - **Nuevo:** `components/NumeroPuntos.tsx` (cifras de puntos y `Medidor`), usado en las cifras de `/sistema`.
