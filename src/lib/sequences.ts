@@ -69,8 +69,9 @@ export const SECUENCIAS_BASE: SequenceDefinition[] = [
 export type Secuencia = SequenceDefinition & { descripcion: string | null; color: string | null; activa: boolean; uuid: string | null }
 
 /** Todas las secuencias (activas e inactivas). Solo servidor. */
-export async function secuencias(): Promise<Secuencia[]> {
-  const { data, error } = await getServiceClient().from('follow_up_sequences')
+/** `db`: el cliente de la empresa de la sesión (pantallas). Sin él se leen las de la plataforma (tareas y webhooks de 321). */
+export async function secuencias(db: ReturnType<typeof getServiceClient> = getServiceClient()): Promise<Secuencia[]> {
+  const { data, error } = await db.from('follow_up_sequences')
     .select('id,codigo,name,descripcion,color,trigger_stage,is_active,messages').not('codigo', 'is', null).order('name')
   if (error || !data?.length) {
     return SECUENCIAS_BASE.map((x) => ({ ...x, descripcion: null, color: null, activa: true, uuid: null }))

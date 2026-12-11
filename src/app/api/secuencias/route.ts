@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const s = await clienteDe(auth)
   const [lista, { data: envios }, prueba] = await Promise.all([
-    secuencias(),
+    secuencias(s),
     s.from('scheduled_follow_ups').select('sequence_id,status').limit(10000),
     s.from('follow_up_sequences').select('codigo').limit(1),
   ])
