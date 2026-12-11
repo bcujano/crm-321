@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { limitar } from '@/lib/limite-peticiones'
+import { eventoRegistro, guardarAtribucion, sanearMedicion } from '@/lib/suscripciones/medicion'
 import { iniciarPago, leerPlan, registrarEmpresa } from '@/lib/suscripciones/servidor'
 import { errorDelRegistro, type Periodo, type FormaSuscripcion } from '@/lib/suscripciones/reglas'
 
@@ -25,7 +26,11 @@ export async function POST(request: NextRequest) {
   const error = errorDelRegistro(datos)
   if (error) return NextResponse.json({ error }, { status: 400 })
   try {
-    const { suscripcion, plan } = await registrarEmpresa(db, datos)
+    const { empresaId, suscripcion, plan } = await registrarEmpresa(db, datos)
+    // Medición de la publicidad: de qué anuncio llegó y aviso del registro a Meta (mismo event_id que el Pixel del navegador).
+    const medicion = sanearMedicion(b.medicion), eventId = t(b.event_id, 80) || `reg-${empresaId}`
+    await guardarAtribucion(db, empresaId, medicion, { plan: datos.plan, periodo: datos.periodo, forma: datos.forma, event_id: eventId })
+    void eventoRegistro({ eventId, email: datos.email.toLowerCase(), telefono: datos.telefono, nombre: datos.nombre, plan: datos.plan, valor: plan.precio_mensual, a: medicion, ip: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null, ua: request.headers.get('user-agent') })
     if (datos.forma === 'gratis') return NextResponse.json({ ok: true, gratis: true, aviso: 'Tu demo está lista. Inicia sesión y empieza a probar.' })
     try {
       const paso = await iniciarPago(db, suscripcion, { plan, nombre: datos.nombre, email: datos.email.toLowerCase() })

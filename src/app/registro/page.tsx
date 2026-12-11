@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Check, Loader2, ShieldCheck } from 'lucide-react'
 import Ayuda from '@/components/Ayuda'
+import { datosDeMedicion, evento, nuevoEventId } from '@/components/sistema/PixelInmo'
 import MarcaInmo from '@/components/MarcaInmo'
 import { EMPRESA } from '@/lib/empresa'
 
@@ -48,10 +49,14 @@ function Formulario() {
 
   async function enviar(e: FormEvent) {
     e.preventDefault(); setError(null); setEnviando(true)
+    const eventId = nuevoEventId('reg')
     try {
-      const r = await fetch('/api/publico/saas/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, plan, periodo: gratis ? 'mensual' : periodo, forma: gratis ? 'gratis' : forma, consentimiento: acepto }) })
+      const r = await fetch('/api/publico/saas/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, plan, periodo: gratis ? 'mensual' : periodo, forma: gratis ? 'gratis' : forma, consentimiento: acepto, medicion: datosDeMedicion(), event_id: eventId }) })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) { setError(j.error || 'No se pudo registrar.'); return }
+      // Medición: el registro (y el inicio de pago, si lo hay) al Pixel del navegador con el mismo event_id que el servidor.
+      evento('CompleteRegistration', { content_name: plan, value: gratis ? 0 : precio || 0, currency: 'USD' }, eventId)
+      if (!gratis) evento('InitiateCheckout', { content_name: plan, value: precio || 0, currency: 'USD' })
       if (j.paso?.url) { window.location.href = j.paso.url; return }
       setHecho(j.aviso || 'Tu cuenta quedó creada.')
     } catch { setError('No hay conexión. Intenta de nuevo.') } finally { setEnviando(false) }

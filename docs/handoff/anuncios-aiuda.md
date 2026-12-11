@@ -4,6 +4,12 @@
 > (ctwa_clid y etapas a Meta por CAPI: sesión madre), ni el agente ni el seguimiento de AiUDA (sesión «AiUDA: seguimiento, agente y citas»).
 > Regla: nada se activa, gasta, publica ni se envía sin el «dale» de Byron.
 
+## 2026-12-11 · NUEVA PAUTA: aiuda. INMO (suscripciones del CRM) — armar EN PAUSA
+Byron (a la sesión de suscripciones): «empecemos con la publicidad para este sistema en Meta Ads y ya empezar a generar dólares». **Plan completo: `docs/53-publicidad-aiuda-inmo.md`** (embudo, eventos, estructura, 4 ángulos con textos, presupuesto propuesto y reglas de decisión).
+- Qué hace esta sesión (ADS AiUDA): armar la campaña **en pausa** con los conjuntos A y B y los textos de la sección 3, con destino `/sistema?utm_source=meta&utm_medium=paid&utm_campaign=inmo-registro-dic&utm_content=<angulo>`. Optimizar por `CompleteRegistration`. **No encender sin el «dale» de Byron** (él decide Pixel/cuenta, presupuesto y creativos).
+- La medición ya está construida en el CRM: Pixel en `/sistema`, `/registro`, `/demo` (`INMO_PIXEL_ID` o el de AiUDA), eventos `ViewContent`, `Lead`, `CompleteRegistration`, `InitiateCheckout` y `Purchase` por la API de Conversiones con `event_id` compartido. Falta pegar `sql/127`. Dirección → Planes → Resumen muestra el dinero por campaña.
+- Los videos de los anuncios se graban de pantalla en `/demo` (todo ficticio).
+
 ## 2026-11-23 · Pauta de diciembre con R-ZV8U PUBLICADA y con la campaña EN PAUSA — ADS la enciende
 Orden de la sesión madre (`anuncios.md` §«Órdenes del plan estratégico (2026-11-23)», punto 2); Byron aprobó la decisión 26 vía dirección.
 **Corrección de la noche del 23-nov:** al publicar el borrador, el conjunto original quedó con inicio 23-nov 22:27 y sin fin (las fechas

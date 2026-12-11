@@ -6,18 +6,21 @@ import Link from 'next/link'
 import { Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import MarcaInmo from '@/components/MarcaInmo'
+import { evento } from '@/components/sistema/PixelInmo'
 
 export default function DemoPage() {
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     (async () => {
       try {
+        evento('Lead', { content_name: 'Demo aiuda INMO' })
         await supabase.auth.signOut().catch(() => undefined)
         const r = await fetch('/api/publico/demo', { method: 'POST' })
         const j = await r.json().catch(() => ({}))
         if (!r.ok) { setError(j.error || 'No se pudo abrir la demo.'); return }
         const { error: e } = await supabase.auth.setSession({ access_token: j.access_token, refresh_token: j.refresh_token })
         if (e) { setError('No se pudo abrir la demo.'); return }
+        await new Promise((r) => setTimeout(r, 500)) // deja salir el evento del Pixel antes de cambiar de página
         window.location.href = '/'
       } catch { setError('No hay conexión. Intenta de nuevo.') }
     })()

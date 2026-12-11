@@ -14,7 +14,7 @@ import type { Lectura } from '@/lib/hoy-lectura'
 
 interface Plan { id: string; codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; cuota_inicial: number; usuarios_max: number | null; publicado: boolean }
 interface Sus { id: string; empresa_id: string; suspension_manual?: boolean; empresa: { nombre: string; estado_cuenta: string; email_contacto: string | null; telefono_contacto: string | null } | null; plan: string; periodo: string; estado: string; forma: string; precio: number; proximo_cobro: string | null; cancelar_al_final: boolean; created_at: string }
-interface Resumen { total_empresas: number; nuevas_mes: number; por_estado: Record<string, number>; registros: { mes: string; empresas: number }[]; ingreso_mes: number; ingreso_total: number; ingreso_por_forma: Record<string, number>; ultimos_pagos: { id: string; empresa: string; concepto: string; monto: number; forma: string; pagado_at: string }[]; proximos_cobros: { empresa: string; plan: string; forma: string; monto: number; fecha: string; dias: number }[] }
+interface Resumen { total_empresas: number; nuevas_mes: number; por_estado: Record<string, number>; registros: { mes: string; empresas: number }[]; ingreso_mes: number; ingreso_total: number; ingreso_por_forma: Record<string, number>; ultimos_pagos: { id: string; empresa: string; concepto: string; monto: number; forma: string; pagado_at: string }[]; proximos_cobros: { empresa: string; plan: string; forma: string; monto: number; fecha: string; dias: number }[]; origenes: { campana: string; fuente: string; registros: number; pagaron: number; cobrado: number }[] }
 interface Datos { planes: Plan[]; suscripciones: Sus[]; mrr: number; resumen: Resumen; formas: string[]; cobro: { paypal: boolean; paypal_aviso: boolean; payphone: boolean } }
 const usd = (n: number) => '$' + Number(n).toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })
 const campo = 'w-full rounded-lg border border-border bg-white px-3 py-1.5 text-sm'
@@ -136,6 +136,16 @@ export default function PlanesPage() {
                 ? <p className="text-sm text-text-muted">Aún no hay pagos confirmados este mes.</p>
                 : <ul className="space-y-2 text-sm">{Object.entries(d.resumen.ingreso_por_forma).map(([f, m]) => <li key={f} className="flex justify-between border-b border-border pb-1"><span className="capitalize">{f}</span><b>{usd(m)}</b></li>)}</ul>}
             </div>
+          </div>
+
+          <div className="rounded-xl border border-border bg-white p-5">
+            <h2 className="font-semibold text-text">De dónde llegan tus empresas</h2>
+            <p className="mb-3 text-xs text-text-muted">Por campaña de anuncios (UTM): cuántas se registraron, cuántas ya pagaron y cuánto dinero trajo cada una. Sirve para saber qué anuncio apagar y cuál escalar.</p>
+            {d.resumen.origenes.length === 0 ? <p className="text-sm text-text-muted">Todavía no hay registros.</p> : (
+              <table className="w-full text-sm"><thead><tr className="text-left text-xs text-text-muted"><th className="py-1">Campaña</th><th>Fuente</th><th className="text-right">Registros</th><th className="text-right">Pagaron</th><th className="text-right">Cobrado</th></tr></thead><tbody>
+                {d.resumen.origenes.map((o) => <tr key={o.campana + o.fuente} className="border-t border-border"><td className="py-1.5 font-medium">{o.campana}</td><td className="text-text-muted">{o.fuente}</td><td className="text-right tabular-nums">{o.registros}</td><td className="text-right tabular-nums">{o.pagaron}</td><td className="text-right font-semibold tabular-nums">{usd(o.cobrado)}</td></tr>)}
+              </tbody></table>
+            )}
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">

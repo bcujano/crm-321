@@ -10,6 +10,7 @@ import { crearCobro, enlaceCobro, formasActivas } from '@/lib/cobros/servidor'
 import { redondear, type Cobro } from '@/lib/cobros/reglas'
 import { clienteDeEmpresa } from '@/lib/cliente-empresa'
 import { cuentaDe, olvidarCuenta, olvidarModulos } from './cuenta'
+import { eventoCompra } from './medicion'
 import { auditar } from './soporte'
 import { confirmarCobro } from '@/lib/cobros/servidor'
 import { cancelarSuscripcionPaypal, consultarSuscripcionPaypal, crearPlanPaypal, crearProductoPaypal, crearSuscripcionPaypal, paypalConfigurado, webhookPaypalConfigurado } from './paypal'
@@ -183,6 +184,7 @@ export async function registrarPagoSuscripcion(db: Cliente, c: Pick<Cobro, 'susc
   await db.from('suscripciones').update({ estado: 'activa', inicio: s.inicio || hoy, proximo_cobro: nuevo, updated_at: new Date().toISOString() }).eq('id', s.id)
   await ponerCuenta(db, s.empresa_id, 'activa', nuevo)
   olvidarModulos(s.empresa_id)
+  await eventoCompra(db, s.empresa_id, Number(c.monto), `pago-${s.id}-${nuevo}`)
   const { data: emp } = await db.from('empresas').select('nombre').eq('id', s.empresa_id).maybeSingle()
   await notificar({ nivel: 'importante', departamento: 'ventas', clave: `suscripcion-pago-${s.id}-${nuevo}`, titulo: `Suscripción pagada: $${c.monto} · ${emp?.nombre || 'empresa'}`, detalle: `${c.concepto}. Próximo cobro: ${nuevo}.` }).catch(() => undefined)
 }
@@ -422,6 +424,21 @@ async function resumenDePlataforma(db: ReturnType<typeof getServiceClient>, susc
     .filter((x) => (x.estado === 'activa' || x.estado === 'por_pagar') && x.proximo_cobro)
     .map((x) => ({ empresa: x.empresa?.nombre || '', plan: x.plan, forma: x.forma, monto: Number(x.precio), fecha: x.proximo_cobro as string, dias: diasEntre(hoy, x.proximo_cobro as string) }))
     .sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 15)
+  // De dónde llegan las empresas (anuncios): se agrupa por campaña y se suma lo que cada una ya pagó. Sin la migración 127 sale vacío.
+  const idsEmp = [...new Set((suscripciones as unknown as Array<{ empresa_id: string }>).map((x) => x.empresa_id))]
+  const { data: ats } = idsEmp.length ? await db.from('empresas').select('id,atribucion').in('id', idsEmp).then((r) => r, () => ({ data: null })) : { data: null }
+  const atPorEmp = new Map(((ats || []) as Array<{ id: string; atribucion: Record<string, string> | null }>).map((e) => [e.id, e.atribucion || {}]))
+  const empDeSus = new Map((suscripciones as unknown as Array<{ id: string; empresa_id: string }>).map((x) => [x.id, x.empresa_id]))
+  const cobradoPorEmp = new Map<string, number>()
+  for (const p of lista) { const e = empDeSus.get(p.suscripcion_id as string); if (e) cobradoPorEmp.set(e, (cobradoPorEmp.get(e) || 0) + Number(p.monto)) }
+  const grupos = new Map<string, { campana: string; fuente: string; registros: number; pagaron: number; cobrado: number }>()
+  for (const e of idsEmp) {
+    const a = atPorEmp.get(e) || {}
+    const campana = a.utm_campaign || (a.fbclid ? '(anuncio de Meta sin campaña)' : 'Directo u orgánico'), fuente = a.utm_source || (a.fbclid ? 'meta' : '—')
+    const g = grupos.get(campana + fuente) || { campana, fuente, registros: 0, pagaron: 0, cobrado: 0 }
+    g.registros++; const c = cobradoPorEmp.get(e) || 0; if (c > 0) g.pagaron++; g.cobrado = Math.round((g.cobrado + c) * 100) / 100
+    grupos.set(campana + fuente, g)
+  }
   return {
     total_empresas: suscripciones.length,
     nuevas_mes: suscripciones.filter((x) => x.created_at.slice(0, 7) === mes).length,
@@ -432,6 +449,7 @@ async function resumenDePlataforma(db: ReturnType<typeof getServiceClient>, susc
     ingreso_por_forma: porForma,
     ultimos_pagos: lista.slice(0, 10).map((p) => ({ id: p.id as string, empresa: suscPorId.get(p.suscripcion_id as string) || '', concepto: p.concepto as string, monto: Number(p.monto), forma: p.forma as string, pagado_at: p.pagado_at as string })),
     proximos_cobros: proximos,
+    origenes: [...grupos.values()].sort((x, y) => y.cobrado - x.cobrado || y.registros - x.registros),
   }
 }
 
