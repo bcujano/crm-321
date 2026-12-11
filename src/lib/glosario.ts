@@ -2837,6 +2837,20 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Solo se ofrecen en la página de registro los planes que marcas como publicados. Cambiar un precio no toca a quien ya contrató.',
     ejemplo: 'Básico: $150 al mes o $1.500 al año (dos meses gratis), hasta 5 usuarios.',
   },
+  proximo_cobro: {
+    titulo: 'Próximo cobro',
+    que_es: 'La fecha hasta la que está pagado el período de una empresa y en la que le toca pagar el siguiente.',
+    de_donde: 'Sale de la suscripción de cada empresa: se mueve un período hacia adelante cada vez que paga.',
+    efecto: 'Siete días antes se le crea el enlace de pago. Si pasa la fecha sin pagar, tiene cinco días de gracia y después la cuenta se pausa.',
+    ejemplo: 'Una empresa mensual que pagó el 5 de enero tiene su próximo cobro el 5 de febrero.',
+  },
+  ingreso_cobrado: {
+    titulo: 'Ingreso cobrado',
+    que_es: 'El dinero de suscripciones que ya entró de verdad: pagos confirmados, no promesas ni cuentas por cobrar.',
+    de_donde: 'Se suma de los cobros de suscripción marcados como pagados (PayPal, PayPhone o transferencia confirmada).',
+    efecto: 'Es lo que de verdad cobraste. Puede ser distinto del ingreso mensual recurrente, que es una proyección de lo contratado.',
+    ejemplo: 'Si 4 empresas pagaron $150 este mes, el ingreso cobrado del mes es $600.',
+  },
   periodo_suscripcion: {
     titulo: 'Período de pago',
     que_es: 'Cada cuánto paga la empresa: cada mes o cada año.',

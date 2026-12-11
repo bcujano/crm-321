@@ -2,6 +2,17 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-10 (noche) — Landing pública, planes de lanzamiento y paneles de Dirección (Byron: «dale con todo… hoy dejamos lanzando»)
+**LEER si** tocas `/sistema`, `/direccion/planes` o `planes_saas`.
+- **Landing pública `/sistema`** (sin sesión; `AppShell` la deja pasar): qué es, beneficios, 3 pasos, planes en vivo (`PlanesLanding`, lee `/api/publico/saas/planes`), preguntas y CTA a `/registro`.
+  Sin cifras, clientes ni reseñas inventadas. Aún no está enlazada desde ninguna otra página ni anuncio.
+- **Planes (`sql/122_planes_lanzamiento.sql`, hay que pegarla):** abre `BASICO` ($150 mes / $1.500 año, 5 usuarios; no pisa precios ya editados) y crea `EQUIPO` ($290 / $2.900, 15 usuarios, **precio propuesto por mí**).
+  Solo lo que funciona para una empresa nueva; Operativo y Gerencial (necesitan WhatsApp propio por empresa) se atienden por WhatsApp, no en autoservicio.
+- **Dirección → Planes** ahora tiene pestañas: **Resumen** (empresas, nuevas del mes, ingreso recurrente, cobrado del mes por forma de pago, empresas nuevas por mes, últimos pagos, próximos cobros, lista «para empezar a vender»),
+  **Suscriptores** (tabla con próximo cobro y botón **Exportar a Excel**, CSV con `;` y tildes) y **Planes**. Todo sale de `suscripciones` y `cobros` pagados (`resumenDePlataforma`); sin datos, cero.
+- Glosario: `proximo_cobro` e `ingreso_cobrado`. **No se hicieron** códigos promocionales, tarjetas de regalo ni referidos (no entraron en lo aprobado).
+- Verificado: tsc, `revisar-clientes`, build con variables falsas y la landing en el navegador local (planes simulados). **No** se probó el panel de Dirección con datos reales (necesita sesión y la 120/121/122 pegadas).
+
 ## 2026-12-10 (tarde) — Soporte de plataforma: «yo necesito ser superadmin de todo» (Byron: «dale»)
 **LEER si** tocas `verifyAuth`, `x-empresa-activa` o `/direccion/planes`.
 - El superadmin de la plataforma (rol `superadmin` en la empresa 321) puede **entrar como una empresa cliente**: botón «Entrar» en Dirección → Planes. El navegador manda

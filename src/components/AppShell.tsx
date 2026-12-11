@@ -19,7 +19,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   const isLoginPage = pathname === '/login'
-  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica') || pathname.startsWith('/calculadora-roi') || pathname.startsWith('/catalogo-publico') || pathname.startsWith('/proyectos') || pathname.startsWith('/cargotectura') || pathname.startsWith('/aportantes') || pathname.startsWith('/aliados') || pathname === '/a' || pathname.startsWith('/a/') || pathname.startsWith('/l/') || pathname.startsWith('/regalo/') || pathname.startsWith('/recurso/') || pathname.startsWith('/cobro/') || pathname === '/registro' || pathname === '/privacidad' || pathname === '/terminos' || pathname.startsWith('/p/') || pathname === PAGINA_PERSONAL || pathname.startsWith(`${PAGINA_PERSONAL}/`)
+  const isPublicPage = pathname.startsWith('/obra-publica') || pathname.startsWith('/admin-publica') || pathname.startsWith('/calculadora-roi') || pathname.startsWith('/catalogo-publico') || pathname.startsWith('/proyectos') || pathname.startsWith('/cargotectura') || pathname.startsWith('/aportantes') || pathname.startsWith('/aliados') || pathname === '/a' || pathname.startsWith('/a/') || pathname.startsWith('/l/') || pathname.startsWith('/regalo/') || pathname.startsWith('/recurso/') || pathname.startsWith('/cobro/') || pathname === '/registro' || pathname === '/sistema' || pathname === '/privacidad' || pathname === '/terminos' || pathname.startsWith('/p/') || pathname === PAGINA_PERSONAL || pathname.startsWith(`${PAGINA_PERSONAL}/`)
 
   useEffect(() => {
     if (!loading && !agent && !isLoginPage && !isPublicPage) {

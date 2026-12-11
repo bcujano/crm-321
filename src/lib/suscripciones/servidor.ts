@@ -330,7 +330,41 @@ export async function panelDePlanes() {
   const porId = new Map((emps || []).map((e) => [e.id as string, e]))
   const suscripciones = (sus || []).map((x) => ({ ...x, empresa: porId.get(x.empresa_id as string) || null, plan: planes.find((p) => p.id === x.plan_id)?.nombre || '' }))
   const mrr = suscripciones.filter((x) => x.estado === 'activa' || x.estado === 'por_pagar').reduce((t, x) => t + (x.periodo === 'anual' ? Number(x.precio) / 12 : Number(x.precio)), 0)
-  return { planes, suscripciones, mrr: Math.round(mrr * 100) / 100, formas: await formasDisponibles(), cobro: { paypal: paypalConfigurado(), paypal_aviso: webhookPaypalConfigurado() } }
+  const resumen = await resumenDePlataforma(db, suscripciones)
+  return { planes, suscripciones, mrr: Math.round(mrr * 100) / 100, resumen, formas: await formasDisponibles(), cobro: { paypal: paypalConfigurado(), paypal_aviso: webhookPaypalConfigurado() } }
+}
+
+/** Números del panel de Dirección: todo es una cuenta sobre suscripciones y cobros reales; si no hay datos, salen en cero y no se estima nada. */
+async function resumenDePlataforma(db: ReturnType<typeof getServiceClient>, suscripciones: Array<{ estado: string; created_at: string; proximo_cobro: string | null; forma: string; precio: number; periodo: string; empresa: { nombre: string } | null; plan: string }>) {
+  const hoy = hoyISO()
+  const mes = hoy.slice(0, 7)
+  const meses: string[] = []
+  for (let i = 5; i >= 0; i--) { const d = new Date(`${mes}-15T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() - i); meses.push(d.toISOString().slice(0, 7)) }
+  const registros = meses.map((m) => ({ mes: m, empresas: suscripciones.filter((x) => x.created_at.slice(0, 7) === m).length }))
+  const porEstado: Record<string, number> = {}
+  for (const x of suscripciones) porEstado[x.estado] = (porEstado[x.estado] || 0) + 1
+  const { data: pagos } = await db.from('cobros').select('id,monto,forma,pagado_at,concepto,suscripcion_id').eq('tipo', 'suscripcion').eq('estado', 'pagado').order('pagado_at', { ascending: false }).limit(200)
+  const lista = pagos || []
+  const delMes = lista.filter((p) => String(p.pagado_at || '').slice(0, 7) === mes)
+  const porForma: Record<string, number> = {}
+  for (const p of delMes) porForma[p.forma as string] = Math.round(((porForma[p.forma as string] || 0) + Number(p.monto)) * 100) / 100
+  const suscPorId = new Map<string, string>()
+  for (const x of suscripciones as unknown as Array<{ id: string; empresa: { nombre: string } | null }>) suscPorId.set(x.id, x.empresa?.nombre || '')
+  const proximos = suscripciones
+    .filter((x) => (x.estado === 'activa' || x.estado === 'por_pagar') && x.proximo_cobro)
+    .map((x) => ({ empresa: x.empresa?.nombre || '', plan: x.plan, forma: x.forma, monto: Number(x.precio), fecha: x.proximo_cobro as string, dias: diasEntre(hoy, x.proximo_cobro as string) }))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 15)
+  return {
+    total_empresas: suscripciones.length,
+    nuevas_mes: suscripciones.filter((x) => x.created_at.slice(0, 7) === mes).length,
+    por_estado: porEstado,
+    registros,
+    ingreso_mes: Math.round(delMes.reduce((t, p) => t + Number(p.monto), 0) * 100) / 100,
+    ingreso_total: Math.round(lista.reduce((t, p) => t + Number(p.monto), 0) * 100) / 100,
+    ingreso_por_forma: porForma,
+    ultimos_pagos: lista.slice(0, 10).map((p) => ({ id: p.id as string, empresa: suscPorId.get(p.suscripcion_id as string) || '', concepto: p.concepto as string, monto: Number(p.monto), forma: p.forma as string, pagado_at: p.pagado_at as string })),
+    proximos_cobros: proximos,
+  }
 }
 
 export async function editarPlan(id: string, cambios: Record<string, unknown>) {
