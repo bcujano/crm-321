@@ -83,7 +83,7 @@
     var k = Math.floor(0.12 * SR), suave = new Float32Array(n), acc = 0
     for (i = 0; i < n; i++) { acc += Math.abs(voz[i]); if (i >= k) acc -= Math.abs(voz[i - k]); suave[i] = acc / k }
     var y = new Float32Array(n), pico = 0
-    for (i = 0; i < n; i++) { var duck = 1 - 0.62 * Math.min(1, Math.max(0, suave[i] * 16)); y[i] = voz[i] + mus[i] * 0.34 * duck + fx[i]; pico = Math.max(pico, Math.abs(y[i])) }
+    for (i = 0; i < n; i++) { var duck = 1 - 0.62 * Math.min(1, Math.max(0, suave[i] * 16)); y[i] = voz[i] + mus[i] * (raiz.Audio321.MUSICA_VOL || 0.34) * duck + fx[i]; pico = Math.max(pico, Math.abs(y[i])) }
     var gn = Math.max(1, pico / 0.92); for (i = 0; i < n; i++) y[i] = Math.max(-1, Math.min(1, y[i] / gn))
     return y
   }

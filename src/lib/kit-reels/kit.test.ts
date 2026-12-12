@@ -27,41 +27,43 @@ describe('kit Reels Inmo IA', () => {
     expect(z['año/niño.txt']).toBe('acción ñandú')
   })
 
-  it('la versión A trae solo el armador y sus textos, con la licencia a nombre de quien compró', () => {
+  it('la versión A trae el armador con su puente local y el instalador tipo skill, con la licencia a nombre de quien compró', () => {
     const { buffer, nombre } = armarKit('a', lic, { palabra: 'REELS', whatsapp: '593985663057' })
-    const z = leerZip(buffer)
-    expect(nombre).toBe('reels-inmo-ia-computadora.zip')
-    expect(Object.keys(z).some((k) => k.includes('SKILL.md') || k.endsWith('.py'))).toBe(false)
-    const html = z['Reels Inmo IA/Abrir aqui.html']
+    const z = leerZip(buffer), A = 'Reels Inmo Armador/'
+    expect(nombre).toBe('reels-inmo-armador.zip')
+    expect(z[A + 'servidor.py']).toContain('claude')
+    expect(z[A + 'servidor.py']).toContain('127.0.0.1')
+    expect(z[A + 'instalar-armador/SKILL.md']).toContain('name: instalar-armador')
+    expect(Object.keys(z).some((k) => k.endsWith('Iniciar.bat'))).toBe(true)
+    const html = z[A + 'Abrir aqui.html']
     expect(html).toContain('data-palabra="REELS"')
-    // El estudio (compositor, captura, audio y director) va adentro del único archivo (no se carga de otra carpeta)
-    expect(html).toContain('raiz.Estudio = ')
+    expect(html).toContain('data-wa="593985663057"')
+    // El estudio (método, estilos, ejemplo, captura y audio) va adentro del único archivo
+    expect(html).toContain('const ESTILOS = ')
+    expect(html).toContain('const METODO = ')
     expect(html).toContain('raiz.Captura = ')
     expect(html).toContain('raiz.Audio321 = ')
-    expect(html).toContain('const DIRECTOR_TXT = ')
     expect(html).not.toContain('../comun/')
-    // El usuario conecta su Claude (Opus o Sonnet) y su llave de Google; nada de llaves dentro del archivo
+    // El usuario conecta SU Claude (puente, API o copiar/pegar) y SU llave de Google; nada de llaves dentro del archivo
     expect(html).toContain('claude-opus-5-5')
-    expect(html).toContain('claude-sonnet-5-5')
+    expect(html).toContain('api.anthropic.com')
     expect(html).toContain('generativelanguage.googleapis.com')
-    expect(html).toContain('data-wa="593985663057"')
     expect(html).toContain('Licencia de Ana &lt;Pérez&gt; · PG7K4P2Q')
-    expect(z['Reels Inmo IA/Licencia.txt']).toContain('versión A')
     for (const t of Object.values(z)) expect(t).not.toMatch(/\{\{[A-Z]+\}\}/)
   })
 
-  it('la versión B trae solo la skill; sin palabra ni WhatsApp la invitación no inventa nada', () => {
-    const z = leerZip(armarKit('b', lic, { palabra: null, whatsapp: null }).buffer)
-    const R = 'Reels Inmo IA (Claude Code)/reels-inmo/'
+  it('la versión B es la carpeta-skill: SKILL.md y AGENTS.md, método, 4 estilos, ejemplo y scripts', () => {
+    const z = leerZip(armarKit('b', lic, { palabra: null, whatsapp: null }).buffer), R = 'Reels Inmo Estudio/reels-inmo-estudio/'
     expect(Object.keys(z).some((k) => k.endsWith('Abrir aqui.html'))).toBe(false)
     expect(z[R + 'SKILL.md']).toContain('pregúntale a AiUDA por la fábrica completa de reels')
-    // El director usa el plan de Claude del usuario con Opus o Sonnet; la voz, su llave de Google
-    expect(z[R + 'scripts/armar_estudio.py']).toContain('"--model"')
-    expect(z[R + 'scripts/armar_estudio.py']).toContain('hyperframes@')
-    expect(z[R + 'scripts/estudio_audio.py']).toContain('GEMINI_API_KEY')
-    expect(z[R + 'plantilla/estudio.html']).toContain("window.__timelines['main']")
-    expect(z[R + 'plantilla/estudio.js']).toContain('raiz.Estudio = ')
-    expect(z[R + 'plantilla/director.txt']).toContain('REGLAS DE DATOS')
+    expect(z[R + 'SKILL.md']).toContain('name: reels-inmo-estudio')
+    expect(z[R + 'AGENTS.md']).toContain('SKILL.md')
+    expect(z[R + 'referencias/metodo.md']).toContain('Historia primero')
+    for (const e of ['recibo-que-se-va', 'plano-que-se-dibuja', 'recorrido-con-cifras', 'la-cuenta-clara']) expect(z[R + `estilos/${e}/ESTILO.md`]).toContain('Lo fijo')
+    expect(z[R + 'ejemplos/recibo-que-se-va/index.html']).toContain('window.__timelines')
+    for (const s of ['instalar', 'voz', 'subtitulos', 'sonido', 'revisar', 'render']) expect(z[R + `scripts/${s}.py`]).toContain('def main()')
+    expect(z[R + 'scripts/voz.py']).toContain('GEMINI_API_KEY')
+    expect(z[R + 'scripts/render.py']).toContain('hyperframes@')
     for (const t of Object.values(z)) expect(t).not.toMatch(/\{\{[A-Z]+\}\}/)
   })
 

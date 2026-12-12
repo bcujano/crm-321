@@ -2,7 +2,8 @@
 // El precio sale del catálogo (fila KIT_REELS_INMO): un solo lugar. Los clips son reels reales de 321 (noticias) y salidas reales del kit.
 import { getServiceClient } from '@/lib/supabase'
 import { whatsappRedes } from '@/lib/empresa'
-import { VERSIONES_KIT } from '@/lib/kit-reels/kit'
+import { VERSIONES_KIT, KIT_REELS } from '@/lib/kit-reels/kit'
+import { PRODUCTOS } from '@/lib/pagina/pedidos'
 
 // La compra reutiliza el motor de cobro de la página «byroncujano» (PayPhone + transferencia a nombre de Tresdosuno Soluciones Inmobiliarias SAS).
 // Es solo el nombre interno de ese motor: la persona nunca lo ve en esta página.
@@ -10,13 +11,23 @@ const PAGINA_COBRO = 'byroncujano'
 
 export const revalidate = 300
 
-async function precioKit(): Promise<number> {
+const CODIGOS = [KIT_REELS, 'REELS_PACK_PROPIEDAD', 'REELS_PLAN_10', 'ESTILO_PROPIO'] as const
+/** Precios de la escalera: salen del catálogo (un solo lugar). Una compra que no está en el catálogo no se muestra. */
+async function preciosCatalogo(): Promise<Record<string, number>> {
+  const out: Record<string, number> = {}
   try {
-    const { data } = await getServiceClient().from('catalogo_aiuda').select('precio_unitario').eq('codigo', 'KIT_REELS_INMO').maybeSingle()
-    const v = Number(data?.precio_unitario)
-    return v > 0 ? v : 25
-  } catch { return 25 }
+    const { data } = await getServiceClient().from('catalogo_aiuda').select('codigo,precio_unitario,visible_pagina,activo').in('codigo', [...CODIGOS])
+    for (const f of data || []) if (f.visible_pagina && f.activo && Number(f.precio_unitario) > 0) out[f.codigo] = Number(f.precio_unitario)
+  } catch { /* sin catálogo: solo el kit con su precio de siempre */ }
+  if (!out[KIT_REELS]) out[KIT_REELS] = 25
+  return out
 }
+const LADO = {
+  [KIT_REELS]: { tag: 'Hazlo tú', nombre: 'Kit Reels Inmo IA', para: 'Haces tus propios reels, al nivel de una fábrica, con tu Claude y tu voz de Gemini.', lista: ['El armador en tu navegador con puente a tu plan de Claude, o la carpeta para tu agente de IA', '4 estilos y la guía para crear el tuyo', 'Música, efectos y subtítulos sincronizados', 'Entrega al instante · sin mensualidades'], unidad: 'pago único' },
+  REELS_PACK_PROPIEDAD: { tag: 'Te los hacemos', nombre: 'Pack de 5 reels de tus propiedades', para: 'Nos das los datos y las fotos; recibes 5 reels listos para publicar.', lista: ['5 reels verticales con voz, música y subtítulos', 'Guion con gancho y solo tus datos, sin cifras inventadas', 'Tu estilo a elegir entre 4 o que lo recomendemos', 'Entrega en 7 días hábiles'], unidad: 'por pack' },
+  REELS_PLAN_10: { tag: 'Cada mes', nombre: 'Plan mensual · 10 reels', para: 'Tus propiedades siempre en movimiento: 10 reels al mes con tu marca.', lista: ['10 reels al mes, entregados en tandas', 'Tu marca, tus colores y tu voz', 'Pagas el mes y renuevas cuando quieras', 'Primera tanda en 7 días hábiles'], unidad: 'por mes' },
+  ESTILO_PROPIO: { tag: 'Tu sello', nombre: 'Tu propio estilo de reels', para: 'Nos dices qué reel te gusta y creamos un estilo tuyo, sin copiar a nadie.', lista: ['Un estilo propio con su guía, listo para el kit', 'Un reel de muestra de tu propiedad en ese estilo', 'Tomamos su esencia, no sus dibujos ni su marca', 'Entrega en 7 días hábiles'], unidad: 'por estilo' },
+} as const
 
 const NOTICIAS = [
   { f: 'diorama', t: 'Tarjetas de crédito', s: 'Diorama nocturno' },
@@ -27,15 +38,20 @@ const NOTICIAS = [
   { f: 'cartoon', t: 'Créditos 7x7', s: 'Cartoon en penumbra' },
 ]
 const KIT = [
-  { f: 'kit-recorrido', t: 'Tus fotos en movimiento', s: 'Una sola toma, con cámara, transiciones, voz y música' },
-  { f: 'kit-plano', t: 'Plano animado', s: 'Los muros se dibujan y la cámara entra a cada ambiente' },
-  { f: 'kit-cifras', t: 'Cifras que cuentan', s: 'Cada dato cuenta hasta su número' },
-  { f: 'kit-comparativa', t: 'Comparativa', s: 'Cuota frente a arriendo, con la diferencia calculada' },
+  { f: 'kit-recorrido', t: 'Tus fotos en movimiento', s: 'Tu foto a pantalla completa, con cifras y contacto que aterrizan' },
+  { f: 'kit-plano', t: 'El plano que se dibuja', s: 'Los muros se trazan y cada ambiente entra en la palabra que lo dice' },
+  { f: 'kit-cifras', t: 'El recibo que se va', s: 'Doce recibos, un total, un sello: el dato que viaja' },
+  { f: 'kit-comparativa', t: 'La cuenta clara', s: 'Cuota contra renta, con la diferencia calculada' },
 ]
 
 export async function GET() {
-  const precio = await precioKit()
+  const precios = await preciosCatalogo()
+  const precio = precios[KIT_REELS]
   const wa = whatsappRedes()
+  const PROD: Record<string, unknown> = {}
+  for (const c of CODIGOS) if (precios[c]) PROD[c] = { nombre: LADO[c].nombre, precio: precios[c], servicio: c !== KIT_REELS, campos: c !== KIT_REELS ? PRODUCTOS[c]?.campos || [] : [], plazo: c !== KIT_REELS ? PRODUCTOS[c]?.plazo_es || '' : '' }
+  const escalera = CODIGOS.filter((c) => precios[c]).map((c) => `<article class="tier${c === KIT_REELS ? ' hoy' : ''}"><span class="mono">${LADO[c].tag}</span><h3>${LADO[c].nombre}</h3><p class="para">${LADO[c].para}</p><div class="pr"><b>$${precios[c]}</b><span>+ IVA · ${LADO[c].unidad}</span></div><ul>${LADO[c].lista.map((x) => `<li>${x}</li>`).join('')}</ul><button class="pill${c === KIT_REELS ? '' : ' out'}" data-comprar="${c}">Lo quiero</button></article>`).join('')
+  const waFabrica = `https://wa.me/${wa}?text=${encodeURIComponent('Hola, quiero cotizar la fábrica completa de reels de aiuda. INMO. (Ref: P-aiuda-inmo-fabrica)')}`
   const msg = encodeURIComponent('Hola, vengo de la página del Kit Reels Inmo IA y lo quiero. (Ref: P-321-kit-reels)')
   const waUrl = `https://wa.me/${wa}?text=${msg}`
   const waDuda = `https://wa.me/${wa}?text=${encodeURIComponent('Hola, tengo una pregunta sobre el Kit Reels Inmo IA. (Ref: P-321-kit-reels-duda)')}`
@@ -125,6 +141,15 @@ footer{padding:60px 4vw 120px;text-align:center;color:var(--mut);font-size:13.5p
 button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1.5px solid var(--ink)}
 @media(max-width:900px){nav ul{display:none}section{padding:80px 5vw}.kitgrid{grid-template-columns:repeat(2,1fr)}.vers,.quien,.skill{grid-template-columns:1fr}.pasos{grid-template-columns:1fr 1fr}.dark{margin:0}.card{border-radius:16px}}
 
+/* escalera */
+.esc4{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:50px}
+.tier{border:1.5px solid var(--line);border-radius:26px;padding:28px 26px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.tier.hoy{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.tier h3{font-size:24px;letter-spacing:-.035em;line-height:1.05}.tier .para{color:var(--mut);font-size:14.5px;line-height:1.45}
+.tier .pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.tier .pr b{font-size:54px;letter-spacing:-.05em;font-weight:800;line-height:1}.tier .pr span{color:var(--mut);font-size:13px}
+.tier ul{list-style:none;display:flex;flex-direction:column;gap:9px;font-size:14px;color:#3c3c3c;line-height:1.4;margin-bottom:8px}.tier li::before{content:'→ ';color:var(--oroTxt);font-weight:800}
+.tier button{margin-top:auto}.fabrica{margin-top:18px;border:1.5px dashed var(--line);border-radius:22px;padding:22px 26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.fabrica b{font-size:20px;letter-spacing:-.03em}.fabrica p{color:var(--mut);font-size:14.5px;margin-top:4px}
+.fld small{display:block;color:var(--mut);font-size:12.5px;margin-top:4px;line-height:1.4}.caja textarea,.caja select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:16px;font-family:inherit;outline:0}
 /* caja de compra */
 .vel{position:fixed;inset:0;z-index:100;background:rgba(10,10,10,.55);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;padding:0}
 .vel.on{display:flex}
@@ -152,19 +177,26 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .7s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes g{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style></head><body>
-<nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#kit">Qué sale del kit</a></li><li><a href="#recibes">Qué recibes</a></li><li><a href="#skill">La skill</a></li><li><a href="#preguntas">Preguntas</a></li></ul><button class="pill" data-comprar>Lo quiero →</button></nav>
+<nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#escalera">Precios</a></li><li><a href="#kit">Qué sale</a></li><li><a href="#recibes">Qué recibes</a></li><li><a href="#skill">Cómo funciona</a></li><li><a href="#preguntas">Preguntas</a></li></ul><button class="pill" data-comprar="KIT_REELS_INMO">Lo quiero →</button></nav>
 
 <header class="hero" id="top">
 <div class="mono">aiuda. INMO · Entrega al instante</div>
 <h1>Reels de tus propiedades,<br><em>hechos por </em><span class="swap" id="swap"><span>ti.</span></span></h1>
 <p class="sub">Reels de nivel estudio con tus fotos y tus datos: plano animado, cifras que cuentan y comparativa. Tu Claude escribe el guion, la voz es de Gemini con tu llave y todo sale en un MP4 vertical.</p>
-<div class="acc"><button class="pill lg" data-comprar>Lo quiero · $${precio}</button><a class="pill lg out" href="#kit">Ver qué sale</a></div>
+<div class="acc"><button class="pill lg" data-comprar="KIT_REELS_INMO">Lo quiero · $${precio}</button><a class="pill lg out" href="#kit">Ver qué sale</a></div>
 <p class="price-tag">$${precio} + IVA · pago único · sin mensualidades</p>
 </header>
 
 <div class="fan" id="fan"><div class="stick"><h2>Así se ve cuando<br><em>un reel está bien hecho.</em></h2>
 <div class="stage" id="stage">${NOTICIAS.map(card).join('')}</div>
 <p class="nota mono">Reels reales de noticias inmobiliarias, hechos con nuestra fábrica de contenido.</p></div></div>
+
+<section id="escalera"><div class="wrap">
+<div class="head"><span class="mono">Elige cómo quieres tus reels</span><h2>Hazlos tú, o <em>te los hacemos.</em></h2>
+<p>El mismo nivel de reel en cada escalón: una sola toma, voz natural, música y efectos que encajan con los cortes, subtítulos sincronizados y solo tus datos. Tú decides cuánto quieres hacer.</p></div>
+<div class="esc4">${escalera}</div>
+<div class="fabrica"><div><b>Fábrica completa</b><p>Reels diarios, estilos propios, varias cuentas y publicación automática, para inmobiliarias grandes.</p></div><a class="pill out" href="${waFabrica}" target="_blank" rel="noopener">Cotizar la fábrica</a></div>
+</div></section>
 
 <section id="kit"><div class="wrap">
 <div class="head"><span class="mono">Lo que sale del kit</span><h2>Cuatro estilos de <em>motion graphics</em>, con tus datos.</h2>
@@ -174,22 +206,22 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 
 <section id="recibes" class="dark"><div class="wrap">
 <div class="head"><span class="mono">Qué recibes por la compra</span><h2>Dos formas de usarlo.<br><em>Eliges una.</em></h2>
-<p>Pagas una vez. Después del pago eliges la versión que te conviene y te llega al momento un ZIP con todo, con la licencia a tu nombre. Las dos usan tu Claude y tu voz de Gemini: el gasto de IA es tuyo, no nuestro.</p></div>
+<p>Pagas una vez. Después del pago eliges la versión que te conviene y la descargas al instante, con la licencia a tu nombre. Las dos usan tu Claude y tu voz de Gemini: el gasto de IA es tuyo, no nuestro.</p></div>
 <div class="vers">
-<div class="ver"><span class="tag">Versión A</span><h3>En tu computadora, doble clic</h3><ul>
-<li><b>Abrir aqui.html</b> — el estudio completo en un solo archivo: lo abres en Chrome o Edge y armas el reel sin instalar nada</li>
-<li><b>Tu Claude escribe el guion</b>: con tu plan de Claude.ai (copias y pegas) o con tu llave de Anthropic (un clic). Tú eliges Opus o Sonnet</li>
-<li><b>Voz de Gemini con tu llave de Google</b> (gratis), limpia y natural, más música original y efectos de sonido</li>
-<li>Foto en movimiento, plano animado, cifras que cuentan y comparativa en una sola toma, MP4 vertical 1080 × 1920</li>
-<li>El pedido para tu Claude, guía en 5 pasos y licencia de uso</li></ul>
-<div class="para">Para ti si: no programas y quieres un archivo que abres con doble clic. Todo corre en tu navegador; tus llaves no salen de tu equipo.</div></div>
-<div class="ver"><span class="tag">Versión B</span><h3>Skill para Claude Code</h3><ul>
-<li><b>La skill reels-inmo</b>: tu Claude Code hace todo, de los datos al MP4, con tu plan (requiere Claude Pro o superior)</li>
-<li>Investiga la zona con fuentes y el director (Opus o Sonnet, a tu elección) escribe el guion; tú lo apruebas antes de armar</li>
-<li>Voz de Gemini con tu llave de Google, música y efectos mezclados a −14 LUFS</li>
-<li>Render con HyperFrames (código abierto) y revisión de cuadros antes de entregarte el reel</li>
-<li>El proyecto queda editable: retocas el guion y vuelves a generar</li></ul>
-<div class="para">Para ti si: ya usas Claude Code y quieres que lo haga tu IA de punta a punta.</div></div>
+<div class="ver"><span class="tag">Versión A · Armador</span><h3>El estudio en tu navegador</h3><ul>
+<li><b>Abrir aqui.html</b> + un <b>puente local</b> que conecta con tu plan de Claude en un clic (o con tu llave de Anthropic, o copiando y pegando en claude.ai)</li>
+<li><b>Opus escribe el guion y anima cada plano</b> con los tiempos exactos de la voz; el armador lo revisa solo (texto cortado, tramos quietos) y te deja pedir ajustes</li>
+<li><b>Voz natural de Gemini con tu llave de Google</b> (gratis), música original y efectos que encajan con cada corte</li>
+<li>Tus fotos como base, subtítulos sincronizados palabra por palabra, MP4 vertical 1080 × 1920</li>
+<li><b>Instalador tipo skill</b>: tu agente lo instala y lo abre por ti</li></ul>
+<div class="para">Para ti si: prefieres pantallas y botones. Todo corre en tu equipo; tus llaves no salen de él.</div></div>
+<div class="ver"><span class="tag">Versión B · Estudio</span><h3>La carpeta para tu agente de IA</h3><ul>
+<li><b>Una carpeta (SKILL.md y AGENTS.md)</b> que usa Claude Code, Codex y cualquier agente con consola; Opus por defecto</li>
+<li>Investiga la zona con fuentes, escribe la historia y el guion, <b>escribe cada plano a mano</b> y lo revisa cuadro por cuadro como un director duro</li>
+<li>Tus <b>fotos y videos como base</b>, voz de Gemini con tu llave, música y efectos sincronizados, subtítulos exactos</li>
+<li><b>4 estilos y la guía para crear el tuyo</b> a partir de cualquier reel que te guste, con ejemplo completo y prueba de instalación</li>
+<li>Siempre la última versión en tu enlace de «Mis compras»</li></ul>
+<div class="para">Para ti si: ya trabajas con un agente de IA y quieres lo más completo.</div></div>
 </div>
 <p class="regla">Una sola versión por compra, y la elección es definitiva. Las cuentas de IA (Claude y Google) las pagas tú; la voz de Gemini con su llave gratuita casi no cuesta.</p>
 </div></section>
@@ -221,28 +253,28 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 <span class="mono">Kit Reels Inmo IA</span>
 <div class="big"><sup>$</sup>${precio}</div><p class="iva">+ IVA · pago único · entrega al instante</p>
 <div class="incl"><span>4 estilos de motion graphics</span><span>3 estilos con fotos</span><span>Prompt guionista para tu IA</span><span>Armador HTML o skill Claude Code</span><span>Voz tuya o voz gratis</span><span>Licencia a tu nombre</span></div>
-<div class="acc"><button class="pill lg" data-comprar>Comprar ahora · $${precio}</button></div>
+<div class="acc"><button class="pill lg" data-comprar="KIT_REELS_INMO">Comprar ahora · $${precio}</button></div>
 <p class="garantia">Pagas con tarjeta (PayPhone) o por transferencia bancaria. Apenas se confirma, eliges tu versión y descargas el ZIP aquí mismo. El cobro es a nombre de Tresdosuno Soluciones Inmobiliarias SAS.</p>
 </div></section>
 
 <section id="preguntas"><div class="wrap">
 <div class="head" style="margin:0 auto;text-align:center"><span class="mono">Preguntas</span><h2>Lo que <em>nos preguntan.</em></h2></div>
 <div class="faq">
-<details><summary>¿Necesito saber de edición de video o de programación?</summary><p>No. En la versión A abres un archivo y sigues cinco pasos. En la B, tu Claude Code hace el trabajo y tú apruebas el guion.</p></details>
-<details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>Los de «Lo que sale del kit» sí: son salidas reales del kit con fotos y datos de prueba. Los reels de noticias del abanico los hace nuestra fábrica completa (generación diaria, personajes, estilos propios y publicación); el kit te da el estudio para tus propiedades, un reel a la vez, no esa fábrica.</p></details>
-<details><summary>¿Qué diferencia hay entre la versión A y la B?</summary><p>La A es un archivo que abres con doble clic y corre en tu navegador; usas tu plan de Claude.ai copiando y pegando, o tu llave de API para un clic. La B es una skill para Claude Code que hace todo sola, incluida la investigación de la zona, con tu plan. El resultado es el mismo nivel de reel. Eliges una sola, después de pagar, y no se cambia.</p></details>
-<details><summary>¿Qué más tengo que pagar?</summary><p>Tu plan de Claude (o tu llave de la API de Anthropic) para el guion; en la versión A con plan, copiar y pegar no cuesta extra. La llave de Google para la voz es gratuita y, con uso normal, casi no cuesta. El kit usa herramientas de código abierto y no tiene mensualidades.</p></details>
+<details><summary>¿Necesito saber de edición de video o de programación?</summary><p>No. En la versión A abres el armador y sigues pantallas: tus datos, tu estilo, el guion, la voz y el MP4. En la B, tu agente de IA hace el trabajo y tú apruebas el guion. Si no quieres hacer nada, el pack «Te los hacemos» te entrega los reels listos.</p></details>
+<details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>Los de «Lo que sale» sí: son salidas reales del kit, escritas por Opus plano por plano con fotos y datos de prueba. Los reels de noticias del abanico los hace nuestra fábrica completa (generación diaria, personajes, estilos propios y publicación); el kit te da el estudio para tus propiedades, un reel a la vez.</p></details>
+<details><summary>¿Qué diferencia hay entre la versión A y la B?</summary><p>El resultado es del mismo nivel. La A es un armador con pantallas que se abre en tu navegador y se conecta a tu plan de Claude en un clic (con un puente local), a tu llave de Anthropic, o por copiar y pegar en claude.ai. La B es una carpeta para tu agente de IA (Claude Code, Codex…): hace todo sola, usa también tus videos como base y te deja crear estilos propios. Eliges una después de pagar y no se cambia.</p></details>
+<details><summary>¿Qué más tengo que pagar?</summary><p>Tu Claude: el plan que ya tienes (Pro o Max) o una llave de la API de Anthropic, que se cobra aparte. La llave de Google para la voz de Gemini es gratuita y, con uso normal, casi no cuesta. El kit usa herramientas de código abierto y no tiene mensualidades. En «Te los hacemos» no pagas nada más: nosotros ponemos todo.</p></details>
 <details><summary>¿Se inventan las cifras?</summary><p>No. Toda cifra sale de los datos que tú pones o de una fuente que la IA debe citar. Un dato sin fuente no entra al reel.</p></details>
-<details><summary>¿Funciona en Mac?</summary><p>Lo probamos en Windows con Chrome. En Mac no está probado todavía; si tienes Mac, escríbenos antes de comprar.</p></details>
+<details><summary>¿Funciona en Mac? ¿Y con ChatGPT?</summary><p>Lo probamos en Windows con Chrome; en Mac no está probado todavía, escríbenos antes de comprar. La carpeta B la leen Claude Code, Codex y otros agentes con consola y archivos; un chat sin consola (como ChatGPT en el navegador) no puede renderizar video, para eso está el armador.</p></details>
 <details><summary>¿Puedo usarlo para mis clientes?</summary><p>La licencia es de uso personal, a tu nombre: puedes hacer reels de tus propias propiedades y de las que corretees. No se puede revender ni redistribuir el kit.</p></details>
 </div></div></section>
 
 <footer><b>aiuda. INMO</b><br>Cobros a nombre de Tresdosuno Soluciones Inmobiliarias SAS · Ecuador<br>¿Dudas? <a href="${waDuda}" target="_blank" rel="noopener" style="text-decoration:underline">Escríbenos por WhatsApp</a><br>© 2026 Todos los derechos reservados</footer>
-<div class="barra" id="barra"><span>Kit Reels Inmo IA · $${precio}</span><button data-comprar>Lo quiero</button></div>
+<div class="barra" id="barra"><span>Kit Reels Inmo IA · $${precio}</span><button data-comprar="KIT_REELS_INMO">Lo quiero</button></div>
 
 <div class="vel" id="vel" role="dialog" aria-modal="true" aria-label="Comprar el kit"><div class="caja" id="caja"></div></div>
 <script>
-var VERS=${JSON.stringify(VERSIONES_KIT).replace(/</g,'\u003c')},PAGINA=${JSON.stringify(PAGINA_COBRO)},PRECIO=${precio};
+var VERS=${JSON.stringify(VERSIONES_KIT).replace(/</g,'\u003c')},PAGINA=${JSON.stringify(PAGINA_COBRO)},PRECIO=${precio},PROD=${JSON.stringify(PROD).replace(/</g,'\\u003c')};
 (function(){
 var $=function(s){return document.querySelector(s)};
 // palabra que cambia
@@ -264,62 +296,79 @@ function bar(){var cr=cmp.getBoundingClientRect(),fr=fanEl.getBoundingClientRect
 addEventListener('scroll',bar,{passive:true});bar();
 
 // ───── compra dentro de la página (PayPhone o transferencia), sin salir a WhatsApp ─────
-var caja=$('#caja'),vel=$('#vel'),LS='aiudaInmoKit',est={pase:'',compra:'',estado:'',monto:0,forma:'',tr:null,link:'',ver:'',timer:0};
-function guardar(){try{localStorage.setItem(LS,JSON.stringify({pase:est.pase,compra:est.compra}))}catch(e){}}
+var caja=$('#caja'),vel=$('#vel'),LS='aiudaInmoCompra',est={cod:'KIT_REELS_INMO',pase:'',compra:'',estado:'',monto:0,forma:'',tr:null,link:'',ver:'',timer:0,det:{},codGuardado:''};
+function guardar(){try{localStorage.setItem(LS,JSON.stringify({pase:est.pase,compra:est.compra,cod:est.cod}))}catch(e){}}
+function pr(){return PROD[est.cod]||{nombre:'Kit Reels Inmo IA',precio:PRECIO,servicio:false,campos:[],plazo:''}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function api(ruta,cuerpo){return fetch('/api/publico/pagina/'+ruta,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cuerpo)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||'No se pudo completar. Intenta de nuevo.');return j})})}
 function abrir(){vel.classList.add('on');document.body.style.overflow='hidden'}
 function cerrar(){vel.classList.remove('on');document.body.style.overflow='';clearInterval(est.timer)}
 vel.addEventListener('click',function(e){if(e.target===vel||e.target.classList.contains('x'))cerrar()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrar()});
-function cab(n,t,sub){return '<button class="x" aria-label="Cerrar">×</button><div class="paso-n">'+n+'</div><h3>'+t+'</h3>'+(sub?'<p class="mut">'+sub+'</p>':'')}
+function pasos(){return pr().servicio?4:3}
+function cab(n,t,sub){return '<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Paso '+n+' de '+pasos()+'</div><h3>'+t+'</h3>'+(sub?'<p class="mut">'+sub+'</p>':'')}
 function cuerpoVersion(v){var x=VERS[v];return '<b>Versión '+x.letra+' · '+esc(x.nombre)+'</b>'+esc(x.para)+'<br><em>Necesitas: '+x.necesitas.map(esc).join(' · ')+'</em>'}
 
 function pantallaDatos(error){
-  caja.innerHTML=cab('Paso 1 de 3','Tus datos','Para entregarte el kit y tu comprobante. Total: <b>$'+PRECIO+' + IVA</b>, pago único.')+
+  caja.innerHTML=cab(1,'Tus datos',esc(pr().nombre)+'. Total: <b>$'+pr().precio+' + IVA</b>'+(pr().servicio?'':', pago único')+'.')+
   '<label for="n">Nombre completo</label><input id="n" type="text" autocomplete="name">'+
   '<label for="t">WhatsApp</label><input id="t" type="tel" autocomplete="tel" placeholder="09 9999 9999">'+
   '<label for="e">Correo</label><input id="e" type="email" autocomplete="email">'+
-  '<label class="chk"><input id="c" type="checkbox"><span>Autorizo que aiuda. INMO me contacte para entregarme el kit y darme soporte.</span></label>'+
-  (error?'<p class="err">'+esc(error)+'</p>':'')+'<button class="btn" id="sig">Continuar al pago</button>';
+  '<label class="chk"><input id="c" type="checkbox"><span>Autorizo que aiuda. INMO me contacte para entregarme mi compra y darme soporte.</span></label>'+
+  (error?'<p class="err">'+esc(error)+'</p>':'')+'<button class="btn" id="sig">Continuar</button>';
   $('#sig').onclick=registrar}
 function utm(){var o={},q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){if(q.get(k))o[k]=q.get(k)});return o}
 function registrar(){
   var b=$('#sig'),n=$('#n').value.trim(),t=$('#t').value.trim(),e=$('#e').value.trim();
   if(n.length<3||t.replace(/\\D/g,'').length<9||!/.+@.+\\..+/.test(e)||!$('#c').checked){return pantallaDatos('Escribe tu nombre, un WhatsApp, un correo válido y acepta la autorización.')}
   b.disabled=true;b.innerHTML='<span class="spin"></span>Un momento…';
-  api('registro',{slug:PAGINA,nombre:n,telefono:t,email:e,consentimiento:true,compra:'KIT_REELS_INMO',origen:'reels-inmobiliarios',utm:utm(),sitio:''}).then(function(j){
-    est.pase=j.pase;guardar();return api('comprar',{pase:est.pase,codigo:'KIT_REELS_INMO',accion:'revisar'})
-  }).then(function(r){est.monto=r.precio;pantallaForma()}).catch(function(x){pantallaDatos(x.message)})}
+  api('registro',{slug:PAGINA,nombre:n,telefono:t,email:e,consentimiento:true,compra:est.cod,origen:'reels-inmobiliarios',utm:utm(),sitio:''}).then(function(j){
+    est.pase=j.pase;guardar();siguientePedido()}).catch(function(x){pantallaDatos(x.message)})}
+function siguientePedido(){pr().servicio?pantallaPedido():revisar()}
+function revisar(){
+  caja.innerHTML=cab(2,'Revisando tu pedido…')+'<p class="mut"><span class="spin"></span>Un momento.</p>';
+  api('comprar',{pase:est.pase,codigo:est.cod,accion:'revisar',detalle:est.det}).then(function(r){est.monto=r.precio;pantallaForma()}).catch(function(x){pr().servicio?pantallaPedido(x.message):pantallaDatos(x.message)})}
+
+function campoHtml(c){
+  var id='f_'+c.id,v=est.det[c.id]!=null?est.det[c.id]:(c.defecto!=null?c.defecto:''),lab='<label for="'+id+'">'+esc(c.es)+(c.requerido?' *':'')+'</label>',ay=c.ayuda_es?'<small>'+esc(c.ayuda_es)+'</small>':'';
+  if(c.tipo==='largo')return '<div class="fld">'+lab+'<textarea id="'+id+'" rows="4">'+esc(v)+'</textarea>'+ay+'</div>';
+  if(c.tipo==='opciones')return '<div class="fld">'+lab+'<select id="'+id+'">'+(c.opciones||[]).map(function(o){return '<option value="'+esc(o.v)+'"'+(String(v)===o.v?' selected':'')+'>'+esc(o.es)+'</option>'}).join('')+'</select>'+ay+'</div>';
+  return '<div class="fld">'+lab+'<input id="'+id+'" type="'+(c.tipo==='numero'?'number':'text')+'" value="'+esc(v)+'">'+ay+'</div>'}
+function pantallaPedido(error){
+  caja.innerHTML=cab(2,'Cuéntanos qué necesitas','Con esto lo hacemos. '+(pr().plazo?'Plazo: <b>'+esc(pr().plazo)+'</b>.':''))+pr().campos.map(campoHtml).join('')+(error?'<p class="err">'+esc(error)+'</p>':'')+'<button class="btn" id="sigp">Continuar al pago</button>';
+  $('#sigp').onclick=function(){
+    var det={},falta=[];pr().campos.forEach(function(c){var el=$('#f_'+c.id),v=el?el.value.trim():'';if(v)det[c.id]=v;if(c.requerido&&!v)falta.push(c.es)});
+    if(falta.length)return pantallaPedido('Falta: '+falta.join(', ')+'.');
+    est.det=det;revisar()}}
 
 function pantallaForma(error){
-  caja.innerHTML=cab('Paso 2 de 3','¿Cómo pagas?','Cobro a nombre de Tresdosuno Soluciones Inmobiliarias SAS.')+
-  '<div class="tot"><span>Kit Reels Inmo IA</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
+  caja.innerHTML=cab(pr().servicio?3:2,'¿Cómo pagas?','Cobro a nombre de Tresdosuno Soluciones Inmobiliarias SAS.')+
+  '<div class="tot"><span>'+esc(pr().nombre)+'</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
   '<p class="mut" style="margin-top:-8px">Más IVA. Verás el total exacto antes de pagar.</p>'+
   '<div class="formas"><button data-f="payphone"><span>Tarjeta (PayPhone)<small>Débito o crédito, confirmación inmediata</small></span><span>→</span></button>'+
   '<button data-f="transferencia"><span>Transferencia bancaria<small>Recibes los datos y subes tu comprobante</small></span><span>→</span></button></div>'+
   (error?'<p class="err">'+esc(error)+'</p>':'');
   [].forEach.call(caja.querySelectorAll('[data-f]'),function(bt){bt.onclick=function(){crear(bt.dataset.f)}})}
 function crear(f){
-  caja.innerHTML=cab('Paso 2 de 3','Preparando tu pago…')+'<p class="mut"><span class="spin"></span>Un momento.</p>';
-  api('comprar',{pase:est.pase,codigo:'KIT_REELS_INMO',forma:f}).then(function(j){
+  caja.innerHTML=cab(pr().servicio?3:2,'Preparando tu pago…')+'<p class="mut"><span class="spin"></span>Un momento.</p>';
+  api('comprar',{pase:est.pase,codigo:est.cod,forma:f,detalle:est.det}).then(function(j){
     est.compra=j.compra;est.monto=j.monto;est.forma=f;est.tr=j.transferencia||null;est.link=j.url||'';guardar();
     f==='payphone'?pantallaPayphone():pantallaTransferencia()}).catch(function(x){pantallaForma(x.message)})}
 
 function pantallaPayphone(){
-  caja.innerHTML=cab('Paso 2 de 3','Paga con tu tarjeta','Se abrirá la página segura de PayPhone en otra pestaña. Cuando termines, vuelve aquí: esta pantalla se actualiza sola.')+
+  caja.innerHTML=cab(pr().servicio?3:2,'Paga con tu tarjeta','Se abrirá la página segura de PayPhone en otra pestaña. Cuando termines, vuelve aquí: esta pantalla se actualiza sola.')+
   '<div class="tot"><span>Total a pagar</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
   '<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+esc(est.link)+'">Ir a pagar con PayPhone →</a>'+
   '<p class="mut" id="esp" style="margin-top:16px"><span class="spin"></span>Esperando tu pago…</p>';
   vigilar()}
 function pantallaTransferencia(){
   var t=est.tr||{};
-  caja.innerHTML=cab('Paso 2 de 3','Paga por transferencia','Transfiere el valor exacto y escribe esta referencia en la descripción.')+
+  caja.innerHTML=cab(pr().servicio?3:2,'Paga por transferencia','Transfiere el valor exacto y escribe esta referencia en la descripción.')+
   '<div class="tot"><span>Total a transferir</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
   '<div>Referencia: <span class="ref">'+esc(t.referencia)+'</span></div>'+
   '<div class="cuenta">'+esc(t.texto)+'</div>'+
   '<label for="f">Sube la foto o PDF de tu comprobante</label><input id="f" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">'+
-  '<p class="mut" id="esp" style="margin-top:16px"><span class="spin"></span>Esperando la confirmación del banco… Apenas llegue, avanzas solo a elegir tu versión.</p>';
+  '<p class="mut" id="esp" style="margin-top:16px"><span class="spin"></span>Esperando la confirmación del banco… Apenas llegue, avanzas solo.</p>';
   $('#f').onchange=subirComprobante;vigilar()}
 function subirComprobante(){
   var f=this.files[0];if(!f)return;var esp=$('#esp');esp.innerHTML='<span class="spin"></span>Subiendo comprobante…';
@@ -329,10 +378,15 @@ function subirComprobante(){
 
 function leer(){return api('compras',{pase:est.pase}).then(function(j){return (j.compras||[]).filter(function(c){return c.id===est.compra})[0]||null})}
 function vigilar(){clearInterval(est.timer);var n=0;est.timer=setInterval(function(){n++;leer().then(function(c){if(!c)return;est.estado=c.estado;
-  if(c.estado==='entregado'||c.estado==='pagado'){clearInterval(est.timer);c.version_kit?pantallaEntrega(c):pantallaElegir()}}).catch(function(){})},n>200?10000:4000)}
+  if(c.estado==='entregado'||c.estado==='pagado'){clearInterval(est.timer);fin(c)}}).catch(function(){})},4000)}
+function fin(c){if(pr().servicio)return pantallaServicio(c);c.version_kit?pantallaEntrega(c):pantallaElegir()}
 
+function pantallaServicio(c){
+  caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>¡Pago confirmado!</h3><p class="mut">Recibimos tu pedido de <b>'+esc(pr().nombre)+'</b>.'+(pr().plazo?' Plazo: <b>'+esc(pr().plazo)+'</b>.':'')+' Te avisamos por WhatsApp cuando esté listo y lo verás aquí.</p>'+
+  '<div class="tot"><span>Referencia</span><b style="font-size:20px">'+esc(c&&c.referencia||'')+'</b></div>'+
+  (c&&c.descarga?'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(c.descarga)+'">Descargar mi entrega</a>':'<p class="mut">Guarda esta referencia: con ella te atendemos más rápido.</p>')}
 function pantallaElegir(error){
-  caja.innerHTML=cab('Paso 3 de 3','¡Pago confirmado! Elige tu versión','Es una sola vez: no se puede cambiar ni recibir las dos.')+
+  caja.innerHTML=cab(3,'¡Pago confirmado! Elige tu versión','Es una sola vez: no se puede cambiar ni recibir las dos.')+
   '<div class="eleg"><button data-v="a">'+cuerpoVersion('a')+'</button><button data-v="b">'+cuerpoVersion('b')+'</button></div>'+
   '<div id="conf"></div>'+(error?'<p class="err">'+esc(error)+'</p>':'');
   [].forEach.call(caja.querySelectorAll('[data-v]'),function(bt){bt.onclick=function(){
@@ -345,21 +399,23 @@ function confirmar(){
     api('kit',{pase:est.pase,compra:est.compra,version:est.ver,confirmo:true}).then(function(){return leer()}).then(function(c){pantallaEntrega(c)}).catch(function(x){pantallaElegir(x.message)})}}
 function pantallaEntrega(c){
   var v=c&&c.version_kit;
-  caja.innerHTML=cab('Listo','Tu kit está entregado','Versión '+(v?VERS[v].letra+' · '+esc(VERS[v].nombre):'')+'. El enlace dura 7 días: descárgalo ahora.')+
+  caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>Tu kit está entregado</h3><p class="mut">Versión '+(v?VERS[v].letra+' · '+esc(VERS[v].nombre):'')+'. Descárgalo ahora; también queda en tus compras y te llega a tu WhatsApp.</p>'+
   (c&&c.descarga?'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(c.descarga)+'">Descargar mi kit (ZIP)</a>':'<p class="mut" style="margin-top:16px"><span class="spin"></span>Preparando la descarga…</p>')+
   '<p class="mut" style="margin-top:16px">Dentro del ZIP está la guía paso a paso y tu licencia. Gracias por comprar en aiuda. INMO.</p>';
   if(!(c&&c.descarga)){setTimeout(function(){leer().then(pantallaEntrega)},3000)}}
 
-function iniciar(){
-  abrir();
-  if(est.pase&&est.compra){leer().then(function(c){
-    if(!c)return pantallaDatos();
-    if(c.estado==='entregado'||c.estado==='pagado'){return c.version_kit?pantallaEntrega(c):pantallaElegir()}
-    est.monto=Number(c.monto);est.forma=c.forma;pantallaForma()}).catch(function(){pantallaDatos()});return}
-  pantallaDatos()}
-try{var g=JSON.parse(localStorage.getItem(LS)||'null');if(g&&g.pase){est.pase=g.pase;est.compra=g.compra||''}}catch(e){}
-document.querySelectorAll('[data-comprar]').forEach(function(b){b.addEventListener('click',iniciar)});
-if(est.pase&&est.compra){leer().then(function(c){if(c&&c.estado==='pagado'&&!c.version_kit){iniciar()}}).catch(function(){})}
+function iniciar(cod){
+  est.cod=PROD[cod]?cod:'KIT_REELS_INMO';abrir();
+  var seguir=est.pase&&est.compra&&est.codGuardado===est.cod;
+  if(seguir){leer().then(function(c){
+    if(!c)return empezar();
+    if(c.estado==='entregado'||c.estado==='pagado')return fin(c);
+    est.monto=Number(c.monto);est.forma=c.forma;pantallaForma()}).catch(function(){empezar()});return}
+  empezar()}
+function empezar(){est.compra='';est.det={};est.pase?siguientePedido():pantallaDatos()}
+try{var g=JSON.parse(localStorage.getItem(LS)||'null');if(g&&g.pase){est.pase=g.pase;est.compra=g.compra||'';est.codGuardado=g.cod||''}}catch(e){}
+document.querySelectorAll('[data-comprar]').forEach(function(b){b.addEventListener('click',function(){iniciar(b.getAttribute('data-comprar'))})});
+if(est.pase&&est.compra&&PROD[est.codGuardado]){est.cod=est.codGuardado;leer().then(function(c){if(c&&c.estado==='pagado'&&!pr().servicio&&!c.version_kit){iniciar(est.cod)}}).catch(function(){})}
 })();
 </script></body></html>`
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, s-maxage=300, stale-while-revalidate=600' } })

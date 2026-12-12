@@ -264,6 +264,8 @@ export async function abrirEncargo(codigo: string, d: Detalle): Promise<string> 
     if (error || !data) throw new Error(`No se pudo abrir el libro en el Estudio: ${error?.message || ''}`)
     return `Libro ${NIVELES_LIBRO[nivel]?.nombre || ''} abierto en Academy → Estudio de ebooks (${data.id}).`
   }
+  if (codigo === 'REELS_PACK_PROPIEDAD' || codigo === 'REELS_PLAN_10') return `${codigo === 'REELS_PLAN_10' ? 'Plan mensual: 10 reels al mes' : 'Pack de 5 reels'} de propiedades. Estilo: ${d.estilo || 'recomiéndame'}. Objetivo: ${d.objetivo || 'agendar visita'}. Contacto: ${d.contacto}. Fotos: ${d.fotos}. Propiedades: ${String(d.propiedades || '').slice(0, 600)}${d.marca ? `. Marca: ${d.marca}` : ''}.`
+  if (codigo === 'ESTILO_PROPIO') return `Crear un estilo propio. Referencia: ${d.referencia}. Le gusta: ${String(d.que_gusta || '').slice(0, 400)}. Marca: ${d.marca}. Contacto: ${d.contacto}${d.fotos ? `. Fotos para la muestra: ${d.fotos}` : ''}.`
   if (codigo === 'PACK_REELS_5') return `Producir 5 reels sobre «${d.tema}» para ${d.publico}${d.cta ? `; llamada a la acción: ${d.cta}` : ''}${d.marca ? `; marca: ${d.marca}` : ''}.`
   return ''
 }

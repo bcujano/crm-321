@@ -1,0 +1,5 @@
+Este kit usa HyperFrames (https://github.com/heygen-com/hyperframes), con licencia Apache-2.0, y GSAP (https://gsap.com/licensing/), gratis también en productos que se venden.
+No se incluye el código de ninguno: se descargan al usarlos (npx hyperframes y el CDN de GSAP).
+El método de trabajo de esta carpeta (referencias/metodo.md) es propio y se inspira en las buenas prácticas públicas de HyperFrames.
+Remotion no se usa: su licencia exige pago a empresas de más de 3 personas.
+Las voces las genera Gemini (Google) con tu propia llave; la música y los efectos los sintetiza el script de esta carpeta, sin muestras de terceros.

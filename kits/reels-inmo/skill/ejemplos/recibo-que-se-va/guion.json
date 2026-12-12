@@ -1,0 +1,42 @@
+{
+ "voz": "Kore",
+ "tono": "cercano, claro y tranquilo",
+ "pronunciacion": "",
+ "escenas": [
+  {
+   "id": "s0",
+   "texto": "Pagas setecientos cincuenta de arriendo. ¿Y qué es tuyo?",
+   "pausa_antes": 0.0
+  },
+  {
+   "id": "s1",
+   "texto": "Doce meses. Nueve mil dólares. Y ninguna escritura.",
+   "pausa_antes": 0.2
+  },
+  {
+   "id": "s2",
+   "texto": "Esa plata paga una casa en Puembo.",
+   "pausa_antes": 0.2
+  },
+  {
+   "id": "s3",
+   "texto": "Tres dormitorios y ciento veinte metros, en una sola planta.",
+   "pausa_antes": 0.2
+  },
+  {
+   "id": "s4",
+   "texto": "Mil metros de jardín, y nadie encima.",
+   "pausa_antes": 0.2
+  },
+  {
+   "id": "s5",
+   "texto": "Seiscientos veinte de cuota. Ciento treinta dólares menos que el arriendo.",
+   "pausa_antes": 0.2
+  },
+  {
+   "id": "s6",
+   "texto": "Y esta vez, la casa es tuya. Agenda tu visita con Ana Pérez.",
+   "pausa_antes": 0.2
+  }
+ ]
+}

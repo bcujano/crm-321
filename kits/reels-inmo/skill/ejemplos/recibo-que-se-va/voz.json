@@ -1,0 +1,395 @@
+{
+ "voz": "es-EC-AndreaNeural",
+ "motor": "edge",
+ "total_voz": 30.0,
+ "escenas": [
+  {
+   "id": "s0",
+   "texto": "Pagas setecientos cincuenta de arriendo. ¿Y qué es tuyo?",
+   "ini": 0,
+   "dur": 4.296,
+   "fin": 4.296,
+   "palabras": [
+    {
+     "p": "Pagas",
+     "ini": 0.095,
+     "fin": 0.364
+    },
+    {
+     "p": "setecientos",
+     "ini": 0.376,
+     "fin": 0.915
+    },
+    {
+     "p": "cincuenta",
+     "ini": 0.926,
+     "fin": 1.375
+    },
+    {
+     "p": "de",
+     "ini": 1.386,
+     "fin": 1.465
+    },
+    {
+     "p": "arriendo.",
+     "ini": 1.476,
+     "fin": 1.903
+    },
+    {
+     "p": "¿Y",
+     "ini": 2.673,
+     "fin": 2.785
+    },
+    {
+     "p": "qué",
+     "ini": 2.796,
+     "fin": 2.976
+    },
+    {
+     "p": "es",
+     "ini": 2.987,
+     "fin": 3.133
+    },
+    {
+     "p": "tuyo?",
+     "ini": 3.145,
+     "fin": 3.515
+    }
+   ]
+  },
+  {
+   "id": "s1",
+   "texto": "Doce meses. Nueve mil dólares. Y ninguna escritura.",
+   "ini": 4.5,
+   "dur": 5.784,
+   "fin": 10.284,
+   "palabras": [
+    {
+     "p": "Doce",
+     "ini": 4.597,
+     "fin": 4.957
+    },
+    {
+     "p": "meses.",
+     "ini": 4.968,
+     "fin": 5.552
+    },
+    {
+     "p": "Nueve",
+     "ini": 6.319,
+     "fin": 6.634
+    },
+    {
+     "p": "mil",
+     "ini": 6.645,
+     "fin": 6.96
+    },
+    {
+     "p": "dólares.",
+     "ini": 6.971,
+     "fin": 7.566
+    },
+    {
+     "p": "Y",
+     "ini": 8.352,
+     "fin": 8.442
+    },
+    {
+     "p": "ninguna",
+     "ini": 8.453,
+     "fin": 8.914
+    },
+    {
+     "p": "escritura.",
+     "ini": 8.925,
+     "fin": 9.498
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "texto": "Esa plata paga una casa en Puembo.",
+   "ini": 10.3,
+   "dur": 2.664,
+   "fin": 12.964,
+   "palabras": [
+    {
+     "p": "Esa",
+     "ini": 10.395,
+     "fin": 10.608
+    },
+    {
+     "p": "plata",
+     "ini": 10.62,
+     "fin": 10.923
+    },
+    {
+     "p": "paga",
+     "ini": 10.934,
+     "fin": 11.204
+    },
+    {
+     "p": "una",
+     "ini": 11.215,
+     "fin": 11.406
+    },
+    {
+     "p": "casa",
+     "ini": 11.417,
+     "fin": 11.698
+    },
+    {
+     "p": "en",
+     "ini": 11.709,
+     "fin": 11.788
+    },
+    {
+     "p": "Puembo.",
+     "ini": 11.799,
+     "fin": 12.158
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "texto": "Tres dormitorios y ciento veinte metros, en una sola planta.",
+   "ini": 13.0,
+   "dur": 4.056,
+   "fin": 17.056,
+   "palabras": [
+    {
+     "p": "Tres",
+     "ini": 13.095,
+     "fin": 13.275
+    },
+    {
+     "p": "dormitorios",
+     "ini": 13.286,
+     "fin": 13.881
+    },
+    {
+     "p": "y",
+     "ini": 13.892,
+     "fin": 13.937
+    },
+    {
+     "p": "ciento",
+     "ini": 13.948,
+     "fin": 14.263
+    },
+    {
+     "p": "veinte",
+     "ini": 14.274,
+     "fin": 14.532
+    },
+    {
+     "p": "metros,",
+     "ini": 14.544,
+     "fin": 14.959
+    },
+    {
+     "p": "en",
+     "ini": 15.184,
+     "fin": 15.33
+    },
+    {
+     "p": "una",
+     "ini": 15.341,
+     "fin": 15.521
+    },
+    {
+     "p": "sola",
+     "ini": 15.532,
+     "fin": 15.824
+    },
+    {
+     "p": "planta.",
+     "ini": 15.835,
+     "fin": 16.251
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "texto": "Mil metros de jardín, y nadie encima.",
+   "ini": 17.1,
+   "dur": 3.048,
+   "fin": 20.148,
+   "palabras": [
+    {
+     "p": "Mil",
+     "ini": 17.195,
+     "fin": 17.442
+    },
+    {
+     "p": "metros",
+     "ini": 17.453,
+     "fin": 17.745
+    },
+    {
+     "p": "de",
+     "ini": 17.756,
+     "fin": 17.824
+    },
+    {
+     "p": "jardín,",
+     "ini": 17.835,
+     "fin": 18.206
+    },
+    {
+     "p": "y",
+     "ini": 18.464,
+     "fin": 18.52
+    },
+    {
+     "p": "nadie",
+     "ini": 18.531,
+     "fin": 18.902
+    },
+    {
+     "p": "encima.",
+     "ini": 18.913,
+     "fin": 19.374
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "texto": "Seiscientos veinte de cuota. Ciento treinta dólares menos que el arriendo.",
+   "ini": 20.2,
+   "dur": 5.256,
+   "fin": 25.456,
+   "palabras": [
+    {
+     "p": "Seiscientos",
+     "ini": 20.295,
+     "fin": 20.946
+    },
+    {
+     "p": "veinte",
+     "ini": 20.958,
+     "fin": 21.238
+    },
+    {
+     "p": "de",
+     "ini": 21.25,
+     "fin": 21.362
+    },
+    {
+     "p": "cuota.",
+     "ini": 21.373,
+     "fin": 21.8
+    },
+    {
+     "p": "Ciento",
+     "ini": 22.57,
+     "fin": 22.918
+    },
+    {
+     "p": "treinta",
+     "ini": 22.929,
+     "fin": 23.244
+    },
+    {
+     "p": "dólares",
+     "ini": 23.255,
+     "fin": 23.659
+    },
+    {
+     "p": "menos",
+     "ini": 23.67,
+     "fin": 23.985
+    },
+    {
+     "p": "que",
+     "ini": 23.996,
+     "fin": 24.108
+    },
+    {
+     "p": "el",
+     "ini": 24.12,
+     "fin": 24.198
+    },
+    {
+     "p": "arriendo.",
+     "ini": 24.209,
+     "fin": 24.659
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "texto": "Y esta vez, la casa es tuya. Agenda tu visita con Ana Pérez.",
+   "ini": 25.5,
+   "dur": 5.328,
+   "fin": 30.828,
+   "palabras": [
+    {
+     "p": "Y",
+     "ini": 25.595,
+     "fin": 25.741
+    },
+    {
+     "p": "esta",
+     "ini": 25.752,
+     "fin": 25.954
+    },
+    {
+     "p": "vez,",
+     "ini": 25.966,
+     "fin": 26.28
+    },
+    {
+     "p": "la",
+     "ini": 26.505,
+     "fin": 26.617
+    },
+    {
+     "p": "casa",
+     "ini": 26.628,
+     "fin": 26.92
+    },
+    {
+     "p": "es",
+     "ini": 26.931,
+     "fin": 27.066
+    },
+    {
+     "p": "tuya.",
+     "ini": 27.077,
+     "fin": 27.437
+    },
+    {
+     "p": "Agenda",
+     "ini": 28.207,
+     "fin": 28.6
+    },
+    {
+     "p": "tu",
+     "ini": 28.611,
+     "fin": 28.723
+    },
+    {
+     "p": "visita",
+     "ini": 28.735,
+     "fin": 29.128
+    },
+    {
+     "p": "con",
+     "ini": 29.139,
+     "fin": 29.319
+    },
+    {
+     "p": "Ana",
+     "ini": 29.33,
+     "fin": 29.521
+    },
+    {
+     "p": "Pérez.",
+     "ini": 29.532,
+     "fin": 30.026
+    }
+   ]
+  }
+ ]
+}

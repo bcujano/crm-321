@@ -1,0 +1,31 @@
+REELS INMO · ESTUDIO (carpeta para tu agente)
+
+Qué es: una carpeta con todo lo que un agente de IA necesita para hacerte reels inmobiliarios de nivel estudio: solo motion graphics con HyperFrames, usando tus fotos y videos como base, con voz natural de Gemini, música y efectos que encajan con los cortes, y subtítulos sincronizados. Trae 4 estilos y te enseña a crear el tuyo.
+
+Funciona con: Claude Code (recomendado, con Opus), Codex y cualquier agente con consola y archivos que lea SKILL.md o AGENTS.md. Un chat sin consola (por ejemplo ChatGPT en el navegador) no puede renderizar video: usa el armador (la otra versión del kit) o un agente con consola.
+
+Qué necesitas
+- Claude Pro o Max con Claude Code (o tu agente), una computadora con Windows o Mac, Google Chrome.
+- Una llave de Google gratis para la voz de Gemini: aistudio.google.com/apikey (variable de entorno GEMINI_API_KEY).
+- Tus fotos y los datos de la propiedad.
+
+Instalar (3 minutos)
+1. Descomprime este archivo.
+2. Copia la carpeta «reels-inmo-estudio» a la carpeta de skills de tu agente:
+   - Claude Code, Windows: C:\Users\<tu usuario>\.claude\skills\reels-inmo-estudio
+   - Claude Code, Mac: /Users/<tu usuario>/.claude/skills/reels-inmo-estudio
+   - Otro agente: la carpeta de tu proyecto de reels (el agente lee AGENTS.md).
+3. Abre tu agente y escribe: «Instala el estudio de reels y hazme una prueba». Ejecutará instalar.py, que revisa tu equipo y renderiza un clip de prueba.
+4. Pide tu primer reel: «Hazme un reel de esta propiedad» con tus datos y la carpeta de fotos. Edita marca.json una vez con tu nombre, contacto y color.
+
+Cómo se pide
+Dile lo que quieres con tus palabras (o llena pedido.md): propiedad, datos, fotos, estilo, duración, objetivo y tu contacto. El agente escribe el guion, graba la voz, escribe el reel a mano plano por plano, lo revisa cuadro por cuadro y te lo entrega con el texto para publicar.
+
+Tu propio estilo
+Dale a tu agente un reel de referencia: «Crea un estilo a partir de este reel». Toma su esencia (ritmo, mundos, forma de comunicar) sin copiar sus dibujos ni su marca y lo guarda en estilos/.
+
+Actualizaciones
+Tu enlace de descarga en «Mis compras» entrega siempre la última versión del kit.
+
+Límites
+Un reel a la vez, con tus datos y tus fotos. No publica en redes, no genera video con IA, no mide resultados. Eso es la fábrica completa.

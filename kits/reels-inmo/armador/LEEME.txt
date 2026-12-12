@@ -1,0 +1,29 @@
+REELS INMO · ARMADOR (el estudio en tu navegador)
+
+Qué es: el estudio completo en un archivo. Escribes los datos de tu propiedad, eliges un estilo y el armador te escribe el guion, graba la voz natural de Gemini, anima el reel plano por plano con Opus, lo revisa solo y descarga el MP4 vertical 1080 × 1920 con música, efectos y subtítulos sincronizados. Usa tus fotos como base.
+
+Qué necesitas
+- Google Chrome o Microsoft Edge actualizados.
+- Claude: una de estas tres formas (el armador te las muestra):
+  1. Tu plan de Claude (la más cómoda): tener Claude Code instalado (la app de escritorio de Claude con la pestaña Code, o el comando «claude») con tu sesión iniciada, y abrir el armador con «Iniciar». Un clic y listo, sin llaves.
+  2. Tu llave de la API de Anthropic (console.anthropic.com): se cobra aparte del plan.
+  3. claude.ai con copiar y pegar: sin llaves; copias el pedido que te da el armador, lo pegas en claude.ai con Opus y pegas la respuesta.
+- Una llave de Google gratis para la voz: aistudio.google.com/apikey.
+
+Abrirlo con tu plan de Claude (recomendado)
+- Windows: doble clic en «Iniciar.bat». Mac: abre una Terminal en esta carpeta y escribe: bash Iniciar.command
+- Necesitas Python 3.10 o más nuevo (python.org). Se abre el navegador con el armador y dice «Conectado a tu Claude Code».
+- ¿Prefieres que lo instale tu agente? Copia la carpeta «instalar-armador» a tus skills y dile: «instala el armador de reels».
+- Déjalo abierto mientras trabajas; para cerrar, cierra la ventana negra.
+
+Abrirlo sin Python
+Doble clic en «Abrir aqui.html» y usa tu llave de Anthropic o copiar y pegar. El armador funciona igual; solo cambia cómo habla con Claude.
+
+Tus llaves
+Se quedan en tu navegador (solo si marcas «Recordar»). Nunca pasan por servidores nuestros.
+
+Cómo salen los reels
+Cada reel se escribe a mano por Opus, plano por plano, con los tiempos exactos de la voz: el sello cae en la palabra que lo dice, el contador rueda con la cifra. Antes de descargar, el armador revisa el texto cortado, los tramos quietos y el primer cuadro, y puedes pedir ajustes.
+
+Límites
+Un reel a la vez, con tus datos y tus fotos (las fotos entran como base; el video como base está en la versión «Estudio»). No publica en redes, no genera video con IA, no mide resultados.

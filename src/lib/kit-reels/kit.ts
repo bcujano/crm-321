@@ -11,20 +11,20 @@ export interface InfoVersion {
 
 export const VERSIONES_KIT: Record<VersionKit, InfoVersion> = {
   a: {
-    letra: 'A', nombre: 'En tu computadora, con doble clic',
-    para: 'Si no programas y quieres armar el reel en un solo archivo que abres con doble clic, con tu Claude (plan o llave) y la voz de Gemini.',
-    necesitas: ['Computadora con Chrome o Edge actualizados', 'Tu plan de Claude.ai (Pro o Max) o una llave de la API de Anthropic', 'Una llave de Google (gratis) para la voz de Gemini', 'Los datos de la propiedad y sus fotos'],
-    sale: 'Tu Claude (Opus o Sonnet, el que elijas) escribe el guion con el director: gancho, escenas, cámara, transiciones y sonidos. El armador dibuja una sola toma con foto en movimiento, plano animado, cifras y comparativa, con voz de Gemini, música y efectos, y descarga un MP4 vertical 1080 × 1920.',
-    limites: 'Un reel a la vez. Con el plan de Claude.ai copias y pegas el guion; con llave de API se genera dentro del armador. Las cuentas de Claude y de Google son tuyas.',
-    archivo: 'reels-inmo-ia-computadora.zip',
+    letra: 'A', nombre: 'Armador en tu navegador (con puente a tu Claude)',
+    para: 'Si prefieres un programa con pantallas: llenas los datos, eliges un estilo y el armador hace todo, con tu Claude (Opus) y tu voz de Gemini. Se abre con doble clic y se conecta a tu plan de Claude en un clic.',
+    necesitas: ['Chrome o Edge actualizados', 'Tu plan de Claude con Claude Code (un clic), o tu llave de Anthropic, o claude.ai con copiar y pegar', 'Una llave de Google (gratis) para la voz de Gemini', 'Tus fotos y los datos de la propiedad'],
+    sale: 'Opus escribe el guion y anima cada plano a mano con los tiempos exactos de la voz; el armador graba la voz de Gemini, mezcla música y efectos, revisa solo el texto cortado y los tramos quietos, y descarga un MP4 vertical 1080 × 1920 con subtítulos sincronizados. Trae 4 estilos y un instalador tipo skill.',
+    limites: 'Un reel a la vez. Fotos como base (el video como base está en la versión Estudio). Las cuentas de Claude y de Google son tuyas.',
+    archivo: 'reels-inmo-armador.zip',
   },
   b: {
-    letra: 'B', nombre: 'Skill para Claude Code',
-    para: 'Si ya pagas Claude Pro o superior y usas Claude Code (la pestaña Code de la app de Claude o la terminal): lo hace todo tu Claude, con tu plan.',
-    necesitas: ['Claude Pro o superior con Claude Code', 'Computadora con Windows o Mac', 'Una llave de Google (gratis) para la voz de Gemini', 'Las fotos de la propiedad'],
-    sale: 'Le pides el reel a Claude: investiga la zona con fuentes, el director (Opus o Sonnet, el que elijas) escribe el guion, graba la voz con tu llave de Gemini, suma música y efectos, renderiza con HyperFrames y revisa los cuadros. Entrega un MP4 vertical 1080 × 1920 y el texto para publicar.',
-    limites: 'Un reel a la vez. Claude instala lo que falte (Node.js, ffmpeg, Python) con tu permiso. Las cuentas de Claude y de Google son tuyas.',
-    archivo: 'reels-inmo-ia-claude-code.zip',
+    letra: 'B', nombre: 'Estudio: carpeta para tu agente de IA',
+    para: 'Si usas Claude Code, Codex u otro agente con consola: una carpeta (SKILL.md y AGENTS.md) que tu agente sigue de punta a punta, con fotos y videos tuyos como base y la posibilidad de crear tu propio estilo.',
+    necesitas: ['Claude Pro o Max con Claude Code (Opus), o un agente con consola que lea SKILL.md/AGENTS.md', 'Windows o Mac, Chrome', 'Una llave de Google (gratis) para la voz de Gemini', 'Tus fotos o videos y los datos de la propiedad'],
+    sale: 'El agente (Opus) investiga la zona con fuentes, escribe la historia y el guion, graba la voz de Gemini, escribe el reel a mano plano por plano, mezcla música y efectos con los cortes, lo revisa cuadro por cuadro y entrega un MP4 vertical 1080 × 1920, el texto para publicar y la nota de revisión. Trae 4 estilos, ejemplo completo e instalador con prueba.',
+    limites: 'Un reel a la vez. El agente instala lo que falte (Node.js, ffmpeg, Python) con tu permiso. Las cuentas de Claude y de Google son tuyas.',
+    archivo: 'reels-inmo-estudio.zip',
   },
 }
 

@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 24000
+MUSICA_VOL = 0.34
 ESTILOS_MUSICA = {   # bpm, raíz (Hz), progresión (semitonos), modo, energía
     "alegre": dict(bpm=112, raiz=261.63, prog=[0, 7, 9, 5], modo="mayor", energia=1.0),
     "suspenso": dict(bpm=96, raiz=220.0, prog=[0, 5, 3, 7], modo="menor", energia=0.6),
@@ -191,7 +192,7 @@ def mezclar(total_s: float, voces: list[tuple[float, np.ndarray]], efectos: list
     fx = np.zeros(n, dtype=np.float32)
     for ini, nombre, g in efectos:
         _pegar(fx, sfx(nombre), ini, g)
-    y = voz + mus * 0.34 * duck + fx
+    y = voz + mus * MUSICA_VOL * duck + fx
     pico = float(np.abs(y).max()) or 1.0
     return np.clip(y / max(1.0, pico / 0.92), -1, 1).astype(np.float32)
 
@@ -258,7 +259,7 @@ def sanear(wav: bytes) -> bytes:
     ff = shutil.which("ffmpeg")
     if not ff:
         return wav
-    with tempfile.TemporaryDirectory() as t:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         a, b = Path(t) / "a.wav", Path(t) / "b.wav"
         a.write_bytes(wav)
         f = ("highpass=f=60,adeclick,afftdn=nr=8:nf=-40,silenceremove=start_periods=1:start_duration=0:start_threshold=-50dB:"

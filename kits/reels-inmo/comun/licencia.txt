@@ -7,8 +7,8 @@ Vendido por AiUDA.
 1. Puedes usar este kit para hacer los reels de las propiedades que tú (o tu oficina, si eres su titular) vendes o arriendas, todas las veces que quieras.
 2. No puedes revenderlo, regalarlo, compartirlo, publicarlo ni subirlo a otro sitio, ni entero ni por partes, ni venderlo como servicio con otro nombre.
 3. Los reels que hagas son tuyos. Tú respondes por las fotos, la música y los datos que pones en ellos: usa solo material que tengas derecho a usar.
-4. Las cuentas de inteligencia artificial que uses con el kit (ChatGPT, Claude, voces u otras) son tuyas y las pagas tú. El kit no incluye ninguna cuenta ni llave de IA.
-5. La voz gratis de la versión para Claude Code usa el servicio de lectura en voz alta de Microsoft Edge; si ese servicio cambia o deja de funcionar, usa tu propia voz grabada.
+4. Las cuentas de inteligencia artificial que uses con el kit (Claude, Google/Gemini, voces u otras) son tuyas y las pagas tú. El kit no incluye ninguna cuenta ni llave de IA.
+5. La voz natural la genera Gemini con tu propia llave de Google. Sin llave, la carpeta Estudio cae a la voz gratis de Microsoft Edge (menos natural); si ese servicio cambia o deja de funcionar, usa tu llave de Google.
 6. El kit se entrega tal como está. No garantiza vistas, ventas ni resultados en redes sociales.
 7. La versión que elegiste al recibir el kit es definitiva: cada compra da una sola versión.
 
