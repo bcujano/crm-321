@@ -17,9 +17,9 @@ export const maxDuration = 60
 
 async function quien(request: NextRequest) {
   const a = await verifyAuth(request)
-  if (a) return { id: a.agent.id, crm: true }
+  if (a) return { id: a.agent.id, crm: true, empresaId: a.agent.empresa_id as string | null }
   const u = await verifyAcademyAuth(request)
-  return u ? { id: u.id, crm: false } : null
+  return u ? { id: u.id, crm: false, empresaId: null as string | null } : null
 }
 
 export async function GET(request: NextRequest) {
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
         contexto = base.contexto; marca = base.marca.nombre
       }
       if (!contexto) return NextResponse.json({ error: 'Cuéntale a la IA de qué trata lo que quieres anunciar' }, { status: 400 })
-      return NextResponse.json(await proponerTextos({ plantilla: b.plantilla as PlantillaId, idea: texto(b.idea, 300), contexto, marca, agentId: u.id }))
+      return NextResponse.json(await proponerTextos({ plantilla: b.plantilla as PlantillaId, idea: texto(b.idea, 300), contexto, marca, agentId: u.id, empresaId: u.empresaId }))
     }
     if (b.accion === 'marca') {
       if (!u.crm) return NextResponse.json({ error: 'Solo quien administra el CRM cambia la marca de la empresa' }, { status: 403 })

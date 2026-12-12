@@ -7,6 +7,8 @@ import { EMPRESA, appUrl } from '@/lib/empresa'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { cuentaValida, destinoDeCampana } from '@/lib/meta-cuentas'
 import { chatIA } from '@/lib/ia-chat'
+import { hayAlguna, llavesDe } from '@/lib/ia-llaves'
+import { metaDe } from '@/lib/meta-empresa'
 
 const META_ADS_API = 'https://graph.facebook.com/v22.0'
 
@@ -25,17 +27,6 @@ const VALID_CTAS = [
   'SIGN_UP', 'SUBSCRIBE', 'ORDER_NOW', 'BUY_NOW', 'APPLY_NOW', 'BOOK_TRAVEL',
   'WATCH_MORE', 'GET_DIRECTIONS', 'CALL_NOW', 'MESSAGE_PAGE', 'DOWNLOAD',
 ]
-
-function getEnv() {
-  return {
-    token: process.env.META_PAGE_ACCESS_TOKEN || '',
-    adAccount: process.env.META_AD_ACCOUNT_ID || '',
-    pageId: process.env.META_PAGE_ID || '',
-    openaiKey: process.env.OPENAI_API_KEY || '',
-    pixelId: process.env.META_PIXEL_ID || '',
-    igUserId: process.env.META_IG_USER_ID || '',
-  }
-}
 
 // GET - list campaigns with ad sets and ads
 export async function GET(request: NextRequest) {
@@ -72,7 +63,11 @@ export async function POST(request: NextRequest) {
   const db = await clienteDe(auth)
   const body = await request.json()
   const { action } = body
-  const env = getEnv()
+  // Cada empresa usa SU Meta y SUS APIs de IA; solo 321 usa las del servidor (lib/meta-empresa.ts, lib/ia-llaves.ts).
+  const empresaId = auth.agent.empresa_id
+  const cred = await metaDe(empresaId)
+  const llaves = await llavesDe(empresaId)
+  const env = { token: cred.token, adAccount: cred.cuenta, pageId: cred.pagina, openaiKey: llaves.openai || '', pixelId: cred.pixel, igUserId: cred.instagram }
   // Todo lo que crea, activa o gasta en Meta/APIs de pago es solo para administradores.
   const ACCIONES_LIBRES = ['search_interests', 'search_locations', 'get_instagram_account', 'get_sources', 'sync_metrics']
   if (!ACCIONES_LIBRES.includes(action) && !auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede hacer esto (gasta dinero o créditos)' }, { status: 403 })
@@ -153,7 +148,7 @@ export async function POST(request: NextRequest) {
   // ===== AI GENERATE IMAGE (OpenAI gpt-image-1 or Google Imagen via Gemini) =====
   if (action === 'ai_generate_image') {
     const { source_data, style = 'photo', hint = '', provider = 'openai' } = body
-    const googleKey = process.env.GOOGLE_AI_API_KEY || ''
+    const googleKey = llaves.google || ''
 
     if (provider === 'openai' && !env.openaiKey) return NextResponse.json({ error: 'No OpenAI key configured' }, { status: 400 })
     if (provider === 'google' && !googleKey) return NextResponse.json({ error: 'No GOOGLE_AI_API_KEY configured' }, { status: 400 })
@@ -265,7 +260,7 @@ export async function POST(request: NextRequest) {
   // ===== AI GENERATE REEL SCRIPT (GPT-4.1-mini) =====
   if (action === 'ai_generate_reel_script') {
     const { source_data, num_slides = 5 } = body
-    if (!env.openaiKey && !process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: 'Falta la clave de IA en el servidor.' }, { status: 400 })
+    if (!hayAlguna(llaves)) return NextResponse.json({ error: 'Conecta tu API de IA en Configuración → Mis APIs de IA.' }, { status: 400 })
 
     const info = source_data || {}
     const sourceInfo = JSON.stringify({
@@ -283,7 +278,7 @@ export async function POST(request: NextRequest) {
 
     try {
       const ia = await chatIA({
-        modulo: 'ads_reel_guion', nivel: 'rapido', temperature: 0.8, maxTokens: 2000, openaiModelo: 'gpt-4.1-mini',
+        empresaId, modulo: 'ads_reel_guion', nivel: 'rapido', temperature: 0.8, maxTokens: 2000, openaiModelo: 'gpt-4.1-mini',
           mensajes: [
             {
               role: 'system',
@@ -393,7 +388,7 @@ JSON formato:
     if (!nombre || !fecha_inicio) return NextResponse.json({ error: 'nombre y fecha_inicio son requeridos' }, { status: 400 })
     // Cuenta publicitaria elegida en el CRM (solo una a la que llega la conexión) y la página, Instagram y píxel con que se pauta.
     let cuenta: string
-    try { cuenta = await cuentaValida(body.cuenta) } catch (e: any) { return NextResponse.json({ error: e.message }, { status: 400 }) }
+    try { cuenta = await cuentaValida(body.cuenta, cred) } catch (e: any) { return NextResponse.json({ error: e.message }, { status: 400 }) }
     const soloId = (v: unknown) => (/^\d+$/.test(String(v || '')) ? String(v) : undefined)
     const destino = { cuenta, pagina_id: soloId(body.pagina_id), instagram_id: soloId(body.instagram_id), pixel_id: soloId(body.pixel_id) }
 
@@ -459,7 +454,7 @@ JSON formato:
     if (!campaign) return NextResponse.json({ error: 'Campaña no encontrada' }, { status: 404 })
     // AdsBoom IA: campañas de mensajes optimizadas para CONVERSACIONES (la configuración que mejor rindió en la cuenta).
     // Sin destino_mensajes, el comportamiento anterior no cambia.
-    const dst = destinoDeCampana(campaign.audiencia)
+    const dst = destinoDeCampana(campaign.audiencia, cred)
     const conversaciones = campaign.objetivo === 'OUTCOME_ENGAGEMENT' && ['whatsapp', 'instagram_dm'].includes(destino_mensajes)
 
     let meta_adset_id = null
@@ -545,7 +540,7 @@ JSON formato:
         const isCBO = campaign.audiencia?.budget_type === 'cbo'
         if (conversaciones) {
           promoted_object = destino_mensajes === 'whatsapp'
-            ? { page_id: dst.pagina, whatsapp_phone_number: process.env.META_WHATSAPP_NUMBER || '593963970078' }
+            ? { page_id: dst.pagina, whatsapp_phone_number: cred.whatsapp }
             : { page_id: dst.pagina }
         }
         const adsetPayload: any = {
@@ -663,7 +658,7 @@ JSON formato:
     const { data: adset } = await db.from('ad_sets').select('*').eq('id', adset_id).single()
     // La cuenta, página e Instagram del anuncio son los de su campaña (pueden no ser los predeterminados).
     const { data: campDelAd } = await db.from('campanas_meta').select('audiencia').eq('id', adset?.campaign_id || campaign_id).maybeSingle()
-    const dst = destinoDeCampana(campDelAd?.audiencia)
+    const dst = destinoDeCampana(campDelAd?.audiencia, cred)
     // Anuncio con una publicación de las fábricas: su id de Instagram y su cuenta salen de la pieza (trazabilidad: el anuncio queda ligado a ella)
     let piezaFabrica: { id: string; ig?: string; cuenta?: string } | null = null
     if (media_type === 'publicacion') {
@@ -1007,7 +1002,7 @@ JSON formato:
     let texto = ''
     try {
       const ia = await chatIA({
-        modulo: 'ads_plan_campana', nivel: 'rapido', temperature: 0.85, maxTokens: 5000, openaiModelo: 'gpt-4.1-mini', timeoutMs: 55000,
+        empresaId, modulo: 'ads_plan_campana', nivel: 'rapido', temperature: 0.85, maxTokens: 5000, openaiModelo: 'gpt-4.1-mini', timeoutMs: 55000,
         mensajes: [
           {
             role: 'system',

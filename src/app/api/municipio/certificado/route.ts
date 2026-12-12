@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
 import { chatIA } from '@/lib/ia-chat'
+import { hayAlguna, llavesDe } from '@/lib/ia-llaves'
 
 export const maxDuration = 90
 const MAX = 8 * 1024 * 1024
@@ -17,7 +18,7 @@ const PROMPT = `Lees un certificado oficial ecuatoriano (Registro de la Propieda
 export async function POST(request: NextRequest) {
   const a = await verifyAuth(request)
   if (!a) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  if (!process.env.OPENAI_API_KEY) return NextResponse.json({ error: 'Falta la clave de IA en el servidor.' }, { status: 500 })
+  if (!hayAlguna(await llavesDe(a.agent.empresa_id))) return NextResponse.json({ error: 'Conecta tu API de IA en Configuración → Mis APIs de IA.' }, { status: 400 })
   const fd = await request.formData().catch(() => null)
   const id = String(fd?.get('id') || ''), tipo = String(fd?.get('tipo') || ''), file = fd?.get('archivo')
   if (!fd || !id || !TIPOS.includes(tipo) || !(file instanceof File) || !file.size) return NextResponse.json({ error: 'Falta el predio, el tipo o el PDF.' }, { status: 400 })
@@ -37,6 +38,7 @@ export async function POST(request: NextRequest) {
   try {
     // Claude lee el PDF (OpenAI de respaldo); el costo queda en ia_uso desde chatIA.
     const r = await chatIA({
+      empresaId: a.agent.empresa_id,
       modulo: 'municipio_certificado', nivel: 'rapido', json: true, temperature: 0, maxTokens: 1500, timeoutMs: 80000, openaiModelo: 'gpt-4.1-mini',
       mensajes: [{ role: 'user', content: PROMPT }], pdfs: [buf.toString('base64')], extra: { accion: 'certificado', agent_id: a.agent.id },
     })

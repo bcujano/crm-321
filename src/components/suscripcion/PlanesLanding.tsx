@@ -99,7 +99,7 @@ export default function PlanesLanding() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-center text-xs text-text-muted">En todos los planes la IA trabaja con tus propias llaves (OpenAI, Anthropic, Google…): pagas el uso directo a ellos, sin recargo nuestro.</p>
+      <p className="mt-4 text-center text-xs text-text-muted">En todos los planes la IA trabaja con tus propias APIs (OpenAI, Anthropic, Google…): pagas solo lo que uses, directo al proveedor y sin recargo nuestro.</p>
     </div>
   )
 }

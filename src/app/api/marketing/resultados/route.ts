@@ -16,7 +16,9 @@ import { perfilDemanda } from '@/lib/demanda'
 import { COLUMNAS_DEMANDA, contextoDemanda } from '@/lib/demanda-contexto'
 import { sumarAvance, ultimosMeses, type Audiencia, type FilaAnuncio, type SegmentoPauta, type Canal, type CuentaIG, type MesLeads, type MesPauta, type PiezaOrganica, type PlanMes, type ResultadosMarketing } from '@/lib/marketing-resultados'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { EMPRESA_PLATAFORMA_ID } from '@/lib/ia-llaves'
 import { cuentasEnUso } from '@/lib/meta-cuentas'
+import { metaDe, type CredMeta } from '@/lib/meta-empresa'
 
 export const maxDuration = 60
 
@@ -24,9 +26,11 @@ const GRAPH = 'https://graph.facebook.com/v22.0'
 const CUENTA_PROPIA = 'tresdosuno.inmo'
 const MESES = 12
 
+/** Todo lo que lee de Meta va con la conexión de la empresa (cred): nunca con la de otra. */
+function conMeta(cred: CredMeta, empresaId: string) {
 async function graph(path: string, params: Record<string, string>) {
-  const token = process.env.META_PAGE_ACCESS_TOKEN
-  if (!token) throw new Error('Falta la conexión con Meta')
+  const token = cred.token
+  if (!token) throw new Error(cred.propia ? 'Conecta tu Meta en Mi suscripción → Conexión con Meta para ver estos resultados.' : 'Falta la conexión con Meta')
   const res = await fetch(`${GRAPH}/${path}?${new URLSearchParams({ ...params, access_token: token })}`, { cache: 'no-store' })
   const d = await res.json()
   if (d?.error) throw new Error(d.error.message || 'Meta no respondió')
@@ -41,7 +45,7 @@ const accion = (acts: any[] | undefined, tipo: string) =>
  * Si una cuenta falla y otra no, se usa lo que respondió; si fallan todas, el error sube.
  */
 async function insightsJuntas(params: Record<string, string>, clave: (r: any) => string) {
-  const cuentas = await cuentasEnUso()
+  const cuentas = await cuentasEnUso(cred, empresaId)
   const respuestas = await Promise.allSettled(cuentas.map((c) => graph(`${c}/insights`, params)))
   const ok = respuestas.filter((r): r is PromiseFulfilledResult<any> => r.status === 'fulfilled')
   if (!ok.length) throw (respuestas[0] as PromiseRejectedResult | undefined)?.reason || new Error('Sin cuenta publicitaria')
@@ -59,7 +63,7 @@ async function insightsJuntas(params: Record<string, string>, clave: (r: any) =>
 }
 
 async function pauta(): Promise<ResultadosMarketing['pauta']> {
-  let cuenta = process.env.META_AD_ACCOUNT_ID || ''
+  let cuenta = cred.cuenta || ''
   const meses = ultimosMeses(MESES)
   const vacio = (mes: string): MesPauta => ({ mes, gasto: 0, alcance: 0, impresiones: 0, clics: 0, conversaciones: 0, formularios: 0 })
   try {
@@ -101,7 +105,7 @@ async function gastoPorAnuncio(s: Awaited<ReturnType<typeof clienteDe>>): Promis
   const nombres = Object.fromEntries((cat || []).filter((a) => a.nombre).map((a) => [a.id, a.nombre as string]))
   try {
     const porId: Record<string, { nombre: string | null; gasto: number; conversaciones: number }> = {}
-    for (const cuenta of await cuentasEnUso()) {
+    for (const cuenta of await cuentasEnUso(cred, empresaId)) {
       let after = ''
       for (let pagina = 0; pagina < 5; pagina++) {
         const d = await graph(`${cuenta}/insights`, {
@@ -125,7 +129,7 @@ async function gastoPorAnuncio(s: Awaited<ReturnType<typeof clienteDe>>): Promis
 }
 
 async function organico(): Promise<ResultadosMarketing['organico']> {
-  const ig = process.env.META_INSTAGRAM_USER_ID || process.env.META_IG_USER_ID || ''
+  const ig = cred.instagram
   const cuenta28 = { alcance: null as number | null, visitas_perfil: null as number | null, clics_web: null as number | null }
   try {
     const [media, cuenta] = await Promise.all([
@@ -174,8 +178,8 @@ async function organico(): Promise<ResultadosMarketing['organico']> {
 // Audiencia: quién sigue a 321 (Instagram) y a quién le llega la pauta (cuenta de anuncios), en vivo.
 // Meta no entrega conversaciones por región, solo gasto; por edad y género sí entrega las dos cosas.
 async function audiencia(): Promise<Audiencia> {
-  const ig = process.env.META_INSTAGRAM_USER_ID || process.env.META_IG_USER_ID || ''
-  const pagina = process.env.META_PAGE_ID || ''
+  const ig = cred.instagram
+  const pagina = cred.pagina
   const vacia: Audiencia = { seguidores_ig: null, seguidores_fb: null, ciudades: [], edades: [], generos: [], pauta_region: [], pauta_edad_genero: [] }
   const demografia = (breakdown: string) => graph(`${ig}/insights`, { metric: 'follower_demographics', period: 'lifetime', metric_type: 'total_value', breakdown })
     .then((d) => (d.data?.[0]?.total_value?.breakdowns?.[0]?.results || [])
@@ -214,11 +218,16 @@ async function audiencia(): Promise<Audiencia> {
   }
 }
 
+return { pauta, organico, audiencia, gastoPorAnuncio }
+}
+
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   const s = await clienteDe(auth)
+  const cred = await metaDe(auth.agent.empresa_id)
+  const { pauta, organico, audiencia, gastoPorAnuncio } = conMeta(cred, auth.agent.empresa_id || EMPRESA_PLATAFORMA_ID)
   const hoy = new Date()
   const mesActual = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), 1)).toISOString().slice(0, 10)
   const mesAnterior = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth() - 1, 1)).toISOString().slice(0, 10)

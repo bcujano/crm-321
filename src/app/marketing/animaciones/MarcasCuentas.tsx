@@ -82,7 +82,7 @@ export function MarcasCuentas({ items, alGuardar }: { items: { tipo: string; con
     if (!archivo) return
     setOcupado('logo')
     try {
-      const firma = await acaFetch<{ path: string; token: string; bucket: string; url_publica: string }>('/api/marketing/estudio', { body: { accion: 'firmar', nombre: archivo.name, mime: archivo.type || 'image/png', bytes: archivo.size } })
+      const firma = await acaFetch<{ path: string; token: string; bucket: string; url_publica: string }>('/api/marketing/marcas', { body: { accion: 'firmar_logo', mime: archivo.type || 'image/png', bytes: archivo.size } })
       const { error } = await supabase.storage.from(firma.bucket).uploadToSignedUrl(firma.path, firma.token, archivo, { contentType: archivo.type || 'image/png' })
       if (error) throw new Error(error.message)
       set({ logo_url: firma.url_publica }); toast.success('Logo subido: se guarda al guardar la marca')

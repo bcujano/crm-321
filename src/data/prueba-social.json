@@ -1,5 +1,5 @@
 {
-  "_leeme": "Marcas y testimonios de la landing /sistema. SOLO entran personas y empresas que lo autorizaron por escrito. Para un testimonio: nombre, cargo, empresa, frase tal como la dijo y, si hay, foto en public/prueba-social/. Pon \"autorizado\": true solo con el permiso en mano; sin eso no se muestra.",
+  "_leeme": "Marcas y testimonios de la landing /sistema. SOLO entran personas y empresas que lo autorizaron por escrito. Para un testimonio: nombre, cargo, empresa, frase tal como la dijo y, si hay, foto en public/prueba-social/. Pon \"autorizado\": true solo con el permiso en mano; sin eso no se muestra. CLIENTES (banner que se desplaza): cada uno con nombre, logo (opcional, en public/prueba-social/) y \"autorizado\": true solo con su permiso por escrito; con menos de 3 el banner no se muestra.",
   "marcas": [
     {
       "nombre": "321 Soluciones Inmobiliarias S.A.S.",
@@ -10,5 +10,6 @@
       "detalle": "Lo desarrolló: inteligencia artificial para empresas"
     }
   ],
-  "testimonios": []
+  "testimonios": [],
+  "clientes": []
 }

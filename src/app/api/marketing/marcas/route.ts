@@ -41,6 +41,16 @@ export async function POST(request: NextRequest) {
   if (!auth?.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
   const db = await clienteDe(auth)
   const b = await request.json().catch(() => ({}))
+  if (b.accion === 'firmar_logo') {
+    // Subida directa del logo (imagen chica) al almacenamiento, sin pasar por el estudio local.
+    const ext = ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' } as Record<string, string>)[String(b.mime || '')]
+    if (!ext) return NextResponse.json({ error: 'El logo debe ser PNG, JPG, WEBP o SVG.' }, { status: 400 })
+    if (Number(b.bytes) > 3_000_000) return NextResponse.json({ error: 'El logo pesa más de 3 MB. Usa uno más liviano.' }, { status: 413 })
+    const path = `marcas/${auth.agent.empresa_id || 'plataforma'}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+    const { data, error } = await db.storage.from('ai-generated-ads').createSignedUploadUrl(path)
+    if (error || !data) return NextResponse.json({ error: error?.message || 'No se pudo preparar la subida' }, { status: 500 })
+    return NextResponse.json({ path, token: data.token, bucket: 'ai-generated-ads', url_publica: db.storage.from('ai-generated-ads').getPublicUrl(path).data.publicUrl })
+  }
   if (b.accion !== 'guardar') return NextResponse.json({ error: 'Acción desconocida' }, { status: 400 })
   const { data: est } = await db.from('estudio_biblioteca').select('contenido').eq('tipo', 'estilo').eq('contenido->>estado', 'aprobado')
   const estilosKit = new Map(((est || []) as { contenido: { id_estilo?: string; kit?: string } }[]).filter((e) => e.contenido.id_estilo).map((e) => [e.contenido.id_estilo!, (e.contenido.kit === 'carrusel' ? 'carrusel' : 'reel') as 'reel' | 'carrusel']))

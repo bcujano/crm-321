@@ -1,6 +1,7 @@
 // IA de las landings de 321: redacta los textos de venta A PARTIR DE LA FICHA del producto, servicio o propiedad. Costo mostrado antes, tope de tokens y registro en `ia_uso`.
 // Reglas duras (C): no escribe precios, cifras, fechas, medidas ni testimonios; todo número lo pone el sistema desde la ficha. No inventa características que la ficha no tenga.
 import { chatIA } from '@/lib/ia-chat'
+import { esPlataforma, hayAlguna, llavesDe } from '@/lib/ia-llaves'
 import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import { MODELOS } from '@/lib/academy/ia'
 import type { AnguloLanding, Ficha, LandingTextos, ObjetivoLanding, TipoLanding } from './tipos'
@@ -21,9 +22,9 @@ const lim = (v: unknown, n: number) => { const s = t(v, n); return s && !DINERO.
 const lista = (v: unknown, n: number, largo: number) => (Array.isArray(v) ? v.map((x) => lim(x, largo)).filter(Boolean).slice(0, n) : [])
 const pares = (v: unknown, n: number) => (Array.isArray(v) ? v.map((x) => ({ titulo: lim((x as { titulo?: string })?.titulo, 70), texto: lim((x as { texto?: string })?.texto, 220) })).filter((p) => p.titulo && p.texto).slice(0, n) : [])
 
-export async function generarTextos(p: { brief?: LandingTextos['brief']; tipo: TipoLanding; angulo: AnguloLanding; objetivo: ObjetivoLanding; ficha: Ficha; marca: string; agentId?: string; maxUsd?: number }): Promise<{ textos: Partial<LandingTextos>; costo_usd: number }> {
-  if (!process.env.OPENAI_API_KEY && !process.env.ANTHROPIC_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
-  if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
+export async function generarTextos(p: { brief?: LandingTextos['brief']; tipo: TipoLanding; angulo: AnguloLanding; objetivo: ObjetivoLanding; ficha: Ficha; marca: string; agentId?: string; maxUsd?: number; empresaId?: string | null }): Promise<{ textos: Partial<LandingTextos>; costo_usd: number }> {
+  if (!hayAlguna(await llavesDe(p.empresaId))) throw new Error('Conecta tu API de IA en Configuración → Mis APIs de IA.')
+  if (esPlataforma(p.empresaId) && (await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
   const est = estimarTextos(p.ficha)
   if (p.maxUsd != null && est.maximo_usd > p.maxUsd * 1.5) throw new Error(`El costo máximo (${est.maximo_usd} USD) pasa de lo que aceptaste (${p.maxUsd} USD). Vuelve a estimar.`)
   const ang = ANGULOS[p.angulo]
@@ -40,7 +41,7 @@ export async function generarTextos(p: { brief?: LandingTextos['brief']; tipo: T
   let texto: string, costo: number
   try {
     const r = await chatIA({
-      modulo: 'landing', nivel: 'rapido', system: sistema, mensajes: [{ role: 'user', content: usuario }], json: true,
+      empresaId: p.empresaId, modulo: 'landing', nivel: 'rapido', system: sistema, mensajes: [{ role: 'user', content: usuario }], json: true,
       temperature: 0.6, maxTokens: 2400, timeoutMs: 100000, openaiModelo: MODELOS.economico.id,
       extra: { accion: 'landing', agent_id: p.agentId || null },
     })
@@ -68,16 +69,16 @@ export interface EstiloSugerido { estilo: string; color_acento: string; color_pr
 export const COSTO_ESTILO_USD = 0.002
 
 /** Mira una pieza de referencia (flyer, anuncio, render) y sugiere el diseño de landing y los colores. Barato: imagen en baja resolución. */
-export async function sugerirEstilo(imagenUrl: string, agentId?: string): Promise<{ sugerencia: EstiloSugerido; costo_usd: number }> {
-  if (!process.env.OPENAI_API_KEY && !process.env.ANTHROPIC_API_KEY) throw new Error('Falta la clave de IA en el servidor.')
-  if ((await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
+export async function sugerirEstilo(imagenUrl: string, agentId?: string, empresaId?: string | null): Promise<{ sugerencia: EstiloSugerido; costo_usd: number }> {
+  if (!hayAlguna(await llavesDe(empresaId))) throw new Error('Conecta tu API de IA en Configuración → Mis APIs de IA.')
+  if (esPlataforma(empresaId) && (await gastoDelMes()) >= TOPE_MENSUAL_USD) throw new Error('Se alcanzó el tope mensual de gasto en IA.')
   if (!/^https:\/\//.test(imagenUrl)) throw new Error('La imagen debe ser un enlace https.')
   const { DISENOS } = await import('./disenos')
   const lista = DISENOS.map((d) => `${d.id} = ${d.descripcion}`).join('\n')
   let texto: string, costo: number
   try {
     const r = await chatIA({
-      modulo: 'landing', nivel: 'rapido', json: true, temperature: 0.3, maxTokens: 300, timeoutMs: 60000, openaiModelo: MODELOS.economico.id,
+      empresaId, modulo: 'landing', nivel: 'rapido', json: true, temperature: 0.3, maxTokens: 300, timeoutMs: 60000, openaiModelo: MODELOS.economico.id,
       system: `Eres director de arte. Miras una pieza gráfica de referencia y eliges el diseño de landing que mejor la continúa y los colores que usa. Respondes SOLO JSON: {"estilo":"<id>","color_acento":"#rrggbb (el color de énfasis de la pieza)","color_primario":"#rrggbb (el color oscuro dominante)","razon":"una frase"}\nDiseños disponibles:\n${lista}`,
       mensajes: [{ role: 'user', content: 'Analiza esta pieza de referencia.' }],
       imagenes: [imagenUrl],

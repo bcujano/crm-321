@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { cuentaValida } from '@/lib/meta-cuentas'
+import { metaDe } from '@/lib/meta-empresa'
 
 // Administrador de anuncios de AdsBoom: lee en vivo la cuenta publicitaria elegida en el CRM (?cuenta=act_…; sin ella, la predeterminada). No guarda nada.
 const GRAPH = 'https://graph.facebook.com/v22.0'
@@ -13,10 +14,6 @@ const RESULTADOS = [
   'onsite_conversion.messaging_conversation_started_7d',
   'lead', 'onsite_conversion.lead_grouped', 'offsite_conversion.fb_pixel_lead',
 ]
-
-function env() {
-  return { token: process.env.META_PAGE_ACCESS_TOKEN || '' }
-}
 
 async function graph(ruta: string, params: Record<string, string>, token: string) {
   const qs = new URLSearchParams({ ...params, access_token: token })
@@ -57,11 +54,12 @@ function resumir(fila: any) {
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  const { token } = env()
+  const cred = await metaDe(auth.agent.empresa_id)
+  const token = cred.token
   const sp = new URL(request.url).searchParams
   let cuenta: string
-  try { cuenta = await cuentaValida(sp.get('cuenta')) } catch (e: any) { return NextResponse.json({ error: e.message }, { status: 400 }) }
-  if (!token || cuenta === 'act_') return NextResponse.json({ error: 'Meta Ads no configurado (token o cuenta publicitaria)' }, { status: 400 })
+  try { cuenta = await cuentaValida(sp.get('cuenta'), cred) } catch (e: any) { return NextResponse.json({ error: e.message }, { status: 400 }) }
+  if (!token || cuenta === 'act_') return NextResponse.json({ error: cred.propia ? 'Conecta tu Meta en Mi suscripción → Conexión con Meta.' : 'Meta Ads no configurado (token o cuenta publicitaria)' }, { status: 400 })
 
   const rango = RANGOS.includes(sp.get('rango') || '') ? sp.get('rango')! : 'last_30d'
   const nivel = NIVELES.includes(sp.get('nivel') || '') ? sp.get('nivel')! : 'campaign'
@@ -118,7 +116,7 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   if (!auth.isAdmin) return NextResponse.json({ error: 'Solo un administrador puede hacer esto (gasta dinero o créditos)' }, { status: 403 })
-  const { token } = env()
+  const token = (await metaDe(auth.agent.empresa_id)).token
   const body = await request.json()
   if (!/^\d+$/.test(body.id || '') || !['ACTIVE', 'PAUSED'].includes(body.estado)) {
     return NextResponse.json({ error: 'id o estado inválido' }, { status: 400 })

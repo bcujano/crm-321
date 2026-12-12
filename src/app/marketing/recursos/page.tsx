@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Archive, Check, Loader2, Pencil, Plus, Sparkles, Trash2, Undo2, X } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import Ayuda from '@/components/Ayuda'
+import { MarcasCuentas } from '@/app/marketing/animaciones/MarcasCuentas'
 import { Lecturas } from '@/components/Lecturas'
 import ListaPro from '@/components/ListaPro'
 import { acaFetch } from '@/lib/academy/cliente'
@@ -40,7 +41,7 @@ const Estado = ({ e }: { e: string }) => <span className={`rounded-full px-2 py-
 type Generar = { linea: LineaConOfertas; oferta?: Recurso; tipo: 'reel' | 'carrusel' | 'historia'; cantidad: number }
 type Oferta = Recurso & { res: FilaRecurso | undefined; lineaNombre: string }
 
-export default function LineasYOfertasPage() {
+function LineasYOfertas({ incrustada }: { incrustada?: boolean }) {
   const [d, setD] = useState<Datos | null>(null)
   const [marcaSel, setMarcaSel] = useState('')
   const [editOferta, setEditOferta] = useState<Partial<Recurso> | null>(null)
@@ -76,7 +77,7 @@ export default function LineasYOfertasPage() {
   if (!d) return <div className="p-6 text-sm text-text-muted"><Loader2 className="mr-2 inline animate-spin" size={16} />Cargando la matriz…</div>
   if (!d.hayTabla) return (
     <div className="p-4 sm:p-6">
-      <PageHeader eyebrow="Marketing" title="Cerebro de marca" />
+      {!incrustada && <PageHeader eyebrow="Marketing" title="ADN de Marca" />}
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Falta activar las ofertas: Byron pega <b>sql/114_recursos_palabra_clave.sql</b> en el editor SQL de Supabase.</div>
     </div>
   )
@@ -87,8 +88,8 @@ export default function LineasYOfertasPage() {
 
   return (
     <div className="p-4 sm:p-6">
-      <PageHeader eyebrow="Marketing" title={<>Cerebro de marca <Ayuda termino="oferta_linea" /></>}
-        subtitle="La matriz con la que trabaja la fábrica: cada marca, sus líneas, la oferta de cada línea con su palabra única y la mezcla de intenciones. Una propuesta no cambia nada hasta que la apruebas." />
+      {!incrustada && <PageHeader eyebrow="Marketing" title={<>ADN de Marca <Ayuda termino="oferta_linea" /></>}
+        subtitle="La matriz con la que trabaja la fábrica: cada marca, sus líneas, la oferta de cada línea con su palabra única y la mezcla de intenciones. Una propuesta no cambia nada hasta que la apruebas." />}
 
       {!d.hayLineas && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Las líneas se están leyendo de la ficha de cada marca. Para editarlas aquí, Byron pega <b>sql/116_lineas_y_ofertas.sql</b> en Supabase.</div>}
 
@@ -298,5 +299,48 @@ function EditorOferta({ r, setR, d, problemas, ocupado, guardar }: { r: Partial<
         {r.estado !== 'aprobado' && <button disabled={ocupado || problemas.length > 0} onClick={() => guardar('aprobar')} className="rounded-lg bg-emerald-600 px-3 py-2 text-sm text-white disabled:opacity-50">Aprobar: pedirla y responder así desde ya</button>}
       </div>
     </Modal>
+  )
+}
+
+
+// ── ADN de Marca: el panel donde la empresa cuenta quién es. Todo el marketing (agente de redes, anuncios, diseño, landings, fábrica) lee de aquí. ──
+type FichaAdn = { id: string; nombre: string; logo_url?: string; identidad: { rol?: string; corto?: string; lineas?: string[]; whatsapp?: string }; redes: { ig_id?: string; que_hace?: string; quien_habla?: string }; produccion: { publico?: string; pilares?: string } }
+
+/** Qué le falta a la ficha principal: cuenta de lo que está lleno, sin estimar nada. */
+function Completitud() {
+  const [marcas, setMarcas] = useState<FichaAdn[] | null>(null)
+  const cargar = useCallback(async () => { try { setMarcas((await acaFetch<{ marcas: FichaAdn[] }>('/api/marketing/marcas')).marcas) } catch { setMarcas([]) } }, [])
+  useEffect(() => { cargar() }, [cargar])
+  if (marcas === null) return null
+  if (!marcas.length) return <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Todavía no cuentas quién eres. Crea tu marca abajo: es lo primero que lee el marketing para trabajar solo.</p>
+  const m = marcas[0]
+  const campos: [string, boolean][] = [
+    ['Nombre de la marca', !!m.nombre], ['Quién eres y qué haces', !!(m.identidad.rol || m.redes.que_hace)], ['A qué público le hablas', !!m.produccion.publico], ['Cómo hablas (voz y tono)', !!m.redes.quien_habla],
+    ['Líneas de negocio', !!m.identidad.lineas?.length], ['Tu WhatsApp de ventas', !!m.identidad.whatsapp], ['Tu logo', !!m.logo_url], ['Qué temas tratas (pilares)', !!m.produccion.pilares], ['Tu cuenta de Instagram', !!m.redes.ig_id],
+  ]
+  const llenos = campos.filter(([, v]) => v).length
+  const faltan = campos.filter(([, v]) => !v).map(([t]) => t)
+  return (
+    <div className="mb-4 rounded-2xl border border-border bg-white p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <b className="text-sm text-text">ADN de {m.nombre}: {llenos} de {campos.length} datos listos</b>
+        <span className="h-2 w-40 overflow-hidden rounded-full bg-surface-alt"><i className="block h-full rounded-full bg-accent" style={{ width: `${(llenos / campos.length) * 100}%` }} /></span>
+      </div>
+      <p className="mt-2 text-xs text-text-muted">{faltan.length ? `Te falta: ${faltan.join(', ')}. Mientras más completo, mejor trabajan solos el agente de redes, los anuncios, el diseño y las landings.` : 'Tu ADN está completo: el marketing ya tiene todo lo que necesita de tu empresa.'}</p>
+    </div>
+  )
+}
+
+export default function AdnDeMarcaPage() {
+  const [tab, setTab] = useState<'marca' | 'lineas'>('marca')
+  return (
+    <div className="p-4 sm:p-6">
+      <PageHeader eyebrow="Marketing" title={<>ADN de Marca <Ayuda termino="adn_marca" /></>}
+        subtitle="Cuéntale al sistema quién eres, qué vendes, a quién y cómo hablas. El agente de redes, los anuncios, el diseño y las landings leen de aquí, así tu marketing trabaja solo y con tu voz." />
+      <div className="mb-4 flex gap-2">
+        {([['marca', 'Mi marca'], ['lineas', 'Líneas y ofertas']] as const).map(([id, t]) => <button key={id} onClick={() => setTab(id)} className={`rounded-full px-4 py-1.5 text-sm ${tab === id ? 'bg-accent text-white' : 'border border-border bg-white'}`}>{t}</button>)}
+      </div>
+      {tab === 'marca' ? <><Completitud /><MarcasCuentas items={[]} alGuardar={() => undefined} /></> : <LineasYOfertas incrustada />}
+    </div>
   )
 }

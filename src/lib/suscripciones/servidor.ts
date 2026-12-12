@@ -6,10 +6,11 @@ import { randomBytes } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { appUrl, EMPRESA } from '@/lib/empresa'
 import { notificar } from '@/lib/notificar'
+import { cifrar } from '@/lib/ia-llaves'
 import { crearCobro, enlaceCobro, formasActivas } from '@/lib/cobros/servidor'
 import { redondear, type Cobro } from '@/lib/cobros/reglas'
 import { clienteDeEmpresa } from '@/lib/cliente-empresa'
-import { cuentaDe, olvidarCuenta, olvidarModulos } from './cuenta'
+import { cuentaDe, modulosDe, olvidarCuenta, olvidarModulos } from './cuenta'
 import { eventoCompra } from './medicion'
 import { auditar } from './soporte'
 import { confirmarCobro } from '@/lib/cobros/servidor'
@@ -564,7 +565,7 @@ export async function extrasDe(empresaId: string): Promise<{ puedeComprar: boole
   const esDePago = !!plan && !!s?.[0] && Number(s[0].precio) > 0 && s[0].estado !== 'pendiente'
   const puedeComprar = esDePago && (plan!.codigo === 'BASICO' || plan!.codigo === 'PRO')
   const motivo = puedeComprar ? '' : !s?.[0] || !esDePago ? 'Las herramientas sueltas se activan desde un plan de pago. Empieza con el Básico y suma lo que necesites.' : 'Tu plan ya incluye las herramientas de estos módulos o se amplía con tu equipo.'
-  return { puedeComprar, motivo, formas: (await formasDisponibles()).filter((f) => f === 'payphone' || f === 'transferencia'), extras }
+  return { puedeComprar, motivo, formas: await formasDisponibles(), extras }
 }
 
 /** Activar una herramienta: crea el cobro del primer mes. Se abre al confirmarse el pago (PayPhone o transferencia). */
@@ -572,7 +573,6 @@ export async function comprarExtra(empresaId: string, p: { codigo: string; forma
   const db = getServiceClient()
   const info = await extrasDe(empresaId)
   if (!info.puedeComprar) throw new Error(info.motivo)
-  if (p.forma !== 'payphone' && p.forma !== 'transferencia') throw new Error('Las herramientas sueltas se pagan con tarjeta (PayPhone) o transferencia.')
   if (!info.formas.includes(p.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
   const ex = info.extras.find((e) => e.codigo === p.codigo)
   if (!ex) throw new Error('Esa herramienta no existe.')
@@ -583,13 +583,76 @@ export async function comprarExtra(empresaId: string, p: { codigo: string; forma
   const ahora = new Date().toISOString()
   const { data: previo } = await db.from('empresa_extras').select('id').eq('empresa_id', empresaId).eq('extra_codigo', p.codigo).neq('estado', 'cancelado').maybeSingle()
   let id = previo?.id as string | undefined
-  if (id) await db.from('empresa_extras').update({ forma: p.forma, precio: ex.precio_mensual, updated_at: ahora }).eq('id', id)
+  if (id) await db.from('empresa_extras').update({ forma: p.forma, precio: ex.precio_mensual, paypal_subscription_id: null, updated_at: ahora }).eq('id', id)
   else {
     const { data: n, error } = await db.from('empresa_extras').insert({ empresa_id: empresaId, extra_codigo: p.codigo, estado: 'pendiente', precio: ex.precio_mensual, forma: p.forma }).select('id').single()
     if (error || !n) throw new Error('No se pudo activar la herramienta.')
     id = n.id as string
   }
+  if (p.forma === 'gratis') throw new Error('Elige cómo pagar la herramienta.')
+  if (p.forma === 'paypal') return pasoPaypalDeExtra(db, { empresaExtraId: id!, empresaId, codigo: p.codigo, nombre: ex.nombre, precio: ex.precio_mensual })
   return cobroDeExtra(db, { empresaExtraId: id!, empresaId, suscripcionId, nombre: ex.nombre, codigo: p.codigo, precio: ex.precio_mensual, forma: p.forma })
+}
+
+/** PayPal: un plan mensual por herramienta y precio (se crea la primera vez); la suscripción lleva `custom_id = x:<id de la activación>`. */
+async function pasoPaypalDeExtra(db: Cliente, p: { empresaExtraId: string; empresaId: string; codigo: string; nombre: string; precio: number }): Promise<PasoPago> {
+  const { data: cat } = await db.from('extras_saas').select('paypal_planes').eq('codigo', p.codigo).maybeSingle()
+  const pl = ((cat?.paypal_planes as Record<string, unknown>) || {}) as { producto?: string; mensual?: { id: string; precio: number } }
+  let planId = pl.mensual && Math.abs(pl.mensual.precio - p.precio) < 0.005 ? pl.mensual.id : ''
+  if (!planId) {
+    const productoId = pl.producto || await crearProductoPaypal(`${EMPRESA.marca} · Herramienta ${p.nombre}`, `prod-extra-${p.codigo}`)
+    planId = await crearPlanPaypal({ productoId, nombre: `Herramienta ${p.nombre}`, periodo: 'mensual', precio: p.precio, cuotaInicial: 0, idPeticion: `plan-extra-${p.codigo}-${p.precio}` })
+    await db.from('extras_saas').update({ paypal_planes: { producto: productoId, mensual: { id: planId, precio: p.precio } } }).eq('codigo', p.codigo)
+  }
+  const { data: ag } = await db.from('agents').select('nombre,email').eq('empresa_id', p.empresaId).order('created_at').limit(1)
+  const { id, aprobar } = await crearSuscripcionPaypal({
+    planId, suscripcionId: `x:${p.empresaExtraId}`, nombre: (ag?.[0]?.nombre as string) || 'Cliente', email: (ag?.[0]?.email as string) || '', marca: EMPRESA.nombre,
+    retorno: `${appUrl()}/api/publico/saas/paypal-retorno?e=${p.empresaExtraId}`, cancelar: `${appUrl()}/suscripcion?extra=${p.codigo}#herramientas`,
+  })
+  await db.from('empresa_extras').update({ paypal_subscription_id: id, updated_at: new Date().toISOString() }).eq('id', p.empresaExtraId)
+  return { tipo: 'paypal', url: aprobar }
+}
+
+/** Vuelta desde PayPal tras aprobar una herramienta: se abre sin esperar el aviso (el aviso confirma después). */
+export async function confirmarRetornoExtra(db: Cliente, empresaExtraId: string): Promise<'ok' | 'pendiente'> {
+  const { data } = await db.from('empresa_extras').select('*').eq('id', empresaExtraId).maybeSingle()
+  if (!data?.paypal_subscription_id) return 'pendiente'
+  const est = await consultarSuscripcionPaypal(data.paypal_subscription_id as string).catch(() => null)
+  if (est?.estado !== 'ACTIVE') return 'pendiente'
+  if (data.estado === 'pendiente' || data.estado === 'vencido') {
+    await db.from('empresa_extras').update({ estado: 'activo', proximo_cobro: est.proximoCobro || sumarPeriodo(hoyISO(), 'mensual'), updated_at: new Date().toISOString() }).eq('id', empresaExtraId)
+    olvidarModulos(data.empresa_id as string)
+  }
+  return 'ok'
+}
+
+/** PayPal avisó un cobro automático de una herramienta. Idempotente por el id de la venta (índice único). Devuelve true si era de una herramienta. */
+export async function registrarPagoPaypalExtra(db: Cliente, p: { suscripcionPaypalId: string; ventaId: string; monto: number }): Promise<boolean> {
+  const { data } = await db.from('empresa_extras').select('*').eq('paypal_subscription_id', p.suscripcionPaypalId).maybeSingle()
+  if (!data) return false
+  const { data: s } = await db.from('suscripciones').select('id').eq('empresa_id', data.empresa_id).neq('estado', 'cancelada').limit(1)
+  const { data: ex } = await db.from('extras_saas').select('nombre').eq('codigo', data.extra_codigo).maybeSingle()
+  const { error } = await db.from('cobros').insert({
+    linea: 'aiuda', tipo: 'suscripcion', concepto: `Herramienta ${ex?.nombre || data.extra_codigo} · mensual`, codigo_catalogo: data.extra_codigo, monto: redondear(p.monto),
+    forma: 'paypal', estado: 'pagado', pagado_at: new Date().toISOString(), pasarela_id: p.ventaId, suscripcion_id: s?.[0]?.id || null, fuente: 'saas',
+    token: randomBytes(9).toString('base64url'), referencia: 'PP' + randomBytes(6).toString('hex').toUpperCase(), detalle: { empresa_id: data.empresa_id, empresa_extra_id: data.id, extra: data.extra_codigo },
+  })
+  if (error) return true // la venta ya estaba registrada: no se extiende dos veces
+  const est = await consultarSuscripcionPaypal(p.suscripcionPaypalId).catch(() => null)
+  await db.from('empresa_extras').update({ estado: 'activo', proximo_cobro: est?.proximoCobro || sumarPeriodo(hoyISO(), 'mensual'), updated_at: new Date().toISOString() }).eq('id', data.id)
+  olvidarModulos(data.empresa_id as string)
+  await eventoCompra(db, data.empresa_id as string, Number(p.monto), `extra-${data.id}-${p.ventaId}`)
+  return true
+}
+
+/** PayPal suspendió o canceló el cobro de una herramienta. Devuelve true si era de una herramienta. */
+export async function paypalDejoDeCobrarExtra(db: Cliente, suscripcionPaypalId: string, nuevo: 'suspendida' | 'cancelada'): Promise<boolean> {
+  const { data } = await db.from('empresa_extras').select('id,empresa_id,estado').eq('paypal_subscription_id', suscripcionPaypalId).maybeSingle()
+  if (!data) return false
+  // Cancelada: conserva lo ya pagado hasta el próximo cobro y la pasada diaria la cierra. Suspendida (falló el cobro): queda vencida.
+  await db.from('empresa_extras').update(nuevo === 'cancelada' ? { cancelar_al_final: true, updated_at: new Date().toISOString() } : { estado: 'vencido', updated_at: new Date().toISOString() }).eq('id', data.id)
+  olvidarModulos(data.empresa_id as string)
+  return true
 }
 
 async function cobroDeExtra(db: Cliente, p: { empresaExtraId: string; empresaId: string; suscripcionId: string; nombre: string; codigo: string; precio: number; forma: 'payphone' | 'transferencia' }): Promise<PasoPago> {
@@ -626,8 +689,9 @@ export async function registrarPagoExtra(db: Cliente, c: Pick<Cobro, 'monto' | '
 /** Quitar una herramienta suelta: sigue activa hasta que termine lo ya pagado y no se vuelve a cobrar. */
 export async function quitarExtra(empresaId: string, codigo: string) {
   const db = getServiceClient()
-  const { data } = await db.from('empresa_extras').select('id,estado').eq('empresa_id', empresaId).eq('extra_codigo', codigo).neq('estado', 'cancelado').maybeSingle()
+  const { data } = await db.from('empresa_extras').select('id,estado,paypal_subscription_id').eq('empresa_id', empresaId).eq('extra_codigo', codigo).neq('estado', 'cancelado').maybeSingle()
   if (!data) throw new Error('Esa herramienta no está activa.')
+  if (data.paypal_subscription_id && !(await cancelarSuscripcionPaypal(data.paypal_subscription_id as string, 'Herramienta quitada por la empresa'))) throw new Error('No se pudo cancelar en PayPal. Intenta de nuevo o cancélala desde tu cuenta de PayPal.')
   if (data.estado === 'pendiente') await db.from('empresa_extras').update({ estado: 'cancelado', updated_at: new Date().toISOString() }).eq('id', data.id)
   else await db.from('empresa_extras').update({ cancelar_al_final: true, updated_at: new Date().toISOString() }).eq('id', data.id)
   olvidarModulos(empresaId)
@@ -646,7 +710,7 @@ export async function pasadaDeExtras(db: Cliente = getServiceClient()) {
       const falta = diasEntre(hoy, prox)
       if (x.cancelar_al_final) { if (falta <= 0) { await db.from('empresa_extras').update({ estado: 'cancelado', updated_at: new Date().toISOString() }).eq('id', x.id); olvidarModulos(x.empresa_id as string); res.canceladas++ } continue }
       if (falta <= -DIAS_GRACIA) { await db.from('empresa_extras').update({ estado: 'vencido', updated_at: new Date().toISOString() }).eq('id', x.id); olvidarModulos(x.empresa_id as string); res.vencidas++; continue }
-      if (falta <= DIAS_AVISO) {
+      if (falta <= DIAS_AVISO && x.forma !== 'paypal') {
         const { data: s } = await db.from('suscripciones').select('id').eq('empresa_id', x.empresa_id).neq('estado', 'cancelada').limit(1)
         const { data: ex } = await db.from('extras_saas').select('nombre').eq('codigo', x.extra_codigo).maybeSingle()
         if (s?.[0]) { await cobroDeExtra(db, { empresaExtraId: x.id as string, empresaId: x.empresa_id as string, suscripcionId: s[0].id as string, nombre: (ex?.nombre as string) || x.extra_codigo as string, codigo: x.extra_codigo as string, precio: Number(x.precio), forma: x.forma as 'payphone' | 'transferencia' }); res.cobros++ }
@@ -654,4 +718,76 @@ export async function pasadaDeExtras(db: Cliente = getServiceClient()) {
     } catch (e) { console.error('[extras] pasada', x.id, e) }
   }
   return res
+}
+
+// ── Agente de WhatsApp por empresa (Leyenda): instalación única de $120 con SU número y SU Meta ──────────────────────────────────────
+export const PRECIO_INSTALACION_WHATSAPP = 120
+
+export interface EstadoWhatsapp { puede: boolean; motivo: string; precio: number; formas: FormaSuscripcion[]; solicitud: { numero: string; nombre_negocio: string; phone_number_id: string; waba_id: string; tiene_token: boolean; estado: string } | null }
+
+export async function estadoWhatsapp(empresaId: string): Promise<EstadoWhatsapp> {
+  const db = getServiceClient()
+  const modulos = await modulosDe(empresaId).catch(() => [] as string[] | null)
+  const incluido = modulos === null            // instalación propia: viene incluido y lo instala el equipo
+  const puede = !incluido && !!modulos?.includes('agente')
+  const { data } = await db.from('empresa_whatsapp').select('numero,nombre_negocio,phone_number_id,waba_id,token_cifrado,estado').eq('empresa_id', empresaId).maybeSingle()
+  const formas = (await formasDisponibles()).filter((f) => f === 'payphone' || f === 'transferencia')
+  return {
+    puede, precio: PRECIO_INSTALACION_WHATSAPP, formas,
+    motivo: incluido ? 'El agente de WhatsApp viene incluido en tu sistema: lo instala nuestro equipo contigo.' : puede ? '' : 'El agente de WhatsApp se agrega desde el plan Leyenda.',
+    solicitud: data ? { numero: data.numero as string, nombre_negocio: data.nombre_negocio as string, phone_number_id: data.phone_number_id as string, waba_id: data.waba_id as string, tiene_token: !!data.token_cifrado, estado: data.estado as string } : null,
+  }
+}
+
+/** Guarda la solicitud (con los datos de SU Meta, el token cifrado) y devuelve el pago de la instalación. */
+export async function solicitarWhatsapp(empresaId: string, d: { numero: string; nombre_negocio: string; phone_number_id?: string; waba_id?: string; token?: string; forma: FormaSuscripcion }): Promise<PasoPago | { tipo: 'pagada' }> {
+  const info = await estadoWhatsapp(empresaId)
+  if (!info.puede) throw new Error(info.motivo)
+  const numero = String(d.numero || '').replace(/\D/g, '')
+  if (numero.length < 9 || numero.length > 15) throw new Error('Escribe tu WhatsApp con código de país y sin espacios, por ejemplo 593985663057.')
+  const nombre = String(d.nombre_negocio || '').trim().slice(0, 120)
+  if (nombre.length < 2) throw new Error('Escribe el nombre de tu negocio como lo verán tus clientes.')
+  const token = String(d.token || '').trim()
+  if (token && (token.length < 30 || /\s/.test(token))) throw new Error('Ese token no parece válido. Cópialo completo, sin espacios.')
+  const db = getServiceClient()
+  const { data: previa } = await db.from('empresa_whatsapp').select('id,estado,token_cifrado').eq('empresa_id', empresaId).maybeSingle()
+  const cambios: Record<string, unknown> = {
+    empresa_id: empresaId, numero, nombre_negocio: nombre, phone_number_id: String(d.phone_number_id || '').replace(/\D/g, ''), waba_id: String(d.waba_id || '').replace(/\D/g, ''),
+    updated_at: new Date().toISOString(), estado: previa?.estado || 'por_pagar',
+    ...(token ? { token_cifrado: cifrar(token) } : previa?.token_cifrado ? {} : {}),
+  }
+  const { data: fila, error } = await db.from('empresa_whatsapp').upsert(cambios, { onConflict: 'empresa_id' }).select('id,estado').single()
+  if (error || !fila) throw new Error('No se pudo guardar la solicitud.')
+  if (fila.estado !== 'por_pagar') return { tipo: 'pagada' }   // ya pagada: solo se actualizaron los datos
+  if (d.forma !== 'payphone' && d.forma !== 'transferencia') throw new Error('Elige cómo pagar la instalación.')
+  if (!info.formas.includes(d.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
+  const { data: s } = await db.from('suscripciones').select('id').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
+  const suscripcionId = s?.[0]?.id as string | undefined
+  if (!suscripcionId) throw new Error('Tu cuenta no tiene suscripción activa.')
+  const { data: previos } = await db.from('cobros').select('*').eq('suscripcion_id', suscripcionId).in('estado', ['pendiente', 'por_verificar']).contains('detalle', { whatsapp_empresa_id: fila.id })
+  const lista = (previos || []) as Cobro[]
+  const verificando = lista.find((c) => c.estado === 'por_verificar')
+  if (verificando) return { tipo: 'enlace', url: enlaceCobro(verificando), cobroId: verificando.id }
+  const igual = lista.find((c) => c.estado === 'pendiente' && c.forma === d.forma)
+  if (igual) return { tipo: 'enlace', url: enlaceCobro(igual), cobroId: igual.id }
+  const viejos = lista.filter((c) => c.estado === 'pendiente')
+  if (viejos.length) await db.from('cobros').update({ estado: 'cancelado' }).in('id', viejos.map((c) => c.id))
+  const cobro = await crearCobro(db, {
+    linea: 'aiuda', tipo: 'suscripcion', concepto: 'Instalación del agente de WhatsApp (pago único)', monto: PRECIO_INSTALACION_WHATSAPP, forma: d.forma, codigoCatalogo: 'WHATSAPP_INSTALACION',
+    suscripcionId, fuente: 'saas', detalle: { empresa_id: empresaId, whatsapp_empresa_id: fila.id },
+  }, { creadoPor: 'sistema' })
+  await db.from('empresa_whatsapp').update({ cobro_id: cobro.id }).eq('id', fila.id)
+  return { tipo: 'enlace', url: enlaceCobro(cobro), cobroId: cobro.id }
+}
+
+/** Se confirmó el pago de la instalación: queda «pagada» y se avisa a Dirección para que el equipo la instale. Lo llama confirmarCobro. */
+export async function registrarPagoWhatsapp(db: Cliente, c: Pick<Cobro, 'monto'> & { detalle?: unknown }): Promise<boolean> {
+  const id = (c.detalle as { whatsapp_empresa_id?: string } | null)?.whatsapp_empresa_id
+  if (!id) return false
+  const { data } = await db.from('empresa_whatsapp').select('empresa_id,numero,nombre_negocio,estado').eq('id', id).maybeSingle()
+  if (!data) return false
+  if (data.estado === 'por_pagar') await db.from('empresa_whatsapp').update({ estado: 'pagada', updated_at: new Date().toISOString() }).eq('id', id)
+  await notificar({ nivel: 'importante', departamento: 'ventas', clave: `wa-instalar-${id}`, titulo: 'Instalar agente de WhatsApp (pagado)', detalle: `Empresa ${data.empresa_id} · ${data.nombre_negocio} · ${data.numero}. Datos en Dirección → Planes. Instalar con su número y su Meta.` })
+  await eventoCompra(db, data.empresa_id as string, Number(c.monto), `whatsapp-${id}`)
+  return true
 }

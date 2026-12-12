@@ -105,7 +105,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     if (b.accion === 'generar') {
       const ficha = await fichaDe(l)
-      const r = await generarTextos({ brief: l.landing?.brief, tipo: l.tipo, angulo: l.angulo || 'servicio', objetivo: l.objetivo, ficha, marca: (await getMarcaLanding()).nombre, agentId: a.agent.id, maxUsd: typeof b.max_usd === 'number' ? b.max_usd : undefined })
+      const r = await generarTextos({ brief: l.landing?.brief, tipo: l.tipo, angulo: l.angulo || 'servicio', objetivo: l.objetivo, ficha, marca: (await getMarcaLanding()).nombre, agentId: a.agent.id, empresaId: a.agent.empresa_id, maxUsd: typeof b.max_usd === 'number' ? b.max_usd : undefined })
       // La propuesta NO se guarda sola: vuelve al editor y la persona decide si la acepta (igual que en Academy).
       return NextResponse.json({ textos: r.textos, costo_usd: r.costo_usd })
     }
@@ -132,7 +132,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     if (b.accion === 'ejemplo') return NextResponse.json({ textos: ejemploDe(l.angulo || 'servicio') })
     if (b.accion === 'estilo') {
-      const r = await sugerirEstilo(String(b.url || ''), a.agent.id)
+      const r = await sugerirEstilo(String(b.url || ''), a.agent.id, a.agent.empresa_id)
       return NextResponse.json(r)
     }
     if (b.accion === 'estado') {

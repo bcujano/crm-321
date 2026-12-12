@@ -4,7 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { avisoPaypalValido } from '@/lib/suscripciones/paypal'
-import { confirmarRetornoPaypal, paypalDejoDeCobrar, registrarPagoPaypal } from '@/lib/suscripciones/servidor'
+import { confirmarRetornoExtra, confirmarRetornoPaypal, paypalDejoDeCobrar, paypalDejoDeCobrarExtra, registrarPagoPaypal, registrarPagoPaypalExtra } from '@/lib/suscripciones/servidor'
 
 export async function POST(request: NextRequest) {
   const texto = await request.text()
@@ -21,18 +21,22 @@ export async function POST(request: NextRequest) {
     switch (evento.event_type) {
       case 'BILLING.SUBSCRIPTION.ACTIVATED': {
         const sus = String(r.custom_id || '')
-        if (sus) await confirmarRetornoPaypal(db, sus)
+        if (sus.startsWith('x:')) await confirmarRetornoExtra(db, sus.slice(2))
+        else if (sus) await confirmarRetornoPaypal(db, sus)
         break
       }
       case 'PAYMENT.SALE.COMPLETED': {
         const monto = Number((r.amount as { total?: string } | undefined)?.total)
-        if (r.billing_agreement_id && monto > 0) await registrarPagoPaypal(db, { suscripcionPaypalId: String(r.billing_agreement_id), ventaId: String(r.id), monto })
+        if (r.billing_agreement_id && monto > 0) {
+          const pago = { suscripcionPaypalId: String(r.billing_agreement_id), ventaId: String(r.id), monto }
+          if (!(await registrarPagoPaypalExtra(db, pago))) await registrarPagoPaypal(db, pago)
+        }
         break
       }
       case 'BILLING.SUBSCRIPTION.SUSPENDED': case 'BILLING.SUBSCRIPTION.PAYMENT.FAILED':
-        await paypalDejoDeCobrar(db, String(r.id || r.billing_agreement_id || ''), 'suspendida'); break
+        { const pid = String(r.id || r.billing_agreement_id || ''); if (!(await paypalDejoDeCobrarExtra(db, pid, 'suspendida'))) await paypalDejoDeCobrar(db, pid, 'suspendida') } break
       case 'BILLING.SUBSCRIPTION.CANCELLED': case 'BILLING.SUBSCRIPTION.EXPIRED':
-        await paypalDejoDeCobrar(db, String(r.id || ''), 'cancelada'); break
+        { const pid = String(r.id || ''); if (!(await paypalDejoDeCobrarExtra(db, pid, 'cancelada'))) await paypalDejoDeCobrar(db, pid, 'cancelada') } break
     }
   } catch (e) {
     // Si falla, se borra el registro para que PayPal reintente el aviso.

@@ -2802,6 +2802,13 @@ export const GLOSARIO: Record<string, Termino> = {
     efecto: 'Las piezas llegan a «Por aprobar» como siempre. Con una oferta aprobada piden su palabra; sin oferta aprobada salen para Guardar, sin palabra.',
     ejemplo: 'Generar 3 reels de Aportantes: 3 reels que cierran con «Comenta POTENCIAL».',
   },
+  adn_marca: {
+    titulo: 'ADN de Marca',
+    que_es: 'La ficha de tu empresa: quién eres, qué vendes, a quién le hablas, cómo hablas, tu logo, tus líneas de negocio y tus redes.',
+    de_donde: 'Lo escribes tú una vez en este panel. Es la única fuente: nada se copia a otro lugar.',
+    efecto: 'El agente de redes, los anuncios, el diseño vectorial y las landings usan tu ADN para escribir con tu tono y tus datos, sin que repitas nada.',
+    ejemplo: 'Si dices que vendes terrenos en Cumbayá para familias y que hablas cercano, tus respuestas y anuncios salen con eso.',
+  },
   oferta_linea: {
     titulo: 'Oferta',
     que_es: 'Lo que se regala o entrega en una línea, con su palabra única, su privado, sus preguntas y el producto que vende al final.',

@@ -2,6 +2,23 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-12 (2) — Gancho nuevo, sueldos, PayPal en herramientas, ADN de Marca y Leyenda con Meta/APIs propias
+**Hecho:**
+- Landing: gancho «Cada lead que no contestas hoy se lo lleva tu competencia»; textos de costo = «tus APIs: pagas lo que uses; casi cero en local (Empresas)»; sección **Ahorro de sueldos**
+  (`lib/suscripciones/ahorro.ts`: SBU 2026 $482 + IESS patronal 11,15 % + décimos + vacaciones = $636,16 por puesto; puestos 2/6/12/15 por nivel, mínimo conservador);
+  banner de clientes (`ClientesBanner`, lee `src/data/prueba-social.json` → `clientes` con `autorizado:true`; se oculta con menos de 3); galería de 25 reels reales publicados
+  (`/api/publico/saas/reels-ejemplo` lee `publicaciones_programadas` tipo reel estado publicado de 321; se oculta si hay menos de 4).
+- **PayPal en herramientas sueltas** (sql 129): plan de PayPal por herramienta y precio, suscripción con `custom_id = x:<id>`, avisos (activar, cobro, suspender, cancelar) y retorno `?e=`.
+- **Solo Empresas** (módulo `empresas`): contenido, animaciones y reels, carruseles, viralidad, radar, clipping, yapping, plan-claude, fábrica (`/api/contenido-ia`, `/api/post-pro`, estudio, laboratorio, voz) y `/api/retell`.
+- **ADN de Marca** (`/marketing/recursos`, módulo Leyenda): pestañas «Mi marca» (ficha + completitud calculada) y «Líneas y ofertas». Logo por `/api/marketing/marcas` acción `firmar_logo`.
+- **Leyenda con APIs y Meta propios**: `lib/meta-empresa.ts` + `empresa_meta` (sql 130), `meta-cuentas.ts` recibe la conexión, ads-manager, adsboom/metricas, marketing/resultados y meta/cuentas usan la Meta de cada empresa;
+  vectorial, landings y certificado usan las APIs de cada empresa. Guardia (`usaLlaveDePlataforma`) ya solo cierra `/api/anuncios`, `/api/pagina`, `/api/sitio` y escrituras de `/api/contenido-ia`.
+- Pantallas nuevas en Configuración: **Mi conexión con Meta** y **Agente de WhatsApp** (instalación única $120, PayPhone/transferencia; al pagarse avisa a Dirección para instalarlo; datos y token cifrados en `empresa_whatsapp`).
+**Pendiente real de Leyenda:** (1) agente de redes por empresa: el webhook de comentarios/mensajes es de la plataforma; por empresa exige app de Meta con permisos (Tech Provider) o instalación asistida;
+(2) reels y carruseles en la nube con APIs propias: el motor (postpro-321) no recibe llaves por empresa, por eso hoy son del plan Empresas; (3) el agente de WhatsApp por empresa lo instala el equipo (sin enrutado multiempresa automático);
+(4) landings públicas de una empresa usan el píxel de la plataforma; (5) PayPal no cubre el pago único de $120.
+**Para dirección:** pegar sql 130 en Supabase; decidir si Leyenda se abre a la venta (`update public.planes_saas set proximamente = false where codigo = 'LEYENDA';`); aprobar nombres de clientes autorizados para el banner.
+
 ## 2026-12-12 — Landing corta con capturas, límites nuevos, extras por herramienta y formulario de Empresas
 **Hecho (subido a `main`):**
 - **Landing `/sistema` rehecha y corta** (~9.700 px en celular, antes mucho más): portada con captura real, «dolores → soluciones» con 8 capturas reales del demo que cambian solas, marketing a centavos (agente de redes, fábricas, Higgsfield, anuncios de Meta), «solo aquí» (Municipio, radar, viralidad, Super Agente), **dos marcas** (321 diseñó · aiuda. desarrolló), planes, preguntas. Tarjetas en carrusel deslizable en celular. Capturas en `public/sistema/*.webp` (se sacan con `ai-generated-ads/anuncios/aiuda-inmo/biblioteca/capturas-movil/cap-escritorio.cjs`, local).

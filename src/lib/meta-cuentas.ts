@@ -7,6 +7,8 @@
 // Cada campaña creada desde el CRM guarda su cuenta, su página, su Instagram y su píxel (campanas_meta.audiencia), así que sus
 // conjuntos, anuncios y métricas siempre vuelven a la cuenta correcta aunque después se trabaje en otra.
 import { getServiceClient } from './supabase'
+import { EMPRESA_PLATAFORMA_ID } from './ia-llaves'
+import { metaDePlataforma, type CredMeta } from './meta-empresa'
 
 const GRAPH = 'https://graph.facebook.com/v22.0'
 const VIGENCIA_MS = 5 * 60 * 1000
@@ -35,21 +37,22 @@ export type ActivosCuenta = {
 }
 
 const conAct = (id: string) => (id.startsWith('act_') ? id : `act_${id}`)
-export const cuentaPredeterminada = () => conAct(process.env.META_AD_ACCOUNT_ID || '')
+/** `cred` = la conexión de la empresa (sin él, la de la plataforma). */
+export const cuentaPredeterminada = (cred: CredMeta = metaDePlataforma()) => conAct(cred.cuenta || '')
 
-async function graph(path: string, params: Record<string, string> = {}) {
-  const token = process.env.META_PAGE_ACCESS_TOKEN
-  if (!token) throw new Error('Falta la conexión con Meta')
+async function graph(path: string, params: Record<string, string> = {}, cred: CredMeta = metaDePlataforma()) {
+  const token = cred.token
+  if (!token) throw new Error(cred.propia ? 'Conecta tu Meta en Mi suscripción → Conexión con Meta para usar esta función.' : 'Falta la conexión con Meta')
   const d = await (await fetch(`${GRAPH}/${path}?${new URLSearchParams({ ...params, access_token: token })}`, { cache: 'no-store' })).json()
   if (d?.error) throw new Error(d.error.error_user_msg || d.error.message || 'Meta no respondió')
   return d
 }
 
-async function todas(path: string, params: Record<string, string>) {
+async function todas(path: string, params: Record<string, string>, cred: CredMeta = metaDePlataforma()) {
   const filas: any[] = []
   let after = ''
   for (let i = 0; i < 10; i++) {
-    const d = await graph(path, { ...params, limit: '100', ...(after ? { after } : {}) })
+    const d = await graph(path, { ...params, limit: '100', ...(after ? { after } : {}) }, cred)
     filas.push(...(d.data || []))
     after = d.paging?.next ? d.paging?.cursors?.after || '' : ''
     if (!after) break
@@ -57,19 +60,20 @@ async function todas(path: string, params: Record<string, string>) {
   return filas
 }
 
-let cache: { cuentas: CuentaMeta[]; hasta: number } | null = null
+const cache = new Map<string, { cuentas: CuentaMeta[]; hasta: number }>()
 
 /** Todas las cuentas publicitarias a las que llega la conexión del CRM, la predeterminada primero y luego las que pueden publicar. */
-export async function cuentasMeta(): Promise<CuentaMeta[]> {
-  if (cache && cache.hasta > Date.now()) return cache.cuentas
-  const pred = cuentaPredeterminada()
-  const filas = await todas('me/adaccounts', { fields: 'id,name,account_status,currency,amount_spent' })
+export async function cuentasMeta(cred: CredMeta = metaDePlataforma()): Promise<CuentaMeta[]> {
+  const g = cache.get(cred.token)
+  if (g && g.hasta > Date.now()) return g.cuentas
+  const pred = cuentaPredeterminada(cred)
+  const filas = await todas('me/adaccounts', { fields: 'id,name,account_status,currency,amount_spent' }, cred)
   const cuentas = filas.map((c: any): CuentaMeta => ({
     id: c.id, nombre: c.name || c.id, estado: ESTADOS[c.account_status] || `Estado ${c.account_status}`,
     puede_publicar: c.account_status === 1, moneda: c.currency || 'USD',
     gastado: Number(c.amount_spent || 0) / 100, predeterminada: c.id === pred,
   })).sort((a, b) => Number(b.predeterminada) - Number(a.predeterminada) || Number(b.puede_publicar) - Number(a.puede_publicar) || a.nombre.localeCompare(b.nombre))
-  cache = { cuentas, hasta: Date.now() + VIGENCIA_MS }
+  cache.set(cred.token, { cuentas, hasta: Date.now() + VIGENCIA_MS })
   return cuentas
 }
 
@@ -77,22 +81,22 @@ export async function cuentasMeta(): Promise<CuentaMeta[]> {
  * La cuenta pedida, solo si la conexión del CRM llega a ella; sin pedido, la predeterminada.
  * Así nadie escribe a mano el id de una cuenta ajena y el CRM la usa.
  */
-export async function cuentaValida(pedida?: string | null): Promise<string> {
-  if (!pedida) return cuentaPredeterminada()
+export async function cuentaValida(pedida?: string | null, cred: CredMeta = metaDePlataforma()): Promise<string> {
+  if (!pedida) return cuentaPredeterminada(cred)
   const id = conAct(String(pedida).trim())
   if (!/^act_\d+$/.test(id)) throw new Error('Cuenta publicitaria inválida')
-  if (id === cuentaPredeterminada()) return id
-  if (!(await cuentasMeta()).some((c) => c.id === id)) throw new Error('El CRM no tiene acceso a esa cuenta publicitaria')
+  if (id === cuentaPredeterminada(cred)) return id
+  if (!(await cuentasMeta(cred)).some((c) => c.id === id)) throw new Error('El CRM no tiene acceso a esa cuenta publicitaria')
   return id
 }
 
 /** Páginas que la cuenta puede pautar (con su Instagram ligado), cuentas de Instagram disponibles y píxeles. */
-export async function activosCuenta(cuenta: string): Promise<ActivosCuenta> {
-  const id = await cuentaValida(cuenta)
+export async function activosCuenta(cuenta: string, cred: CredMeta = metaDePlataforma()): Promise<ActivosCuenta> {
+  const id = await cuentaValida(cuenta, cred)
   const [paginas, ig, pixeles] = await Promise.all([
-    todas(`${id}/promote_pages`, { fields: 'id,name,instagram_business_account{id,username}' }).catch(() => []),
-    todas(`${id}/instagram_accounts`, { fields: 'id,username' }).catch(() => []),
-    todas(`${id}/adspixels`, { fields: 'id,name,last_fired_time' }).catch(() => []),
+    todas(`${id}/promote_pages`, { fields: 'id,name,instagram_business_account{id,username}' }, cred).catch(() => []),
+    todas(`${id}/instagram_accounts`, { fields: 'id,username' }, cred).catch(() => []),
+    todas(`${id}/adspixels`, { fields: 'id,name,last_fired_time' }, cred).catch(() => []),
   ])
   const deIg = (x: any) => (x?.id ? { id: String(x.id), usuario: x.username || String(x.id) } : null)
   const igs = new Map<string, { id: string; usuario: string }>()
@@ -107,13 +111,13 @@ export async function activosCuenta(cuenta: string): Promise<ActivosCuenta> {
 }
 
 /** Cuenta, página, Instagram y píxel con los que se creó una campaña del CRM (las viejas, sin dato, usan los predeterminados). */
-export function destinoDeCampana(audiencia: any) {
+export function destinoDeCampana(audiencia: any, cred: CredMeta = metaDePlataforma()) {
   const a = audiencia || {}
   return {
-    cuenta: a.cuenta ? conAct(String(a.cuenta)) : cuentaPredeterminada(),
-    pagina: String(a.pagina_id || process.env.META_PAGE_ID || ''),
-    instagram: String(a.instagram_id || process.env.META_IG_USER_ID || ''),
-    pixel: String(a.pixel_id || process.env.META_PIXEL_ID || ''),
+    cuenta: a.cuenta ? conAct(String(a.cuenta)) : cuentaPredeterminada(cred),
+    pagina: String(a.pagina_id || cred.pagina || ''),
+    instagram: String(a.instagram_id || cred.instagram || ''),
+    pixel: String(a.pixel_id || cred.pixel || ''),
   }
 }
 
@@ -121,9 +125,9 @@ export function destinoDeCampana(audiencia: any) {
  * Cuentas en uso: la predeterminada más toda cuenta donde el CRM creó una campaña. Es lo que leen las tareas automáticas
  * (catálogo de anuncios, foto diaria, vigía): no se leen cuentas a las que solo se tiene acceso pero en las que no se trabaja.
  */
-export async function cuentasEnUso(): Promise<string[]> {
-  const { data } = await getServiceClient().from('campanas_meta').select('audiencia').not('meta_campaign_id', 'is', null)
-  const ids = new Set<string>([cuentaPredeterminada()])
+export async function cuentasEnUso(cred: CredMeta = metaDePlataforma(), empresaId: string = EMPRESA_PLATAFORMA_ID): Promise<string[]> {
+  const { data } = await getServiceClient().from('campanas_meta').select('audiencia').eq('empresa_id', empresaId).not('meta_campaign_id', 'is', null)
+  const ids = new Set<string>([cuentaPredeterminada(cred)])
   for (const c of data || []) { const x = (c.audiencia as { cuenta?: string } | null)?.cuenta; if (x) ids.add(conAct(x)) }
   return [...ids].filter((x) => x !== 'act_')
 }

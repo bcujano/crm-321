@@ -44,8 +44,10 @@ describe('registro', () => {
 
 describe('herramientas con llave de la plataforma', () => {
   it('cierra lo que genera con IA y deja abiertas las lecturas', () => {
-    expect(usaLlaveDePlataforma('POST', '/api/marketing/estudio')).toBe(true)
-    expect(usaLlaveDePlataforma('GET', '/api/marketing/vectorial')).toBe(true)
+    expect(usaLlaveDePlataforma('GET', '/api/anuncios')).toBe(true)
+    expect(usaLlaveDePlataforma('POST', '/api/pagina')).toBe(true)
+    expect(usaLlaveDePlataforma('POST', '/api/marketing/vectorial')).toBe(false)
+    expect(usaLlaveDePlataforma('POST', '/api/ads-manager')).toBe(false)
     expect(usaLlaveDePlataforma('POST', '/api/contenido-ia')).toBe(true)
     expect(usaLlaveDePlataforma('GET', '/api/contenido-ia')).toBe(false)
     expect(usaLlaveDePlataforma('POST', '/api/leads')).toBe(false)
@@ -60,11 +62,15 @@ describe('herramientas sueltas (extras) y módulo solo Empresas', () => {
     expect(puedeUsarRuta(modulos, '/mercado/avaluo')).toBe(false)
     expect(puedeUsarRuta(['ventas'], '/mercado/acm')).toBe(false)
   })
-  it('clipping, yapping y cerebro de marca son solo del plan Empresas', () => {
+  it('fábricas, radar, viralidad, clipping y yapping son solo del plan Empresas; ADN de Marca es de Leyenda', () => {
     expect(moduloDeRuta('/marketing/clipping')).toBe('empresas')
-    expect(moduloDeRuta('/marketing/recursos')).toBe('empresas')
+    expect(moduloDeRuta('/marketing/recursos')).toBe('marketing')
+    expect(moduloDeRuta('/marketing/carruseles')).toBe('empresas')
+    expect(moduloDeRuta('/marketing/radar')).toBe('empresas')
+    expect(moduloDeRuta('/marketing/respuestas')).toBe('marketing')
     expect(puedeUsarRuta(['ventas', 'marketing'], '/marketing/yapping')).toBe(false)
-    expect(puedeUsarRuta(['ventas', 'marketing'], '/marketing/carruseles')).toBe(true)
+    expect(puedeUsarRuta(['ventas', 'marketing'], '/marketing/carruseles')).toBe(false)
+    expect(puedeUsarRuta(['ventas', 'marketing'], '/marketing/recursos')).toBe(true)
     expect(planQueIncluye('empresas')).toBe('Empresas')
   })
 })

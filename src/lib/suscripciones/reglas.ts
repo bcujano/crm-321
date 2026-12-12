@@ -25,11 +25,15 @@ export const ETIQUETA_MODULO: Record<Modulo, string> = { ventas: 'Ventas', merca
 const RUTAS_MODULO: [Modulo | 'plataforma', string[]][] = [
   ['mercado', ['/mercado', '/cruce', '/noticias', '/inversion', '/api/mercado', '/api/cruce', '/api/index-mercado', '/api/noticias', '/api/inversion', '/api/simulador', '/api/avaluo']],
   ['operacion', ['/properties', '/catalogo-321', '/admin-airbnb', '/obras', '/api/properties', '/api/obras', '/api/admin-airbnb', '/api/catalogo', '/api/roi-units']],
-  // Lo que corre en la PC del estudio (centavos o cero de costo): solo el plan Empresas. Ningún plan de suscripción lo incluye.
-  ['empresas', ['/marketing/clipping', '/marketing/yapping', '/marketing/recursos', '/api/marketing/clipping', '/api/marketing/yapping', '/api/marketing/recursos']],
-  ['marketing', ['/marketing', '/marketing-ia', '/ads-manager', '/api/marketing', '/api/marketing-ia', '/api/ads-manager', '/api/adsboom', '/api/anuncios', '/api/contenido-ia', '/api/post-pro', '/api/landings', '/api/sitio', '/api/pagina']],
+  // Lo que corre en la PC del estudio (costo casi cero): solo el plan Empresas. Ningún plan de suscripción lo incluye.
+  // Fábrica de reels y carruseles (contenido, calendario, estudio, animaciones), Radar de referentes, Medidor de viralidad, Clipping, Yapping y lo que usan.
+  ['empresas', ['/marketing/contenido', '/marketing/animaciones', '/marketing/carruseles', '/marketing/viralidad', '/marketing/radar', '/marketing/clipping', '/marketing/yapping', '/marketing/plan-claude',
+    '/marketing-ia', '/api/marketing-ia', '/api/contenido-ia', '/api/post-pro', '/api/retell',
+    '/api/marketing/estudio', '/api/marketing/laboratorio', '/api/marketing/voz-muestra', '/api/marketing/animaciones', '/api/marketing/guardados', '/api/marketing/radar', '/api/marketing/semaforo', '/api/marketing/medidor-claude',
+    '/api/marketing/clipping', '/api/marketing/yapping', '/api/marketing/entregables']],
+  ['marketing', ['/marketing', '/marketing-ia', '/ads-manager', '/api/meta/cuentas', '/api/marketing', '/api/marketing-ia', '/api/ads-manager', '/api/adsboom', '/api/anuncios', '/api/landings', '/api/sitio', '/api/pagina']],
   ['municipio', ['/municipio', '/api/municipio', '/api/factibilidad']],
-  ['agente', ['/super-agente', '/prospeccion', '/api/prospeccion', '/api/chatwoot', '/api/retell', '/api/supervisor', '/api/comandante', '/api/seguimiento']],
+  ['agente', ['/super-agente', '/prospeccion', '/api/prospeccion', '/api/chatwoot', '/api/supervisor', '/api/comandante', '/api/seguimiento']],
   ['plataforma', ['/panel', '/direccion', '/saas-inmo', '/academy', '/precios', '/api/academy', '/api/direccion', '/api/panel', '/api/reuniones', '/api/precios', '/api/meta', '/api/follow-ups/plantillas', '/api/aprendizaje']],  // las dos últimas leen cuentas y plantillas de WhatsApp/Meta de la plataforma
 ]
 const empiezaEn = (ruta: string, base: string) => ruta === base || ruta.startsWith(base + '/')
@@ -201,15 +205,14 @@ export function errorDelRegistro(d: Partial<DatosRegistro>): string | null {
   return null
 }
 
-/** Herramientas que todavía generan con las llaves de IA de LA PLATAFORMA (no con las de cada empresa). Mientras no se migren a las llaves propias,
- * una empresa cliente no puede dispararlas: «ninguno consume mis recursos» (Byron, 2026-12-10). Las lecturas de contenido y listados siguen abiertas;
- * lo que genera con IA (o publica con la cuenta de Meta de la plataforma) queda cerrado. Migrar cada una y sacarla de aquí es el trabajo de Leyenda. */
+/** Lo que sigue usando recursos de LA PLATAFORMA (su Meta, su catálogo o su sitio) y por eso no se abre a una empresa cliente.
+ * Marketing con IA (vectorial, landings, certificado, anuncios) ya usa las APIs y el Meta de cada empresa (lib/ia-llaves.ts, lib/meta-empresa.ts);
+ * la fábrica de reels y carruseles es del plan Empresas (módulo «empresas»). «Ninguno consume mis recursos» (Byron, 2026-12-10). */
 const LLAVE_PLATAFORMA_TODO: RegExp[] = [
-  /^\/api\/marketing\/(estudio|laboratorio|voz-muestra|animaciones|guardados|vectorial)(\/|$)/,
-  /^\/api\/municipio\/certificado(\/|$)/,
-  /^\/api\/ads-manager(\/|$)/,
+  /^\/api\/anuncios(\/|$)/,        // catálogo de anuncios de la plataforma: lee su cuenta de Meta
+  /^\/api\/(pagina|sitio)(\/|$)/,  // página personal y sitio web de 321
 ]
-const LLAVE_PLATAFORMA_ESCRITURA: RegExp[] = [/^\/api\/contenido-ia(\/|$)/, /^\/api\/landings(\/|$)/]
+const LLAVE_PLATAFORMA_ESCRITURA: RegExp[] = [/^\/api\/contenido-ia(\/|$)/]
 export function usaLlaveDePlataforma(method: string, pathname: string): boolean {
   if (LLAVE_PLATAFORMA_TODO.some((r) => r.test(pathname))) return true
   const m = method.toUpperCase()

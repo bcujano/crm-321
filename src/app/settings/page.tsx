@@ -3,6 +3,8 @@
 import { Database, Webhook, Bell, Shield } from 'lucide-react'
 import Atajos from '@/components/Atajos'
 import LlavesIA from '@/components/LlavesIA'
+import ConexionMeta from '@/components/suscripcion/ConexionMeta'
+import AgenteWhatsApp from '@/components/suscripcion/AgenteWhatsApp'
 
 export default function SettingsPage() {
   return (
@@ -17,6 +19,8 @@ export default function SettingsPage() {
       <Atajos items={[{ href: '/admin', label: 'Equipo y accesos' }, { href: '/registro-reuniones', label: 'Registro de reuniones' }]} />
 
       <LlavesIA />
+      <ConexionMeta />
+      <AgenteWhatsApp />
 
       <div className="space-y-6 max-w-2xl">
         {/* Supabase */}

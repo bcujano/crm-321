@@ -2,10 +2,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { appUrl } from '@/lib/empresa'
-import { confirmarRetornoPaypal } from '@/lib/suscripciones/servidor'
+import { confirmarRetornoExtra, confirmarRetornoPaypal } from '@/lib/suscripciones/servidor'
 
 export async function GET(request: NextRequest) {
   const id = request.nextUrl.searchParams.get('s') || ''
+  const extra = request.nextUrl.searchParams.get('e') || ''
+  if (/^[0-9a-f-]{36}$/i.test(extra)) {
+    const re = await confirmarRetornoExtra(getServiceClient(), extra).catch(() => 'pendiente' as const)
+    return NextResponse.redirect(`${appUrl()}/suscripcion?extra_pago=${re}#herramientas`)
+  }
   let r: 'ok' | 'pendiente' = 'pendiente'
   if (/^[0-9a-f-]{36}$/i.test(id)) r = await confirmarRetornoPaypal(getServiceClient(), id).catch(() => 'pendiente' as const)
   return NextResponse.redirect(`${appUrl()}/login?suscripcion=${r}`)
