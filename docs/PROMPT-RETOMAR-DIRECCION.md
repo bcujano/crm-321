@@ -1,4 +1,6 @@
-# Prompt para retomar Dirección (2026-12-12)
+# Prompt para retomar Dirección (2026-12-12, actualizado 13:15)
+
+Lo más reciente está en la sección «2026-12-12 (13:15) — TRASPASO DE REELS» de `docs/handoff/direccion-general.md`: léela primero. El estudio estaba en pausa por plan hasta las 16:10 hora Ecuador (semanal 80 %).
 
 Pega esto como primer mensaje de una sesión nueva en `C:\dev\crm-321`:
 
@@ -14,7 +16,7 @@ ESTADO AL 2026-12-12
 5. SaaS inmo: nueva sección de la barra lateral (/saas-inmo?vista=resumen|suscriptores|planes + /sistema, /demo, /registro). Producto casi terminado: https://crm.321archlab.com/sistema. La sesión «Sistema de suscripciones» (local_91fed32f-6366-4b09-9abc-6d5956b99ea8) lo lleva.
 6. HeyGen: skill de HyperFrames de las fábricas actualizada (postpro 83649c9: motion, format, captions; sin la telemetría de upstream). Sin aplicar: duo (celular plegable, sirve a comparaciones; falta parámetro skill_extra en motor/estudio_hf2.py y reiniciar el estudio entre trabajos), plantillas de hyperframes-launches, estructura STORYBOARD/SCRIPT. day-in-my-life NO se aplica (lee el historial de Byron).
 7. REELS aiuda. INMO (9, orden de venta en docs/handoff/direccion-general.md §2026-12-11): cola en publicaciones_programadas, plan_orden «aiuda-inmo-2026-12-11/N», orden_cola 100–108. Reglas de Byron: SOLO plan Claude y su PC (parametros.solo_local=true, ejecutor=pc), nada por la nube ni respaldo; la fábrica decide el estilo sola. Cuenta @aiuda.ia (+ soybyroncujano como colaborador). Cierre «Pruébalo gratis» → https://crm.321archlab.com/sistema; WhatsApp solo 593985663057.
-   - Reel 1 «El lead de las 11 pm»: TERMINADO, estado por_aprobar (R-CCZC). Archivo: C:\Users\Byron David\Videos\reels-aiuda-inmo\1-lead-de-las-11pm-FINAL-por-aprobar.mp4 (y en R2: ai-generated-ads/contenido-ia/91342699-279b-4b69-81d4-6f827bd80753/reel.mp4).
+   - Reel 1 «El lead de las 11 pm»: ENTREGADO (Byron, 12-dic). Archivo: C:\Users\Byron David\Videos\reels-aiuda-inmo\1-lead-de-las-11pm-FINAL-por-aprobar.mp4 (y en R2: ai-generated-ads/contenido-ia/91342699-279b-4b69-81d4-6f827bd80753/reel.mp4).
    - Borradores bloqueados que SÍ se generaron (carpeta Videos\reels-aiuda-inmo): reel 2 (Excel vs gerente), reel 3 («luego te llamo»), reel 7 (qué hace cada asesor). No están en el CRM; fueron hechos antes de corregir el WhatsApp del cierre: revisar y, si sirven, cargarlos «por aprobar».
    - Reels 2–9: en pausa (parametros.en_pausa=true). El 2 de la nube (R-RED4) quedó apartado, en «pendiente». No reanudar sin el «dale» de Byron; de a uno y cuando él no use otras sesiones.
    - Causas de los errores (todas corregidas): copié una ficha de otra cuenta (WhatsApp de 321, palabra DIAGNOSTICO, código repetido), intención «captar» exigía palabra clave, y el mensaje «límite del plan alcanzado» era falso (la palabra «quota» en el registro). Corregido: entregables propios (sistema + WhatsApp AiUDA), intención «conversar», llamada «enlace».

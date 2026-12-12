@@ -11,6 +11,23 @@
 ---
 
 
+## 2026-12-12 (13:15) — TRASPASO DE REELS aiuda. INMO para retomar desde otra sesión o cuenta
+
+**Para quien retome (otra sesión, otra cuenta de Claude en la misma PC):** lee esto y `docs/PROMPT-RETOMAR-DIRECCION.md`. No reanudes nada sin el «dale» de Byron.
+
+- **Reel 1 «El lead de las 11 pm»: ENTREGADO** (Byron, 12-dic). Archivo: `C:\Users\Byron David\Videos\reels-aiuda-inmo\1-lead-de-las-11pm-FINAL-por-aprobar.mp4`; copia en R2 `ai-generated-ads/contenido-ia/91342699-279b-4b69-81d4-6f827bd80753/reel.mp4`. Ojo: la fila `aiuda-inmo-2026-12-11/1` de `publicaciones_programadas` figuraba «pendiente» (sin pausa) a las 13:05; comprobar que no se vuelva a producir sola.
+- **Plan de Claude (leído 13:04):** 5 h al 82 % (tope del estudio 60 %), semanal al 80 %. El estudio está en `pausa_plan` hasta **2026-12-12 21:10 UTC (16:10 Ecuador)**. El semanal se reinicia el 14-dic 08:00 UTC. El límite lo comparten todas las sesiones de Byron.
+- **Cola:** reel 2 `pendiente` y reels 3–9 `por_generar`, todos con `parametros.en_pausa=true`, `solo_local=true`, `ejecutor=pc` (plan_orden `aiuda-inmo-2026-12-11/N`, orden_cola 100–108). Nada por nube ni respaldo.
+- **Borradores bloqueados** (carpeta `Videos\reels-aiuda-inmo`): `2-excel-vs-gerente-IA…`, `3-luego-te-llamo…`, `7-que-hace-cada-asesor…`. No están en el CRM; se hicieron antes de corregir el WhatsApp del cierre. **Pendiente:** verlos (cierre debe decir `/sistema` y WhatsApp **593985663057**, nunca 593963970078) y, si sirven, cargarlos «por aprobar».
+- **Orden de retoma (todo sujeto al «dale» de Byron):**
+  1. Tras las 16:10, con `estudio_estado.estudio_local.estado = listo`: **reiniciar el estudio** (una sola sesión, entre trabajos) para tomar `motor/revision.py` (postpro `4e4efb7`); anotarlo aquí.
+  2. Rehacer AUDIOS R-7PEH con oferta de la matriz (decisión #10, «sí»).
+  3. Producir los reels 2–9 **de a uno**, cuando Byron no use otras sesiones; recomendación: esperar al reinicio semanal del 14-dic.
+  4. `duo` para el reel 2: parámetro `skill_extra` en `motor/estudio_hf2.py` + archivos en `motor/hf_skill/extra/duo/` + reinicio del estudio.
+  5. Estilos candidatos (la fábrica decide sola; solo se revisa): reel 1 pov-cuarto-calido / interfaz-nocturna; reel 2 duo-de-pizarra / editorial-interfaces; reels 4 y 5 interfaz-nocturna; reel 6 infografia-papel.
+- **Decisiones abiertas para Byron:** #33 piloto de pauta Kit $25 ($21 en 7 días; recomendación Sí con pausa automática); cuándo arrancar los reels 2–9; aprobar el plan de 30 días con 5 productos (Kit $25, informe del lote $65, iAgente, cargotectura, corretaje). Sin apuro: #15–#21.
+- **Errores ya corregidos (no repetir):** no copiar la ficha de otra cuenta (WhatsApp de 321, palabra DIAGNOSTICO, código repetido); intención «conversar», llamada «enlace»; «límite del plan alcanzado» falso por la palabra «quota» en el registro.
+
 ## 2026-12-12 (tarde) — Reel 1 terminado y la revisión avisa, no bloquea
 
 - **Reel 1 «El lead de las 11 pm»: terminado, `por_aprobar` (R-CCZC).** Causa de los fallos: yo había copiado una ficha de otra cuenta (WhatsApp de 321, palabra DIAGNOSTICO, código repetido) y la intención «captar» exigía palabra clave; el aviso «límite del plan alcanzado» era falso (la palabra «quota» aparecía en el registro). Se corrigió con entregables propios, intención «conversar» y llamada «enlace».
