@@ -7,7 +7,7 @@ import { getAuthHeaders } from '@/lib/auth-context'
 import { ETIQUETA_MODULO, type Modulo } from '@/lib/suscripciones/reglas'
 
 interface Extra { codigo: string; nombre: string; descripcion: string; modulo: string; precio_mensual: number; estado: 'disponible' | 'pendiente' | 'activo' | 'vencido' | 'incluido'; proximo_cobro: string | null; cancelar_al_final: boolean; desde?: string }
-interface Datos { puedeComprar: boolean; motivo: string; formas: string[]; extras: Extra[] }
+interface Datos { puedeComprar: boolean; motivo: string; formas: string[]; extras: Extra[]; cupoReels?: { cupo: number; usados: number; quedan: number } | null }
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 const FORMA: Record<string, string> = { paypal: 'PayPal (cobro automático)', payphone: 'Tarjeta (PayPhone)', transferencia: 'Transferencia' }
 
@@ -46,6 +46,7 @@ export default function ExtrasHerramientas() {
       <p className="mt-1 text-sm text-text-muted">Sin cambiar de plan: activa una herramienta por mes y la dejas cuando quieras. El precio sigue el valor de cada una, de $3 a $35 al mes.</p>
       {pagoPaypal === 'ok' && <p className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">Listo: PayPal confirmó tu herramienta y ya está activa. Se cobra sola cada mes.</p>}
       {pagoPaypal === 'pendiente' && <p className="mt-3 rounded-lg border border-border bg-surface-alt px-4 py-2 text-sm text-text-muted">PayPal todavía no confirma el pago. En unos minutos la herramienta se activa sola; si no, vuelve a intentarlo.</p>}
+      {d.cupoReels && <p className="mt-3 rounded-lg border border-border bg-surface-alt px-4 py-2 text-sm text-text">Reels en la nube este mes: <b>{d.cupoReels.usados}</b> de <b>{d.cupoReels.cupo}</b> · te quedan <b>{d.cupoReels.quedan}</b>. Si necesitas más, activa el paquete de reels extra aquí abajo.</p>}
       {!d.puedeComprar && <p className="mt-3 rounded-lg border border-border bg-surface-alt px-4 py-2 text-sm text-text-muted">{d.motivo}</p>}
       {d.puedeComprar && d.formas.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-2 text-sm">{d.formas.map((f) => <button key={f} onClick={() => setForma(f)} className={`btn ${forma === f ? 'btn-primario' : 'btn-borde'}`}>{FORMA[f] || f}</button>)}</div>

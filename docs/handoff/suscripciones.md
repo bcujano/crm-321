@@ -2,6 +2,72 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## ▶ TRASPASO COMPLETO (2026-12-13) — leer esto primero si retomas desde otra cuenta
+
+**Qué es esto:** la línea de negocio «aiuda. INMO» = el CRM vendido como suscripción (planes Free / Básico $19,90 / Pro $59,90 / Leyenda $249,90 / Empresas a medida desde $2.500 + $150/mes).
+Sesión de origen: «Sistema de suscripciones» [888917], worktree `C:\dev\crm-321\.claude\worktrees\suscripciones`, rama `worktree-suscripciones` (todo se sube a `main`; Vercel despliega solo).
+Byron habla solo con dirección: la sesión **DIRECTOR EJECUTIVO** es `local_9f45e1a6-33ad-4dca-860a-4420b839101c` (regla 12 de CLAUDE.md). Aquí Byron escribió directo; sigue el estilo corto, visual, en español, una pregunta al final.
+
+### Estado de las migraciones SQL (las pega Byron en Supabase; nunca se corren solas)
+| N.º | Archivo | Estado |
+|---|---|---|
+| 127 | atribución de anuncios en `empresas` | pegado |
+| 128 | límites de planes y extras por herramienta | pegado |
+| 129 | PayPal en herramientas sueltas | pegado |
+| 130 | Meta propia (`empresa_meta`) y `empresa_whatsapp` | pegado |
+| 131 | abre Leyenda a la venta y reescribe lo que incluye cada plan | pegado (confirmar en Dirección → Planes que Leyenda ya no dice «muy pronto») |
+| 132 | agente de redes como adicional ($35) | pegado |
+| 133 | iAgente de WhatsApp incluido en Leyenda (estado `solicitada`) + lista de planes | pegado |
+| 134 | `134_reels_escalera_aiuda_inmo.sql` es de OTRA sesión («kit reels»); ya corrido por Byron | no tocar |
+| 135 | cupo mensual de reels en la nube (`planes_saas.cupo_reels_mes`) | pegado |
+| **136** | **Leyenda a 10 reels/mes + paquete `REELS_EXTRA_10` (sin publicar, precio de relleno $20)** | **PENDIENTE de pegar** |
+Para crear una nueva: `node scripts/nuevo-sql.mjs nombre_corto` y subirla a `main` enseguida (los números chocan entre sesiones; el 134 ya chocó una vez).
+
+### Decisiones de Byron vigentes (no reabrir)
+- Planes por módulos: Free (1 usuario, 5 leads), Básico (2 usuarios, Ventas), Pro (10 usuarios, +Mercado +Operación), Leyenda (25 usuarios, +Marketing +Municipio +Super Agente +iAgente WhatsApp), Empresas (sistema propio, todo en su PC, sin tope).
+- Todos usan SUS APIs de IA y SU Meta; nada consume las del dueño. Marca de cara al usuario: «aiuda. INMO» (321 diseñó, aiuda. desarrolló).
+- **Herramientas sueltas** (Básico/Pro/Leyenda): de $3 a $35/mes, pago con PayPal (cobro automático), PayPhone o transferencia. Todas las herramientas se VEN (con candado y modo demo); no se ocultan.
+- **iAgente de WhatsApp:** incluido en Leyenda y Empresas, lo instalamos a mano en 2–3 días sobre la Meta y herramientas del dueño (con bandeja de conversaciones; NUNCA nombrar «Chatwoot»). Free/Básico/Pro NO lo tienen. «WhatsApp con tu propia Meta» = Próximamente.
+- **Agente de redes:** incluido solo en Empresas; Leyenda lo compra como adicional ($35). Free/Básico/Pro lo ven pero no lo compran. Sin Tech Provider por ahora.
+- **Reels:** fábrica local (en la PC del cliente) solo Empresas. Leyenda = reels en la nube con SUS APIs, **10 al mes**; más = paquete extra que se compra dentro del sistema (el precio lo fija Byron tras medir costo). Higgsfield solo Empresas.
+- Menú Marketing → **Reels** (Motion graphics / Higgsfield) copiando Tech Montes (`bcujano/montestechec`).
+- Academy visible para todos pero bloqueada (plan Empresas). Panel de control, Decisiones y Lista de precios siguen ocultos a clientes (mezclarían datos de 321).
+- «ADN de Marca» (antes «Líneas y ofertas/Cerebro de marca») = panel de configuración de la marca: pestañas «Mi marca» y «Líneas y ofertas».
+- Nada va a clientes ni a Meta sin el «dale» de Byron. Campañas siempre en PAUSA.
+
+### Dónde está cada cosa
+- **Planes/reglas:** `src/lib/suscripciones/` → `reglas.ts` (módulos por ruta: `RUTAS_MODULO`, módulo `empresas`, extras `ruta:`, demo), `servidor.ts` (planes, pago, extras, WhatsApp), `cuenta.ts`, `demo.ts` (siembra de la empresa demo, incluye 25 reels reales con `parametros.galeria='visitante'`), `cupo-reels.ts`, `ahorro.ts` (sueldos: SBU 2026 $482 + IESS 11,15 % + décimos + vacaciones = $636,16/puesto; puestos 2/6/12/15), **`catalogo-items.ts` (69 ítems: fuente de «Todo lo que incluye cada plan» y del panel de asignación)**.
+- **Landing `/sistema`:** `src/components/sistema/` (`LandingSistema`, `SistemaCompleto`, `AhorroSueldos`, `TodoIncluido`, `GaleriaReels`, `ClientesBanner`, `Pantallas`, `Comparativa`, `FormularioEmpresas`). Capturas en `public/sistema/*.webp` (publicidad y radar ya limpiadas; **siguen mostrando el menú viejo «Líneas y ofertas» y estados vacíos: recapturar tras «Armar demo»**).
+- **Clientes/logos del banner:** `public/prueba-social/` (LEEME.txt) + `src/data/prueba-social.json` → `clientes` con `autorizado:true`; se ve con 3 o más. Falta que Byron pase nombres y logos autorizados.
+- **Registro/demo:** `src/app/registro/page.tsx` (al registrarse cierra la sesión de visitante y entra con el perfil nuevo), `src/app/api/publico/demo`. «Armar demo» está en Dirección → Planes.
+- **Meta propia por empresa:** `src/lib/meta-empresa.ts`, `meta-cuentas.ts` (acepta `cred`), rutas `ads-manager`, `adsboom/metricas`, `marketing/resultados`, `meta/cuentas`; pantalla `ConexionMeta` en Configuración.
+- **APIs de IA por empresa:** `src/lib/ia-llaves.ts` (`llavesDe`, `chatIA({empresaId})`), pantalla `LlavesIA`.
+- **Motor (otro repo):** `C:\dev\postpro-321` (GitHub `bcujano/postpro-321`, Railway despliega al subir a `main`). Mi worktree: `C:\dev\postpro-321\.claude\worktrees\llaves-por-trabajo` (rama `llaves-por-trabajo`, ya en `main`). Archivos nuevos: `motor/llaves.py`, `motor/pieza_aislada.py`, `motor/prueba_llaves.py` y cambios en `motor/motor.py` (`_procesar_una`, `_correr_de_empresa`, guardas). Prueba: `python -m motor.prueba_llaves`.
+- **Panel de asignación (artefacto):** https://claude.ai/artifact/9oHy6NGmxEmudjjxNXVjsg — Byron elige nivel por ítem y pulsa «Copiar mis asignaciones»; hay que aplicar su JSON en `catalogo-items.ts` (`rec`) y regenerar la lista de planes (ver abajo). Datos: `node --experimental-strip-types --no-warnings -e "import('./src/lib/suscripciones/catalogo-items.ts')..."` (así se generaron `sql/131` y `sql/133`).
+- Docs: `docs/53-publicidad-aiuda-inmo.md`, `docs/54-meta-ads-guia-aiuda-inmo.md` (guía de Meta Ads), `docs/52-seguimientos-en-suscripciones.md`, `docs/48-suscripciones.md`.
+
+### Pendiente, en orden de ataque
+1. **Pegar sql 136** y, tras medir un reel, fijar el precio real: `update public.extras_saas set precio_mensual = <precio>, publicado = true where codigo = 'REELS_EXTRA_10';`.
+2. **Reel de prueba en la nube con una cuenta Leyenda real** (crear empresa Leyenda de prueba, conectar sus APIs, pedir un reel): medir minutos de cómputo (GitHub Actions/Railway) y MB guardados; confirmar que el hijo aislado funciona de punta a punta (nunca se probó con una empresa real; solo con simulacros). Después **abrir** a Leyenda: mover de `empresas` a `marketing` en `RUTAS_MODULO` las rutas de reels (`/marketing/animaciones`, `/marketing/contenido`, `/api/contenido-ia` y las APIs del estudio que haga falta), revisar que ninguna use R2/GitHub/Drive de la plataforma sin tope, quitar `pronto` de `f_reels`, `f_carruseles`, `f_calendario` en el catálogo y regenerar `sql` de planes.
+3. **Higgsfield (solo Empresas):** portar de `bcujano/montestechec`: `src/app/marketing/higgsfield/*` (page 45 KB, FeedHiggsfield, PanelEstilos), `src/app/api/marketing/reels-higgsfield/route.ts`, `src/lib/marketing/higgsfield-reel.ts`, `motor/motor/reel_higgsfield.py`, y guardar la sesión de Higgsfield en el sistema (`sql/018` y `api/estudio/higgsfield-sesion` allá). Hoy `/marketing/higgsfield` es una página reservada con aviso «próximamente».
+4. **Borrar videos de la nube a los 30 días** (solo queda la ficha) para bajar el almacenamiento; no construido.
+5. **WhatsApp con tu propia Meta (autoservicio):** faltan webhook por empresa (cada cliente crea su app de Meta y apunta al CRM), envío con su token, cerebro del agente nativo (hoy corre en n8n/Chatwoot con datos de 321), plantillas de Meta, bandeja y asistente de instalación.
+6. **Instalación a mano:** el flujo avisa a Dirección (notificación) cuando una empresa pide el iAgente (`empresa_whatsapp`) o activa el agente de redes; el equipo lo instala. No hay checklist de instalación escrito aún.
+7. Recapturar las pantallas del demo (menú «ADN de Marca», con datos) y re-subir `public/sistema/*.webp`.
+8. Banner de clientes y testimonios: pedir a Byron nombres/logos/permisos.
+9. Mostrar Panel/Decisiones/Lista de precios como bloqueados (requiere pantallas de ejemplo sin datos de 321).
+10. Lanzamiento de publicidad: campaña PAUSADA de Meta (reels 5, 6, 7, 1; ~$10/día × 7); Byron aún NO conectó Meta en Higgsfield; los reels 3–9 de la cola están en pausa (DIRECTOR EJECUTIVO). Ver `docs/53` y `docs/54`.
+11. Abiertos de antes: prueba de PayPal en sandbox, revisión legal (`docs/legal/borrador-contrato-saas.md`), facturación/IVA, respaldo de Supabase (Pro), probar con datos reales la galería de reels en el demo y el registro desde el demo (ambos solo verificados con tsc).
+
+### Trampas conocidas (ahórrate el tropiezo)
+- Para ver la web en local: crear un `.env.local` FALSO en el worktree (`NEXT_PUBLIC_SUPABASE_URL=https://dummy.supabase.co`, anon y service `dummy`) y **borrarlo al terminar**; nunca leer ni copiar el `.env.local` de la carpeta principal (el clasificador lo bloquea). Producción se toca solo desde `main`.
+- `node scripts/revisar-repo.mjs` falla en la consola de Windows (`<< was unexpected`); corre en CI. Revisa a mano que no haya números de SQL repetidos.
+- Siempre antes de subir: `npx tsc --noEmit`, `npx vitest run`, `NEXT_PUBLIC_SUPABASE_URL=… npx next build` y `git pull --rebase origin main`. Nunca `git reset --hard`, `push --force`, `git clean` ni `git stash` sin etiqueta.
+- El catálogo de ítems es TypeScript: para generar SQL desde él usa `node --experimental-strip-types --no-warnings` (Node 26 aquí).
+- Los cobros de herramientas con PayPal usan `custom_id = x:<id de empresa_extras>`; los planes usan el id de la suscripción.
+- La guardia `usaLlaveDePlataforma` (reglas.ts) ya solo cierra `/api/anuncios`, `/api/pagina`, `/api/sitio` y escrituras de `/api/contenido-ia`; el resto de marketing usa las APIs y la Meta de cada empresa.
+- Commits con `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+
 ## 2026-12-13 (2) — Llaves por trabajo en el motor, cupo mensual de reels y Academy a la vista
 **Autorizado por Byron:** tocar `postpro-321` para que una pieza de una empresa cliente se haga en la nube con SUS APIs.
 **Motor (postpro-321, rama `llaves-por-trabajo` → main):** `motor/llaves.py` (pide al CRM las APIs de la empresa en cada trabajo y arma un entorno SIN llaves de IA, Higgsfield ni tokens de la plataforma), `motor/pieza_aislada.py`

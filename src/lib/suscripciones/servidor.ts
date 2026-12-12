@@ -545,6 +545,8 @@ export async function registroDeSoporte(empresaId: string, limite = 100) {
 
 // ── Extras por herramienta (Básico y Pro activan herramientas sueltas, de $3 a $35 al mes según su valor) ──────────────────────────────
 
+/** Herramientas sueltas que solo compra una empresa con Leyenda (se ven en todos los planes, para dar ganas). */
+const SOLO_LEYENDA = new Set(['AGENTE_REDES', 'REELS_EXTRA_10'])
 export interface ExtraVista { codigo: string; nombre: string; descripcion: string; modulo: string; precio_mensual: number; estado: 'disponible' | 'pendiente' | 'activo' | 'vencido' | 'incluido'; proximo_cobro: string | null; cancelar_al_final: boolean; /** Si no se puede activar desde este plan, desde cuál. Se ve igual, para dar ganas. */ desde?: string }
 
 /** Las herramientas sueltas que puede activar una empresa: solo planes de pago que no incluyen todo (Básico y Pro). */
@@ -559,7 +561,7 @@ export async function extrasDe(empresaId: string): Promise<{ puedeComprar: boole
   const extras: ExtraVista[] = (cat || []).map((e) => {
     const m = porCodigo.get(e.codigo as string)
     const estado: ExtraVista['estado'] = modulosPlan.includes(e.modulo as string) ? 'incluido' : m ? (m.estado as ExtraVista['estado']) : 'disponible'
-    return { codigo: e.codigo as string, nombre: e.nombre as string, descripcion: e.descripcion as string, modulo: e.modulo as string, precio_mensual: Number(e.precio_mensual), estado, proximo_cobro: (m?.proximo_cobro as string | null) ?? null, cancelar_al_final: !!m?.cancelar_al_final, ...(e.codigo === 'AGENTE_REDES' && plan?.codigo !== 'LEYENDA' && estado === 'disponible' ? { desde: 'Leyenda' } : {}) }
+    return { codigo: e.codigo as string, nombre: e.nombre as string, descripcion: e.descripcion as string, modulo: e.modulo as string, precio_mensual: Number(e.precio_mensual), estado, proximo_cobro: (m?.proximo_cobro as string | null) ?? null, cancelar_al_final: !!m?.cancelar_al_final, ...(SOLO_LEYENDA.has(e.codigo as string) && plan?.codigo !== 'LEYENDA' && estado === 'disponible' ? { desde: 'Leyenda' } : {}) }
   })
   const esDePago = !!plan && !!s?.[0] && Number(s[0].precio) > 0 && s[0].estado !== 'pendiente'
   const puedeComprar = esDePago && (plan!.codigo === 'BASICO' || plan!.codigo === 'PRO' || plan!.codigo === 'LEYENDA')

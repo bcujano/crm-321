@@ -2,13 +2,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { comprarExtra, extrasDe, quitarExtra } from '@/lib/suscripciones/servidor'
+import { cupoDe } from '@/lib/suscripciones/cupo-reels'
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   const empresaId = auth.agent.empresa_id
   if (!empresaId) return NextResponse.json({ puedeComprar: false, motivo: '', formas: [], extras: [] })
-  try { return NextResponse.json(await extrasDe(empresaId)) } catch (e) {
+  try {
+    const info = await extrasDe(empresaId)
+    const c = await cupoDe(empresaId).catch(() => null)   // el cupo mensual de reels en la nube (solo Leyenda tiene)
+    return NextResponse.json({ ...info, cupoReels: c && c.cupo ? c : null })
+  } catch (e) {
     console.error('[suscripcion/extras] GET', e)
     return NextResponse.json({ puedeComprar: false, motivo: '', formas: [], extras: [] })
   }
