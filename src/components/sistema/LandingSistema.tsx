@@ -13,6 +13,8 @@ import Comparativa from './Comparativa'
 import AhorroSueldos from './AhorroSueldos'
 import GaleriaReels from './GaleriaReels'
 import ClientesBanner from './ClientesBanner'
+import SistemaCompleto from './SistemaCompleto'
+import TodoIncluido from './TodoIncluido'
 import Pantallas, { Marco, type Escena } from './Pantallas'
 import FormularioEmpresas, { abrirFormularioEmpresas } from './FormularioEmpresas'
 import PlanesLanding from '@/components/suscripcion/PlanesLanding'
@@ -20,8 +22,8 @@ import TemaToggle from '@/components/TemaToggle'
 import MarcaInmo from '@/components/MarcaInmo'
 import { EMPRESA } from '@/lib/empresa'
 
-const SECCIONES = [['problemas', 'Problemas'], ['ahorro', 'Ahorro'], ['marketing', 'Marketing'], ['solo', 'Solo aquí'], ['hecho', 'Quiénes somos'], ['planes', 'Planes'], ['preguntas', 'Preguntas']] as const
-const PALABRAS = ['contesta.', 'sigue.', 'cierra.']
+const SECCIONES = [['gestion', 'Sistema'], ['ahorro', 'Ahorro'], ['problemas', 'Problemas'], ['marketing', 'Marketing'], ['solo', 'Solo aquí'], ['hecho', 'Quiénes somos'], ['planes', 'Planes'], ['preguntas', 'Preguntas']] as const
+const PALABRAS = ['delega.', 'gestiona.', 'crece.']
 const PALABRAS_CIERRE = ['empieza.']
 const CINTA = ['Contesta en segundos', 'Seguimiento sin olvidos', 'Super Agente', 'Gerentes de IA', 'Municipio de Quito', 'Agente de redes', 'Anuncios de Meta', 'Embudo de ventas', 'Avalúos y ACM', 'Obras', 'ADN de marca']
 
@@ -31,12 +33,12 @@ const ESCENAS: Escena[] = [
   { id: 'e3', img: 'acm', color: '#34d399', plan: 'Pro', dolor: 'No sabes cuánto vale de verdad una propiedad', solucion: 'Estudio de mercado y avalúos', detalle: 'Comparables, fuentes y fechas para sustentar el precio frente a tu cliente, en lugar de «a ojo».' },
   { id: 'e4', img: 'predio', color: '#60a5fa', plan: 'Leyenda', dolor: 'Cada lote es una incógnita antes de comprar o captar', solucion: 'Consulta de predio de Quito', detalle: 'Qué se puede hacer en el lote, con los datos abiertos del Municipio de Quito, dentro de tu CRM.' },
   { id: 'e5', img: 'contenido', color: '#f472b6', plan: 'Leyenda', dolor: 'Publicar contenido todos los días te consume el tiempo', solucion: 'Marca, diseño y contenido con IA', detalle: 'Tu ADN de marca alimenta guiones, diseños y anuncios con tu tono y tus propiedades; tú solo apruebas. Los reels y carruseles en video salen de la fábrica local (plan Empresas).' },
-  { id: 'e6', img: 'respuestas', color: '#ff8a45', plan: 'Leyenda', dolor: 'Contestar comentarios y mensajes en redes a mano', solucion: 'Agente de redes con IA', detalle: 'Responde con la voz de tu marca y entrega al cliente interesado a tu equipo. Hace lo que hoy haces con ManyChat, pero conversa; solo pagas lo que gasten tus APIs.' },
+  { id: 'e6', img: 'respuestas', color: '#ff8a45', plan: 'Empresas', dolor: 'Contestar comentarios y mensajes en redes a mano', solucion: 'Agente de redes con IA', detalle: 'Responde con la voz de tu marca y entrega al cliente interesado a tu equipo. Hace lo que hoy haces con ManyChat, pero conversa; solo pagas lo que gasten tus APIs.' },
   { id: 'e7', img: 'publicidad', color: '#a78bfa', plan: 'Leyenda', dolor: 'Pagas anuncios sin saber cuál funciona', solucion: 'Publicidad de Meta en el sistema', detalle: 'Crea, mide y apaga anuncios desde el CRM con tu propio acceso a Meta, y ve el costo por lead real.' },
   { id: 'e8', img: 'obras', color: '#2dd4bf', plan: 'Pro', dolor: 'Tus obras y administraciones viven en papel y WhatsApp', solucion: 'Obras y operación al día', detalle: 'Avance, presupuesto y pagos de cada obra, con un gerente que te avisa antes de que se desvíe.' },
 ]
 const MARKETING = [
-  { img: 'respuestas', c: '#ff8a45', plan: 'Leyenda', t: 'Agente de redes con IA', x: 'Responde comentarios y mensajes con la voz de tu marca y pasa los interesados a tu equipo. Lo que hoy haces con ManyChat, pero con IA que conversa; se instala con tu Meta y solo pagas el uso de tus APIs.' },
+  { img: 'respuestas', c: '#ff8a45', plan: 'Empresas', t: 'Agente de redes con IA', x: 'Responde comentarios y mensajes con la voz de tu marca y pasa los interesados a tu equipo. Lo que hoy haces con ManyChat, pero con IA que conversa; se instala con tu Meta y solo pagas el uso de tus APIs.' },
   { img: 'publicidad', c: '#a78bfa', plan: 'Leyenda', t: 'Gerente de publicidad en Meta', x: 'Crea con IA, mide el costo por lead y apaga lo que no rinde, conectado a tu propia cuenta de Meta. Cada campaña te dice qué decisión tomar.' },
   { img: 'contenido', c: '#f472b6', plan: 'Leyenda', t: 'ADN de marca, diseño y landings', x: 'Cuentas una vez quién eres, qué vendes y cómo hablas, y todo lo demás lo usa: diseño vectorial, landings, anuncios y respuestas con tu tono, no con uno genérico.' },
   { img: 'carruseles', c: '#fbbf24', plan: 'Empresas', t: 'Fábrica de reels y carruseles (en tu PC)', x: 'Reels con guion y voz, carruseles que se guardan y se comparten, imágenes con Higgsfield y calendario automático. Corren en tu PC: costo casi cero.' },
@@ -141,7 +143,7 @@ export default function LandingSistema() {
     if (lenisRef.current) lenisRef.current.scrollTo(`#${id}`, { offset: -90, duration: 1.2 })
     else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
-  const palabrasH1 = 'Cada lead que no contestas hoy se lo lleva tu competencia.'.split(' ')
+  const palabrasH1 = 'Deja de hacerlo todo tú mismo: la IA lo hace por ti.'.split(' ')
 
   return (
     <div ref={raiz} className="relative min-h-screen bg-surface-alt text-text">
@@ -168,10 +170,10 @@ export default function LandingSistema() {
           <Enjambre palabras={PALABRAS} className="h-[150px] w-full sm:h-[260px]" />
           <div className="mt-2 text-center">
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />Hecho por inmobiliarios, para inmobiliarios</p>
-            <h1 data-h1 className="mx-auto mt-5 max-w-4xl font-display text-4xl leading-[1.05] text-text sm:text-6xl" aria-label="Cada lead que no contestas hoy se lo lleva tu competencia.">
-              {palabrasH1.map((w, i) => <span key={i} className="inline-block overflow-hidden align-bottom"><span className={`inline-block pr-[0.25em] ${/^(competencia|lead)/.test(w) ? 'italic text-accent' : ''}`}>{w}</span></span>)}
+            <h1 data-h1 className="mx-auto mt-5 max-w-4xl font-display text-4xl leading-[1.05] text-text sm:text-6xl" aria-label="Deja de hacerlo todo tú mismo: la IA lo hace por ti.">
+              {palabrasH1.map((w, i) => <span key={i} className="inline-block overflow-hidden align-bottom"><span className={`inline-block pr-[0.25em] ${/^(IA|ti\.)/.test(w) ? 'italic text-accent' : ''}`}>{w}</span></span>)}
             </h1>
-            <p data-rev className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-text-muted">aiuda. INMO contesta, califica y da seguimiento a cada lead las 24 horas con gerentes de IA, y trabaja tu mercado, tu marketing y tus obras. Todo por menos de lo que cuesta un solo sueldo.</p>
+            <p data-rev className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-text-muted">aiuda. INMO no es solo un CRM: es el sistema de gestión completo de tu inmobiliaria. Gerentes de IA llevan tus leads, tu mercado, tus obras y tu marketing, y te reportan por WhatsApp en segundos, por menos de lo que cuesta un solo sueldo.</p>
             <div data-rev className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href="/registro?plan=FREE" className="btn btn-primario !min-h-12 !rounded-full !px-7 !text-base">Crear mi demo gratis <ArrowRight size={16} /></Link>
               <Link href="/demo" className="btn btn-borde !min-h-12 !rounded-full !px-7 !text-base"><Play size={15} /> Explorar el sistema en vivo</Link>
@@ -185,7 +187,7 @@ export default function LandingSistema() {
           <p className="mt-4 text-center text-xs text-text-muted">Pantalla real del sistema con datos de ejemplo.</p>
         </div>
         <ul data-rev className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-2 px-5 text-xs">
-          {['Responde y da seguimiento 24/7', 'Gerentes de IA en cada área', 'Datos del Municipio de Quito', 'Agente de redes con IA', 'Tus datos, tuyos y exportables'].map((c) => <li key={c} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-text-muted"><Check size={12} className="text-accent" />{c}</li>)}
+          {['Responde y da seguimiento 24/7', 'Gerentes de IA en cada área', 'Datos del Municipio de Quito', 'Reportes por WhatsApp', 'Tus datos, tuyos y exportables'].map((c) => <li key={c} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-text-muted"><Check size={12} className="text-accent" />{c}</li>)}
         </ul>
       </section>
 
@@ -198,16 +200,22 @@ export default function LandingSistema() {
 
       <ClientesBanner />
 
-      {/* Dolores → soluciones, con capturas reales */}
-      <section id="problemas" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
-        <Titulo ojo="Lo que te frena hoy" sub="Cada dolor tiene su solución dentro del mismo sistema. Mira cómo se ve de verdad.">Si esto te pasa, <Acento>ya lo resolvimos</Acento></Titulo>
-        <div data-rev className="mt-12"><Pantallas escenas={ESCENAS} /></div>
+      {/* El sistema completo: el CRM es una herramienta; reportes por WhatsApp */}
+      <section id="gestion" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <Titulo ojo="Un sistema de gestión, no un CRM más" sub="Lo que otros venden por separado (CRM, análisis de mercado, obras, marketing, datos del municipio y un asistente) aquí vive en un solo lugar, conectado.">Tu inmobiliaria entera, <Acento>en un solo sistema</Acento></Titulo>
+        <div className="mt-12"><SistemaCompleto /></div>
       </section>
 
       {/* Cuántos sueldos te ahorras */}
       <section id="ahorro" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
-        <Titulo ojo="Tu nómina, en serio" sub="Cada gerente de IA hace el trabajo de un puesto que otra empresa tendría que contratar. Esta es la cuenta, nivel por nivel.">Cuenta los <Acento>sueldos</Acento> que dejas de pagar</Titulo>
+        <Titulo ojo="Lo que te ahorras de verdad" sub="Cada gerente de IA hace el trabajo de un puesto que otra empresa tendría que contratar. Esta es la cuenta, nivel por nivel.">Cuenta los <Acento>sueldos</Acento> que dejas de pagar</Titulo>
         <div className="mt-12"><AhorroSueldos /></div>
+      </section>
+
+      {/* Dolores → soluciones, con capturas reales */}
+      <section id="problemas" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <Titulo ojo="Lo que te frena hoy" sub="Cada dolor tiene su solución dentro del mismo sistema. Mira cómo se ve de verdad.">Si esto te pasa, <Acento>ya lo resolvimos</Acento></Titulo>
+        <div data-rev className="mt-12"><Pantallas escenas={ESCENAS} /></div>
       </section>
 
       {/* Marketing con IA */}
@@ -228,7 +236,7 @@ export default function LandingSistema() {
             ))}
           </div>
           <div data-rev className="mt-8 grid gap-3 sm:grid-cols-3">
-            {[['Con tus APIs', 'Conectas tu OpenAI, Google, Anthropic o ElevenLabs y pagas solo lo que uses, directo al proveedor. Nada pasa por nuestras cuentas.'], ['Leyenda: en la nube', 'Agente de redes, publicidad, diseño y landings funcionan en la nube con tus APIs, sin instalar nada.'], ['Empresas: en tu PC', 'Fábrica de reels y carruseles, clipping, yapping, Academy y cursos corren en local: costo casi cero.']].map(([t, x], i) => (
+            {[['Con tus APIs', 'Conectas tu OpenAI, Google, Anthropic o ElevenLabs y pagas solo lo que uses, directo al proveedor. Nada pasa por nuestras cuentas.'], ['Leyenda: en la nube', 'Publicidad en Meta, diseño vectorial, landings y ADN de marca funcionan en la nube con tus APIs y tu propia cuenta de Meta.'], ['Empresas: en tu PC', 'Fábrica de reels y carruseles, agente de redes, clipping, yapping, Academy y cursos corren en local: costo casi cero.']].map(([t, x], i) => (
               <div key={t} className="rounded-2xl border border-border bg-surface-alt p-4"><p className="text-xs font-semibold uppercase tracking-wider" style={{ color: ['#34d399', '#ff8a45', '#ff6a1a'][i] }}>{t}</p><p className="mt-1.5 text-sm text-text-muted">{x}</p></div>
             ))}
           </div>
@@ -277,6 +285,8 @@ export default function LandingSistema() {
         <div className="relative mx-auto max-w-6xl px-5">
           <Titulo ojo="Planes" sub="Empieza gratis y sube cuando lo necesites. Si solo te falta una herramienta, actívala suelta por mes: de $3 a $35 según su valor.">Elige hasta dónde <Acento>quieres llegar</Acento></Titulo>
           <div className="mt-12"><PlanesLanding /></div>
+          <div id="incluye" className="mt-20 scroll-mt-24"><Titulo ojo="El detalle, plan por plan" sub="Cada herramienta con lo que hace y para qué te sirve. Elige un plan y míralo todo.">Todo lo que <Acento>incluye</Acento> cada plan</Titulo></div>
+          <div className="mt-10"><TodoIncluido /></div>
           <div className="mt-16"><Titulo ojo="Suscripción o sistema propio" sub="Si prefieres tu propia instalación, con tu marca y todo corriendo en tu PC, esto es lo que cambia.">Lo que suma <Acento>tener el sistema propio</Acento></Titulo><div className="mt-8"><Comparativa /></div>
             <div data-rev className="mt-6 text-center"><button onClick={abrirFormularioEmpresas} className="btn btn-primario !rounded-full !px-8">Hablar con el equipo sobre Empresas</button></div></div>
         </div>

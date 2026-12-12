@@ -1,0 +1,10 @@
+EMPRESAS CLIENTES Y SUS LOGOS (banner de la landing /sistema)
+
+Deja aquí el logo de cada empresa que ya contrató el sistema y que te autorizó a mostrarlo:
+  - Un archivo por empresa: PNG con fondo transparente (o SVG), lo más horizontal posible.
+  - El nombre del archivo es el de la empresa, sin espacios: inmobiliaria-sol.png
+  - Si no hay logo, basta con el nombre: dime «Empresa X» y se muestra el nombre en letras.
+
+Después le dices a Claude: «agrega estas empresas al banner» y las pone en src/data/prueba-social.json (campo "clientes").
+Solo se muestran las que tienen "autorizado": true. El banner aparece cuando hay 3 o más.
+Los testimonios (nombre, cargo, empresa, frase y foto) también se guardan aquí, con su permiso por escrito.

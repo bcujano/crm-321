@@ -9,6 +9,9 @@ import { EMPRESA } from '@/lib/empresa'
 import { abrirFormularioEmpresas } from '@/components/sistema/FormularioEmpresas'
 import { ETIQUETA_MODULO, MODULOS, type Modulo } from '@/lib/suscripciones/reglas'
 
+/** En la tarjeta solo el nombre de cada herramienta (antes de los dos puntos); el detalle está en «Todo lo que incluye». */
+const corto = (c: string) => (c.includes(': ') ? c.split(': ')[0] : c)
+const TOPE_LISTA = 9
 interface Plan { codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; ahorro_anual: number; cuota_inicial: number; usuarios_max: number | null; leads_max: number | null; modulos: Modulo[]; proximamente: boolean; es_demo: boolean; a_medida?: boolean }
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
@@ -53,8 +56,9 @@ export default function PlanesLanding() {
               <p className="mt-5 text-4xl font-bold tracking-tight text-text">{p.precio_mensual === 0 ? 'Gratis' : usd(valor)}{p.precio_mensual > 0 && <span className="text-sm font-normal text-text-muted"> / {anual ? 'año' : 'mes'}</span>}</p>
               <p className="mt-1 min-h-5 text-xs text-text-muted">{p.precio_mensual === 0 ? 'Sin tarjeta, sin vencimiento' : anual ? `Ahorras ${usd(p.ahorro_anual)} frente a pagar cada mes` : p.precio_anual ? `o ${usd(p.precio_anual)} al año` : ''}</p>
               <ul className="mt-5 flex-1 space-y-2.5 text-sm text-text">
-                {p.caracteristicas.map((c) => <li key={c} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-accent" />{c}</li>)}
+                {p.caracteristicas.slice(0, TOPE_LISTA).map((c) => <li key={c} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-accent" />{corto(c)}</li>)}
               </ul>
+              {p.caracteristicas.length > TOPE_LISTA && <a href="#incluye" className="mt-3 inline-block text-xs font-medium text-accent hover:underline">y {p.caracteristicas.length - TOPE_LISTA} más · ver todo lo que incluye →</a>}
               {p.proximamente
                 ? <a href={`https://wa.me/${EMPRESA.whatsapp}?text=${encodeURIComponent('Hola, quiero entrar a la lista de espera del plan Leyenda')}`} className="btn btn-borde mt-6">Entrar a la lista de espera</a>
                 : <Link href={`/registro?plan=${encodeURIComponent(p.codigo)}&periodo=${anual ? 'anual' : 'mensual'}`} className={`btn mt-6 ${destacado || p.es_demo ? 'btn-primario' : 'btn-borde'}`}>{p.es_demo ? 'Crear mi demo gratis' : 'Elegir este plan'}</Link>}
@@ -72,7 +76,7 @@ export default function PlanesLanding() {
               <p className="eyebrow">Sistema propio a la medida</p>
               <h3 className="mt-1 font-display text-3xl text-text">{medida.nombre}</h3>
               <p className="mt-2 text-text-muted">{medida.descripcion}</p>
-              <ul className="mt-4 grid gap-2 text-sm text-text sm:grid-cols-2">{medida.caracteristicas.map((c) => <li key={c} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-accent" />{c}</li>)}</ul>
+              <ul className="mt-4 grid gap-2 text-sm text-text sm:grid-cols-2">{medida.caracteristicas.slice(0, 12).map((c) => <li key={c} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-accent" />{corto(c)}</li>)}</ul>
             </div>
             <div className="text-center lg:text-right">
               <p className="text-xs text-text-muted">Desde</p>

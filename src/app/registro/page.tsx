@@ -10,6 +10,7 @@ import Ayuda from '@/components/Ayuda'
 import { datosDeMedicion, evento, nuevoEventId } from '@/components/sistema/PixelInmo'
 import MarcaInmo from '@/components/MarcaInmo'
 import { EMPRESA } from '@/lib/empresa'
+import { supabase } from '@/lib/supabase'
 
 interface Plan { codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; ahorro_anual: number; cuota_inicial: number; usuarios_max: number | null; leads_max: number | null; modulos: string[]; proximamente: boolean; es_demo: boolean }
 type Forma = 'paypal' | 'payphone' | 'transferencia'
@@ -57,7 +58,11 @@ function Formulario() {
       // Medición: el registro (y el inicio de pago, si lo hay) al Pixel del navegador con el mismo event_id que el servidor.
       evento('CompleteRegistration', { content_name: plan, value: gratis ? 0 : precio || 0, currency: 'USD' }, eventId)
       if (!gratis) evento('InitiateCheckout', { content_name: plan, value: precio || 0, currency: 'USD' })
+      // Quien llega desde el demo trae la sesión de «Visitante de la demo»: se cierra SIEMPRE, y si no hay que pagar afuera entra con su propio perfil.
+      await supabase.auth.signOut().catch(() => undefined)
       if (j.paso?.url) { window.location.href = j.paso.url; return }
+      const { error: eIn } = await supabase.auth.signInWithPassword({ email: String(d.email).trim().toLowerCase(), password: String(d.password) })
+      if (!eIn) { window.location.href = '/'; return }
       setHecho(j.aviso || 'Tu cuenta quedó creada.')
     } catch { setError('No hay conexión. Intenta de nuevo.') } finally { setEnviando(false) }
   }
@@ -112,7 +117,7 @@ function Formulario() {
                 <p className="mt-3 text-3xl font-bold text-text">{p.precio_mensual === 0 ? 'Gratis' : valor ? usd(valor) : usd(p.precio_mensual)}{p.precio_mensual > 0 && <span className="text-sm font-normal text-text-muted"> / {periodo === 'anual' && valor ? 'año' : 'mes'}</span>}</p>{p.proximamente && <p className="mt-1 text-xs font-semibold text-accent">Muy pronto</p>}
                 {periodo === 'anual' && p.ahorro_anual > 0 && <p className="text-xs text-emerald-700">Ahorras {usd(p.ahorro_anual)} frente a pagar mes a mes</p>}
                 {p.cuota_inicial > 0 && <p className="text-xs text-text-muted">+ {usd(p.cuota_inicial)} de instalación (solo el primer pago)</p>}
-                <ul className="mt-3 space-y-1 text-sm text-text">{p.caracteristicas.map((c) => <li key={c} className="flex gap-2"><Check size={14} className="mt-1 shrink-0 text-accent" />{c}</li>)}</ul>
+                <ul className="mt-3 space-y-1 text-sm text-text">{p.caracteristicas.slice(0, 9).map((c) => <li key={c} className="flex gap-2"><Check size={14} className="mt-1 shrink-0 text-accent" />{c.includes(': ') ? c.split(': ')[0] : c}</li>)}</ul>
                 {p.usuarios_max && <p className="mt-2 text-xs text-text-muted">Hasta {p.usuarios_max} usuarios</p>}
               </button>
             )

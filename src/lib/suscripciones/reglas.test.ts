@@ -67,7 +67,7 @@ describe('herramientas sueltas (extras) y módulo solo Empresas', () => {
     expect(moduloDeRuta('/marketing/recursos')).toBe('marketing')
     expect(moduloDeRuta('/marketing/carruseles')).toBe('empresas')
     expect(moduloDeRuta('/marketing/radar')).toBe('empresas')
-    expect(moduloDeRuta('/marketing/respuestas')).toBe('marketing')
+    expect(moduloDeRuta('/marketing/respuestas')).toBe('empresas')
     expect(puedeUsarRuta(['ventas', 'marketing'], '/marketing/yapping')).toBe(false)
     expect(puedeUsarRuta(['ventas', 'marketing'], '/marketing/carruseles')).toBe(false)
     expect(puedeUsarRuta(['ventas', 'marketing'], '/marketing/recursos')).toBe(true)
