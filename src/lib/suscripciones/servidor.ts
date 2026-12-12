@@ -6,7 +6,6 @@ import { randomBytes } from 'crypto'
 import { getServiceClient } from '@/lib/supabase'
 import { appUrl, EMPRESA } from '@/lib/empresa'
 import { notificar } from '@/lib/notificar'
-import { cifrar } from '@/lib/ia-llaves'
 import { crearCobro, enlaceCobro, formasActivas } from '@/lib/cobros/servidor'
 import { redondear, type Cobro } from '@/lib/cobros/reglas'
 import { clienteDeEmpresa } from '@/lib/cliente-empresa'
@@ -557,7 +556,7 @@ export async function extrasDe(empresaId: string): Promise<{ puedeComprar: boole
   const { data: cat } = await db.from('extras_saas').select('codigo,nombre,descripcion,modulo,precio_mensual').eq('publicado', true).order('orden')
   const { data: mios } = await db.from('empresa_extras').select('extra_codigo,estado,proximo_cobro,cancelar_al_final').eq('empresa_id', empresaId).neq('estado', 'cancelado')
   const porCodigo = new Map((mios || []).map((m) => [m.extra_codigo as string, m]))
-  const extras: ExtraVista[] = (cat || []).map((e) => {
+  const extras: ExtraVista[] = (cat || []).filter((e) => e.codigo !== 'AGENTE_REDES' || plan?.codigo === 'LEYENDA').map((e) => {
     const m = porCodigo.get(e.codigo as string)
     const estado: ExtraVista['estado'] = modulosPlan.includes(e.modulo as string) ? 'incluido' : m ? (m.estado as ExtraVista['estado']) : 'disponible'
     return { codigo: e.codigo as string, nombre: e.nombre as string, descripcion: e.descripcion as string, modulo: e.modulo as string, precio_mensual: Number(e.precio_mensual), estado, proximo_cobro: (m?.proximo_cobro as string | null) ?? null, cancelar_al_final: !!m?.cancelar_al_final }
@@ -729,74 +728,35 @@ export async function pasadaDeExtras(db: Cliente = getServiceClient()) {
   return res
 }
 
-// ── Agente de WhatsApp por empresa (Leyenda): instalación única de $120 con SU número y SU Meta ──────────────────────────────────────
-export const PRECIO_INSTALACION_WHATSAPP = 120
-
-export interface EstadoWhatsapp { puede: boolean; motivo: string; precio: number; formas: FormaSuscripcion[]; solicitud: { numero: string; nombre_negocio: string; phone_number_id: string; waba_id: string; tiene_token: boolean; estado: string } | null }
+// ── iAgente de WhatsApp (Leyenda): lo instala el equipo en 2 a 3 días, con el número de la empresa, sobre la Meta y las herramientas de la plataforma. Sin cobro aparte. ──
+export interface EstadoWhatsapp { puede: boolean; motivo: string; solicitud: { numero: string; nombre_negocio: string; notas: string; estado: string } | null }
 
 export async function estadoWhatsapp(empresaId: string): Promise<EstadoWhatsapp> {
   const db = getServiceClient()
   const modulos = await modulosDe(empresaId).catch(() => [] as string[] | null)
   const incluido = modulos === null            // instalación propia: viene incluido y lo instala el equipo
   const puede = !incluido && !!modulos?.includes('agente')
-  const { data } = await db.from('empresa_whatsapp').select('numero,nombre_negocio,phone_number_id,waba_id,token_cifrado,estado').eq('empresa_id', empresaId).maybeSingle()
-  const formas = (await formasDisponibles()).filter((f) => f === 'payphone' || f === 'transferencia')
+  const { data } = await db.from('empresa_whatsapp').select('numero,nombre_negocio,notas,estado').eq('empresa_id', empresaId).maybeSingle()
   return {
-    puede, precio: PRECIO_INSTALACION_WHATSAPP, formas,
-    motivo: incluido ? 'El agente de WhatsApp viene incluido en tu sistema: lo instala nuestro equipo contigo.' : puede ? '' : 'El agente de WhatsApp se agrega desde el plan Leyenda.',
-    solicitud: data ? { numero: data.numero as string, nombre_negocio: data.nombre_negocio as string, phone_number_id: data.phone_number_id as string, waba_id: data.waba_id as string, tiene_token: !!data.token_cifrado, estado: data.estado as string } : null,
+    puede,
+    motivo: incluido ? 'El iAgente de WhatsApp viene incluido en tu sistema: lo instala nuestro equipo contigo.' : puede ? '' : 'El iAgente de WhatsApp viene en el plan Leyenda. Free, Básico y Pro no lo incluyen.',
+    solicitud: data ? { numero: data.numero as string, nombre_negocio: data.nombre_negocio as string, notas: (data.notas as string) || '', estado: data.estado as string } : null,
   }
 }
 
-/** Guarda la solicitud (con los datos de SU Meta, el token cifrado) y devuelve el pago de la instalación. */
-export async function solicitarWhatsapp(empresaId: string, d: { numero: string; nombre_negocio: string; phone_number_id?: string; waba_id?: string; token?: string; forma: FormaSuscripcion }): Promise<PasoPago | { tipo: 'pagada' }> {
+/** La empresa pide la instalación: queda «solicitada» y Dirección recibe el aviso para instalarla (2 a 3 días). */
+export async function solicitarWhatsapp(empresaId: string, d: { numero: string; nombre_negocio: string; notas?: string }): Promise<{ ok: true }> {
   const info = await estadoWhatsapp(empresaId)
   if (!info.puede) throw new Error(info.motivo)
   const numero = String(d.numero || '').replace(/\D/g, '')
   if (numero.length < 9 || numero.length > 15) throw new Error('Escribe tu WhatsApp con código de país y sin espacios, por ejemplo 593985663057.')
   const nombre = String(d.nombre_negocio || '').trim().slice(0, 120)
   if (nombre.length < 2) throw new Error('Escribe el nombre de tu negocio como lo verán tus clientes.')
-  const token = String(d.token || '').trim()
-  if (token && (token.length < 30 || /\s/.test(token))) throw new Error('Ese token no parece válido. Cópialo completo, sin espacios.')
   const db = getServiceClient()
-  const { data: previa } = await db.from('empresa_whatsapp').select('id,estado,token_cifrado').eq('empresa_id', empresaId).maybeSingle()
-  const cambios: Record<string, unknown> = {
-    empresa_id: empresaId, numero, nombre_negocio: nombre, phone_number_id: String(d.phone_number_id || '').replace(/\D/g, ''), waba_id: String(d.waba_id || '').replace(/\D/g, ''),
-    updated_at: new Date().toISOString(), estado: previa?.estado || 'por_pagar',
-    ...(token ? { token_cifrado: cifrar(token) } : previa?.token_cifrado ? {} : {}),
-  }
-  const { data: fila, error } = await db.from('empresa_whatsapp').upsert(cambios, { onConflict: 'empresa_id' }).select('id,estado').single()
+  const { data: previa } = await db.from('empresa_whatsapp').select('id,estado').eq('empresa_id', empresaId).maybeSingle()
+  const estado = previa && ['instalando', 'activa'].includes(previa.estado as string) ? (previa.estado as string) : 'solicitada'
+  const { data: fila, error } = await db.from('empresa_whatsapp').upsert({ empresa_id: empresaId, numero, nombre_negocio: nombre, notas: String(d.notas || '').slice(0, 600), estado, updated_at: new Date().toISOString() }, { onConflict: 'empresa_id' }).select('id').single()
   if (error || !fila) throw new Error('No se pudo guardar la solicitud.')
-  if (fila.estado !== 'por_pagar') return { tipo: 'pagada' }   // ya pagada: solo se actualizaron los datos
-  if (d.forma !== 'payphone' && d.forma !== 'transferencia') throw new Error('Elige cómo pagar la instalación.')
-  if (!info.formas.includes(d.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
-  const { data: s } = await db.from('suscripciones').select('id').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
-  const suscripcionId = s?.[0]?.id as string | undefined
-  if (!suscripcionId) throw new Error('Tu cuenta no tiene suscripción activa.')
-  const { data: previos } = await db.from('cobros').select('*').eq('suscripcion_id', suscripcionId).in('estado', ['pendiente', 'por_verificar']).contains('detalle', { whatsapp_empresa_id: fila.id })
-  const lista = (previos || []) as Cobro[]
-  const verificando = lista.find((c) => c.estado === 'por_verificar')
-  if (verificando) return { tipo: 'enlace', url: enlaceCobro(verificando), cobroId: verificando.id }
-  const igual = lista.find((c) => c.estado === 'pendiente' && c.forma === d.forma)
-  if (igual) return { tipo: 'enlace', url: enlaceCobro(igual), cobroId: igual.id }
-  const viejos = lista.filter((c) => c.estado === 'pendiente')
-  if (viejos.length) await db.from('cobros').update({ estado: 'cancelado' }).in('id', viejos.map((c) => c.id))
-  const cobro = await crearCobro(db, {
-    linea: 'aiuda', tipo: 'suscripcion', concepto: 'Instalación del agente de WhatsApp (pago único)', monto: PRECIO_INSTALACION_WHATSAPP, forma: d.forma, codigoCatalogo: 'WHATSAPP_INSTALACION',
-    suscripcionId, fuente: 'saas', detalle: { empresa_id: empresaId, whatsapp_empresa_id: fila.id },
-  }, { creadoPor: 'sistema' })
-  await db.from('empresa_whatsapp').update({ cobro_id: cobro.id }).eq('id', fila.id)
-  return { tipo: 'enlace', url: enlaceCobro(cobro), cobroId: cobro.id }
-}
-
-/** Se confirmó el pago de la instalación: queda «pagada» y se avisa a Dirección para que el equipo la instale. Lo llama confirmarCobro. */
-export async function registrarPagoWhatsapp(db: Cliente, c: Pick<Cobro, 'monto'> & { detalle?: unknown }): Promise<boolean> {
-  const id = (c.detalle as { whatsapp_empresa_id?: string } | null)?.whatsapp_empresa_id
-  if (!id) return false
-  const { data } = await db.from('empresa_whatsapp').select('empresa_id,numero,nombre_negocio,estado').eq('id', id).maybeSingle()
-  if (!data) return false
-  if (data.estado === 'por_pagar') await db.from('empresa_whatsapp').update({ estado: 'pagada', updated_at: new Date().toISOString() }).eq('id', id)
-  await notificar({ nivel: 'importante', departamento: 'ventas', clave: `wa-instalar-${id}`, titulo: 'Instalar agente de WhatsApp (pagado)', detalle: `Empresa ${data.empresa_id} · ${data.nombre_negocio} · ${data.numero}. Datos en Dirección → Planes. Instalar con su número y su Meta.` })
-  await eventoCompra(db, data.empresa_id as string, Number(c.monto), `whatsapp-${id}`)
-  return true
+  if (!previa) await notificar({ nivel: 'importante', departamento: 'ventas', clave: `wa-instalar-${fila.id}`, titulo: 'Instalar iAgente de WhatsApp (solicitado)', detalle: `Empresa ${empresaId} · ${nombre} · ${numero}. Instalar en 2 a 3 días sobre nuestra Meta (agente, automatización y bandeja).` })
+  return { ok: true }
 }

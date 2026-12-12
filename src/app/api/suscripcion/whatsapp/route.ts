@@ -1,4 +1,4 @@
-// «Agente de WhatsApp» de la empresa (Leyenda): ver su estado y pedir la instalación única de $120 con su número y su Meta. Solo administración.
+// «iAgente de WhatsApp» de la empresa (Leyenda): ver su estado y pedir la instalación (2 a 3 días, sin cobro aparte). Solo administración.
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { esPlataforma } from '@/lib/ia-llaves'
@@ -22,5 +22,5 @@ export async function POST(request: NextRequest) {
   const limite = limitar(request, `wa-empresa-${empresaId}`, 10, 10 * 60_000)
   if (limite) return limite
   const b = await request.json().catch(() => ({}))
-  try { return NextResponse.json({ paso: await solicitarWhatsapp(empresaId, b) }) } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : 'No se pudo completar.' }, { status: 400 }) }
+  try { return NextResponse.json(await solicitarWhatsapp(empresaId, b)) } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : 'No se pudo completar.' }, { status: 400 }) }
 }
