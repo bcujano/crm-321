@@ -2,6 +2,18 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-12 (tarde) · Qué falta para que Leyenda esté lista «desde el momento 0»
+Byron: «hay que acabar tema Leyenda para que esté lista desde el momento 0». Hecho hoy: las herramientas que aún generan con llaves de la plataforma
+quedan CERRADAS a empresas cliente (`usaLlaveDePlataforma` en `lib/suscripciones/reglas.ts`, usado por `verifyAuth`; commit 72e96a4a): marketing/{estudio,
+laboratorio,voz-muestra,animaciones,guardados,vectorial}, municipio/certificado, ads-manager y las escrituras de contenido-ia y landings. Así Leyenda no gasta
+llaves de Byron aunque se venda. Pero eso NO es Leyenda terminada. Falta, en este orden:
+1. **Marketing con llaves propias**: migrar a `chatIA`/`llavesDe(empresaId)` (y generadores de imagen/voz) estudio, laboratorio, voz-muestra, animaciones, guardados, vectorial, contenido-ia (yapping), landings/ia. La fábrica de reels es el estudio de la PC de Byron: una empresa cliente no puede usarla; hace falta un generador propio por API con sus llaves.
+2. **Gerente de Publicidad / Ads Manager** con la conexión de Meta de cada empresa (OAuth propio); hoy usa la de la plataforma.
+3. **Agente de WhatsApp por empresa** (diseño en `docs/52`; Tech Provider de Meta para conexión por autoservicio; asistida durante la semana incluida).
+4. **Configuración propia desde su sistema** («configuras todo desde tu propio sistema»): panel de control por empresa.
+5. `municipio/certificado` y cualquier otra ruta que aún lea `process.env` de IA.
+Recomendación: mientras 1–3 no estén, Leyenda en «muy pronto» (lista de espera) y se venden Free, Básico y Pro. Hoy Leyenda sale abierta en la API pública (`proximamente:false`).
+
 ## 2026-12-12 · Revisión para lanzar la publicidad (todo en pausa)
 - Verificado: landing/registro/demo/login en vivo; Pixel `2860985190944909` carga y la atribución (`utm_*`) se guarda; formas de pago PayPal, PayPhone y transferencia.
 - **Alerta:** Leyenda aparece abierta a la venta (`proximamente:false`) sin estar lista (Marketing por empresa y WhatsApp propio). Marcarla «muy pronto» o decidir conscientemente.
