@@ -3,6 +3,17 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-12-12 (4) — Sesión en la nube: punto 1 bloqueado, falta de llaves (para dirección)
+
+**Qué comprobé (sesión en la nube, worktree `kit-reels`):** `claude -p --model opus` SÍ responde aquí (usa el plan de la cuenta de esta sesión); `ffmpeg`, `node` y `python3` están. **No hay** llave de Gemini ni credenciales de PayPal (ni sandbox) en el entorno, y no existe `.env.local`.
+
+**Para dirección (decisiones/datos que necesito):**
+1. **Reel completo en A y B con Opus + Gemini.** Falta la llave de Gemini (pasarla por `request_credential` del entorno, nunca en el chat). Un reel con Opus gasta plan compartido (semanal al 80 %, reinicia 14-dic 08:00 UTC). Recomendación: hacerlo después del reinicio del 14-dic, de a uno. Sin llave de Gemini, solo se puede probar con voz de Edge.
+2. **Suscripción PayPal del plan $297.** Falta cuenta sandbox (client id/secret) o el «dale» para una compra real de $297 y cancelarla. Recomendación: sandbox.
+3. Pegar `sql/136_reels_extra_y_cupo_10.sql` en Supabase (lo lleva Byron).
+
+Mientras tanto no toqué método, marca ni precios. Pauta del Kit $25: la lleva otra sesión, no es de esta.
+
 ## RETOMAR DESDE OTRA CUENTA (kit de reels aiuda. INMO) — 2026-12-12 · leer esto primero
 
 **Encargo de Byron:** vender el «Kit Reels Inmo IA» y su escalera de precios desde una página propia de aiuda. INMO (nada de Byron ni de 321), con reels de nivel fábrica. **Meta comercial: $5.000 USD hasta Navidad (25-dic-2026)**. Byron lleva la producción de los reels de los packs y planes; el kit lo hace el comprador con su propio Claude y su propia llave de Gemini (nada gasta de Byron).
