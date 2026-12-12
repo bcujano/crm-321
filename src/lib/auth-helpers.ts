@@ -1,6 +1,6 @@
 import { getServiceClient } from '@/lib/supabase'
 import { bloqueadaPorPago, consumirDemo, modulosDe, rutaSinCuenta } from '@/lib/suscripciones/cuenta'
-import { demoPermite, EMPRESA_DEMO_ID, herramientaDemo, moduloDeRuta, puedeUsarRuta, TOPE_DEMO } from '@/lib/suscripciones/reglas'
+import { demoPermite, EMPRESA_DEMO_ID, herramientaDemo, moduloDeRuta, puedeUsarRuta, TOPE_DEMO, usaLlaveDePlataforma } from '@/lib/suscripciones/reglas'
 import { empresaActiva } from '@/lib/suscripciones/soporte'
 
 export interface Agent {
@@ -74,6 +74,7 @@ export async function verifyAuth(request: Request): Promise<AuthContext | null> 
     demoActivo = true
   } else if (agent.role !== 'superadmin') {
     const ruta = new URL(request.url).pathname
+    if (usaLlaveDePlataforma(request.method, ruta)) return null   // aún usa las llaves de la plataforma: no se le abre a una empresa cliente
     if (!rutaSinCuenta(ruta) && !puedeUsarRuta(await modulosDe(agent.empresa_id), ruta)) {
       // Módulo cerrado: solo se dejan pasar las lecturas seguras del demo; cualquier otra cosa se corta aquí.
       if (!demoPermite(request.method, ruta)) return null

@@ -192,3 +192,18 @@ export function errorDelRegistro(d: Partial<DatosRegistro>): string | null {
   if (!d.consentimiento) return 'Debes aceptar los términos y la política de privacidad.'
   return null
 }
+
+/** Herramientas que todavía generan con las llaves de IA de LA PLATAFORMA (no con las de cada empresa). Mientras no se migren a las llaves propias,
+ * una empresa cliente no puede dispararlas: «ninguno consume mis recursos» (Byron, 2026-12-10). Las lecturas de contenido y listados siguen abiertas;
+ * lo que genera con IA (o publica con la cuenta de Meta de la plataforma) queda cerrado. Migrar cada una y sacarla de aquí es el trabajo de Leyenda. */
+const LLAVE_PLATAFORMA_TODO: RegExp[] = [
+  /^\/api\/marketing\/(estudio|laboratorio|voz-muestra|animaciones|guardados|vectorial)(\/|$)/,
+  /^\/api\/municipio\/certificado(\/|$)/,
+  /^\/api\/ads-manager(\/|$)/,
+]
+const LLAVE_PLATAFORMA_ESCRITURA: RegExp[] = [/^\/api\/contenido-ia(\/|$)/, /^\/api\/landings(\/|$)/]
+export function usaLlaveDePlataforma(method: string, pathname: string): boolean {
+  if (LLAVE_PLATAFORMA_TODO.some((r) => r.test(pathname))) return true
+  const m = method.toUpperCase()
+  return m !== 'GET' && m !== 'HEAD' && LLAVE_PLATAFORMA_ESCRITURA.some((r) => r.test(pathname))
+}

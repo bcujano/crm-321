@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ahorroAnual, diasEntre, errorDelRegistro, estadoDeCuenta, precioDelPeriodo, puedeEntrar, slugDeEmpresa, sumarPeriodo, tocaCrearCobro } from './reglas'
+import { usaLlaveDePlataforma, ahorroAnual, diasEntre, errorDelRegistro, estadoDeCuenta, precioDelPeriodo, puedeEntrar, slugDeEmpresa, sumarPeriodo, tocaCrearCobro } from './reglas'
 
 const plan = { precio_mensual: 150, precio_anual: 1500 }
 
@@ -40,4 +40,14 @@ describe('registro', () => {
     expect(errorDelRegistro({ ...ok, consentimiento: false })).toMatch(/términos/)
   })
   it('slug', () => expect(slugDeEmpresa('Inmobiliaria Sol & Ñandú S.A.')).toBe('inmobiliaria-sol-nandu-s-a'))
+})
+
+describe('herramientas con llave de la plataforma', () => {
+  it('cierra lo que genera con IA y deja abiertas las lecturas', () => {
+    expect(usaLlaveDePlataforma('POST', '/api/marketing/estudio')).toBe(true)
+    expect(usaLlaveDePlataforma('GET', '/api/marketing/vectorial')).toBe(true)
+    expect(usaLlaveDePlataforma('POST', '/api/contenido-ia')).toBe(true)
+    expect(usaLlaveDePlataforma('GET', '/api/contenido-ia')).toBe(false)
+    expect(usaLlaveDePlataforma('POST', '/api/leads')).toBe(false)
+  })
 })
