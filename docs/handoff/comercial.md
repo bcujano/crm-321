@@ -3,6 +3,15 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-12-12 (3) — Plan mensual de reels con PayPal recurrente
+
+Byron (12-dic): «sql listo · yo tengo cubierta la producción de reels · el plan mensual se paga recurrente con PayPal, como lo hace /sistemas». `sql/134` ya está pegado: la escalera completa sale en `/reels-inmobiliarios`.
+- **`REELS_PLAN_10` ($297 al mes) se cobra SOLO con una suscripción de PayPal** (cobro automático cada mes; otra forma de pago la rechaza el servidor). Módulo nuevo `src/lib/pagina/plan-reels.ts`: busca o crea el producto y el plan de PayPal (el nombre del plan lleva el precio: si el catálogo cambia, nace otro plan), crea la suscripción con `custom_id = reels:<id de la compra>` y la deja en `pagina_compras` (forma `paypal`, `pasarela_id` = id de la suscripción). Reutiliza `lib/suscripciones/paypal.ts` (el de SaaS).
+- **Confirmación:** al volver de PayPal (`/api/publico/pagina/paypal?compra=…&plan=1`, que consulta el estado real de la suscripción) y por el aviso ACTIVATED / PAYMENT.SALE.COMPLETED del webhook existente (`/api/publico/saas/paypal-aviso` ahora llama primero a `avisoReels`; solo atiende lo que es de reels). Cada mes cobrado avisa a ventas («toca la tanda 10 reels») y queda en `detalle.renovaciones`; si PayPal suspende, falla el cobro, cancela o vence, avisa y marca `detalle.plan_estado`.
+- **Página:** la tarjeta del plan solo se muestra si PayPal está configurado; el modal ofrece únicamente «PayPal · cobro automático cada mes», va a PayPal en la misma pestaña y al volver (`?pago=listo|pendiente|cancelado`) retoma sola.
+- **Requisito de PayPal:** el webhook (`PAYPAL_WEBHOOK_ID`) debe incluir BILLING.SUBSCRIPTION.ACTIVATED/CANCELLED/SUSPENDED/EXPIRED/PAYMENT.FAILED y PAYMENT.SALE.COMPLETED (ya lo pide el SaaS). Sin webhook igual se confirma al volver de PayPal, pero no se registran las renovaciones.
+- **Probado:** pantallas con respuestas simuladas; pruebas unitarias del plan (`plan-reels.test.ts`: reutiliza, crea mensual sin fin con el precio exacto, otro plan si cambia el precio). **No probado:** una suscripción real en PayPal (ni sandbox); hacerlo con $297 o con el plan en sandbox antes de pautar. La producción de los packs y los planes la lleva Byron.
+
 ## 2026-12-12 (2) — Kit Reels: método de Opus, dos productos nuevos, puente a tu Claude y escalera de precios
 
 Byron (12-dic): «solo motion graphics con HyperFrames (fotos y videos como base); el motor obligatorio es Opus; todo conectado a lo del usuario; B como carpeta que cualquier agente use; la A conectada a su Claude con un instalador tipo skill; la escalera de precios me gusta; apliquemos todo». **Meta comercial: $5.000 USD hasta Navidad** (no 5.000 videos).

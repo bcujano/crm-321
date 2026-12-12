@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { avisoPaypalValido } from '@/lib/suscripciones/paypal'
+import { avisoReels } from '@/lib/pagina/plan-reels'
 import { confirmarRetornoExtra, confirmarRetornoPaypal, paypalDejoDeCobrar, paypalDejoDeCobrarExtra, registrarPagoPaypal, registrarPagoPaypalExtra } from '@/lib/suscripciones/servidor'
 
 export async function POST(request: NextRequest) {
@@ -18,6 +19,8 @@ export async function POST(request: NextRequest) {
   if (dup) return NextResponse.json({ ok: true, repetido: true }) // ya procesado
   const r = evento.resource || {}
   try {
+    // Plan mensual de reels de aiuda. INMO (no es una empresa del CRM): lo atiende su propio módulo.
+    if (await avisoReels(evento)) return NextResponse.json({ ok: true })
     switch (evento.event_type) {
       case 'BILLING.SUBSCRIPTION.ACTIVATED': {
         const sus = String(r.custom_id || '')

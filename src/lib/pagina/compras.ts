@@ -18,6 +18,7 @@ import { KIT_REELS, VERSIONES_KIT, versionElegida, type VersionKit } from '@/lib
 import { armarKit, invitacionFabrica } from '@/lib/kit-reels/servidor'
 import { AGENDABLES } from './agenda'
 import { codigoCompra } from './aviso-banco'
+import { PLAN_REELS, suscripcionReels } from './plan-reels'
 import { PAQUETE, REVISION } from './diagnostico'
 import { abrirEncargo, generarEntregable, prepararPedido } from './pedidos-servidor'
 import type { VisitantePase } from './acceso'
@@ -72,6 +73,8 @@ export async function revisarPedido(v: VisitantePase, codigo: string, detalle: R
 
 export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo: Record<string, unknown>, forma: Forma) {
   if (!formasDisponibles().includes(forma)) throw new Error('Esa forma de pago no está disponible.')
+  // El plan mensual de reels se cobra solo cada mes: únicamente con la suscripción de PayPal.
+  if (codigo === PLAN_REELS && forma !== 'paypal') throw new Error('El plan mensual se paga con PayPal: se cobra solo cada mes y lo cancelas cuando quieras.')
   const { item, detalle, precio: base } = await revisarPedido(v, codigo, detalleCrudo)
   const { pagina } = await leerPagina(v.pagina_slug)
   if (base <= 0) throw new Error('Esto es gratis: agéndalo por WhatsApp.')
@@ -88,6 +91,11 @@ export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo
     const link = await crearLinkPago({ referencia, precio: monto, ivaPct: Number(pagina?.ajustes.iva_pct) || 0, descripcion, adicional: `pagina:${v.pagina_slug}` })
     await db().from('pagina_compras').update({ link }).eq('id', compra.id)
     return { compra: compra.id, monto, url: link }
+  }
+  if (forma === 'paypal' && codigo === PLAN_REELS) {
+    const sus = await suscripcionReels({ compraId: compra.id, nombre: v.nombre, email: v.email, precio: monto, retorno: `${landingsUrl()}/api/publico/pagina/paypal?compra=${compra.id}&plan=1`, cancelar: `${landingsUrl()}/reels-inmobiliarios?pago=cancelado` })
+    await db().from('pagina_compras').update({ link: sus.aprobar, pasarela_id: sus.id }).eq('id', compra.id)
+    return { compra: compra.id, monto, url: sus.aprobar }
   }
   if (forma === 'paypal') {
     const o = await crearOrdenPaypal({ referencia, monto, descripcion, retorno: `${landingsUrl()}/api/publico/pagina/paypal?compra=${compra.id}`, cancelar: volver })

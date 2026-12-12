@@ -4,6 +4,8 @@ import { getServiceClient } from '@/lib/supabase'
 import { whatsappRedes } from '@/lib/empresa'
 import { VERSIONES_KIT, KIT_REELS } from '@/lib/kit-reels/kit'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
+import { paypalConfigurado } from '@/lib/pagina/paypal'
+import { PLAN_REELS } from '@/lib/pagina/plan-reels'
 
 // La compra reutiliza el motor de cobro de la página «byroncujano» (PayPhone + transferencia a nombre de Tresdosuno Soluciones Inmobiliarias SAS).
 // Es solo el nombre interno de ese motor: la persona nunca lo ve en esta página.
@@ -18,6 +20,7 @@ async function preciosCatalogo(): Promise<Record<string, number>> {
   try {
     const { data } = await getServiceClient().from('catalogo_aiuda').select('codigo,precio_unitario,visible_pagina,activo').in('codigo', [...CODIGOS])
     for (const f of data || []) if (f.visible_pagina && f.activo && Number(f.precio_unitario) > 0) out[f.codigo] = Number(f.precio_unitario)
+    if (!paypalConfigurado()) delete out[PLAN_REELS]   // el plan mensual solo se vende con la suscripción de PayPal
   } catch { /* sin catálogo: solo el kit con su precio de siempre */ }
   if (!out[KIT_REELS]) out[KIT_REELS] = 25
   return out
@@ -25,7 +28,7 @@ async function preciosCatalogo(): Promise<Record<string, number>> {
 const LADO = {
   [KIT_REELS]: { tag: 'Hazlo tú', nombre: 'Kit Reels Inmo IA', para: 'Haces tus propios reels, al nivel de una fábrica, con tu Claude y tu voz de Gemini.', lista: ['El armador en tu navegador con puente a tu plan de Claude, o la carpeta para tu agente de IA', '4 estilos y la guía para crear el tuyo', 'Música, efectos y subtítulos sincronizados', 'Entrega al instante · sin mensualidades'], unidad: 'pago único' },
   REELS_PACK_PROPIEDAD: { tag: 'Te los hacemos', nombre: 'Pack de 5 reels de tus propiedades', para: 'Nos das los datos y las fotos; recibes 5 reels listos para publicar.', lista: ['5 reels verticales con voz, música y subtítulos', 'Guion con gancho y solo tus datos, sin cifras inventadas', 'Tu estilo a elegir entre 4 o que lo recomendemos', 'Entrega en 7 días hábiles'], unidad: 'por pack' },
-  REELS_PLAN_10: { tag: 'Cada mes', nombre: 'Plan mensual · 10 reels', para: 'Tus propiedades siempre en movimiento: 10 reels al mes con tu marca.', lista: ['10 reels al mes, entregados en tandas', 'Tu marca, tus colores y tu voz', 'Pagas el mes y renuevas cuando quieras', 'Primera tanda en 7 días hábiles'], unidad: 'por mes' },
+  REELS_PLAN_10: { tag: 'Cada mes', nombre: 'Plan mensual · 10 reels', para: 'Tus propiedades siempre en movimiento: 10 reels al mes con tu marca.', lista: ['10 reels al mes, entregados en tandas', 'Tu marca, tus colores y tu voz', 'Se cobra solo cada mes con PayPal; lo cancelas cuando quieras', 'Primera tanda en 7 días hábiles'], unidad: 'por mes' },
   ESTILO_PROPIO: { tag: 'Tu sello', nombre: 'Tu propio estilo de reels', para: 'Nos dices qué reel te gusta y creamos un estilo tuyo, sin copiar a nadie.', lista: ['Un estilo propio con su guía, listo para el kit', 'Un reel de muestra de tu propiedad en ese estilo', 'Tomamos su esencia, no sus dibujos ni su marca', 'Entrega en 7 días hábiles'], unidad: 'por estilo' },
 } as const
 
@@ -49,7 +52,7 @@ export async function GET() {
   const precio = precios[KIT_REELS]
   const wa = whatsappRedes()
   const PROD: Record<string, unknown> = {}
-  for (const c of CODIGOS) if (precios[c]) PROD[c] = { nombre: LADO[c].nombre, precio: precios[c], servicio: c !== KIT_REELS, campos: c !== KIT_REELS ? PRODUCTOS[c]?.campos || [] : [], plazo: c !== KIT_REELS ? PRODUCTOS[c]?.plazo_es || '' : '' }
+  for (const c of CODIGOS) if (precios[c]) PROD[c] = { nombre: LADO[c].nombre, precio: precios[c], servicio: c !== KIT_REELS, recurrente: c === PLAN_REELS, campos: c !== KIT_REELS ? PRODUCTOS[c]?.campos || [] : [], plazo: c !== KIT_REELS ? PRODUCTOS[c]?.plazo_es || '' : '' }
   const escalera = CODIGOS.filter((c) => precios[c]).map((c) => `<article class="tier${c === KIT_REELS ? ' hoy' : ''}"><span class="mono">${LADO[c].tag}</span><h3>${LADO[c].nombre}</h3><p class="para">${LADO[c].para}</p><div class="pr"><b>$${precios[c]}</b><span>+ IVA · ${LADO[c].unidad}</span></div><ul>${LADO[c].lista.map((x) => `<li>${x}</li>`).join('')}</ul><button class="pill${c === KIT_REELS ? '' : ' out'}" data-comprar="${c}">Lo quiero</button></article>`).join('')
   const waFabrica = `https://wa.me/${wa}?text=${encodeURIComponent('Hola, quiero cotizar la fábrica completa de reels de aiuda. INMO. (Ref: P-aiuda-inmo-fabrica)')}`
   const msg = encodeURIComponent('Hola, vengo de la página del Kit Reels Inmo IA y lo quiero. (Ref: P-321-kit-reels)')
@@ -310,7 +313,7 @@ function cab(n,t,sub){return '<button class="x" aria-label="Cerrar">×</button><
 function cuerpoVersion(v){var x=VERS[v];return '<b>Versión '+x.letra+' · '+esc(x.nombre)+'</b>'+esc(x.para)+'<br><em>Necesitas: '+x.necesitas.map(esc).join(' · ')+'</em>'}
 
 function pantallaDatos(error){
-  caja.innerHTML=cab(1,'Tus datos',esc(pr().nombre)+'. Total: <b>$'+pr().precio+' + IVA</b>'+(pr().servicio?'':', pago único')+'.')+
+  caja.innerHTML=cab(1,'Tus datos',esc(pr().nombre)+'. Total: <b>$'+pr().precio+' + IVA</b>'+(pr().recurrente?' cada mes':(pr().servicio?'':', pago único'))+'.')+
   '<label for="n">Nombre completo</label><input id="n" type="text" autocomplete="name">'+
   '<label for="t">WhatsApp</label><input id="t" type="tel" autocomplete="tel" placeholder="09 9999 9999">'+
   '<label for="e">Correo</label><input id="e" type="email" autocomplete="email">'+
@@ -342,24 +345,32 @@ function pantallaPedido(error){
     est.det=det;revisar()}}
 
 function pantallaForma(error){
+  var rec=pr().recurrente;
   caja.innerHTML=cab(pr().servicio?3:2,'¿Cómo pagas?','Cobro a nombre de Tresdosuno Soluciones Inmobiliarias SAS.')+
-  '<div class="tot"><span>'+esc(pr().nombre)+'</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
-  '<p class="mut" style="margin-top:-8px">Más IVA. Verás el total exacto antes de pagar.</p>'+
-  '<div class="formas"><button data-f="payphone"><span>Tarjeta (PayPhone)<small>Débito o crédito, confirmación inmediata</small></span><span>→</span></button>'+
-  '<button data-f="transferencia"><span>Transferencia bancaria<small>Recibes los datos y subes tu comprobante</small></span><span>→</span></button></div>'+
+  '<div class="tot"><span>'+esc(pr().nombre)+'</span><b>$'+est.monto.toFixed(2)+(rec?' /mes':'')+'</b></div>'+
+  '<p class="mut" style="margin-top:-8px">Más IVA. Verás el total exacto antes de pagar.'+(rec?' Se cobra solo cada mes y lo cancelas cuando quieras desde tu PayPal.':'')+'</p>'+
+  (rec?'<div class="formas"><button data-f="paypal"><span>PayPal · cobro automático cada mes<small>Apruebas una vez; PayPal cobra $'+pr().precio+' cada mes</small></span><span>→</span></button></div>'
+   :'<div class="formas"><button data-f="payphone"><span>Tarjeta (PayPhone)<small>Débito o crédito, confirmación inmediata</small></span><span>→</span></button>'+
+  '<button data-f="transferencia"><span>Transferencia bancaria<small>Recibes los datos y subes tu comprobante</small></span><span>→</span></button></div>')+
   (error?'<p class="err">'+esc(error)+'</p>':'');
   [].forEach.call(caja.querySelectorAll('[data-f]'),function(bt){bt.onclick=function(){crear(bt.dataset.f)}})}
 function crear(f){
   caja.innerHTML=cab(pr().servicio?3:2,'Preparando tu pago…')+'<p class="mut"><span class="spin"></span>Un momento.</p>';
   api('comprar',{pase:est.pase,codigo:est.cod,forma:f,detalle:est.det}).then(function(j){
     est.compra=j.compra;est.monto=j.monto;est.forma=f;est.tr=j.transferencia||null;est.link=j.url||'';guardar();
-    f==='payphone'?pantallaPayphone():pantallaTransferencia()}).catch(function(x){pantallaForma(x.message)})}
+    f==='payphone'?pantallaPayphone():f==='paypal'?pantallaPaypal():pantallaTransferencia()}).catch(function(x){pantallaForma(x.message)})}
 
 function pantallaPayphone(){
   caja.innerHTML=cab(pr().servicio?3:2,'Paga con tu tarjeta','Se abrirá la página segura de PayPhone en otra pestaña. Cuando termines, vuelve aquí: esta pantalla se actualiza sola.')+
   '<div class="tot"><span>Total a pagar</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
   '<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="'+esc(est.link)+'">Ir a pagar con PayPhone →</a>'+
   '<p class="mut" id="esp" style="margin-top:16px"><span class="spin"></span>Esperando tu pago…</p>';
+  vigilar()}
+function pantallaPaypal(){
+  caja.innerHTML=cab(3,'Activa tu plan con PayPal','Te llevamos a PayPal para que apruebes el cobro mensual. Al terminar vuelves aquí y tu plan queda activo.')+
+  '<div class="tot"><span>Cada mes</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
+  '<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(est.link)+'">Ir a PayPal →</a>'+
+  '<p class="mut" style="margin-top:14px">Tus datos de pedido ya quedaron guardados. Si cierras esta ventana, al volver de PayPal se retoma sola.</p>';
   vigilar()}
 function pantallaTransferencia(){
   var t=est.tr||{};
@@ -382,7 +393,7 @@ function vigilar(){clearInterval(est.timer);var n=0;est.timer=setInterval(functi
 function fin(c){if(pr().servicio)return pantallaServicio(c);c.version_kit?pantallaEntrega(c):pantallaElegir()}
 
 function pantallaServicio(c){
-  caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>¡Pago confirmado!</h3><p class="mut">Recibimos tu pedido de <b>'+esc(pr().nombre)+'</b>.'+(pr().plazo?' Plazo: <b>'+esc(pr().plazo)+'</b>.':'')+' Te avisamos por WhatsApp cuando esté listo y lo verás aquí.</p>'+
+  caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>'+(pr().recurrente?'¡Tu plan está activo!':'¡Pago confirmado!')+'</h3><p class="mut">Recibimos tu pedido de <b>'+esc(pr().nombre)+'</b>.'+(pr().recurrente?' PayPal te cobra $'+pr().precio+' cada mes; lo cancelas cuando quieras desde tu PayPal.':'')+(pr().plazo?' Plazo: <b>'+esc(pr().plazo)+'</b>.':'')+' Te avisamos por WhatsApp cuando esté listo y lo verás aquí.</p>'+
   '<div class="tot"><span>Referencia</span><b style="font-size:20px">'+esc(c&&c.referencia||'')+'</b></div>'+
   (c&&c.descarga?'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(c.descarga)+'">Descargar mi entrega</a>':'<p class="mut">Guarda esta referencia: con ella te atendemos más rápido.</p>')}
 function pantallaElegir(error){
@@ -415,7 +426,11 @@ function iniciar(cod){
 function empezar(){est.compra='';est.det={};est.pase?siguientePedido():pantallaDatos()}
 try{var g=JSON.parse(localStorage.getItem(LS)||'null');if(g&&g.pase){est.pase=g.pase;est.compra=g.compra||'';est.codGuardado=g.cod||''}}catch(e){}
 document.querySelectorAll('[data-comprar]').forEach(function(b){b.addEventListener('click',function(){iniciar(b.getAttribute('data-comprar'))})});
-if(est.pase&&est.compra&&PROD[est.codGuardado]){est.cod=est.codGuardado;leer().then(function(c){if(c&&c.estado==='pagado'&&!pr().servicio&&!c.version_kit){iniciar(est.cod)}}).catch(function(){})}
+var pagoRet=new URLSearchParams(location.search).get('pago');
+if(pagoRet&&est.pase&&est.compra&&PROD[est.codGuardado]){est.cod=est.codGuardado;abrir();
+  if(pagoRet==='cancelado'){caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">PayPal</div><h3>No terminaste la suscripción</h3><p class="mut">No se cobró nada. Si quieres tu plan, puedes intentarlo de nuevo.</p><button class="btn" id="otra">Intentarlo de nuevo</button>';$('#otra').onclick=function(){iniciar(est.cod)}}
+  else{caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">PayPal</div><h3>Confirmando tu suscripción…</h3><p class="mut"><span class="spin"></span>Un momento: PayPal nos avisa y tu plan queda activo.</p>';leer().then(function(c){if(c&&(c.estado==='pagado'||c.estado==='entregado'))fin(c);else vigilar()}).catch(function(){vigilar()})}}
+else if(est.pase&&est.compra&&PROD[est.codGuardado]){est.cod=est.codGuardado;leer().then(function(c){if(c&&c.estado==='pagado'&&!pr().servicio&&!c.version_kit){iniciar(est.cod)}}).catch(function(){})}
 })();
 </script></body></html>`
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, s-maxage=300, stale-while-revalidate=600' } })
