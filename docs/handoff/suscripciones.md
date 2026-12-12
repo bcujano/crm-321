@@ -2,6 +2,11 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-12 · Revisión para lanzar la publicidad (todo en pausa)
+- Verificado: landing/registro/demo/login en vivo; Pixel `2860985190944909` carga y la atribución (`utm_*`) se guarda; formas de pago PayPal, PayPhone y transferencia.
+- **Alerta:** Leyenda aparece abierta a la venta (`proximamente:false`) sin estar lista (Marketing por empresa y WhatsApp propio). Marcarla «muy pronto» o decidir conscientemente.
+- Falta: confirmar `sql/127`; vincular una cuenta de Meta (no hay ninguna en el conector de Higgsfield de esta sesión); armar la campaña en pausa. Plan en `ai-generated-ads/anuncios/aiuda-inmo/biblioteca/LANZAMIENTO.md` y `docs/53`.
+
 ## 2026-12-11 (tarde) · Login con marca de suscriptor y biblioteca de anuncios
 - **Login:** `/login` muestra aiuda. INMO si llega con `?m=inmo` (landing y registro) o si ese navegador ya entró como suscriptor; sin eso, el logo de 321. El encabezado móvil del CRM también usa la marca del suscriptor.
 - **Anuncios:** biblioteca única en `ai-generated-ads/anuncios/aiuda-inmo/biblioteca/` (ignorada por git) con `LEEME.md` y `ANUNCIOS.md` (segmentos A–F, M1–M7, textos para Meta). Los 7 reels quedaron aprobados por Byron. Nada se publicó.
