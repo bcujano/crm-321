@@ -229,7 +229,6 @@ export default function LandingSistema() {
                 <div className="relative aspect-[16/8] overflow-hidden border-b border-border bg-[#0b0b0d]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/sistema/${m.img}.webp`} alt={`Pantalla real: ${m.t}`} loading="lazy" decoding="async" className="h-full w-full object-cover object-left-top transition-transform duration-700 group-hover:scale-[1.04]" />
-                  <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white" style={{ background: m.c }}>{m.plan}</span>
                 </div>
                 <div className="p-5"><h3 className="text-lg font-semibold text-text">{m.t}</h3><p className="mt-1.5 text-sm leading-relaxed text-text-muted">{m.x}</p></div>
               </div>
@@ -255,7 +254,6 @@ export default function LandingSistema() {
               <div className="relative aspect-[16/9] overflow-hidden border-b border-border bg-[#0b0b0d]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/sistema/${m.img}.webp`} alt={`Pantalla real: ${m.t}`} loading="lazy" decoding="async" className="h-full w-full object-cover object-left-top" />
-                <span className="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-white">{m.plan}</span>
               </div>
               <div className="p-5"><h3 className="font-display text-xl text-text">{m.t}</h3><p className="mt-1.5 text-sm leading-relaxed text-text-muted">{m.x}</p></div>
             </div>

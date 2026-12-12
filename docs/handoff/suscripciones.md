@@ -2,6 +2,11 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-12 (4) — Capturas limpias, galería que se mueve sola, reels con ficha en el demo y agente de redes como adicional
+**Hecho:** sin etiquetas de plan sobre las capturas; `publicidad.webp` sin los avisos «No autorizado» y `radar.webp` sin la advertencia de pilares; galería de reels con desplazamiento propio sin snap (lista duplicada, bucle) y título nuevo;
+el demo copia también `generacion` de cada reel real para abrir su ficha; **sql 132**: `AGENTE_REDES` ($35/mes, módulo `empresas`, rutas de respuestas en redes) vendido como adicional a Básico, Pro y Leyenda (avisa a Dirección al activarse para instalarlo a mano).
+**Pendiente:** recapturar las pantallas del demo (todavía muestran «Líneas y ofertas» y estados vacíos) después de «Armar demo»; sección Reels con hijos Motion graphics y Higgsfield (patrón de montestechec: `src/app/marketing/higgsfield`, `reels-higgsfield`, `motor/reel_higgsfield.py`, sesión de Higgsfield guardada en el sistema y pedida por el motor); llaves por trabajo en `postpro-321`.
+
 ## 2026-12-12 (3) — Gancho de gestión, ahorro enorme, catálogo de ítems y Leyenda abierta
 **Hecho:** gancho «Deja de hacerlo todo tú mismo: la IA lo hace por ti» + sección «Tu inmobiliaria entera en un solo sistema» (`SistemaCompleto`: el CRM es 1 de N herramientas, cuenta sobre el catálogo; reportes por WhatsApp de ejemplo);
 ahorro de sueldos gigante con selector de nivel (`AhorroSueldos`); **catálogo de ítems** `lib/suscripciones/catalogo-items.ts` (69 ítems con qué hace, para qué, valor, nivel recomendado, nivel actual, precio suelto) que alimenta

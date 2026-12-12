@@ -563,7 +563,7 @@ export async function extrasDe(empresaId: string): Promise<{ puedeComprar: boole
     return { codigo: e.codigo as string, nombre: e.nombre as string, descripcion: e.descripcion as string, modulo: e.modulo as string, precio_mensual: Number(e.precio_mensual), estado, proximo_cobro: (m?.proximo_cobro as string | null) ?? null, cancelar_al_final: !!m?.cancelar_al_final }
   })
   const esDePago = !!plan && !!s?.[0] && Number(s[0].precio) > 0 && s[0].estado !== 'pendiente'
-  const puedeComprar = esDePago && (plan!.codigo === 'BASICO' || plan!.codigo === 'PRO')
+  const puedeComprar = esDePago && (plan!.codigo === 'BASICO' || plan!.codigo === 'PRO' || plan!.codigo === 'LEYENDA')
   const motivo = puedeComprar ? '' : !s?.[0] || !esDePago ? 'Las herramientas sueltas se activan desde un plan de pago. Empieza con el Básico y suma lo que necesites.' : 'Tu plan ya incluye las herramientas de estos módulos o se amplía con tu equipo.'
   return { puedeComprar, motivo, formas: await formasDisponibles(), extras }
 }
@@ -622,6 +622,7 @@ export async function confirmarRetornoExtra(db: Cliente, empresaExtraId: string)
   if (data.estado === 'pendiente' || data.estado === 'vencido') {
     await db.from('empresa_extras').update({ estado: 'activo', proximo_cobro: est.proximoCobro || sumarPeriodo(hoyISO(), 'mensual'), updated_at: new Date().toISOString() }).eq('id', empresaExtraId)
     olvidarModulos(data.empresa_id as string)
+    await avisarInstalacionExtra(data.empresa_id as string, data.extra_codigo as string, empresaExtraId)
   }
   return 'ok'
 }
@@ -641,6 +642,7 @@ export async function registrarPagoPaypalExtra(db: Cliente, p: { suscripcionPayp
   const est = await consultarSuscripcionPaypal(p.suscripcionPaypalId).catch(() => null)
   await db.from('empresa_extras').update({ estado: 'activo', proximo_cobro: est?.proximoCobro || sumarPeriodo(hoyISO(), 'mensual'), updated_at: new Date().toISOString() }).eq('id', data.id)
   olvidarModulos(data.empresa_id as string)
+  await avisarInstalacionExtra(data.empresa_id as string, data.extra_codigo as string, data.id as string)
   await eventoCompra(db, data.empresa_id as string, Number(p.monto), `extra-${data.id}-${p.ventaId}`)
   return true
 }
@@ -671,6 +673,12 @@ async function cobroDeExtra(db: Cliente, p: { empresaExtraId: string; empresaId:
   return { tipo: 'enlace', url: enlaceCobro(cobro), cobroId: cobro.id }
 }
 
+/** Algunas herramientas sueltas se instalan a mano con la Meta de la empresa (agente de redes): al activarse, Dirección recibe el aviso. */
+async function avisarInstalacionExtra(empresaId: string, codigo: string, extraId: string) {
+  if (codigo !== 'AGENTE_REDES') return
+  await notificar({ nivel: 'importante', departamento: 'ventas', clave: `instalar-${codigo}-${extraId}`, titulo: 'Instalar agente de redes (activado)', detalle: `Empresa ${empresaId} activó el agente de redes. Instalarlo a mano con su Meta (conexión en Configuración → Mi conexión con Meta).` }).catch(() => undefined)
+}
+
 /** Un pago de herramienta confirmado: la activa un mes más (a tiempo se suma al período vigente). Lo llama confirmarCobro. */
 export async function registrarPagoExtra(db: Cliente, c: Pick<Cobro, 'monto' | 'concepto'> & { detalle?: unknown }) {
   const idExtra = (c.detalle as { empresa_extra_id?: string } | null)?.empresa_extra_id
@@ -682,6 +690,7 @@ export async function registrarPagoExtra(db: Cliente, c: Pick<Cobro, 'monto' | '
   const nuevo = sumarPeriodo(base, 'mensual')
   await db.from('empresa_extras').update({ estado: 'activo', proximo_cobro: nuevo, updated_at: new Date().toISOString() }).eq('id', idExtra)
   olvidarModulos(data.empresa_id as string)
+  await avisarInstalacionExtra(data.empresa_id as string, data.extra_codigo as string, idExtra)
   await eventoCompra(db, data.empresa_id as string, Number(c.monto), `extra-${idExtra}-${nuevo}`)
   return true
 }

@@ -93,15 +93,14 @@ export async function sembrarDemo(): Promise<InformeTabla[]> {
   await poner('publicaciones_programadas', temas.map((tema, i) => ({ origen: 'ia', estado: estPieza[i], linea: ['marca_personal', 'captacion', 'aportantes'][i % 3], tipo: i % 4 === 3 ? 'carrusel' : 'reel', fecha_programada: ahoraIso(i < 3 ? -10 + i * 3 : i - 2), plataformas: ['instagram', 'facebook'], propiedad_source: 'marca_personal', propiedad_id: 'marca_personal', propiedad_nombre: 'Marca de demostración', caption: `${tema}. Pieza de demostración con datos ficticios.`, parametros: { tema, ejemplo: true, aprobacion_manual: true, codigo_pieza: `DEMO-${String(i + 1).padStart(3, '0')}` }, requiere_aprobacion: true })), informe)
   // 8b · Galería de reels REALES (hasta 25, de estilos distintos, ya publicados por 321): solo para el visitante del demo (parametros.galeria = 'visitante');
   // quien se registra y explora un módulo cerrado no la ve (lib/cliente-empresa.ts).
-  const { data: reales } = await db.from('publicaciones_programadas').select('caption,media_urls,parametros,created_at').eq('empresa_id', PLATAFORMA).eq('tipo', 'reel').eq('estado', 'publicado').order('created_at', { ascending: false }).limit(400)
+  const { data: reales } = await db.from('publicaciones_programadas').select('caption,media_urls,parametros,generacion,created_at').eq('empresa_id', PLATAFORMA).eq('tipo', 'reel').eq('estado', 'publicado').order('created_at', { ascending: false }).limit(400)
   const vistosEstilo = new Set<string>(), vistosUrl = new Set<string>(), primeros: Fila[] = [], resto: Fila[] = []
-  for (const r of (reales || []) as { caption: string | null; media_urls: string[] | null; parametros: { estilo?: string } | null }[]) {
+  for (const r of (reales || []) as { caption: string | null; media_urls: string[] | null; parametros: { estilo?: string } | null; generacion: Record<string, unknown> | null }[]) {
     const url = (r.media_urls || []).find((u) => /^https:\/\/.+\.(mp4|mov|webm)(\?|$)/i.test(u))
     if (!url || vistosUrl.has(url)) continue
     vistosUrl.add(url)
     const estilo = r.parametros?.estilo || ''
-    const titulo = String(r.caption || '').split('\n')[0].replace(/#\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 90)
-    const fila: Fila = { origen: 'ia', estado: 'publicado', linea: 'galeria', tipo: 'reel', plataformas: ['instagram'], propiedad_source: 'galeria', propiedad_id: `galeria-${vistosUrl.size}`, propiedad_nombre: 'Reel de ejemplo de la fábrica', caption: titulo || 'Reel de ejemplo', media_urls: [url], parametros: { estilo, galeria: 'visitante', ejemplo: true } }
+        const fila: Fila = { origen: 'ia', estado: 'publicado', linea: 'galeria', tipo: 'reel', plataformas: ['instagram'], propiedad_source: 'galeria', propiedad_id: `galeria-${vistosUrl.size}`, propiedad_nombre: 'Reel de ejemplo de la fábrica', caption: String(r.caption || '').slice(0, 2200) || 'Reel de ejemplo', media_urls: [url], parametros: { estilo, galeria: 'visitante', ejemplo: true }, ...(r.generacion ? { generacion: r.generacion } : {}) }
     if (estilo && !vistosEstilo.has(estilo)) { vistosEstilo.add(estilo); primeros.push(fila) } else resto.push(fila)
   }
   await poner('publicaciones_programadas', [...primeros, ...resto].slice(0, 25).map((f, i) => ({ ...f, fecha_programada: ahoraIso(-(i + 1)) })), informe)

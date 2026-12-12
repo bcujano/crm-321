@@ -53,7 +53,7 @@ export default function ExtrasHerramientas() {
       {error && <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
       {grupos.map((g) => (
         <div key={g} className="mt-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">{ETIQUETA_MODULO[g as Modulo] || g}</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">{g === 'empresas' ? 'Redes sociales (adicional, se instala con tu Meta)' : ETIQUETA_MODULO[g as Modulo] || g}</h3>
           <ul className="mt-2 grid gap-3 md:grid-cols-2">
             {d.extras.filter((e) => e.modulo === g).map((e) => (
               <li key={e.codigo} className={`flex flex-col rounded-xl border p-4 ${resaltar === e.codigo ? 'border-accent' : 'border-border'}`}>
