@@ -2,6 +2,15 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-12 (3) — Gancho de gestión, ahorro enorme, catálogo de ítems y Leyenda abierta
+**Hecho:** gancho «Deja de hacerlo todo tú mismo: la IA lo hace por ti» + sección «Tu inmobiliaria entera en un solo sistema» (`SistemaCompleto`: el CRM es 1 de N herramientas, cuenta sobre el catálogo; reportes por WhatsApp de ejemplo);
+ahorro de sueldos gigante con selector de nivel (`AhorroSueldos`); **catálogo de ítems** `lib/suscripciones/catalogo-items.ts` (69 ítems con qué hace, para qué, valor, nivel recomendado, nivel actual, precio suelto) que alimenta
+`TodoIncluido` (landing, «Todo lo que incluye cada plan») y el panel artefacto de asignación de Byron; `sql/131` reescribe lo que incluye cada plan y **abre Leyenda**; registro desde el demo cierra la sesión de visitante y entra con el perfil nuevo;
+galería de 25 reels reales sembrada en la empresa demo (`parametros.galeria='visitante'`, oculta a registrados en `cliente-empresa.ts`; se carga al pulsar «Armar demo»); agente de redes pasa a Empresas (instalación a mano);
+carpeta de clientes y logos: `public/prueba-social/` (LEEME.txt) + `src/data/prueba-social.json`.
+**Pendiente:** fábricas (reels, carruseles, calendario, Higgsfield) en la nube con APIs propias: el motor `postpro-321` no recibe llaves por trabajo; Higgsfield trabaja con la SESIÓN de una cuenta (CLI), no con una API. Plan: llaves cifradas por trabajo (`motor/llaves.py` con contextvars, leídas en llm.py/respaldo.py/higgsfield.py), sesión de Higgsfield por empresa, medir costo y calidad con un reel de prueba.
+**Para dirección:** pegar sql 131 (Leyenda a la venta); pulsar «Armar demo» en Dirección → Planes; pasar logos y nombres de clientes autorizados; decidir el cambio del motor.
+
 ## 2026-12-12 (2) — Gancho nuevo, sueldos, PayPal en herramientas, ADN de Marca y Leyenda con Meta/APIs propias
 **Hecho:**
 - Landing: gancho «Cada lead que no contestas hoy se lo lleva tu competencia»; textos de costo = «tus APIs: pagas lo que uses; casi cero en local (Empresas)»; sección **Ahorro de sueldos**
