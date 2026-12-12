@@ -3,6 +3,12 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-12-12 (5) — Punto 2: Pixel de Meta en /reels-inmobiliarios (listo, apagado hasta que haya Pixel)
+
+- `src/app/reels-inmobiliarios/route.ts`: carga el Pixel solo si existe `INMO_PIXEL_ID` (o `ACADEMY_PIXEL_ID`) en Vercel; sin Pixel no sale nada a Meta. Eventos: `PageView` + `ViewContent` (al abrir), `InitiateCheckout` (al pulsar «Lo quiero»), `Lead` (al dejar sus datos), `Purchase` (al quedar pagado, una sola vez por compra). El `fbclid` viaja con los UTM al registro.
+- Sin probar en navegador: el entorno en la nube no pudo instalar dependencias (`cdn.sheetjs.com` bloqueado), así que solo pasó el chequeo de tipos de este archivo. Falta `next build` y ver la página con un Pixel de prueba.
+- **Para dirección:** ¿qué Pixel usar? Recomendación: el de aiuda. INMO (`INMO_PIXEL_ID`). Sin ese dato queda apagado. Falta aún: página de gracias propia y seguimiento de quien deja datos y no paga.
+
 ## 2026-12-12 (4) — Sesión en la nube: punto 1 bloqueado, falta de llaves (para dirección)
 
 **Qué comprobé (sesión en la nube, worktree `kit-reels`):** `claude -p --model opus` SÍ responde aquí (usa el plan de la cuenta de esta sesión); `ffmpeg`, `node` y `python3` están. **No hay** llave de Gemini ni credenciales de PayPal (ni sandbox) en el entorno, y no existe `.env.local`.

@@ -63,6 +63,9 @@ export async function GET() {
   const kitCard = (c: { f: string; t: string; s: string }) =>
     `<figure class="kc"><video muted loop playsinline preload="none" poster="/kit-reels-321/${c.f}.jpg" data-src="/kit-reels-321/${c.f}.mp4"></video><figcaption><b>${c.t}</b><span>${c.s}</span></figcaption></figure>`
 
+  // Pixel de Meta de aiuda. INMO (lo decide Byron: INMO_PIXEL_ID o, si falta, el de AiUDA). Sin Pixel configurado no se carga nada.
+  const pixel = (process.env.INMO_PIXEL_ID || process.env.ACADEMY_PIXEL_ID || '').replace(/[^0-9]/g, '')
+  const pixelJs = pixel ? `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixel}');fbq('track','PageView');fbq('track','ViewContent',{content_name:'Kit Reels Inmo IA',content_category:'aiuda-inmo'});` : ''
   const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kit Reels Inmo IA · aiuda. INMO</title>
 <meta name="description" content="Haz tú mismo reels de tus propiedades con motion graphics: plano animado, recorrido, cifras y comparativa. Tu IA investiga la zona y escribe el guion. $${precio} + IVA, entrega al instante.">
@@ -179,7 +182,7 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 .paso-n{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--oroTxt);text-transform:uppercase;margin-bottom:8px}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .7s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes g{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-</style></head><body>
+</style>${pixelJs ? `<script>${pixelJs}</script>` : ''}</head><body>
 <nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#escalera">Precios</a></li><li><a href="#kit">Qué sale</a></li><li><a href="#recibes">Qué recibes</a></li><li><a href="#skill">Cómo funciona</a></li><li><a href="#preguntas">Preguntas</a></li></ul><button class="pill" data-comprar="KIT_REELS_INMO">Lo quiero →</button></nav>
 
 <header class="hero" id="top">
@@ -320,13 +323,14 @@ function pantallaDatos(error){
   '<label class="chk"><input id="c" type="checkbox"><span>Autorizo que aiuda. INMO me contacte para entregarme mi compra y darme soporte.</span></label>'+
   (error?'<p class="err">'+esc(error)+'</p>':'')+'<button class="btn" id="sig">Continuar</button>';
   $('#sig').onclick=registrar}
-function utm(){var o={},q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){if(q.get(k))o[k]=q.get(k)});return o}
+function ev(n,d){try{if(window.fbq)window.fbq('track',n,d||{})}catch(e){}}
+function utm(){var o={},q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(function(k){if(q.get(k))o[k]=q.get(k)});return o}
 function registrar(){
   var b=$('#sig'),n=$('#n').value.trim(),t=$('#t').value.trim(),e=$('#e').value.trim();
   if(n.length<3||t.replace(/\\D/g,'').length<9||!/.+@.+\\..+/.test(e)||!$('#c').checked){return pantallaDatos('Escribe tu nombre, un WhatsApp, un correo válido y acepta la autorización.')}
   b.disabled=true;b.innerHTML='<span class="spin"></span>Un momento…';
   api('registro',{slug:PAGINA,nombre:n,telefono:t,email:e,consentimiento:true,compra:est.cod,origen:'reels-inmobiliarios',utm:utm(),sitio:''}).then(function(j){
-    est.pase=j.pase;guardar();siguientePedido()}).catch(function(x){pantallaDatos(x.message)})}
+    est.pase=j.pase;guardar();ev('Lead',{content_name:pr().nombre});siguientePedido()}).catch(function(x){pantallaDatos(x.message)})}
 function siguientePedido(){pr().servicio?pantallaPedido():revisar()}
 function revisar(){
   caja.innerHTML=cab(2,'Revisando tu pedido…')+'<p class="mut"><span class="spin"></span>Un momento.</p>';
@@ -390,7 +394,8 @@ function subirComprobante(){
 function leer(){return api('compras',{pase:est.pase}).then(function(j){return (j.compras||[]).filter(function(c){return c.id===est.compra})[0]||null})}
 function vigilar(){clearInterval(est.timer);var n=0;est.timer=setInterval(function(){n++;leer().then(function(c){if(!c)return;est.estado=c.estado;
   if(c.estado==='entregado'||c.estado==='pagado'){clearInterval(est.timer);fin(c)}}).catch(function(){})},4000)}
-function fin(c){if(pr().servicio)return pantallaServicio(c);c.version_kit?pantallaEntrega(c):pantallaElegir()}
+function fin(c){try{var kk='ik_compra_'+c.id;if(!localStorage.getItem(kk)){localStorage.setItem(kk,'1');ev('Purchase',{content_name:pr().nombre,value:Number(c.monto)||pr().precio,currency:'USD'})}}catch(e){}
+  if(pr().servicio)return pantallaServicio(c);c.version_kit?pantallaEntrega(c):pantallaElegir()}
 
 function pantallaServicio(c){
   caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>'+(pr().recurrente?'¡Tu plan está activo!':'¡Pago confirmado!')+'</h3><p class="mut">Recibimos tu pedido de <b>'+esc(pr().nombre)+'</b>.'+(pr().recurrente?' PayPal te cobra $'+pr().precio+' cada mes; lo cancelas cuando quieras desde tu PayPal.':'')+(pr().plazo?' Plazo: <b>'+esc(pr().plazo)+'</b>.':'')+' Te avisamos por WhatsApp cuando esté listo y lo verás aquí.</p>'+
@@ -416,7 +421,7 @@ function pantallaEntrega(c){
   if(!(c&&c.descarga)){setTimeout(function(){leer().then(pantallaEntrega)},3000)}}
 
 function iniciar(cod){
-  est.cod=PROD[cod]?cod:'KIT_REELS_INMO';abrir();
+  est.cod=PROD[cod]?cod:'KIT_REELS_INMO';abrir();ev('InitiateCheckout',{content_name:pr().nombre,value:pr().precio,currency:'USD'});
   var seguir=est.pase&&est.compra&&est.codGuardado===est.cod;
   if(seguir){leer().then(function(c){
     if(!c)return empezar();
