@@ -3,6 +3,17 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-12-12 — Kit Reels Inmo IA **nivel fábrica**: director de Claude, voz de Gemini del usuario, una sola toma
+
+Byron: «las dos versiones deben estar disponibles y funcionales con productos entregados de altísimo nivel como los de las fábricas; las dos deben conectarse a su plan de Claude (solo Opus o Sonnet); voces de Gemini con la API del usuario».
+- **Núcleo compartido** (`kits/reels-inmo/comun/`): `estudio.js` (compositor DOM + GSAP, portado de `estudio_hf.py`: una toma, cámara, transiciones, texto por palabra; plantillas foto, plano, dato, barras, pregunta, paso, comparar, cta, persona), `director.txt` (el prompt del director adaptado a inmobiliario: oficio de gancho/retención, prohibidos y regla de que ninguna cifra sale de la ficha), `audio.js` y `estudio_audio.py` (música y efectos por código, ducking, voz de Gemini con la llave del usuario), `captura.js` (dibuja la composición cuadro por cuadro en el navegador).
+- **Versión A** (`a/Abrir aqui.html`, un solo archivo): ficha → guion → voz → vista → MP4 (WebCodecs H.264+AAC). Claude: «con mi plan de Claude.ai» (copiar el pedido y pegar la respuesta, sin llaves) o «con mi llave de Anthropic» (un clic, `claude-opus-5-5` / `claude-sonnet-5-5`, y búsqueda web para la zona). Un navegador no puede usar un plan Pro/Max por sí solo: por eso las dos rutas. Llaves solo en el navegador del usuario (opcional «recordar»).
+- **Versión B** (skill `reels-inmo`): `scripts/armar_estudio.py` llama a `claude -p --model opus|sonnet` (plan del usuario), valida cifras, graba la voz con `GEMINI_API_KEY` del usuario (sin llave cae a la voz de Edge), arma con HyperFrames 0.8.188 y deja `reel.mp4`, `reel.txt` y `reel_hoja.jpg`. `--solo-guion` para aprobar antes de gastar.
+- **Quitado:** el motor canvas viejo (`motor.js`, `armar_motion.py`) y `guionista.md`. Se regenera con `node scripts/kit-reels/empaquetar.mjs`; pruebas en `src/lib/kit-reels/kit.test.ts`.
+- **Probado (12-dic):** A desde el ZIP entregado: 802 cuadros en 10 s, MP4 H.264+AAC 1080×1920 a 30 fps con música y efectos. B desde el ZIP entregado: reel de 29 s con HyperFrames. Mismo diseño en las dos. Con guion escrito a mano (storyboard de prueba) y voz de Edge.
+- **NO probado, falta antes de pautar:** (1) el director real por `claude -p` (la sesión de la PC de pruebas estaba vencida) y por la API de Anthropic; (2) la voz de Gemini con una llave real (no hay llave de prueba en esta PC); (3) grabar el reel con Claude Opus; (4) Mac. Lo ideal: Byron o dirección corren un reel con sus llaves.
+- **Para dirección:** el kit ahora lleva el método de la fábrica (director, oficio de guion, compositor) pero no el motor Skia, los personajes con voces por personaje, la publicación ni la medición. Decisión pendiente: si el prompt del director en el ZIP está bien o se deja más corto.
+
 ## 2026-12-11 — Embudo del Kit Reels Inmo IA: marca **aiuda. INMO**, compra cerrada dentro de la página
 
 - **URL:** https://crm.321archlab.com/reels-inmobiliarios (`src/app/reels-inmobiliarios/route.ts`). Marca aiuda. INMO (Byron, 11-dic: «la marca no es 321 es aiuda inmo»). Sin Byron ni 321 en la vista.

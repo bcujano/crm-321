@@ -33,11 +33,18 @@ describe('kit Reels Inmo IA', () => {
     expect(nombre).toBe('reels-inmo-ia-computadora.zip')
     expect(Object.keys(z).some((k) => k.includes('SKILL.md') || k.endsWith('.py'))).toBe(false)
     const html = z['Reels Inmo IA/Abrir aqui.html']
-    expect(html).toContain("const PALABRA = 'REELS'")
-    // El motor de motion graphics va adentro del único archivo (no se carga de otra carpeta)
-    expect(html).toContain('raiz.MotorReel = ')
-    expect(html).not.toContain('../comun/motor.js')
-    expect(html).toContain("const WHATSAPP = '593985663057'")
+    expect(html).toContain('data-palabra="REELS"')
+    // El estudio (compositor, captura, audio y director) va adentro del único archivo (no se carga de otra carpeta)
+    expect(html).toContain('raiz.Estudio = ')
+    expect(html).toContain('raiz.Captura = ')
+    expect(html).toContain('raiz.Audio321 = ')
+    expect(html).toContain('const DIRECTOR_TXT = ')
+    expect(html).not.toContain('../comun/')
+    // El usuario conecta su Claude (Opus o Sonnet) y su llave de Google; nada de llaves dentro del archivo
+    expect(html).toContain('claude-opus-5-5')
+    expect(html).toContain('claude-sonnet-5-5')
+    expect(html).toContain('generativelanguage.googleapis.com')
+    expect(html).toContain('data-wa="593985663057"')
     expect(html).toContain('Licencia de Ana &lt;Pérez&gt; · PG7K4P2Q')
     expect(z['Reels Inmo IA/Licencia.txt']).toContain('versión A')
     for (const t of Object.values(z)) expect(t).not.toMatch(/\{\{[A-Z]+\}\}/)
@@ -45,13 +52,16 @@ describe('kit Reels Inmo IA', () => {
 
   it('la versión B trae solo la skill; sin palabra ni WhatsApp la invitación no inventa nada', () => {
     const z = leerZip(armarKit('b', lic, { palabra: null, whatsapp: null }).buffer)
+    const R = 'Reels Inmo IA (Claude Code)/reels-inmo/'
     expect(Object.keys(z).some((k) => k.endsWith('Abrir aqui.html'))).toBe(false)
-    expect(z['Reels Inmo IA (Claude Code)/reels-inmo/SKILL.md']).toContain('pregúntale a AiUDA por la fábrica completa de reels')
-    expect(z['Reels Inmo IA (Claude Code)/reels-inmo/scripts/armar_reel.py']).toContain('def main()')
-    // El corazón: motion graphics con HyperFrames (plantilla + motor + script que la renderiza)
-    expect(z['Reels Inmo IA (Claude Code)/reels-inmo/scripts/armar_motion.py']).toContain('hyperframes@')
-    expect(z['Reels Inmo IA (Claude Code)/reels-inmo/plantilla/index.html']).toContain("window.__timelines['main']")
-    expect(z['Reels Inmo IA (Claude Code)/reels-inmo/plantilla/motor.js']).toContain('MotorReel')
+    expect(z[R + 'SKILL.md']).toContain('pregúntale a AiUDA por la fábrica completa de reels')
+    // El director usa el plan de Claude del usuario con Opus o Sonnet; la voz, su llave de Google
+    expect(z[R + 'scripts/armar_estudio.py']).toContain('"--model"')
+    expect(z[R + 'scripts/armar_estudio.py']).toContain('hyperframes@')
+    expect(z[R + 'scripts/estudio_audio.py']).toContain('GEMINI_API_KEY')
+    expect(z[R + 'plantilla/estudio.html']).toContain("window.__timelines['main']")
+    expect(z[R + 'plantilla/estudio.js']).toContain('raiz.Estudio = ')
+    expect(z[R + 'plantilla/director.txt']).toContain('REGLAS DE DATOS')
     for (const t of Object.values(z)) expect(t).not.toMatch(/\{\{[A-Z]+\}\}/)
   })
 

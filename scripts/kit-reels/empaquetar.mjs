@@ -6,26 +6,32 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const leer = (r) => readFileSync(`kits/reels-inmo/${r}`, 'utf8').replace(/\r\n/g, '\n')
 // Los .txt van con fin de línea de Windows (el Bloc de notas viejo los muestra en una sola línea si no).
 const txt = (s) => s.replace(/\n/g, '\r\n')
-// El armador es un solo archivo: el motor de motion graphics va adentro (en el repo se carga desde comun/motor.js).
-const motor = leer('comun/motor.js')
-const etiqueta = '<script data-motor src="../comun/motor.js"></script>'
-const armador = leer('a/Abrir aqui.html')
-if (!armador.includes(etiqueta)) throw new Error('El armador no carga el motor con la etiqueta esperada')
+// El armador es un solo archivo: el estudio (compositor, captura, audio y director) va adentro (en el repo se cargan desde comun/).
+const director = leer('comun/director.txt')
+const inline = { director: `const DIRECTOR_TXT = ${JSON.stringify(director)}`, estudio: leer('comun/estudio.js'), captura: leer('comun/captura.js'), audio: leer('comun/audio.js') }
+let armador = leer('a/Abrir aqui.html')
+for (const [clave, codigo] of Object.entries(inline)) {
+  const etiqueta = `<script data-${clave} src="../comun/${clave === 'director' ? 'director.js' : clave + '.js'}"></script>`
+  if (!armador.includes(etiqueta)) throw new Error(`El armador no carga «${clave}» con la etiqueta esperada`)
+  armador = armador.replace(etiqueta, () => `<script>\n${codigo.replace(/<\/script>/gi, '<\\/script>')}\n</script>`)
+}
 const A = {
-  'Reels Inmo IA/Abrir aqui.html': armador.replace(etiqueta, () => `<script>\n${motor}\n</script>`),
-  'Reels Inmo IA/1 - Instrucciones para tu IA.txt': txt(leer('comun/guionista.md')),
+  'Reels Inmo IA/Abrir aqui.html': armador,
+  'Reels Inmo IA/1 - Pedido para tu Claude (por si lo quieres usar a mano).txt': txt(director.replace('[[DURACION]]', '40').replace('[[ESCENAS]]', '12 y 20').replace('[[VOCES]]', 'Kore, Leda, Aoede, Zephyr (mujer) · Puck, Charon, Fenrir, Orus (hombre)')),
   'Reels Inmo IA/2 - Guia en 5 pasos.txt': txt(leer('a/guia.txt')),
   'Reels Inmo IA/Licencia.txt': txt(leer('comun/licencia.txt')),
 }
+const B0 = 'Reels Inmo IA (Claude Code)/'
 const B = {
-  'Reels Inmo IA (Claude Code)/LEEME.txt': txt(leer('b/LEEME.txt')),
-  'Reels Inmo IA (Claude Code)/reels-inmo/SKILL.md': leer('b/reels-inmo/SKILL.md'),
-  'Reels Inmo IA (Claude Code)/reels-inmo/guionista.md': leer('comun/guionista.md'),
-  'Reels Inmo IA (Claude Code)/reels-inmo/scripts/armar_reel.py': leer('b/reels-inmo/scripts/armar_reel.py'),
-  'Reels Inmo IA (Claude Code)/reels-inmo/scripts/armar_motion.py': leer('b/reels-inmo/scripts/armar_motion.py'),
-  'Reels Inmo IA (Claude Code)/reels-inmo/plantilla/index.html': leer('b/reels-inmo/plantilla/index.html'),
-  'Reels Inmo IA (Claude Code)/reels-inmo/plantilla/motor.js': motor,
-  'Reels Inmo IA (Claude Code)/reels-inmo/Licencia.txt': txt(leer('comun/licencia.txt')),
+  [B0 + 'LEEME.txt']: txt(leer('b/LEEME.txt')),
+  [B0 + 'reels-inmo/SKILL.md']: leer('b/reels-inmo/SKILL.md'),
+  [B0 + 'reels-inmo/scripts/armar_estudio.py']: leer('b/reels-inmo/scripts/armar_estudio.py'),
+  [B0 + 'reels-inmo/scripts/estudio_audio.py']: leer('b/reels-inmo/scripts/estudio_audio.py'),
+  [B0 + 'reels-inmo/scripts/armar_reel.py']: leer('b/reels-inmo/scripts/armar_reel.py'),
+  [B0 + 'reels-inmo/plantilla/estudio.html']: leer('b/reels-inmo/plantilla/estudio.html'),
+  [B0 + 'reels-inmo/plantilla/estudio.js']: leer('comun/estudio.js'),
+  [B0 + 'reels-inmo/plantilla/director.txt']: director,
+  [B0 + 'reels-inmo/Licencia.txt']: txt(leer('comun/licencia.txt')),
 }
 const salida = `// GENERADO por scripts/kit-reels/empaquetar.mjs desde kits/reels-inmo. No editar a mano: editar el kit y volver a correr el script.
 /* eslint-disable */

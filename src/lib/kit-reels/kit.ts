@@ -12,18 +12,18 @@ export interface InfoVersion {
 export const VERSIONES_KIT: Record<VersionKit, InfoVersion> = {
   a: {
     letra: 'A', nombre: 'En tu computadora, con doble clic',
-    para: 'Si no programas, usas ChatGPT o Claude (la versión gratis sirve) y quieres el video terminado sin instalar nada.',
-    necesitas: ['Computadora con Chrome o Edge actualizados', 'ChatGPT o Claude, gratis o pagado', 'Los datos de la propiedad (y sus fotos, si quieres)', 'Tu voz (micrófono) o un audio hecho con IA'],
-    sale: 'Tu IA investiga la zona y escribe el guion con nuestras instrucciones. El armador hace el reel con motion graphics (plano animado, recorrido, cifras o comparativa) o con tus fotos, y lo descarga en segundos.',
-    limites: 'Un reel a la vez, 4 estilos animados y 3 de fotos. La voz es la tuya o un audio que subes.',
+    para: 'Si no programas y quieres armar el reel en un solo archivo que abres con doble clic, con tu Claude (plan o llave) y la voz de Gemini.',
+    necesitas: ['Computadora con Chrome o Edge actualizados', 'Tu plan de Claude.ai (Pro o Max) o una llave de la API de Anthropic', 'Una llave de Google (gratis) para la voz de Gemini', 'Los datos de la propiedad y sus fotos'],
+    sale: 'Tu Claude (Opus o Sonnet, el que elijas) escribe el guion con el director: gancho, escenas, cámara, transiciones y sonidos. El armador dibuja una sola toma con foto en movimiento, plano animado, cifras y comparativa, con voz de Gemini, música y efectos, y descarga un MP4 vertical 1080 × 1920.',
+    limites: 'Un reel a la vez. Con el plan de Claude.ai copias y pegas el guion; con llave de API se genera dentro del armador. Las cuentas de Claude y de Google son tuyas.',
     archivo: 'reels-inmo-ia-computadora.zip',
   },
   b: {
     letra: 'B', nombre: 'Skill para Claude Code',
-    para: 'Si ya pagas Claude Pro o superior y usas Claude Code (la pestaña Code de la app de Claude o la terminal).',
-    necesitas: ['Claude Pro o superior con Claude Code', 'Computadora con Windows o Mac', 'Las fotos de la propiedad'],
-    sale: 'Le pides el reel a Claude: investiga la zona, te propone el guion, pone voz gratis (o la tuya) y lo renderiza con motion graphics en HyperFrames (plano animado, recorrido, cifras o comparativa) o con tus fotos.',
-    limites: 'Un reel a la vez, 4 estilos animados y 3 de fotos. Claude instala lo que falte (Node.js, ffmpeg) en tu computadora, con tu permiso.',
+    para: 'Si ya pagas Claude Pro o superior y usas Claude Code (la pestaña Code de la app de Claude o la terminal): lo hace todo tu Claude, con tu plan.',
+    necesitas: ['Claude Pro o superior con Claude Code', 'Computadora con Windows o Mac', 'Una llave de Google (gratis) para la voz de Gemini', 'Las fotos de la propiedad'],
+    sale: 'Le pides el reel a Claude: investiga la zona con fuentes, el director (Opus o Sonnet, el que elijas) escribe el guion, graba la voz con tu llave de Gemini, suma música y efectos, renderiza con HyperFrames y revisa los cuadros. Entrega un MP4 vertical 1080 × 1920 y el texto para publicar.',
+    limites: 'Un reel a la vez. Claude instala lo que falte (Node.js, ffmpeg, Python) con tu permiso. Las cuentas de Claude y de Google son tuyas.',
     archivo: 'reels-inmo-ia-claude-code.zip',
   },
 }

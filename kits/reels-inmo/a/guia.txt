@@ -1,31 +1,36 @@
 REELS INMO IA · GUÍA EN 5 PASOS (versión para tu computadora)
 
-Qué necesitas: una computadora con Google Chrome o Microsoft Edge actualizados, ChatGPT o Claude (la versión gratis sirve; con búsqueda en internet la investigación de la zona es mejor), los datos de la propiedad y, si quieres, sus fotos y un micrófono (el de los audífonos sirve).
+Qué necesitas: una computadora con Google Chrome o Microsoft Edge actualizados, internet, las fotos y los datos de la propiedad, y dos cuentas tuyas:
+- Claude: tu plan de Claude.ai (Pro o Max) o una llave de la API de Anthropic.
+- Google (Gemini): una llave gratis de aistudio.google.com/apikey, para la voz.
 
-1. EL GUION
-   Abre «1 - Instrucciones para tu IA.txt», copia todo, pégalo en ChatGPT o Claude y al final escribe los datos de tu propiedad.
-   Para el plano animado, dale los metros de cada ambiente. Para la comparativa, los dos valores (por ejemplo, cuota y arriendo).
-   La IA te devuelve un bloque que empieza con === REEL ===. Cópialo.
+1. CONECTA TU CLAUDE Y TU VOZ
+   Doble clic en «Abrir aqui.html» (si se abre con otro programa: clic derecho → Abrir con → Chrome o Edge).
+   Elige cómo usas Claude:
+   - «Con mi plan de Claude.ai»: sin llaves y sin costo extra. Copias el pedido, lo pegas en claude.ai y pegas la respuesta aquí.
+   - «Con mi llave de Anthropic»: un clic, el guion se genera dentro del armador. Se cobra a tu cuenta de API, aparte del plan.
+   Elige el modelo: Opus (mejor guion, más lento) o Sonnet (muy buen guion, más rápido).
+   Pega tu llave de Google y elige la voz. Pulsa «Probar la voz».
+   Tus llaves se quedan en tu computadora (solo si marcas «Recordar»); nunca pasan por nuestros servidores.
 
-2. ABRE EL ARMADOR
-   Doble clic en «Abrir aqui.html» (se abre en tu navegador; si se abre con otro programa: clic derecho → Abrir con → Chrome o Edge).
-   Necesita internet al abrirlo (descarga la letra y las animaciones). Pega el bloque en el paso 1 y pulsa «Leer guion».
+2. LA PROPIEDAD
+   Llena lo que sepas: tipo, sector, precio, metros, ambientes con sus m², lo mejor de la casa, datos de la zona con su fuente y las fotos (la primera es el gancho).
+   El reel solo dice lo que pongas aquí: ninguna cifra sale de la imaginación de la IA.
 
-3. LAS FOTOS (si el estilo las usa)
-   Sube de 4 a 12 fotos. El plano animado, las cifras y la comparativa funcionan sin fotos.
+3. EL GUION
+   El director de Claude escribe el gancho, las escenas, el estilo, la cámara, las transiciones y los sonidos. Lo ves y lo apruebas.
+   Con tu plan de Claude.ai: «Copiar el pedido», pégalo en claude.ai con el modelo que elegiste y pega la respuesta en el armador.
 
-4. LA VOZ
-   Pulsa 🎙 Grabar en cada escena, lee el texto y pulsa Terminar. Si te equivocas, vuelve a grabar esa escena.
-   ¿Prefieres una voz con IA? Haz un solo audio con todo el texto en tu herramienta de voz y súbelo en «Audio completo».
+4. VOZ Y MÚSICA
+   «Grabar las voces con Gemini»: se graba cada escena con tu llave, se limpia y se mezcla con música original y efectos de sonido.
 
-5. ESTILO Y DESCARGA
-   Elige el estilo: Plano animado, Recorrido, Cifras o Comparativa (motion graphics), o uno de fotos. Pulsa «Ver» para revisarlo y luego
-   «Descargar el reel». Los motion graphics se arman en segundos; los de fotos se graban en tiempo real (deja la pestaña a la vista).
-   El video queda en tu carpeta de Descargas, listo para Instagram, TikTok, Facebook o WhatsApp.
+5. ARMAR EL REEL
+   «Ver» para revisarlo y «Armar y descargar el MP4». El video queda en tu carpeta de Descargas, listo para Instagram, TikTok, Facebook o WhatsApp.
+   También puedes bajar el texto para publicar con sus hashtags.
 
 Problemas comunes
-- No pide el micrófono: clic en el candado junto a la dirección → Micrófono → Permitir.
 - «Tu navegador no codifica…»: actualiza Chrome o Edge.
-- Un texto se corta: acorta la frase en el paso 1 y vuelve a descargar.
+- «La llave de Google no sirve»: revísala en aistudio.google.com/apikey. Con el plan gratis, Google a veces pide esperar unos segundos: el armador reintenta solo.
+- Un texto se corta o una cifra sale marcada en amarillo: edítala en «Ver o editar el guion» y aplica los cambios.
 
-Límites de este kit: un reel a la vez, con tus datos y tus fotos, 4 estilos animados y 3 de fotos. No publica, no copia estilos de otras cuentas, no hace video con IA, no mide resultados.
+Límites de este kit: un reel a la vez, con tus datos y tus fotos. No publica en redes, no copia estilos de otras cuentas, no hace video con IA ni mide resultados.

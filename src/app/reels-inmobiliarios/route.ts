@@ -27,9 +27,9 @@ const NOTICIAS = [
   { f: 'cartoon', t: 'Créditos 7x7', s: 'Cartoon en penumbra' },
 ]
 const KIT = [
+  { f: 'kit-recorrido', t: 'Tus fotos en movimiento', s: 'Una sola toma, con cámara, transiciones, voz y música' },
   { f: 'kit-plano', t: 'Plano animado', s: 'Los muros se dibujan y la cámara entra a cada ambiente' },
-  { f: 'kit-recorrido', t: 'Recorrido', s: 'Tus fotos en una sola toma, con fichas de datos' },
-  { f: 'kit-cifras', t: 'Cifras', s: 'Cada dato cuenta hasta su número' },
+  { f: 'kit-cifras', t: 'Cifras que cuentan', s: 'Cada dato cuenta hasta su número' },
   { f: 'kit-comparativa', t: 'Comparativa', s: 'Cuota frente a arriendo, con la diferencia calculada' },
 ]
 
@@ -157,7 +157,7 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 <header class="hero" id="top">
 <div class="mono">aiuda. INMO · Entrega al instante</div>
 <h1>Reels de tus propiedades,<br><em>hechos por </em><span class="swap" id="swap"><span>ti.</span></span></h1>
-<p class="sub">Motion graphics inmobiliarios: plano animado, recorrido, cifras y comparativa. Tu IA investiga la zona y escribe el guion con gancho. Tú solo subes los datos y descargas el video.</p>
+<p class="sub">Reels de nivel estudio con tus fotos y tus datos: plano animado, cifras que cuentan y comparativa. Tu Claude escribe el guion, la voz es de Gemini con tu llave y todo sale en un MP4 vertical.</p>
 <div class="acc"><button class="pill lg" data-comprar>Lo quiero · $${precio}</button><a class="pill lg out" href="#kit">Ver qué sale</a></div>
 <p class="price-tag">$${precio} + IVA · pago único · sin mensualidades</p>
 </header>
@@ -168,53 +168,51 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 
 <section id="kit"><div class="wrap">
 <div class="head"><span class="mono">Lo que sale del kit</span><h2>Cuatro estilos de <em>motion graphics</em>, con tus datos.</h2>
-<p>Estos cuatro reels salieron del kit tal como se entrega, con datos de prueba. Texto palabra por palabra, cifras que cuentan hasta su número y subtítulos. Vertical 1080 × 1920, listo para Instagram, TikTok y WhatsApp.</p></div>
+<p>Estos reels salieron del kit tal como se entrega, con fotos y datos de prueba. Una sola toma con cámara, transiciones con causa, texto palabra por palabra, cifras que cuentan hasta su número, voz, música y efectos. Vertical 1080 × 1920, listo para Instagram, TikTok y WhatsApp.</p></div>
 <div class="kitgrid">${KIT.map(kitCard).join('')}</div>
 </div></section>
 
 <section id="recibes" class="dark"><div class="wrap">
 <div class="head"><span class="mono">Qué recibes por la compra</span><h2>Dos formas de usarlo.<br><em>Eliges una.</em></h2>
-<p>Pagas una vez. Después del pago eliges la versión que te conviene y te llega al momento un ZIP con todo, con la licencia a tu nombre.</p></div>
+<p>Pagas una vez. Después del pago eliges la versión que te conviene y te llega al momento un ZIP con todo, con la licencia a tu nombre. Las dos usan tu Claude y tu voz de Gemini: el gasto de IA es tuyo, no nuestro.</p></div>
 <div class="vers">
 <div class="ver"><span class="tag">Versión A</span><h3>En tu computadora, doble clic</h3><ul>
-<li><b>Abrir aqui.html</b> — el armador: pegas el guion, subes fotos o clips y descargas el MP4</li>
-<li>Los 4 estilos de motion graphics más 3 estilos con fotos</li>
-<li>Tu voz grabada escena por escena, o un audio que subas</li>
-<li>Subtítulos palabra por palabra, MP4 vertical 1080 × 1920</li>
-<li><b>Instrucciones para tu IA</b>: el prompt guionista para tu ChatGPT o Claude</li>
-<li>Guía en 5 pasos y licencia de uso</li></ul>
-<div class="para">Para ti si: no programas y quieres abrir un archivo y listo. Todo corre en tu navegador; nada se sube a ningún servidor.</div></div>
+<li><b>Abrir aqui.html</b> — el estudio completo en un solo archivo: lo abres en Chrome o Edge y armas el reel sin instalar nada</li>
+<li><b>Tu Claude escribe el guion</b>: con tu plan de Claude.ai (copias y pegas) o con tu llave de Anthropic (un clic). Tú eliges Opus o Sonnet</li>
+<li><b>Voz de Gemini con tu llave de Google</b> (gratis), limpia y natural, más música original y efectos de sonido</li>
+<li>Foto en movimiento, plano animado, cifras que cuentan y comparativa en una sola toma, MP4 vertical 1080 × 1920</li>
+<li>El pedido para tu Claude, guía en 5 pasos y licencia de uso</li></ul>
+<div class="para">Para ti si: no programas y quieres un archivo que abres con doble clic. Todo corre en tu navegador; tus llaves no salen de tu equipo.</div></div>
 <div class="ver"><span class="tag">Versión B</span><h3>Skill para Claude Code</h3><ul>
-<li><b>La skill reels-inmo</b>: tu Claude Code hace todo el proceso, de los datos al MP4 (requiere Claude Pro o superior)</li>
-<li>Investiga la zona con fuentes y escribe el guion con 3 ganchos</li>
-<li>Voz gratis con marcas por palabra, o la tuya</li>
-<li>Render con HyperFrames (código abierto): el proyecto queda editable</li>
-<li>Scripts de armado, plantilla y guionista incluidos</li>
-<li>Licencia de uso personal a tu nombre</li></ul>
+<li><b>La skill reels-inmo</b>: tu Claude Code hace todo, de los datos al MP4, con tu plan (requiere Claude Pro o superior)</li>
+<li>Investiga la zona con fuentes y el director (Opus o Sonnet, a tu elección) escribe el guion; tú lo apruebas antes de armar</li>
+<li>Voz de Gemini con tu llave de Google, música y efectos mezclados a −14 LUFS</li>
+<li>Render con HyperFrames (código abierto) y revisión de cuadros antes de entregarte el reel</li>
+<li>El proyecto queda editable: retocas el guion y vuelves a generar</li></ul>
 <div class="para">Para ti si: ya usas Claude Code y quieres que lo haga tu IA de punta a punta.</div></div>
 </div>
-<p class="regla">Una sola versión por compra, y la elección es definitiva. Las cuentas de IA (Claude, ChatGPT) las pagas tú.</p>
+<p class="regla">Una sola versión por compra, y la elección es definitiva. Las cuentas de IA (Claude y Google) las pagas tú; la voz de Gemini con su llave gratuita casi no cuesta.</p>
 </div></section>
 
 <section id="skill"><div class="wrap">
 <div class="head"><span class="mono">Cómo funciona la skill</span><h2>De «tengo una casa» a <em>un reel</em> en minutos.</h2>
-<p>La skill es un procedimiento que tu Claude Code sigue paso a paso. No inventa cifras: todo número sale de lo que tú le das o de una fuente que cita.</p></div>
+<p>El estudio es un procedimiento que sigue tu Claude paso a paso, con un director de guion, voz, música y render. No inventa cifras: todo número sale de lo que tú le das o de una fuente que cita, y el sistema lo comprueba.</p></div>
 <div class="pasos">
-<div class="paso"><b>Datos</b><p>Tipo, sector, precio, metros, ambientes y tu contacto. Si falta algo, te lo pregunta una sola vez.</p></div>
-<div class="paso"><b>Zona</b><p>Busca 3 datos que le importan a quien compra ahí, con su fuente. Un dato sin fuente no entra.</p></div>
-<div class="paso"><b>Guion</b><p>Elige el ángulo y el estilo, escribe 3 ganchos y usa el más fuerte. De 3 a 5 escenas, 25 a 45 s.</p></div>
-<div class="paso"><b>Tu visto bueno</b><p>Te muestra el guion y el estilo. Nada se arma hasta que tú lo apruebes.</p></div>
-<div class="paso"><b>Render</b><p>Voz, motion graphics y mezcla. Revisa seis cuadros y te entrega el MP4 con el texto para publicar.</p></div>
+<div class="paso"><b>Datos</b><p>Tipo, sector, precio, metros, ambientes, fotos y tu contacto. Si falta algo, te lo pregunta una sola vez.</p></div>
+<div class="paso"><b>Zona</b><p>Busca datos que le importan a quien compra ahí, con su fuente. Un dato sin fuente no entra.</p></div>
+<div class="paso"><b>Director</b><p>Tu Claude (Opus o Sonnet) escribe gancho, escenas, cámara, transiciones y sonidos. Marca cualquier cifra que no esté en tus datos.</p></div>
+<div class="paso"><b>Tu visto bueno</b><p>Ves el guion y el estilo. Nada se arma hasta que tú lo apruebes.</p></div>
+<div class="paso"><b>Voz y render</b><p>Voz de Gemini, música y efectos, una sola toma en 1080 × 1920 y el texto para publicar.</p></div>
 </div>
-<div class="skill"><div class="term"><span class="c"># tú, en Claude Code</span><br><span class="b">&gt;</span> haz un reel de mi casa de campo en Puembo, 120 m², $168.000<br><br><span class="c"># la skill trabaja</span><br><span class="g">✓</span> pregunta lo que falta (una sola vez)<br><span class="g">✓</span> investiga Puembo y guarda las fuentes<br><span class="g">✓</span> guion: 3 ganchos → elige el más fuerte<br><span class="g">✓</span> te lo muestra · tú dices «dale»<br><span class="g">✓</span> voz + plano animado + subtítulos<br><span class="g">✓</span> revisa 6 cuadros del video<br><br><span class="b">→</span> reel.mp4 · texto para publicar · fuentes</div>
-<ul><li><b>Cumple reglas de diseño por ti</b>El gancho ya está en el primer cuadro, el texto no se sale del área segura y el cierre sostiene precio, lugar y contacto.</li>
+<div class="skill"><div class="term"><span class="c"># tú, en Claude Code</span><br><span class="b">&gt;</span> haz un reel de mi casa de campo en Puembo, 120 m², $168.000<br><br><span class="c"># la skill trabaja</span><br><span class="g">✓</span> te pregunta: ¿Opus o Sonnet?<br><span class="g">✓</span> investiga Puembo y guarda las fuentes<br><span class="g">✓</span> el director escribe el guion<br><span class="g">✓</span> te lo muestra · tú dices «dale»<br><span class="g">✓</span> voz de Gemini + música + efectos<br><span class="g">✓</span> una toma con HyperFrames y revisa los cuadros<br><br><span class="b">→</span> reel.mp4 · texto para publicar · fuentes</div>
+<ul><li><b>Cuida el diseño por ti</b>El gancho ya está en el primer cuadro, el texto no se sale del área segura y el cierre sostiene precio, lugar y contacto.</li>
 <li><b>Código abierto, sin sorpresas</b>Renderiza con HyperFrames (Apache-2.0) y GSAP. No usa herramientas con licencia que te obliguen a pagar por persona.</li>
-<li><b>Tú mandas</b>El proyecto queda como archivos editables. Puedes retocar el texto y volver a generar.</li></ul></div>
+<li><b>Tú mandas</b>Ves y editas el guion antes de armar el reel, y el proyecto queda en archivos para retocarlo y volver a generar.</li></ul></div>
 </div></section>
 
 <section><div class="wrap">
 <div class="head"><span class="mono">Para quién es</span><h2>Hecho para quien <em>vende propiedades.</em></h2></div>
-<div class="quien"><div><h3>Es para ti si…</h3><ul><li>Eres corredor, inmobiliaria o dueño directo y publicas propiedades</li><li>Quieres reels con cifras y planos, no solo fotos con música</li><li>Prefieres hacerlo tú mismo y no depender de un editor</li><li>Tienes una cuenta de ChatGPT o Claude para el guion</li></ul></div>
+<div class="quien"><div><h3>Es para ti si…</h3><ul><li>Eres corredor, inmobiliaria o dueño directo y publicas propiedades</li><li>Quieres reels con cifras y planos, no solo fotos con música</li><li>Prefieres hacerlo tú mismo y no depender de un editor</li><li>Tienes un plan de Claude.ai (Pro o Max) o una llave de la API de Anthropic, y una llave gratuita de Google para la voz</li></ul></div>
 <div class="no"><h3>No es para ti si…</h3><ul><li>Buscas que se publique solo en tus redes (el kit entrega el video, tú lo subes)</li><li>Quieres video generado con IA con personas o actores</li><li>Necesitas reels diarios en automático para varias cuentas</li></ul></div></div>
 <p style="margin-top:24px;color:var(--mut);font-size:15px">¿Quieres que los reels salgan solos todos los días, con estilos propios y publicación automática? Eso es nuestra fábrica completa; escríbenos cuando quieras dar ese paso.</p>
 </div></section>
@@ -231,9 +229,9 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 <div class="head" style="margin:0 auto;text-align:center"><span class="mono">Preguntas</span><h2>Lo que <em>nos preguntan.</em></h2></div>
 <div class="faq">
 <details><summary>¿Necesito saber de edición de video o de programación?</summary><p>No. En la versión A abres un archivo y sigues cinco pasos. En la B, tu Claude Code hace el trabajo y tú apruebas el guion.</p></details>
-<details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>Los cuatro de «Lo que sale del kit» sí: son salidas reales del kit con datos de prueba. Los reels de noticias del abanico los hace nuestra fábrica (generación diaria, estilos propios y publicación); el kit te da el motor de motion graphics para tus propiedades, no esa fábrica.</p></details>
-<details><summary>¿Qué diferencia hay entre la versión A y la B?</summary><p>La A es un archivo que abres con doble clic y corre en tu navegador. La B es una skill para Claude Code que además investiga la zona, escribe el guion y hace la voz gratis. Eliges una sola, después de pagar, y no se cambia.</p></details>
-<details><summary>¿Qué más tengo que pagar?</summary><p>Solo tu cuenta de IA para el guion (ChatGPT o Claude). El kit usa herramientas de código abierto y no tiene mensualidades.</p></details>
+<details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>Los de «Lo que sale del kit» sí: son salidas reales del kit con fotos y datos de prueba. Los reels de noticias del abanico los hace nuestra fábrica completa (generación diaria, personajes, estilos propios y publicación); el kit te da el estudio para tus propiedades, un reel a la vez, no esa fábrica.</p></details>
+<details><summary>¿Qué diferencia hay entre la versión A y la B?</summary><p>La A es un archivo que abres con doble clic y corre en tu navegador; usas tu plan de Claude.ai copiando y pegando, o tu llave de API para un clic. La B es una skill para Claude Code que hace todo sola, incluida la investigación de la zona, con tu plan. El resultado es el mismo nivel de reel. Eliges una sola, después de pagar, y no se cambia.</p></details>
+<details><summary>¿Qué más tengo que pagar?</summary><p>Tu plan de Claude (o tu llave de la API de Anthropic) para el guion; en la versión A con plan, copiar y pegar no cuesta extra. La llave de Google para la voz es gratuita y, con uso normal, casi no cuesta. El kit usa herramientas de código abierto y no tiene mensualidades.</p></details>
 <details><summary>¿Se inventan las cifras?</summary><p>No. Toda cifra sale de los datos que tú pones o de una fuente que la IA debe citar. Un dato sin fuente no entra al reel.</p></details>
 <details><summary>¿Funciona en Mac?</summary><p>Lo probamos en Windows con Chrome. En Mac no está probado todavía; si tienes Mac, escríbenos antes de comprar.</p></details>
 <details><summary>¿Puedo usarlo para mis clientes?</summary><p>La licencia es de uso personal, a tu nombre: puedes hacer reels de tus propias propiedades y de las que corretees. No se puede revender ni redistribuir el kit.</p></details>
