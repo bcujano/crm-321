@@ -11,6 +11,13 @@
 ---
 
 
+## 2026-12-12 (tarde) — Reel 1 terminado y la revisión avisa, no bloquea
+
+- **Reel 1 «El lead de las 11 pm»: terminado, `por_aprobar` (R-CCZC).** Causa de los fallos: yo había copiado una ficha de otra cuenta (WhatsApp de 321, palabra DIAGNOSTICO, código repetido) y la intención «captar» exigía palabra clave; el aviso «límite del plan alcanzado» era falso (la palabra «quota» aparecía en el registro). Se corrigió con entregables propios, intención «conversar» y llamada «enlace».
+- **Archivos:** `C:\Users\Byron David\Videos\reels-aiuda-inmo\` (reel 1 final + borradores bloqueados de los reels 2, 3 y 7 hechos el 11-dic).
+- **Revisión (postpro `4e4efb7`):** la palabra clave y el cierre avisan en `a_considerar`; siguen bloqueando la ley, el WhatsApp equivocado y los fallos técnicos. **Falta reiniciar el estudio** para tomarlo.
+- Prompt para retomar: `docs/PROMPT-RETOMAR-DIRECCION.md`.
+
 ## 2026-12-12 — Reels aiuda. INMO: solo plan Claude y la PC de Byron
 
 - **Por qué salieron mal los reels 1 y 2:** límite de sesión del plan Claude (se comparte entre todas las sesiones de Byron) a los 16–18 min; luego el agente puso el WhatsApp de 321 en el cierre (el tema no decía el destino) y la guardia de `motor/marcas.py` lo rechazó; tras dos fallos la PC los pasó a la nube y salió el motor de respaldo (emojis sobre color plano, sin la paleta ni la marca).
