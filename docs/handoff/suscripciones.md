@@ -2,6 +2,16 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-13 (2) — Llaves por trabajo en el motor, cupo mensual de reels y Academy a la vista
+**Autorizado por Byron:** tocar `postpro-321` para que una pieza de una empresa cliente se haga en la nube con SUS APIs.
+**Motor (postpro-321, rama `llaves-por-trabajo` → main):** `motor/llaves.py` (pide al CRM las APIs de la empresa en cada trabajo y arma un entorno SIN llaves de IA, Higgsfield ni tokens de la plataforma), `motor/pieza_aislada.py`
+(hace UNA pieza en proceso aparte), `motor.procesar` separa lo de otras empresas (`_correr_de_empresa`), `generar_pieza` rechaza una pieza ajena fuera de su proceso aislado y el tope mensual de la plataforma no les aplica;
+en la nube las empresas usan SUS APIs aunque «solo plan Claude» esté activo. Las piezas de 321 no cambian. Prueba: `python -m motor.prueba_llaves`.
+**CRM:** `/api/estudio/llaves-empresa` (solo llave de servicio), `lib/suscripciones/cupo-reels.ts` + sql 134 (`planes_saas.cupo_reels_mes`: Free/Básico/Pro 0, Leyenda 8 como PROPUESTA, Empresas sin tope), `crear_pieza` exige APIs y cupo a una empresa cliente,
+solo reels, siempre `ejecutor: nube`. **Aún no se abre a Leyenda:** `/marketing/animaciones`, `/marketing/contenido` y la ruta de contenido siguen en el módulo Empresas; falta probar con una cuenta Leyenda real y medir el costo de cómputo por reel.
+Academy visible y bloqueada para las empresas cliente (`VitrinaAcademy`); agente de redes visible para todos y comprable desde Leyenda.
+**Para dirección:** pegar sql 134; decidir el cupo de Leyenda; medir un reel de prueba (minutos de cómputo y MB) antes de abrir.
+
 ## 2026-12-13 — iAgente de WhatsApp incluido en Leyenda, menú Reels y reels visibles en el demo
 **Hecho:** iAgente de WhatsApp incluido en Leyenda y Empresas (instalación nuestra en 2 a 3 días, sobre nuestra Meta y herramientas, con bandeja de conversaciones; nunca se nombra la herramienta); sin cobro aparte (sql 133: estado `solicitada`, lista de planes
 regenerada); «WhatsApp con tu propia Meta» pasa a Próximamente; Free, Básico y Pro no tienen iAgente ni agente de redes; agente de redes (Empresas) solo se vende como adicional a Leyenda ($35); menú Marketing → **Reels** (Motion graphics / Higgsfield;

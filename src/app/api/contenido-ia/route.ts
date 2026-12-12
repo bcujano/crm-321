@@ -1,3 +1,5 @@
+import { esPlataforma } from '@/lib/ia-llaves'
+import { revisarPedidoEnNube } from '@/lib/suscripciones/cupo-reels'
 import { estudioVivo } from '@/lib/marketing/estudio-vivo'
 import { after, NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
@@ -189,6 +191,15 @@ export async function POST(request: NextRequest) {
         }
         const parametros = parametrosDe(body)
         if (parametros.origen === 'tema' && !(parametros as { tema?: string }).tema) return NextResponse.json({ error: 'Escribe el tema del reel' }, { status: 400 })
+        // Empresa cliente (Leyenda): el reel se hace en la nube con SUS APIs (motor/llaves.py en postpro-321) y dentro de su cupo mensual; nunca en la PC ni con las llaves de la plataforma.
+        const esCliente = !esPlataforma(auth.agent.empresa_id)
+        if (esCliente) {
+          if (tipo !== 'reel') return NextResponse.json({ error: 'En la nube solo se hacen reels. Los carruseles se hacen en tu propia PC con el plan Empresas.' }, { status: 400 })
+          const errNube = await revisarPedidoEnNube(auth.agent.empresa_id as string, Math.min(6, Math.max(1, Number(body.partes) || 1)))
+          if (errNube) return NextResponse.json({ error: errNube }, { status: 400 })
+          const pp = parametros as Record<string, unknown>
+          pp.ejecutor = 'nube'; delete pp.solo_local
+        }
         const fuente = fuenteDe(body, parametros.origen)
         // Lo que la fábrica necesita (entregables reales, palabras y dibujos ya usados, marca de agua, estilo aprobado): un solo lugar (lib/marketing/fabrica.ts)
         const errFabrica = await prepararParaFabrica(db, parametros as Record<string, unknown>, { marca_agua: body.marca_agua, sin_marca_agua: !!body.sin_marca_agua })
@@ -202,7 +213,7 @@ export async function POST(request: NextRequest) {
           if (sinFicha.length) return NextResponse.json({ error: 'Una de las cuentas adicionales no tiene su ficha de marca en la Biblioteca: no se puede publicar por ella.' }, { status: 400 })
           ;(parametros as Record<string, unknown>).cuentas_extra = extrasPedidas
         }
-        if (parametros.origen === 'tema' && (parametros as { motor_imagen?: string }).motor_imagen !== 'carrusel') {   // el carrusel lo hace la PC (plan Max): no gasta API
+        if (!esCliente && parametros.origen === 'tema' && (parametros as { motor_imagen?: string }).motor_imagen !== 'carrusel') {   // el carrusel lo hace la PC (plan Max): no gasta API
           // Control de gasto: el reel no se crea si su estimado pasa el tope por reel o el tope del mes.
           const p = parametros as { duracion_s?: number; nivel?: string }
           const est = estimarCostoReel(p.duracion_s || 30, p.nivel || 'estandar')

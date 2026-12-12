@@ -10,6 +10,7 @@ import { AgenteProvider, BarraAgente } from '@/components/agente/AgenteIntegrado
 import { AvisoPago } from '@/components/suscripcion/AvisoPago'
 import { FranjaSoporte } from '@/components/suscripcion/FranjaSoporte'
 import ModoDemo from '@/components/suscripcion/ModoDemo'
+import VitrinaAcademy from '@/components/suscripcion/VitrinaAcademy'
 import { moduloDeRuta, planQueIncluye, puedeUsarRuta, ETIQUETA_MODULO } from '@/lib/suscripciones/reglas'
 import Link from 'next/link'
 import { Lock } from 'lucide-react'
@@ -89,7 +90,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
           <FranjaSoporte />
           {pathname !== '/suscripcion' && <AvisoPago />}
           <BarraAgente />
-          {agent.demo_visita && !(cerrado && modulo === 'plataforma') ? <ModoDemo visita pathname={pathname}>{children}</ModoDemo> : cerrado && modulo && modulo !== 'plataforma' ? <ModoDemo modulo={modulo} pathname={pathname}>{children}</ModoDemo> : cerrado ? (
+          {cerrado && modulo === 'plataforma' && pathname.startsWith('/academy') ? <VitrinaAcademy /> : agent.demo_visita && !(cerrado && modulo === 'plataforma') ? <ModoDemo visita pathname={pathname}>{children}</ModoDemo> : cerrado && modulo && modulo !== 'plataforma' ? <ModoDemo modulo={modulo} pathname={pathname}>{children}</ModoDemo> : cerrado ? (
             <div className="mx-auto mt-16 max-w-md rounded-2xl border border-border bg-surface p-8 text-center">
               <Lock className="mx-auto text-accent" size={32} />
               <h1 className="mt-4 text-xl font-semibold text-text">{modulo && modulo !== 'plataforma' ? `${ETIQUETA_MODULO[modulo]} no está en tu plan` : 'Esta sección no está disponible'}</h1>

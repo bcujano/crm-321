@@ -259,9 +259,9 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   // Cada usuario ve solo los sistemas a los que tiene acceso: 321 INMO, Academy o los dos.
   const verInmo = agent?.role === 'superadmin' || agent?.acceso_inmo !== false
   // Academy es de la plataforma: una empresa suscrita (con plan) nunca la ve.
-  const verAcademy = agent?.role === 'superadmin' || (!agent?.modulos && !!agent?.acceso_academy)
+  const verAcademy = agent?.role === 'superadmin' || (!agent?.modulos && !!agent?.acceso_academy) || !!agent?.modulos   // las empresas cliente la ven bloqueada: así saben que existe (plan Empresas)
   const rolAcademy = agent?.role === 'superadmin' ? 'admin' : (agent?.academy_rol || 'asesor')
-  const visiblesDe = (section: NavSection) => section.items.filter((i) => (!i.soloAdmin || isAdmin) && (!i.soloSuperadmin || agent?.role === 'superadmin') && (!i.rolesAcademy || i.rolesAcademy.includes(rolAcademy)) && (moduloDeRuta(i.href.split('?')[0]) !== 'plataforma' || agent?.role === 'superadmin' || !agent?.modulos))
+  const visiblesDe = (section: NavSection) => section.items.filter((i) => (!i.soloAdmin || isAdmin) && (!i.soloSuperadmin || agent?.role === 'superadmin') && (!i.rolesAcademy || !!agent?.modulos || i.rolesAcademy.includes(rolAcademy)) && (moduloDeRuta(i.href.split('?')[0]) !== 'plataforma' || agent?.role === 'superadmin' || !agent?.modulos || i.href.startsWith('/academy')))
   // Cada quien ve los sistemas a los que tiene acceso, todos en la misma barra (Academy al final, como siempre).
   const secciones = navSections.filter((sec) => (sec.sistema === 'academy' ? verAcademy : verInmo))
   const seccionActiva = secciones.find((sec) => sec.items.some((i) => enRutaDe(i.href) || (i.hijos || []).some((h) => enRutaDe(h.href))))?.title
