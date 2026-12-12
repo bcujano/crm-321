@@ -3,6 +3,48 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## RETOMAR DESDE OTRA CUENTA (kit de reels aiuda. INMO) — 2026-12-12 · leer esto primero
+
+**Encargo de Byron:** vender el «Kit Reels Inmo IA» y su escalera de precios desde una página propia de aiuda. INMO (nada de Byron ni de 321), con reels de nivel fábrica. **Meta comercial: $5.000 USD hasta Navidad (25-dic-2026)**. Byron lleva la producción de los reels de los packs y planes; el kit lo hace el comprador con su propio Claude y su propia llave de Gemini (nada gasta de Byron).
+
+**Dónde está todo (rama `main` de `bcujano/crm-321`, todo subido; último commit del tema: «Plan mensual de reels: suscripción recurrente de PayPal»):**
+| Qué | Dónde |
+|---|---|
+| Página de venta y compra en la misma ventana | `src/app/reels-inmobiliarios/route.ts` → https://crm.321archlab.com/reels-inmobiliarios (HTML propio; clips en `public/kit-reels-321/`) |
+| Cobro: PayPhone, transferencia, **PayPal recurrente (plan mensual)** | motor existente `src/lib/pagina/*` (slug interno `byroncujano`, el comprador no lo ve); plan mensual en `src/lib/pagina/plan-reels.ts`; webhook `src/app/api/publico/saas/paypal-aviso/route.ts` (llama primero a `avisoReels`) |
+| Productos y formularios | `src/lib/pagina/pedidos.ts` (`REELS_PACK_PROPIEDAD`, `REELS_PLAN_10`, `ESTILO_PROPIO`, encargos) + `sql/134_reels_escalera_aiuda_inmo.sql` (**ya pegado por Byron**) + kit `KIT_REELS_INMO` ($25, `sql/115`) |
+| El kit (fuente) | `kits/reels-inmo/` · `comun/` (metodo.md, bloques.md, estilos/×4, captura.js, audio.js, licencia) · `skill/` (versión B) · `armador/` (versión A) |
+| Empaquetado a ZIP | `node scripts/kit-reels/empaquetar.mjs` → `src/lib/kit-reels/archivos.ts` (GENERADO; se vuelve a correr tras tocar `kits/`) · pruebas `src/lib/kit-reels/kit.test.ts` y `src/lib/pagina/plan-reels.test.ts` |
+| Entrega al comprador | tras pagar elige A o B (definitiva) y descarga el ZIP firmado desde la misma ventana y «Mis compras» |
+
+**Los dos productos del kit (el comprador elige UNO):**
+- **A «Armador»** (`reels-inmo-armador.zip`): `Abrir aqui.html` + `servidor.py` (puente local 127.0.0.1 con clave al azar que llama `claude -p --model opus|sonnet`, o sea el plan del comprador) + `Iniciar.bat/.command` + skill `instalar-armador`. También se conecta con llave de Anthropic o copiar/pegar en claude.ai. Dos llamadas a Claude (guion, animación), voz de Gemini con la llave del comprador, revisión automática y MP4 por WebCodecs. Modelo por defecto Opus; Sonnet opcional.
+- **B «Estudio»** (`reels-inmo-estudio.zip`): carpeta con `SKILL.md` + `AGENTS.md` (Claude Code, Codex, agentes con consola); scripts `instalar`, `fotos`, `voz`, `subtitulos`, `sonido`, `revisar`, `render`; ejemplo completo; «Crear un estilo propio». Probada con Opus: un subagente la siguió solo y entregó un reel de 35 s.
+
+**El método (por qué los reels ya no son de plantilla):** Opus escribe cada plano a mano (HTML + GSAP, contrato de HyperFrames 0.10.39): historia → SPEC con números → voz primero (tiempos reales por palabra) → composición → sonido con causa → revisión cuadro a cuadro (P0/P1). Todo en `kits/reels-inmo/comun/metodo.md`. **No volver nunca a compiladores de plantillas** (Byron los calificó de «terribles»). Los estilos son carpetas `ESTILO.md` (fijo / nuevo en cada reel / look en números / planos / voz y sonido / prohibido / QA), igual que los kits de la fábrica (`postpro-321`, tabla `estudio_biblioteca`).
+
+**Reglas de Byron que mandan:** solo motion graphics con HyperFrames (fotos/videos del usuario como base); motor Opus; todo conectado a las cuentas del usuario; marca **aiuda. INMO** (nada de 321 ni de Byron en lo que ve el comprador; cobros a nombre de Tresdosuno Soluciones Inmobiliarias SAS); nada sale mudo (voz, música, efectos, subtítulos); nada a clientes ni a Meta sin su «dale»; la escalera de precios está aprobada: Kit $25 · Pack 5 reels $120 · Plan mensual 10 reels $297 (PayPal recurrente) · Estilo propio $149 · Fábrica completa (cotizar).
+
+**Cómo trabajar (CLAUDE.md manda):** worktree propio; `git pull --rebase origin main`; `npx tsc --noEmit` y `npx next build` antes de subir; la carpeta principal `C:\dev\crm-321` tiene `node_modules` vacío (instalar solo en el worktree: `npm ci`). Para probar la página sin tocar la base real: servidor local `npx next dev -p 3399` y respuestas simuladas en el navegador (no crear leads/compras de prueba en producción: el sistema lo bloquea y la regla J/I lo prohíbe). Probar el kit empaquetado: `NEXT_PUBLIC_SUPABASE_URL=http://x.local NEXT_PUBLIC_SUPABASE_ANON_KEY=x SUPABASE_SERVICE_ROLE_KEY=x npx tsx <script que llame armarKit('a'|'b', …)>`.
+
+**Qué NO está probado (hacerlo primero):**
+1. Un reel completo con un Claude vivo: `claude -p` (en la PC de pruebas la sesión estaba vencida) y la API de Anthropic. El puente se probó con un Claude simulado.
+2. La voz de Gemini con una llave real (no había llave). Los reels de muestra usaron la voz de Edge.
+3. Una **suscripción real de PayPal** del plan de $297 (ni siquiera en sandbox) y que el webhook traiga los eventos de suscripción y `PAYMENT.SALE.COMPLETED`.
+4. Un pago real con PayPhone/transferencia desde la página; Mac; ChatGPT (un chat sin consola no puede renderizar video; está dicho en las preguntas de la página).
+
+**Pendiente en orden:**
+1. Probar la suscripción de PayPal (sandbox o compra real de $297 y cancelar) y un reel completo con las llaves de Byron (Opus + Gemini) en A y en B.
+2. Analítica y seguimiento de la página: píxel de Meta, página de gracias con evento, seguimiento de quien deja datos y no paga.
+3. Plan de ventas de los $5.000 (hipótesis, medir en 3 días): reel de muestra gratis de la propiedad del cliente a corredores e inmobiliarias de Quito/Guayaquil/Cuenca; los reels de noticias de 321 como prueba con la palabra «REELS»; los 37 leads «contactado» del HANDOFF de dirección (10-dic). Mezcla de referencia: ~40 kits + 15 packs + 6 planes + 4 estilos ≈ $5.178. **No hay conversión probada: medir antes de prometer.**
+4. Capacidad de producción de los packs/planes (Byron: la tiene cubierta; falta medir costo y tiempo de un reel con Opus).
+5. Si se quiere: los dos reels de ejemplo de la página pueden renovarse con salidas de otros estilos; añadir más estilos a `comun/estilos/`.
+
+**Archivos locales NO subidos (solo en la PC de Byron, worktree `.claude/worktrees/embudo-kit-reels`):** `prueba-opus/reel-cabana/` (el reel de 35 s hecho por Opus siguiendo la skill, con REVIEW.md), `prueba-estudio/`, `prueba-kit*/`, `prueba-skill/`, `prueba-pk/`. Son pruebas; no hace falta subirlas. Las llaves (`.env.local`) nunca van al repo.
+
+**Mensaje para arrancar la otra cuenta (pegar tal cual):**
+> Retoma el trabajo del kit de reels de aiuda. INMO. Lee primero `docs/handoff/comercial.md`, sección «RETOMAR DESDE OTRA CUENTA», y `CLAUDE.md`. Crea tu propio worktree desde `origin/main`. No cambies el método (composición a mano con Opus ni plantillas), la marca ni los precios aprobados. Empieza por el punto 1 de «Pendiente en orden» y no mandes nada a clientes ni a Meta sin el «dale» de Byron; si necesitas una decisión, escríbela en «Para dirección».
+
 ## 2026-12-12 (3) — Plan mensual de reels con PayPal recurrente
 
 Byron (12-dic): «sql listo · yo tengo cubierta la producción de reels · el plan mensual se paga recurrente con PayPal, como lo hace /sistemas». `sql/134` ya está pegado: la escalera completa sale en `/reels-inmobiliarios`.
