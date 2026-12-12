@@ -3,7 +3,11 @@
   "marcas": [
     {
       "nombre": "321 Soluciones Inmobiliarias S.A.S.",
-      "detalle": "Desarrolló el sistema y lo usa todos los días para vender"
+      "detalle": "Diseñó el sistema y lo usa todos los días para vender propiedades"
+    },
+    {
+      "nombre": "aiuda.",
+      "detalle": "Lo desarrolló: inteligencia artificial para empresas"
     }
   ],
   "testimonios": []

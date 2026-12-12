@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Check, Minus } from 'lucide-react'
 import { EMPRESA } from '@/lib/empresa'
+import { abrirFormularioEmpresas } from '@/components/sistema/FormularioEmpresas'
 import { ETIQUETA_MODULO, MODULOS, type Modulo } from '@/lib/suscripciones/reglas'
 
 interface Plan { codigo: string; nombre: string; descripcion: string; caracteristicas: string[]; precio_mensual: number; precio_anual: number | null; ahorro_anual: number; cuota_inicial: number; usuarios_max: number | null; leads_max: number | null; modulos: Modulo[]; proximamente: boolean; es_demo: boolean; a_medida?: boolean }
@@ -39,13 +40,13 @@ export default function PlanesLanding() {
           </div>
         </div>
       )}
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-4 pt-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 xl:grid-cols-4">
         {lista.map((p) => {
           const anual = periodo === 'anual' && !!p.precio_anual
           const valor = anual ? p.precio_anual! : p.precio_mensual
           const destacado = p.codigo === recomendado
           return (
-            <div key={p.codigo} data-rev className={`relative flex flex-col rounded-3xl border p-6 ${destacado ? 'border-accent bg-surface shadow-[0_30px_90px_-40px_rgba(255,106,26,0.7)]' : 'border-border bg-surface'}`}>
+            <div key={p.codigo} data-rev className={`relative flex w-[84vw] shrink-0 snap-center flex-col rounded-3xl border p-6 sm:w-auto ${destacado ? 'border-accent bg-surface shadow-[0_30px_90px_-40px_rgba(255,106,26,0.7)]' : 'border-border bg-surface'}`}>
               {destacado && <span className="absolute -top-3 left-6 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-white">Recomendado</span>}
               <h3 className="font-display text-xl text-text">{p.nombre}</h3>
               <p className="mt-1 min-h-10 text-sm text-text-muted">{p.descripcion}</p>
@@ -77,13 +78,13 @@ export default function PlanesLanding() {
               <p className="text-xs text-text-muted">Desde</p>
               <p className="text-4xl font-bold tracking-tight text-text">{usd(medida.cuota_inicial)}<span className="text-sm font-normal text-text-muted"> de instalación</span></p>
               <p className="text-lg text-text">+ desde {usd(medida.precio_mensual)}<span className="text-sm text-text-muted"> al mes</span></p>
-              <a href={`https://wa.me/${EMPRESA.whatsapp}?text=${encodeURIComponent('Hola, quiero cotizar el sistema propio (plan Empresas)')}`} className="btn btn-primario mt-4">Hablar con el equipo</a>
+              <button onClick={abrirFormularioEmpresas} className="btn btn-primario mt-4">Hablar con el equipo</button>
             </div>
           </div>
         </div>
       )}
 
-      <div data-rev className="mt-10 overflow-x-auto rounded-3xl border border-border bg-surface">
+      <div data-rev className="mt-10 hidden overflow-x-auto rounded-3xl border border-border bg-surface sm:block">
         <table className="w-full min-w-[640px] text-sm">
           <thead><tr className="border-b border-border text-left text-xs uppercase tracking-wider text-text-muted"><th className="px-5 py-3 font-medium">Qué incluye</th>{lista.map((p) => <th key={p.codigo} className="px-3 py-3 text-center font-medium">{p.nombre}</th>)}</tr></thead>
           <tbody>

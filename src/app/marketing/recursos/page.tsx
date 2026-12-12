@@ -76,7 +76,7 @@ export default function LineasYOfertasPage() {
   if (!d) return <div className="p-6 text-sm text-text-muted"><Loader2 className="mr-2 inline animate-spin" size={16} />Cargando la matriz…</div>
   if (!d.hayTabla) return (
     <div className="p-4 sm:p-6">
-      <PageHeader eyebrow="Marketing" title="Líneas y ofertas" />
+      <PageHeader eyebrow="Marketing" title="Cerebro de marca" />
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Falta activar las ofertas: Byron pega <b>sql/114_recursos_palabra_clave.sql</b> en el editor SQL de Supabase.</div>
     </div>
   )
@@ -87,7 +87,7 @@ export default function LineasYOfertasPage() {
 
   return (
     <div className="p-4 sm:p-6">
-      <PageHeader eyebrow="Marketing" title={<>Líneas y ofertas <Ayuda termino="oferta_linea" /></>}
+      <PageHeader eyebrow="Marketing" title={<>Cerebro de marca <Ayuda termino="oferta_linea" /></>}
         subtitle="La matriz con la que trabaja la fábrica: cada marca, sus líneas, la oferta de cada línea con su palabra única y la mezcla de intenciones. Una propuesta no cambia nada hasta que la apruebas." />
 
       {!d.hayLineas && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Las líneas se están leyendo de la ficha de cada marca. Para editarlas aquí, Byron pega <b>sql/116_lineas_y_ofertas.sql</b> en Supabase.</div>}

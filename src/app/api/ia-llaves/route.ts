@@ -23,9 +23,9 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  if (!auth.isAdmin) return NextResponse.json({ error: 'Solo el administrador de la empresa puede conectar llaves.' }, { status: 403 })
+  if (!auth.isAdmin) return NextResponse.json({ error: 'Solo el administrador de la empresa puede conectar APIs.' }, { status: 403 })
   const empresaId = auth.agent.empresa_id
-  if (!empresaId || esPlataforma(empresaId)) return NextResponse.json({ error: 'Esta cuenta usa las llaves del servidor.' }, { status: 400 })
+  if (!empresaId || esPlataforma(empresaId)) return NextResponse.json({ error: 'Esta cuenta usa las APIs del servidor.' }, { status: 400 })
   const limite = limitar(request, `ia-llaves-${empresaId}`, 20, 10 * 60_000)
   if (limite) return limite
   const b = await request.json().catch(() => ({}))
@@ -41,9 +41,9 @@ export async function PUT(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const auth = await verifyAuth(request)
   if (!auth) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-  if (!auth.isAdmin) return NextResponse.json({ error: 'Solo el administrador de la empresa puede quitar llaves.' }, { status: 403 })
+  if (!auth.isAdmin) return NextResponse.json({ error: 'Solo el administrador de la empresa puede quitar APIs.' }, { status: 403 })
   const empresaId = auth.agent.empresa_id
-  if (!empresaId || esPlataforma(empresaId)) return NextResponse.json({ error: 'Esta cuenta usa las llaves del servidor.' }, { status: 400 })
+  if (!empresaId || esPlataforma(empresaId)) return NextResponse.json({ error: 'Esta cuenta usa las APIs del servidor.' }, { status: 400 })
   const b = await request.json().catch(() => ({}))
   if (!esProveedor(b.proveedor)) return NextResponse.json({ error: 'Elige un proveedor.' }, { status: 400 })
   await borrarLlave(empresaId, b.proveedor)

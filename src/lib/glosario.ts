@@ -2838,11 +2838,11 @@ export const GLOSARIO: Record<string, Termino> = {
     ejemplo: 'Básico: $150 al mes o $1.500 al año (dos meses gratis), hasta 5 usuarios.',
   },
   llaves_ia: {
-    titulo: 'Llaves de IA',
-    que_es: 'La contraseña que te da OpenAI, Anthropic, Google u otro proveedor para que un programa use su inteligencia artificial y te la cobren a ti.',
-    de_donde: 'La creas en la cuenta que abras en cada proveedor (hay un enlace en cada tarjeta) y la pegas aquí. Se guarda cifrada.',
-    efecto: 'Todo lo que hace la IA en tu sistema (gerentes IA, calificar leads, leer fotos) corre con tus llaves y se paga en tu cuenta del proveedor. Sin llave conectada, esas funciones avisan en vez de funcionar.',
-    ejemplo: 'Pegas tu llave de OpenAI; cuando el Gerente de Ventas IA responde, el costo (centavos) sale de tu saldo en OpenAI.',
+    titulo: 'APIs de IA',
+    que_es: 'El código de acceso (API) que te da OpenAI, Anthropic, Google u otro proveedor para que un programa use su inteligencia artificial y te la cobren a ti.',
+    de_donde: 'La generas en la cuenta que abras en cada proveedor (hay un enlace en cada tarjeta) y lo pegas aquí. Se guarda cifrada.',
+    efecto: 'Todo lo que hace la IA en tu sistema (gerentes IA, calificar leads, leer fotos) corre con tus APIs y se paga en tu cuenta del proveedor. Sin una API conectada, esas funciones avisan en vez de funcionar.',
+    ejemplo: 'Pegas tu API de OpenAI; cuando el Gerente de Ventas IA responde, el costo (centavos) sale de tu saldo en OpenAI.',
   },
   proximo_cobro: {
     titulo: 'Próximo cobro',

@@ -48,7 +48,17 @@ export async function modulosDe(empresaId: string | null | undefined): Promise<s
       const { data: p, error: e2 } = await db.from('planes_saas').select('modulos').eq('id', s[0].plan_id).maybeSingle()
       modulos = !e2 && p && Array.isArray(p.modulos) && p.modulos.length ? (p.modulos as string[]) : ['ventas']
     }
-  } catch { modulos = ['ventas'] }
+    // Herramientas sueltas que la empresa activó (y mantiene al día): cada una abre sus pantallas y APIs.
+    if (modulos) {
+      const db = getServiceClient()
+      const { data: act } = await db.from('empresa_extras').select('extra_codigo').eq('empresa_id', empresaId).eq('estado', 'activo')
+      const codigos = (act || []).map((x) => x.extra_codigo as string)
+      if (codigos.length) {
+        const { data: ex } = await db.from('extras_saas').select('rutas').in('codigo', codigos)
+        for (const e of ex || []) for (const r of (e.rutas as string[]) || []) modulos.push('ruta:' + r)
+      }
+    }
+  } catch { modulos = modulos || ['ventas'] }
   cacheModulos.set(empresaId, { modulos, hasta: Date.now() + 60_000 })
   return modulos
 }

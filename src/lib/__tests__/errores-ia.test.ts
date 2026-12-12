@@ -35,7 +35,7 @@ describe('tipo de error de la IA, para la persona', () => {
   it('límite por minuto, saturado, llave, modelo, tiempo y conexión', () => {
     expect(tipoDeError('429 rate_limit_error', 'claude').tipo).toBe('limite_minuto')
     expect(tipoDeError('529 overloaded_error').titulo).toBe('Claude está saturado o caído en este momento')
-    expect(tipoDeError('401 {"error":{"type":"authentication_error","message":"invalid x-api-key"}}').titulo).toBe('Llave de Claude no válida o sin permiso')
+    expect(tipoDeError('401 {"error":{"type":"authentication_error","message":"invalid x-api-key"}}').titulo).toBe('API de Claude no válida o sin permiso')
     expect(tipoDeError('404 model_not_found', 'openai').tipo).toBe('modelo')
     expect(tipoDeError('The operation was aborted due to timeout', 'google').titulo).toBe('Google (Gemini) tardó demasiado en responder')
     expect(tipoDeError('TypeError: fetch failed').tipo).toBe('sin_conexion')

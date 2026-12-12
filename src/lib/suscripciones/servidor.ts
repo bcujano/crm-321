@@ -15,7 +15,7 @@ import { auditar } from './soporte'
 import { confirmarCobro } from '@/lib/cobros/servidor'
 import { cancelarSuscripcionPaypal, consultarSuscripcionPaypal, crearPlanPaypal, crearProductoPaypal, crearSuscripcionPaypal, paypalConfigurado, webhookPaypalConfigurado } from './paypal'
 import {
-  diasEntre, errorDelRegistro, estadoDeCuenta, hoyISO, precioDelPeriodo, puedeEntrar, slugDeEmpresa, sumarPeriodo, textoEstado, tocaCrearCobro,
+  DIAS_AVISO, DIAS_GRACIA, diasEntre, errorDelRegistro, estadoDeCuenta, hoyISO, precioDelPeriodo, puedeEntrar, slugDeEmpresa, sumarPeriodo, textoEstado, tocaCrearCobro,
   type DatosRegistro, type EstadoCuenta, type EstadoSuscripcion, type FormaSuscripcion, type PlanSaas, type Periodo,
 } from './reglas'
 
@@ -385,6 +385,7 @@ export async function pasadaDiaria(db: Cliente = getServiceClient()) {
       }
     } catch (e) { res.errores.push(`${s.id}: ${e instanceof Error ? e.message : 'error'}`) }
   }
+  try { Object.assign(res, { extras: await pasadaDeExtras(db) }) } catch (e) { res.errores.push(`extras: ${e instanceof Error ? e.message : 'error'}`) }
   return res
 }
 
@@ -540,4 +541,117 @@ export async function accionDeSoporte(agente: { id: string; nombre: string }, p:
 export async function registroDeSoporte(empresaId: string, limite = 100) {
   const { data } = await getServiceClient().from('plataforma_auditoria').select('accion,agente_nombre,detalle,created_at').eq('empresa_id', empresaId).order('created_at', { ascending: false }).limit(limite)
   return data || []
+}
+
+// ── Extras por herramienta (Básico y Pro activan herramientas sueltas, de $3 a $35 al mes según su valor) ──────────────────────────────
+
+export interface ExtraVista { codigo: string; nombre: string; descripcion: string; modulo: string; precio_mensual: number; estado: 'disponible' | 'pendiente' | 'activo' | 'vencido' | 'incluido'; proximo_cobro: string | null; cancelar_al_final: boolean }
+
+/** Las herramientas sueltas que puede activar una empresa: solo planes de pago que no incluyen todo (Básico y Pro). */
+export async function extrasDe(empresaId: string): Promise<{ puedeComprar: boolean; motivo: string; formas: FormaSuscripcion[]; extras: ExtraVista[] }> {
+  const db = getServiceClient()
+  const { data: s } = await db.from('suscripciones').select('plan_id,estado,precio').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
+  const plan = s?.[0] ? (await db.from('planes_saas').select('codigo,modulos').eq('id', s[0].plan_id).maybeSingle()).data : null
+  const modulosPlan = ((plan?.modulos as string[]) || ['ventas'])
+  const { data: cat } = await db.from('extras_saas').select('codigo,nombre,descripcion,modulo,precio_mensual').eq('publicado', true).order('orden')
+  const { data: mios } = await db.from('empresa_extras').select('extra_codigo,estado,proximo_cobro,cancelar_al_final').eq('empresa_id', empresaId).neq('estado', 'cancelado')
+  const porCodigo = new Map((mios || []).map((m) => [m.extra_codigo as string, m]))
+  const extras: ExtraVista[] = (cat || []).map((e) => {
+    const m = porCodigo.get(e.codigo as string)
+    const estado: ExtraVista['estado'] = modulosPlan.includes(e.modulo as string) ? 'incluido' : m ? (m.estado as ExtraVista['estado']) : 'disponible'
+    return { codigo: e.codigo as string, nombre: e.nombre as string, descripcion: e.descripcion as string, modulo: e.modulo as string, precio_mensual: Number(e.precio_mensual), estado, proximo_cobro: (m?.proximo_cobro as string | null) ?? null, cancelar_al_final: !!m?.cancelar_al_final }
+  })
+  const esDePago = !!plan && !!s?.[0] && Number(s[0].precio) > 0 && s[0].estado !== 'pendiente'
+  const puedeComprar = esDePago && (plan!.codigo === 'BASICO' || plan!.codigo === 'PRO')
+  const motivo = puedeComprar ? '' : !s?.[0] || !esDePago ? 'Las herramientas sueltas se activan desde un plan de pago. Empieza con el Básico y suma lo que necesites.' : 'Tu plan ya incluye las herramientas de estos módulos o se amplía con tu equipo.'
+  return { puedeComprar, motivo, formas: (await formasDisponibles()).filter((f) => f === 'payphone' || f === 'transferencia'), extras }
+}
+
+/** Activar una herramienta: crea el cobro del primer mes. Se abre al confirmarse el pago (PayPhone o transferencia). */
+export async function comprarExtra(empresaId: string, p: { codigo: string; forma: FormaSuscripcion }): Promise<PasoPago> {
+  const db = getServiceClient()
+  const info = await extrasDe(empresaId)
+  if (!info.puedeComprar) throw new Error(info.motivo)
+  if (p.forma !== 'payphone' && p.forma !== 'transferencia') throw new Error('Las herramientas sueltas se pagan con tarjeta (PayPhone) o transferencia.')
+  if (!info.formas.includes(p.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
+  const ex = info.extras.find((e) => e.codigo === p.codigo)
+  if (!ex) throw new Error('Esa herramienta no existe.')
+  if (ex.estado === 'incluido') throw new Error('Tu plan ya incluye esa herramienta.')
+  if (ex.estado === 'activo') throw new Error('Esa herramienta ya está activa.')
+  const { data: s } = await db.from('suscripciones').select('id').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
+  const suscripcionId = s?.[0]?.id as string
+  const ahora = new Date().toISOString()
+  const { data: previo } = await db.from('empresa_extras').select('id').eq('empresa_id', empresaId).eq('extra_codigo', p.codigo).neq('estado', 'cancelado').maybeSingle()
+  let id = previo?.id as string | undefined
+  if (id) await db.from('empresa_extras').update({ forma: p.forma, precio: ex.precio_mensual, updated_at: ahora }).eq('id', id)
+  else {
+    const { data: n, error } = await db.from('empresa_extras').insert({ empresa_id: empresaId, extra_codigo: p.codigo, estado: 'pendiente', precio: ex.precio_mensual, forma: p.forma }).select('id').single()
+    if (error || !n) throw new Error('No se pudo activar la herramienta.')
+    id = n.id as string
+  }
+  return cobroDeExtra(db, { empresaExtraId: id!, empresaId, suscripcionId, nombre: ex.nombre, codigo: p.codigo, precio: ex.precio_mensual, forma: p.forma })
+}
+
+async function cobroDeExtra(db: Cliente, p: { empresaExtraId: string; empresaId: string; suscripcionId: string; nombre: string; codigo: string; precio: number; forma: 'payphone' | 'transferencia' }): Promise<PasoPago> {
+  const { data: previos } = await db.from('cobros').select('*').eq('suscripcion_id', p.suscripcionId).in('estado', ['pendiente', 'por_verificar']).contains('detalle', { empresa_extra_id: p.empresaExtraId })
+  const lista = (previos || []) as Cobro[]
+  const verificando = lista.find((c) => c.estado === 'por_verificar')
+  if (verificando) return { tipo: 'enlace', url: enlaceCobro(verificando), cobroId: verificando.id }
+  const igual = lista.find((c) => c.estado === 'pendiente' && c.forma === p.forma && Math.abs(Number(c.monto) - p.precio) < 0.005)
+  if (igual) return { tipo: 'enlace', url: enlaceCobro(igual), cobroId: igual.id }
+  const viejos = lista.filter((c) => c.estado === 'pendiente')
+  if (viejos.length) await db.from('cobros').update({ estado: 'cancelado' }).in('id', viejos.map((c) => c.id))
+  const cobro = await crearCobro(db, {
+    linea: 'aiuda', tipo: 'suscripcion', concepto: `Herramienta ${p.nombre} · mensual`, monto: redondear(p.precio), forma: p.forma, codigoCatalogo: p.codigo,
+    suscripcionId: p.suscripcionId, fuente: 'saas', detalle: { empresa_id: p.empresaId, empresa_extra_id: p.empresaExtraId, extra: p.codigo },
+  }, { creadoPor: 'sistema' })
+  return { tipo: 'enlace', url: enlaceCobro(cobro), cobroId: cobro.id }
+}
+
+/** Un pago de herramienta confirmado: la activa un mes más (a tiempo se suma al período vigente). Lo llama confirmarCobro. */
+export async function registrarPagoExtra(db: Cliente, c: Pick<Cobro, 'monto' | 'concepto'> & { detalle?: unknown }) {
+  const idExtra = (c.detalle as { empresa_extra_id?: string } | null)?.empresa_extra_id
+  if (!idExtra) return false
+  const { data } = await db.from('empresa_extras').select('*').eq('id', idExtra).maybeSingle()
+  if (!data) return false
+  const hoy = hoyISO()
+  const base = data.proximo_cobro && diasEntre(hoy, data.proximo_cobro as string) > 0 ? (data.proximo_cobro as string) : hoy
+  const nuevo = sumarPeriodo(base, 'mensual')
+  await db.from('empresa_extras').update({ estado: 'activo', proximo_cobro: nuevo, updated_at: new Date().toISOString() }).eq('id', idExtra)
+  olvidarModulos(data.empresa_id as string)
+  await eventoCompra(db, data.empresa_id as string, Number(c.monto), `extra-${idExtra}-${nuevo}`)
+  return true
+}
+
+/** Quitar una herramienta suelta: sigue activa hasta que termine lo ya pagado y no se vuelve a cobrar. */
+export async function quitarExtra(empresaId: string, codigo: string) {
+  const db = getServiceClient()
+  const { data } = await db.from('empresa_extras').select('id,estado').eq('empresa_id', empresaId).eq('extra_codigo', codigo).neq('estado', 'cancelado').maybeSingle()
+  if (!data) throw new Error('Esa herramienta no está activa.')
+  if (data.estado === 'pendiente') await db.from('empresa_extras').update({ estado: 'cancelado', updated_at: new Date().toISOString() }).eq('id', data.id)
+  else await db.from('empresa_extras').update({ cancelar_al_final: true, updated_at: new Date().toISOString() }).eq('id', data.id)
+  olvidarModulos(empresaId)
+  return { ok: true }
+}
+
+/** Pasada diaria de herramientas: cobro del mes que viene (7 días antes), vencidas sin pago y bajas pedidas. */
+export async function pasadaDeExtras(db: Cliente = getServiceClient()) {
+  const hoy = hoyISO()
+  const res = { cobros: 0, vencidas: 0, canceladas: 0 }
+  const { data } = await db.from('empresa_extras').select('*').eq('estado', 'activo').limit(3000)
+  for (const x of data || []) {
+    try {
+      const prox = x.proximo_cobro as string | null
+      if (!prox) continue
+      const falta = diasEntre(hoy, prox)
+      if (x.cancelar_al_final) { if (falta <= 0) { await db.from('empresa_extras').update({ estado: 'cancelado', updated_at: new Date().toISOString() }).eq('id', x.id); olvidarModulos(x.empresa_id as string); res.canceladas++ } continue }
+      if (falta <= -DIAS_GRACIA) { await db.from('empresa_extras').update({ estado: 'vencido', updated_at: new Date().toISOString() }).eq('id', x.id); olvidarModulos(x.empresa_id as string); res.vencidas++; continue }
+      if (falta <= DIAS_AVISO) {
+        const { data: s } = await db.from('suscripciones').select('id').eq('empresa_id', x.empresa_id).neq('estado', 'cancelada').limit(1)
+        const { data: ex } = await db.from('extras_saas').select('nombre').eq('codigo', x.extra_codigo).maybeSingle()
+        if (s?.[0]) { await cobroDeExtra(db, { empresaExtraId: x.id as string, empresaId: x.empresa_id as string, suscripcionId: s[0].id as string, nombre: (ex?.nombre as string) || x.extra_codigo as string, codigo: x.extra_codigo as string, precio: Number(x.precio), forma: x.forma as 'payphone' | 'transferencia' }); res.cobros++ }
+      }
+    } catch (e) { console.error('[extras] pasada', x.id, e) }
+  }
+  return res
 }

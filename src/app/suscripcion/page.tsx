@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Download, Loader2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
 import MejorarPlan from '@/components/suscripcion/MejorarPlan'
+import ExtrasHerramientas from '@/components/suscripcion/ExtrasHerramientas'
 import Ayuda from '@/components/Ayuda'
 import { Lecturas } from '@/components/Lecturas'
 import { getAuthHeaders, useAuth } from '@/lib/auth-context'
@@ -76,6 +77,7 @@ export default function SuscripcionPage() {
       <Lecturas items={lecturas} />
 
       {isAdmin && s && (s.precio === 0 || s.estado === 'pendiente') && <MejorarPlan planActual={e.plan?.nombre} />}
+      {isAdmin && s && <ExtrasHerramientas />}
 
       {s ? (
         <>

@@ -229,7 +229,7 @@ export async function chatIA(o: {
     }
   }
   const lista = respaldos(o.nivel, o.openaiModelo, propias || undefined)
-  if (!lista.length) throw propias ? new SinLlaveIA('Tu llave de IA no cubre esta función. Conecta una de OpenAI, Google o Anthropic en Configuración → Mis llaves de IA.') : new Error([...fallos, 'sin llave de ningún respaldo'].join(' · '))
+  if (!lista.length) throw propias ? new SinLlaveIA('Tu API de IA no cubre esta función. Conecta una de OpenAI, Google o Anthropic en Configuración → Mis APIs de IA.') : new Error([...fallos, 'sin llave de ningún respaldo'].join(' · '))
   for (const rs of lista) {
     // Gemini en formato OpenAI no lee PDF: si el pedido trae uno, ese respaldo se salta.
     if (o.pdfs?.length && !rs.aceptaPdf) { fallos.push(`${rs.nombre} no lee PDF`); continue }

@@ -18,13 +18,15 @@ export const DIAS_AVISO = 7
 export const DIAS_GRACIA = 5
 
 // ── Módulos por plan (Byron, 2026-12-10): el plan decide qué partes del sistema se abren. Todo lo que no figura aquí es «Ventas». ──
-export type Modulo = 'ventas' | 'mercado' | 'operacion' | 'marketing' | 'municipio' | 'agente'
-export const MODULOS: Modulo[] = ['ventas', 'mercado', 'operacion', 'marketing', 'municipio', 'agente']
-export const ETIQUETA_MODULO: Record<Modulo, string> = { ventas: 'Ventas', mercado: 'Mercado', operacion: 'Operación', marketing: 'Marketing', municipio: 'Municipio', agente: 'Super Agente y WhatsApp' }
+export type Modulo = 'ventas' | 'mercado' | 'operacion' | 'marketing' | 'municipio' | 'agente' | 'empresas'
+export const MODULOS: Modulo[] = ['ventas', 'mercado', 'operacion', 'marketing', 'municipio', 'agente', 'empresas']
+export const ETIQUETA_MODULO: Record<Modulo, string> = { ventas: 'Ventas', mercado: 'Mercado', operacion: 'Operación', marketing: 'Marketing', municipio: 'Municipio', agente: 'Super Agente y WhatsApp', empresas: 'Fábricas y Academy en local' }
 /** Pantallas y rutas de cada módulo. «plataforma» nunca se concede a una empresa cliente (panel de 321, Academy, dirección). */
 const RUTAS_MODULO: [Modulo | 'plataforma', string[]][] = [
   ['mercado', ['/mercado', '/cruce', '/noticias', '/inversion', '/api/mercado', '/api/cruce', '/api/index-mercado', '/api/noticias', '/api/inversion', '/api/simulador', '/api/avaluo']],
   ['operacion', ['/properties', '/catalogo-321', '/admin-airbnb', '/obras', '/api/properties', '/api/obras', '/api/admin-airbnb', '/api/catalogo', '/api/roi-units']],
+  // Lo que corre en la PC del estudio (centavos o cero de costo): solo el plan Empresas. Ningún plan de suscripción lo incluye.
+  ['empresas', ['/marketing/clipping', '/marketing/yapping', '/marketing/recursos', '/api/marketing/clipping', '/api/marketing/yapping', '/api/marketing/recursos']],
   ['marketing', ['/marketing', '/marketing-ia', '/ads-manager', '/api/marketing', '/api/marketing-ia', '/api/ads-manager', '/api/adsboom', '/api/anuncios', '/api/contenido-ia', '/api/post-pro', '/api/landings', '/api/sitio', '/api/pagina']],
   ['municipio', ['/municipio', '/api/municipio', '/api/factibilidad']],
   ['agente', ['/super-agente', '/prospeccion', '/api/prospeccion', '/api/chatwoot', '/api/retell', '/api/supervisor', '/api/comandante', '/api/seguimiento']],
@@ -42,8 +44,13 @@ export function puedeUsarRuta(modulos: string[] | null | undefined, pathname: st
   const m = moduloDeRuta(pathname)
   if (m === null) return true
   if (m === 'plataforma') return false
-  return modulos.includes(m)
+  if (modulos.includes(m)) return true
+  // Extras por herramienta: la lista del plan trae entradas «ruta:/mercado/acm» por cada herramienta que la empresa activó aparte.
+  return modulos.some((x) => x.startsWith(PREFIJO_RUTA) && empiezaEn(pathname, x.slice(PREFIJO_RUTA.length)))
 }
+export const PREFIJO_RUTA = 'ruta:'
+/** Tope del precio mensual de una herramienta suelta (la más valiosa). */
+export const PRECIO_MAX_EXTRA = 35
 // ── Modo demo de un módulo cerrado (Byron, 2026-12-11): se ve y se manipula la herramienta REAL, pero no se ejecuta lo que genera resultados ──
 /** Lecturas de módulos cerrados que NO se sirven en el demo porque llaman a cuentas, llaves o servicios de pago de la plataforma. */
 const DEMO_GET_BLOQUEADOS: RegExp[] = [
@@ -77,6 +84,7 @@ export const demoCorta = (metodo: string, pathname: string) => !demoPermite(meto
 export function planQueIncluye(modulo: Modulo | 'plataforma' | null): string {
   if (modulo === 'mercado' || modulo === 'operacion') return 'Pro'
   if (modulo === 'marketing' || modulo === 'municipio' || modulo === 'agente') return 'Leyenda'
+  if (modulo === 'empresas') return 'Empresas'
   return 'Básico'
 }
 

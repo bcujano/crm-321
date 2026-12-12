@@ -26,7 +26,7 @@ const delEntorno = (): Llaves => ({
 })
 
 export class SinLlaveIA extends Error {
-  constructor(msg = 'Conecta tu llave de IA en Configuración → Mis llaves de IA para usar esta función.') { super(msg); this.name = 'SinLlaveIA' }
+  constructor(msg = 'Conecta tu API de IA en Configuración → Mis APIs de IA para usar esta función.') { super(msg); this.name = 'SinLlaveIA' }
 }
 
 function clave(): Buffer {
@@ -80,7 +80,7 @@ export async function guardarLlave(empresaId: string, proveedor: ProveedorLlave,
   const p = PROVEEDORES.find((x) => x.id === proveedor)
   const l = llave.trim()
   if (!p) throw new Error('Proveedor no válido.')
-  if (l.length < 16 || /\s/.test(l)) throw new Error('Esa llave no parece válida. Cópiala completa, sin espacios.')
+  if (l.length < 16 || /\s/.test(l)) throw new Error('Esa API no parece válida. Cópiala completa, sin espacios.')
   if (p.prefijo && !l.startsWith(p.prefijo)) throw new Error(`La llave de ${p.nombre} empieza con «${p.prefijo}». Revisa que sea la correcta.`)
   const { error } = await getServiceClient().from('empresa_llaves_ia').upsert(
     { empresa_id: empresaId, proveedor, llave_cifrada: cifrar(l), ultimos4: l.slice(-4), updated_at: new Date().toISOString() }, { onConflict: 'empresa_id,proveedor' })

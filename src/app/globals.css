@@ -163,6 +163,8 @@ body.pipeline-arrastrando * { cursor: grabbing !important; }
 @keyframes llenar { 0%, 100% { transform: scaleX(.25); transform-origin: left; } 50% { transform: scaleX(1); transform-origin: left; } }
 @keyframes aguja { 0%, 100% { transform: rotate(-80deg); } 50% { transform: rotate(52deg); } }
 @keyframes medir { 0%, 100% { stroke-dashoffset: 150; } 50% { stroke-dashoffset: 28; } }
+@keyframes aviso { from { transform: translateY(8px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes brilla { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
 @keyframes trazo { 0% { stroke-dashoffset: 400; } 60%, 100% { stroke-dashoffset: 0; } }

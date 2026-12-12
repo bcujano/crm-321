@@ -10,6 +10,9 @@ import { Check, Lock, X } from 'lucide-react'
 import { pantallaDe } from '@/lib/suscripciones/catalogo-modulos'
 import { demoCorta, ETIQUETA_MODULO, herramientaDemo, moduloDeRuta, planQueIncluye, TOPE_DEMO, type Modulo } from '@/lib/suscripciones/reglas'
 
+/** Herramienta suelta (extra) que abre cada pantalla cerrada, para ofrecer «activar solo esta» sin cambiar de plan. */
+const EXTRA_DE_RUTA: Record<string, string> = { '/mercado/acm': 'ACM', '/noticias': 'NOTICIAS', '/mercado/index': 'INDEX', '/cruce': 'CRUCE', '/mercado/simulador': 'SIMULADOR', '/mercado/inversion': 'INVERSION', '/mercado/avaluo': 'AVALUOS', '/catalogo-321': 'CATALOGO', '/properties': 'PROPIEDADES', '/admin-airbnb': 'AIRBNB', '/obras': 'OBRAS', '/municipio/predio': 'PREDIO', '/municipio/suelo': 'SUELO', '/municipio/lotes': 'LOTES', '/municipio/factibilidad': 'FACTIBILIDAD' }
+
 export default function ModoDemo({ modulo, visita = false, pathname, children }: { modulo?: Modulo; visita?: boolean; pathname: string; children: ReactNode }) {
   const plan = modulo ? planQueIncluye(modulo) : 'Free'
   const [aviso, setAviso] = useState<'accion' | 'tope' | null>(null)
@@ -42,6 +45,7 @@ export default function ModoDemo({ modulo, visita = false, pathname, children }:
 
   const p = pantallaDe(pathname)
   const destino = visita ? '/registro?plan=FREE' : '/suscripcion#planes'
+  const extra = Object.entries(EXTRA_DE_RUTA).find(([r]) => pathname === r || pathname.startsWith(r + '/'))?.[1]
   const cta = visita ? 'Crear mi cuenta gratis' : 'Mejorar mi plan'
   return (
     <>
@@ -51,7 +55,10 @@ export default function ModoDemo({ modulo, visita = false, pathname, children }:
             ? <span><b>Demo de aiuda. INMO</b> · todo es de ejemplo. Explora y manipula; lo que genera resultados se activa con tu cuenta. Cada herramienta con datos oficiales trae {TOPE_DEMO} consultas gratis.</span>
             : <span><b>Modo demo</b> · {modulo ? ETIQUETA_MODULO[modulo] : 'Este módulo'} es del plan <b>{plan}</b>. Explora y manipula todo; las acciones que generan resultados se activan al mejorar y las consultas de datos oficiales traen {TOPE_DEMO} gratis por herramienta.</span>}
         </p>
-        <Link href={destino} className="btn btn-primario !min-h-8 !px-3 text-xs">{cta}</Link>
+        <span className="flex flex-wrap items-center gap-2">
+          {!visita && extra && <Link href={`/suscripcion?extra=${extra}#herramientas`} className="btn btn-borde !min-h-8 !px-3 text-xs">Activar solo esta herramienta</Link>}
+          <Link href={destino} className="btn btn-primario !min-h-8 !px-3 text-xs">{cta}</Link>
+        </span>
       </div>
       {children}
       {aviso && (

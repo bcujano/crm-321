@@ -29,7 +29,7 @@ export default function LlavesIA() {
       const j = await r.json().catch(() => ({}))
       if (!r.ok) { setMensaje({ ok: false, texto: j.error || 'No se pudo completar.' }); return }
       setValor((v) => ({ ...v, [proveedor]: '' }))
-      setMensaje({ ok: true, texto: metodo === 'PUT' ? 'Llave guardada.' : 'Llave quitada.' })
+      setMensaje({ ok: true, texto: metodo === 'PUT' ? 'API guardada.' : 'API quitada.' })
       await cargar()
     } finally { setTrabajando(null) }
   }
@@ -38,8 +38,8 @@ export default function LlavesIA() {
   const tiene = (id: string) => d.propias.find((p) => p.proveedor === id)
   return (
     <section className="mb-6 max-w-2xl rounded-2xl border border-border bg-surface p-6">
-      <div className="mb-1 flex items-center gap-3"><KeyRound size={20} className="text-accent" /><h3 className="font-semibold text-text">Mis llaves de IA <Ayuda termino="llaves_ia" /></h3></div>
-      <p className="mb-4 text-sm text-text-muted">La inteligencia artificial de tu sistema (gerentes, calificación de leads, lectura de fotos) trabaja con TUS llaves y se cobra en tu cuenta de cada proveedor. Nosotros nunca la usamos para otra cosa; se guarda cifrada y solo ves los últimos 4 caracteres.</p>
+      <div className="mb-1 flex items-center gap-3"><KeyRound size={20} className="text-accent" /><h3 className="font-semibold text-text">Mis APIs de IA <Ayuda termino="llaves_ia" /></h3></div>
+      <p className="mb-4 text-sm text-text-muted">La inteligencia artificial de tu sistema (gerentes, calificación de leads, lectura de fotos) trabaja con TUS APIs y se cobra en tu cuenta de cada proveedor. Nosotros nunca la usamos para otra cosa; se guarda cifrada y solo ves los últimos 4 caracteres.</p>
       {!d.puedeGuardar && <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">Todavía no se pueden guardar llaves: falta activar el almacén seguro en el servidor.</p>}
       {mensaje && <p className={`mb-3 rounded-lg border px-3 py-2 text-sm ${mensaje.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-700'}`}>{mensaje.texto}</p>}
       <div className="space-y-3">
@@ -53,10 +53,10 @@ export default function LlavesIA() {
               </div>
               {isAdmin && (
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <input type="password" autoComplete="off" placeholder={t ? 'Pega una llave nueva para reemplazarla' : 'Pega tu llave aquí'} value={valor[p.id] || ''} onChange={(e) => setValor((v) => ({ ...v, [p.id]: e.target.value }))}
+                  <input type="password" autoComplete="off" placeholder={t ? 'Pega una API nueva para reemplazarla' : 'Pega tu API aquí'} value={valor[p.id] || ''} onChange={(e) => setValor((v) => ({ ...v, [p.id]: e.target.value }))}
                     className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text" />
                   <button disabled={!d.puedeGuardar || !(valor[p.id] || '').trim() || trabajando === p.id} onClick={() => enviar('PUT', p.id)} className="btn btn-primario disabled:opacity-50">{trabajando === p.id ? <Loader2 size={14} className="animate-spin" /> : 'Guardar'}</button>
-                  {t && <button disabled={trabajando === p.id} onClick={() => window.confirm(`¿Quitar la llave de ${p.nombre}?`) && enviar('DELETE', p.id)} className="btn btn-borde" aria-label={`Quitar la llave de ${p.nombre}`}><Trash2 size={14} /></button>}
+                  {t && <button disabled={trabajando === p.id} onClick={() => window.confirm(`¿Quitar la API de ${p.nombre}?`) && enviar('DELETE', p.id)} className="btn btn-borde" aria-label={`Quitar la API de ${p.nombre}`}><Trash2 size={14} /></button>}
                 </div>
               )}
             </div>

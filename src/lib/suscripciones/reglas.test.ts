@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { usaLlaveDePlataforma, ahorroAnual, diasEntre, errorDelRegistro, estadoDeCuenta, precioDelPeriodo, puedeEntrar, slugDeEmpresa, sumarPeriodo, tocaCrearCobro } from './reglas'
+import { moduloDeRuta, planQueIncluye, puedeUsarRuta, usaLlaveDePlataforma, ahorroAnual, diasEntre, errorDelRegistro, estadoDeCuenta, precioDelPeriodo, puedeEntrar, slugDeEmpresa, sumarPeriodo, tocaCrearCobro } from './reglas'
 
 const plan = { precio_mensual: 150, precio_anual: 1500 }
 
@@ -49,5 +49,22 @@ describe('herramientas con llave de la plataforma', () => {
     expect(usaLlaveDePlataforma('POST', '/api/contenido-ia')).toBe(true)
     expect(usaLlaveDePlataforma('GET', '/api/contenido-ia')).toBe(false)
     expect(usaLlaveDePlataforma('POST', '/api/leads')).toBe(false)
+  })
+})
+
+describe('herramientas sueltas (extras) y módulo solo Empresas', () => {
+  it('una herramienta activada abre solo sus rutas dentro de un módulo cerrado', () => {
+    const modulos = ['ventas', 'ruta:/mercado/acm', 'ruta:/api/mercado']
+    expect(puedeUsarRuta(modulos, '/mercado/acm')).toBe(true)
+    expect(puedeUsarRuta(modulos, '/api/mercado')).toBe(true)
+    expect(puedeUsarRuta(modulos, '/mercado/avaluo')).toBe(false)
+    expect(puedeUsarRuta(['ventas'], '/mercado/acm')).toBe(false)
+  })
+  it('clipping, yapping y cerebro de marca son solo del plan Empresas', () => {
+    expect(moduloDeRuta('/marketing/clipping')).toBe('empresas')
+    expect(moduloDeRuta('/marketing/recursos')).toBe('empresas')
+    expect(puedeUsarRuta(['ventas', 'marketing'], '/marketing/yapping')).toBe(false)
+    expect(puedeUsarRuta(['ventas', 'marketing'], '/marketing/carruseles')).toBe(true)
+    expect(planQueIncluye('empresas')).toBe('Empresas')
   })
 })

@@ -2,6 +2,17 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-12 — Landing corta con capturas, límites nuevos, extras por herramienta y formulario de Empresas
+**Hecho (subido a `main`):**
+- **Landing `/sistema` rehecha y corta** (~9.700 px en celular, antes mucho más): portada con captura real, «dolores → soluciones» con 8 capturas reales del demo que cambian solas, marketing a centavos (agente de redes, fábricas, Higgsfield, anuncios de Meta), «solo aquí» (Municipio, radar, viralidad, Super Agente), **dos marcas** (321 diseñó · aiuda. desarrolló), planes, preguntas. Tarjetas en carrusel deslizable en celular. Capturas en `public/sistema/*.webp` (se sacan con `ai-generated-ads/anuncios/aiuda-inmo/biblioteca/capturas-movil/cap-escritorio.cjs`, local).
+- **Formulario de calificación de Empresas** (`FormularioEmpresas.tsx`, `POST /api/publico/saas/hablar-con-el-equipo`): 3 pasos, crea el lead en el CRM de la plataforma (empresa 321, `service_type crm_ia`, temperatura según cuándo y presupuesto, notas «Campo: valor») y al final deja elegir **WhatsApp (agente) o volver**.
+- **Límites:** Free 5 leads, Básico 2 usuarios (sql/128). Textos de planes y landing alineados.
+- **Extras por herramienta** (Básico y Pro): tablas `extras_saas` y `empresa_extras` (sql/128, 15 herramientas de $3 a $35, tope en la base), compra por PayPhone/transferencia (cobro mensual con enlace, igual que el plan), activación al confirmarse el pago, renovación y vencimiento en la pasada diaria, `ruta:` en la lista de módulos para abrir solo esa herramienta. Pantalla: «Mi suscripción → Suma solo la herramienta que necesitas» y botón «Activar solo esta herramienta» en el modo demo. **PayPal no cubre extras todavía** (solo PayPhone y transferencia).
+- **Nuevo módulo `empresas`** (nadie de suscripción lo tiene): clipping, yapping y «Cerebro de marca» (antes «Líneas y ofertas») son solo del plan Empresas. Academy ya era de plataforma.
+- **«Llave» → «API»** en todo lo que ve el usuario (Mis APIs de IA, errores, glosario, landing).
+**Pendiente real de Leyenda (sigue «muy pronto»):** migrar Marketing a las APIs propias de cada empresa (cloud), conexión de Meta por empresa (token propio), agente de WhatsApp por empresa (instalación única $120), agente de redes por empresa, panel de configuración propio. **sql/128 hay que pegarlo en Supabase.**
+**Para dirección:** nombre «Cerebro de marca» es propuesta mía (Byron puede cambiarlo); confirmar si Free sigue con 1 usuario.
+
 ## 2026-12-12 (tarde) · Qué falta para que Leyenda esté lista «desde el momento 0»
 Byron: «hay que acabar tema Leyenda para que esté lista desde el momento 0». Hecho hoy: las herramientas que aún generan con llaves de la plataforma
 quedan CERRADAS a empresas cliente (`usaLlaveDePlataforma` en `lib/suscripciones/reglas.ts`, usado por `verifyAuth`; commit 72e96a4a): marketing/{estudio,

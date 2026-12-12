@@ -159,7 +159,9 @@ export async function confirmarCobro(db: Cliente, id: string, p: { pasarelaId?: 
   if (!c) { const { data } = await db.from('cobros').select('*').eq('id', id).maybeSingle(); return data as Cobro | null }
   // Cobro de una suscripción del sistema: extiende el período de la empresa (lib/suscripciones/servidor.ts) y no toca ningún lead.
   if (c.tipo === 'suscripcion' && c.suscripcion_id) {
-    const { registrarPagoSuscripcion } = await import('@/lib/suscripciones/servidor')
+    const { registrarPagoSuscripcion, registrarPagoExtra } = await import('@/lib/suscripciones/servidor')
+    // Una herramienta suelta (detalle.empresa_extra_id) activa ESA herramienta; no mueve el período del plan.
+    if (await registrarPagoExtra(db, c).catch(() => false)) return c
     await registrarPagoSuscripcion(db, c).catch((e) => console.error('[suscripciones] pago', e))
     return c
   }

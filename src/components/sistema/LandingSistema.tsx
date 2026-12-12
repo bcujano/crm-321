@@ -1,45 +1,75 @@
 'use client'
 
-// LANDING PÚBLICA «aiuda. INMO»: recorrido por scroll de punta a punta. Referencias: Murmur (enjambre de partículas, menú, efectos de scroll y mouse),
-// Relay (tarjetas y datos del producto), los bentos de 21st.dev (colores vivos) y la estructura de venta de DaVinci (promesa → producto → prueba → planes → preguntas → cierre).
-// Escenas fijas con scroll (Recorrido y Galería de gerentes), puntos flotantes en cada sección y gráficos en movimiento. GSAP + Lenis a demanda;
-// con «reducir movimiento» todo queda quieto y legible. Lo que se muestra del sistema son DATOS DE EJEMPLO rotulados; nada de cifras ni testimonios inventados.
+// LANDING PÚBLICA «aiuda. INMO» (corta y visual): promesa → dolores y soluciones con CAPTURAS REALES del sistema → marketing con IA a centavos → solo aquí →
+// las dos marcas detrás → planes (con herramientas sueltas) → preguntas. Referencias: Murmur (enjambre, menú, scroll, mouse), Relay (datos y tarjetas), bentos de 21st.dev.
+// GSAP + Lenis a demanda; con «reducir movimiento» todo queda quieto y legible. Lo que se muestra del sistema son DATOS DE EJEMPLO rotulados; nada de cifras ni testimonios inventados.
 import { useEffect, useRef, useState } from 'react'
-import { NumeroPuntos } from '@/components/NumeroPuntos'
 import Link from 'next/link'
-import { ArrowRight, Check, Database, FileSearch, KeyRound, MapPinned, MessageCircle, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react'
+import { ArrowRight, Check, Play } from 'lucide-react'
 import Enjambre from './Enjambre'
-import DemoEmbudo from './DemoEmbudo'
 import Puntos from './Puntos'
-import Recorrido from './Recorrido'
-import GaleriaGerentes from './GaleriaGerentes'
-import SoloAqui from './SoloAqui'
 import PruebaSocial from './PruebaSocial'
 import Comparativa from './Comparativa'
-import { ChatSuperAgente } from './SuperAgente'
+import Pantallas, { Marco, type Escena } from './Pantallas'
+import FormularioEmpresas, { abrirFormularioEmpresas } from './FormularioEmpresas'
 import PlanesLanding from '@/components/suscripcion/PlanesLanding'
 import TemaToggle from '@/components/TemaToggle'
 import MarcaInmo from '@/components/MarcaInmo'
 import { EMPRESA } from '@/lib/empresa'
 
-const SECCIONES = [['porque', 'Por qué'], ['recorrido', 'Cómo trabaja'], ['gerentes', 'Gerentes IA'], ['solo', 'Solo aquí'], ['planes', 'Planes'], ['preguntas', 'Preguntas']] as const
+const SECCIONES = [['problemas', 'Problemas'], ['marketing', 'Marketing'], ['solo', 'Solo aquí'], ['hecho', 'Quiénes somos'], ['planes', 'Planes'], ['preguntas', 'Preguntas']] as const
 const PALABRAS = ['vende.', 'ordena.', 'cierra.']
 const PALABRAS_CIERRE = ['empieza.']
-const CINTA = ['Super Agente', 'Gerentes de IA', 'Municipio', 'Fábrica de contenido', 'Radar de referentes', 'Medidor de viralidad', 'Embudo de ventas', 'Index de mercado', 'Avalúos y ACM', 'Obras', 'WhatsApp 24/7']
-const CIFRAS = [['9', 'puestos de IA que trabajan para ti', '#ff6a1a'], ['6', 'módulos: de las ventas a la obra', '#ff8a45'], ['5', 'proveedores de IA con tus propias llaves', '#34d399'], ['0%', 'de recargo sobre el costo de tu IA', '#fbbf24']] as const
+const CINTA = ['Super Agente', 'Gerentes de IA', 'Municipio de Quito', 'Fábrica de reels', 'Fábrica de carruseles', 'Agente de redes', 'Radar de referentes', 'Medidor de viralidad', 'Anuncios de Meta', 'Embudo de ventas', 'Avalúos y ACM', 'Obras']
 
-const PREGUNTAS = [
-  { p: '¿Quién hizo este sistema?', r: 'Lo desarrolló 321 Soluciones Inmobiliarias S.A.S., una inmobiliaria. Nació para vender propiedades, no para vender software: por eso habla de leads, visitas, cotizaciones, avalúos, obras y Airbnb, y no de «oportunidades» genéricas. Lo usamos todos los días.' },
-  { p: '¿En qué se diferencia de un CRM normal?', r: 'Un CRM guarda tus datos y te deja trabajar. Aquí además hay gerentes de IA que consultan esos datos, te dicen a quién atender primero y ejecutan acciones (mover un lead, anotar, programar un seguimiento) dejando todo registrado. Y trae lo que ningún otro sistema inmobiliario junta: información del municipio y una fábrica de contenido con radar de referentes y medidor de viralidad.' },
-  { p: '¿Cómo sé que la IA no inventa cifras?', r: 'Los gerentes están obligados a consultar tus datos antes de responder con números. Si un dato no existe, lo dicen en vez de rellenarlo. Cada acción que hacen queda anotada en la ficha del cliente para que la revises.' },
-  { p: '¿Cuánto cuesta la IA?', r: 'La IA trabaja con tus propias llaves de OpenAI, Anthropic o Google. Pagas el uso directo a ellos (suelen ser centavos por consulta), sin recargo nuestro y con el control de tu gasto en tu propia cuenta. Tu suscripción es solo por el sistema.' },
-  { p: '¿Puedo probarlo sin pagar?', r: 'Sí. El demo gratis no pide tarjeta ni vence: 1 usuario y hasta 25 leads para que veas el embudo y la agenda. Cuando quieras más módulos, mejoras tu plan desde «Mi suscripción» y sigues con todos tus datos.' },
-  { p: '¿Cómo funcionan los seguimientos automáticos por WhatsApp?', r: 'Con tu propio número de WhatsApp Business conectado a tu cuenta (plan Leyenda). Mientras el cliente te escribe, el agente responde y hace seguimiento dentro de la ventana de 24 horas de WhatsApp, sin costo de plantilla. Fuera de esa ventana WhatsApp exige plantillas aprobadas por Meta; las creas y apruebas desde tu sistema y Meta te las cobra directo a ti. Los seguimientos respetan horarios y se detienen cuando el cliente lo pide.' },
-  { p: '¿Mis datos se mezclan con los de otras inmobiliarias?', r: 'No. Cada empresa tiene su propio espacio y nadie más puede verlo. Puedes exportar tus datos cuando quieras y pedir la baja en cualquier momento.' },
-  { p: '¿Cómo pago y puedo cancelar?', r: 'Con PayPal el cobro es automático cada mes o cada año; con tarjeta o transferencia, el sistema te muestra el enlace de pago antes de cada vencimiento. Pides la baja desde tu cuenta y sigues usando el sistema hasta el final de lo que ya pagaste.' },
-  { p: '¿Qué incluye el plan Leyenda y cuándo abre?', r: 'Es el plan completo: el Super Agente, marketing, municipio y el agente de WhatsApp, con 1 semana de ajustes y personalización incluida, y todo configurable desde tu propio sistema. Está en preparación; entra a la lista de espera y te avisamos primero.' },
-  { p: '¿Y si quiero un sistema solo mío, con mi marca?', r: 'Para eso está el plan Empresas: una instalación propia con tu marca, tu base de datos aparte, tu WhatsApp, llamadas con IA e integraciones a la medida. Desde $2.500 de instalación y desde $150 al mes. Escríbenos y lo cotizamos.' },
+const ESCENAS: Escena[] = [
+  { id: 'e1', img: 'pipeline', color: '#ff6a1a', plan: 'Básico', dolor: 'Los leads se enfrían mientras estás ocupado', solucion: 'Embudo con gerente de ventas IA', detalle: 'Cada lead en su etapa, con seguimiento y un gerente de IA que te dice a quién llamar primero.' },
+  { id: 'e2', img: 'inicio', color: '#fbbf24', plan: 'Básico', dolor: 'Tus clientes están repartidos entre chats, Excel y la memoria de cada asesor', solucion: 'Un tablero «Hoy» con todo', detalle: 'Qué mover, a quién llamar y qué cita viene, en una pantalla, con el dinero que hay en juego.' },
+  { id: 'e3', img: 'acm', color: '#34d399', plan: 'Pro', dolor: 'No sabes cuánto vale de verdad una propiedad', solucion: 'Estudio de mercado y avalúos', detalle: 'Comparables, fuentes y fechas para sustentar el precio frente a tu cliente, en lugar de «a ojo».' },
+  { id: 'e4', img: 'predio', color: '#60a5fa', plan: 'Leyenda', dolor: 'Cada lote es una incógnita antes de comprar o captar', solucion: 'Consulta de predio de Quito', detalle: 'Qué se puede hacer en el lote, con los datos abiertos del Municipio de Quito, dentro de tu CRM.' },
+  { id: 'e5', img: 'contenido', color: '#f472b6', plan: 'Leyenda', dolor: 'Publicar contenido todos los días te consume el tiempo', solucion: 'Fábrica de contenido con IA', detalle: 'Calendario, reels y carruseles que se arman con tu marca y tus propiedades, y tú solo aprueba.' },
+  { id: 'e6', img: 'respuestas', color: '#ff8a45', plan: 'Leyenda', dolor: 'Contestar comentarios y mensajes en redes a mano', solucion: 'Agente de redes con IA', detalle: 'Responde con la voz de tu marca y entrega al cliente interesado a tu equipo. Hace lo que hoy haces con ManyChat, pero conversa, a centavos.' },
+  { id: 'e7', img: 'publicidad', color: '#a78bfa', plan: 'Leyenda', dolor: 'Pagas anuncios sin saber cuál funciona', solucion: 'Publicidad de Meta en el sistema', detalle: 'Crea, mide y apaga anuncios desde el CRM con tu propio acceso a Meta, y ve el costo por lead real.' },
+  { id: 'e8', img: 'obras', color: '#2dd4bf', plan: 'Pro', dolor: 'Tus obras y administraciones viven en papel y WhatsApp', solucion: 'Obras y operación al día', detalle: 'Avance, presupuesto y pagos de cada obra, con un gerente que te avisa antes de que se desvíe.' },
 ]
+const MARKETING = [
+  { img: 'respuestas', c: '#ff8a45', plan: 'Leyenda', t: 'Agente de redes con IA', x: 'Responde comentarios y mensajes con la voz de tu marca y pasa los interesados a tu equipo. Lo que hoy haces con ManyChat, pero con IA que conversa y a centavos.' },
+  { img: 'contenido', c: '#f472b6', plan: 'Leyenda', t: 'Fábrica de reels, imágenes y calendario', x: 'Planifica el mes, genera reels y piezas con tu marca, con imágenes de IA de nivel estudio (Higgsfield) dentro del mismo sistema. Tú apruebas.' },
+  { img: 'carruseles', c: '#fbbf24', plan: 'Leyenda', t: 'Fábrica de carruseles', x: 'Carruseles pensados para guardarse y compartirse, con el tema y el objetivo que elijas, listos para publicar.' },
+  { img: 'publicidad', c: '#a78bfa', plan: 'Leyenda', t: 'Anuncios de Meta, dentro del CRM', x: 'Crea con IA, mide el costo por lead y apaga lo que no rinde, con tu propio acceso a Meta. Cada campaña te muestra qué decisión tomar.' },
+]
+const SOLO = [
+  { img: 'predio', plan: 'Leyenda o herramienta suelta', t: 'Municipio de Quito en tu CRM', x: 'Predio, valor del suelo, oportunidades de lotes y factibilidad con datos oficiales. Ningún otro CRM inmobiliario lo tiene dentro.' },
+  { img: 'radar', plan: 'Leyenda', t: 'Radar de referentes', x: 'Ve qué publican los mejores de tu sector y qué les funciona, para no empezar de cero cada semana.' },
+  { img: 'viralidad', plan: 'Leyenda', t: 'Medidor de viralidad', x: 'Pegas un reel o un post y te dice qué tan viral puede ser y qué cambiar antes de publicar.' },
+  { img: 'super-agente', plan: 'Leyenda', t: 'Super Agente', x: 'El gerente general de IA: conoce toda tu empresa, dirige a los demás gerentes y responde con tus datos, no con inventos.' },
+]
+const PREGUNTAS = [
+  { p: '¿Quién hizo este sistema?', r: `Lo diseñó ${EMPRESA.razonSocial}, una inmobiliaria que lo usa todos los días para vender, y lo desarrolló aiuda., especialista en inteligencia artificial para empresas. Por eso habla de leads, visitas, cotizaciones y obras, no de «tickets» ni «oportunidades» genéricas.` },
+  { p: '¿En qué se diferencia de un CRM normal?', r: 'Un CRM guarda tus datos. Aquí además hay gerentes de IA que consultan esos datos, te dicen a quién atender primero y ejecutan acciones dentro de límites claros. Y trae lo que otros no: datos del Municipio de Quito y una fábrica de contenido y anuncios.' },
+  { p: '¿Cómo sé que la IA no inventa cifras?', r: 'Los gerentes consultan tus datos antes de responder con números. Si un dato no existe, lo dicen en vez de rellenarlo. Cada acción queda registrada para que la revises.' },
+  { p: '¿Cuánto cuesta la IA?', r: 'La IA trabaja con tus propias APIs de OpenAI, Anthropic, Google u otros. Pagas el uso directo a ellos, sin recargo nuestro; suelen ser centavos por consulta. Con el sistema propio (plan Empresas), las fábricas corren en tu PC y el costo baja casi a cero.' },
+  { p: '¿Puedo probarlo sin pagar?', r: 'Sí. El demo gratis no pide tarjeta ni vence: 1 usuario y hasta 5 leads. Además puedes explorar las herramientas de los demás planes con datos de ejemplo.' },
+  { p: '¿Puedo activar solo una herramienta?', r: 'Sí. Con el plan Básico o Pro activas herramientas sueltas por mes, de $3 a $35 según su valor (por ejemplo, el estudio de mercado o la consulta de predios), y las quitas cuando quieras.' },
+  { p: '¿Y el agente de WhatsApp?', r: 'Con el plan Leyenda se instala con tu propio número de WhatsApp Business por un pago único de $120, y lo gestionas desde tu sistema. La conexión con Meta es tuya: tú administras tu cuenta. En el plan Empresas viene incluido.' },
+  { p: '¿Mis datos se mezclan con los de otras inmobiliarias?', r: 'No. Cada empresa tiene su propio espacio. Puedes exportar tus datos cuando quieras y pedir la baja en cualquier momento.' },
+  { p: '¿Cómo pago y puedo cancelar?', r: 'Con PayPal el cobro es automático cada mes o año; con tarjeta o transferencia, el sistema te muestra el enlace de pago antes de cada vencimiento. Pides la baja cuando quieras y sigues hasta que termine lo ya pagado.' },
+  { p: '¿Y si quiero un sistema solo mío, con mi marca?', r: 'Para eso está el plan Empresas: instalación propia con tu marca, tu base aparte, WhatsApp, llamadas con IA, Academy, fábricas en tu PC e integraciones a la medida. Desde $2.500 de instalación y desde $150 al mes. Cuéntanos lo que necesitas en «Hablar con el equipo».' },
+]
+
+const AVISOS = [['Lead calificado', 'Familia Torres · Cumbayá', '#ff6a1a'], ['Seguimiento enviado', 'Cotización a Grupo Andes', '#34d399'], ['Cita agendada', 'Visita sábado 10:00', '#60a5fa'], ['Anuncio rindiendo', 'Costo por lead bajó', '#a78bfa']] as const
+/** Aviso flotante de ejemplo: da sensación de sistema vivo. Es ilustrativo y está rotulado. */
+function AvisoVivo() {
+  const [i, setI] = useState(0)
+  useEffect(() => { const t = window.setInterval(() => setI((x) => (x + 1) % AVISOS.length), 2600); return () => window.clearInterval(t) }, [])
+  const [t, x, c] = AVISOS[i]
+  return (
+    <div key={i} className="rounded-2xl border border-border bg-surface/95 p-3 shadow-xl backdrop-blur [animation:aviso_.5s_ease-out]">
+      <div className="flex items-center gap-2"><i className="h-2 w-2 animate-pulse rounded-full" style={{ background: c }} /><b className="text-xs text-text">{t}</b></div>
+      <p className="mt-0.5 text-xs text-text-muted">{x}</p><p className="mt-1 text-[10px] text-text-muted/70">Ejemplo</p>
+    </div>
+  )
+}
 
 function Titulo({ ojo, children, sub }: { ojo: string; children: React.ReactNode; sub?: React.ReactNode }) {
   return (
@@ -51,21 +81,6 @@ function Titulo({ ojo, children, sub }: { ojo: string; children: React.ReactNode
   )
 }
 const Acento = ({ children }: { children: React.ReactNode }) => <em className="font-display italic text-accent">{children}</em>
-
-/** Tarjeta del bento con color vivo propio, brillo que sigue al mouse y un gráfico en movimiento. */
-function Loseta({ className = '', color, plan, icono: Icono, titulo, children }: { className?: string; color: string; plan?: string; icono: typeof Database; titulo: string; children: React.ReactNode }) {
-  return (
-    <div data-rev className={`group relative overflow-hidden rounded-3xl border p-6 transition-transform duration-300 hover:-translate-y-1 ${className}`} style={{ borderColor: color + '44', background: `linear-gradient(155deg, ${color}22, transparent 60%)` }}
-      onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`) }}>
-      <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: `radial-gradient(320px circle at var(--mx,50%) var(--my,50%), ${color}33, transparent 70%)` }} />
-      <div className="relative">
-        <div className="flex items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: color + '2e', color }}><Icono size={20} /></span>{plan && <span className="rounded-full border px-2.5 py-0.5 text-[11px] font-medium" style={{ borderColor: color + '66', color }}>Plan {plan}</span>}</div>
-        <h3 className="mt-4 text-lg font-semibold text-text">{titulo}</h3>
-        <div className="mt-2 text-sm leading-relaxed text-text-muted">{children}</div>
-      </div>
-    </div>
-  )
-}
 
 export default function LandingSistema() {
   const raiz = useRef<HTMLDivElement>(null)
@@ -123,11 +138,12 @@ export default function LandingSistema() {
     if (lenisRef.current) lenisRef.current.scrollTo(`#${id}`, { offset: -90, duration: 1.2 })
     else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
-  const palabrasH1 = 'Tu inmobiliaria con un Super Agente y un gerente de IA en cada área.'.split(' ')
+  const palabrasH1 = 'El CRM inmobiliario con IA que vende por ti.'.split(' ')
 
   return (
     <div ref={raiz} className="relative min-h-screen bg-surface-alt text-text">
       <div className="fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent"><div ref={barra} className="h-full origin-left scale-x-0 bg-gradient-to-r from-orange-500 via-orange-400 to-emerald-400" /></div>
+      <FormularioEmpresas />
 
       {/* Menú: píldora flotante */}
       <header className="fixed inset-x-0 top-3 z-40 px-3">
@@ -136,170 +152,128 @@ export default function LandingSistema() {
           <nav className="hidden items-center gap-1 whitespace-nowrap rounded-full border border-border bg-surface/80 p-1 text-sm backdrop-blur lg:flex">
             {SECCIONES.map(([id, t]) => <a key={id} href={`#${id}`} onClick={ir(id)} className={`rounded-full px-4 py-1.5 transition-colors ${activa === id ? 'bg-accent text-white' : 'text-text-muted hover:text-text'}`}>{t}</a>)}
           </nav>
-          <div className="flex items-center gap-2"><TemaToggle /><Link href="/demo" className="hidden px-2 text-sm text-text-muted hover:text-text md:inline">Ver demo</Link><Link href="/login?m=inmo" className="hidden px-2 text-sm text-text-muted hover:text-text sm:inline">Entrar</Link><Link href="/registro?plan=FREE" className="btn btn-primario !min-h-9 !rounded-full !px-4 whitespace-nowrap">Probar gratis</Link></div>
+          <div className="flex items-center gap-2"><TemaToggle /><Link href="/demo" className="hidden px-2 text-sm text-text-muted hover:text-text md:inline">Ver demo</Link><Link href="/login?m=inmo" className="rounded-full border border-border bg-surface/80 px-4 py-2 text-sm text-text backdrop-blur hover:border-accent">Entrar</Link></div>
         </div>
       </header>
 
-      {/* Portada */}
+      {/* Portada: promesa, precio y el sistema funcionando */}
       <section id="inicio" className="relative overflow-hidden pt-24">
         <Puntos color="#ff8a45" densidad={0.9} />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(255,106,26,0.28),transparent_70%)]" />
         <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-orange-400/20 blur-3xl [animation:flota_9s_ease-in-out_infinite]" />
-        <div className="pointer-events-none absolute -right-20 top-72 h-80 w-80 rounded-full bg-orange-400/15 blur-3xl [animation:flota_11s_ease-in-out_infinite]" />
         <div className="relative mx-auto max-w-6xl px-5">
-          <Enjambre palabras={PALABRAS} className="h-[220px] w-full sm:h-[300px]" />
-          <div className="mt-6 grid gap-8 border-t border-border pt-10 lg:grid-cols-2 lg:gap-16">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted"><i className="h-1.5 w-1.5 rounded-full bg-accent" />Hecho por inmobiliarios, para inmobiliarios</p>
-              <h1 data-h1 className="mt-5 font-display text-4xl leading-[1.05] text-text sm:text-6xl" aria-label="Tu inmobiliaria con un Super Agente y un gerente de IA en cada área.">
-                {palabrasH1.map((w, i) => <span key={i} className="inline-block overflow-hidden align-bottom"><span className={`inline-block pr-[0.25em] ${w === 'Super' || w === 'Agente' ? 'italic text-accent' : ''}`}>{w}</span></span>)}
-              </h1>
+          <Enjambre palabras={PALABRAS} className="h-[150px] w-full sm:h-[260px]" />
+          <div className="mt-2 text-center">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />Hecho por inmobiliarios, para inmobiliarios</p>
+            <h1 data-h1 className="mx-auto mt-5 max-w-4xl font-display text-4xl leading-[1.05] text-text sm:text-6xl" aria-label="El CRM inmobiliario con IA que vende por ti.">
+              {palabrasH1.map((w, i) => <span key={i} className="inline-block overflow-hidden align-bottom"><span className={`inline-block pr-[0.25em] ${w === 'IA' || w === 'vende' ? 'italic text-accent' : ''}`}>{w}</span></span>)}
+            </h1>
+            <p data-rev className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-text-muted">Un Super Agente y un gerente de IA por área trabajan tus leads, tu mercado, tu marketing y tus obras. Lo que otros CRM llaman «integraciones», aquí ya viene dentro.</p>
+            <div data-rev className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link href="/registro?plan=FREE" className="btn btn-primario !min-h-12 !rounded-full !px-7 !text-base">Crear mi demo gratis <ArrowRight size={16} /></Link>
+              <Link href="/demo" className="btn btn-borde !min-h-12 !rounded-full !px-7 !text-base"><Play size={15} /> Explorar el sistema en vivo</Link>
             </div>
-            <div data-rev className="lg:pt-8">
-              <p className="text-lg leading-relaxed text-text-muted">No es un chatbot pegado a un CRM. Tus gerentes consultan tus datos reales, mueven tu embudo, programan seguimientos y te dicen qué hacer primero hoy. <b className="text-text">Tú decides; ellos ejecutan.</b></p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <Link href="/registro?plan=FREE" className="btn btn-primario !min-h-12 !rounded-full !px-7 !text-base">Crear mi demo gratis <ArrowRight size={16} /></Link>
-                <Link href="/demo" className="btn btn-borde !min-h-12 !rounded-full !px-7 !text-base">Explorar el demo en vivo</Link>
-              </div>
-              <p className="mt-3 text-sm text-text-muted"><b className="text-base text-text">CRM con IA desde $19,90 al mes.</b> Demo gratis, sin tarjeta. Lo pruebas hoy.</p>
-              <ul className="mt-6 flex flex-wrap gap-2 text-xs">
-                {['Demo gratis, sin vencimiento', 'La IA corre con tus propias llaves', 'Tus datos son tuyos y exportables'].map((c) => <li key={c} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-text"><i className="h-1.5 w-1.5 rounded-full bg-accent" />{c}</li>)}
-              </ul>
-            </div>
+            <p data-rev className="mt-3 text-sm text-text-muted"><b className="text-base text-text">Desde $19,90 al mes.</b> Demo gratis, sin tarjeta ni vencimiento.</p>
           </div>
         </div>
-        <div id="vista" className="relative mx-auto mt-16 max-w-5xl px-4 [perspective:1400px] sm:px-5">
-          <div id="vista-marco" className="[transform-style:preserve-3d]"><DemoEmbudo /></div>
-          <p className="mt-4 text-center text-xs text-text-muted">Así trabaja tu Gerente de Ventas IA: le hablas normal y lo hace. Datos de ejemplo.</p>
+        <div id="vista" className="relative mx-auto mt-10 max-w-5xl px-4 [perspective:1400px] sm:px-5">
+          <div id="vista-marco" className="[transform-style:preserve-3d]"><Marco escenas={ESCENAS.slice(0, 1)} activa={0} eager /></div>
+          <div className="pointer-events-none absolute -bottom-3 right-6 hidden w-64 sm:block [animation:flota_7s_ease-in-out_infinite]"><AvisoVivo /></div>
+          <p className="mt-4 text-center text-xs text-text-muted">Pantalla real del sistema con datos de ejemplo.</p>
         </div>
+        <ul data-rev className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-2 px-5 text-xs">
+          {['Gerentes de IA en cada área', 'Datos del Municipio de Quito', 'Fábrica de contenido a centavos', 'Agente de redes con IA', 'Tus datos, tuyos y exportables'].map((c) => <li key={c} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-text-muted"><Check size={12} className="text-accent" />{c}</li>)}
+        </ul>
       </section>
 
       {/* Cinta */}
-      <div className="mt-20 overflow-hidden border-y border-border bg-surface py-4" aria-hidden>
+      <div className="mt-14 overflow-hidden border-y border-border bg-surface py-4" aria-hidden>
         <div data-cinta><div className="cinta-anim flex w-max gap-10 whitespace-nowrap font-display text-2xl text-text-muted [animation:cinta_40s_linear_infinite]">
           {[...CINTA, ...CINTA, ...CINTA, ...CINTA].map((t, i) => <span key={i} className="flex items-center gap-10">{t}<i className="h-1.5 w-1.5 rounded-full bg-accent" /></span>)}
         </div></div>
       </div>
 
-      {/* Cifras del producto (hechos, no promesas) */}
-      <section className="mx-auto max-w-6xl px-5 py-16">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CIFRAS.map(([n, t, c], i) => (
-            <div key={t} data-rev className="rounded-3xl border p-6 text-center" style={{ borderColor: c + '55', background: `linear-gradient(160deg, ${c}22, transparent 65%)` }}>
-              <NumeroPuntos texto={n} color={c} punto={6} retraso={i * 120} />
-              <p className="mt-2 text-sm text-text-muted">{t}</p>
-            </div>
-          ))}
-        </div>
+      {/* Dolores → soluciones, con capturas reales */}
+      <section id="problemas" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <Titulo ojo="Lo que te frena hoy" sub="Cada dolor tiene su solución dentro del mismo sistema. Mira cómo se ve de verdad.">Si esto te pasa, <Acento>ya lo resolvimos</Acento></Titulo>
+        <div data-rev className="mt-12"><Pantallas escenas={ESCENAS} /></div>
       </section>
 
-      {/* Hecho por inmobiliarios */}
-      <section id="inmobiliarios" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 pb-8 pt-4">
-        <Titulo ojo="Hecho por inmobiliarios, para inmobiliarios" sub={`No lo diseñó un equipo de software que nunca vendió una propiedad. Lo desarrolló ${EMPRESA.razonSocial}, una inmobiliaria, porque necesitaba un sistema que hablara su idioma. Hoy lo usamos todos los días para vender, y es el mismo que ahora puedes usar tú.`}>No es un CRM genérico. <Acento>Es inmobiliario de origen.</Acento></Titulo>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ['Tu embudo, no uno inventado', 'Nuevo, calificado, visita, cotización, negociación y cierre: las etapas de una venta inmobiliaria real, con el seguimiento que cada una pide.'],
-            ['Tus negocios, no solo tus contactos', 'Propiedades, avalúos, obras y administración de Airbnb conviven con tus leads. Un cliente puede querer comprar, construir y rentar.'],
-            ['Datos de Quito, dentro del CRM', 'Predio, valor del suelo y factibilidad con datos oficiales del Municipio de Quito, donde ya llevas tus clientes (plan Leyenda).'],
-            ['Una IA que conoce el oficio', 'Tus gerentes de IA califican, dan seguimiento y te dicen a quién llamar primero con la lógica de quien vende propiedades todos los días.'],
-          ].map(([t, x]) => (
-            <div key={t} data-rev className="rounded-3xl border border-border bg-surface p-6"><b className="font-display text-lg text-text">{t}</b><p className="mt-2 text-sm leading-relaxed text-text-muted">{x}</p></div>
-          ))}
-        </div>
-      </section>
-
-      {/* Por qué */}
-      <section id="porque" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 pb-24 pt-8">
-        <Titulo ojo="El problema de siempre" sub="Tus clientes están repartidos entre chats, hojas de Excel y la memoria de cada asesor. Un CRM común solo te da un lugar donde anotar todo eso. Alguien todavía tiene que mirar, decidir y hacer.">Un CRM guarda datos. <Acento>Este los trabaja.</Acento></Titulo>
-        <div className="mt-14 grid gap-4 md:grid-cols-3">
-          {[
-            ['Antes', 'Revisas a mano quién se enfrió, quién no tiene seguimiento y qué cita viene. Si no miras, se pierde.', 'text-text-muted', '#ff5a3c'],
-            ['Con tus gerentes IA', 'Cada mañana ya sabes a quién llamar primero y por qué. Los seguimientos vencidos y las citas sin preparar te los muestran antes de que duelan.', 'text-accent', '#ff6a1a'],
-            ['Y mientras tanto', 'Ejecutan lo repetitivo: mueven etapas con señales claras, anotan, programan mensajes. Todo queda en el historial del cliente.', 'text-text', '#34d399'],
-          ].map(([t, x, c, col]) => (
-            <div key={t} data-rev className="rounded-3xl border p-7" style={{ borderColor: col + '44', background: `linear-gradient(160deg, ${col}1c, transparent 60%)` }}><p className={`text-xs font-semibold uppercase tracking-wider ${c}`}>{t}</p><p className="mt-3 leading-relaxed text-text">{x}</p></div>
-          ))}
-        </div>
-      </section>
-
-      {/* El recorrido: escena fija con scroll */}
-      <section id="recorrido" className="scroll-mt-0 border-y border-border"><Recorrido /></section>
-
-      {/* Gerentes IA */}
-      <section id="gerentes" className="relative scroll-mt-20 overflow-hidden bg-surface py-24">
-        <Puntos color="#ffab72" densidad={0.6} />
-        <div data-paralaje className="pointer-events-none absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-orange-500/15 blur-3xl" />
+      {/* Marketing con IA a centavos */}
+      <section id="marketing" className="relative overflow-hidden border-y border-border bg-surface py-20">
+        <Puntos color="#ffab72" densidad={0.55} />
         <div className="relative mx-auto max-w-6xl px-5">
-          <Titulo ojo="Lo que nadie te da en un CRM" sub="Un Super Agente que conoce toda tu empresa y gerentes por área que consultan tus datos reales, ejecutan acciones dentro de límites claros y te escalan lo que se sale de rango. Es como sumar un equipo de gerentes que no duerme.">Un <Acento>equipo de gerentes de IA</Acento> trabajando para ti</Titulo>
-          <div className="mt-14 grid items-center gap-10 lg:grid-cols-2">
-            <div data-rev><ChatSuperAgente /></div>
-            <div data-rev className="space-y-6">
-              {[
-                ['Consultan, no adivinan', 'Antes de dar una cifra, el gerente consulta tus leads, tus citas, tus obras, tus propiedades. Si el dato no existe, te lo dice.'],
-                ['Actúan, no solo responden', 'Mueven un lead de etapa, anotan en su historial, programan un seguimiento. Cada acción queda registrada para que la revises.'],
-                ['Cada área, su gerente', 'Ventas, seguimiento, inventario, obras, Airbnb, marketing y publicidad, más un analista de negocio. Y el Super Agente por encima de todos.'],
-                ['Te dicen qué hacer primero', 'Preguntas «¿qué es lo más urgente hoy?» y obtienes una lista priorizada por dinero en juego y riesgo.'],
-              ].map(([t, x]) => <div key={t} className="flex gap-4"><span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent"><Check size={15} /></span><div><h3 className="font-semibold text-text">{t}</h3><p className="mt-1 text-sm leading-relaxed text-text-muted">{x}</p></div></div>)}
-            </div>
+          <Titulo ojo="Marketing con IA, a centavos" sub="Una agencia, un community manager y una fábrica de contenido dentro de tu CRM. Con tus propias APIs, cada pieza cuesta centavos; en el sistema propio corre en tu PC y el costo baja casi a cero.">Tu equipo de marketing, <Acento>sin nómina</Acento></Titulo>
+          <div className="-mx-5 mt-12 flex snap-x gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0">
+            {MARKETING.map((m) => (
+              <div key={m.t} data-rev className="group w-[82vw] shrink-0 snap-center overflow-hidden rounded-3xl border bg-surface-alt transition-transform duration-300 hover:-translate-y-1 md:w-auto" style={{ borderColor: m.c + '55' }}>
+                <div className="relative aspect-[16/8] overflow-hidden border-b border-border bg-[#0b0b0d]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/sistema/${m.img}.webp`} alt={`Pantalla real: ${m.t}`} loading="lazy" decoding="async" className="h-full w-full object-cover object-left-top transition-transform duration-700 group-hover:scale-[1.04]" />
+                  <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white" style={{ background: m.c }}>{m.plan}</span>
+                </div>
+                <div className="p-5"><h3 className="text-lg font-semibold text-text">{m.t}</h3><p className="mt-1.5 text-sm leading-relaxed text-text-muted">{m.x}</p></div>
+              </div>
+            ))}
+          </div>
+          <div data-rev className="mt-8 grid gap-3 sm:grid-cols-3">
+            {[['Con tus APIs', 'Pagas el uso directo a OpenAI, Google, Anthropic, ElevenLabs… sin recargo nuestro. Suelen ser centavos por pieza.'], ['En la nube (Leyenda)', 'Las fábricas corren en la nube con tus APIs, sin instalar nada.'], ['En tu PC (Empresas)', 'Reels, carruseles, clipping, Academy y cursos corren en local: costo casi cero.']].map(([t, x], i) => (
+              <div key={t} className="rounded-2xl border border-border bg-surface-alt p-4"><p className="text-xs font-semibold uppercase tracking-wider" style={{ color: ['#34d399', '#ff8a45', '#ff6a1a'][i] }}>{t}</p><p className="mt-1.5 text-sm text-text-muted">{x}</p></div>
+            ))}
           </div>
         </div>
       </section>
-      <GaleriaGerentes />
 
       {/* Solo aquí */}
-      <section id="solo" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
-        <Titulo ojo="Solo aquí" sub="Dos cosas que no encuentras en ningún otro sistema inmobiliario: la información del municipio y toda una fábrica de contenido, dentro del mismo lugar donde llevas tus clientes.">Lo que <Acento>solo trae aiuda INMO</Acento></Titulo>
-        <div className="mt-14"><SoloAqui /></div>
+      <section id="solo" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <Titulo ojo="Solo aquí" sub="Lo que un CRM genérico no tiene, porque no nació dentro de una inmobiliaria.">Datos oficiales y radar de tu mercado, <Acento>dentro de tu CRM</Acento></Titulo>
+        <div className="-mx-5 mt-12 flex snap-x gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0">
+          {SOLO.map((m) => (
+            <div key={m.t} data-rev className="w-[82vw] shrink-0 snap-center overflow-hidden rounded-3xl border border-border bg-surface md:w-auto">
+              <div className="relative aspect-[16/9] overflow-hidden border-b border-border bg-[#0b0b0d]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/sistema/${m.img}.webp`} alt={`Pantalla real: ${m.t}`} loading="lazy" decoding="async" className="h-full w-full object-cover object-left-top" />
+                <span className="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-white">{m.plan}</span>
+              </div>
+              <div className="p-5"><h3 className="font-display text-xl text-text">{m.t}</h3><p className="mt-1.5 text-sm leading-relaxed text-text-muted">{m.x}</p></div>
+            </div>
+          ))}
+        </div>
       </section>
 
-      {/* Ventajas */}
-      <section id="ventaja" className="relative overflow-hidden border-y border-border bg-surface py-24">
-        <Puntos color="#ff8a45" densidad={0.5} lineas={false} />
+      {/* Dos marcas detrás */}
+      <section id="hecho" className="relative overflow-hidden border-y border-border bg-surface py-20">
+        <Puntos color="#34d399" densidad={0.4} />
         <div className="relative mx-auto max-w-6xl px-5">
-          <Titulo ojo="Ventajas injustas" sub="Esto nació dentro de una inmobiliaria real que lo usa todos los días para vender. No es una plantilla: es el sistema con el que trabajamos.">Lo que tu competencia <Acento>no tiene a la mano</Acento></Titulo>
-          <div className="mt-14 grid gap-4 md:grid-cols-12">
-            <Loseta color="#ff6a1a" className="md:col-span-7" icono={Sparkles} titulo="Gerentes con reglas, no un chat suelto" plan="Básico">
-              <p>El gerente consulta tus datos, ejecuta la acción permitida y lo anota. Lo que se sale de rango no lo hace solo: te lo escala.</p>
-              <ol className="mt-4 grid gap-2 sm:grid-cols-4">{['Consulta tus datos', 'Decide con reglas', 'Ejecuta y anota', 'Te escala lo dudoso'].map((s, i) => <li key={s} className="rounded-xl border border-border bg-surface-alt px-3 py-2.5 text-xs text-text"><b className="mr-1 text-accent">{i + 1}</b>{s}</li>)}</ol>
-            </Loseta>
-            <Loseta color="#ff8a45" className="md:col-span-5" icono={TrendingUp} titulo="Inteligencia de mercado propia" plan="Pro">
-              <p>Estudio de mercado, comparables, simulador de inversión y el Index de mercado en el mismo sistema donde llevas tus clientes.</p>
-              <svg viewBox="0 0 240 64" className="mt-4 h-16 w-full" aria-hidden><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff8a45" stopOpacity=".4" /><stop offset="1" stopColor="#ff8a45" stopOpacity="0" /></linearGradient></defs><path d="M0 48 L30 42 L60 46 L90 30 L120 34 L150 20 L180 24 L210 10 L240 14 L240 64 L0 64Z" fill="url(#g)" /><path d="M0 48 L30 42 L60 46 L90 30 L120 34 L150 20 L180 24 L210 10 L240 14" fill="none" stroke="#ff8a45" strokeWidth="2" strokeDasharray="400" style={{ animation: 'trazo 4s ease-in-out infinite' }} /></svg>
-              <p className="text-[11px]">Ilustración, no es un dato real.</p>
-            </Loseta>
-            <Loseta color="#fbbf24" className="md:col-span-4" icono={FileSearch} titulo="Avalúos y ACM con sustento" plan="Pro"><p>Avalúos con comparables y lectura de fotos, y estudio de mercado listo para mostrarle al cliente.</p></Loseta>
-            <Loseta color="#34d399" className="md:col-span-4" icono={MapPinned} titulo="Obras y operación al día" plan="Pro"><p>Avance, pagos y desviaciones de cada obra, con su gerente de obras que te avisa lo que se atrasa.</p></Loseta>
-            <Loseta color="#ff5a3c" className="md:col-span-4" icono={MessageCircle} titulo="Un agente de WhatsApp que no se rinde" plan="Leyenda"><p>Atiende, califica y agenda 24/7 con tu propio número, y hace seguimiento hasta que el cliente decide. Lo que no resuelve, lo pasa a una persona.</p></Loseta>
-            <Loseta color="#ea580c" className="md:col-span-12" icono={KeyRound} titulo="Tus llaves, tu costo, tu control" plan="Todos">
-              <p>La IA corre con tus propias llaves de OpenAI, Anthropic o Google. Pagas el uso directo a ellos, sin recargo. Tus llaves se guardan cifradas y las quitas cuando quieras.</p>
-              <ul className="mt-3 flex flex-wrap gap-2 text-xs">{['OpenAI', 'Anthropic', 'Google', 'ElevenLabs', 'Groq'].map((p) => <li key={p} className="rounded-full border border-border bg-surface-alt px-2.5 py-1 text-text">{p}</li>)}</ul>
-            </Loseta>
-          </div>
-          <div data-rev className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-text-muted">
-            {[[ShieldCheck, 'Cada empresa en su propio espacio'], [Database, 'Exportas tus datos cuando quieras'], [Check, 'Cancelas cuando quieras']].map(([I, t]) => { const Icono = I as typeof Check; return <span key={t as string} className="inline-flex items-center gap-2"><Icono size={16} className="text-accent" />{t as string}</span> })}
+          <Titulo ojo="Hecho por inmobiliarios, para inmobiliarios" sub={`No es un CRM genérico con una capa de IA. Lo diseñó ${EMPRESA.razonSocial}, una inmobiliaria que lo usa todos los días para vender; y lo desarrolló aiuda., especialista en inteligencia artificial para empresas.`}>Dos marcas, <Acento>un solo sistema</Acento></Titulo>
+          <div className="mt-10"><PruebaSocial /></div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ['Tu embudo, no uno inventado', 'Nuevo, calificado, visita, cotización, negociación y cierre: las etapas de una venta inmobiliaria real.'],
+              ['Tus negocios, no solo contactos', 'Propiedades, avalúos, obras y Airbnb conviven con tus leads.'],
+              ['Datos de Quito', 'Predio, suelo y factibilidad con datos oficiales del Municipio de Quito.'],
+              ['IA que conoce el oficio', 'Califica, da seguimiento y te dice a quién llamar primero con la lógica de quien vende todos los días.'],
+            ].map(([t, x]) => <div key={t} data-rev className="rounded-3xl border border-border bg-surface-alt p-5"><b className="font-display text-lg text-text">{t}</b><p className="mt-1.5 text-sm leading-relaxed text-text-muted">{x}</p></div>)}
           </div>
         </div>
       </section>
 
-      {/* Marcas y testimonios */}
-      <section className="mx-auto max-w-6xl px-5 py-20"><PruebaSocial /></section>
-
       {/* Planes */}
-      <section id="planes" className="relative scroll-mt-20 overflow-hidden border-y border-border bg-surface py-24">
-        <Puntos color="#34d399" densidad={0.5} />
+      <section id="planes" className="relative scroll-mt-20 overflow-hidden py-20">
         <div className="relative mx-auto max-w-6xl px-5">
-          <Titulo ojo="Planes" sub="Empieza gratis y sube cuando lo necesites. Cada plan abre más módulos y más gerentes. Sin contratos largos ni instalación.">Elige hasta dónde <Acento>quieres llegar</Acento></Titulo>
-          <div className="mt-14"><PlanesLanding /></div>
-          <div className="mt-20"><Titulo ojo="Suscripción o sistema propio" sub="Si prefieres tu propia instalación, con tu marca y a la medida de tu proceso, esto es lo que cambia.">Lo que suma <Acento>tener tu propio sistema</Acento></Titulo><div className="mt-10"><Comparativa /></div></div>
+          <Titulo ojo="Planes" sub="Empieza gratis y sube cuando lo necesites. Si solo te falta una herramienta, actívala suelta por mes: de $3 a $35 según su valor.">Elige hasta dónde <Acento>quieres llegar</Acento></Titulo>
+          <div className="mt-12"><PlanesLanding /></div>
+          <div className="mt-16"><Titulo ojo="Suscripción o sistema propio" sub="Si prefieres tu propia instalación, con tu marca y todo corriendo en tu PC, esto es lo que cambia.">Lo que suma <Acento>tener el sistema propio</Acento></Titulo><div className="mt-8"><Comparativa /></div>
+            <div data-rev className="mt-6 text-center"><button onClick={abrirFormularioEmpresas} className="btn btn-primario !rounded-full !px-8">Hablar con el equipo sobre Empresas</button></div></div>
         </div>
       </section>
 
       {/* Preguntas */}
-      <section id="preguntas" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-24">
+      <section id="preguntas" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-16">
         <Titulo ojo="Preguntas frecuentes">Lo que casi todos preguntan</Titulo>
         <div data-rev className="mt-10 divide-y divide-border rounded-3xl border border-border bg-surface">
           {PREGUNTAS.map((q) => (
-            <details key={q.p} className="group p-6">
+            <details key={q.p} className="group p-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-text marker:hidden">{q.p}<span className="text-accent transition-transform group-open:rotate-45">+</span></summary>
               <p className="mt-3 text-sm leading-relaxed text-text-muted">{q.r}</p>
             </details>
@@ -308,12 +282,12 @@ export default function LandingSistema() {
       </section>
 
       {/* Cierre */}
-      <section className="relative overflow-hidden border-t border-border pb-32 pt-24 sm:pb-24">
+      <section className="relative overflow-hidden border-t border-border pb-32 pt-20 sm:pb-24">
         <Puntos color="#ff8a45" densidad={0.9} />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-96 bg-[radial-gradient(60%_80%_at_50%_100%,rgba(255,106,26,0.3),transparent_70%)]" />
         <div className="relative mx-auto max-w-4xl px-5 text-center">
-          <Enjambre palabras={PALABRAS_CIERRE} className="mx-auto h-[150px] w-full max-w-xl sm:h-[200px]" />
-          <h2 data-rev className="mt-6 font-display text-3xl text-text sm:text-5xl">Tu primer gerente de IA te espera <Acento>en dos minutos</Acento></h2>
+          <Enjambre palabras={PALABRAS_CIERRE} className="mx-auto h-[130px] w-full max-w-xl sm:h-[190px]" />
+          <h2 data-rev className="mt-4 font-display text-3xl text-text sm:text-5xl">Tu primer gerente de IA te espera <Acento>en dos minutos</Acento></h2>
           <div data-rev className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link href="/registro?plan=FREE" className="btn btn-primario !min-h-12 !rounded-full !px-8 !text-base">Crear mi demo gratis <ArrowRight size={16} /></Link>
             <Link href="/demo" className="btn btn-borde !min-h-12 !rounded-full !px-8 !text-base">Explorar el demo en vivo</Link>
@@ -324,11 +298,11 @@ export default function LandingSistema() {
 
       <footer className="border-t border-border px-5 py-10 text-center text-xs text-text-muted">
         <div className="flex justify-center"><MarcaInmo /></div>
-        <p className="mt-4">Desarrollado por {EMPRESA.razonSocial} · {EMPRESA.ciudad}</p><p className="mt-1">Hecho por inmobiliarios, para inmobiliarios.</p>
+        <p className="mt-4">Diseñado por {EMPRESA.razonSocial} · Desarrollado por aiuda. · {EMPRESA.ciudad}</p><p className="mt-1">Hecho por inmobiliarios, para inmobiliarios.</p>
         <p className="mt-2"><Link href="/terminos" className="underline">Términos</Link> · <Link href="/privacidad" className="underline">Privacidad</Link></p>
       </footer>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 p-3 backdrop-blur sm:hidden"><Link href="/registro?plan=FREE" className="btn btn-primario w-full !rounded-full">Crear mi demo gratis</Link></div>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 p-3 backdrop-blur sm:hidden"><Link href="/registro?plan=FREE" className="btn btn-primario w-full !rounded-full">Crear mi demo gratis · desde $19,90/mes</Link></div>
     </div>
   )
 }

@@ -101,7 +101,7 @@ export function tipoDeError(mensajeCrudo: string, proveedor?: Proveedor): ErrorC
     return r('sesion_estudio', 'La sesión de Claude Code en la PC del estudio venció', 'En la PC del estudio abre una terminal, ejecuta «claude» y luego «/login». Después toca «Rehacer».', { proveedor: 'claude' })
 
   if (/\b(401|403)\b|invalid x-api-key|invalid_api_key|incorrect api key|authentication|unauthorized|permission_error|api key not valid|falta [a-z_]*api_key|llave de .* no válida/.test(t))
-    return r('llave', `Llave ${de} no válida o sin permiso`, 'Revisa la llave en Configuración → Conexiones y pagos (que esté completa y activa) y vuelve a intentar.')
+    return r('llave', `API ${de} no válida o sin permiso`, 'Revisa la API en Configuración → Conexiones y pagos (que esté completa y activa) y vuelve a intentar.')
 
   if (/\b429\b|rate_limit|rate limit|too many requests|resource_exhausted|límite por minuto/.test(t))
     return r('limite_minuto', `Demasiados pedidos seguidos ${a} (límite por minuto)`, 'Espera uno o dos minutos y vuelve a intentar. Si pasa seguido, pide menos piezas a la vez.')
