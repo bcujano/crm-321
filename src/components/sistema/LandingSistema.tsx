@@ -29,6 +29,7 @@ const CINTA = ['Super Agente', 'Gerentes de IA', 'Municipio', 'Fábrica de conte
 const CIFRAS = [['9', 'puestos de IA que trabajan para ti', '#ff6a1a'], ['6', 'módulos: de las ventas a la obra', '#ff8a45'], ['5', 'proveedores de IA con tus propias llaves', '#34d399'], ['0%', 'de recargo sobre el costo de tu IA', '#fbbf24']] as const
 
 const PREGUNTAS = [
+  { p: '¿Quién hizo este sistema?', r: 'Lo desarrolló 321 Soluciones Inmobiliarias S.A.S., una inmobiliaria. Nació para vender propiedades, no para vender software: por eso habla de leads, visitas, cotizaciones, avalúos, obras y Airbnb, y no de «oportunidades» genéricas. Lo usamos todos los días.' },
   { p: '¿En qué se diferencia de un CRM normal?', r: 'Un CRM guarda tus datos y te deja trabajar. Aquí además hay gerentes de IA que consultan esos datos, te dicen a quién atender primero y ejecutan acciones (mover un lead, anotar, programar un seguimiento) dejando todo registrado. Y trae lo que ningún otro sistema inmobiliario junta: información del municipio y una fábrica de contenido con radar de referentes y medidor de viralidad.' },
   { p: '¿Cómo sé que la IA no inventa cifras?', r: 'Los gerentes están obligados a consultar tus datos antes de responder con números. Si un dato no existe, lo dicen en vez de rellenarlo. Cada acción que hacen queda anotada en la ficha del cliente para que la revises.' },
   { p: '¿Cuánto cuesta la IA?', r: 'La IA trabaja con tus propias llaves de OpenAI, Anthropic o Google. Pagas el uso directo a ellos (suelen ser centavos por consulta), sin recargo nuestro y con el control de tu gasto en tu propia cuenta. Tu suscripción es solo por el sistema.' },
@@ -149,7 +150,7 @@ export default function LandingSistema() {
           <Enjambre palabras={PALABRAS} className="h-[220px] w-full sm:h-[300px]" />
           <div className="mt-6 grid gap-8 border-t border-border pt-10 lg:grid-cols-2 lg:gap-16">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted"><i className="h-1.5 w-1.5 rounded-full bg-accent" />CRM con IA para inmobiliarias</p>
+              <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted"><i className="h-1.5 w-1.5 rounded-full bg-accent" />Hecho por inmobiliarios, para inmobiliarios</p>
               <h1 data-h1 className="mt-5 font-display text-4xl leading-[1.05] text-text sm:text-6xl" aria-label="Tu inmobiliaria con un Super Agente y un gerente de IA en cada área.">
                 {palabrasH1.map((w, i) => <span key={i} className="inline-block overflow-hidden align-bottom"><span className={`inline-block pr-[0.25em] ${w === 'Super' || w === 'Agente' ? 'italic text-accent' : ''}`}>{w}</span></span>)}
               </h1>
@@ -188,6 +189,21 @@ export default function LandingSistema() {
               <NumeroPuntos texto={n} color={c} punto={6} retraso={i * 120} />
               <p className="mt-2 text-sm text-text-muted">{t}</p>
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Hecho por inmobiliarios */}
+      <section id="inmobiliarios" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 pb-8 pt-4">
+        <Titulo ojo="Hecho por inmobiliarios, para inmobiliarios" sub={`No lo diseñó un equipo de software que nunca vendió una propiedad. Lo desarrolló ${EMPRESA.razonSocial}, una inmobiliaria, porque necesitaba un sistema que hablara su idioma. Hoy lo usamos todos los días para vender, y es el mismo que ahora puedes usar tú.`}>No es un CRM genérico. <Acento>Es inmobiliario de origen.</Acento></Titulo>
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ['Tu embudo, no uno inventado', 'Nuevo, calificado, visita, cotización, negociación y cierre: las etapas de una venta inmobiliaria real, con el seguimiento que cada una pide.'],
+            ['Tus negocios, no solo tus contactos', 'Propiedades, avalúos, obras y administración de Airbnb conviven con tus leads. Un cliente puede querer comprar, construir y rentar.'],
+            ['Datos de Quito, dentro del CRM', 'Predio, valor del suelo y factibilidad con datos oficiales del Municipio de Quito, donde ya llevas tus clientes (plan Leyenda).'],
+            ['Una IA que conoce el oficio', 'Tus gerentes de IA califican, dan seguimiento y te dicen a quién llamar primero con la lógica de quien vende propiedades todos los días.'],
+          ].map(([t, x]) => (
+            <div key={t} data-rev className="rounded-3xl border border-border bg-surface p-6"><b className="font-display text-lg text-text">{t}</b><p className="mt-2 text-sm leading-relaxed text-text-muted">{x}</p></div>
           ))}
         </div>
       </section>
@@ -308,7 +324,7 @@ export default function LandingSistema() {
 
       <footer className="border-t border-border px-5 py-10 text-center text-xs text-text-muted">
         <div className="flex justify-center"><MarcaInmo /></div>
-        <p className="mt-4">Aiuda Empresas · {EMPRESA.ciudad}</p>
+        <p className="mt-4">Desarrollado por {EMPRESA.razonSocial} · {EMPRESA.ciudad}</p><p className="mt-1">Hecho por inmobiliarios, para inmobiliarios.</p>
         <p className="mt-2"><Link href="/terminos" className="underline">Términos</Link> · <Link href="/privacidad" className="underline">Privacidad</Link></p>
       </footer>
 

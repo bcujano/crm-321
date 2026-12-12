@@ -25,7 +25,7 @@ Anuncio → `/sistema?utm_…` (landing) → **demo en vivo** (`/demo`, sin regi
 - **Conjunto C (después):** retargeting de quienes abrieron el demo (`Lead`) y no se registraron; y semejantes de quienes pagaron.
 - **Destino:** `https://crm.321archlab.com/sistema?utm_source=meta&utm_medium=paid&utm_campaign=inmo-registro-dic&utm_content=<angulo>` (un `utm_content` por anuncio).
 - **Categoría especial de Meta:** no aplica (es software para profesionales, no una oferta de vivienda ni crédito). Revisar si Meta la pide al crear.
-- Marca: **aiuda. INMO — un servicio de Aiuda Empresas**. Página de Facebook e Instagram de AiUDA (decisión de Byron; ver «cuentas elegibles»).
+- Marca: **aiuda. INMO** (hecho por inmobiliarios, para inmobiliarios; lo desarrolla 321 Soluciones Inmobiliarias S.A.S.). Página de Facebook e Instagram de AiUDA (decisión de Byron; ver «cuentas elegibles»).
 
 ## 3 · Ángulos y textos (sin cifras ni testimonios inventados)
 Todos con CTA **«Probar gratis»** (o «Más información» si Meta lo prefiere). Evitar superlativos comparativos en los anuncios («el único…»): Meta los revisa; en la landing sí van.

@@ -1,8 +1,10 @@
 {
   "_leeme": "Marcas y testimonios de la landing /sistema. SOLO entran personas y empresas que lo autorizaron por escrito. Para un testimonio: nombre, cargo, empresa, frase tal como la dijo y, si hay, foto en public/prueba-social/. Pon \"autorizado\": true solo con el permiso en mano; sin eso no se muestra.",
   "marcas": [
-    { "nombre": "Aiuda Empresas", "detalle": "Respalda y opera el servicio" },
-    { "nombre": "321 Soluciones Inmobiliarias", "detalle": "Lo usa todos los días para vender" }
+    {
+      "nombre": "321 Soluciones Inmobiliarias S.A.S.",
+      "detalle": "Desarrolló el sistema y lo usa todos los días para vender"
+    }
   ],
   "testimonios": []
 }

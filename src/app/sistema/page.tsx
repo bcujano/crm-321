@@ -5,7 +5,7 @@ import LandingSistema from '@/components/sistema/LandingSistema'
 
 export const metadata: Metadata = {
   title: 'CRM con Super Agente IA para inmobiliarias | Gerentes de IA en cada área',
-  description: 'Un Super Agente y gerentes de IA que consultan tus datos reales, mueven tu embudo y te dicen qué hacer hoy. Empieza con un demo gratis, sin tarjeta.',
+  description: 'Hecho por inmobiliarios, para inmobiliarios. Un Super Agente y gerentes de IA que consultan tus datos reales, mueven tu embudo y te dicen qué hacer hoy. Empieza con un demo gratis, sin tarjeta.',
 }
 
 export default function SistemaPage() {
