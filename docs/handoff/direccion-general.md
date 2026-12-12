@@ -11,6 +11,13 @@
 ---
 
 
+## 2026-12-12 — Reels aiuda. INMO: solo plan Claude y la PC de Byron
+
+- **Por qué salieron mal los reels 1 y 2:** límite de sesión del plan Claude (se comparte entre todas las sesiones de Byron) a los 16–18 min; luego el agente puso el WhatsApp de 321 en el cierre (el tema no decía el destino) y la guardia de `motor/marcas.py` lo rechazó; tras dos fallos la PC los pasó a la nube y salió el motor de respaldo (emojis sobre color plano, sin la paleta ni la marca).
+- **Regla de Byron:** la fábrica hace sola su trabajo (no se le dicta el estilo) y **nada sale por la nube ni por respaldo: solo plan Claude y su PC.** Las 9 piezas llevan `parametros.solo_local = true` y `ejecutor = pc`: si fallan quedan en `error_generacion` para revisar, sin pasar a la nube. Se quitó del tema la frase que dictaba el estilo; queda el destino del cierre (`/sistema`; WhatsApp solo 593985663057).
+- **Estado:** reel 1 «El lead de las 11 pm» se mandó a producir desde la fábrica (PC, plan Max). Reel 2 (nube) y reels 3–9 en pausa. Límite del plan al 12-dic 11:04: 5 h al 23 %, semanal al 66 % (el freno del estudio es 80 %).
+- **duo:** pendiente. Para usarlo desde la fábrica hace falta un parámetro `skill_extra` en `motor/estudio_hf2.py` + los archivos de la skill en `motor/hf_skill/extra/duo/` y reiniciar el estudio entre trabajos. `day-in-my-life` no se aplica (lee el historial de Claude Code de Byron).
+
 ## 2026-12-11 (noche) — Sección «SaaS inmo» y skill de HyperFrames al día
 
 - **Barra lateral:** nueva sección **SaaS inmo** (solo superadmin) con Resumen, Suscriptores, Planes y precios, Página de venta (`/sistema`), Demo público y Registro.
