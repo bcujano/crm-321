@@ -6,7 +6,7 @@ import { Check, Loader2, Plus } from 'lucide-react'
 import { getAuthHeaders } from '@/lib/auth-context'
 import { ETIQUETA_MODULO, type Modulo } from '@/lib/suscripciones/reglas'
 
-interface Extra { codigo: string; nombre: string; descripcion: string; modulo: string; precio_mensual: number; estado: 'disponible' | 'pendiente' | 'activo' | 'vencido' | 'incluido'; proximo_cobro: string | null; cancelar_al_final: boolean }
+interface Extra { codigo: string; nombre: string; descripcion: string; modulo: string; precio_mensual: number; estado: 'disponible' | 'pendiente' | 'activo' | 'vencido' | 'incluido'; proximo_cobro: string | null; cancelar_al_final: boolean; desde?: string }
 interface Datos { puedeComprar: boolean; motivo: string; formas: string[]; extras: Extra[] }
 const usd = (n: number) => '$' + n.toLocaleString('es-EC', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 const FORMA: Record<string, string> = { paypal: 'PayPal (cobro automático)', payphone: 'Tarjeta (PayPhone)', transferencia: 'Transferencia' }
@@ -64,7 +64,8 @@ export default function ExtrasHerramientas() {
                   {e.estado === 'activo' && <><span className="inline-flex items-center gap-1 text-emerald-500"><Check size={14} /> Activa{e.proximo_cobro ? ` hasta ${e.proximo_cobro}` : ''}{e.cancelar_al_final ? ' · se quita al final' : ''}</span>{!e.cancelar_al_final && <button onClick={() => accion('quitar', e.codigo)} disabled={trabajando === e.codigo} className="text-text-muted underline">Quitar</button>}</>}
                   {e.estado === 'vencido' && <><span className="text-amber-500">Venció sin pago</span>{d.puedeComprar && <button onClick={() => accion('comprar', e.codigo)} disabled={trabajando === e.codigo} className="btn btn-primario !px-3 !py-1.5 !text-xs">Reactivar</button>}</>}
                   {e.estado === 'pendiente' && <><span className="text-amber-500">Falta el pago</span><button onClick={() => accion('comprar', e.codigo)} disabled={trabajando === e.codigo} className="btn btn-primario !px-3 !py-1.5 !text-xs">{trabajando === e.codigo ? <Loader2 size={12} className="animate-spin" /> : 'Pagar'}</button></>}
-                  {e.estado === 'disponible' && (d.puedeComprar
+                  {e.estado === 'disponible' && e.desde && <span className="text-text-muted">Se activa desde el plan {e.desde}</span>}
+                  {e.estado === 'disponible' && !e.desde && (d.puedeComprar
                     ? <button onClick={() => accion('comprar', e.codigo)} disabled={trabajando === e.codigo} className="btn btn-borde !px-3 !py-1.5 !text-xs">{trabajando === e.codigo ? <Loader2 size={12} className="animate-spin" /> : <><Plus size={12} /> Activar</>}</button>
                     : <span className="text-text-muted">Disponible con un plan de pago</span>)}
                 </div>

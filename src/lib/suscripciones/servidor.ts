@@ -545,7 +545,7 @@ export async function registroDeSoporte(empresaId: string, limite = 100) {
 
 // ── Extras por herramienta (Básico y Pro activan herramientas sueltas, de $3 a $35 al mes según su valor) ──────────────────────────────
 
-export interface ExtraVista { codigo: string; nombre: string; descripcion: string; modulo: string; precio_mensual: number; estado: 'disponible' | 'pendiente' | 'activo' | 'vencido' | 'incluido'; proximo_cobro: string | null; cancelar_al_final: boolean }
+export interface ExtraVista { codigo: string; nombre: string; descripcion: string; modulo: string; precio_mensual: number; estado: 'disponible' | 'pendiente' | 'activo' | 'vencido' | 'incluido'; proximo_cobro: string | null; cancelar_al_final: boolean; /** Si no se puede activar desde este plan, desde cuál. Se ve igual, para dar ganas. */ desde?: string }
 
 /** Las herramientas sueltas que puede activar una empresa: solo planes de pago que no incluyen todo (Básico y Pro). */
 export async function extrasDe(empresaId: string): Promise<{ puedeComprar: boolean; motivo: string; formas: FormaSuscripcion[]; extras: ExtraVista[] }> {
@@ -556,10 +556,10 @@ export async function extrasDe(empresaId: string): Promise<{ puedeComprar: boole
   const { data: cat } = await db.from('extras_saas').select('codigo,nombre,descripcion,modulo,precio_mensual').eq('publicado', true).order('orden')
   const { data: mios } = await db.from('empresa_extras').select('extra_codigo,estado,proximo_cobro,cancelar_al_final').eq('empresa_id', empresaId).neq('estado', 'cancelado')
   const porCodigo = new Map((mios || []).map((m) => [m.extra_codigo as string, m]))
-  const extras: ExtraVista[] = (cat || []).filter((e) => e.codigo !== 'AGENTE_REDES' || plan?.codigo === 'LEYENDA').map((e) => {
+  const extras: ExtraVista[] = (cat || []).map((e) => {
     const m = porCodigo.get(e.codigo as string)
     const estado: ExtraVista['estado'] = modulosPlan.includes(e.modulo as string) ? 'incluido' : m ? (m.estado as ExtraVista['estado']) : 'disponible'
-    return { codigo: e.codigo as string, nombre: e.nombre as string, descripcion: e.descripcion as string, modulo: e.modulo as string, precio_mensual: Number(e.precio_mensual), estado, proximo_cobro: (m?.proximo_cobro as string | null) ?? null, cancelar_al_final: !!m?.cancelar_al_final }
+    return { codigo: e.codigo as string, nombre: e.nombre as string, descripcion: e.descripcion as string, modulo: e.modulo as string, precio_mensual: Number(e.precio_mensual), estado, proximo_cobro: (m?.proximo_cobro as string | null) ?? null, cancelar_al_final: !!m?.cancelar_al_final, ...(e.codigo === 'AGENTE_REDES' && plan?.codigo !== 'LEYENDA' && estado === 'disponible' ? { desde: 'Leyenda' } : {}) }
   })
   const esDePago = !!plan && !!s?.[0] && Number(s[0].precio) > 0 && s[0].estado !== 'pendiente'
   const puedeComprar = esDePago && (plan!.codigo === 'BASICO' || plan!.codigo === 'PRO' || plan!.codigo === 'LEYENDA')
@@ -575,6 +575,7 @@ export async function comprarExtra(empresaId: string, p: { codigo: string; forma
   if (!info.formas.includes(p.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
   const ex = info.extras.find((e) => e.codigo === p.codigo)
   if (!ex) throw new Error('Esa herramienta no existe.')
+  if (ex.desde) throw new Error(`Esa herramienta se activa desde el plan ${ex.desde}.`)
   if (ex.estado === 'incluido') throw new Error('Tu plan ya incluye esa herramienta.')
   if (ex.estado === 'activo') throw new Error('Esa herramienta ya está activa.')
   const { data: s } = await db.from('suscripciones').select('id').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
