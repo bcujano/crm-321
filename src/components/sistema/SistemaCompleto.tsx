@@ -49,7 +49,7 @@ export default function SistemaCompleto() {
             </div>
           ))}
         </div>
-        <p className="relative mt-3 text-[11px] text-text-muted">Mensajes de ejemplo. Requiere el agente de WhatsApp con tu número (plan Leyenda).</p>
+        <p className="relative mt-3 text-[11px] text-text-muted">Mensajes de ejemplo. Viene con el iAgente de WhatsApp (plan Leyenda).</p>
       </div>
     </div>
   )

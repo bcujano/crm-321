@@ -54,6 +54,7 @@ import { PenTool, PiggyBank, UserRound, Handshake,
   UsersRound,
   ListChecks,
   Clapperboard,
+  Film,
   Scissors,
   Flame,
   GalleryHorizontalEnd,
@@ -82,6 +83,8 @@ interface NavItem {
   exclusivo?: boolean
   /** Subtítulo dentro de la categoría (Inteligencia agrupa Mercado y Municipio). */
   sub?: string
+  /** Un grupo que se despliega (Reels: motion graphics y Higgsfield). Su enlace abre la primera opción; las hijas llevan cada una a su pantalla. */
+  hijos?: NavItem[]
   /** Solo Academy: roles que lo ven (el superadmin siempre). Sin esta lista lo ven todos los de Academy. */
   rolesAcademy?: ('admin' | 'asesor' | 'facilitador')[]
 }
@@ -152,7 +155,10 @@ const navSections: NavSection[] = [
       { href: '/marketing/contenido', label: 'Contenido', icon: Wand2, ia: true },
       { href: '/marketing/publicidad', label: 'Publicidad', icon: Sparkles, ia: true },
       { href: '/marketing/vectorial', label: 'Diseño vectorial', icon: PenTool },
-      { href: '/marketing/animaciones', label: 'Animaciones y Reels', icon: Clapperboard, ia: true },
+      { href: '/marketing/animaciones', label: 'Reels', icon: Clapperboard, ia: true, hijos: [
+        { href: '/marketing/animaciones', label: 'Motion graphics', icon: Clapperboard, ia: true },
+        { href: '/marketing/higgsfield', label: 'Higgsfield', icon: Film, ia: true },
+      ] },
       { href: '/marketing/clipping', label: 'Clipping', icon: Scissors, ia: true },
       { href: '/marketing/yapping', label: 'Yapping', icon: Mic, ia: true },
       { href: '/marketing/viralidad', label: 'Viralidad', icon: Flame, ia: true },
@@ -220,6 +226,7 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   // Solo se abre la categoría donde estás: así la barra entra siempre sin scroll.
   // Si abres otra a mano, queda fijada hasta que la cierres (se recuerda entre visitas).
   const [fijadas, setFijadas] = useState<Record<string, boolean>>({})
+  const [gruposAbiertos, setGruposAbiertos] = useState<Record<string, boolean>>({})
   useEffect(() => {
     try { setFijadas(JSON.parse(localStorage.getItem('sidebar-fijadas') || '{}')) } catch { /* sin preferencia guardada */ }
   }, [])
@@ -257,14 +264,29 @@ function SidebarContent({ onNav }: { onNav?: () => void }) {
   const visiblesDe = (section: NavSection) => section.items.filter((i) => (!i.soloAdmin || isAdmin) && (!i.soloSuperadmin || agent?.role === 'superadmin') && (!i.rolesAcademy || i.rolesAcademy.includes(rolAcademy)) && (moduloDeRuta(i.href.split('?')[0]) !== 'plataforma' || agent?.role === 'superadmin' || !agent?.modulos))
   // Cada quien ve los sistemas a los que tiene acceso, todos en la misma barra (Academy al final, como siempre).
   const secciones = navSections.filter((sec) => (sec.sistema === 'academy' ? verAcademy : verInmo))
-  const seccionActiva = secciones.find((sec) => sec.items.some((i) => enRutaDe(i.href)))?.title
+  const seccionActiva = secciones.find((sec) => sec.items.some((i) => enRutaDe(i.href) || (i.hijos || []).some((h) => enRutaDe(h.href))))?.title
 
   const handleLogout = async () => {
     await logout()
     router.push('/login')
   }
 
-  const fila = ({ href, label, icon: Icon, ia, exclusivo }: NavItem, prefijo: string) => {
+  const fila = ({ href, label, icon: Icon, ia, exclusivo, hijos }: NavItem, prefijo: string): React.ReactNode => {
+    if (hijos?.length) {
+      const hijoActivo = hijos.some((h) => estaActivo(h.href))
+      const abierto = gruposAbiertos[href] ?? hijoActivo
+      return (
+        <div key={`${prefijo}-g-${href}`} className="relative">
+          <button type="button" onClick={() => setGruposAbiertos((g) => ({ ...g, [href]: !abierto }))} aria-expanded={abierto}
+            className={`flex w-full items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] transition-colors ${hijoActivo ? 'text-white font-medium' : 'text-white/60 hover:text-white hover:bg-white/5'}`}>
+            <Icon size={16} /><span className="flex-1 truncate text-left">{label}</span>
+            {ia && <span className="text-[9px] font-semibold tracking-wide rounded px-1 py-0.5 bg-accent/20 text-accent">iA</span>}
+            <ChevronDown size={13} className={`transition-transform ${abierto ? 'rotate-180' : ''}`} />
+          </button>
+          {abierto && <div className="ml-5 border-l border-white/10 pl-1">{hijos.map((h) => fila(h, `${prefijo}-h`))}</div>}
+        </div>
+      )
+    }
     const active = estaActivo(href)
     // Módulo que el plan no incluye: se ve (para que sepan qué hay) pero lleva a mejorar el plan.
     const cerrado = !!agent?.modulos && agent.role !== 'superadmin' && !puedeUsarRuta(agent.modulos, href.split('?')[0])

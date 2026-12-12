@@ -27,7 +27,7 @@ const RUTAS_MODULO: [Modulo | 'plataforma', string[]][] = [
   ['operacion', ['/properties', '/catalogo-321', '/admin-airbnb', '/obras', '/api/properties', '/api/obras', '/api/admin-airbnb', '/api/catalogo', '/api/roi-units']],
   // Lo que corre en la PC del estudio (costo casi cero): solo el plan Empresas. Ningún plan de suscripción lo incluye.
   // Fábrica de reels y carruseles (contenido, calendario, estudio, animaciones), Radar de referentes, Medidor de viralidad, Clipping, Yapping y lo que usan.
-  ['empresas', ['/marketing/contenido', '/marketing/animaciones', '/marketing/carruseles', '/marketing/viralidad', '/marketing/radar', '/marketing/clipping', '/marketing/yapping', '/marketing/plan-claude', '/marketing/respuestas', '/api/marketing/redes',
+  ['empresas', ['/marketing/contenido', '/marketing/animaciones', '/marketing/carruseles', '/marketing/viralidad', '/marketing/radar', '/marketing/clipping', '/marketing/yapping', '/marketing/plan-claude', '/marketing/higgsfield', '/api/marketing/reels-higgsfield', '/marketing/respuestas', '/api/marketing/redes',
     '/marketing-ia', '/api/marketing-ia', '/api/contenido-ia', '/api/post-pro', '/api/retell',
     '/api/marketing/estudio', '/api/marketing/laboratorio', '/api/marketing/voz-muestra', '/api/marketing/animaciones', '/api/marketing/guardados', '/api/marketing/radar', '/api/marketing/semaforo', '/api/marketing/medidor-claude',
     '/api/marketing/clipping', '/api/marketing/yapping', '/api/marketing/entregables']],

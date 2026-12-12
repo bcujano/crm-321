@@ -2,6 +2,12 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-13 — iAgente de WhatsApp incluido en Leyenda, menú Reels y reels visibles en el demo
+**Hecho:** iAgente de WhatsApp incluido en Leyenda y Empresas (instalación nuestra en 2 a 3 días, sobre nuestra Meta y herramientas, con bandeja de conversaciones; nunca se nombra la herramienta); sin cobro aparte (sql 133: estado `solicitada`, lista de planes
+regenerada); «WhatsApp con tu propia Meta» pasa a Próximamente; Free, Básico y Pro no tienen iAgente ni agente de redes; agente de redes (Empresas) solo se vende como adicional a Leyenda ($35); menú Marketing → **Reels** (Motion graphics / Higgsfield;
+Higgsfield es solo Empresas, página reservada); los reels del demo ahora llevan `parametros.origen='tema'` (por eso la lista de Reels no los mostraba) y la ficha (guion y estoryboard).
+**Pendiente:** portar el estudio de Higgsfield de montestechec (página `marketing/higgsfield`, ruta `reels-higgsfield`, `motor/reel_higgsfield.py`, sesión guardada en el sistema) y llaves por trabajo en `postpro-321`: esperan el visto bueno de Byron (cambian el motor, repo aparte).
+
 ## 2026-12-12 (4) — Capturas limpias, galería que se mueve sola, reels con ficha en el demo y agente de redes como adicional
 **Hecho:** sin etiquetas de plan sobre las capturas; `publicidad.webp` sin los avisos «No autorizado» y `radar.webp` sin la advertencia de pilares; galería de reels con desplazamiento propio sin snap (lista duplicada, bucle) y título nuevo;
 el demo copia también `generacion` de cada reel real para abrir su ficha; **sql 132**: `AGENTE_REDES` ($35/mes, módulo `empresas`, rutas de respuestas en redes) vendido como adicional a Básico, Pro y Leyenda (avisa a Dirección al activarse para instalarlo a mano).
