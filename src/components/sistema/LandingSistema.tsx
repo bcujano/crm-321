@@ -15,6 +15,7 @@ import GaleriaReels from './GaleriaReels'
 import ClientesBanner from './ClientesBanner'
 import SistemaCompleto from './SistemaCompleto'
 import TodoIncluido from './TodoIncluido'
+import Plegable from './Plegable'
 import Pantallas, { Marco, type Escena } from './Pantallas'
 import FormularioEmpresas, { abrirFormularioEmpresas } from './FormularioEmpresas'
 import PlanesLanding from '@/components/suscripcion/PlanesLanding'
@@ -284,8 +285,8 @@ export default function LandingSistema() {
           <Titulo ojo="Planes" sub="Empieza gratis y sube cuando lo necesites. Si solo te falta una herramienta, actívala suelta por mes: de $3 a $35 según su valor.">Elige hasta dónde <Acento>quieres llegar</Acento></Titulo>
           <div className="mt-12"><PlanesLanding /></div>
           <div id="incluye" className="mt-20 scroll-mt-24"><Titulo ojo="El detalle, plan por plan" sub="Cada herramienta con lo que hace y para qué te sirve. Elige un plan y míralo todo.">Todo lo que <Acento>incluye</Acento> cada plan</Titulo></div>
-          <div className="mt-10"><TodoIncluido /></div>
-          <div className="mt-16"><Titulo ojo="Suscripción o sistema propio" sub="Si prefieres tu propia instalación, con tu marca y todo corriendo en tu PC, esto es lo que cambia.">Lo que suma <Acento>tener el sistema propio</Acento></Titulo><div className="mt-8"><Comparativa /></div>
+          <div className="mt-10"><Plegable titulo="el detalle de cada herramienta"><TodoIncluido /></Plegable></div>
+          <div className="mt-16"><Titulo ojo="Suscripción o sistema propio" sub="Si prefieres tu propia instalación, con tu marca y todo corriendo en tu PC, esto es lo que cambia.">Lo que suma <Acento>tener el sistema propio</Acento></Titulo><div className="mt-8"><Plegable titulo="la comparación completa"><Comparativa /></Plegable></div>
             <div data-rev className="mt-6 text-center"><button onClick={abrirFormularioEmpresas} className="btn btn-primario !rounded-full !px-8">Hablar con el equipo sobre Empresas</button></div></div>
         </div>
       </section>

@@ -44,7 +44,7 @@ export default function SistemaCompleto() {
         <h3 className="relative mt-3 font-display text-2xl leading-tight text-text sm:text-4xl">Tus gerentes de IA te reportan <em className="italic text-accent">por WhatsApp</em> en segundos</h3>
         <div className="relative mt-5 space-y-2">
           {MENSAJES.map(([quien, txt], idx) => (
-            <div key={quien} className={`rounded-2xl rounded-tl-sm border p-3 text-sm transition-all duration-500 ${idx === k ? 'scale-100 border-emerald-400/60 bg-emerald-400/10 opacity-100' : 'scale-95 border-border bg-surface-alt opacity-40'}`}>
+            <div key={quien} className={`rounded-2xl rounded-tl-sm border p-3 text-sm transition-all duration-500 ${idx === k ? '' : 'hidden sm:block '}${idx === k ? 'scale-100 border-emerald-400/60 bg-emerald-400/10 opacity-100' : 'scale-95 border-border bg-surface-alt opacity-40'}`}>
               <b className="block text-xs text-emerald-400">{quien}</b><span className="text-text">{txt}</span>
             </div>
           ))}
