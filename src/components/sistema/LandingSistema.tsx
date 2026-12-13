@@ -325,7 +325,7 @@ export default function LandingSistema() {
         <p className="mt-2"><Link href="/terminos" className="underline">Términos</Link> · <Link href="/privacidad" className="underline">Privacidad</Link></p>
       </footer>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 p-3 backdrop-blur sm:hidden"><Link href="/registro?plan=FREE" className="btn btn-primario w-full !rounded-full">Crear mi demo gratis · desde $19,90/mes</Link></div>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 p-3 backdrop-blur sm:hidden"><Link href="/registro?plan=FREE" className="btn btn-primario w-full !rounded-full">Crear mi demo gratis</Link></div>
     </div>
   )
 }
