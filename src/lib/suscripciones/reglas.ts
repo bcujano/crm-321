@@ -211,6 +211,7 @@ export function errorDelRegistro(d: Partial<DatosRegistro>): string | null {
 const LLAVE_PLATAFORMA_TODO: RegExp[] = [
   /^\/api\/anuncios(\/|$)/,        // catálogo de anuncios de la plataforma: lee su cuenta de Meta
   /^\/api\/(pagina|sitio)(\/|$)/,  // página personal y sitio web de 321
+  /^\/api\/(comandante|chatwoot|chatwoot-estado|supervisor|seguimiento\/control)(\/|$)/,  // el WhatsApp, las plantillas y la bandeja de la plataforma (el iAgente de cada empresa lo instala nuestro equipo)
 ]
 const LLAVE_PLATAFORMA_ESCRITURA: RegExp[] = [/^\/api\/contenido-ia(\/|$)/]
 export function usaLlaveDePlataforma(method: string, pathname: string): boolean {

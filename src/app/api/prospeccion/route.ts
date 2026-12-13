@@ -218,7 +218,7 @@ Devuelve SOLO JSON: {"prospectos":[{"nombre":"","empresa":"","telefono":"","emai
     let texto: string
     try {
       const r = await chatIA({
-        modulo: 'prospeccion_perfil', nivel: 'rapido', temperature: 0.4, json: true, openaiModelo: 'gpt-4.1', maxTokens: 2500,
+        empresaId: auth.agent.empresa_id, modulo: 'prospeccion_perfil', nivel: 'rapido', temperature: 0.4, json: true, openaiModelo: 'gpt-4.1', maxTokens: 2500,
         extra: { agent_id: auth.agent.id },
         mensajes: [
           { role: 'system', content: `Eres el estratega comercial de ${EMPRESA.nombre} (Quito). Dado un inmueble, defines a QUIÉN venderlo.

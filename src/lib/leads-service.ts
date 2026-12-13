@@ -414,7 +414,9 @@ function minutoDelLeadSync(leadId: string) {   // igual a minutoDelLead de caden
  */
 export async function autoActivateSequence(leadId: string, newStage: string, opts: { reactivar?: boolean; retrasoMin?: number; corrimientoDias?: number } = {}): Promise<boolean> {
   // Clientes de AiUDA (Creator): su propio proceso; el seguimiento de INMO no los toca.
-  const { data: dueno } = await db().from('leads').select('tags,no_contactar,familia').eq('id', leadId).maybeSingle()
+  const { data: dueno } = await db().from('leads').select('tags,no_contactar,familia,empresa_id').eq('id', leadId).maybeSingle()
+  // Las secuencias salen por el WhatsApp y las plantillas de la PLATAFORMA: un lead de otra empresa nunca entra (esa empresa tiene su propio iAgente).
+  if (dueno?.empresa_id && dueno.empresa_id !== '00000000-0000-0000-0000-000000000321') return false
   const sequence = await getSequenceForStage(newStage, dueno?.familia)
   if (!sequence) return false
   const { esClienteAiuda } = await import('./cadencia')

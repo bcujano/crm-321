@@ -30,7 +30,7 @@ export const ITEMS: Item[] = ([
   ['pipeline', V, 'Embudo de ventas', 'Cada lead en su etapa real: nuevo, calificado, visita, cotización, negociación y cierre.', 'Ver dónde se atasca cada venta y cuánto dinero hay en juego.', 5, 'FREE', 'FREE'],
   ['leads', V, 'Leads y fichas de cliente', 'Tus contactos con historial, notas, origen y temperatura (frío, tibio, caliente).', 'Que ningún cliente viva repartido entre chats, Excel y la memoria de cada asesor.', 5, 'FREE', 'FREE', undefined, 'En Free con tope de 5 leads.'],
   ['agenda', V, 'Agenda de citas y visitas', 'Citas y visitas con recordatorios.', 'Llegar preparado y no perder una visita por olvido.', 4, 'FREE', 'FREE'],
-  ['seguimientos', V, 'Seguimientos automáticos', 'Recordatorios y mensajes por etapa para que ningún lead se enfríe.', 'Convertir más leads sin depender de que alguien se acuerde.', 5, 'BASICO', 'BASICO'],
+  ['seguimientos', V, 'Seguimientos automáticos', 'Recordatorios de seguimiento por etapa para que ningún lead se enfríe; los mensajes automáticos por WhatsApp los hace el iAgente de WhatsApp (Leyenda).', 'Convertir más leads sin depender de que alguien se acuerde.', 5, 'BASICO', 'BASICO'],
   ['cotizaciones', V, 'Cotizaciones y cobros', 'Genera cotizaciones y enlaces de cobro por cliente.', 'Pasar de «me interesa» a «pagué» sin salir del sistema.', 4, 'BASICO', 'BASICO'],
   ['aliados', V, 'Aliados y referidos', 'Quién te trae clientes, a quiénes trajo y la comisión de cada uno.', 'Pagar comisiones justas y saber qué aliados valen la pena.', 3, 'BASICO', 'BASICO'],
   ['reportes', V, 'Reportes de ventas', 'Conversión, origen de los leads, ventas por mes y por asesor.', 'Decidir con números qué canal y qué asesor rinden.', 4, 'BASICO', 'BASICO'],

@@ -46,6 +46,8 @@ describe('herramientas con llave de la plataforma', () => {
   it('cierra lo que genera con IA y deja abiertas las lecturas', () => {
     expect(usaLlaveDePlataforma('GET', '/api/anuncios')).toBe(true)
     expect(usaLlaveDePlataforma('POST', '/api/pagina')).toBe(true)
+    for (const r of ['/api/comandante', '/api/chatwoot-estado', '/api/supervisor/mensaje', '/api/seguimiento/control']) expect(usaLlaveDePlataforma('POST', r), r).toBe(true)
+    expect(usaLlaveDePlataforma('POST', '/api/agente')).toBe(false)
     expect(usaLlaveDePlataforma('POST', '/api/marketing/vectorial')).toBe(false)
     expect(usaLlaveDePlataforma('POST', '/api/ads-manager')).toBe(false)
     expect(usaLlaveDePlataforma('POST', '/api/contenido-ia')).toBe(true)

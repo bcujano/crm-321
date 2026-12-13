@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAuth } from '@/lib/auth-helpers'
 import { clienteDe } from '@/lib/cliente-empresa'
+import { esPlataforma } from '@/lib/ia-llaves'
 import { anotarLlamada, cargarCierre, cargarLlamadas, cobrosPorVencer, enviarCierre, estadoPausa, posponerCierre, reanudarPlantillas } from '@/lib/cierre-servidor'
 
 export const maxDuration = 60
@@ -12,9 +13,12 @@ export async function GET(request: NextRequest) {
   if (!auth?.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
   const db = await clienteDe(auth) as never
   const parte = request.nextUrl.searchParams.get('parte')
-  if (parte === 'pausa') return NextResponse.json(await estadoPausa(db))
+  // La pausa de plantillas y el envío son del WhatsApp de la plataforma: una empresa cliente no los ve ni los mueve.
+  const sinPausa = { pausada: false, motivo: null, desde: null, leadsEsperando: 0 }
+  const propia = esPlataforma(auth.agent.empresa_id)
+  if (parte === 'pausa') return NextResponse.json(propia ? await estadoPausa(db) : sinPausa)
   if (parte === 'llamadas') return NextResponse.json({ llamadas: await cargarLlamadas(db) })
-  const [cierre, pausa, cobros] = await Promise.all([cargarCierre(db), estadoPausa(db), cobrosPorVencer(db)])
+  const [cierre, pausa, cobros] = await Promise.all([cargarCierre(db), propia ? estadoPausa(db) : Promise.resolve(sinPausa), cobrosPorVencer(db)])
   return NextResponse.json({ ...cierre, pausa, cobros })
 }
 
@@ -23,6 +27,7 @@ export async function POST(request: NextRequest) {
   if (!auth?.isAdmin) return NextResponse.json({ error: 'Solo administradores' }, { status: 403 })
   const b = await request.json().catch(() => ({}))
   const db = await clienteDe(auth) as never
+  if (!esPlataforma(auth.agent.empresa_id) && ['reanudar', 'enviar'].includes(b.accion)) return NextResponse.json({ error: 'Esa función todavía no está disponible para tu empresa.' }, { status: 403 })
   if (b.accion === 'reanudar') { const r = await reanudarPlantillas(db, auth.agent.id); return NextResponse.json(r, { status: r.ok ? 200 : 500 }) }
   if (!b.lead_id) return NextResponse.json({ error: 'Falta el lead' }, { status: 400 })
   if (b.accion === 'enviar') { const r = await enviarCierre(db, String(b.lead_id), String(b.texto || '')); return NextResponse.json(r, { status: r.ok ? 200 : 409 }) }
