@@ -41,10 +41,10 @@ const NOTICIAS = [
   { f: 'cartoon', t: 'Créditos 7x7', s: 'Cartoon en penumbra' },
 ]
 const KIT = [
-  { f: 'kit-recorrido', t: 'Tus fotos en movimiento', s: 'Tu foto a pantalla completa, con cifras y contacto que aterrizan' },
-  { f: 'kit-plano', t: 'El plano que se dibuja', s: 'Los muros se trazan y cada ambiente entra en la palabra que lo dice' },
-  { f: 'kit-cifras', t: 'El recibo que se va', s: 'Doce recibos, un total, un sello: el dato que viaja' },
-  { f: 'kit-comparativa', t: 'La cuenta clara', s: 'Cuota contra renta, con la diferencia calculada' },
+  { f: 'fab-plantas', t: 'La planta que se dibuja y se vive', s: 'Un plano antes y después, con personajes y la vida diaria' },
+  { f: 'fab-maqueta', t: 'La maqueta en corte', s: 'Isométrica, con cifras que aterrizan en cada frase' },
+  { f: 'fab-gemelo', t: 'El gemelo digital', s: 'El edificio se arma y se mide en pantalla' },
+  { f: 'fab-3d', t: 'Por dentro de la casa', s: 'Un corte en 3D que muestra lo que la foto no ve' },
 ]
 
 export async function GET() {
@@ -106,7 +106,7 @@ h1 em,h2 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:4
 .fan .nota{position:absolute;bottom:11vh;left:0;right:0;text-align:center;padding:0 6vw;opacity:0;transition:opacity .5s}.fan.open .nota{opacity:1}
 /* kit */
 .kitgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
-.kc{border-radius:20px;overflow:hidden;background:var(--soft)}.kc video{aspect-ratio:9/16;background:#111}
+.kc{border-radius:20px;overflow:hidden;background:var(--soft)}.kc video{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;background:#111}
 .kc figcaption{padding:16px 18px 20px;display:flex;flex-direction:column;gap:4px}.kc b{font-size:17px;letter-spacing:-.02em}.kc span{font-size:13.5px;color:var(--mut);line-height:1.4}
 .head{display:flex;flex-direction:column;gap:18px;max-width:760px}.head p{font-size:19px;color:var(--mut);line-height:1.55}
 /* qué recibes */
@@ -180,13 +180,13 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .7s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes g{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style></head><body>
-<nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#escalera">Precios</a></li><li><a href="#kit">Qué sale</a></li><li><a href="#recibes">Qué recibes</a></li><li><a href="#skill">Cómo funciona</a></li><li><a href="#preguntas">Preguntas</a></li></ul><button class="pill" data-comprar="KIT_REELS_INMO">Lo quiero →</button></nav>
+<nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#escalera">Precios</a></li><li><a href="#kit">Ejemplos</a></li><li><a href="#recibes">Qué recibes</a></li><li><a href="#skill">Cómo funciona</a></li><li><a href="#preguntas">Preguntas</a></li></ul><button class="pill" data-comprar="KIT_REELS_INMO">Lo quiero →</button></nav>
 
 <header class="hero" id="top">
 <div class="mono">aiuda. INMO · Entrega al instante</div>
 <h1>Reels de tus propiedades,<br><em>hechos por </em><span class="swap" id="swap"><span>ti.</span></span></h1>
 <p class="sub">Reels de nivel estudio con tus fotos y tus datos: plano animado, cifras que cuentan y comparativa. Tu Claude escribe el guion, la voz es de Gemini con tu llave y todo sale en un MP4 vertical.</p>
-<div class="acc"><button class="pill lg" data-comprar="KIT_REELS_INMO">Lo quiero · $${precio}</button><a class="pill lg out" href="#kit">Ver qué sale</a></div>
+<div class="acc"><button class="pill lg" data-comprar="KIT_REELS_INMO">Lo quiero · $${precio}</button><a class="pill lg out" href="#kit">Ver ejemplos</a></div>
 <p class="price-tag">$${precio} + IVA · pago único · sin mensualidades</p>
 </header>
 
@@ -202,8 +202,8 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 </div></section>
 
 <section id="kit"><div class="wrap">
-<div class="head"><span class="mono">Lo que sale del kit</span><h2>Cuatro estilos de <em>motion graphics</em>, con tus datos.</h2>
-<p>Estos reels salieron del kit tal como se entrega, con fotos y datos de prueba. Una sola toma con cámara, transiciones con causa, texto palabra por palabra, cifras que cuentan hasta su número, voz, música y efectos. Vertical 1080 × 1920, listo para Instagram, TikTok y WhatsApp.</p></div>
+<div class="head"><span class="mono">El nivel al que apuntamos</span><h2>Reels así de cuidados, <em>con tus propiedades.</em></h2>
+<p>Estos cuatro reels son de nuestra fábrica completa. El kit aplica el mismo oficio a tu propiedad, un reel a la vez: una sola toma, voz natural, música y efectos que encajan con los cortes, subtítulos sincronizados y solo tus datos. Vertical 1080 × 1920, listo para Instagram, TikTok y WhatsApp.</p></div>
 <div class="kitgrid">${KIT.map(kitCard).join('')}</div>
 </div></section>
 
@@ -264,7 +264,7 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 <div class="head" style="margin:0 auto;text-align:center"><span class="mono">Preguntas</span><h2>Lo que <em>nos preguntan.</em></h2></div>
 <div class="faq">
 <details><summary>¿Necesito saber de edición de video o de programación?</summary><p>No. En la versión A abres el armador y sigues pantallas: tus datos, tu estilo, el guion, la voz y el MP4. En la B, tu agente de IA hace el trabajo y tú apruebas el guion. Si no quieres hacer nada, el pack «Te los hacemos» te entrega los reels listos.</p></details>
-<details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>Los de «Lo que sale» sí: son salidas reales del kit, escritas por Opus plano por plano con fotos y datos de prueba. Los reels de noticias del abanico los hace nuestra fábrica completa (generación diaria, personajes, estilos propios y publicación); el kit te da el estudio para tus propiedades, un reel a la vez.</p></details>
+<details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>No son idénticos: todos los de esta página son de nuestra fábrica completa, que genera reels a diario con personajes, estilos propios y publicación automática. El kit aplica el mismo oficio —una sola toma, voz natural, música y efectos con los cortes, subtítulos sincronizados— a tu propiedad, un reel a la vez, con tus fotos y tus datos. Si quieres la fábrica completa, cotízala arriba.</p></details>
 <details><summary>¿Qué diferencia hay entre la versión A y la B?</summary><p>El resultado es del mismo nivel. La A es un armador con pantallas que se abre en tu navegador y se conecta a tu plan de Claude en un clic (con un puente local), a tu llave de Anthropic, o por copiar y pegar en claude.ai. La B es una carpeta para tu agente de IA (Claude Code, Codex…): hace todo sola, usa también tus videos como base y te deja crear estilos propios. Eliges una después de pagar y no se cambia.</p></details>
 <details><summary>¿Qué más tengo que pagar?</summary><p>Tu Claude: el plan que ya tienes (Pro o Max) o una llave de la API de Anthropic, que se cobra aparte. La llave de Google para la voz de Gemini es gratuita y, con uso normal, casi no cuesta. El kit usa herramientas de código abierto y no tiene mensualidades. En «Te los hacemos» no pagas nada más: nosotros ponemos todo.</p></details>
 <details><summary>¿Se inventan las cifras?</summary><p>No. Toda cifra sale de los datos que tú pones o de una fuente que la IA debe citar. Un dato sin fuente no entra al reel.</p></details>
