@@ -452,3 +452,11 @@ describe('revisión 2026-12-10: grupo ajeno y negativa del modelo', () => {
     expect(r.texto).not.toMatch(/No puedo responder/)
   })
 })
+
+describe('revisión 2026-12-12: prospector que dice lo que necesitas', () => {
+  it('«lo que necesitas es un sistema de adquisición» y «para potenciar tu programa hay que» no se responden (Byron Cujano, IG DM)', () => {
+    expect(noResponder('vos lo que necesitas es un sistema de adquisición predecible')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('para potenciar tu programa hay que hacer lo siguiente')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Necesito un sistema para captar propiedades, ¿me ayudan?')).toBe(null)
+  })
+})
