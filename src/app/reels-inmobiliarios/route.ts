@@ -26,9 +26,9 @@ async function preciosCatalogo(): Promise<Record<string, number>> {
   return out
 }
 const LADO = {
-  [KIT_REELS]: { tag: 'Hazlo tú', nombre: 'Kit Reels Inmo IA', para: 'Haces tus propios reels, al nivel de una fábrica, con tu Claude y tu voz de Gemini.', lista: ['El armador en tu navegador con puente a tu plan de Claude, o la carpeta para tu agente de IA', '4 estilos y la guía para crear el tuyo', 'Música, efectos y subtítulos sincronizados', 'Entrega al instante · sin mensualidades'], unidad: 'pago único' },
-  REELS_PACK_PROPIEDAD: { tag: 'Te los hacemos', nombre: 'Pack de 5 reels de tus propiedades', para: 'Nos das los datos y las fotos; recibes 5 reels listos para publicar.', lista: ['5 reels verticales con voz, música y subtítulos', 'Guion con gancho y solo tus datos, sin cifras inventadas', 'Tu estilo a elegir entre 4 o que lo recomendemos', 'Entrega en 7 días hábiles'], unidad: 'por pack' },
-  REELS_PLAN_10: { tag: 'Cada mes', nombre: 'Plan mensual · 10 reels', para: 'Tus propiedades siempre en movimiento: 10 reels al mes con tu marca.', lista: ['10 reels al mes, entregados en tandas', 'Tu marca, tus colores y tu voz', 'Se cobra solo cada mes con PayPal; lo cancelas cuando quieras', 'Primera tanda en 7 días hábiles'], unidad: 'por mes' },
+  [KIT_REELS]: { tag: 'Tu fábrica en tu equipo', nombre: 'Kit · tu propia fábrica de reels', para: 'Fabricas tus reels virales animados con tu Claude y tu voz de Gemini: propiedades, planos, inversión y consejos.', lista: ['El armador en tu navegador conectado a tu plan de Claude, o la carpeta para tu agente de IA', '4 estilos animados y la guía para crear el tuyo', 'Voz natural, música, efectos y subtítulos sincronizados', 'Entrega al instante · sin mensualidades'], unidad: 'pago único' },
+  REELS_PACK_PROPIEDAD: { tag: 'Te los hacemos', nombre: 'Pack de 5 reels virales animados', para: 'Nos cuentas qué quieres vender o explicar; recibes 5 reels animados listos para publicar.', lista: ['5 reels verticales con voz, música y subtítulos', 'Guion con gancho y solo tus datos, sin cifras inventadas', 'De tus propiedades, de tu mercado o de lo que tus clientes preguntan', 'Entrega en 7 días hábiles'], unidad: 'por pack' },
+  REELS_PLAN_10: { tag: 'Cada mes', nombre: 'Plan mensual · 10 reels virales', para: 'Tu inmobiliaria siempre en movimiento: 10 reels animados al mes con tu marca.', lista: ['10 reels al mes, entregados en tandas', 'Tu marca, tus colores y tu voz', 'Se cobra solo cada mes con PayPal; lo cancelas cuando quieras', 'Primera tanda en 7 días hábiles'], unidad: 'por mes' },
   ESTILO_PROPIO: { tag: 'Tu sello', nombre: 'Tu propio estilo de reels', para: 'Nos dices qué reel te gusta y creamos un estilo tuyo, sin copiar a nadie.', lista: ['Un estilo propio con su guía, listo para el kit', 'Un reel de muestra de tu propiedad en ese estilo', 'Tomamos su esencia, no sus dibujos ni su marca', 'Entrega en 7 días hábiles'], unidad: 'por estilo' },
 } as const
 
@@ -64,10 +64,10 @@ export async function GET() {
     `<figure class="kc"><video muted loop playsinline preload="none" poster="/kit-reels-321/${c.f}.jpg" data-src="/kit-reels-321/${c.f}.mp4"></video><figcaption><b>${c.t}</b><span>${c.s}</span></figcaption></figure>`
 
   const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kit Reels Inmo IA · aiuda. INMO</title>
-<meta name="description" content="Haz tú mismo reels de tus propiedades con motion graphics: plano animado, recorrido, cifras y comparativa. Tu IA investiga la zona y escribe el guion. $${precio} + IVA, entrega al instante.">
+<title>La fábrica de reels virales animados para inmobiliarias · aiuda. INMO</title>
+<meta name="description" content="Fábrica de reels virales animados para inmobiliarias: propiedades, planos, inversión y mercado, con voz natural, música y subtítulos. Hazlos tú desde $${precio}, te los hacemos o monta tu fábrica completa.">
 <link rel="canonical" href="https://crm.321archlab.com/reels-inmobiliarios">
-<meta property="og:title" content="Kit Reels Inmo IA · aiuda. INMO"><meta property="og:description" content="Reels de tus propiedades con motion graphics, hechos por ti.">
+<meta property="og:title" content="La fábrica de reels virales animados para inmobiliarias · aiuda. INMO"><meta property="og:description" content="Reels animados con voz, música y subtítulos para vender más: hazlos tú, te los hacemos o monta tu fábrica.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -180,35 +180,35 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .7s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes g{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style></head><body>
-<nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#escalera">Precios</a></li><li><a href="#kit">Ejemplos</a></li><li><a href="#recibes">Qué recibes</a></li><li><a href="#skill">Cómo funciona</a></li><li><a href="#preguntas">Preguntas</a></li></ul><button class="pill" data-comprar="KIT_REELS_INMO">Lo quiero →</button></nav>
+<nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#kit">Ejemplos</a></li><li><a href="#escalera">Planes</a></li><li><a href="#skill">Cómo funciona</a></li><li><a href="#recibes">El kit</a></li><li><a href="#preguntas">Preguntas</a></li></ul><a class="pill" href="#escalera">Empezar →</a></nav>
 
 <header class="hero" id="top">
-<div class="mono">aiuda. INMO · Entrega al instante</div>
-<h1>Reels de tus propiedades,<br><em>hechos por </em><span class="swap" id="swap"><span>ti.</span></span></h1>
-<p class="sub">Reels de nivel estudio con tus fotos y tus datos: plano animado, cifras que cuentan y comparativa. Tu Claude escribe el guion, la voz es de Gemini con tu llave y todo sale en un MP4 vertical.</p>
-<div class="acc"><button class="pill lg" data-comprar="KIT_REELS_INMO">Lo quiero · $${precio}</button><a class="pill lg out" href="#kit">Ver ejemplos</a></div>
-<p class="price-tag">$${precio} + IVA · pago único · sin mensualidades</p>
+<div class="mono">aiuda. INMO · La fábrica de reels</div>
+<h1>La fábrica de reels<br><em>virales animados </em><span class="swap" id="swap"><span>para inmobiliarias.</span></span></h1>
+<p class="sub">Propiedades, planos, inversión y noticias del mercado hechos reel: animados, con voz natural, música y subtítulos, listos para Instagram y TikTok. Hazlos tú con tu propia IA, te los hacemos, o monta tu fábrica completa.</p>
+<div class="acc"><a class="pill lg" href="#escalera">Elige cómo fabricarlos</a><a class="pill lg out" href="#kit">Ver ejemplos</a></div>
+<p class="price-tag">Desde $${precio} + IVA · tú los haces, o te los hacemos desde $${precios.REELS_PACK_PROPIEDAD || 120}</p>
 </header>
 
-<div class="fan" id="fan"><div class="stick"><h2>Así se ve cuando<br><em>un reel está bien hecho.</em></h2>
+<div class="fan" id="fan"><div class="stick"><h2>Así se ve una<br><em>fábrica de reels virales.</em></h2>
 <div class="stage" id="stage">${NOTICIAS.map(card).join('')}</div>
-<p class="nota mono">Reels reales de noticias inmobiliarias, hechos con nuestra fábrica de contenido.</p></div></div>
+<p class="nota mono">Reels reales de nuestra fábrica, publicados en nuestras cuentas.</p></div></div>
 
 <section id="escalera"><div class="wrap">
-<div class="head"><span class="mono">Elige cómo quieres tus reels</span><h2>Hazlos tú, o <em>te los hacemos.</em></h2>
-<p>El mismo nivel de reel en cada escalón: una sola toma, voz natural, música y efectos que encajan con los cortes, subtítulos sincronizados y solo tus datos. Tú decides cuánto quieres hacer.</p></div>
+<div class="head"><span class="mono">Elige cómo fabricarlos</span><h2>Tres formas de tener <em>tu fábrica.</em></h2>
+<p>El mismo oficio en cada escalón: ganchos que se entienden sin sonido, una sola toma, voz natural, música y efectos que encajan con los cortes, subtítulos sincronizados y solo tus datos. Tú decides cuánto quieres hacer y cuánto hacemos nosotros.</p></div>
 <div class="esc4">${escalera}</div>
-<div class="fabrica"><div><b>Fábrica completa</b><p>Reels diarios, estilos propios, varias cuentas y publicación automática, para inmobiliarias grandes.</p></div><a class="pill out" href="${waFabrica}" target="_blank" rel="noopener">Cotizar la fábrica</a></div>
+<div class="fabrica"><div><b>Fábrica completa</b><p>Reels virales todos los días, con tus estilos, tus cuentas y publicación automática, para inmobiliarias que quieren dominar sus redes.</p></div><a class="pill out" href="${waFabrica}" target="_blank" rel="noopener">Cotizar la fábrica</a></div>
 </div></section>
 
 <section id="kit"><div class="wrap">
-<div class="head"><span class="mono">El nivel al que apuntamos</span><h2>Reels así de cuidados, <em>con tus propiedades.</em></h2>
-<p>Estos cuatro reels son de nuestra fábrica completa. El kit aplica el mismo oficio a tu propiedad, un reel a la vez: una sola toma, voz natural, música y efectos que encajan con los cortes, subtítulos sincronizados y solo tus datos. Vertical 1080 × 1920, listo para Instagram, TikTok y WhatsApp.</p></div>
+<div class="head"><span class="mono">Lo que fabricamos</span><h2>Reels virales animados de <em>todo lo que vende una inmobiliaria.</em></h2>
+<p>Planos que se dibujan, maquetas en corte, gemelos digitales, casas por dentro, cuentas de inversión, noticias del mercado. Estos cuatro salieron de nuestra fábrica. Cada escalón de arriba aplica el mismo oficio —una sola toma, voz natural, música y efectos con los cortes, subtítulos sincronizados— con tus datos y tu marca. Vertical 1080 × 1920.</p></div>
 <div class="kitgrid">${KIT.map(kitCard).join('')}</div>
 </div></section>
 
 <section id="recibes" class="dark"><div class="wrap">
-<div class="head"><span class="mono">Qué recibes por la compra</span><h2>Dos formas de usarlo.<br><em>Eliges una.</em></h2>
+<div class="head"><span class="mono">Si la fabricas tú: el kit</span><h2>Tu fábrica en dos formas.<br><em>Eliges una.</em></h2>
 <p>Pagas una vez. Después del pago eliges la versión que te conviene y la descargas al instante, con la licencia a tu nombre. Las dos usan tu Claude y tu voz de Gemini: el gasto de IA es tuyo, no nuestro.</p></div>
 <div class="vers">
 <div class="ver"><span class="tag">Versión A · Armador</span><h3>El estudio en tu navegador</h3><ul>
@@ -230,10 +230,10 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 </div></section>
 
 <section id="skill"><div class="wrap">
-<div class="head"><span class="mono">Cómo funciona la skill</span><h2>De «tengo una casa» a <em>un reel</em> en minutos.</h2>
-<p>El estudio es un procedimiento que sigue tu Claude paso a paso, con un director de guion, voz, música y render. No inventa cifras: todo número sale de lo que tú le das o de una fuente que cita, y el sistema lo comprueba.</p></div>
+<div class="head"><span class="mono">Cómo funciona la fábrica</span><h2>De una idea a <em>un reel viral</em> en minutos.</h2>
+<p>La fábrica es un procedimiento que sigue tu Claude paso a paso, con un director de guion, voz, música y render. No inventa cifras: todo número sale de lo que tú le das o de una fuente que cita, y el sistema lo comprueba.</p></div>
 <div class="pasos">
-<div class="paso"><b>Datos</b><p>Tipo, sector, precio, metros, ambientes, fotos y tu contacto. Si falta algo, te lo pregunta una sola vez.</p></div>
+<div class="paso"><b>Tema y datos</b><p>Una propiedad, un consejo, una cuenta de inversión o una noticia; tus datos, fotos y contacto. Si falta algo, te lo pregunta una sola vez.</p></div>
 <div class="paso"><b>Zona</b><p>Busca datos que le importan a quien compra ahí, con su fuente. Un dato sin fuente no entra.</p></div>
 <div class="paso"><b>Director</b><p>Tu Claude (Opus o Sonnet) escribe gancho, escenas, cámara, transiciones y sonidos. Marca cualquier cifra que no esté en tus datos.</p></div>
 <div class="paso"><b>Tu visto bueno</b><p>Ves el guion y el estilo. Nada se arma hasta que tú lo apruebes.</p></div>
@@ -246,24 +246,24 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 </div></section>
 
 <section><div class="wrap">
-<div class="head"><span class="mono">Para quién es</span><h2>Hecho para quien <em>vende propiedades.</em></h2></div>
-<div class="quien"><div><h3>Es para ti si…</h3><ul><li>Eres corredor, inmobiliaria o dueño directo y publicas propiedades</li><li>Quieres reels con cifras y planos, no solo fotos con música</li><li>Prefieres hacerlo tú mismo y no depender de un editor</li><li>Tienes un plan de Claude.ai (Pro o Max) o una llave de la API de Anthropic, y una llave gratuita de Google para la voz</li></ul></div>
-<div class="no"><h3>No es para ti si…</h3><ul><li>Buscas que se publique solo en tus redes (el kit entrega el video, tú lo subes)</li><li>Quieres video generado con IA con personas o actores</li><li>Necesitas reels diarios en automático para varias cuentas</li></ul></div></div>
-<p style="margin-top:24px;color:var(--mut);font-size:15px">¿Quieres que los reels salgan solos todos los días, con estilos propios y publicación automática? Eso es nuestra fábrica completa; escríbenos cuando quieras dar ese paso.</p>
+<div class="head"><span class="mono">Para quién es</span><h2>Hecha para quien <em>vende inmuebles.</em></h2></div>
+<div class="quien"><div><h3>Es para ti si…</h3><ul><li>Eres corredor, inmobiliaria o promotor y quieres presencia diaria en redes</li><li>Quieres reels animados con cifras, planos y dibujos, no solo fotos con música</li><li>Prefieres fabricarlos tú sin depender de un editor, o que te los hagamos</li><li>Tienes un plan de Claude.ai (Pro o Max) o una llave de la API de Anthropic, y una llave gratuita de Google para la voz</li></ul></div>
+<div class="no"><h3>No es para ti si…</h3><ul><li>Buscas que se publique solo en tus redes (el kit y los packs entregan el video; la fábrica completa publica por ti)</li><li>Quieres video generado con IA con personas o actores</li><li>Necesitas reels diarios en automático para varias cuentas</li></ul></div></div>
+<p style="margin-top:24px;color:var(--mut);font-size:15px">¿Quieres reels virales todos los días, con tus estilos, tus cuentas y publicación automática? Eso es la fábrica completa: cotízala en la sección de planes.</p>
 </div></section>
 
 <section id="comprar" class="oferta"><div class="wrap">
-<span class="mono">Kit Reels Inmo IA</span>
+<span class="mono">Kit · tu propia fábrica de reels</span>
 <div class="big"><sup>$</sup>${precio}</div><p class="iva">+ IVA · pago único · entrega al instante</p>
-<div class="incl"><span>4 estilos de motion graphics</span><span>3 estilos con fotos</span><span>Prompt guionista para tu IA</span><span>Armador HTML o skill Claude Code</span><span>Voz tuya o voz gratis</span><span>Licencia a tu nombre</span></div>
-<div class="acc"><button class="pill lg" data-comprar="KIT_REELS_INMO">Comprar ahora · $${precio}</button></div>
+<div class="incl"><span>4 estilos animados y el tuyo</span><span>Voz natural de Gemini</span><span>Música y efectos con los cortes</span><span>Subtítulos sincronizados</span><span>Armador o carpeta para tu agente</span><span>Licencia a tu nombre</span></div>
+<div class="acc"><button class="pill lg" data-comprar="KIT_REELS_INMO">Comprar el kit · $${precio}</button></div>
 <p class="garantia">Pagas con tarjeta (PayPhone) o por transferencia bancaria. Apenas se confirma, eliges tu versión y descargas el ZIP aquí mismo. El cobro es a nombre de Tresdosuno Soluciones Inmobiliarias SAS.</p>
 </div></section>
 
 <section id="preguntas"><div class="wrap">
 <div class="head" style="margin:0 auto;text-align:center"><span class="mono">Preguntas</span><h2>Lo que <em>nos preguntan.</em></h2></div>
 <div class="faq">
-<details><summary>¿Necesito saber de edición de video o de programación?</summary><p>No. En la versión A abres el armador y sigues pantallas: tus datos, tu estilo, el guion, la voz y el MP4. En la B, tu agente de IA hace el trabajo y tú apruebas el guion. Si no quieres hacer nada, el pack «Te los hacemos» te entrega los reels listos.</p></details>
+<details><summary>¿Necesito saber de edición de video o de programación?</summary><p>No. Con el kit, en la versión A abres el armador y sigues pantallas: tus datos, tu estilo, el guion, la voz y el MP4. En la B, tu agente de IA hace el trabajo y tú apruebas el guion. Si no quieres hacer nada, el pack o el plan mensual te entregan los reels listos.</p></details>
 <details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>No son idénticos: todos los de esta página son de nuestra fábrica completa, que genera reels a diario con personajes, estilos propios y publicación automática. El kit aplica el mismo oficio —una sola toma, voz natural, música y efectos con los cortes, subtítulos sincronizados— a tu propiedad, un reel a la vez, con tus fotos y tus datos. Si quieres la fábrica completa, cotízala arriba.</p></details>
 <details><summary>¿Qué diferencia hay entre la versión A y la B?</summary><p>El resultado es del mismo nivel. La A es un armador con pantallas que se abre en tu navegador y se conecta a tu plan de Claude en un clic (con un puente local), a tu llave de Anthropic, o por copiar y pegar en claude.ai. La B es una carpeta para tu agente de IA (Claude Code, Codex…): hace todo sola, usa también tus videos como base y te deja crear estilos propios. Eliges una después de pagar y no se cambia.</p></details>
 <details><summary>¿Qué más tengo que pagar?</summary><p>Tu Claude: el plan que ya tienes (Pro o Max) o una llave de la API de Anthropic, que se cobra aparte. La llave de Google para la voz de Gemini es gratuita y, con uso normal, casi no cuesta. El kit usa herramientas de código abierto y no tiene mensualidades. En «Te los hacemos» no pagas nada más: nosotros ponemos todo.</p></details>
@@ -273,7 +273,7 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 </div></div></section>
 
 <footer><b>aiuda. INMO</b><br>Cobros a nombre de Tresdosuno Soluciones Inmobiliarias SAS · Ecuador<br>¿Dudas? <a href="${waDuda}" target="_blank" rel="noopener" style="text-decoration:underline">Escríbenos por WhatsApp</a><br>© 2026 Todos los derechos reservados</footer>
-<div class="barra" id="barra"><span>Kit Reels Inmo IA · $${precio}</span><button data-comprar="KIT_REELS_INMO">Lo quiero</button></div>
+<div class="barra" id="barra"><span>Fábrica de reels virales · desde $${precio}</span><button data-ir="escalera">Ver planes</button></div>
 
 <div class="vel" id="vel" role="dialog" aria-modal="true" aria-label="Comprar el kit"><div class="caja" id="caja"></div></div>
 <script>
@@ -281,7 +281,7 @@ var VERS=${JSON.stringify(VERSIONES_KIT).replace(/</g,'\u003c')},PAGINA=${JSON.s
 (function(){
 var $=function(s){return document.querySelector(s)};
 // palabra que cambia
-var w=['ti.','tu equipo.','tu celular.','tu IA.'],k=0,sw=$('#swap span');
+var w=['para inmobiliarias.','para corredores.','para promotores.','para tu marca.'],k=0,sw=$('#swap span');
 setInterval(function(){sw.style.opacity=0;sw.style.filter='blur(6px)';setTimeout(function(){k=(k+1)%w.length;sw.textContent=w[k];sw.style.opacity=1;sw.style.filter='none'},350)},2600);
 // abanico según el scroll
 var fan=$('#fan'),cards=[].slice.call(document.querySelectorAll('.card')),h2=fan.querySelector('h2');
@@ -295,6 +295,7 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.targ
 document.querySelectorAll('video').forEach(function(v){io.observe(v)});
 // barra fija de compra
 var b=$('#barra'),cmp=$('#comprar'),fanEl=$('#fan');
+document.querySelectorAll('[data-ir]').forEach(function(b){b.addEventListener('click',function(){var e=document.getElementById(b.getAttribute('data-ir'));if(e)e.scrollIntoView({behavior:'smooth'})})});
 function bar(){var cr=cmp.getBoundingClientRect(),fr=fanEl.getBoundingClientRect();b.classList.toggle('on',fr.bottom<innerHeight*0.5&&(cr.top>innerHeight||cr.bottom<0))}
 addEventListener('scroll',bar,{passive:true});bar();
 

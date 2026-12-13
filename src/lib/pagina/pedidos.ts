@@ -54,9 +54,9 @@ const ESTILOS_REELS = [
   { v: 'recomiendame', es: 'Que me recomienden el mejor para cada propiedad', en: 'Recommend the best for each listing' },
 ]
 const reelsPropiedad = (): Campo[] => [
-  { id: 'propiedades', tipo: 'largo', es: 'Tus propiedades (una por línea, con lo que sepas)', en: 'Your listings (one per line)', requerido: true,
-    ayuda_es: 'Tipo, sector, precio, m², dormitorios, lo mejor. Ej.: Casa de campo en Puembo, $168.000, 120 m², 3 dormitorios, jardín de 1.000 m². Solo pon datos ciertos: ninguna cifra se inventa.' },
-  { id: 'fotos', tipo: 'texto', es: 'Enlace a la carpeta con las fotos (Drive, Dropbox…)', en: 'Link to the photos folder', requerido: true, ayuda_es: 'Con permiso de lectura para cualquiera con el enlace.' },
+  { id: 'propiedades', tipo: 'largo', es: 'Qué quieres en cada reel (una idea o propiedad por línea, con lo que sepas)', en: 'What you want in each reel (one idea or listing per line)', requerido: true,
+    ayuda_es: 'Puede ser una propiedad (tipo, sector, precio, m², lo mejor), un consejo, una cuenta de inversión o una noticia de tu mercado. Ej.: Casa de campo en Puembo, $168.000, 120 m², jardín de 1.000 m². Solo pon datos ciertos: ninguna cifra se inventa.' },
+  { id: 'fotos', tipo: 'texto', es: 'Enlace a la carpeta con tus fotos o videos (Drive, Dropbox…)', en: 'Link to your photos or videos folder', requerido: true, ayuda_es: 'Con permiso de lectura para cualquiera con el enlace.' },
   { id: 'estilo', tipo: 'opciones', es: 'Estilo', en: 'Style', opciones: ESTILOS_REELS, defecto: 'recomiendame' },
   { id: 'objetivo', tipo: 'texto', es: '¿Qué debe hacer quien los ve?', en: 'What should viewers do?', defecto: 'agendar una visita' },
   { id: 'contacto', tipo: 'texto', es: 'Tu nombre y teléfono para el cierre', en: 'Your name and phone for the close', requerido: true },

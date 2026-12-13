@@ -3,6 +3,10 @@
 > Lo vigente de esta área, lo más nuevo arriba. Plan completo, inventario de repos, precio único, botones de pago y actas:
 > [`../47-plan-comercial.md`](../47-plan-comercial.md).
 
+## 2026-12-12 (4) — Cambio de mensaje: «La fábrica de reels virales animados para inmobiliarias»
+
+Byron: «no es solo un kit ni son solo reels de propiedades: es una fábrica de reels virales animados para inmobiliarias». La página `/reels-inmobiliarios` ahora vende la **fábrica** en tres escalones (el kit es «tu propia fábrica en tu equipo», $25; pack de 5 reels y plan mensual «te los hacemos»; fábrica completa a cotizar). Cambiaron: título y meta, héroe («La fábrica de reels virales animados para inmobiliarias»), navegación (Ejemplos · Planes · Cómo funciona · El kit), ejemplos («Lo que fabricamos»: 4 reels reales de la fábrica, no del kit), textos de cada tarjeta, formulario de los packs (ahora «qué quieres en cada reel»: propiedad, consejo, inversión o noticia), barra fija (lleva a los planes), preguntas. El kit también: la skill y el armador aceptan un **tema** (no solo una propiedad) y las fotos son opcionales. Los nombres de los productos en la base (`catalogo_aiuda`) no se tocaron.
+
 ## RETOMAR DESDE OTRA CUENTA (kit de reels aiuda. INMO) — 2026-12-12 · leer esto primero
 
 **Encargo de Byron:** vender el «Kit Reels Inmo IA» y su escalera de precios desde una página propia de aiuda. INMO (nada de Byron ni de 321), con reels de nivel fábrica. **Meta comercial: $5.000 USD hasta Navidad (25-dic-2026)**. Byron lleva la producción de los reels de los packs y planes; el kit lo hace el comprador con su propio Claude y su propia llave de Gemini (nada gasta de Byron).

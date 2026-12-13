@@ -1,5 +1,6 @@
 # Pedido de reel (llénalo o cuéntaselo a tu agente con tus palabras)
 
+- **Tema (si no es solo una propiedad):** un consejo, una cuenta de inversión, una noticia de tu mercado, una pregunta de tus clientes
 - **Propiedad:** tipo · operación (venta/arriendo) · sector y ciudad · precio
 - **Datos:** m² construidos y de terreno · dormitorios · baños · ambientes con sus m² · lo mejor de la propiedad
 - **Para comparar (si aplica):** cuota mensual / arriendo similar / renta esperada (con su fuente)

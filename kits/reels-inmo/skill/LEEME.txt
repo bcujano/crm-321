@@ -1,6 +1,6 @@
-REELS INMO · ESTUDIO (carpeta para tu agente)
+FÁBRICA DE REELS VIRALES PARA INMOBILIARIAS · carpeta para tu agente
 
-Qué es: una carpeta con todo lo que un agente de IA necesita para hacerte reels inmobiliarios de nivel estudio: solo motion graphics con HyperFrames, usando tus fotos y videos como base, con voz natural de Gemini, música y efectos que encajan con los cortes, y subtítulos sincronizados. Trae 4 estilos y te enseña a crear el tuyo.
+Qué es: una carpeta con todo lo que un agente de IA necesita para fabricarte reels virales animados para tu inmobiliaria (de propiedades, planos, inversión, consejos o noticias del mercado), de nivel estudio: solo motion graphics con HyperFrames, usando tus fotos y videos como base, con voz natural de Gemini, música y efectos que encajan con los cortes, y subtítulos sincronizados. Trae 4 estilos y te enseña a crear el tuyo.
 
 Funciona con: Claude Code (recomendado, con Opus), Codex y cualquier agente con consola y archivos que lea SKILL.md o AGENTS.md. Un chat sin consola (por ejemplo ChatGPT en el navegador) no puede renderizar video: usa el armador (la otra versión del kit) o un agente con consola.
 

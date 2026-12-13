@@ -80,8 +80,9 @@
 </section>
 
 <section class="paso" id="p2">
-  <h2><span class="num">2</span> La propiedad y tu pedido</h2>
+  <h2><span class="num">2</span> Tu tema y tus datos</h2>
   <p class="ayuda">El reel solo dice lo que pongas aquí o lo que cites con fuente. Si dudas de un dato, déjalo en blanco.</p>
+  <label class="c">¿De qué es el reel? (opcional si es una propiedad: puede ser un consejo, una cuenta de inversión o una noticia de tu mercado)</label><textarea id="f_tema" rows="2" placeholder="Ej.: por qué conviene comprar con la cuota de tu arriendo"></textarea>
   <div class="tres">
     <div><label class="c">Tipo</label><input type="text" id="f_tipo" placeholder="Casa de campo"></div>
     <div><label class="c">Operación</label><select id="f_op"><option>venta</option><option>arriendo</option></select></div>
@@ -226,7 +227,7 @@ const txt = (id) => $(id).value.trim()
 function leerFicha() {
   const amb = txt('f_amb').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = l.match(/^(.*?)[\s:,-]+(\d+(?:[.,]\d+)?)\s*(?:m2|m²)?$/i); return m ? { nombre: m[1].trim(), m2: Number(m[2].replace(',', '.')) } : { nombre: l } })
   const zona = txt('f_zona').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const p = l.split('|'); return { dato: p[0].trim(), fuente: (p[1] || '').trim() } })
-  const f = { tipo: txt('f_tipo'), operacion: $('f_op').value, sector: txt('f_sector'), ciudad: txt('f_ciudad'), precio: txt('f_precio'), metros_construccion: +txt('f_mc') || undefined, metros_terreno: +txt('f_mt') || undefined,
+  const f = { tema: txt('f_tema'), tipo: txt('f_tipo'), operacion: $('f_op').value, sector: txt('f_sector'), ciudad: txt('f_ciudad'), precio: txt('f_precio'), metros_construccion: +txt('f_mc') || undefined, metros_terreno: +txt('f_mt') || undefined,
     dormitorios: txt('f_dorm') ? +txt('f_dorm') : undefined, banos: txt('f_banos') ? +txt('f_banos') : undefined, ambientes: amb, extras: txt('f_extras').split(',').map((x) => x.trim()).filter(Boolean), zona, contacto: txt('f_contacto'), objetivo: $('f_obj').value }
   if (txt('f_ea') && txt('f_va') && txt('f_eb') && txt('f_vb')) f.comparacion = { etq_a: txt('f_ea'), a: +txt('f_va'), etq_b: txt('f_eb'), b: +txt('f_vb'), prefijo: '$', unidad: 'al mes' }
   Object.keys(f).forEach((k) => { if (f[k] === undefined || f[k] === '' || (Array.isArray(f[k]) && !f[k].length)) delete f[k] })
@@ -254,14 +255,14 @@ function pintarEstilos() {
 }
 pintarEstilos()
 const estiloMd = () => txt('estiloPropio').length > 200 ? txt('estiloPropio') : ESTILOS[S.estilo].md
-function desbloquear() { const ok = S.fotos.length > 0; $('p4').classList.toggle('bloq', !ok); pintarAcciones() }
+function desbloquear() { const ok = S.fotos.length > 0 || txt('f_tema').length > 8 || txt('f_tipo').length > 2; $('p4').classList.toggle('bloq', !ok); pintarAcciones() }
 $('p2').addEventListener('input', () => desbloquear())
 
 // ───── 4 · guion (Claude, llamada 1) ─────
 function leerJSON(t) { const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i < 0 || j < i) throw new Error('No encuentro un JSON en esa respuesta.'); return JSON.parse(t.slice(i, j + 1)) }
 function pedidoGuion() {
   S.ficha = leerFicha(); const dur = +$('dur').value
-  return `${METODO}\n\n---\n\n# ESTILO ELEGIDO (manda sobre el ritmo, los mundos, la letra y el sonido)\n${estiloMd()}\n\n---\n\n# TAREA 1 DE 2: EL GUION HABLADO\nEres el director. Escribe SOLO el guion hablado del reel y su plan, no el código todavía.\n\n## FICHA DE LA PROPIEDAD (todo lo que digas debe salir de aquí o de una fuente citada)\n${JSON.stringify(S.ficha, null, 1)}\n\nFotos del usuario: ${S.fotos.length} (numeradas desde 0; la 0 es el gancho). Duración objetivo: unos ${dur} s. Voces válidas de Gemini: ${VOCES_TXT}.\n\nReglas del guion: 7 a 11 planos; cada plano ≤ 12 palabras habladas, con números en palabras; el plano 0 es el gancho y se entiende sin sonido; la voz no repite lo que ya se ve; un solo dato viaja del gancho al cierre; el último plano pide UNA acción y dice el contacto de la ficha. Elige la música (alegre, suspenso, epico, chill o energico) y la voz.\n\nDevuelve SOLO este JSON, sin texto antes ni después:\n{"titulo":"…","historia":"la historia elegida en dos frases","caption":"texto para publicar, máx. 500 caracteres, sin hashtags","hashtags":["#…"],"voz":"Kore","tono":"cómo debe sonar, una frase","musica":"chill","pronunciacion":"Marca=cómo se dice (opcional)","escenas":[{"id":"s0","texto":"lo que dice la voz","idea":"qué se ve y qué mundo es, en una frase","foto":0}]}`
+  return `${METODO}\n\n---\n\n# ESTILO ELEGIDO (manda sobre el ritmo, los mundos, la letra y el sonido)\n${estiloMd()}\n\n---\n\n# TAREA 1 DE 2: EL GUION HABLADO\nEres el director. Escribe SOLO el guion hablado del reel y su plan, no el código todavía.\n\n## FICHA DE LA PROPIEDAD (todo lo que digas debe salir de aquí o de una fuente citada)\n${JSON.stringify(S.ficha, null, 1)}\n\n${S.ficha.tema ? 'TEMA DEL REEL: ' + S.ficha.tema + ' (el reel trata de ese tema, usando solo los datos de la ficha; si no es una propiedad, no inventes una).\n' : ''}Fotos del usuario: ${S.fotos.length}${S.fotos.length ? ' (numeradas desde 0; la 0 es el gancho)' : ' (sin fotos: resuélvelo con movimiento gráfico, planos, cifras y dibujos)'}. Duración objetivo: unos ${dur} s. Voces válidas de Gemini: ${VOCES_TXT}.\n\nReglas del guion: 7 a 11 planos; cada plano ≤ 12 palabras habladas, con números en palabras; el plano 0 es el gancho y se entiende sin sonido; la voz no repite lo que ya se ve; un solo dato viaja del gancho al cierre; el último plano pide UNA acción y dice el contacto de la ficha. Elige la música (alegre, suspenso, epico, chill o energico) y la voz.\n\nDevuelve SOLO este JSON, sin texto antes ni después:\n{"titulo":"…","historia":"la historia elegida en dos frases","caption":"texto para publicar, máx. 500 caracteres, sin hashtags","hashtags":["#…"],"voz":"Kore","tono":"cómo debe sonar, una frase","musica":"chill","pronunciacion":"Marca=cómo se dice (opcional)","escenas":[{"id":"s0","texto":"lo que dice la voz","idea":"qué se ve y qué mundo es, en una frase","foto":0}]}`
 }
 function pintarAcciones() {
   const lista = $('p4').classList.contains('bloq')

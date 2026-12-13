@@ -1,9 +1,9 @@
 ---
 name: reels-inmo-estudio
-description: Estudio de reels inmobiliarios de nivel fábrica. Hace un reel vertical 1080x1920 de una propiedad solo con motion graphics (HyperFrames) usando las fotos y videos del usuario como base - voz natural de Gemini, música y efectos que encajan con los cortes, subtítulos sincronizados, cámara y transiciones con causa - en el estilo que el usuario elija o defina. Usar cuando pidan un reel, video o TikTok de una propiedad, casa, departamento, terreno, local u oficina, o cuando quieran crear su propio estilo de reels.
+description: Fábrica de reels virales animados para inmobiliarias, de nivel estudio. Hace un reel vertical 1080x1920 (de una propiedad, un plano, una cuenta de inversión, un consejo o una noticia del mercado) solo con motion graphics (HyperFrames) usando las fotos y videos del usuario como base - voz natural de Gemini, música y efectos que encajan con los cortes, subtítulos sincronizados, cámara y transiciones con causa - en el estilo que el usuario elija o defina. Usar cuando pidan un reel, video o TikTok para una inmobiliaria (de una propiedad, casa, departamento, terreno, local u oficina, de inversión, de consejos o de noticias del mercado), o cuando quieran crear su propio estilo de reels.
 ---
 
-# Reels Inmo · Estudio (carpeta para tu agente)
+# Fábrica de reels virales para inmobiliarias (carpeta para tu agente)
 
 Licencia de uso personal de {{LICENCIA}}. Sin reventa ni redistribución. Las cuentas de IA (Claude y Google) las paga quien usa el kit.
 Esta carpeta funciona en Claude Code, Codex y cualquier agente con consola y archivos que lea `SKILL.md` o `AGENTS.md`. **El motor es Opus**: si estás en otro modelo, avisa al usuario y sugiérele cambiar a Opus (en Claude Code, `/model opus`) antes del paso 4: el nivel de estos reels depende de escribir cada plano a mano.
