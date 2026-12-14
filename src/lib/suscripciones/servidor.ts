@@ -11,7 +11,7 @@ import { redondear, type Cobro } from '@/lib/cobros/reglas'
 import { clienteDeEmpresa } from '@/lib/cliente-empresa'
 import { cuentaDe, modulosDe, olvidarCuenta, olvidarModulos } from './cuenta'
 import { eventoCompra } from './medicion'
-import { auditar } from './soporte'
+import { auditar, EMPRESA_PLATAFORMA as EMPRESA_321 } from './soporte'
 import { confirmarCobro } from '@/lib/cobros/servidor'
 import { cancelarSuscripcionPaypal, consultarSuscripcionPaypal, crearPlanPaypal, crearProductoPaypal, crearSuscripcionPaypal, paypalConfigurado, webhookPaypalConfigurado } from './paypal'
 import {
@@ -484,7 +484,7 @@ export async function errorPorCupoDeLeads(empresaId: string): Promise<string | n
 
 // ── Acciones manuales del superadmin de la plataforma sobre una empresa ──────────────────────────────────────────
 
-export type AccionSoporte = 'entrar' | 'salir' | 'suspender' | 'reactivar' | 'regalar_dias' | 'marcar_pago'
+export type AccionSoporte = 'entrar' | 'salir' | 'suspender' | 'reactivar' | 'regalar_dias' | 'marcar_pago' | 'eliminar'
 
 /** Entrar/salir de una empresa y gestionar su suscripción a mano. Todo queda en `plataforma_auditoria`. Devuelve el nombre de la empresa. */
 export async function accionDeSoporte(agente: { id: string; nombre: string }, p: { accion: AccionSoporte; empresaId: string; dias?: number }) {
@@ -498,6 +498,7 @@ export async function accionDeSoporte(agente: { id: string; nombre: string }, p:
   let detalle: Record<string, unknown> = {}
 
   if (p.accion === 'entrar' || p.accion === 'salir') { await auditar(p.empresaId, agente, p.accion); return { empresa: emp.nombre as string } }
+  if (p.accion === 'eliminar') return eliminarEmpresa(db, agente, p.empresaId, emp.nombre as string)
   if (!s) throw new Error('Esa empresa no tiene una suscripción vigente.')
 
   if (p.accion === 'suspender') {
@@ -535,6 +536,21 @@ export async function accionDeSoporte(agente: { id: string; nombre: string }, p:
 
   await auditar(p.empresaId, agente, p.accion, detalle)
   return { empresa: emp.nombre as string }
+}
+
+/** Borra una empresa cliente con todo lo suyo (datos, usuarios y sus cuentas de acceso). No se puede deshacer. Nunca la plataforma. */
+async function eliminarEmpresa(db: ReturnType<typeof getServiceClient>, agente: { id: string; nombre: string }, empresaId: string, nombre: string) {
+  if (empresaId === EMPRESA_321) throw new Error('La empresa de la plataforma no se puede eliminar.')
+  const { data: vivas } = await db.from('suscripciones').select('forma,estado').eq('empresa_id', empresaId).in('estado', ['activa', 'suspendida'])
+  if ((vivas || []).some((v) => v.forma === 'paypal')) throw new Error('Esta empresa tiene una suscripción activa en PayPal. Cancélala primero en PayPal para no seguir cobrándole.')
+  const { data: ags } = await db.from('agents').select('id').eq('empresa_id', empresaId)
+  const ids = (ags || []).map((a) => a.id as string)
+  const { error } = await db.rpc('eliminar_empresa', { p_empresa: empresaId })
+  if (error) throw new Error(/function .*eliminar_empresa/i.test(error.message) ? 'Falta pegar la migración 138 en Supabase.' : error.message)
+  for (const id of ids) await db.auth.admin.deleteUser(id).catch(() => undefined)
+  olvidarCuenta(empresaId); olvidarModulos(empresaId)
+  console.log(`[plataforma] ${agente.nombre} eliminó la empresa «${nombre}» (${empresaId}) y ${ids.length} usuario(s)`)
+  return { empresa: nombre }
 }
 
 /** Registro de lo que el superadmin hizo dentro de una empresa (para mostrárselo a ella). */

@@ -2,6 +2,11 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-14 (noche 2) — Eliminar empresas desde Suscriptores (Byron lo pidió)
+- Botón rojo «Eliminar» por empresa en Dirección → Planes → Suscriptores: pide confirmar y escribir el nombre exacto. Acción `eliminar` en `/api/saas/soporte` (`eliminarEmpresa` en `servidor.ts`): borra datos, usuarios (también su acceso en Auth) y la empresa. Nunca 321; se niega si tiene PayPal activo (cancelar primero en PayPal).
+- **Byron debe pegar `sql/138_eliminar_empresa.sql`** (función `eliminar_empresa`); sin ella el botón avisa «Falta pegar la migración 138». No se probó borrando una empresa real (tsc y pruebas en verde).
+- Byron confirmó: sql 136/137 pegados, PayPal/PayPhone probados («listo»), empresa Leyenda de prueba «más adelante», `META_TEST_EVENT_CODE` quitada («listo»).
+
 ## 2026-12-14 (noche) — Checklist de instalación del iAgente
 - Escrito en `docs/48-suscripciones.md` («Checklist: instalar el iAgente…»): pendiente 5 de abajo, parte «checklist escrito». Pasos 4–5 sin probar con una instalación real. El resto de los pendientes depende de Byron (sql 137, pago real PayPal/PayPhone, empresa Leyenda de prueba).
 

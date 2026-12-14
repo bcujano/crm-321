@@ -256,6 +256,7 @@ function PlanesVista() {
                     : <button disabled={guardando === s.id} onClick={() => window.confirm(`¿Suspender a ${s.empresa?.nombre}? Dejará de entrar hasta que la reactives.`) && soporte(s, 'suspender')} className="rounded-md border border-border px-2.5 py-1 text-xs">Suspender</button>}
                   <button disabled={guardando === s.id} onClick={() => { const d = Number(window.prompt('¿Cuántos días de regalo?', '30')); if (d > 0) void soporte(s, 'regalar_dias', d) }} className="rounded-md border border-border px-2.5 py-1 text-xs">+ días</button>
                   {s.forma !== 'paypal' && <button disabled={guardando === s.id} onClick={() => window.confirm(`¿Confirmas que recibiste el pago de ${s.empresa?.nombre}?`) && soporte(s, 'marcar_pago')} className="rounded-md border border-border px-2.5 py-1 text-xs">Pago recibido</button>}
+                  <button disabled={guardando === s.id} onClick={() => { const n = s.empresa?.nombre || ''; if (window.confirm(`¿Eliminar a ${n}? Se borran su empresa, sus datos y sus usuarios. No se puede deshacer.`) && window.prompt(`Para confirmar, escribe el nombre exacto: ${n}`) === n) void soporte(s, 'eliminar') }} className="rounded-md border border-red-300 px-2.5 py-1 text-xs text-red-700">Eliminar</button>
                 </div>
               </td>
             </tr>

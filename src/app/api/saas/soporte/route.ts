@@ -6,7 +6,7 @@ import { verifyAuth } from '@/lib/auth-helpers'
 import { esSuperadminDePlataforma } from '@/lib/suscripciones/soporte'
 import { accionDeSoporte, registroDeSoporte, type AccionSoporte } from '@/lib/suscripciones/servidor'
 
-const ACCIONES: AccionSoporte[] = ['entrar', 'salir', 'suspender', 'reactivar', 'regalar_dias', 'marcar_pago']
+const ACCIONES: AccionSoporte[] = ['entrar', 'salir', 'suspender', 'reactivar', 'regalar_dias', 'marcar_pago', 'eliminar']
 
 async function plataforma(request: NextRequest) {
   const auth = await verifyAuth(request)
