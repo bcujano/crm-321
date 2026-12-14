@@ -47,6 +47,17 @@ En **Dirección → Planes y suscripciones**, cada empresa tiene: **Entrar** (tr
 - **No se agregó RLS por empresa dentro de la base:** todas las tablas están cerradas a `anon` y `authenticated` (062) y solo se entra con la llave de servicio, que ignora RLS;
   una política no protegería nada. El aislamiento vive en el código (`cliente-empresa.ts`) y se prueba con `scripts/prueba-aislamiento.mts`.
 
+## Checklist: instalar el iAgente de WhatsApp a una empresa Leyenda (manual, 2 a 3 días)
+Lo que el código ya hace (verificado en `src/app/api/webhook/route.ts` y `src/lib/empresa-solicitud.ts`): el webhook acepta `x-webhook-secret` + la clave de la empresa en `x-empresa-clave` (o `?e=`) y guarda cada lead con SU `empresa_id`; sin clave cae en 321; con clave inexistente responde 401.
+1. **Solicitud:** la empresa la pide en «Mi suscripción → iAgente de WhatsApp»; queda en `empresa_whatsapp` con estado `solicitada` (nombre del negocio, número, notas).
+2. **Antes de tocar nada:** confirmar que la empresa ya conectó SUS APIs de IA y SU Meta (nada del agente puede usar llaves de 321). Si no, pedírselo.
+3. **Clave de la empresa:** leer `empresas.clave_api` en Supabase (no se muestra en pantalla). No pegarla en chats ni en el repo.
+4. **Flujo en n8n:** clonar el flujo del agente de WhatsApp (nunca editar el de producción; respaldo primero, regla de n8n), cambiar número y credenciales por los de la empresa, y que todo POST al CRM lleve `x-empresa-clave`. El clon lo activa Byron.
+5. **Pasar el estado** a `instalando` y, al terminar, a `activa` (hoy es un `update` en Supabase; no hay pantalla).
+6. **Prueba:** escribir al número desde otro teléfono → el lead debe aparecer en el CRM de ESA empresa y no en el de 321.
+7. **Cerrar:** avisar a la empresa; anotar la instalación en `docs/handoff/suscripciones.md`.
+Falta confirmar con una instalación real los pasos 4–5 (el flujo de n8n no se revisó en esta sesión).
+
 ## Lo que NO está hecho (honesto)
 - **No se probó con dinero real ni con PayPal sandbox** (no hay credenciales en esta sesión). La lógica pura tiene pruebas (17); el flujo de PayPal está escrito contra su API documentada.
 - **Cambio de plan** (subir de Básico a otro) y **cobro de una cuota de instalación** por PayPal: el plan tiene el campo, pero hoy solo hay un plan y la instalación va en 0.

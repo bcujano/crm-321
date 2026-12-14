@@ -2,6 +2,9 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-14 (noche) — Checklist de instalación del iAgente
+- Escrito en `docs/48-suscripciones.md` («Checklist: instalar el iAgente…»): pendiente 5 de abajo, parte «checklist escrito». Pasos 4–5 sin probar con una instalación real. El resto de los pendientes depende de Byron (sql 137, pago real PayPal/PayPhone, empresa Leyenda de prueba).
+
 ## ▶▶ ACTUALIZACIÓN 2026-12-14 (lo MÁS reciente: léela antes del traspaso del 13-dic de más abajo)
 
 **Estado del negocio:** Byron dice «el sistema está listo para venderse» y **la pauta de Meta ya está corriendo** (la campaña la armó él en el Administrador de anuncios: «VENTAS - aiuda inmo - 12 dic 2026», campaña de ventas Advantage+, conjunto «web - quito - sector inmobiliario», conjunto de datos «AiUDA Academy» `2860985190944909`,
