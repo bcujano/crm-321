@@ -460,3 +460,30 @@ describe('revisión 2026-12-12: prospector que dice lo que necesitas', () => {
     expect(noResponder('Necesito un sistema para captar propiedades, ¿me ayudan?')).toBe(null)
   })
 })
+
+describe('revisión 2026-12-13: bots de otras cuentas y razonamiento de la IA que llegó al cliente', () => {
+  it('prospector de otra empresa («Gracias por comentar en el video… te paso el precio») no se responde (321, IG DM)', () => {
+    expect(noResponder('Hola, soy Alan, de Nerigma. Gracias por comentar en el video «Compañía de remodelación». Te paso el precio y cómo funciona; antes, ¿dónde está tu negocio?')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Si tienes una compañía de remodelación, cuéntame: ¿dónde está tu negocio y cuántas personas trabajan contigo?')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Hola, ¿cuánto cuesta una casa de 120 m2?')).toBe(null)
+  })
+  it('«¡Aquí tienes el video!» y «Here is the link to the … SKILL» son automáticos de otra cuenta (Byron Cujano, IG DM)', () => {
+    expect(noResponder('¡Aquí tienes el video! 👇\n\nHay algo que muchos confunden en el mundo inmobiliario: desarrollar no es lo mismo que construir.')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Hey\n\nHere is the link to the Real Estate Video Maker SKILL👇\n\nhttps://aipbi.gumroad.com/l/real-estate-video-creator-AIPBI')).toBe('mensaje automático de otra cuenta')
+  })
+  it('«Escribe la palabra Ebook y reclámalo ahora» es la promoción de otra cuenta y no se responde (Byron Cujano, IG DM)', () => {
+    expect(noResponder('Escribe la palabra Ebook y reclamalo ahora')).toBe('spam de promoción')
+    expect(noResponder('Escribí la palabra SUITE y no me llegó nada')).toBe(null)
+  })
+  it('si la IA responde sobre «este DM» o «el mensaje original», no sale nada y se avisa a una persona', () => {
+    const m = marca('Byron', 'P5', 'I5', { enlaces: ['wa.me/593985663057'] })
+    const a = filtrar('Es un DM, así que respondo directo al chat privado, sin mencionar lo de "interno". Te paso la respuesta lista para enviar:\n\n¡Qué bueno que ya lo viste por aquí! 🙌', m, '', 600, 'Hola, me interesa', true)
+    expect(a.texto).toBe('')
+    expect(a.avisar).toBe(true)
+    const b = filtrar('Entiendo que quieres una respuesta para este DM, pero no tengo el mensaje original de la persona. Puedes contestarle algo así: "Hola, qué bueno que escribas."', m, '', 600, 'Hola, me interesa', true)
+    expect(b.texto).toBe('')
+    expect(b.avisar).toBe(true)
+    const ok = filtrar('Claro, te cuento cómo funciona. Escríbenos al WhatsApp wa.me/593985663057.', m, '', 600, 'Hola, me interesa', true)
+    expect(ok.texto).toMatch(/cómo funciona/)
+  })
+})

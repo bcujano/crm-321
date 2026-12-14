@@ -99,7 +99,7 @@ export const enIngles = (t: string) => { const en = (t.match(SOLO_INGLES) || [])
 // que vende para ofrecerle su servicio: un cliente habla de su caso, no del nicho de la marca
 // Y el que le pregunta a la marca cómo capta sus clientes («estás captando propiedades por referidos, prospección en frío o anuncios?»,
 // 321, 2026-11-16): prospecta para venderle su servicio
-const BOT_AJENO = /(vi que comentaste|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“']|(sobre|cu[aá]l es) tu nicho|qu[eé] (tipo de )?contenido est[aá]s (creando|haciendo|subiendo)|qu[eé] est[aá]s vendiendo (con|por|en) (ig|instagram)\b|(de )?qu[eé] rubro es tu (negocio|empresa|marca)|est[aá]s (captando|consiguiendo|generando|buscando) (propiedades|clientes|leads|prospectos)\b[^.?!]{0,40}\b(referidos|anuncios|fr[ií]o|org[aá]nico)|c[oó]mo est[aá]s (captando|consiguiendo|generando) (propiedades|clientes|leads|prospectos)|prospecci[oó]n en fr[ií]o|lo que (necesit[aá]s|necesitas|te hace falta|te falta) es un (sistema|embudo|m[eé]todo|proceso)\b|para potenciar tu \w+,? (hay|tienes|ten[eé]s) que)/i
+const BOT_AJENO = /(vi que comentaste|gracias por comentar|te paso el precio y c[oó]mo funciona|cu[aá]ntas personas trabajan contigo|d[oó]nde est[aá] tu negocio|aqu[ií] tienes (el|la|tu) (video|reel|gu[ií]a|ebook|enlace|link|recurso)|si no ves la opci[oó]n|toca (una de )?las (siguientes )?opciones|toca el bot[oó]n|(aqu[ií] )?te (paso|dejo|env[ií]o) (la|el|tu) (gu[ií]a|ebook|enlace|link|recurso)|cualquier duda que tengas,? aqu[ií] estoy|\bcomentaste\b|vi tu comentario|\bbot escribi[eé]ndote|no la automatizaci[oó]n|\bcomenta:?\s*[«"“']|(sobre|cu[aá]l es) tu nicho|qu[eé] (tipo de )?contenido est[aá]s (creando|haciendo|subiendo)|qu[eé] est[aá]s vendiendo (con|por|en) (ig|instagram)\b|(de )?qu[eé] rubro es tu (negocio|empresa|marca)|est[aá]s (captando|consiguiendo|generando|buscando) (propiedades|clientes|leads|prospectos)\b[^.?!]{0,40}\b(referidos|anuncios|fr[ií]o|org[aá]nico)|c[oó]mo est[aá]s (captando|consiguiendo|generando) (propiedades|clientes|leads|prospectos)|prospecci[oó]n en fr[ií]o|lo que (necesit[aá]s|necesitas|te hace falta|te falta) es un (sistema|embudo|m[eé]todo|proceso)\b|para potenciar tu \w+,? (hay|tienes|ten[eé]s) que)/i
 // Reclamo de quien sale en una publicación (pide quitar su nombre, fotos o el post, o dice que no dio permiso): solo una persona del
 // equipo puede hacerlo, así que el agente no promete nada (caso Stelar Suites en 321, 2026-11-04: «procedemos a retirar las imágenes»)
 // También «fotografía», «no/ni autorizamos su uso» y «que la(s) eliminen/retiren» con pronombre (caso Hawkay Ecostays en 321, 2026-11-07)
@@ -110,10 +110,10 @@ const RECLAMO = /(\b(quit|retir|borr|elimin)(a|e|ar|en|an)\b[^.?!]{0,60}\b(publi
 /** Otra cuenta que entrega su recurso en frío (plantilla, guía, recurso…); cuenta solo si además trae un enlace (caso 2026-11-19).
  *  También en inglés («here is access to the … masterclass» + enlace) y el tutorial («Acá te explico cómo aplicar a … paso a paso» +
  *  enlace), Byron Cujano 2026-11-23. */
-const RECURSO_FRIO = /\b(aqu[ií] (tienes|te va|va)|te (dejo|paso|comparto|env[ií]o) (mi|la|el|una|un|tu)|(mi|la|una) (plantilla|gu[ií]a) (gratis|gratuita|para que)|(ac[aá]|aqu[ií]) te (explico|muestro|enseño)|here(['’]s| is))\b[^?]{0,140}\b(plantillas?|gu[ií]as?|recursos?|ebooks?|masterclass|training|checklist|tutorial|paso a paso|webinar|replay)\b/i
+const RECURSO_FRIO = /\b(aqu[ií] (tienes|te va|va)|te (dejo|paso|comparto|env[ií]o) (mi|la|el|una|un|tu)|(mi|la|una) (plantilla|gu[ií]a) (gratis|gratuita|para que)|(ac[aá]|aqu[ií]) te (explico|muestro|enseño)|here(['’]s| is))\b[^?]{0,140}\b(plantillas?|gu[ií]as?|recursos?|ebooks?|skills?|masterclass|training|checklist|tutorial|paso a paso|webinar|replay)\b/i
 // Y su saludo de bienvenida que le ofrece ayuda a la marca («¡Hola! ¿Cómo podemos ayudarte?», Byron Cujano, 2026-11-19): un cliente pide, no ofrece
 // Promoción de servicios propios de otra cuenta (caso 2026-12-09: psicoterapeuta que invita a escribirle TERAPIA). Distingue mayúsculas a propósito: la palabra clave va en mayúsculas.
-const PROMO_AJENA = /\bescr[ií]b(eme|enos|ime)\s+[A-ZÁÉÍÓÚÑ]{4,}\b|\b(te|les) cuento c[oó]mo trabajo\b|\bdoy (sesiones|clases|asesor[ií]as|consultas) (online|en l[ií]nea|virtuales)/
+const PROMO_AJENA = /\b(escribe|comenta|escribe[sn]?) la (palabra|clave)\s+[«"“']?[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}|\breclam[aá]l[oa] ahora\b|\bescr[ií]b(eme|enos|ime)\s+[A-ZÁÉÍÓÚÑ]{4,}\b|\b(te|les) cuento c[oó]mo trabajo\b|\bdoy (sesiones|clases|asesor[ií]as|consultas) (online|en l[ií]nea|virtuales)/
 // Invitación a un grupo de WhatsApp/Telegram de otra cuenta (caso Byron Cujano 2026-12-10: «grupo privado… mercado bursátil… responde Sí»)
 const GRUPO_AJENO = /\b(he|hemos) creado un (grupo|canal|comunidad)\b[^.?!]{0,60}\b(whatsapp|telegram)\b|\b(grupo|canal|comunidad) (privad[oa]|exclusiv[oa]|vip) (en|de) (whatsapp|telegram)\b|\bmercado burs[aá]til\b/i
 const AUTO_NEGOCIO =/(gracias por (tu|su) inter[eé]s|(en este momento|ahora mismo|por el momento|por ahora) no (podemos|puedo) (responder|atender|contestar)|(nos pondremos|me pondr[eé]) en contacto contigo|te (responderemos|contestaremos|atenderemos) (a la brevedad|pronto|en breve)|te (env[ií]o|paso|dejo|compartimos|enviamos) nuestr[ao]s (precios|tarifas|cat[aá]logo|men[uú])|(c[oó]mo|en qu[eé]) (te |le )?podemos (ayudar|servir)|gracias por comunicarte con nosotros)/i
@@ -259,6 +259,9 @@ export function whatsappAjeno(texto: string, m: MarcaRedes): string | null {
   return null
 }
 
+// La IA habla de su propio trabajo («Es un DM…», «te paso la respuesta lista para enviar», «no tengo el mensaje original», «puedes
+// contestarle algo así»): no es una respuesta para el cliente y no sale nada (casos Byron Cujano, 2026-12-13). Pasa a una persona.
+const META_IA = /(^|[.!?\n]\s*)(es|esto es) un (dm|comentario|mensaje) (privado |directo )?(,|así que|por lo que)|lista para enviar|\b(te paso|aqu[ií] (tienes|va)) la respuesta\b|no tengo el mensaje original|entiendo que quieres una respuesta|\bpuedes (contestarle|responderle|responder) algo as[ií]\b|\bsin mencionar lo de\b/i
 /**
  * Control fijo, sin IA, antes de enviar (regla C y «el agente cumple siempre»). Devuelve el texto listo o '' si no se debe enviar, con
  * lo que quitó y por qué.
@@ -276,6 +279,7 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
   const avisar = /^\[avisar\]/i.test(t)
   t = t.replace(/^\[avisar\]\s*/i, '')
   if (!t || /^ignorar\b/i.test(t)) return { texto: '', quitado: ['IGNORAR'], avisar: false }
+  if (META_IA.test(t)) return { texto: '', quitado: ['razonamiento interno de la IA: la responde una persona'], avisar: true }
   const sinApertura = t.replace(APERTURAS, '')
   if (sinApertura !== t && sinApertura.trim()) { quitado.push('apertura con saludo'); t = sinApertura.trim(); t = t.charAt(0).toUpperCase() + t.slice(1) }
   const permitidos = m.redes.enlaces.map((x) => x.toLowerCase())
