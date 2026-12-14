@@ -2,6 +2,36 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## ▶▶ ACTUALIZACIÓN 2026-12-14 (lo MÁS reciente: léela antes del traspaso del 13-dic de más abajo)
+
+**Estado del negocio:** Byron dice «el sistema está listo para venderse» y **la pauta de Meta ya está corriendo** (la campaña la armó él en el Administrador de anuncios: «VENTAS - aiuda inmo - 12 dic 2026», campaña de ventas Advantage+, conjunto «web - quito - sector inmobiliario», conjunto de datos «AiUDA Academy» `2860985190944909`,
+evento de conversión «Completar registro», atribución **Estándar**). Los eventos del navegador (PageView, ViewContent, Registro completado, Iniciar pago) y los del servidor (API de conversiones) quedaron **confirmados** por Byron en «Probar eventos».
+Reglas de la pauta (de `docs/54`): no editar ni escalar antes de 72 h / ~1.000 impresiones por anuncio; subir presupuesto máx. 20 % por vez; no anunciar Leyenda con promesas de lo «próximamente»; sin superlativos ni cifras inventadas. Meta NO está conectado a mi lado (el conector de Higgsfield dice `status: none`); Byron opera Meta él mismo con mis instrucciones.
+Si dejó puesta la variable `META_TEST_EVENT_CODE` (`TEST4932`) en Vercel, **debe quitarla** (mientras esté, los eventos del servidor no cuentan para los anuncios).
+
+**Migraciones:** 136 (Leyenda 10 reels/mes + paquete `REELS_EXTRA_10`) → Byron dijo «sql listo» (tomar como pegada; confirmar). **137 `lista_de_planes_al_dia` → PENDIENTE de pegar** (reescribe lo que incluye cada plan; el seguimiento aclara que los mensajes automáticos por WhatsApp los hace el iAgente de Leyenda). El 134 es de otra sesión («kit reels»).
+`REELS_EXTRA_10` sigue **sin publicar** con precio de relleno $20: Byron fija el precio real tras medir el costo (`update public.extras_saas set precio_mensual = <precio>, publicado = true where codigo = 'REELS_EXTRA_10';`).
+
+**Hecho desde el traspaso del 13-dic (todo en `main`, último commit `1ee468a4`):**
+- Landing: gancho «Deja de hacerlo todo tú mismo: la IA lo hace por ti»; imagen comercial para compartir (`public/sistema/og-sistema.jpg` + metadatos Open Graph/Twitter en `/sistema`, `/registro`, `/demo`; **tras cambiarla hay que «Volver a extraer» el enlace en el Depurador de uso compartido de Meta**);
+  versión de celular más corta (`Plegable.tsx`: «detalle de cada herramienta» y «comparación completa» empiezan plegados; chat de WhatsApp de ejemplo un mensaje a la vez); botón fijo del celular = solo «Crear mi demo gratis» (sin precio; el precio sigue en la línea bajo el botón principal, la tabla de comparación y las descripciones de `/registro` y `/demo`: Byron decide si también se quitan).
+- Captura «Hoy» (`public/sistema/inicio.webp`) recapturada sin el aviso interno.
+- **Seguridad (importante, ya corregido):** una empresa cliente ya no ve ni mueve la pausa de plantillas ni envía WhatsApp por el canal de la plataforma (`/api/cierre`: GET pausa vacía y POST `enviar`/`reanudar` bloqueados), no se programan secuencias automáticas para leads de otra empresa (`autoActivateSequence` en `leads-service.ts`), y la guardia `usaLlaveDePlataforma` cierra también `/api/comandante`, `/api/chatwoot*`, `/api/supervisor` y `/api/seguimiento/control`; prospección usa las APIs de la empresa. Falta probar con una empresa Leyenda real.
+- Motor `postpro-321` (autorizado por Byron, ya en su `main`): proceso aislado por pieza de empresa cliente con SUS APIs (`motor/llaves.py`, `motor/pieza_aislada.py`, `motor/motor.py::_correr_de_empresa`); CRM: `/api/estudio/llaves-empresa`, `lib/suscripciones/cupo-reels.ts`, `crear_pieza` exige APIs y cupo a un cliente (solo reels, siempre `ejecutor: nube`).
+  **Nada de eso se probó todavía con una empresa real y los reels siguen cerrados a Leyenda** (rutas en módulo `empresas`).
+- Academy visible y bloqueada para clientes (`VitrinaAcademy`); agente de redes visible para todos y comprable solo desde Leyenda ($35); iAgente de WhatsApp incluido en Leyenda (solicitud sin cobro, estado `solicitada`).
+
+**Pendiente, en orden de ataque (reemplaza la lista del traspaso del 13-dic donde difiera):**
+1. **Reel de prueba en la nube con una cuenta Leyenda real** (crear empresa Leyenda de prueba, conectar sus APIs, pedir un reel): medir minutos de cómputo y MB; comprobar el proceso aislado de punta a punta; después abrir las rutas de reels a Leyenda (ver traspaso §Pendiente 2) y fijar el precio de `REELS_EXTRA_10`.
+2. Vigilar la campaña (primeras 72 h): leer en Dirección → Planes → Resumen «De dónde llegan tus empresas» (necesita sql 127, pegado) y anotar costo por registro; decisiones de pauta siempre las toma Byron.
+3. Prueba REAL de cobro con PayPal (webhook `PAYPAL_WEBHOOK_ID` y `PAYPAL_*` están activos en producción; nunca se probó un pago real) y de PayPhone/transferencia; confirmar que dispara `Purchase` por servidor.
+4. Pegar sql 137.
+5. Higgsfield solo Empresas (portar de `bcujano/montestechec`); borrado de videos a los 30 días; WhatsApp con tu propia Meta (autoservicio, «Próximamente»); instalación manual del iAgente y del agente de redes (falta un checklist escrito).
+6. Recapturar el resto de pantallas del demo (`public/sistema/*.webp`: aún muestran «No se pudo leer el estudio» y estados vacíos; publicidad y radar están retocadas a mano); mostrar Panel/Decisiones/Lista de precios bloqueados; banner de clientes (Byron debe pasar nombres/logos autorizados a `public/prueba-social/`).
+7. Abiertos de antes: revisión legal (`docs/legal/borrador-contrato-saas.md`), facturación/IVA, respaldo de Supabase (Pro).
+
+**Trampas nuevas:** el motor tiene su propio worktree `C:\dev\postpro-321\.claude\worktrees\llaves-por-trabajo` (no usar la carpeta principal de `postpro-321`: tiene archivos sin confirmar de otras sesiones); las capturas del demo se sacan con `ai-generated-ads/anuncios/aiuda-inmo/biblioteca/capturas-movil/cap-escritorio.cjs` (puppeteer-core contra `crm.321archlab.com/demo`; hay que cerrar el aviso «Esto es una demo» con el botón «Seguir explorando» antes de capturar); para saber si Vercel ya desplegó: `gh api repos/bcujano/crm-321/deployments` y sus `statuses`.
+
 ## ▶ TRASPASO COMPLETO (2026-12-13) — leer esto primero si retomas desde otra cuenta
 
 **Qué es esto:** la línea de negocio «aiuda. INMO» = el CRM vendido como suscripción (planes Free / Básico $19,90 / Pro $59,90 / Leyenda $249,90 / Empresas a medida desde $2.500 + $150/mes).
@@ -20,7 +50,8 @@ Byron habla solo con dirección: la sesión **DIRECTOR EJECUTIVO** es `local_9f4
 | 133 | iAgente de WhatsApp incluido en Leyenda (estado `solicitada`) + lista de planes | pegado |
 | 134 | `134_reels_escalera_aiuda_inmo.sql` es de OTRA sesión («kit reels»); ya corrido por Byron | no tocar |
 | 135 | cupo mensual de reels en la nube (`planes_saas.cupo_reels_mes`) | pegado |
-| **136** | **Leyenda a 10 reels/mes + paquete `REELS_EXTRA_10` (sin publicar, precio de relleno $20)** | **PENDIENTE de pegar** |
+| 136 | Leyenda a 10 reels/mes + paquete `REELS_EXTRA_10` (sin publicar, precio de relleno $20) | pegado (Byron dijo «sql listo») |
+| **137** | **lista de lo que incluye cada plan, al día con el catálogo** | **PENDIENTE de pegar** |
 Para crear una nueva: `node scripts/nuevo-sql.mjs nombre_corto` y subirla a `main` enseguida (los números chocan entre sesiones; el 134 ya chocó una vez).
 
 ### Decisiones de Byron vigentes (no reabrir)
