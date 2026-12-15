@@ -184,7 +184,7 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 
 <header class="hero" id="top">
 <div class="mono">aiuda. INMO · La fábrica de reels</div>
-<h1>La fábrica de reels<br><em>virales animados </em><span class="swap" id="swap"><span>para inmobiliarias.</span></span></h1>
+<h1>La fábrica de reels<br><span class="swap" id="swap"><span>para inmobiliarias.</span></span></h1>
 <p class="sub">Propiedades, planos, inversión y noticias del mercado hechos reel: animados, con voz natural, música y subtítulos, listos para Instagram y TikTok. Hazlos tú con tu propia IA, te los hacemos, o monta tu fábrica completa.</p>
 <div class="acc"><a class="pill lg" href="#escalera">Elige cómo fabricarlos</a><a class="pill lg out" href="#kit">Ver ejemplos</a></div>
 <p class="price-tag">Desde $${precio} + IVA · tú los haces, o te los hacemos desde $${precios.REELS_PACK_PROPIEDAD || 120}</p>
