@@ -445,6 +445,15 @@ describe('revisión 2026-12-10: grupo ajeno y negativa del modelo', () => {
     expect(noResponder(msg)).toBe('spam de promoción')
     expect(noResponder('Quiero comprar un terreno')).toBe(null)
   })
+  it('la verificación de edad del grupo de trading tampoco se responde (Byron Cujano, 2026-12-14)', () => {
+    expect(noResponder('De acuerdo. Para garantizar que los menores de edad no participen en actividades de trading, ¿podría facilitarnos la siguiente información? 1. Qué edad tiene? 2. En qué tipos de criptomonedas o acciones ha invertido hasta ahora?')).toBe('spam de promoción')
+  })
+  it('«Info» que la IA marcó IGNORAR recibe el cierre de la marca (321, 2026-12-14)', () => {
+    const m = marca('321', 'P5', 'I5', { enlaces: ['wa.me/593963970078'] })
+    const r = filtrar('IGNORAR', m, '', 280, 'Info')
+    expect(r.texto).toContain('wa.me/593963970078')
+    expect(filtrar('IGNORAR', m, '', 280, 'Bueno no creo que sea así').texto).toBe('')
+  })
   it('«No puedo responder a este mensaje como…» es razonamiento de la IA y no sale', () => {
     const m = marca('321', 'P4', 'I4', { enlaces: ['wa.me/593963970078'] })
     const r = filtrar('No puedo responder a este mensaje como Byron Cujano: no tengo datos sobre ese grupo.', m, '', 400, 'hola', true)

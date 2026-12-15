@@ -114,8 +114,8 @@ const RECURSO_FRIO = /\b(aqu[ií] (tienes|te va|va)|te (dejo|paso|comparto|env[i
 // Y su saludo de bienvenida que le ofrece ayuda a la marca («¡Hola! ¿Cómo podemos ayudarte?», Byron Cujano, 2026-11-19): un cliente pide, no ofrece
 // Promoción de servicios propios de otra cuenta (caso 2026-12-09: psicoterapeuta que invita a escribirle TERAPIA). Distingue mayúsculas a propósito: la palabra clave va en mayúsculas.
 const PROMO_AJENA = /\b(escribe|comenta|escribe[sn]?) la (palabra|clave)\s+[«"“']?[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}|\breclam[aá]l[oa] ahora\b|\bescr[ií]b(eme|enos|ime)\s+[A-ZÁÉÍÓÚÑ]{4,}\b|\b(te|les) cuento c[oó]mo trabajo\b|\bdoy (sesiones|clases|asesor[ií]as|consultas) (online|en l[ií]nea|virtuales)/
-// Invitación a un grupo de WhatsApp/Telegram de otra cuenta (caso Byron Cujano 2026-12-10: «grupo privado… mercado bursátil… responde Sí»)
-const GRUPO_AJENO = /\b(he|hemos) creado un (grupo|canal|comunidad)\b[^.?!]{0,60}\b(whatsapp|telegram)\b|\b(grupo|canal|comunidad) (privad[oa]|exclusiv[oa]|vip) (en|de) (whatsapp|telegram)\b|\bmercado burs[aá]til\b/i
+// Invitación a un grupo de WhatsApp/Telegram de otra cuenta (caso Byron Cujano 2026-12-10: «grupo privado… mercado bursátil… responde Sí»; 2026-12-14: la verificación de edad del mismo grupo, «actividades de trading»)
+const GRUPO_AJENO = /\b(he|hemos) creado un (grupo|canal|comunidad)\b[^.?!]{0,60}\b(whatsapp|telegram)\b|\b(grupo|canal|comunidad) (privad[oa]|exclusiv[oa]|vip) (en|de) (whatsapp|telegram)\b|\bmercado burs[aá]til\b|\bactividades de trading\b|\bcriptomonedas? o acciones\b/i
 const AUTO_NEGOCIO =/(gracias por (tu|su) inter[eé]s|(en este momento|ahora mismo|por el momento|por ahora) no (podemos|puedo) (responder|atender|contestar)|(nos pondremos|me pondr[eé]) en contacto contigo|te (responderemos|contestaremos|atenderemos) (a la brevedad|pronto|en breve)|te (env[ií]o|paso|dejo|compartimos|enviamos) nuestr[ao]s (precios|tarifas|cat[aá]logo|men[uú])|(c[oó]mo|en qu[eé]) (te |le )?podemos (ayudar|servir)|gracias por comunicarte con nosotros)/i
 // En un privado, un saludo que trae algo más («Hola en la playa») es alguien que busca algo, no cortesía (caso 321, 2026-11-05)
 // Una risa («jaja», «jsjs», «xd») tampoco es un tema (caso Byron Cujano, 2026-11-15: «Jaja» → 4 frases de venta)
@@ -261,6 +261,7 @@ export function whatsappAjeno(texto: string, m: MarcaRedes): string | null {
 
 // La IA habla de su propio trabajo («Es un DM…», «te paso la respuesta lista para enviar», «no tengo el mensaje original», «puedes
 // contestarle algo así»): no es una respuesta para el cliente y no sale nada (casos Byron Cujano, 2026-12-13). Pasa a una persona.
+const PIDE_INFO = /^(m[aá]s )?(info|informaci[oó]n|precios?|costos?|cu[aá]nto( cuesta| vale)?|detalles?)[\s.!?¿]*$/i
 const META_IA = /(^|[.!?\n]\s*)(es|esto es) un (dm|comentario|mensaje) (privado |directo )?(,|así que|por lo que)|lista para enviar|\b(te paso|aqu[ií] (tienes|va)) la respuesta\b|no tengo el mensaje original|entiendo que quieres una respuesta|\bpuedes (contestarle|responderle|responder) algo as[ií]\b|\bsin mencionar lo de\b/i
 /**
  * Control fijo, sin IA, antes de enviar (regla C y «el agente cumple siempre»). Devuelve el texto listo o '' si no se debe enviar, con
@@ -278,6 +279,13 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
   // [AVISAR]: la persona pidió que la contacten; la respuesta sale y además se avisa a una persona del equipo
   const avisar = /^\[avisar\]/i.test(t)
   t = t.replace(/^\[avisar\]\s*/i, '')
+  // La IA dijo IGNORAR a quien pide información con una sola palabra («Info», «Precio», «Más información», caso 321, 2026-12-14): es un
+  // cliente. Sale la invitación al cierre de la marca; sin cierre, lo atiende una persona.
+  if ((!t || /^ignorar\b/i.test(t)) && PIDE_INFO.test(entrante.trim())) {
+    const wa = m.redes.enlaces[0]
+    return wa ? { texto: `Con gusto. Escríbenos al WhatsApp ${wa} y te enviamos la información.`, quitado: ['IGNORAR de la IA a un pedido de información'], avisar: false }
+      : { texto: pase('Gracias por escribir.'), quitado: ['IGNORAR de la IA a un pedido de información'], avisar: true }
+  }
   if (!t || /^ignorar\b/i.test(t)) return { texto: '', quitado: ['IGNORAR'], avisar: false }
   if (META_IA.test(t)) return { texto: '', quitado: ['razonamiento interno de la IA: la responde una persona'], avisar: true }
   const sinApertura = t.replace(APERTURAS, '')
