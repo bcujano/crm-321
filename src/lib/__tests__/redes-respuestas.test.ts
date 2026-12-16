@@ -495,4 +495,12 @@ describe('revisión 2026-12-13: bots de otras cuentas y razonamiento de la IA qu
     const ok = filtrar('Claro, te cuento cómo funciona. Escríbenos al WhatsApp wa.me/593985663057.', m, '', 600, 'Hola, me interesa', true)
     expect(ok.texto).toMatch(/cómo funciona/)
   })
+  it('el pie automático de una herramienta («Sent with Beacons») no se responde; la IA que narra «el mensaje que me pasas» no sale', () => {
+    expect(noResponder('Sent with Beacons')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Sent via ManyChat')).toBe('mensaje automático de otra cuenta')
+    expect(noResponder('Me lo enviaron desde mi casa, ¿cuánto cuesta?')).toBe(null)
+    const m = marca('Byron', 'P6', 'I6', { enlaces: ['wa.me/593985663057'] })
+    const a = filtrar('El mensaje que me pasas es solo «Sent with Beacons», que es un texto automático. No tengo nada que responder ahí.', m, '', 600, 'Sent with Beacons', true)
+    expect(a.texto).toBe('')
+  })
 })
