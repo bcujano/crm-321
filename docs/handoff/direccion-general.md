@@ -11,6 +11,14 @@
 ---
 
 
+## 2026-12-18 — DECISIÓN DE BYRON: el mercado principal es USA y Canadá (Pareto 80/20)
+
+- **Byron:** «VENDEMOS A USA, CANADÁ. No descartamos Ecuador ni Latinoamérica, pero nuestro mercado principal es USA y Canadá.» Propuso Pareto 20-80.
+- **Reparto:** ≈80 % del esfuerzo (contenido, pauta, textos, precios, pruebas de venta) a USA/Canadá; ≈20 % a Ecuador/LatAm, que se mantiene pero se justifica con resultados.
+- **También aprobó:** pruebas de **pagos reales** (PayPal/PayPhone) y **1 reel por cada límite de 5 h del plan de Claude (≈5 al día)**.
+- **Para todas las sesiones:** lo nuevo se piensa primero para USA/Canadá (inglés, USD, zonas horarias, normas locales; WhatsApp no es el canal principal allá: formulario, SMS, correo, llamada). Todo lo que salga a clientes o Meta sigue esperando el «dale» de Byron.
+- **Pendiente de dirección:** plan 80/20 por marca y producto, revisión de qué de Ecuador se mantiene, y lectura del mercado USA/Canadá (radar USA ya existe, ver memoria `radar-usa-fuente-dura`).
+
 ## 2026-12-12 (13:15) — TRASPASO DE REELS aiuda. INMO para retomar desde otra sesión o cuenta
 
 **Para quien retome (otra sesión, otra cuenta de Claude en la misma PC):** lee esto y `docs/PROMPT-RETOMAR-DIRECCION.md`. No reanudes nada sin el «dale» de Byron.
