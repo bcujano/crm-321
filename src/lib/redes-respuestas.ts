@@ -288,6 +288,8 @@ export function filtrar(crudo: string, m: MarcaRedes, publicacion: string, max: 
   }
   if (!t || /^ignorar\b/i.test(t)) return { texto: '', quitado: ['IGNORAR'], avisar: false }
   if (META_IA.test(t)) return { texto: '', quitado: ['razonamiento interno de la IA: la responde una persona'], avisar: true }
+  // La IA narra que corrige su apertura («Hola no, perdón, arranco distinto: qué tal!», Byron Cujano, 2026-12-19): se quita todo ese preámbulo
+  t = t.replace(/^\s*(¡?\s*hola[!,.]?\s*)?(no[,.]?\s*)?(perd[oó]n[,.]?\s*)?(arranco|empiezo|comienzo) (distinto|diferente)\s*[:,.]?\s*(¡?\s*qu[eé] tal\s*[!?.]*\s*)?/i, '').trim() || t
   const sinApertura = t.replace(APERTURAS, '')
   if (sinApertura !== t && sinApertura.trim()) { quitado.push('apertura con saludo'); t = sinApertura.trim(); t = t.charAt(0).toUpperCase() + t.slice(1) }
   const permitidos = m.redes.enlaces.map((x) => x.toLowerCase())

@@ -31,6 +31,11 @@ describe('marca de cada evento', () => {
 })
 
 describe('control fijo antes de enviar', () => {
+  it('quita la autocorrección narrada de la IA al abrir (Byron Cujano, IG DM 2026-12-19)', () => {
+    const r = filtrar('Hola no, perdón, arranco distinto: qué tal! Me interesa saber cuál de esas 6 estrategias te hace más falta ahorita.', choch, '', 500, 'de las 6 estrategias cual sentís que necesitas más?')
+    expect(r.texto).toBe('Me interesa saber cuál de esas 6 estrategias te hace más falta ahorita.')
+    expect(r.texto).not.toMatch(/arranco/i)
+  })
   it('IGNORAR no se envía', () => {
     expect(filtrar('IGNORAR', choch, '', 280).texto).toBe('')
   })
