@@ -11,6 +11,10 @@
 ---
 
 
+## 2026-12-22 — Plan 80/20 USA y Canadá armado (propuesta)
+
+Vive en `docs/handoff/direccion-plan-usa-canada.md`. Falta el «dale» de Byron en 3 decisiones; nada sale a clientes ni Meta sin él.
+
 ## 2026-12-18 — DECISIÓN DE BYRON: el mercado principal es USA y Canadá (Pareto 80/20)
 
 - **Byron:** «VENDEMOS A USA, CANADÁ. No descartamos Ecuador ni Latinoamérica, pero nuestro mercado principal es USA y Canadá.» Propuso Pareto 20-80.
