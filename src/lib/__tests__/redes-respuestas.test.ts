@@ -509,3 +509,27 @@ describe('revisión 2026-12-13: bots de otras cuentas y razonamiento de la IA qu
     expect(a.texto).toBe('')
   })
 })
+
+describe('revisión 2026-12-21: razonamiento que salió al cliente y flujos de otras cuentas', () => {
+  const m = marca('Byron', 'P9', 'I9', { enlaces: ['wa.me/593985663057'] })
+  it('«como el mensaje de la persona es solo «de una»…» no sale y pasa a una persona', () => {
+    const r = filtrar('Entendido. Como el mensaje de la persona es solo «de una», no hay nada que responder en el fondo, así que una respuesta cálida y corta dentro del chat privado:\n\n¡Perfecto! Cualquier duda, escríbenos al WhatsApp wa.me/593985663057.', m, '', 500, 'de una', true)
+    expect(r).toMatchObject({ texto: '', avisar: true })
+  })
+  it('«No puedo ayudar a responder ese mensaje como si fuera de Byron» no sale (2026-12-15)', () => {
+    const r = filtrar('No puedo ayudar a responder ese mensaje como si fuera de Byron. Lo que describe es una oferta típica de estafa.', m, '', 500, 'responde «Sí»', true)
+    expect(r).toMatchObject({ texto: '', avisar: true })
+  })
+  it('el flujo automático de otra cuenta no se responde (2026-12-19 a 2026-12-21)', () => {
+    for (const t of [
+      'buenas! gracias por seguir la cuenta. \nPor curiosidad, me seguiste porque estas buscando crear/escalar tu negocio de Airbnb o simplemente te gusto el contenido?',
+      'https://youtu.be/3bZ34HLo-9Q\n\n¿De qué hablo hoy? Si esas son tus preguntas, este video es para ti.',
+      'como va?\n\ntengo varios recursos sobre Claude\n\npara pasarte el que mejor te funcione contame, a que te dedicas?',
+      'dependiendo de lo que hagas te paso lo que más te sirva',
+      'te dejo esto que te puede servir',
+    ]) expect(noResponder(t), t).not.toBeNull()
+  })
+  it('lo que sí escribe un cliente se sigue respondiendo', () => {
+    for (const t of ['como va', 'contame, a qué te dedicás?', 'este video es para ti?', 'tienen recursos sobre Claude?', 'te paso la ubicación de mi terreno', 'les dejo esto: https://maps.app.goo.gl/abc es mi terreno, cuánto cuesta construir?']) expect(noResponder(t), t).toBeNull()
+  })
+})
