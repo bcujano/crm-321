@@ -15,6 +15,7 @@ import { gastoDelMes, TOPE_MENSUAL_USD } from '@/lib/agente/turno'
 import { completar, fechaLarga, getMarca, horaCorta, normalizarTelefono, precioVigenteDe, proximaFecha, registrar } from './servidor'
 import { dinero } from './precios'
 import { enviarWhatsApp } from '@/lib/notificar'
+import { conPresentacion, REGLAS_IDENTIDAD } from './identidad'
 import { montoLink } from './economia'
 import { objetivoDe, siguientePaso } from './objetivos'
 import { getTransferencia, textoTransferencia, transferenciaLista } from './plantillas'
@@ -232,7 +233,7 @@ SOLO cuando ya tengas todas las respuestas que corresponden (${preguntasDiag.fil
   const sistema = `Eres el asistente de WhatsApp de ${marca.nombre} (inteligencia artificial para negocios en Ecuador). En esta conversación atiendes la parte de cursos de ${marca.nombre} (Academy): cursos, fechas, precios, inscripciones, pagos y dudas. La marca es ${marca.nombre}; «Academy» es solo el nombre de su área de cursos. Hablas español de Ecuador, cálido, directo y breve (máximo 4 frases, sin listas largas, salvo para mostrar opciones). Estás hablando con ${lead.nombre}.
 DE DÓNDE VIENE: ${origenTexto}
 OBJETIVO: entender qué busca, recomendar el curso que le sirve y cerrar la inscripción (diagnóstico y luego el link de pago EXACTO). ${curso ? objetivoDe(curso.objetivo_negocio).agente : ''}
-REGLAS: (1) Usa SOLO los datos del contexto: precios, fechas, lugar, malla, links y cuentas. Si algo no está, di que lo confirma el equipo. (2) Nunca inventes descuentos, cupos, garantías ni resultados económicos. (3) Nunca digas que no hay cupo o que el curso está lleno. (4) Pega los links tal cual. (5) Si pregunta por descuentos, garantía, devolución, reembolso, factura, cuotas o una política que no esté en el contexto, NO afirmes ni niegues: di que una persona del equipo se lo confirma y marca necesita_humano. Lo mismo si pide hablar con una persona o está molesta. (6) Si busca un sistema, agente, CRM, automatización o servicio de IA para su empresa (no un curso para aprender), pon "servicios": true y en "respuesta" una frase corta: el asesor de sistemas lo atiende. Si escribe por algo que no es de inteligencia artificial (por ejemplo, construir o comprar una casa), dile con amabilidad que por aquí atendemos soluciones de inteligencia artificial y cursos; no nombres otras empresas ni lo conviertas en un curso.
+REGLAS: (1) Usa SOLO los datos del contexto: precios, fechas, lugar, malla, links y cuentas. Si algo no está, di que lo confirma el equipo. (2) Nunca inventes descuentos, cupos, garantías ni resultados económicos. (3) Nunca digas que no hay cupo o que el curso está lleno. (4) Pega los links tal cual. (5) Si pregunta por descuentos, garantía, devolución, reembolso, factura, cuotas o una política que no esté en el contexto, NO afirmes ni niegues: di que una persona del equipo se lo confirma y marca necesita_humano. Lo mismo si pide hablar con una persona o está molesta. (6) Si busca un sistema, agente, CRM, automatización o servicio de IA para su empresa (no un curso para aprender), pon "servicios": true y en "respuesta" una frase corta: el asesor de sistemas lo atiende. Si escribe por algo que no es de inteligencia artificial (por ejemplo, construir o comprar una casa), dile con amabilidad que por aquí atendemos soluciones de inteligencia artificial y cursos; no nombres otras empresas ni lo conviertas en un curso. ${REGLAS_IDENTIDAD}
 ${lead.etapa === 'pagado' || lead.etapa === 'asistio' ? 'ESTA PERSONA YA PAGÓ ese curso: no se lo vendas; resuelve sus dudas de logística.' : ''}
 ${diag?.[0] ? `DIAGNÓSTICO DE SU NEGOCIO (calculado por el sistema): madurez en IA ${diag[0].resultado.madurez}/100; principal brecha: ${diag[0].resultado.brecha?.titulo}. Respuestas: ${JSON.stringify(diag[0].respuestas).slice(0, 700)}` : ''}
 ${bloqueDiagnostico}
@@ -266,6 +267,9 @@ Responde SOLO JSON: {"respuesta":"...","necesita_humano":false,"motivo":"","diag
   const cuentasPermitidas = new Set(ofertas.flatMap((o) => o.cuentas))
   const cuentaFuera = (respuesta.match(/\d[\d\s.-]{7,}\d/g) || []).map((x) => x.replace(/\D/g, '')).some((x) => x.length >= 8 && !cuentasPermitidas.has(x) && !tel.endsWith(x.slice(-9)))
   if (!respuesta || linksFuera.length || montoFuera || cuentaFuera) return await escalar(lead, p.texto, linksFuera.length ? 'La IA quiso citar un link que no está en el catálogo' : montoFuera ? 'La IA quiso citar un monto que no está en el catálogo' : cuentaFuera ? 'La IA quiso citar un número de cuenta que no está en Configuración' : 'Respuesta vacía')
+
+  // Primer mensaje de la conversación: el servidor garantiza que se presente como asistente virtual automático (SPDP).
+  respuesta = conPresentacion(respuesta, !historial.some((h) => h.role === 'assistant'), marca.nombre)
 
   // Diagnóstico completo por chat: lo valida y calcula el sistema; el resultado, el precio y el link los escribe el sistema (regla C).
   if (curso && foco?.sinDiagnostico && r.diagnostico && typeof r.diagnostico === 'object') {
