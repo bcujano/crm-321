@@ -5,6 +5,19 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## Para dirección · 2026-12-25 (~20:30 Ecuador) · CRM sin base de datos (revisión de redes)
+
+- **Qué pasa:** Supabase pausó todos los proyectos de la organización «Byron Cujano» por falta de pago (correo del 25-dic, 04:43 Ecuador;
+  factura XNXFDK-00024, con nota de crédito: el saldo vigente se ve en el panel). La base `ouvbfijqyzhqnbsddbxr` no resuelve en DNS.
+- **Efecto visto en n8n:** redes (500 en `/api/meta/responder`) y «Seguimiento Automatico 321 V6.1» fallan. No se registran mensajes a
+  «iAgente 321 INMO V2» ni al router de Academy desde las 04:43.
+- **Redes:** 14 eventos de Meta sin procesar (13:16–14:34 Ecuador), ninguno de un cliente esperando respuesta.
+- **Aparte:** «Montes Tech · Agente de WhatsApp» falla por OpenAI sin crédito (ejecución 560163, un audio de un lead sin contestar).
+- **Necesita de Byron:** pagar (https://supabase.com/dashboard/org/fdhlmnhcbdbnwqndncri/billing#invoices) y despausar los proyectos a
+  mano; no vuelven solos ni regresan solos al plan de pago. **Recomendación:** hacerlo ya.
+- **Después de despausar:** correr `npx tsx scripts/redes/revision.mts 48` y comprobar `GET /api/meta/responder?diagnostico=1`.
+- Enviado por mensaje a DIRECTOR EJECUTIVO. No se pudo registrar en Dirección → Decisiones (usa esa base).
+
 ## 2026-12-05 · Motor de Contenido IA (n8n `Kl0fYMqT2vCYB8Kv`) REACTIVADO (orden de Byron: «plan y APIs ready… 1, 2, 3 sí»)
 Dirección lo había apagado el 26-nov (sin saldo). Vuelve a llamar cada 10 min a `postpro.321archlab.com/api/motor/procesar` (la nube). Ojo: con `FABRICAS_SOLO_PLAN`,
 sin `ESTUDIO_CLAUDE_TOKEN` en Railway la nube no toma piezas (esperan sin error). El estudio de la PC trabaja aparte, sin n8n.
