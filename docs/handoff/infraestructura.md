@@ -5,6 +5,21 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## Para dirección · 2026-12-26 (~20:15 Ecuador) · TODO lo de Vercel está apagado por falta de pago (revisión de redes)
+
+- **Qué pasa:** `crm.321archlab.com`, `321archlab.com`, `www.321archlab.com` y `academy.321archlab.com` responden **402 `DEPLOYMENT_DISABLED`**
+  (comprobado 20:11 Ecuador; a las 19:35 el CRM todavía respondía 500). Correo de Vercel: cobro de **$66,63** rechazado (22, 23 y 24-dic).
+- **Además sigue lo de ayer:** Supabase pausado (`ouvbfijqyzhqnbsddbxr` no resuelve en DNS).
+- **Efecto:** CRM, sitio, landings y Academy fuera de línea; el agente de redes no responde. Si hay anuncios encendidos que lleven a esas
+  páginas, la gente ve un error (no se revisaron los anuncios).
+- **Redes:** 7 eventos nuevos desde el informe de ayer (21 en total sin procesar desde el 25 13:16). 5 son envíos propios de Byron, 1 es
+  promoción ajena (useviralis, no requiere respuesta) y **1 es una persona sin contestar**: `@edkakuro` comentó «Airbnb» en
+  @tresdosuno.inmo el 26-dic 09:42 (debió recibir respuesta y mensaje directo con el WhatsApp de 321).
+- **Necesita de Byron:** pagar Vercel (vercel.com → equipo «bcujano's projects» → Billing) y Supabase
+  (https://supabase.com/dashboard/org/fdhlmnhcbdbnwqndncri/billing#invoices) y despausar los proyectos a mano.
+  **Recomendación:** hoy mismo, Vercel primero.
+- **Después:** `npx tsx scripts/redes/revision.mts 72` y `GET /api/meta/responder?diagnostico=1`.
+
 ## Para dirección · 2026-12-25 (~20:30 Ecuador) · CRM sin base de datos (revisión de redes)
 
 - **Qué pasa:** Supabase pausó todos los proyectos de la organización «Byron Cujano» por falta de pago (correo del 25-dic, 04:43 Ecuador;
