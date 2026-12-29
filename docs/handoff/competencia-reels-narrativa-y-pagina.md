@@ -151,3 +151,25 @@ Lo que ya sirve hoy: precio en dólares, PayPal con tarjeta de cualquier país, 
 **Costo de IA por reel (estimación de `src/lib/costo-reel.ts`, 35 s, Sonnet):** cerca de US$ 0,33. El costo que manda es el tiempo de trabajo, **sin medir todavía**.
 
 **Referencia EE. UU. (búsqueda del 2026-12-29, blogs de proveedores, verificar antes de usar):** herramientas de IA para hacerlo uno mismo, aprox. $2 a $20 por video ([Reel Estate](https://www.capterra.com/p/10042714/Reel-Estate/), [AutoReel](https://www.autoreelapp.com/blog/cost-of-using-an-ai-real-estate-video-editor-autoreel-pricing-breakdown-roi-guide)). Tarifa de editor humano por reel: sin fuente fiable.
+
+## 9. Mediciones reales y propuesta de precios Ecuador / EE. UU. (2026-12-29, SIN aprobar ni aplicar)
+
+**Orden de Byron:** arranque $25, reel suelto $10, conservar los planes y sumarles valor, precios distintos para Ecuador y EE. UU. según dónde esté el visitante, con márgenes detallados.
+
+**Mediciones (sesión Contenido, muestra de 2 reels, `publicaciones_programadas.generacion.uso_claude`):** Opus 5.5: R-JMW7 37,6 min y US$ 9,60 (reel de 75,6 s); R-3XJH 45,1 min y US$ 8,55. Promedio US$ 9,07 (equivalente del plan Max: hoy no sale dinero; por API sí). Sonnet: US$ 0,21, calidad mala, no sirve. Tiempo de persona, voz y render: sin medir. La estimación de `costo-reel.ts` (US$ 0,33) queda muy por debajo.
+
+**Margen = precio − 6 % de cobro (el que usan las cotizaciones) − US$ 9,07 por reel. Antes de tu tiempo.**
+
+| Producto | EC (+IVA) | margen EC por API | EE. UU. | margen EE. UU. por API |
+|---|---|---|---|---|
+| Kit | $25 | $23,50 (94 %) | $39 | $36,66 (94 %) |
+| Reel suelto | $10 | $0,33 (3 %) | $19 | $8,79 (46 %) |
+| Pack 5 | $45 | −$3,05 (−7 %) | $85 | $34,55 (41 %) |
+| Plan 10/mes | $85 | −$10,80 (−13 %) | $159 | $58,76 (37 %) |
+
+Con el plan Max (costo fijo) el margen en los cuatro es el 94 % antes de tu tiempo, pero la capacidad es limitada: unos 41 min de máquina por reel.
+Los precios de EE. UU. son criterio propio (cerca del doble), no salen de una tarifa de mercado: no se encontró una fiable. Estilo propio: sin decidir.
+
+**Valor agregado (solo lo que ya existe):** pack: texto para publicar, 30 ideas y 1 ronda de correcciones. Plan: lo del pack, calendario de ideas del mes, entrega semanal y el Kit incluido.
+
+**Precio por país (por construir):** país que manda Vercel (`x-vercel-ip-country`), segunda columna de precio en el catálogo (migración) y el servidor cobra según el país. Con VPN se puede ver el precio de otro país.
