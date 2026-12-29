@@ -4,6 +4,7 @@ import type { MetadataRoute } from 'next'
 import { headers } from 'next/headers'
 import { appUrl, proyectosUrl } from '@/lib/empresa'
 import { leerCatalogo, leerPagina, slugPagina } from '@/lib/pagina/servidor'
+import { HUB } from '@/lib/hub/lineas'
 import { rutaProducto } from '@/lib/pagina/producto'
 
 export const dynamic = 'force-dynamic'
@@ -12,6 +13,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const host = (await headers()).get('host') || ''
   if (host.startsWith('academy.')) return []
   const ahora = new Date()
+  // Dominio de la portada personal: solo sus propias páginas (portada es/en y la página personal), nunca las del CRM.
+  if (host.replace(/^www\./, '') === HUB.dominio) {
+    if (process.env.HUB_INDEXAR !== '1') return []
+    const u = `https://${HUB.dominio}`
+    return [
+      { url: u, lastModified: ahora, changeFrequency: 'weekly', priority: 1, alternates: { languages: { es: u, en: `${u}?lang=en` } } },
+      { url: `${u}/byron`, lastModified: ahora, changeFrequency: 'weekly', priority: 0.9, alternates: { languages: { es: `${u}/byron`, en: `${u}/byron?lang=en` } } },
+    ]
+  }
   // La landing de cargotectura y su informe de costos son públicos siempre.
   const cargotectura: MetadataRoute.Sitemap = [
     { url: proyectosUrl(), lastModified: ahora, changeFrequency: 'weekly', priority: 1 },
