@@ -54,6 +54,9 @@ export async function GET() {
   const usd = (n: number) => '$' + (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ','))
   const pack = precios.REELS_PACK_PROPIEDAD, plan = precios[PLAN_REELS]
   const paypalOk = paypalConfigurado()
+  // Comparación con un reel hecho a pedido (pack ÷ 5): la frase sale de los precios reales; si no se sostiene, no aparece.
+  const unReel = pack ? pack / 5 : 0
+  const frente = !unReel ? '' : precio < unReel ? 'menos que un solo reel hecho a pedido' : precio <= unReel * 1.15 ? 'casi lo mismo que un solo reel hecho a pedido' : ''
   const PROD: Record<string, unknown> = {}
   for (const c of CODIGOS) if (precios[c]) PROD[c] = { nombre: LADO[c].nombre, precio: precios[c], servicio: c !== KIT_REELS, recurrente: c === PLAN_REELS, campos: c !== KIT_REELS ? PRODUCTOS[c]?.campos || [] : [], plazo: c !== KIT_REELS ? PRODUCTOS[c]?.plazo_es || '' : '' }
   const escalera = CODIGOS.filter((c) => precios[c]).map((c) => `<article class="tier${c === KIT_REELS ? ' hoy' : ''}"><span class="mono">${LADO[c].tag}</span><h3>${LADO[c].nombre}</h3><p class="para">${LADO[c].para}</p><div class="pr"><b>$${precios[c]}</b><span>+ IVA · ${LADO[c].unidad}</span></div><ul>${LADO[c].lista.map((x) => `<li>${x}</li>`).join('')}</ul><button class="pill${c === KIT_REELS ? '' : ' out'}" data-comprar="${c}">Lo quiero</button></article>`).join('')
@@ -70,7 +73,7 @@ export async function GET() {
 <title>La fábrica de reels para inmobiliarias · desde $${precio} · aiuda. INMO</title>
 <meta name="description" content="Reels animados para vender propiedades, con voz, música, subtítulos y cifras con su fuente. Hazlos tú desde $${precio} (pago único), te los hacemos o monta tu fábrica completa. Pagas en dólares, desde Ecuador, Estados Unidos o Canadá.">
 <link rel="canonical" href="https://crm.321archlab.com/reels-inmobiliarios">
-<meta property="og:title" content="La fábrica de reels para inmobiliarias · aiuda. INMO"><meta property="og:description" content="Un reel animado con cifras verdaderas por menos de lo que cuesta un solo reel hecho a pedido. Hazlos tú, te los hacemos o monta tu fábrica.">
+<meta property="og:title" content="La fábrica de reels para inmobiliarias · aiuda. INMO"><meta property="og:description" content="Reels animados con cifras verdaderas. Tu fábrica por $${precio}, pago único. Hazlos tú, te los hacemos o monta tu fábrica completa.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -218,7 +221,7 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 <p class="nota mono">Reels reales de nuestra fábrica, publicados en nuestras cuentas.</p></div></div>
 
 <section id="cuenta"><div class="wrap">
-<div class="head"><span class="mono">La cuenta que nadie te hace</span><h2>Un reel cuesta ${pack ? usd(pack / 5) : 'dinero'}.<br><em>La fábrica cuesta lo mismo, una sola vez.</em></h2>
+<div class="head"><span class="mono">La cuenta que nadie te hace</span><h2>${unReel ? `Un reel a pedido cuesta ${usd(unReel)}.` : 'Publicar cuesta.'}<br><em>La fábrica cuesta ${usd(precio)}, una sola vez.</em></h2>
 <p>Hagamos la cuenta con nuestros propios precios, sin adornos. Lo que cuesta un reel hecho a pedido, y lo que cuesta cada reel cuando tienes la fábrica.</p></div>
 <div class="cmp">
 ${pack ? `<div class="cm"><span class="mono">Hecho a pedido · pack</span><b>${usd(pack / 5)}</b><p>por reel. Diez reels son <b>${usd((pack / 5) * 10)}</b>. Cada reel nuevo, otro pago.</p></div>` : ''}
@@ -348,7 +351,7 @@ ${plan ? `<div class="cm"><span class="mono">Plan mensual</span><b>${usd(plan / 
 <div class="big"><sup>$</sup>${precio}</div><p class="iva">+ IVA · pago único · entrega al instante</p>
 <div class="incl"><span>4 estilos y la guía del tuyo</span><span>Voz natural de Gemini</span><span>Música y efectos con los cortes</span><span>Subtítulos sincronizados</span><span>Armador o carpeta para tu agente</span><span>30 ideas con su gancho</span><span>Lista de revisión</span><span>Licencia a tu nombre</span><span>Garantía de 7 días</span></div>
 <div class="acc"><button class="pill lg" data-comprar="KIT_REELS_INMO">Quiero mi fábrica · ${usd(precio)}</button></div>
-<p class="costo">Cada semana sin publicar con datos verdaderos es una semana en que otro corredor se queda con la conversación. ${usd(precio)} es menos que un solo reel hecho a pedido.</p>
+<p class="costo">Cada semana sin publicar con datos verdaderos es una semana en que otro corredor se queda con la conversación.${frente ? ` ${usd(precio)} es ${frente}.` : ''}</p>
 <p class="garantia">Pagas con tarjeta (PayPhone), por transferencia bancaria${paypalOk ? ' o en dólares con PayPal' : ''}. Apenas se confirma, eliges tu versión y descargas el ZIP aquí mismo. El cobro es a nombre de Tresdosuno Soluciones Inmobiliarias SAS.</p>
 </div></section>
 
@@ -458,7 +461,7 @@ function pantallaForma(error){
   [].forEach.call(caja.querySelectorAll('[data-f]'),function(bt){bt.onclick=function(){crear(bt.dataset.f)}})}
 function crear(f){
   caja.innerHTML=cab(pr().servicio?3:2,'Preparando tu pago…')+'<p class="mut"><span class="spin"></span>Un momento.</p>';
-  api('comprar',{pase:est.pase,codigo:est.cod,forma:f,detalle:est.det}).then(function(j){
+  api('comprar',{pase:est.pase,codigo:est.cod,forma:f,detalle:est.det,origen:'reels'}).then(function(j){
     est.compra=j.compra;est.monto=j.monto;est.forma=f;est.tr=j.transferencia||null;est.link=j.url||'';guardar();
     f==='payphone'?pantallaPayphone():f==='paypal'?pantallaPaypal():pantallaTransferencia()}).catch(function(x){pantallaForma(x.message)})}
 

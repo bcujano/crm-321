@@ -71,7 +71,8 @@ export async function revisarPedido(v: VisitantePase, codigo: string, detalle: R
   return { item, ...p }
 }
 
-export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo: Record<string, unknown>, forma: Forma) {
+/** `desdeReels`: la compra se hizo en /reels-inmobiliarios y PayPal devuelve allá; si no, a la página personal. */
+export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo: Record<string, unknown>, forma: Forma, desdeReels = false) {
   if (!formasDisponibles().includes(forma)) throw new Error('Esa forma de pago no está disponible.')
   // El plan mensual de reels se cobra solo cada mes: únicamente con la suscripción de PayPal.
   if (codigo === PLAN_REELS && forma !== 'paypal') throw new Error('El plan mensual se paga con PayPal: se cobra solo cada mes y lo cancelas cuando quieras.')
@@ -86,8 +87,7 @@ export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo
   const { data: compra, error } = await db().from('pagina_compras').insert({ visitante_id: v.id, codigo, detalle, monto, forma, referencia }).select('*').single()
   if (error || !compra) throw new Error('No se pudo registrar la compra.')
 
-  const esReels = ['KIT_REELS_INMO', 'REELS_PACK_PROPIEDAD', 'ESTILO_PROPIO'].includes(codigo)
-  const volver = esReels ? `${landingsUrl()}/reels-inmobiliarios?pago=cancelado` : `${landingsUrl()}/${v.pagina_slug}?compra=${compra.id}`
+  const volver = desdeReels ? `${landingsUrl()}/reels-inmobiliarios?pago=cancelado` : `${landingsUrl()}/${v.pagina_slug}?compra=${compra.id}`
   if (forma === 'payphone') {
     const link = await crearLinkPago({ referencia, precio: monto, ivaPct: Number(pagina?.ajustes.iva_pct) || 0, descripcion, adicional: `pagina:${v.pagina_slug}` })
     await db().from('pagina_compras').update({ link }).eq('id', compra.id)
@@ -99,7 +99,7 @@ export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo
     return { compra: compra.id, monto, url: sus.aprobar }
   }
   if (forma === 'paypal') {
-    const o = await crearOrdenPaypal({ referencia, monto, descripcion, retorno: `${landingsUrl()}/api/publico/pagina/paypal?compra=${compra.id}`, cancelar: volver })
+    const o = await crearOrdenPaypal({ referencia, monto, descripcion, retorno: `${landingsUrl()}/api/publico/pagina/paypal?compra=${compra.id}${desdeReels ? '&v=reels' : ''}`, cancelar: volver })
     await db().from('pagina_compras').update({ link: o.aprobar, pasarela_id: o.id }).eq('id', compra.id)
     return { compra: compra.id, monto, url: o.aprobar }
   }

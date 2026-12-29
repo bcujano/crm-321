@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       const r = await revisarPedido(v, codigo, detalle)
       return NextResponse.json({ precio: r.precio, resumen: r.resumen })
     }
-    return NextResponse.json(await crearCompra(v, codigo, detalle, forma))
+    return NextResponse.json(await crearCompra(v, codigo, detalle, forma, b.origen === 'reels'))
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : 'No se pudo iniciar la compra.' }, { status: 400 })
   }
