@@ -5,6 +5,19 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## Para dirección · 2026-12-28 (~20:20 Ecuador) · Vercel volvió; Supabase SIGUE pausado (revisión de redes)
+
+- **Vercel: resuelto.** Recibo de Vercel a las 18:25 Ecuador. Responden 200 el inicio de sesión del CRM, Academy y `/cargotectura`.
+  La portada `www.321archlab.com` da 404 «Sitio en preparación» (probable efecto de no tener base; comprobar al despausar).
+- **Supabase: sigue caído.** `ouvbfijqyzhqnbsddbxr.supabase.co` no existe en DNS (probado con 8.8.8.8). El CRM abre, pero sin datos:
+  `/api/meta/responder` dio 500 a n8n a las 18:46.
+- **Redes:** el agente no procesa nada desde el 25-dic. 18 eventos nuevos desde el informe del 26 (39 en total), todos DM de la cuenta de Byron
+  Cujano: 13 envíos propios, 3 mensajes automáticos de otras cuentas y 2 saludos navideños de una misma persona a quien Byron había escrito.
+  **Ningún cliente nuevo esperando.** Sigue sin atender `@edkakuro` (321, comentó «Airbnb» el 26-dic).
+- **Necesita de Byron:** pagar Supabase (factura XNXFDK-00024; el correo del 25-dic la muestra en $20,62, confirmar el saldo en el panel:
+  https://supabase.com/dashboard/org/fdhlmnhcbdbnwqndncri/billing#invoices) y despausar los proyectos a mano. **Recomendación:** hoy.
+- **Después:** `npx tsx scripts/redes/revision.mts 168`, `GET /api/meta/responder?diagnostico=1` y abrir la portada del sitio.
+
 ## Para dirección · 2026-12-26 (~20:15 Ecuador) · TODO lo de Vercel está apagado por falta de pago (revisión de redes)
 
 - **Qué pasa:** `crm.321archlab.com`, `321archlab.com`, `www.321archlab.com` y `academy.321archlab.com` responden **402 `DEPLOYMENT_DISABLED`**
