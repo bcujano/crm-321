@@ -5,6 +5,14 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-12-29 — Base PROVISIONAL en uso (Supabase original sigue pausado por impago) — Dirección
+
+**Qué pasa:** producción (Vercel) apunta a un proyecto de Supabase NUEVO y casi vacío. La base original (leads, historial, usuarios, páginas) sigue pausada; no hay copia completa en ninguna PC.
+**Cómo volver al original:** al pagar y despausar, Byron (o dirección) restaura en Vercel (Production) las 3 variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` con los valores originales (respaldo local en la carpeta de respaldos de Documentos de la PC de Byron, subcarpeta del 2026-12-29), y fuerza un despliegue cambiando `public/.reconstruccion` (el «Ignored Build Step» cancela las recompilaciones sin cambios de app).
+**Qué trae la provisional:** esquema reconstruido desde `sql/` (`sql/080` omitido; `meta_referrals` y columnas de `scheduled_follow_ups`/`properties` parchadas a mano), planes, catálogos por defecto, empresa 321 y la demo sembrada.
+**Qué NO trae:** leads, conversaciones, pagos, usuarios, la página personal de Byron (`/byroncujano/...` da 404), cotizaciones, citas. n8n, postpro y el agente de redes siguen apuntando a la base original: no funcionan hasta restaurar.
+**Ojo:** otro proyecto de Byron («Andra's Project») recibió por error 8 migraciones (tablas `agents`, `obras*`, `reservas`, etc.); revisar y limpiar.
+
 ## Para dirección · 2026-12-28 (~20:20 Ecuador) · Vercel volvió; Supabase SIGUE pausado (revisión de redes)
 
 - **Vercel: resuelto.** Recibo de Vercel a las 18:25 Ecuador. Responden 200 el inicio de sesión del CRM, Academy y `/cargotectura`.
