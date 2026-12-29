@@ -15,8 +15,10 @@ export async function GET(request: NextRequest) {
     const r = await confirmarPlanReels(id).catch(() => 'pendiente' as const)
     return NextResponse.redirect(`${landingsUrl()}/reels-inmobiliarios?pago=${r === 'ok' ? 'listo' : 'pendiente'}`)
   }
-  const { data: c } = await getServiceClient().from('pagina_compras').select('id, pagina_visitantes(pagina_slug)').eq('id', id).maybeSingle()
+  const { data: c } = await getServiceClient().from('pagina_compras').select('id, codigo, pagina_visitantes(pagina_slug)').eq('id', id).maybeSingle()
   const slug = (c?.pagina_visitantes as { pagina_slug?: string } | null)?.pagina_slug || ''
   await capturarPaypal(id).catch((e) => console.error('[pagina] paypal', e))
+  // Las compras de reels (kit, pack, estilo) vuelven a su propia página, no a la personal.
+  if (['KIT_REELS_INMO', 'REELS_PACK_PROPIEDAD', 'ESTILO_PROPIO'].includes(String(c?.codigo || ''))) return NextResponse.redirect(`${landingsUrl()}/reels-inmobiliarios?pago=listo`)
   return NextResponse.redirect(`${landingsUrl()}/${slug}?compra=${id}`)
 }

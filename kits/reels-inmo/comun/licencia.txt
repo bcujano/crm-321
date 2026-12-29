@@ -11,5 +11,6 @@ Vendido por AiUDA.
 5. La voz natural la genera Gemini con tu propia llave de Google. Sin llave, la carpeta Estudio cae a la voz gratis de Microsoft Edge (menos natural); si ese servicio cambia o deja de funcionar, usa tu llave de Google.
 6. El kit se entrega tal como está. No garantiza vistas, ventas ni resultados en redes sociales.
 7. La versión que elegiste al recibir el kit es definitiva: cada compra da una sola versión.
+8. Garantía de instalación: si en los 7 días siguientes a tu compra no logras que el kit funcione en tu equipo y no lo resolvemos contigo, te devolvemos lo que pagaste. Escríbenos con tu referencia de compra.
 
 Soporte y la fábrica completa de reels: {{CONTACTO}}

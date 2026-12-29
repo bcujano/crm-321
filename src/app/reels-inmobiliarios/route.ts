@@ -26,9 +26,9 @@ async function preciosCatalogo(): Promise<Record<string, number>> {
   return out
 }
 const LADO = {
-  [KIT_REELS]: { tag: 'Tu fábrica en tu equipo', nombre: 'Kit · tu propia fábrica de reels', para: 'Fabricas tus reels virales animados con tu Claude y tu voz de Gemini: propiedades, planos, inversión y consejos.', lista: ['El armador en tu navegador conectado a tu plan de Claude, o la carpeta para tu agente de IA', '4 estilos animados y la guía para crear el tuyo', 'Voz natural, música, efectos y subtítulos sincronizados', 'Entrega al instante · sin mensualidades'], unidad: 'pago único' },
-  REELS_PACK_PROPIEDAD: { tag: 'Te los hacemos', nombre: 'Pack de 5 reels virales animados', para: 'Nos cuentas qué quieres vender o explicar; recibes 5 reels animados listos para publicar.', lista: ['5 reels verticales con voz, música y subtítulos', 'Guion con gancho y solo tus datos, sin cifras inventadas', 'De tus propiedades, de tu mercado o de lo que tus clientes preguntan', 'Entrega en 7 días hábiles'], unidad: 'por pack' },
-  REELS_PLAN_10: { tag: 'Cada mes', nombre: 'Plan mensual · 10 reels virales', para: 'Tu inmobiliaria siempre en movimiento: 10 reels animados al mes con tu marca.', lista: ['10 reels al mes, entregados en tandas', 'Tu marca, tus colores y tu voz', 'Se cobra solo cada mes con PayPal; lo cancelas cuando quieras', 'Primera tanda en 7 días hábiles'], unidad: 'por mes' },
+  [KIT_REELS]: { tag: 'Tu fábrica en tu equipo', nombre: 'Kit · tu propia fábrica de reels', para: 'Fabricas tus reels animados con tu Claude y tu voz de Gemini: propiedades, planos, inversión y consejos.', lista: ['El armador en tu navegador conectado a tu plan de Claude, o la carpeta para tu agente de IA', '4 estilos animados y la guía para crear el tuyo', 'Voz natural, música, efectos y subtítulos sincronizados', 'Bonos: 30 ideas de reel con su gancho y lista de revisión', 'Garantía de instalación de 7 días · entrega al instante · sin mensualidades'], unidad: 'pago único' },
+  REELS_PACK_PROPIEDAD: { tag: 'Te los hacemos', nombre: 'Pack de 5 reels animados', para: 'Nos cuentas qué quieres vender o explicar; recibes 5 reels animados listos para publicar.', lista: ['5 reels verticales con voz, música y subtítulos', 'Guion con gancho y solo tus datos, sin cifras inventadas', 'De tus propiedades, de tu mercado o de lo que tus clientes preguntan', 'Entrega en 7 días hábiles'], unidad: 'por pack' },
+  REELS_PLAN_10: { tag: 'Cada mes', nombre: 'Plan mensual · 10 reels', para: 'Tu inmobiliaria siempre en movimiento: 10 reels animados al mes con tu marca.', lista: ['10 reels al mes, entregados en tandas', 'Tu marca, tus colores y tu voz', 'Se cobra solo cada mes con PayPal; lo cancelas cuando quieras', 'Primera tanda en 7 días hábiles'], unidad: 'por mes' },
   ESTILO_PROPIO: { tag: 'Tu sello', nombre: 'Tu propio estilo de reels', para: 'Nos dices qué reel te gusta y creamos un estilo tuyo, sin copiar a nadie.', lista: ['Un estilo propio con su guía, listo para el kit', 'Un reel de muestra de tu propiedad en ese estilo', 'Tomamos su esencia, no sus dibujos ni su marca', 'Entrega en 7 días hábiles'], unidad: 'por estilo' },
 } as const
 
@@ -51,6 +51,9 @@ export async function GET() {
   const precios = await preciosCatalogo()
   const precio = precios[KIT_REELS]
   const wa = whatsappRedes()
+  const usd = (n: number) => '$' + (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ','))
+  const pack = precios.REELS_PACK_PROPIEDAD, plan = precios[PLAN_REELS]
+  const paypalOk = paypalConfigurado()
   const PROD: Record<string, unknown> = {}
   for (const c of CODIGOS) if (precios[c]) PROD[c] = { nombre: LADO[c].nombre, precio: precios[c], servicio: c !== KIT_REELS, recurrente: c === PLAN_REELS, campos: c !== KIT_REELS ? PRODUCTOS[c]?.campos || [] : [], plazo: c !== KIT_REELS ? PRODUCTOS[c]?.plazo_es || '' : '' }
   const escalera = CODIGOS.filter((c) => precios[c]).map((c) => `<article class="tier${c === KIT_REELS ? ' hoy' : ''}"><span class="mono">${LADO[c].tag}</span><h3>${LADO[c].nombre}</h3><p class="para">${LADO[c].para}</p><div class="pr"><b>$${precios[c]}</b><span>+ IVA · ${LADO[c].unidad}</span></div><ul>${LADO[c].lista.map((x) => `<li>${x}</li>`).join('')}</ul><button class="pill${c === KIT_REELS ? '' : ' out'}" data-comprar="${c}">Lo quiero</button></article>`).join('')
@@ -64,10 +67,10 @@ export async function GET() {
     `<figure class="kc"><video muted loop playsinline preload="none" poster="/kit-reels-321/${c.f}.jpg" data-src="/kit-reels-321/${c.f}.mp4"></video><figcaption><b>${c.t}</b><span>${c.s}</span></figcaption></figure>`
 
   const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La fábrica de reels virales animados para inmobiliarias · aiuda. INMO</title>
-<meta name="description" content="Fábrica de reels virales animados para inmobiliarias: propiedades, planos, inversión y mercado, con voz natural, música y subtítulos. Hazlos tú desde $${precio}, te los hacemos o monta tu fábrica completa.">
+<title>La fábrica de reels para inmobiliarias · desde $${precio} · aiuda. INMO</title>
+<meta name="description" content="Reels animados para vender propiedades, con voz, música, subtítulos y cifras con su fuente. Hazlos tú desde $${precio} (pago único), te los hacemos o monta tu fábrica completa. Pagas en dólares, desde Ecuador, Estados Unidos o Canadá.">
 <link rel="canonical" href="https://crm.321archlab.com/reels-inmobiliarios">
-<meta property="og:title" content="La fábrica de reels virales animados para inmobiliarias · aiuda. INMO"><meta property="og:description" content="Reels animados con voz, música y subtítulos para vender más: hazlos tú, te los hacemos o monta tu fábrica.">
+<meta property="og:title" content="La fábrica de reels para inmobiliarias · aiuda. INMO"><meta property="og:description" content="Un reel animado con cifras verdaderas por menos de lo que cuesta un solo reel hecho a pedido. Hazlos tú, te los hacemos o monta tu fábrica.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -178,38 +181,114 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 .eleg button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}.eleg b{display:block;font-size:16px;margin-bottom:3px}.eleg em{font-style:normal;color:var(--mut)}
 .paso-n{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--oroTxt);text-transform:uppercase;margin-bottom:8px}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .7s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes g{to{transform:rotate(360deg)}}
+.hero p.sub b{color:var(--ink)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:50px}
+.cm{border:1.5px solid var(--line);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:8px}.cm>b{font-size:56px;letter-spacing:-.05em;line-height:1;font-weight:800}.cm p{color:var(--mut);font-size:14.5px;line-height:1.5}.cm p b{color:var(--ink)}
+.cm.uno{background:var(--ink);color:#fff;border-color:var(--ink)}.cm.uno .mono{color:#9a9a9a}.cm.uno p{color:#c8c8c8}.cm.uno p b{color:#fff}
+.calc{margin-top:18px;border:1.5px dashed var(--line);border-radius:24px;padding:24px 26px;display:grid;grid-template-columns:1fr auto;gap:12px 24px;align-items:center}
+.calc b{font-size:19px;letter-spacing:-.03em}.calc p{color:var(--mut);font-size:14.5px;margin-top:3px}
+.calc .cin{display:flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:14px;padding:6px 14px;background:#fff}.calc .cin span{font-weight:700}.calc input{border:0;outline:0;font-size:20px;width:190px;font-family:inherit;padding:8px 0}
+.calc .cres{grid-column:1/-1;font-size:17px;color:var(--ink);background:var(--soft);border-radius:14px;padding:14px 18px;margin:0;line-height:1.5}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:50px}
+.vs>div{border-radius:26px;padding:32px}.vs h3{font-size:24px;letter-spacing:-.035em;margin-bottom:16px}.vs ul{list-style:none;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.45}
+.vs .mal{background:var(--soft);color:#555}.vs .mal li::before{content:'× ';color:#c33;font-weight:800}
+.vs .bien{background:var(--ink);color:#fff}.vs .bien li::before{content:'✓ ';color:var(--azul);font-weight:800}
+.fuen{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:50px}.fuen div{border-top:2px solid var(--azul);padding-top:16px}.fuen b{display:block;font-size:19px;letter-spacing:-.03em;margin-bottom:8px}.fuen p{font-size:14.5px;color:#a8a8a8;line-height:1.55}
+.caja2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:50px}.caja2 ul{list-style:none;display:flex;flex-direction:column;gap:14px}
+.caja2 li{border:1.5px solid var(--line);border-radius:20px;padding:18px 22px;font-size:15px;line-height:1.5;color:var(--mut)}.caja2 li b{display:block;color:var(--ink);font-size:17px;letter-spacing:-.02em;margin-bottom:3px}
+.caja2 li.bono{border-color:var(--azul);background:#fffaf0}.caja2 li.bono .mono{color:var(--oroTxt);display:block;margin-bottom:4px}
+.acc2{display:flex;gap:12px;margin-top:34px;justify-content:center}
+.gar{background:var(--soft)}.gar .head p{font-size:18px}
+.oferta .costo{max-width:560px;margin:26px auto 0;font-size:16.5px;line-height:1.55;font-weight:600}
+@media(max-width:900px){.vs,.caja2,.calc{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style></head><body>
-<nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#kit">Ejemplos</a></li><li><a href="#escalera">Planes</a></li><li><a href="#skill">Cómo funciona</a></li><li><a href="#recibes">El kit</a></li><li><a href="#preguntas">Preguntas</a></li></ul><a class="pill" href="#escalera">Empezar →</a></nav>
+<nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#cuenta">La cuenta</a></li><li><a href="#kit">Ejemplos</a></li><li><a href="#recibes">Qué incluye</a></li><li><a href="#escalera">Planes</a></li><li><a href="#preguntas">Preguntas</a></li></ul><a class="pill" href="#comprar">Comprar →</a></nav>
 
 <header class="hero" id="top">
 <div class="mono">aiuda. INMO · La fábrica de reels</div>
 <h1>La fábrica de reels<br><span class="swap" id="swap"><span>para inmobiliarias.</span></span></h1>
-<p class="sub">Propiedades, planos, inversión y noticias del mercado hechos reel: animados, con voz natural, música y subtítulos, listos para Instagram y TikTok. Hazlos tú con tu propia IA, te los hacemos, o monta tu fábrica completa.</p>
-<div class="acc"><a class="pill lg" href="#escalera">Elige cómo fabricarlos</a><a class="pill lg out" href="#kit">Ver ejemplos</a></div>
-<p class="price-tag">Desde $${precio} + IVA · tú los haces, o te los hacemos desde $${precios.REELS_PACK_PROPIEDAD || 120}</p>
+<p class="sub">Mientras decides si grabar, otro corredor ya publicó. Con tus fotos o solo una idea, tienes un reel animado con voz, música y subtítulos, y con cifras de tu propiedad y de la zona <b>con su fuente</b>. Hazlo tú, o lo hacemos nosotros.</p>
+<div class="acc"><a class="pill lg" href="#comprar">Quiero mi fábrica · ${usd(precio)}</a><a class="pill lg out" href="#kit">Ver ejemplos</a></div>
+<p class="price-tag">${usd(precio)} + IVA · pago único · sin mensualidades · garantía de instalación de 7 días${pack ? ` · un reel hecho a pedido cuesta ${usd(pack / 5)}` : ''}</p>
 </header>
 
-<div class="fan" id="fan"><div class="stick"><h2>Así se ve una<br><em>fábrica de reels virales.</em></h2>
+<div class="fan" id="fan"><div class="stick"><h2>Así se ve una<br><em>fábrica de reels.</em></h2>
 <div class="stage" id="stage">${NOTICIAS.map(card).join('')}</div>
 <p class="nota mono">Reels reales de nuestra fábrica, publicados en nuestras cuentas.</p></div></div>
+
+<section id="cuenta"><div class="wrap">
+<div class="head"><span class="mono">La cuenta que nadie te hace</span><h2>Un reel cuesta ${pack ? usd(pack / 5) : 'dinero'}.<br><em>La fábrica cuesta lo mismo, una sola vez.</em></h2>
+<p>Hagamos la cuenta con nuestros propios precios, sin adornos. Lo que cuesta un reel hecho a pedido, y lo que cuesta cada reel cuando tienes la fábrica.</p></div>
+<div class="cmp">
+${pack ? `<div class="cm"><span class="mono">Hecho a pedido · pack</span><b>${usd(pack / 5)}</b><p>por reel. Diez reels son <b>${usd((pack / 5) * 10)}</b>. Cada reel nuevo, otro pago.</p></div>` : ''}
+${plan ? `<div class="cm"><span class="mono">Plan mensual</span><b>${usd(plan / 10)}</b><p>por reel, ${usd(plan)} cada mes. Siempre publicando, siempre pagando.</p></div>` : ''}
+<div class="cm uno"><span class="mono">La fábrica · kit</span><b>${usd(precio)}</b><p>una sola vez. El reel 10 te sale en <b>${usd(precio / 10)}</b>; el reel 50, en <b>${usd(precio / 50)}</b>. Tú pones tu plan de Claude, que ya pagas.</p></div>
+</div>
+<div class="calc">
+<div><b>¿Cuánto ganas por una venta?</b><p>Escribe tu comisión promedio y mira cuánto pesa el kit.</p></div>
+<div class="cin"><span>$</span><input id="com" type="text" inputmode="decimal" placeholder="escribe tu comisión" aria-label="Tu comisión promedio por una venta"></div>
+<p class="cres" id="res">Escribe tu comisión y mira cuánto pesa el kit.</p>
+</div>
+</div></section>
+
+<section class="dos"><div class="wrap">
+<div class="head"><span class="mono">Dos corredores, el mismo mercado</span><h2>La diferencia no es el talento.<br><em>Es una herramienta de ${usd(precio)}.</em></h2></div>
+<div class="vs">
+<div class="mal"><h3>El que sigue igual</h3><ul><li>Graba el recorrido el domingo y lo edita el lunes, cuando le queda tiempo.</li><li>Dice la cifra «de memoria». Si se equivoca, el comprador lo nota.</li><li>Paga un editor y cada cambio cuesta otro día.</li><li>Su reel se parece al de todas las demás inmobiliarias.</li><li>Publica tres veces al mes y se pregunta por qué no le escriben.</li></ul></div>
+<div class="bien"><h3>El que fabrica</h3><ul><li>Tiene tres reels listos antes del almuerzo.</li><li>Cada cifra viene de su ficha o de una fuente que se cita.</li><li>Cambia un dato y vuelve a generar. Sin esperar a nadie.</li><li>Su estilo es reconocible: plano que se dibuja, cuenta clara, recorrido con cifras.</li><li>Cuando el comprador le escribe, ya vio el reel entero.</li></ul></div>
+</div>
+</div></section>
 
 <section id="escalera"><div class="wrap">
 <div class="head"><span class="mono">Elige cómo fabricarlos</span><h2>Tres formas de tener <em>tu fábrica.</em></h2>
 <p>El mismo oficio en cada escalón: ganchos que se entienden sin sonido, una sola toma, voz natural, música y efectos que encajan con los cortes, subtítulos sincronizados y solo tus datos. Tú decides cuánto quieres hacer y cuánto hacemos nosotros.</p></div>
 <div class="esc4">${escalera}</div>
-<div class="fabrica"><div><b>Fábrica completa</b><p>Reels virales todos los días, con tus estilos, tus cuentas y publicación automática, para inmobiliarias que quieren dominar sus redes.</p></div><a class="pill out" href="${waFabrica}" target="_blank" rel="noopener">Cotizar la fábrica</a></div>
+<div class="fabrica"><div><b>Fábrica completa</b><p>Reels todos los días, con tus estilos, tus cuentas y publicación automática, para inmobiliarias que quieren dominar sus redes.</p></div><a class="pill out" href="${waFabrica}" target="_blank" rel="noopener">Cotizar la fábrica</a></div>
 </div></section>
 
 <section id="kit"><div class="wrap">
-<div class="head"><span class="mono">Lo que fabricamos</span><h2>Reels virales animados de <em>todo lo que vende una inmobiliaria.</em></h2>
-<p>Planos que se dibujan, maquetas en corte, gemelos digitales, casas por dentro, cuentas de inversión, noticias del mercado. Estos cuatro salieron de nuestra fábrica. Cada escalón de arriba aplica el mismo oficio —una sola toma, voz natural, música y efectos con los cortes, subtítulos sincronizados— con tus datos y tu marca. Vertical 1080 × 1920.</p></div>
+<div class="head"><span class="mono">Lo que fabricamos</span><h2>Reels animados de <em>todo lo que vende una inmobiliaria.</em></h2>
+<p>Planos que se dibujan, maquetas en corte, gemelos digitales, casas por dentro, cuentas de inversión, noticias del mercado. Estos cuatro salieron de nuestra fábrica completa. El kit aplica el mismo oficio —una sola toma, voz natural, música y efectos con los cortes, subtítulos sincronizados— a tu propiedad, con tus datos y tu marca. Vertical 1080 × 1920.</p></div>
 <div class="kitgrid">${KIT.map(kitCard).join('')}</div>
 </div></section>
 
-<section id="recibes" class="dark"><div class="wrap">
+<section id="verdad" class="dark"><div class="wrap">
+<div class="head"><span class="mono">Por qué no es otro «reel con IA»</span><h2>Un reel bonito con una cifra inventada <em>te cuesta la credibilidad.</em></h2>
+<p>La IA suelta números con total seguridad. Aquí no la dejamos: es lo que más nos importa y lo que nadie más te dice.</p></div>
+<div class="fuen">
+<div><b>Ninguna cifra la inventa la IA</b><p>Todo número sale de tu ficha o de una fuente que se cita. Un dato sin fuente no entra al reel.</p></div>
+<div><b>Lo calculado se comprueba</b><p>Diferencias y totales se calculan y se revisan; el reel no se entrega si algo no cuadra.</p></div>
+<div><b>Tú apruebas antes de armar</b><p>Ves el guion y el estilo. Nada se renderiza hasta que dices «dale».</p></div>
+<div><b>Revisión automática</b><p>Texto cortado, tramos quietos y primer cuadro: se miden antes de darte el video.</p></div>
+</div>
+</div></section>
+
+<section id="recibes"><div class="wrap">
+<div class="head"><span class="mono">Todo lo que entra por ${usd(precio)}</span><h2>Tu fábrica, <em>con todo adentro.</em></h2>
+<p>Pagas una vez. Después del pago eliges una de las dos versiones y descargas al instante, con la licencia a tu nombre.</p></div>
+<div class="caja2">
+<ul>
+<li><b>Tu fábrica de reels</b>El armador con pantallas, o la carpeta para tu agente de IA: la eliges tú después de pagar.</li>
+<li><b>4 estilos de reel</b>El recibo que se va, el plano que se dibuja, recorrido con cifras y la cuenta clara, más la guía para crear el tuyo.</li>
+<li><b>Voz, música, efectos y subtítulos</b>Voz natural de Gemini con tu llave gratuita de Google, música original y subtítulos palabra por palabra.</li>
+<li><b>Instalador con prueba</b>Comprueba que tu equipo renderiza un reel antes de que armes el primero.</li>
+<li><b>Texto para publicar</b>Descripción y etiquetas listas, con el mismo dato que el reel.</li>
+</ul>
+<ul>
+<li class="bono"><span class="mono">Bono</span><b>30 ideas de reel inmobiliario, cada una con su gancho</b>Para el que arrienda, para el que invierte, para ti como corredor y para el mercado. Con los datos que debes poner en cada una.</li>
+<li class="bono"><span class="mono">Bono</span><b>Lista de revisión antes de publicar</b>El primer segundo, los datos, la pantalla, el sonido, el cierre y los permisos, en una hoja.</li>
+<li><b>Licencia a tu nombre</b>Para las propiedades que tú o tu oficina venden o arriendan, todas las veces que quieras.</li>
+<li><b>Actualizaciones</b>Siempre la última versión en tu enlace de «Mis compras».</li>
+<li><b>Garantía de instalación de 7 días</b>Si no logras que funcione en tu equipo y no lo resolvemos contigo, te devolvemos tu dinero.</li>
+</ul>
+</div>
+<div class="acc2"><button class="pill lg" data-comprar="KIT_REELS_INMO">Quiero mi fábrica · ${usd(precio)}</button></div>
+</div></section>
+
+<section id="versiones" class="dark"><div class="wrap">
 <div class="head"><span class="mono">Si la fabricas tú: el kit</span><h2>Tu fábrica en dos formas.<br><em>Eliges una.</em></h2>
-<p>Pagas una vez. Después del pago eliges la versión que te conviene y la descargas al instante, con la licencia a tu nombre. Las dos usan tu Claude y tu voz de Gemini: el gasto de IA es tuyo, no nuestro.</p></div>
+<p>Las dos usan tu Claude y tu voz de Gemini: el gasto de IA es tuyo, no nuestro.</p></div>
 <div class="vers">
 <div class="ver"><span class="tag">Versión A · Armador</span><h3>El estudio en tu navegador</h3><ul>
 <li><b>Abrir aqui.html</b> + un <b>puente local</b> que conecta con tu plan de Claude en un clic (o con tu llave de Anthropic, o copiando y pegando en claude.ai)</li>
@@ -230,8 +309,8 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 </div></section>
 
 <section id="skill"><div class="wrap">
-<div class="head"><span class="mono">Cómo funciona la fábrica</span><h2>De una idea a <em>un reel viral</em> en minutos.</h2>
-<p>La fábrica es un procedimiento que sigue tu Claude paso a paso, con un director de guion, voz, música y render. No inventa cifras: todo número sale de lo que tú le das o de una fuente que cita, y el sistema lo comprueba.</p></div>
+<div class="head"><span class="mono">Cómo funciona la fábrica</span><h2>De una idea a <em>un reel</em> en minutos.</h2>
+<p>La fábrica es un procedimiento que sigue tu Claude paso a paso, con un director de guion, voz, música y render.</p></div>
 <div class="pasos">
 <div class="paso"><b>Tema y datos</b><p>Una propiedad, un consejo, una cuenta de inversión o una noticia; tus datos, fotos y contacto. Si falta algo, te lo pregunta una sola vez.</p></div>
 <div class="paso"><b>Zona</b><p>Busca datos que le importan a quien compra ahí, con su fuente. Un dato sin fuente no entra.</p></div>
@@ -245,39 +324,54 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 <li><b>Tú mandas</b>Ves y editas el guion antes de armar el reel, y el proyecto queda en archivos para retocarlo y volver a generar.</li></ul></div>
 </div></section>
 
+<section id="norteamerica"><div class="wrap">
+<div class="head"><span class="mono">Ecuador · Estados Unidos · Canadá</span><h2>¿Vendes en Estados Unidos <em>o en Canadá?</em></h2>
+<p>La fábrica sirve igual donde vendas. Hoy está probada en español, que es justo lo que necesitas para llegar a compradores hispanos desde tu marca. ${paypalOk ? 'Pagas en dólares (USD) con PayPal: con tu cuenta o con tarjeta de cualquier país.' : 'Para pagar desde fuera de Ecuador, escríbenos y te indicamos cómo.'} Los datos de zona se citan con su fuente en cualquier ciudad.</p>
+<p style="margin-top:14px">¿Quieres reels en inglés? Escríbenos antes de comprar y te decimos qué está listo hoy y qué no. No te vendemos lo que todavía no hemos probado.</p></div>
+<div class="acc2" style="justify-content:flex-start"><a class="pill out" href="${waDuda}" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div>
+</div></section>
+
 <section><div class="wrap">
 <div class="head"><span class="mono">Para quién es</span><h2>Hecha para quien <em>vende inmuebles.</em></h2></div>
 <div class="quien"><div><h3>Es para ti si…</h3><ul><li>Eres corredor, inmobiliaria o promotor y quieres presencia diaria en redes</li><li>Quieres reels animados con cifras, planos y dibujos, no solo fotos con música</li><li>Prefieres fabricarlos tú sin depender de un editor, o que te los hagamos</li><li>Tienes un plan de Claude.ai (Pro o Max) o una llave de la API de Anthropic, y una llave gratuita de Google para la voz</li></ul></div>
-<div class="no"><h3>No es para ti si…</h3><ul><li>Buscas que se publique solo en tus redes (el kit y los packs entregan el video; la fábrica completa publica por ti)</li><li>Quieres video generado con IA con personas o actores</li><li>Necesitas reels diarios en automático para varias cuentas</li></ul></div></div>
-<p style="margin-top:24px;color:var(--mut);font-size:15px">¿Quieres reels virales todos los días, con tus estilos, tus cuentas y publicación automática? Eso es la fábrica completa: cotízala en la sección de planes.</p>
+<div class="no"><h3>No es para ti si…</h3><ul><li>Esperas que se publique solo en tus redes (el kit y los packs entregan el video; la fábrica completa publica por ti)</li><li>Quieres video generado con IA con personas o actores</li><li>Esperas que el reel venda por sí solo: el reel abre la conversación, la venta es tuya</li><li>Prefieres seguir publicando tres veces al mes y esperar</li></ul></div></div>
+</div></section>
+
+<section id="garantia" class="gar"><div class="wrap">
+<div class="head" style="margin:0 auto;text-align:center;align-items:center"><span class="mono">El riesgo es nuestro</span><h2>Garantía de instalación <em>de 7 días.</em></h2>
+<p>Si en los 7 días siguientes a tu compra no logras que el kit funcione en tu equipo y no lo resolvemos contigo, te devolvemos lo que pagaste. Escríbenos por WhatsApp con tu referencia de compra.</p>
+<p style="font-size:15px">Para ser claros: la garantía cubre que el kit funcione. No garantiza vistas, ventas ni resultados en redes; nadie honesto puede prometerte eso.</p></div>
 </div></section>
 
 <section id="comprar" class="oferta"><div class="wrap">
 <span class="mono">Kit · tu propia fábrica de reels</span>
 <div class="big"><sup>$</sup>${precio}</div><p class="iva">+ IVA · pago único · entrega al instante</p>
-<div class="incl"><span>4 estilos animados y el tuyo</span><span>Voz natural de Gemini</span><span>Música y efectos con los cortes</span><span>Subtítulos sincronizados</span><span>Armador o carpeta para tu agente</span><span>Licencia a tu nombre</span></div>
-<div class="acc"><button class="pill lg" data-comprar="KIT_REELS_INMO">Comprar el kit · $${precio}</button></div>
-<p class="garantia">Pagas con tarjeta (PayPhone) o por transferencia bancaria. Apenas se confirma, eliges tu versión y descargas el ZIP aquí mismo. El cobro es a nombre de Tresdosuno Soluciones Inmobiliarias SAS.</p>
+<div class="incl"><span>4 estilos y la guía del tuyo</span><span>Voz natural de Gemini</span><span>Música y efectos con los cortes</span><span>Subtítulos sincronizados</span><span>Armador o carpeta para tu agente</span><span>30 ideas con su gancho</span><span>Lista de revisión</span><span>Licencia a tu nombre</span><span>Garantía de 7 días</span></div>
+<div class="acc"><button class="pill lg" data-comprar="KIT_REELS_INMO">Quiero mi fábrica · ${usd(precio)}</button></div>
+<p class="costo">Cada semana sin publicar con datos verdaderos es una semana en que otro corredor se queda con la conversación. ${usd(precio)} es menos que un solo reel hecho a pedido.</p>
+<p class="garantia">Pagas con tarjeta (PayPhone), por transferencia bancaria${paypalOk ? ' o en dólares con PayPal' : ''}. Apenas se confirma, eliges tu versión y descargas el ZIP aquí mismo. El cobro es a nombre de Tresdosuno Soluciones Inmobiliarias SAS.</p>
 </div></section>
 
 <section id="preguntas"><div class="wrap">
 <div class="head" style="margin:0 auto;text-align:center"><span class="mono">Preguntas</span><h2>Lo que <em>nos preguntan.</em></h2></div>
 <div class="faq">
 <details><summary>¿Necesito saber de edición de video o de programación?</summary><p>No. Con el kit, en la versión A abres el armador y sigues pantallas: tus datos, tu estilo, el guion, la voz y el MP4. En la B, tu agente de IA hace el trabajo y tú apruebas el guion. Si no quieres hacer nada, el pack o el plan mensual te entregan los reels listos.</p></details>
-<details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>No son idénticos: todos los de esta página son de nuestra fábrica completa, que genera reels a diario con personajes, estilos propios y publicación automática. El kit aplica el mismo oficio —una sola toma, voz natural, música y efectos con los cortes, subtítulos sincronizados— a tu propiedad, un reel a la vez, con tus fotos y tus datos. Si quieres la fábrica completa, cotízala arriba.</p></details>
-<details><summary>¿Qué diferencia hay entre la versión A y la B?</summary><p>El resultado es del mismo nivel. La A es un armador con pantallas que se abre en tu navegador y se conecta a tu plan de Claude en un clic (con un puente local), a tu llave de Anthropic, o por copiar y pegar en claude.ai. La B es una carpeta para tu agente de IA (Claude Code, Codex…): hace todo sola, usa también tus videos como base y te deja crear estilos propios. Eliges una después de pagar y no se cambia.</p></details>
+<details><summary>¿Cuánto tarda un reel?</summary><p>Depende de tu equipo y de tu plan de Claude. El guion y la voz son cuestión de minutos; el render de un reel de unos 30 segundos tarda más en equipos modestos. El instalador te muestra lo que tarda en el tuyo antes de que armes el primero.</p></details>
 <details><summary>¿Qué más tengo que pagar?</summary><p>Tu Claude: el plan que ya tienes (Pro o Max) o una llave de la API de Anthropic, que se cobra aparte. La llave de Google para la voz de Gemini es gratuita y, con uso normal, casi no cuesta. El kit usa herramientas de código abierto y no tiene mensualidades. En «Te los hacemos» no pagas nada más: nosotros ponemos todo.</p></details>
+<details><summary>¿Los reels de arriba salen igual con el kit?</summary><p>No son idénticos: los de esta página son de nuestra fábrica completa, que genera reels a diario con personajes, estilos propios y publicación automática. El kit aplica el mismo oficio a tu propiedad, un reel a la vez, con tus fotos y tus datos. Si quieres la fábrica completa, cotízala arriba.</p></details>
+<details><summary>¿Qué diferencia hay entre la versión A y la B?</summary><p>El resultado es del mismo nivel. La A es un armador con pantallas que se abre en tu navegador y se conecta a tu plan de Claude en un clic, a tu llave de Anthropic, o por copiar y pegar en claude.ai. La B es una carpeta para tu agente de IA (Claude Code, Codex…): hace todo sola, usa también tus videos como base y te deja crear estilos propios. Eliges una después de pagar y no se cambia.</p></details>
 <details><summary>¿Se inventan las cifras?</summary><p>No. Toda cifra sale de los datos que tú pones o de una fuente que la IA debe citar. Un dato sin fuente no entra al reel.</p></details>
+<details><summary>¿Los reels son míos? ¿Puedo usarlo con mis clientes?</summary><p>Los reels que hagas son tuyos. La licencia es de uso personal, a tu nombre: para las propiedades que tú o tu oficina venden o arriendan, todas las veces que quieras. No se puede revender ni redistribuir el kit.</p></details>
 <details><summary>¿Funciona en Mac? ¿Y con ChatGPT?</summary><p>Lo probamos en Windows con Chrome; en Mac no está probado todavía, escríbenos antes de comprar. La carpeta B la leen Claude Code, Codex y otros agentes con consola y archivos; un chat sin consola (como ChatGPT en el navegador) no puede renderizar video, para eso está el armador.</p></details>
-<details><summary>¿Puedo usarlo para mis clientes?</summary><p>La licencia es de uso personal, a tu nombre: puedes hacer reels de tus propias propiedades y de las que corretees. No se puede revender ni redistribuir el kit.</p></details>
+<details><summary>¿Y si no me funciona?</summary><p>Tienes 7 días de garantía de instalación: si no lo resolvemos contigo, te devolvemos tu dinero. Escríbenos por WhatsApp con tu referencia.</p></details>
 </div></div></section>
 
 <footer><b>aiuda. INMO</b><br>Cobros a nombre de Tresdosuno Soluciones Inmobiliarias SAS · Ecuador<br>¿Dudas? <a href="${waDuda}" target="_blank" rel="noopener" style="text-decoration:underline">Escríbenos por WhatsApp</a><br>© 2026 Todos los derechos reservados</footer>
-<div class="barra" id="barra"><span>Fábrica de reels virales · desde $${precio}</span><button data-ir="escalera">Ver planes</button></div>
+<div class="barra" id="barra"><span>Tu fábrica de reels · ${usd(precio)} una vez</span><button data-ir="comprar">Comprar</button></div>
 
 <div class="vel" id="vel" role="dialog" aria-modal="true" aria-label="Comprar el kit"><div class="caja" id="caja"></div></div>
 <script>
-var VERS=${JSON.stringify(VERSIONES_KIT).replace(/</g,'\u003c')},PAGINA=${JSON.stringify(PAGINA_COBRO)},PRECIO=${precio},PROD=${JSON.stringify(PROD).replace(/</g,'\\u003c')};
+var VERS=${JSON.stringify(VERSIONES_KIT).replace(/</g,'\u003c')},PAGINA=${JSON.stringify(PAGINA_COBRO)},PRECIO=${precio},PAYPAL=${paypalOk},PROD=${JSON.stringify(PROD).replace(/</g,'\\u003c')};
 (function(){
 var $=function(s){return document.querySelector(s)};
 // palabra que cambia
@@ -293,6 +387,13 @@ addEventListener('scroll',pos,{passive:true});addEventListener('resize',pos);pos
 // videos: cargan y juegan solo si se ven
 var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(!v.src&&v.dataset.src)v.src=v.dataset.src;v.play().catch(function(){})}else v.pause()})},{rootMargin:'200px'});
 document.querySelectorAll('video').forEach(function(v){io.observe(v)});
+// calculadora de comisión
+var com=$('#com'),res=$('#res');
+function calc(){var v=parseFloat(String(com.value).replace(/[^0-9.,]/g,'').replace(',','.'));if(!(v>0)){res.textContent='Escribe tu comisión y mira cuánto pesa el kit.';return}
+var pc=PRECIO/v*100,veces=Math.floor(v/PRECIO),nf=function(n){return n.toLocaleString('es-EC')};
+res.innerHTML='El kit (<b>$'+PRECIO+'</b>) es el <b>'+(pc<0.1?'menos del 0,1':pc.toFixed(1).replace('.',','))+' %</b> de una sola comisión de <b>$'+nf(v)+'</b>. Si un reel te trae la venta, pagas el kit <b>'+nf(veces)+' veces</b>.'}
+if(com)com.addEventListener('input',calc);
+
 // barra fija de compra
 var b=$('#barra'),cmp=$('#comprar'),fanEl=$('#fan');
 document.querySelectorAll('[data-ir]').forEach(function(b){b.addEventListener('click',function(){var e=document.getElementById(b.getAttribute('data-ir'));if(e)e.scrollIntoView({behavior:'smooth'})})});
@@ -352,7 +453,7 @@ function pantallaForma(error){
   '<p class="mut" style="margin-top:-8px">Más IVA. Verás el total exacto antes de pagar.'+(rec?' Se cobra solo cada mes y lo cancelas cuando quieras desde tu PayPal.':'')+'</p>'+
   (rec?'<div class="formas"><button data-f="paypal"><span>PayPal · cobro automático cada mes<small>Apruebas una vez; PayPal cobra $'+pr().precio+' cada mes</small></span><span>→</span></button></div>'
    :'<div class="formas"><button data-f="payphone"><span>Tarjeta (PayPhone)<small>Débito o crédito, confirmación inmediata</small></span><span>→</span></button>'+
-  '<button data-f="transferencia"><span>Transferencia bancaria<small>Recibes los datos y subes tu comprobante</small></span><span>→</span></button></div>')+
+  '<button data-f="transferencia"><span>Transferencia bancaria<small>Recibes los datos y subes tu comprobante</small></span><span>→</span></button>'+(PAYPAL?'<button data-f="paypal"><span>PayPal · en dólares, desde cualquier país<small>Con tu cuenta PayPal o con tarjeta de crédito o débito</small></span><span>→</span></button>':'')+'</div>')+
   (error?'<p class="err">'+esc(error)+'</p>':'');
   [].forEach.call(caja.querySelectorAll('[data-f]'),function(bt){bt.onclick=function(){crear(bt.dataset.f)}})}
 function crear(f){
@@ -368,10 +469,11 @@ function pantallaPayphone(){
   '<p class="mut" id="esp" style="margin-top:16px"><span class="spin"></span>Esperando tu pago…</p>';
   vigilar()}
 function pantallaPaypal(){
-  caja.innerHTML=cab(3,'Activa tu plan con PayPal','Te llevamos a PayPal para que apruebes el cobro mensual. Al terminar vuelves aquí y tu plan queda activo.')+
-  '<div class="tot"><span>Cada mes</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
+  var rec=pr().recurrente;
+  caja.innerHTML=cab(pr().servicio?3:2,rec?'Activa tu plan con PayPal':'Paga con PayPal',rec?'Te llevamos a PayPal para que apruebes el cobro mensual. Al terminar vuelves aquí y tu plan queda activo.':'Te llevamos a PayPal para pagar en dólares, con tu cuenta o con tarjeta. Al terminar vuelves aquí y descargas tu compra.')+
+  '<div class="tot"><span>'+(rec?'Cada mes':'Total a pagar')+'</span><b>$'+est.monto.toFixed(2)+'</b></div>'+
   '<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(est.link)+'">Ir a PayPal →</a>'+
-  '<p class="mut" style="margin-top:14px">Tus datos de pedido ya quedaron guardados. Si cierras esta ventana, al volver de PayPal se retoma sola.</p>';
+  '<p class="mut" style="margin-top:14px">Tus datos ya quedaron guardados. Si cierras esta ventana, al volver de PayPal se retoma sola.</p>';
   vigilar()}
 function pantallaTransferencia(){
   var t=est.tr||{};
@@ -430,7 +532,7 @@ document.querySelectorAll('[data-comprar]').forEach(function(b){b.addEventListen
 var pagoRet=new URLSearchParams(location.search).get('pago');
 if(pagoRet&&est.pase&&est.compra&&PROD[est.codGuardado]){est.cod=est.codGuardado;abrir();
   if(pagoRet==='cancelado'){caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">PayPal</div><h3>No terminaste la suscripción</h3><p class="mut">No se cobró nada. Si quieres tu plan, puedes intentarlo de nuevo.</p><button class="btn" id="otra">Intentarlo de nuevo</button>';$('#otra').onclick=function(){iniciar(est.cod)}}
-  else{caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">PayPal</div><h3>Confirmando tu suscripción…</h3><p class="mut"><span class="spin"></span>Un momento: PayPal nos avisa y tu plan queda activo.</p>';leer().then(function(c){if(c&&(c.estado==='pagado'||c.estado==='entregado'))fin(c);else vigilar()}).catch(function(){vigilar()})}}
+  else{caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">PayPal</div><h3>'+(pr().recurrente?'Confirmando tu suscripción…':'Confirmando tu pago…')+'</h3><p class="mut"><span class="spin"></span>Un momento: PayPal nos avisa y '+(pr().recurrente?'tu plan queda activo.':'tu compra queda lista.')+'</p>';leer().then(function(c){if(c&&(c.estado==='pagado'||c.estado==='entregado'))fin(c);else vigilar()}).catch(function(){vigilar()})}}
 else if(est.pase&&est.compra&&PROD[est.codGuardado]){est.cod=est.codGuardado;leer().then(function(c){if(c&&c.estado==='pagado'&&!pr().servicio&&!c.version_kit){iniciar(est.cod)}}).catch(function(){})}
 })();
 </script></body></html>`

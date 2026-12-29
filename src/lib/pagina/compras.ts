@@ -86,7 +86,8 @@ export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo
   const { data: compra, error } = await db().from('pagina_compras').insert({ visitante_id: v.id, codigo, detalle, monto, forma, referencia }).select('*').single()
   if (error || !compra) throw new Error('No se pudo registrar la compra.')
 
-  const volver = `${landingsUrl()}/${v.pagina_slug}?compra=${compra.id}`
+  const esReels = ['KIT_REELS_INMO', 'REELS_PACK_PROPIEDAD', 'ESTILO_PROPIO'].includes(codigo)
+  const volver = esReels ? `${landingsUrl()}/reels-inmobiliarios?pago=cancelado` : `${landingsUrl()}/${v.pagina_slug}?compra=${compra.id}`
   if (forma === 'payphone') {
     const link = await crearLinkPago({ referencia, precio: monto, ivaPct: Number(pagina?.ajustes.iva_pct) || 0, descripcion, adicional: `pagina:${v.pagina_slug}` })
     await db().from('pagina_compras').update({ link }).eq('id', compra.id)

@@ -43,6 +43,8 @@ const A = {
   [A0 + 'Licencia.txt']: txt(leer('comun/licencia.txt')),
   [A0 + 'instalar-armador/SKILL.md']: leer('armador/instalar-armador/SKILL.md'),
   [A0 + 'instalar-armador/AGENTS.md']: leer('armador/instalar-armador/AGENTS.md'),
+  [A0 + 'Bonos/30 ideas de reel.md']: leer('comun/bonos/30-ideas-de-reel.md'),
+  [A0 + 'Bonos/Lista antes de publicar.md']: leer('comun/bonos/lista-antes-de-publicar.md'),
 }
 
 const B0 = 'Reels Inmo Estudio/reels-inmo-estudio/'
@@ -54,6 +56,8 @@ const B = {
   [B0 + 'pedido.md']: leer('skill/pedido.md'),
   [B0 + 'NOTICE.txt']: txt(leer('skill/NOTICE.txt')),
   [B0 + 'Licencia.txt']: txt(leer('comun/licencia.txt')),
+  'Reels Inmo Estudio/Bonos/30 ideas de reel.md': leer('comun/bonos/30-ideas-de-reel.md'),
+  'Reels Inmo Estudio/Bonos/Lista antes de publicar.md': leer('comun/bonos/lista-antes-de-publicar.md'),
 }
 for (const f of ['scripts', 'ejemplos'].flatMap((d) => listar(`skill/${d}`))) B[B0 + f.replace(/^skill\//, '')] = leer(f)
 // El método y los estilos viven una sola vez (comun/) y se copian a las dos versiones.

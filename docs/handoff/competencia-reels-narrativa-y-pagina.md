@@ -114,3 +114,25 @@ Fuera de foco a propósito: «de tu web a video» y «ganar dinero con videos de
 1. Política de garantía y soporte.
 2. Qué se construye primero de la tabla del §4.
 3. Si se publica el borrador del §3 en `/reels-inmobiliarios` solo cuando 1 y 2 estén listos (hoy no se toca la página pública).
+
+## 7. Lo que ya está en la página (2026-12-18) y la salida a EE. UU. y Canadá
+
+**Publicado en `/reels-inmobiliarios` (Byron: «dale con todo»; página de alta conversión).** Solo promesas que ya existen:
+- Portada: «Mientras decides si grabar, otro corredor ya publicó…», precio, garantía y el costo de un reel a pedido (sale del catálogo: pack ÷ 5).
+- **«La cuenta que nadie te hace»:** pack por reel, plan por reel y kit por reel (reel 10 y reel 50), todo calculado con los precios del catálogo; más una **calculadora de comisión** (el usuario escribe lo suyo; cuenta en el navegador, sin cifras puestas por nosotros).
+- **«Dos corredores, el mismo mercado»:** el contraste que hace incómodo no comprar, sin insultar y sin cifras inventadas.
+- «Por qué no es otro reel con IA» (ninguna cifra inventada, lo calculado se comprueba, tú apruebas, revisión automática), todo lo que entra por el precio, versiones A/B, cómo funciona, para quién es y no, **garantía de instalación de 7 días**, preguntas ampliadas.
+- **Bonos reales, dentro de los dos ZIP:** «30 ideas de reel inmobiliario, cada una con su gancho» y «Lista de revisión antes de publicar» (`kits/reels-inmo/comun/bonos/`, empaquetados con `scripts/kit-reels/empaquetar.mjs`). Licencia con la cláusula 8 (garantía).
+- **PayPal en dólares para el kit** (antes solo PayPhone y transferencia): aparece si PayPal está configurado; vuelve a la propia página (`?pago=listo` / `?pago=cancelado`) y no a la página personal.
+- No se usó: cuentas regresivas falsas, «últimos cupos», testimonios sin nombre, cifras de seguidores, nombres de la competencia, «valor $497».
+
+**Sigue sin prometerse (no existe todavía):** editar la grabación del cliente, biblioteca de subtítulos, otras voces, presentador desde foto, horizontal 16:9, video de instalación. Orden en §4.
+
+### Para dirección: vender en EE. UU. y Canadá (Byron, 2026-12-18: «algo súper importante»)
+Lo que ya sirve hoy: precio en dólares, PayPal con tarjeta de cualquier país, entrega por descarga, página con sección «Ecuador · EE. UU. · Canadá». Lo que falta, por orden:
+1. **Impuestos (contador, antes de vender de verdad).** Hoy el cobro por PayPal no suma IVA. Para compradores de EE. UU. (impuesto a las ventas por estado cuando se pasa el umbral de ventas) y Canadá (GST/HST para vendedores extranjeros de servicios digitales) hay que confirmar si hay que registrarse y desde qué volumen. Decisión: quién lo confirma y desde cuándo.
+2. **Idioma.** El kit entero (armador, SKILL, 4 estilos, bonos, licencia) y la página están en español. Opciones: **(a)** vender ya al comprador hispano de EE. UU. y Canadá, con lo que existe; **(b)** hacer la versión en inglés (traducir armador, skill, estilos, bonos, licencia, página `/en` y probar la voz de Gemini en inglés). Recomendación: (a) ahora y (b) en seguida; (a) no cuesta desarrollo y prueba si hay demanda.
+3. **Precio para EE. UU.** Los competidores cobran entre $8,90 y $34. Hoy $25 + IVA para Ecuador; fuera de Ecuador queda $25 sin impuesto. Decisión: ¿mismo precio o uno propio?
+4. **Textos legales en inglés** (términos, reembolsos, privacidad) y aviso de correos comerciales (CAN-SPAM / CASL).
+5. **Soporte** en horario de allá (WhatsApp hoy).
+6. **Garantía de 7 días** ya está en la página y en la licencia: confirmar que dirección la acepta (devolución manual por PayPal).
