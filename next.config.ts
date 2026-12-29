@@ -8,6 +8,10 @@ const SITIO_HOST_WWW = [{ type: 'host' as const, value: `www.${SITIO_DOMINIO}` }
 // Página personal del fundador (doc 35): crm.321archlab.com/<slug> se sirve desde /p/<slug>. El slug sale de la variable de entorno.
 const PAGINA_PERSONAL = (process.env.NEXT_PUBLIC_PAGINA_PERSONAL || 'byroncujano').toLowerCase().replace(/[^a-z0-9-]/g, '')
 
+// Portada del dominio personal (byroncujano.company): «/» abre el recorrido (/hub). «/byron» es la página personal con otro nombre.
+const HUB_DOMINIO = (process.env.NEXT_PUBLIC_HUB_DOMINIO || 'byroncujano.company').toLowerCase().replace(/^www\./, '')
+const HUB_HOST = [{ type: 'host' as const, value: HUB_DOMINIO }]
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ['ffmpeg-static', '@resvg/resvg-js', 'pdfkit'],
   // El generador vectorial lee sus tipografías y los logos de la marca en tiempo de ejecución: deben viajar con la función.
@@ -30,6 +34,9 @@ const nextConfig: NextConfig = {
         // Sitio de la empresa (doc 40): su dominio abre /sitio. Las fotos y el modelo 3D se sirven con rutas absolutas del mismo proyecto.
         { source: '/', has: SITIO_HOST, destination: '/sitio' },
         { source: '/', has: SITIO_HOST_WWW, destination: '/sitio' },
+        { source: '/', has: HUB_HOST, destination: '/hub' },
+        { source: '/byron', missing: ACADEMY_HOST, destination: `/p/${PAGINA_PERSONAL}` },
+        { source: '/byron/:sub', missing: ACADEMY_HOST, destination: `/p/${PAGINA_PERSONAL}/:sub` },
         { source: '/', has: ACADEMY_HOST, destination: '/a' },
         { source: '/pagar/:id', has: ACADEMY_HOST, destination: '/api/academy/pagar/:id' },
         { source: '/verificar/:codigo', has: ACADEMY_HOST, destination: '/a/verificar/:codigo' },
@@ -45,6 +52,7 @@ const nextConfig: NextConfig = {
   // Mercado se dividió en tres pantallas propias. Los enlaces viejos siguen funcionando.
   async redirects() {
     return [
+      { source: '/:resto*', has: [{ type: 'host', value: `www.${HUB_DOMINIO}` }], destination: `https://${HUB_DOMINIO}/:resto*`, permanent: true },
       // Sitio viejo de la empresa (hosting suspendido; Byron, 2026-11-02: «redirígelo»): todo va al sitio, Le Paysage a su obra real.
       { source: '/le-paysage/:resto*', has: [{ type: 'host', value: `arq.${SITIO_DOMINIO}` }], destination: `https://www.${SITIO_DOMINIO}/#real`, permanent: true },
       { source: '/:resto*', has: [{ type: 'host', value: `arq.${SITIO_DOMINIO}` }], destination: `https://www.${SITIO_DOMINIO}/`, permanent: true },

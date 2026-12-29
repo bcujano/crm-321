@@ -3,6 +3,22 @@
 > Lo vigente de esta área, lo más nuevo arriba. Una sesión que trabaja aquí escribe aquí (sección nueva arriba, con fecha y
 > «LEER si…»). El detalle completo, sección por sección, está en [`../35-pagina-byron-cujano.md`](../35-pagina-byron-cujano.md) (§26–§46).
 
+## 2026-12-29 — Portada de byroncujano.company: recorrido «Inmobiliario + IA» (LEER si tocas el dominio, `/hub` o `/byron`)
+
+- **Qué es:** `/hub` (`src/app/hub/page.tsx`, `src/components/hub/Hub.tsx`, datos en `src/lib/hub/lineas.ts`). Scroll journey con Lenis + GSAP:
+  una pantalla por línea, el nombre de la línea ES el enlace (luz que lo recorre y trazo, sin flechas). Polvo y luz que responde al toque en
+  `<canvas>` 2D (con «reducir movimiento» solo se calma). Sin JavaScript se ve como pantallas apiladas con los enlaces funcionando.
+- **Orden (Byron: «la combinación de todo: IA + inmo, con orden y sin repetir»):** portada → Inmobiliario (321 Soluciones, Cargotectura,
+  321 Negocios Inmobiliario) → Inteligencia artificial (AiUDA, iAcademy) → Conmigo (Mentoría y consultoría, @soybyroncujano).
+  Estudio IA (libros y reels) se funde en iAcademy y AiUDA para no repetir. TIEME y SIP Medical: no entran (falta autorización expresa).
+- **Rutas:** `next.config.ts`: en `byroncujano.company` «/» → `/hub`; `/byron` (y `/byron/<sub>`) → página personal en cualquier dominio;
+  `www.` redirige al dominio sin www. `/hub` también abre en crm.321archlab.com para vista previa (noindex).
+- **SEO:** noindex y robots `Disallow: /` hasta poner `HUB_INDEXAR=1` en Vercel (el «dale» de Byron). Sitemap y robots por host
+  (`sitemap.ts`, `robots.ts`). Dominio configurable con `NEXT_PUBLIC_HUB_DOMINIO`. JSON-LD `Person` + `WebSite` + `ItemList`, hreflang es/en.
+- **Falta:** Byron confirma líneas y destinos; agregar `byroncujano.company` al proyecto de Vercel (Settings → Domains); canonical de `/byron`
+  en el dominio nuevo (hoy la página personal declara `/byroncujano`); leer las líneas desde el panel (hoy son datos base en `lineas.ts`,
+  como `lib/pagina/base.ts`); destinos `#sistema` y `#consultoria` de `/byron` (el segundo aún no existe como ancla).
+
 ## 2026-11-12 — Paso 4 de las demos: prueba con dos empresas (LEER si tocas multiempresa)
 
 - **`scripts/prueba-dos-empresas.mts`:** crea tres empresas de prueba (A, B y una demo) en la base REAL, prueba con `clienteDe` (el mismo
