@@ -173,3 +173,19 @@ Los precios de EE. UU. son criterio propio (cerca del doble), no salen de una ta
 **Valor agregado (solo lo que ya existe):** pack: texto para publicar, 30 ideas y 1 ronda de correcciones. Plan: lo del pack, calendario de ideas del mes, entrega semanal y el Kit incluido.
 
 **Precio por país (por construir):** país que manda Vercel (`x-vercel-ip-country`), segunda columna de precio en el catálogo (migración) y el servidor cobra según el país. Con VPN se puede ver el precio de otro país.
+
+## 10. Tabla optimizada para ganancia (2026-12-29, SIN aprobar ni aplicar)
+
+Regla: margen mínimo 40 % aun pagando Claude por API (US$9,07 por reel) y 6 % de cobro, antes del tiempo de Byron.
+Cuenta: margen = precio × 0,94 − 9,07 × reels.
+
+| Producto | EC (+IVA) | margen EC | EE. UU. | margen EE. UU. |
+|---|---|---|---|---|
+| Kit | $25 | $23,50 (94 %) | $39 | $36,66 (94 %) |
+| Reel suelto | $25 | $14,43 (58 %) | $39 | $27,59 (71 %) |
+| Pack 5 | $99 | $47,71 (48 %) | $169 | $113,51 (67 %) |
+| Plan 10/mes | $179 | $77,56 (43 %) | $297 | $188,48 (63 %) |
+
+- Cambia el pedido anterior de reel suelto a $10: a ese precio el margen en Ecuador es $0,33.
+- Estilo propio: sigue en $149, sin costo medido.
+- No comprobado: que el mercado pague estos precios, tiempo de persona por reel; muestra de costo = 2 reels.
