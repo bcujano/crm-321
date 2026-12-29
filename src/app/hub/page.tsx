@@ -2,6 +2,7 @@
 // cada pantalla presenta una línea de negocio y lleva a su destino. Mientras Byron no diga «dale» (HUB_INDEXAR=1) va con noindex.
 import type { Metadata } from 'next'
 import Hub from '@/components/hub/Hub'
+import { whatsappRedes } from '@/lib/empresa'
 import { HUB, LINEAS_BASE } from '@/lib/hub/lineas'
 import type { Idioma } from '@/lib/pagina/tipos'
 
@@ -45,6 +46,6 @@ export default async function Pagina({ searchParams }: Props) {
   }).replace(/</g, '\\u003c')
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
-    <Hub lineas={LINEAS_BASE} idioma={idioma} />
+    <Hub lineas={LINEAS_BASE} idioma={idioma} whatsapp={whatsappRedes()} />
   </>
 }

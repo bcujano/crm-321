@@ -1,218 +1,154 @@
-'use client'
-
-// Portada de byroncujano.company: «link tree» en forma de scroll journey. Cada pantalla es una línea de negocio y su nombre ES el
-// enlace (luz que recorre la letra y un trazo que se enciende, sin flechas). Sin JavaScript se ve como una lista de pantallas
-// apiladas (los enlaces funcionan); con JavaScript, GSAP ScrollTrigger + Lenis las encadenan en una sola escena fija.
-// Celular primero: scrub suave (0,7), pantallas altas, polvo en <canvas> 2D (no se apaga con «reducir movimiento», solo se calma).
-import { useEffect, useRef } from 'react'
+// Portada de byroncujano.company: link tree de una sola columna, pensado para el celular (diseño de referencia de Byron, 2026-12-29):
+// lienzo crema, verde profundo y coral; foto en marco de vidrio; tarjetas que son los enlaces. Componente de servidor (sin JavaScript
+// de página): carga al instante. Los textos y enlaces salen de lib/hub/lineas.ts (otra persona cambia datos, no componente).
+import { BadgeCheck, ChevronRight, Instagram, MessageCircle, Building2, Box, Handshake, Cpu, GraduationCap, ArrowRight, Sparkles } from 'lucide-react'
 import { HUB, type LineaHub } from '@/lib/hub/lineas'
 import type { Idioma } from '@/lib/pagina/tipos'
 
-const ANTON = 'var(--font-anton), Impact, sans-serif'
+const VERDE = '#12302a', CORAL = '#f2653f', CREMA = '#f3eee6', TINTA = '#1b1f1c'
 const SERIF = 'var(--font-serif-cine), Georgia, serif'
-const MONO = 'var(--font-mono-cine), ui-monospace, monospace'
-const LIMA = '#d4ff3a'
-const LAVA = '#ff5a00'
+const externo = (u: string) => (/^https?:\/\//.test(u) && !u.includes('crm.321archlab.com/byron') ? { target: '_blank', rel: 'noopener' } : {})
+const ICONO: Record<string, typeof Box> = { cargotectura: Box, negocios: Handshake, aiuda: Cpu, iacademy: GraduationCap, mentoria: Sparkles }
 
-export default function Hub({ lineas, idioma }: { lineas: LineaHub[]; idioma: Idioma }) {
-  const raiz = useRef<HTMLDivElement>(null)
-  const lienzo = useRef<HTMLCanvasElement>(null)
+export default function Hub({ lineas, idioma, whatsapp }: { lineas: LineaHub[]; idioma: Idioma; whatsapp?: string }) {
   const t = HUB[idioma]
-  const n = lineas.length + 1 // portada + líneas
-
-  useEffect(() => {
-    const el = raiz.current
-    const cv = lienzo.current
-    if (!el || !cv) return
-    let muerto = false
-    const limpiar: (() => void)[] = []
-    el.classList.add('hub-js')
-    // El CRM pone overflow-x: hidden en html y body: el body pasa a ser contenedor de scroll y rompe las secciones fijas (sticky).
-    const antes = [document.documentElement.style.overflowX, document.body.style.overflowX]
-    document.documentElement.style.overflowX = 'clip'; document.body.style.overflowX = 'clip'
-    limpiar.push(() => { document.documentElement.style.overflowX = antes[0]; document.body.style.overflowX = antes[1] })
-
-    // ── Polvo en profundidad + luz que responde al toque (canvas 2D) ──
-    const ctx = cv.getContext('2d')!
-    const calma = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.35 : 1
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-    let W = 0, H = 0
-    const medir = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0) }
-    medir(); addEventListener('resize', medir); limpiar.push(() => removeEventListener('resize', medir))
-    type P = { x: number; y: number; z: number; vx: number; vy: number }
-    const cuantos = W < 700 ? 70 : 140
-    const polvo: P[] = Array.from({ length: cuantos }, () => ({ x: Math.random() * W, y: Math.random() * H, z: 0.2 + Math.random() * 0.8, vx: 0, vy: 0 }))
-    const ondas: { x: number; y: number; t: number }[] = []
-    let ptr = { x: W / 2, y: H / 2, vivo: 0 }
-    let avance = 0 // 0..1 de todo el recorrido (lo pone el scroll)
-    const mover = (e: PointerEvent) => { ptr = { x: e.clientX, y: e.clientY, vivo: 1 } }
-    const toque = (e: PointerEvent) => { ondas.push({ x: e.clientX, y: e.clientY, t: 0 }); ptr = { x: e.clientX, y: e.clientY, vivo: 1 } }
-    addEventListener('pointermove', mover, { passive: true }); addEventListener('pointerdown', toque, { passive: true })
-    limpiar.push(() => { removeEventListener('pointermove', mover); removeEventListener('pointerdown', toque) })
-    let raf = 0, ultimo = performance.now(), visible = true
-    const vis = () => { visible = !document.hidden; if (visible) { ultimo = performance.now(); raf = requestAnimationFrame(pintar) } }
-    document.addEventListener('visibilitychange', vis); limpiar.push(() => document.removeEventListener('visibilitychange', vis))
-    function pintar(ahora: number) {
-      if (muerto || !visible) return
-      const dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora
-      ctx.clearRect(0, 0, W, H)
-      ptr.vivo *= 0.97
-      // La luz sigue al dedo / cursor y respira.
-      const resp = 0.5 + 0.5 * Math.sin(ahora / 1800)
-      const g = ctx.createRadialGradient(ptr.x, ptr.y, 0, ptr.x, ptr.y, 260 + 60 * resp)
-      g.addColorStop(0, `rgba(255,90,0,${0.10 + 0.14 * ptr.vivo})`); g.addColorStop(0.5, `rgba(212,255,58,${0.03 + 0.05 * ptr.vivo})`); g.addColorStop(1, 'rgba(0,0,0,0)')
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
-      for (const p of polvo) {
-        const dx = p.x - ptr.x, dy = p.y - ptr.y, d2 = dx * dx + dy * dy
-        if (d2 < 22000) { const f = (1 - d2 / 22000) * 60 * p.z * ptr.vivo; const d = Math.sqrt(d2) || 1; p.vx += (dx / d) * f * dt; p.vy += (dy / d) * f * dt }
-        for (const o of ondas) { const ox = p.x - o.x, oy = p.y - o.y, od = Math.hypot(ox, oy) || 1; const r = o.t * 420; if (Math.abs(od - r) < 40) { p.vx += (ox / od) * 90 * dt * 10; p.vy += (oy / od) * 90 * dt * 10 } }
-        p.vx *= 0.96; p.vy *= 0.96
-        p.x += (p.vx + 6 * p.z * calma) * dt; p.y += (p.vy - (10 + 40 * avance) * p.z * calma) * dt
-        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W } if (p.x > W + 10) p.x = -10; if (p.x < -10) p.x = W + 10; if (p.y > H + 20) p.y = -10
-        const lima = p.z > 0.7
-        ctx.beginPath(); ctx.arc(p.x, p.y, 0.6 + p.z * 1.6, 0, 6.283)
-        ctx.fillStyle = lima ? `rgba(212,255,58,${0.25 + p.z * 0.4})` : `rgba(255,120,40,${0.15 + p.z * 0.4})`; ctx.fill()
-      }
-      for (let i = ondas.length - 1; i >= 0; i--) {
-        const o = ondas[i]; o.t += dt
-        if (o.t > 1.1) { ondas.splice(i, 1); continue }
-        ctx.beginPath(); ctx.arc(o.x, o.y, o.t * 420, 0, 6.283); ctx.strokeStyle = `rgba(212,255,58,${0.35 * (1 - o.t / 1.1)})`; ctx.lineWidth = 1.5; ctx.stroke()
-      }
-      raf = requestAnimationFrame(pintar)
-    }
-    raf = requestAnimationFrame(pintar); limpiar.push(() => cancelAnimationFrame(raf))
-
-    // ── Recorrido: Lenis + ScrollTrigger ──
-    ;(async () => {
-      const [gsapMod, stMod, lenisMod] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('lenis')])
-      if (muerto) return
-      const gsap = gsapMod.gsap || gsapMod.default
-      const ScrollTrigger = stMod.ScrollTrigger
-      gsap.registerPlugin(ScrollTrigger)
-      const Lenis = lenisMod.default
-      const lenis = new Lenis()
-      lenis.on('scroll', ScrollTrigger.update)
-      const tic = (tm: number) => lenis.raf(tm * 1000)
-      gsap.ticker.add(tic); gsap.ticker.lagSmoothing(0)
-      limpiar.push(() => { gsap.ticker.remove(tic); lenis.destroy() })
-      const SC = 0.7 // scrub suave: en celular el scroll se pasaba muy rápido
-      const ctxG = gsap.context(() => {
-        const pant = gsap.utils.toArray<HTMLElement>('[data-pant]')
-        const rail = gsap.utils.toArray<HTMLElement>('[data-rail]')
-        gsap.set(pant, { autoAlpha: 0 }); gsap.set(pant[0], { autoAlpha: 1 })
-        const tl = gsap.timeline({ scrollTrigger: { trigger: '#viaje', start: 'top top', end: 'bottom bottom', scrub: SC,
-          onUpdate: (s) => { avance = s.progress; const k = Math.min(n - 1, Math.round(s.progress * (n - 1))); rail.forEach((r, i) => { r.dataset.on = i === k ? '1' : '' }); pant.forEach((p, i) => { p.style.pointerEvents = i === k ? 'auto' : 'none' }) } } })
-        // Cada pantalla ocupa 1 unidad; entra, se sostiene y sale. La foto respira y se acerca mientras está.
-        pant.forEach((p, i) => {
-          const foto = p.querySelector<HTMLElement>('[data-foto]'), txt = p.querySelector<HTMLElement>('[data-txt]')
-          const a = i
-          if (i > 0) { tl.fromTo(p, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'power1.out' }, a - 0.35) }
-          if (foto) tl.fromTo(foto, { scale: 1.18, yPercent: 4 }, { scale: 1.04, yPercent: -3, duration: 1, ease: 'none' }, a - 0.35 < 0 ? 0 : a - 0.35)
-          if (txt && i > 0) tl.fromTo(txt, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power2.out' }, a - 0.25)
-          if (i < pant.length - 1) { tl.to(p, { autoAlpha: 0, duration: 0.3, ease: 'power1.in' }, a + 0.35); if (txt) tl.to(txt, { y: -40, opacity: 0, duration: 0.3 }, a + 0.35) }
-        })
-        tl.to({}, { duration: 0.01 })
-      }, el)
-      limpiar.push(() => ctxG.revert())
-    })()
-
-    return () => { muerto = true; limpiar.forEach((f) => f()); el.classList.remove('hub-js') }
-  }, [n])
-
-  const ir = (i: number) => {
-    const v = document.getElementById('viaje'); if (!v) return
-    const alto = v.offsetHeight - innerHeight
-    scrollTo({ top: v.offsetTop + (alto * i) / (n - 1), behavior: 'smooth' })
-  }
-  let ultimoCap = ''
+  const por = (id: string) => lineas.find((l) => l.id === id)!
+  const l321 = por('321'), ig = por('instagram'), mentoria = por('mentoria'), academy = por('iacademy')
+  const lista = ['cargotectura', 'negocios', 'aiuda'].map(por)
+  const otro = idioma === 'en' ? { href: '/', txt: 'ES' } : { href: '/?lang=en', txt: 'EN' }
+  const hist = idioma === 'en' ? '/byron?lang=en' : '/byron'
+  const fotos = [['retrato-silla', 'center 20%'], ['taller-pizarra', 'center 25%'], ['speaker-escenario', 'center 20%'], ['obra-losa-terminada', 'center 40%']]
 
   return (
-    <div ref={raiz} className="hub" style={{ background: '#050607', color: '#f3f1ea', minHeight: '100svh' }}>
+    <div className="hub" style={{ background: CREMA, color: TINTA, minHeight: '100svh' }}>
       <style>{CSS}</style>
-      <canvas ref={lienzo} aria-hidden className="hub-polvo" />
-      <header className="hub-barra">
-        <a href={idioma === 'en' ? '/?lang=en' : '/'} style={{ fontFamily: MONO, letterSpacing: '.22em' }} className="hub-marca">BYRON CUJANO</a>
-        <nav aria-label={t.idioma} style={{ fontFamily: MONO }} className="hub-idioma">
-          {(['es', 'en'] as Idioma[]).map((i) => <a key={i} href={i === 'en' ? '/?lang=en' : '/'} data-on={idioma === i ? '1' : ''}>{i}</a>)}
-        </nav>
-      </header>
+      <div className="hub-fondo" aria-hidden />
+      <main className="hub-col">
+        <header className="hub-top">
+          <span className="hub-logo"><i style={{ background: VERDE }}><b style={{ background: CORAL }} /></i>Byron Cujano</span>
+          <a href={otro.href} className="hub-lang" aria-label={t.idioma}>{otro.txt}</a>
+        </header>
 
-      <main id="viaje" className="hub-viaje" style={{ ['--n' as string]: n }}>
-        <div className="hub-escena">
-          {/* Portada */}
-          <section data-pant className="hub-pant" aria-label={t.titulo}>
-            <div className="hub-fotoc"><div data-foto className="hub-foto" style={{ backgroundImage: `url(${HUB.portada})`, backgroundPosition: HUB.portadaPosicion }} /></div>
-            <div className="hub-vel" />
-            <div data-txt className="hub-txt hub-txt-portada">
-              <p style={{ fontFamily: MONO }} className="hub-kicker">{t.kicker}</p>
-              <h1 style={{ fontFamily: ANTON }} className="hub-h1"><span>{t.titulo.split(' + ')[0]}</span><span className="hub-mas">+</span><span>{t.titulo.split(' + ')[1]}</span></h1>
-              <p style={{ fontFamily: SERIF }} className="hub-sub">{t.sub}</p>
-              <a href="/byron" className="hub-luz hub-persona" style={{ fontFamily: MONO }}><span>{t.persona}</span></a>
-              <p style={{ fontFamily: MONO }} className="hub-seguir">{t.seguir}</p>
-            </div>
-          </section>
-          {lineas.map((l, i) => {
-            const cap = t.capitulos[l.capitulo]
-            const nuevo = cap !== ultimoCap; ultimoCap = cap
-            return (
-              <section key={l.id} data-pant className="hub-pant" aria-label={l[idioma].nombre}>
-                <div className="hub-fotoc"><div data-foto className="hub-foto" style={{ backgroundImage: `url(${l.foto})`, backgroundPosition: l.posicion }} /></div>
-                <div className="hub-vel" />
-                <div data-txt className="hub-txt">
-                  <p style={{ fontFamily: MONO }} className="hub-kicker">{String(i + 1).padStart(2, '0')} · {cap}{nuevo ? '' : ''}</p>
-                  <h2 style={{ fontFamily: ANTON }} className="hub-h2">
-                    <a href={l.url} {...(/^https?:\/\/(?!crm\.321archlab\.com\/byron)/.test(l.url) ? { target: '_blank', rel: 'noopener' } : {})} className="hub-luz hub-nombre">{l[idioma].nombre}</a>
-                  </h2>
-                  <p style={{ fontFamily: SERIF }} className="hub-frase">{l[idioma].frase}</p>
-                </div>
-              </section>
-            )
-          })}
-        </div>
-        <ol className="hub-rail" aria-hidden>
-          {Array.from({ length: n }, (_, i) => <li key={i}><button tabIndex={-1} data-rail data-on={i === 0 ? '1' : ''} onClick={() => ir(i)} aria-label={String(i + 1)} /></li>)}
-        </ol>
+        <section className="hub-perfil">
+          <div className="hub-marco" style={{ ['--v' as string]: VERDE }}>
+            <svg width="0" height="0" aria-hidden><defs><clipPath id="blob" clipPathUnits="objectBoundingBox"><path d="M.5.02C.72.0.97.1.98.34c.02.24-.12.45-.2.62-.08.17-.3.04-.5.03C.1.98.02.78.02.52S.1.04.5.02Z" /></clipPath></defs></svg>
+            <span className="hub-vidrio" aria-hidden />
+            <span className="hub-orbe o1" aria-hidden /><span className="hub-orbe o2" aria-hidden /><span className="hub-orbe o3" aria-hidden />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={HUB.portada} alt={HUB.nombre} className="hub-foto" fetchPriority="high" width={600} height={750} />
+            <span className="hub-chip">{t.chip}<Sparkles size={13} /></span>
+          </div>
+          <h1 className="hub-nombre" style={{ fontFamily: SERIF }}>{HUB.nombre}<BadgeCheck size={22} fill={CORAL} color={CREMA} strokeWidth={2} aria-hidden /></h1>
+          <p className="hub-lema">{t.lema}</p>
+          <p className="hub-bio">{t.bio}</p>
+          <div className="hub-botones">
+            <a href={mentoria.url} className="hub-boton hub-boton-v" style={{ background: VERDE }}>{t.trabaja}<ArrowRight size={16} /></a>
+            <a href={hist} className="hub-boton hub-boton-c">{t.historia}</a>
+          </div>
+          <nav className="hub-redes" aria-label={t.enlaces}>
+            <a href={ig.url} {...externo(ig.url)} aria-label="Instagram @soybyroncujano" style={{ background: CORAL }}><Instagram size={20} /></a>
+            <a href={por('negocios').url} {...externo(por('negocios').url)} aria-label="Instagram @tresdosuno.inmo"><Building2 size={20} /></a>
+            {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener" aria-label="WhatsApp"><MessageCircle size={20} /></a>}
+          </nav>
+        </section>
+
+        <section className="hub-bento">
+          <a href={l321.url} {...externo(l321.url)} className="hub-grande" style={{ backgroundImage: `url(${l321.foto})`, backgroundPosition: l321.posicion }}>
+            <span className="hub-grande-chip"><Sparkles size={13} />{t.destacado}</span>
+            <strong style={{ fontFamily: SERIF }}>{l321[idioma].nombre}</strong>
+            <small>{l321[idioma].corto}</small>
+            <i style={{ background: CORAL }}><ArrowRight size={20} /></i>
+          </a>
+          <div className="hub-lista">
+            {lista.map((l, i) => { const I = ICONO[l.id]; return (
+              <a key={l.id} href={l.url} {...externo(l.url)} className="hub-item">
+                <span className="hub-ico" style={i === 2 ? { background: VERDE, color: CREMA } : { color: CORAL }}><I size={20} /></span>
+                <span className="hub-item-t"><b>{l[idioma].nombre}</b><small>{l[idioma].corto}</small></span>
+                <ChevronRight size={16} />
+              </a>) })}
+          </div>
+        </section>
+
+        <a href={academy.url} {...externo(academy.url)} className="hub-oscura" style={{ background: VERDE }}>
+          <span className="hub-oscura-foto" style={{ backgroundImage: `url(${academy.foto})`, backgroundPosition: academy.posicion }} />
+          <span className="hub-oscura-t"><small>{t.capitulos.ia}</small><b style={{ fontFamily: SERIF }}>{academy[idioma].nombre}</b><em>{academy[idioma].corto}</em></span>
+          <span className="hub-onda" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ animationDelay: `${i * 0.12}s`, background: CORAL }} />)}</span>
+          <span className="hub-play"><ArrowRight size={18} /></span>
+        </a>
+
+        <a href={mentoria.url} className="hub-news">
+          <span className="hub-ico" style={{ color: CORAL }}><Sparkles size={20} /></span>
+          <span className="hub-item-t"><b>{mentoria[idioma].nombre}</b><small>{mentoria[idioma].corto}</small></span>
+          <span className="hub-sub" style={{ background: CORAL }}>{idioma === 'en' ? 'Learn more' : 'Conocer'}<ArrowRight size={14} /></span>
+        </a>
+
+        <a href={hist} className="hub-fotos" aria-label={t.historia}>
+          {fotos.map(([f, pos]) => <span key={f} style={{ backgroundImage: `url(/pagina/byroncujano/${f}.webp)`, backgroundPosition: pos }} />)}
+        </a>
+        <p className="hub-pie">© Byron Cujano · Quito, Ecuador</p>
       </main>
     </div>
   )
 }
 
 const CSS = `
-.hub{position:relative;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.hub-polvo{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;mix-blend-mode:screen}
-.hub-barra{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 16px) 20px 0;font-size:11px;pointer-events:none}
-.hub-barra a{pointer-events:auto;color:#f3f1ea;text-decoration:none}
-.hub-idioma{display:flex;gap:14px;text-transform:uppercase;letter-spacing:.2em}
-.hub-idioma a{opacity:.5;padding:6px 2px;border-bottom:2px solid transparent}
-.hub-idioma a[data-on="1"]{opacity:1;border-color:${LIMA}}
-/* Sin JS: pantallas apiladas y legibles. */
-.hub-pant{position:relative;min-height:100svh;overflow:hidden;display:flex;align-items:flex-end}
-.hub-fotoc{position:absolute;inset:0;overflow:hidden}
-.hub-foto{position:absolute;inset:-6%;background-size:cover;will-change:transform;filter:saturate(1.05) contrast(1.05)}
-.hub-vel{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,7,.55) 0%,rgba(5,6,7,.05) 30%,rgba(5,6,7,.55) 62%,rgba(5,6,7,.96) 100%),radial-gradient(120% 70% at 50% 100%,rgba(217,45,10,.28),transparent 60%)}
-.hub-txt{position:relative;z-index:10;width:100%;max-width:980px;padding:0 24px calc(env(safe-area-inset-bottom) + 12vh)}
-.hub-kicker{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:${LIMA};margin:0 0 14px}
-.hub-h1{margin:0;font-weight:400;line-height:.9;text-transform:uppercase;font-size:clamp(56px,15vw,190px);display:flex;flex-wrap:wrap;gap:0 .18em;align-items:baseline}
-.hub-mas{color:${LAVA};text-shadow:0 0 40px rgba(255,90,0,.55)}
-.hub-sub{margin:20px 0 0;font-size:clamp(18px,3.4vw,28px);line-height:1.3;max-width:640px;font-style:italic;color:rgba(243,241,234,.85)}
-.hub-seguir{margin:34px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.55}
-.hub-h2{margin:0;font-weight:400;line-height:1;text-transform:none;letter-spacing:.01em;font-size:clamp(40px,9.5vw,128px)}
-.hub-frase{margin:18px 0 0;font-size:clamp(17px,3vw,26px);line-height:1.32;max-width:620px;color:rgba(243,241,234,.88)}
-/* El enlace es la palabra: luz que la recorre y un trazo que se enciende debajo. Sin flechas. */
-.hub-luz{position:relative;display:inline-block;color:transparent;text-decoration:none;background-image:linear-gradient(100deg,#f3f1ea 0%,#f3f1ea 38%,${LIMA} 47%,#fff 50%,${LAVA} 56%,#f3f1ea 66%,#f3f1ea 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;animation:hubluz 5.5s ease-in-out infinite;padding-bottom:.08em}
-.hub-luz::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,${LIMA},${LAVA});transform-origin:left;transform:scaleX(.22);animation:hubtrazo 5.5s ease-in-out infinite;box-shadow:0 0 18px rgba(255,90,0,.7)}
-.hub-luz:hover::after,.hub-luz:focus-visible::after{animation:none;transform:scaleX(1)}
-.hub-persona{font-size:12px;letter-spacing:.24em;text-transform:uppercase;margin-top:26px}
-@keyframes hubluz{0%,100%{background-position:100% 0}50%{background-position:0% 0}}
-@keyframes hubtrazo{0%,100%{transform:scaleX(.18)}50%{transform:scaleX(1)}}
-.hub-rail{display:none}
-/* Con JS: una sola escena fija. Altura alta por pantalla (celular: el scroll pasaba muy rápido). */
-.hub-js .hub-viaje{height:calc(var(--n) * 240vh)}
-.hub-js .hub-escena{position:sticky;top:0;height:100svh;overflow:hidden}
-.hub-js .hub-pant{position:absolute;inset:0;min-height:0;visibility:hidden}
-.hub-js .hub-rail{display:flex;flex-direction:column;gap:10px;position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:20;list-style:none;margin:0;padding:0}
-.hub-rail button{width:7px;height:7px;min-height:0;min-width:0;display:block;border-radius:50%;border:0;padding:0;background:rgba(243,241,234,.35);transition:all .3s;cursor:pointer}
-.hub-rail button[data-on="1"]{background:${LIMA};height:22px;border-radius:4px;box-shadow:0 0 12px ${LIMA}}
-@media (min-width:900px){.hub-fotoc{left:34%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}.hub-h1{font-size:clamp(56px,8.4vw,150px)}.hub-js .hub-viaje{height:calc(var(--n) * 200vh)}.hub-txt{padding-left:7vw}}
-@media (prefers-reduced-motion:reduce){.hub-luz,.hub-luz::after{animation-duration:12s}}
+.hub{position:relative;overflow:hidden;font-family:var(--font-inter),system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:where(.hub) a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.hub-fondo{position:absolute;inset:0;background:radial-gradient(60% 40% at 20% 0%,#fff9ef 0,transparent 70%),radial-gradient(50% 35% at 100% 55%,#e5efe2 0,transparent 70%)}
+.hub-col{position:relative;max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 30px);display:flex;flex-direction:column;gap:14px}
+.hub-col>*{animation:hubin .7s cubic-bezier(.2,.7,.2,1) both}
+.hub-col>:nth-child(2){animation-delay:.08s}.hub-col>:nth-child(3){animation-delay:.16s}.hub-col>:nth-child(4){animation-delay:.24s}.hub-col>:nth-child(5){animation-delay:.32s}.hub-col>:nth-child(6){animation-delay:.4s}
+@keyframes hubin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hub-top{display:flex;justify-content:space-between;align-items:center}
+.hub-logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.hub-logo i{width:24px;height:24px;border-radius:8px 8px 8px 3px;display:grid;place-items:center}.hub-logo b{width:9px;height:9px;border-radius:50%}
+.hub-lang{width:42px;height:42px;border-radius:50%;background:#fffdf8;display:grid;place-items:center;font-size:12px;font-weight:600;letter-spacing:.08em;box-shadow:0 2px 10px rgba(18,48,42,.1)}
+.hub-perfil{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding-right:58px}
+.hub-marco{position:relative;width:78%;aspect-ratio:4/5;align-self:center;margin:6px 0 4px -34px}
+.hub-vidrio{position:absolute;inset:-3% -4% -2% -3%;clip-path:url(#blob);background:linear-gradient(135deg,#3f8f6b 0%,rgba(255,255,255,.55) 40%,#f5a37f 100%);opacity:.9;animation:hubresp 7s ease-in-out infinite;filter:saturate(1.1)}
+.hub-foto{position:absolute;inset:4% 3% 3% 5%;width:92%;height:93%;object-fit:cover;object-position:center 22%;clip-path:url(#blob);border-radius:0}
+.hub-chip{position:absolute;left:-2%;top:46%;display:flex;align-items:center;gap:6px;background:rgba(255,253,248,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.7);padding:9px 13px;border-radius:16px;font-size:13px;line-height:1.2;max-width:112px;box-shadow:0 6px 20px rgba(18,48,42,.14);animation:hubflota 6s ease-in-out infinite}
+.hub-orbe{position:absolute;border-radius:50%;animation:hubflota 7s ease-in-out infinite}
+.o1{width:20px;height:20px;top:2%;right:6%;background:radial-gradient(circle at 30% 30%,#ff9a76,#d9482a)}
+.o2{width:26px;height:26px;bottom:20%;right:-6%;background:radial-gradient(circle at 30% 30%,#ff9a76,#d9482a);animation-delay:-2s}
+.o3{width:22px;height:22px;top:16%;left:6%;background:radial-gradient(circle at 30% 30%,#2f6b55,#0e2a24);animation-delay:-4s}
+@keyframes hubflota{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes hubresp{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.025) rotate(1.2deg)}}
+.hub-nombre{display:flex;align-items:center;gap:9px;margin:6px 0 0;font-weight:400;font-size:clamp(40px,12vw,54px);line-height:1;letter-spacing:-.015em}
+.hub-lema{margin:8px 0 0;font-size:14px;color:#7a7f78;letter-spacing:.01em}
+.hub-bio{margin:10px 0 0;font-size:15px;line-height:1.45;color:#2b302c;max-width:300px}
+.hub-botones{display:flex;gap:10px;margin-top:16px;width:calc(100% + 58px);flex-wrap:wrap}
+.hub-boton{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 20px;border-radius:26px;font-size:15px;font-weight:500;transition:transform .2s}
+.hub-boton-v{color:#f3eee6;flex:1.25;box-shadow:0 8px 20px rgba(18,48,42,.28)}
+.hub-boton-c{background:rgba(255,253,248,.9);flex:1;box-shadow:0 2px 10px rgba(18,48,42,.08)}
+.hub a:active{transform:scale(.97)}
+.hub-redes{position:absolute;right:0;top:10px;display:flex;flex-direction:column;gap:6px;padding:8px 6px;border-radius:30px;background:${VERDE};border:2px solid ${CORAL};box-shadow:0 10px 28px rgba(18,48,42,.3)}
+.hub-redes a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#f3eee6}
+.hub-bento{display:grid;grid-template-columns:1.12fr 1fr;gap:12px;margin-top:6px}
+.hub-grande{position:relative;min-height:236px;border-radius:26px;background-size:cover;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden;box-shadow:0 12px 30px rgba(18,48,42,.22)}
+.hub-grande::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,25,21,.1) 20%,rgba(10,25,21,.82) 100%)}
+.hub-grande>*{position:relative}
+.hub-grande-chip{position:absolute!important;top:12px;left:12px;display:flex;align-items:center;gap:5px;background:rgba(255,253,248,.88);color:${TINTA};padding:6px 10px;border-radius:14px;font-size:12px}
+.hub-grande strong{font-weight:400;font-size:21px;line-height:1.05;max-width:150px;padding-right:30px}
+.hub-grande small{font-size:12px;opacity:.85;margin:5px 0 4px;max-width:100px;line-height:1.3}
+.hub-grande i{position:absolute!important;right:12px;bottom:12px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal}
+.hub-lista{display:flex;flex-direction:column;gap:10px}
+.hub-item,.hub-news{display:flex;align-items:center;gap:11px;background:rgba(255,253,248,.92);border-radius:20px;padding:12px 12px;box-shadow:0 4px 16px rgba(18,48,42,.08);flex:1;transition:transform .2s}
+.hub-ico{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#f6efe6}
+.hub-item-t{display:flex;flex-direction:column;min-width:0;flex:1}.hub-item-t b{font-weight:600;font-size:13.5px;line-height:1.2}.hub-item-t small{font-size:11.5px;color:#7a7f78;margin-top:2px;line-height:1.25}
+.hub-item svg:last-child{flex:none;color:#4b514b}
+.hub-oscura{position:relative;display:flex;align-items:center;gap:14px;border-radius:24px;padding:14px;color:#f3eee6;overflow:hidden;box-shadow:0 12px 28px rgba(18,48,42,.28)}
+.hub-oscura-foto{flex:none;width:62px;height:62px;border-radius:14px;background-size:cover}
+.hub-oscura-t{display:flex;flex-direction:column;min-width:0}.hub-oscura-t small{font-size:12px;opacity:.65}.hub-oscura-t b{font-weight:400;font-size:25px;line-height:1.1}.hub-oscura-t em{font-style:normal;font-size:12px;opacity:.7;margin-top:2px}
+.hub-onda{margin-left:auto;display:flex;align-items:center;gap:3px;height:34px}
+.hub-onda i{display:block;width:3px;height:100%;border-radius:2px;transform-origin:center;animation:hubonda 1.1s ease-in-out infinite}
+@keyframes hubonda{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.hub-play{flex:none;width:44px;height:44px;border-radius:50%;background:#0b1f1a;display:grid;place-items:center}
+.hub-news{flex:none;border-radius:22px;padding:14px}
+.hub-sub{flex:none;display:flex;align-items:center;gap:6px;color:#fff;padding:11px 15px;border-radius:20px;font-size:13px;font-weight:600}
+.hub-fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.hub-fotos span{aspect-ratio:1;border-radius:16px;background-size:cover;box-shadow:0 4px 14px rgba(18,48,42,.14)}
+.hub-pie{text-align:center;font-size:11px;color:#8b8f88;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){.hub-col>*{animation:none}.hub-onda i,.hub-vidrio,.hub-orbe,.hub-chip{animation-duration:14s}}
+@media (min-width:700px){.hub-col{padding-top:40px}}
 `

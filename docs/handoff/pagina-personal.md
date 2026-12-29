@@ -3,7 +3,7 @@
 > Lo vigente de esta área, lo más nuevo arriba. Una sesión que trabaja aquí escribe aquí (sección nueva arriba, con fecha y
 > «LEER si…»). El detalle completo, sección por sección, está en [`../35-pagina-byron-cujano.md`](../35-pagina-byron-cujano.md) (§26–§46).
 
-## 2026-12-29 — Portada de byroncujano.company: recorrido «Inmobiliario + IA» (LEER si tocas el dominio, `/hub` o `/byron`)
+## 2026-12-29 — Portada de byroncujano.company: link tree crema (diseño de referencia de Byron; el recorrido oscuro se descartó) (LEER si tocas el dominio, `/hub` o `/byron`)
 
 - **Qué es:** `/hub` (`src/app/hub/page.tsx`, `src/components/hub/Hub.tsx`, datos en `src/lib/hub/lineas.ts`). Scroll journey con Lenis + GSAP:
   una pantalla por línea, el nombre de la línea ES el enlace (luz que lo recorre y trazo, sin flechas). Polvo y luz que responde al toque en
