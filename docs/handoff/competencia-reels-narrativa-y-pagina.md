@@ -136,3 +136,18 @@ Lo que ya sirve hoy: precio en dólares, PayPal con tarjeta de cualquier país, 
 4. **Textos legales en inglés** (términos, reembolsos, privacidad) y aviso de correos comerciales (CAN-SPAM / CASL).
 5. **Soporte** en horario de allá (WhatsApp hoy).
 6. **Garantía de 7 días** ya está en la página y en la licencia: confirmar que dirección la acepta (devolución manual por PayPal).
+
+## 8. Precios (en trabajo con Byron, 2026-12-29). Nada cambiado en el catálogo
+
+**Precios en vivo (`/reels-inmobiliarios`):** Kit $25 · Pack 5 $120 ($24 por reel) · Plan 10/mes $297 ($29,70 por reel) · Estilo propio $149.
+
+**Método:** piso (lo que me cuesta) → techo (lo que le vale al cliente) → referencia (lo que cobran otros) → coherencia de la escalera.
+
+**Hallazgos por resolver:**
+1. El plan mensual sale más caro por reel que el pack: debe ser al revés.
+2. Leyenda ($249,90/mes) incluye 10 reels en la nube más el CRM, contra $297 del plan. No es lo mismo (en Leyenda el cliente los hace con sus propias llaves); hay que decir la diferencia en la página.
+3. `direccion-plan-usa-canada.md` dice Pack 5 = $50; en vivo está en $120. Corregir el documento o el catálogo.
+
+**Costo de IA por reel (estimación de `src/lib/costo-reel.ts`, 35 s, Sonnet):** cerca de US$ 0,33. El costo que manda es el tiempo de trabajo, **sin medir todavía**.
+
+**Referencia EE. UU. (búsqueda del 2026-12-29, blogs de proveedores, verificar antes de usar):** herramientas de IA para hacerlo uno mismo, aprox. $2 a $20 por video ([Reel Estate](https://www.capterra.com/p/10042714/Reel-Estate/), [AutoReel](https://www.autoreelapp.com/blog/cost-of-using-an-ai-real-estate-video-editor-autoreel-pricing-breakdown-roi-guide)). Tarifa de editor humano por reel: sin fuente fiable.
