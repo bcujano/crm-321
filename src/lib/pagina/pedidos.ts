@@ -119,6 +119,7 @@ export const PRODUCTOS: Record<string, Producto> = {
     ],
   },
   // Escalera de reels de aiuda. INMO (docs/handoff/comercial.md, 2026-12-12): encargos que se piden desde /reels-inmobiliarios.
+  REELS_SUELTO: { entrega: 'encargo', plazo_es: '7 días hábiles', plazo_en: '7 business days', campos: reelsPropiedad() },
   REELS_PACK_PROPIEDAD: { entrega: 'encargo', plazo_es: '7 días hábiles', plazo_en: '7 business days', campos: reelsPropiedad() },
   REELS_PLAN_10: { entrega: 'encargo', plazo_es: 'primera tanda en 7 días hábiles', plazo_en: 'first batch in 7 business days', campos: reelsPropiedad() },
   ESTILO_PROPIO: {

@@ -194,6 +194,8 @@ export interface ItemCatalogo {
   precio_registrado: number | null
   /** Precio de promoción para todos (tacha el normal). Vacío = sin promoción. */
   precio_promo?: number | null
+  /** Precio para Estados Unidos y Canadá (sin IVA). Vacío = el mismo de siempre. */
+  precio_usa?: number | null
   unidad_es: string | null
   unidad_en: string | null
   visible_pagina: boolean

@@ -7,6 +7,7 @@ import { crearCompra, formasDisponibles, revisarPedido, type Forma } from '@/lib
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
 import { limpiarDetalle } from '@/lib/pagina/pedidos-servidor'
 import { PAQUETE } from '@/lib/pagina/diagnostico'
+import { esMercadoUsa } from '@/lib/pagina/precio-pais'
 
 export async function GET() {
   // Todo se puede pagar por transferencia: con el aviso del banco se confirma sola (doc 35 §20), sin él la confirma Byron.
@@ -31,12 +32,14 @@ export async function POST(request: NextRequest) {
     // El anticipo de un paquete del diagnóstico: solo cuál; el precio se calcula en el servidor (doc 35 §21).
     : codigo === PAQUETE ? { nivel: String(d.nivel || '').slice(0, 20) } : {}
   if (codigo === 'INFORME_LOTE' && !detalle.clave && (detalle.lat == null || detalle.lon == null)) return NextResponse.json({ error: 'Primero consulta el predio.' }, { status: 400 })
+  // El precio de EE. UU. es el de la página de reels (la única que lo muestra).
+  const usa = (b.origen === 'reels' || codigo.startsWith('REELS_')) && esMercadoUsa(request.headers)
   try {
     if (b.accion === 'revisar') {
-      const r = await revisarPedido(v, codigo, detalle)
+      const r = await revisarPedido(v, codigo, detalle, usa)
       return NextResponse.json({ precio: r.precio, resumen: r.resumen })
     }
-    return NextResponse.json(await crearCompra(v, codigo, detalle, forma, b.origen === 'reels'))
+    return NextResponse.json(await crearCompra(v, codigo, detalle, forma, b.origen === 'reels', usa))
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : 'No se pudo iniciar la compra.' }, { status: 400 })
   }

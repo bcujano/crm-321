@@ -48,7 +48,7 @@ export function formasDisponibles(): Forma[] {
 }
 
 /** Revisa el pedido sin cobrar: si se puede entregar y cuánto cuesta (sin recargo de tarjeta). */
-export async function revisarPedido(v: VisitantePase, codigo: string, detalle: Record<string, unknown>) {
+export async function revisarPedido(v: VisitantePase, codigo: string, detalle: Record<string, unknown>, usa = false) {
   // Lo que sale del diagnóstico (la sesión para revisarlo y el anticipo del paquete) no se muestra en la página: su precio es de cada persona.
   const delDiagnostico = codigo === REVISION || codigo === PAQUETE
   const item = (await leerCatalogo(!delDiagnostico)).find((x) => x.codigo === codigo && (x.tipo === 'suelto' || !!AGENDABLES[codigo]))
@@ -65,18 +65,20 @@ export async function revisarPedido(v: VisitantePase, codigo: string, detalle: R
     if (!p || p.anticipo <= 0) throw new Error('Elige uno de los paquetes de tu diagnóstico.')
     return { item, detalle: { diagnostico: s.compra, nivel: p.nivel, nombre: p.nombre, setup_total: p.setup_total, mensual_total: p.mensual_total, anticipo_pct: s.anticipo_pct }, precio: p.anticipo, resumen: '' }
   }
-  const base = precioPara(item, v.califica)
+  const base = usa && item.precio_usa ? item.precio_usa : precioPara(item, v.califica)
   if (!PRODUCTOS[codigo]) return { item, detalle, precio: base, resumen: '' }
   const p = await prepararPedido(codigo, detalle, base)
   return { item, ...p }
 }
 
 /** `desdeReels`: la compra se hizo en /reels-inmobiliarios y PayPal devuelve allá; si no, a la página personal. */
-export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo: Record<string, unknown>, forma: Forma, desdeReels = false) {
+export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo: Record<string, unknown>, forma: Forma, desdeReels = false, usa = false) {
   if (!formasDisponibles().includes(forma)) throw new Error('Esa forma de pago no está disponible.')
   // El plan mensual de reels se cobra solo cada mes: únicamente con la suscripción de PayPal.
   if (codigo === PLAN_REELS && forma !== 'paypal') throw new Error('El plan mensual se paga con PayPal: se cobra solo cada mes y lo cancelas cuando quieras.')
-  const { item, detalle, precio: base } = await revisarPedido(v, codigo, detalleCrudo)
+  // En EE. UU. y Canadá se cobra en dólares sin IVA: solo PayPal (PayPhone sumaría el IVA de Ecuador y la transferencia es local).
+  if (usa && forma !== 'paypal' && paypalConfigurado()) throw new Error('Desde Estados Unidos y Canadá se paga con PayPal (cuenta o tarjeta).')
+  const { item, detalle, precio: base } = await revisarPedido(v, codigo, detalleCrudo, usa)
   const { pagina } = await leerPagina(v.pagina_slug)
   if (base <= 0) throw new Error('Esto es gratis: agéndalo por WhatsApp.')
   // Recargo de tarjeta (PayPhone/PayPal) si Byron lo fijó en el panel; la transferencia paga el precio publicado.
