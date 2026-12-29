@@ -189,3 +189,12 @@ Cuenta: margen = precio × 0,94 − 9,07 × reels.
 - Cambia el pedido anterior de reel suelto a $10: a ese precio el margen en Ecuador es $0,33.
 - Estilo propio: sigue en $149, sin costo medido.
 - No comprobado: que el mercado pague estos precios, tiempo de persona por reel; muestra de costo = 2 reels.
+
+## 11. Estado al 2026-12-29 (tabla del §10 APROBADA y construida)
+
+- En `main` (d454200d): precio por país (US y CA usan `precio_usa`, sin IVA, solo PayPal), reel suelto, estilo propio fuera, valor agregado en pack y plan. Probado en local con un catálogo simulado (EC y US). Sin probar: cobro real, vista móvil, visita real desde EE. UU.
+- **Falta pegar `sql/139_reels_precios_por_pais.sql` en Supabase.** Hasta entonces la página muestra los precios anteriores y no aparece el reel suelto.
+- El plan ya incluye el Kit y un calendario de ideas: se entregan a mano (lo dice el aviso de la venta).
+- Del §4: hechos 1 (solo garantía; soporte sin prometer) y 2 (bonos). Sin construir: 3 a 8.
+- Del §7 (EE. UU. y Canadá): resuelto el precio propio. Faltan impuestos, inglés, textos legales, soporte y confirmar la garantía.
+- Del §8: el plan ya sale más barato por reel que el pack. Faltan explicar la diferencia con Leyenda y corregir el pack $50 de `direccion-plan-usa-canada.md`.
