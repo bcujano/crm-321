@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const { lead, isNew } = await upsertLeadByPhone({
-      nombre, telefono, email, source, service_type: 'consultoria', servicio_detalle: (compra ? `Compra en la página · ${compra}` : `Sistemas IA · ${ETIQUETA_PERFIL[perfil]}`).slice(0, 200),
+      nombre, telefono, email, source, service_type: 'consultoria', servicio_detalle: (compra ? `Compra en la página · ${/REELS/.test(compra) ? 'AiUDA · ' : ''}${compra}` : `Sistemas IA · ${ETIQUETA_PERFIL[perfil]}`).slice(0, 200),
       notas, stage: 'nuevo', temperature: califica ? 'caliente' : 'tibio', agent_id: adm?.[0]?.id ?? undefined,
       anuncio_id: t(utm.utm_content, 25) || undefined, pieza_codigo: extraerCodigo(utm.utm_content) ?? undefined, pieza_via: 'enlace',
       // Solo al crear: a un lead que ya existe no se le cambian las etiquetas (podría sacarlo de su seguimiento de 321).
