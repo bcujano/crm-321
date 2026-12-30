@@ -2,6 +2,9 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-30 (noche 2) — Precios por país (EE. UU./Canadá): PROPUESTA sin aprobar, nada construido
+- Byron pidió lo mismo que el embudo de reels (`lib/pagina/precio-pais.ts`, país de Vercel). Propuesta ≈ ×1,66: Básico 32,90 / 329 · Pro 99,90 / 999 · Leyenda 414,90 / 4.149 · Empresas 4.149 + 249/mes · extras NOTICIAS 5, CATALOGO 7, ACM 8, INDEX 8, PROPIEDADES 10, CRUCE 13, INVERSION 13, SIMULADOR 13, SUELO/municipio de Quito no se ofrece fuera, AVALUOS 20, AIRBNB 25, OBRAS 25, AGENTE_REDES 58. En EE. UU./Canadá solo PayPal. Esperar aprobación antes de construir o subir.
+
 ## 2026-12-30 (noche) — Precios de la base provisional CORREGIDOS (antes: Básico $250 y Leyenda sin publicar)
 - Producción: BASICO sale a **$250/mes, $2.500/año** (la landing dice $19,90; decidido $19,90 / $199) y LEYENDA está **sin publicar** (decidido $249,90). PRO bien. Causa: `sql/123` solo cambia el precio del Básico si estaba en $150/$1.500. Formas visibles: PayPal y PayPhone (sin transferencia).
 - Corregido con el visto bueno de Byron y comprobado en `/api/publico/saas/planes`: BASICO 19,90 / 199 y LEYENDA 249,90 publicada. Los extras están bien. Falta: un registro real hasta la pantalla de pago (lo hace Byron) y el traslado a la base original. La transferencia no aparece como forma de pago.
