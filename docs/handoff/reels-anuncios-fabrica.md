@@ -1,5 +1,15 @@
 # Reels de anuncio para vender la fábrica de reels
 
+## 2026-12-30 (noche) · R-321F1: anuncio del kit para la cuenta de 321, con el estilo de un video que mandó Byron
+
+- Byron: «hazlo así con este estilo, ajústalo a nuestro producto y oferta y promesa; debe salir de la cuenta de 321». Terminado y
+  «por aprobar» en la base provisional (34 s, kit $25 + IVA). Nada publicado.
+- **Estilo nuevo `estudio-en-carpeta`** (presentadora 3D propia en 7 poses, violeta y lima, producto como carpeta). Kit en la caché del
+  estudio y copia en `C:\dev\postpro-321\respaldos\kit-estudio-en-carpeta`; falta registrarlo en la Biblioteca cuando vuelva la base original.
+- Las muestras que salen son del kit de $25, no de la fábrica completa (la página aclara que no son iguales).
+- **Ojo al pautar:** el destino `/reels-inmobiliarios` está firmado «aiuda. INMO» y el anuncio sale de 321.
+- Detalles menores vistos: cara de la directora cortada por el borde unos 2 s; el texto de la consola se corta al acercarse la cámara.
+
 ## 2026-12-30 · Los 3 anuncios, aprobados por Byron y en fábrica (base provisional)
 
 Byron: «aprobado y hazlo en la base provisional o como se pueda». Regla suya nueva: solo nicho inmobiliario, dolor en el segundo 1 y
