@@ -31,7 +31,7 @@ describe('plan mensual de reels (PayPal)', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('reutiliza el plan que ya existe con ese precio', async () => {
-    simular([{ id: 'PROD-1', name: 'aiuda. INMO · Plan mensual de reels' }], [{ id: 'P-1', name: 'aiuda. INMO · 10 reels al mes · $297.00', status: 'ACTIVE' }])
+    simular([{ id: 'PROD-1', name: 'aiuda. INMO · Plan mensual de reels' }], [{ id: 'P-1', name: 'aiuda. INMO · 20 reels al mes · $297.00', status: 'ACTIVE' }])
     expect(await planReels(297)).toBe('P-1')
     expect(llamadas.some((l) => l.metodo === 'POST' && l.url.includes('/billing/plans'))).toBe(false)
   })
@@ -47,7 +47,7 @@ describe('plan mensual de reels (PayPal)', () => {
   })
 
   it('si el precio cambia, nace otro plan (el viejo no se toca)', async () => {
-    simular([{ id: 'PROD-1', name: 'aiuda. INMO · Plan mensual de reels' }], [{ id: 'P-1', name: 'aiuda. INMO · 10 reels al mes · $297.00', status: 'ACTIVE' }])
+    simular([{ id: 'PROD-1', name: 'aiuda. INMO · Plan mensual de reels' }], [{ id: 'P-1', name: 'aiuda. INMO · 20 reels al mes · $297.00', status: 'ACTIVE' }])
     expect(await planReels(250)).toBe('P-NUEVO')
   })
 })

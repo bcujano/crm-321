@@ -53,16 +53,6 @@ const ESTILOS_REELS = [
   { v: 'la-cuenta-clara', es: 'La cuenta clara (inversión y renta)', en: 'The clear numbers (investment and rent)' },
   { v: 'recomiendame', es: 'Que me recomienden el mejor para cada propiedad', en: 'Recommend the best for each listing' },
 ]
-const reelsPropiedad = (): Campo[] => [
-  { id: 'propiedades', tipo: 'largo', es: 'Qué quieres en cada reel (una idea o propiedad por línea, con lo que sepas)', en: 'What you want in each reel (one idea or listing per line)', requerido: true,
-    ayuda_es: 'Puede ser una propiedad (tipo, sector, precio, m², lo mejor), un consejo, una cuenta de inversión o una noticia de tu mercado. Ej.: Casa de campo en Puembo, $168.000, 120 m², jardín de 1.000 m². Solo pon datos ciertos: ninguna cifra se inventa.' },
-  { id: 'fotos', tipo: 'texto', es: 'Enlace a la carpeta con tus fotos o videos (Drive, Dropbox…)', en: 'Link to your photos or videos folder', requerido: true, ayuda_es: 'Con permiso de lectura para cualquiera con el enlace.' },
-  { id: 'estilo', tipo: 'opciones', es: 'Estilo', en: 'Style', opciones: ESTILOS_REELS, defecto: 'recomiendame' },
-  { id: 'objetivo', tipo: 'texto', es: '¿Qué debe hacer quien los ve?', en: 'What should viewers do?', defecto: 'agendar una visita' },
-  { id: 'contacto', tipo: 'texto', es: 'Tu nombre y teléfono para el cierre', en: 'Your name and phone for the close', requerido: true },
-  { id: 'marca', tipo: 'texto', es: 'Tu marca o cuenta de Instagram (opcional)', en: 'Your brand or Instagram (optional)' },
-]
-
 /** Lo que se paga en línea sin formulario: Byron coordina la fecha después del pago. */
 export const SIN_FORMULARIO = ['VISITA_PRESENCIAL']
 
@@ -119,9 +109,10 @@ export const PRODUCTOS: Record<string, Producto> = {
     ],
   },
   // Escalera de reels de aiuda. INMO (docs/handoff/comercial.md, 2026-12-12): encargos que se piden desde /reels-inmobiliarios.
-  REELS_SUELTO: { entrega: 'encargo', plazo_es: '7 días hábiles', plazo_en: '7 business days', campos: reelsPropiedad() },
-  REELS_PACK_PROPIEDAD: { entrega: 'encargo', plazo_es: '7 días hábiles', plazo_en: '7 business days', campos: reelsPropiedad() },
-  REELS_PLAN_10: { entrega: 'encargo', plazo_es: 'primera tanda en 7 días hábiles', plazo_en: 'first batch in 7 business days', campos: reelsPropiedad() },
+  // Sin formulario (Byron, 2026-12-30): se paga primero y los datos y fotos se piden después por WhatsApp.
+  REELS_SUELTO: { entrega: 'encargo', plazo_es: '7 días hábiles desde que recibimos tus datos', plazo_en: '7 business days after we get your details', campos: [] },
+  REELS_PACK_PROPIEDAD: { entrega: 'encargo', plazo_es: '7 días hábiles desde que recibimos tus datos', plazo_en: '7 business days after we get your details', campos: [] },
+  REELS_PLAN_10: { entrega: 'encargo', plazo_es: 'primera entrega en 7 días hábiles desde que recibimos tus datos', plazo_en: 'first delivery 7 business days after we get your details', campos: [] },
   ESTILO_PROPIO: {
     entrega: 'encargo', plazo_es: '7 días hábiles', plazo_en: '7 business days',
     campos: [

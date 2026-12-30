@@ -45,7 +45,7 @@ async function productoReels(): Promise<string> {
 /** Plan mensual de PayPal con este precio (se busca por nombre; si no está, se crea). */
 export async function planReels(precio: number): Promise<string> {
   const productoId = await productoReels()
-  const nombre = `${MARCA} · 10 reels al mes · $${precio.toFixed(2)}`
+  const nombre = `${MARCA} · 20 reels al mes · $${precio.toFixed(2)}`
   for (let pagina = 1; pagina <= 10; pagina++) {
     const r = await paypal(`/v1/billing/plans?product_id=${encodeURIComponent(productoId)}&page_size=20&page=${pagina}&total_required=false`)
     const lista = (r.json.plans as { id: string; name: string; status: string }[]) || []
@@ -54,7 +54,7 @@ export async function planReels(precio: number): Promise<string> {
     if (lista.length < 20) break
   }
   const c = await paypal('/v1/billing/plans', {
-    metodo: 'POST', idPeticion: `plan-reels-${precio.toFixed(2)}`,
+    metodo: 'POST', idPeticion: `plan-reels-20-${precio.toFixed(2)}`,
     cuerpo: {
       product_id: productoId, name: nombre, status: 'ACTIVE',
       billing_cycles: [{ frequency: { interval_unit: 'MONTH', interval_count: 1 }, tenure_type: 'REGULAR', sequence: 1, total_cycles: 0, pricing_scheme: { fixed_price: { value: precio.toFixed(2), currency_code: 'USD' } } }],
@@ -109,8 +109,8 @@ export async function avisoReels(evento: Evento): Promise<boolean> {
     const det = (compra.detalle as Record<string, unknown>) || {}
     const ren = ((det.renovaciones as unknown[]) || []).concat([{ fecha: new Date().toISOString().slice(0, 10), monto, venta: String(r.id || '') }])
     await db().from('pagina_compras').update({ detalle: { ...det, renovaciones: ren, plan_estado: 'activo' } }).eq('id', compra.id)
-    await notificar({ nivel: 'importante', departamento: 'ventas', titulo: 'Plan mensual de reels: nuevo mes cobrado', detalle: `${quien} · $${monto}. Toca la tanda del mes ${ren.length + 1} (10 reels).`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
-    if (v?.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Se cobró un nuevo mes del plan de 10 reels ($${monto}, PayPal automático).` }).catch(() => undefined)
+    await notificar({ nivel: 'importante', departamento: 'ventas', titulo: 'Plan mensual de reels: nuevo mes cobrado', detalle: `${quien} · $${monto}. Toca la tanda del mes ${ren.length + 1} (20 reels).`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
+    if (v?.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Se cobró un nuevo mes del plan de 20 reels ($${monto}, PayPal automático).` }).catch(() => undefined)
     return true
   }
   const baja: Record<string, string> = { 'BILLING.SUBSCRIPTION.CANCELLED': 'cancelado', 'BILLING.SUBSCRIPTION.EXPIRED': 'vencido', 'BILLING.SUBSCRIPTION.SUSPENDED': 'suspendido', 'BILLING.SUBSCRIPTION.PAYMENT.FAILED': 'cobro fallido' }
@@ -118,7 +118,7 @@ export async function avisoReels(evento: Evento): Promise<boolean> {
     const det = (compra.detalle as Record<string, unknown>) || {}
     await db().from('pagina_compras').update({ detalle: { ...det, plan_estado: baja[tipo] } }).eq('id', compra.id)
     await notificar({ nivel: 'importante', departamento: 'ventas', titulo: `Plan mensual de reels: ${baja[tipo]}`, detalle: `${quien}. PayPal avisó «${tipo}». No hay más tandas hasta que renueve.`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
-    if (v?.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Plan de 10 reels: ${baja[tipo]} (PayPal).` }).catch(() => undefined)
+    if (v?.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Plan de 20 reels: ${baja[tipo]} (PayPal).` }).catch(() => undefined)
     return true
   }
   return false
