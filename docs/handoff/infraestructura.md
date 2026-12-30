@@ -5,6 +5,12 @@
 > y sin respaldo previo (guardar `get_workflow_details` antes de cualquier cambio). Código de aplicación NO es de esta área.
 > Mapa base (septiembre, desactualizado en conteos): `docs/08-mapa-del-sistema/04-datos-infraestructura-n8n.md`.
 
+## 2026-12-30 · Fichas de marca para la base provisional (SQL listo, lo pega Byron)
+
+`scripts/provisional/fichas-de-marca.sql` carga 4 fichas (321, Byron, AiUDA, La Chochería) para poder elegir cuenta en los reels.
+Byron pidió arreglarlo, así que cambia lo anotado antes de «no cargar fichas en la provisional». Las 4 quedan con las respuestas en redes
+**apagadas**: el agente recibe el evento y no envía nada. No encenderlas en la provisional (no tiene historial). No pegar en la original.
+
 ## 2026-12-29 — Base PROVISIONAL en uso (Supabase original sigue pausado por impago) — Dirección
 
 **Qué pasa:** producción (Vercel) apunta a un proyecto de Supabase NUEVO y casi vacío. La base original (leads, historial, usuarios, páginas) sigue pausada; no hay copia completa en ninguna PC.
