@@ -246,9 +246,16 @@ def voz_gemini(texto: str, voz: str, tono: str = "") -> bytes | None:
                     m = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', cuerpo_err)
                     time.sleep(min(60.0, float(m.group(1)) + 1 if m else 15.0 * (intento + 1)))
                     continue
-                print(f"  voz {modelo}: HTTP {e.code} {cuerpo_err[:140]}", flush=True)
+                if e.code == 429 and "PerDay" in cuerpo_err:
+                    print(f"  voz {modelo}: se acabó la cuota gratis de hoy de tu llave de Google (vuelve mañana o activa la facturación en aistudio.google.com).", flush=True)
+                else:
+                    print(f"  voz {modelo}: HTTP {e.code} {cuerpo_err[:140]}", flush=True)
                 break
             except (KeyError, IndexError, ValueError, urllib.error.URLError, TimeoutError) as e:
+                # A veces Gemini contesta sin audio: se pide de nuevo la misma toma antes de rendirse.
+                if intento < 3:
+                    time.sleep(3.0 * (intento + 1))
+                    continue
                 print(f"  voz {modelo}: {type(e).__name__} {str(e)[:100]}", flush=True)
                 break
     return None

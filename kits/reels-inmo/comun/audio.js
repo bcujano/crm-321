@@ -108,7 +108,10 @@
         } catch (e) { ultimo = 'sin conexión con Google'; break }
         var cuerpo = await r.text()
         if (r.ok) {
-          var j = JSON.parse(cuerpo), datos = j.candidates[0].content.parts[0].inlineData.data
+          var datos = null
+          try { datos = JSON.parse(cuerpo).candidates[0].content.parts[0].inlineData.data } catch (e) { datos = null }
+          // A veces Google contesta sin audio: se pide de nuevo la misma toma antes de rendirse.
+          if (!datos) { ultimo = 'Google contestó sin audio'; if (intento < 3) { await esperar(3000 * (intento + 1)); continue } break }
           modeloOk = modelos[m]
           return pcmAFloat(b64aPcm(datos))
         }

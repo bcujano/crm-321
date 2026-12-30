@@ -204,3 +204,9 @@ Cuenta: margen = precio × 0,94 − 9,07 × reels.
 - Publicado (f30189aa): interruptor 1 reel / 5 reels y 20 / 60 al mes; fábrica B2B debajo de las tarjetas con formulario al CRM (`/api/publico/reels-fabrica`); 9 videos de muestra enlazados a su reel de Instagram. Se quitó «Obras para Manabí» (no está publicado).
 - **Falta pegar `sql/141`**: 5 reels $89, 60 reels $250, precios de EE. UU. × 1,66 y las categorías `agente_ia` y `crm_ia` que la base provisional no tiene.
 - Hasta pegarlo: el formulario de la fábrica da error y no guarda el lead. Cualquier otro formulario que clasifique un lead como AiUDA falla igual (infraestructura: revisar al migrar la base).
+
+## 13. Prueba del kit entregado (2026-12-30)
+- **B:** reel completo de 22 s hecho de punta a punta con la carpeta del comprador (fotos de «Casa de campo 120 m²»). 1080×1920, −14,6 LUFS, 0 errores. Salió con **voz de respaldo (Edge)**: la llave gratis de Google agotó su cupo.
+- **A:** la sesión de la terminal de Byron estaba vencida. Ahora el armador tiene campos para la llave de Google, el token del plan (`claude setup-token`) y la llave de Anthropic, y un botón «Probar Claude». Falta un reel completo en A.
+- **Arreglado:** reintento cuando Gemini contesta sin audio; aviso claro cuando se acaba el cupo diario; nombres de los subtítulos (`sub…`) que chocaban con los títulos; botones blancos ilegibles al pasar el mouse.
+- **Pendiente de decidir:** la llave gratis de Google da ~10 voces al día por modelo y 3 por minuto; un reel usa 7 (≈1 reel al día). Opciones: grabar la voz en **una sola toma** (1 pedido por reel) o avisar en la página que hace falta activar facturación.
