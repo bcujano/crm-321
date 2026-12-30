@@ -1,5 +1,25 @@
 # Reels de anuncio para vender la fábrica de reels
 
+## 2026-12-30 · Los 3 anuncios, aprobados por Byron y en fábrica (base provisional)
+
+Byron: «aprobado y hazlo en la base provisional o como se pueda». Regla suya nueva: solo nicho inmobiliario, dolor en el segundo 1 y
+solución enseguida.
+
+| Código | Público | Estilo | Oferta |
+|---|---|---|---|
+| R-INMO2 | corredor con propiedad estancada | interfaz-nocturna | 5 reels, $89 + IVA |
+| R-INMO1 | corredor independiente | pov-cuarto-calido | kit, $25 + IVA |
+| R-INMO3 | inmobiliaria o promotora con equipo | editorial-interfaces | fábrica, $500 + $150 al mes + IVA |
+
+- **Dónde:** `publicaciones_programadas` de la base PROVISIONAL, con `aprobacion_manual: true` y fecha 2027-01-31. Nada se publica ni va a Meta.
+- **Estudio:** en la PC de Byron corre un segundo `motor.estudio_local` con `SUPABASE_URL` y `SUPABASE_SERVICE_KEY` de la provisional
+  pasadas por entorno. `postpro-321/.env.local` no se tocó y el estudio de siempre sigue abierto apuntando a la original.
+  Al volver la original: apagar el segundo; si no, habría dos estudios trabajando a la vez.
+- **Estilos:** los kits se bajaron de R2 (`ai-generated-ads/estudio/estilos/<id>/kit.zip`) a la caché local; la provisional no tiene biblioteca.
+- **A propósito no se cargó la ficha de marca de AiUDA** en la provisional: el agente de redes se detiene por su ausencia y podría
+  empezar a responder. Las reglas de marca van dentro de cada pieza.
+- **Al volver la original:** pasar estas 3 filas; los videos ya quedan en R2.
+
 ## Orden (Byron, 2026-12-30) · para la sesión «HyperFrames setup y pruebas»
 
 Hacer **3 reels verticales** destinados a ser **anuncios de venta de la fábrica de reels**, cada uno con un
