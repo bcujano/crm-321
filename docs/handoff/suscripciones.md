@@ -4,7 +4,7 @@
 
 ## 2026-12-30 (noche 3) — Precios por país CONSTRUIDOS (Byron aprobó la tabla)
 - `lib/suscripciones/mercado.ts` (con pruebas): US/CA usan las columnas `_usa`, solo PayPal, sin lo que es solo de Quito. La landing escribe los precios desde la base (`vitrina-servidor.ts`); Dirección → Planes edita los tres precios de EE. UU. (los de extras, solo por SQL).
-- **Falta pegar `sql/142`** (también en la original al restaurar). Sin ella, US/CA ven el precio de siempre. Sin probar desde una conexión de EE. UU. (falta Byron con VPN).
+- `sql/142` pegado en la provisional y comprobado (precios de ambos mercados leídos de la base). Pegarlo también en la original al restaurar. Sin probar desde una conexión de EE. UU. (falta Byron con VPN).
 
 ## 2026-12-30 (noche 2) — Precios por país (EE. UU./Canadá): PROPUESTA sin aprobar, nada construido
 - Byron pidió lo mismo que el embudo de reels (`lib/pagina/precio-pais.ts`, país de Vercel). Propuesta ≈ ×1,66: Básico 32,90 / 329 · Pro 99,90 / 999 · Leyenda 414,90 / 4.149 · Empresas 4.149 + 249/mes · extras NOTICIAS 5, CATALOGO 7, ACM 8, INDEX 8, PROPIEDADES 10, CRUCE 13, INVERSION 13, SIMULADOR 13, SUELO/municipio de Quito no se ofrece fuera, AVALUOS 20, AIRBNB 25, OBRAS 25, AGENTE_REDES 58. En EE. UU./Canadá solo PayPal. Esperar aprobación antes de construir o subir.
