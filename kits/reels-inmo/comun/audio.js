@@ -124,6 +124,38 @@
     throw new Error(ultimo)
   }
 
+  var PAUSAS = 'Entre un párrafo y el siguiente haz una pausa clara, de un segundo completo. No anuncies ni numeres los párrafos.'
+
+  /* Una sola toma con todo el guion (un solo pedido a Google) partida en un trozo por plano, cortando en las pausas. */
+  function partirToma(a, textos) {
+    var n = textos.length, paso = Math.floor(0.02 * SR), i, k, s
+    if (n < 2) return [a]
+    var env = []
+    for (i = 0; i < a.length; i += paso) { var t = 0, c = 0; for (k = i; k < Math.min(a.length, i + paso); k++) { t += Math.abs(a[k]); c++ } env.push(t / c) }
+    var orden = env.slice().sort(function (x, y) { return x - y }), umbral = Math.max(0.004, orden[Math.floor(0.95 * (orden.length - 1))] * 0.08)
+    var suena = env.map(function (v) { return v > umbral }), ini = suena.indexOf(true), fin = suena.lastIndexOf(true)
+    if (ini < 0) { ini = 0; fin = env.length - 1 }
+    var sil = []
+    for (i = ini; i <= fin; i++) if (!suena[i]) { var j = i; while (j <= fin && !suena[j]) j++; if (j - i >= 8) sil.push({ c: Math.floor((i + j) / 2), l: (j - i) * 0.02 }); i = j }
+    var pesos = textos.map(function (x) { return x.split(/\s+/).reduce(function (m, p) { return m + p.length + 2 }, 0) }), suma = pesos.reduce(function (x, y) { return x + y }, 0)
+    var total = suena.filter(Boolean).length, esperado = [], acum = 0
+    for (k = 0; k < n - 1; k++) { acum += pesos[k]; var meta = total * acum / suma, h = 0; for (i = 0; i < env.length; i++) { if (suena[i]) h++; if (h >= meta) break } esperado.push(i) }
+    var cortes = null
+    if (sil.length >= n - 1) {
+      var mejor = { '-1': { p: 0, camino: [] } }
+      esperado.forEach(function (e) {
+        var nuevo = {}
+        Object.keys(mejor).forEach(function (u) { for (s = Number(u) + 1; s < sil.length; s++) { var p = mejor[u].p + Math.min(sil[s].l, 1.2) * 4 - Math.abs(sil[s].c - e) * 0.02; if (!nuevo[s] || p > nuevo[s].p) nuevo[s] = { p: p, camino: mejor[u].camino.concat(sil[s].c) } } })
+        mejor = nuevo
+      })
+      var finales = Object.keys(mejor).map(function (u) { return mejor[u] }).sort(function (x, y) { return y.p - x.p })
+      if (finales.length) cortes = finales[0].camino
+    }
+    if (!cortes) { var previo = 0; cortes = esperado.map(function (e) { var de = Math.max(previo + 5, e - 25), ha = Math.min(env.length - 1, e + 25), m = de; for (var q = de; q < ha; q++) if (env[q] < env[m]) m = q; previo = ha > de ? m : e; return previo }) }
+    var lim = [0].concat(cortes.map(function (c) { return c * paso }), a.length)
+    return textos.map(function (_, q) { return a.slice(lim[q], lim[q + 1]) })
+  }
+
   /* Voz limpia: recorta el silencio de los extremos, acorta silencios largos (deja 0,2 s) y parejo el volumen. */
   function sanear(a) {
     var umbral = 0.012, ven = Math.floor(0.02 * SR), i, e = new Float32Array(Math.ceil(a.length / ven))
@@ -149,5 +181,5 @@
     return texto
   }
 
-  raiz.Audio321 = { SR: SR, ESTILOS: Object.keys(ESTILOS), VOCES: VOCES, sfx: sfx, musica: musica, mezclar: mezclar, vozGemini: vozGemini, sanear: sanear, pronunciar: pronunciar }
+  raiz.Audio321 = { PAUSAS: PAUSAS, partirToma: partirToma, SR: SR, ESTILOS: Object.keys(ESTILOS), VOCES: VOCES, sfx: sfx, musica: musica, mezclar: mezclar, vozGemini: vozGemini, sanear: sanear, pronunciar: pronunciar }
 })(window)

@@ -261,6 +261,60 @@ def voz_gemini(texto: str, voz: str, tono: str = "") -> bytes | None:
     return None
 
 
+PAUSAS = "Entre un párrafo y el siguiente haz una pausa clara, de un segundo completo. No anuncies ni numeres los párrafos."
+
+
+def partir_toma(audio: np.ndarray, textos: list[str]) -> list[np.ndarray]:
+    """Una sola toma con todo el guion (un solo pedido a Gemini) partida en un trozo por plano, cortando en las pausas."""
+    n = len(textos)
+    if n < 2:
+        return [audio]
+    paso = int(0.02 * SR)
+    env = np.array([np.abs(audio[i:i + paso]).mean() for i in range(0, len(audio), paso)])
+    umbral = max(0.004, float(np.percentile(env, 95)) * 0.08)
+    suena = env > umbral
+    idx = np.flatnonzero(suena)
+    ini, fin = (int(idx[0]), int(idx[-1])) if len(idx) else (0, len(env) - 1)
+    silencios, i = [], ini
+    while i <= fin:
+        if not suena[i]:
+            j = i
+            while j <= fin and not suena[j]:
+                j += 1
+            if j - i >= 8:
+                silencios.append(((i + j) // 2, (j - i) * 0.02))
+            i = j
+        else:
+            i += 1
+    # Dónde debería caer cada corte según el largo de cada texto (contando solo lo que suena).
+    pesos = [sum(len(p) + 2 for p in t.split()) for t in textos]
+    hablado = np.cumsum(suena)
+    esperado = [int(np.searchsorted(hablado, hablado[-1] * sum(pesos[:k]) / sum(pesos))) for k in range(1, n)]
+    cortes = None
+    if len(silencios) >= n - 1:
+        # Se eligen n-1 pausas en orden: las más largas y más cercanas a donde se esperan.
+        mejor = [{-1: (0.0, [])}]
+        for e in esperado:
+            nuevo = {}
+            for ultimo, (puntos, camino) in mejor[-1].items():
+                for s in range(ultimo + 1, len(silencios)):
+                    centro, largo = silencios[s]
+                    total = puntos + min(largo, 1.2) * 4 - abs(centro - e) * 0.02
+                    if s not in nuevo or total > nuevo[s][0]:
+                        nuevo[s] = (total, camino + [centro])
+            mejor.append(nuevo)
+        if mejor[-1]:
+            cortes = max(mejor[-1].values())[1]
+    if cortes is None:   # no hubo pausas suficientes: se corta en el punto más callado cerca de lo esperado
+        cortes, previo = [], 0
+        for e in esperado:
+            a, b = max(previo + 5, e - 25), min(len(env) - 1, e + 25)
+            previo = a + int(np.argmin(env[a:b])) if b > a else e
+            cortes.append(previo)
+    lim = [0] + [c * paso for c in cortes] + [len(audio)]
+    return [audio[lim[k]:lim[k + 1]] for k in range(n)]
+
+
 def sanear(wav: bytes) -> bytes:
     """Voz limpia: quita ruido y chasquidos, recorta el silencio de los extremos, acorta silencios largos y deja el volumen parejo."""
     ff = shutil.which("ffmpeg")

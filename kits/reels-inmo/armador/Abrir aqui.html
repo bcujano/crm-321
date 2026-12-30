@@ -132,7 +132,7 @@
 
 <section class="paso bloq" id="p5">
   <h2><span class="num">5</span> La voz</h2>
-  <p class="ayuda">Se graba cada plano con tu llave de Gemini y se miden los tiempos de cada palabra. De ahí salen los cortes del reel.</p>
+  <p class="ayuda">Se graba todo el guion en una sola toma con tu llave de Gemini y se miden los tiempos de cada palabra. De ahí salen los cortes del reel.</p>
   <div class="fila"><button id="grabarVoces">🎙 Grabar las voces con Gemini</button></div>
   <p class="estado" id="estadoVoces"></p>
 </section>
@@ -316,10 +316,15 @@ function marcas(texto, a) {
 }
 $('grabarVoces').onclick = async () => {
   const k = $('claveGemini').value.trim(); if (!k) { $('estadoVoces').innerHTML = '<span class="mal">Pega tu llave de Google en el paso 1: un reel sin voz no se entrega.</span>'; return }
-  $('grabarVoces').disabled = true; const esc_ = S.guion.escenas, voz = $('voz').value || S.guion.voz, n = esc_.length, audios = new Array(n).fill(null); let hechas = 0, ultimo = ''
-  const cola = esc_.map((_, i) => i)
-  const trab = async () => { while (cola.length) { const i = cola.shift(); try { audios[i] = Audio321.sanear(await Audio321.vozGemini(Audio321.pronunciar(esc_[i].texto, S.guion.pronunciacion), voz, k, S.guion.tono)) } catch (e) { ultimo = e.message; if (/no sirve/.test(e.message)) cola.length = 0 } hechas++; $('estadoVoces').textContent = `Grabando ${hechas} de ${n}…` } }
-  await Promise.all([trab(), trab(), trab()]); $('grabarVoces').disabled = false
+  $('grabarVoces').disabled = true; const esc_ = S.guion.escenas, voz = $('voz').value || S.guion.voz, n = esc_.length, audios = new Array(n).fill(null); let ultimo = ''
+  // Todo el guion en UNA sola toma: un pedido a tu llave por reel (no uno por plano).
+  $('estadoVoces').textContent = `Grabando la voz de los ${n} planos en una toma…`
+  try {
+    const textos = esc_.map((e) => Audio321.pronunciar(e.texto, S.guion.pronunciacion))
+    const toma = await Audio321.vozGemini(textos.join('\n\n'), voz, k, `${S.guion.tono || ''} ${Audio321.PAUSAS}`)
+    Audio321.partirToma(toma, textos).forEach((t, i) => { audios[i] = Audio321.sanear(t) })
+  } catch (e) { ultimo = e.message }
+  $('grabarVoces').disabled = false
   if (audios.some((a) => !a)) { $('estadoVoces').innerHTML = `<span class="mal">Faltan voces (${esc(ultimo)}). Vuelve a pulsar para reintentar.</span>`; return }
   let reloj = 0; const escenas = esc_.map((e, i) => { const dur = audios[i].length / Audio321.SR, m = marcas(e.texto, audios[i]), ini = reloj; reloj += dur + PAUSA
     return { id: e.id, texto: e.texto, ini: +ini.toFixed(3), dur: +dur.toFixed(3), fin: +(ini + dur).toFixed(3), palabras: m.map((w) => ({ p: w.p, ini: +(ini + w.ini).toFixed(3), fin: +(ini + w.fin).toFixed(3) })) } })

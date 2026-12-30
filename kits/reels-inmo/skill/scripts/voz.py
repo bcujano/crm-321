@@ -80,6 +80,17 @@ def main() -> None:
     print(("Voz de Gemini (" + voz + ") con tu llave de Google…") if usa_gemini else "No hay GEMINI_API_KEY: voz gratis de Edge (menos natural). Con tu llave de Google suena mucho mejor.")
     ff = shutil.which("ffmpeg") or "ffmpeg"
     reloj, out, usadas_edge = 0.0, [], 0
+    # Todo el guion en UNA sola toma: gasta un pedido de tu llave por reel (no uno por plano) y la voz suena pareja.
+    tomas: dict[str, np.ndarray] = {}
+    if usa_gemini:
+        con_texto = [(e["id"], A.pronunciar(str(e.get("texto", "")), g.get("pronunciacion", ""))) for e in g["escenas"]]
+        con_texto = [(i, t) for i, t in con_texto if t.strip()]
+        w = A.voz_gemini("\n\n".join(t for _, t in con_texto), voz, f"{g.get('tono', '')} {A.PAUSAS}")
+        if w:
+            trozos = A.partir_toma(A.leer_wav(w), [t for _, t in con_texto])
+            for (i, _), trozo in zip(con_texto, trozos):
+                crudo = A._a_wav((np.clip(trozo, -1, 1) * 32767).astype(np.int16).tobytes())
+                tomas[i] = A.leer_wav(A.sanear(crudo))
     for e in g["escenas"]:
         reloj += float(e.get("pausa_antes", 0.0))
         texto = A.pronunciar(str(e.get("texto", "")), g.get("pronunciacion", ""))
@@ -90,12 +101,9 @@ def main() -> None:
             reloj += dur
             continue
         marcas = None
-        audio = None
-        if usa_gemini:
-            w = A.voz_gemini(texto, voz, g.get("tono", ""))
-            if w:
-                audio = A.leer_wav(A.sanear(w))
-                A.guardar_wav(audio, wav)
+        audio = tomas.get(e["id"])
+        if audio is not None:
+            A.guardar_wav(audio, wav)
         if audio is None:
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
                 mp3 = Path(td) / "v.mp3"
