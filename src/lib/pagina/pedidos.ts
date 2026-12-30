@@ -113,6 +113,7 @@ export const PRODUCTOS: Record<string, Producto> = {
   REELS_SUELTO: { entrega: 'encargo', plazo_es: '7 días hábiles desde que recibimos tus datos', plazo_en: '7 business days after we get your details', campos: [] },
   REELS_PACK_PROPIEDAD: { entrega: 'encargo', plazo_es: '7 días hábiles desde que recibimos tus datos', plazo_en: '7 business days after we get your details', campos: [] },
   REELS_PLAN_10: { entrega: 'encargo', plazo_es: 'primera entrega en 7 días hábiles desde que recibimos tus datos', plazo_en: 'first delivery 7 business days after we get your details', campos: [] },
+  REELS_PLAN_60: { entrega: 'encargo', plazo_es: 'primera entrega en 7 días hábiles desde que recibimos tus datos', plazo_en: 'first delivery 7 business days after we get your details', campos: [] },
   ESTILO_PROPIO: {
     entrega: 'encargo', plazo_es: '7 días hábiles', plazo_en: '7 business days',
     campos: [

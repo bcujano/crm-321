@@ -5,7 +5,7 @@ import { whatsappRedes } from '@/lib/empresa'
 import { VERSIONES_KIT, KIT_REELS } from '@/lib/kit-reels/kit'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
 import { paypalConfigurado } from '@/lib/pagina/paypal'
-import { PLAN_REELS } from '@/lib/pagina/plan-reels'
+import { PLAN_REELS, PLANES_REELS, esPlanReels } from '@/lib/pagina/plan-reels'
 import { esMercadoUsa } from '@/lib/pagina/precio-pais'
 import { aIngles, idioma } from './en'
 
@@ -16,11 +16,13 @@ const PAGINA_COBRO = 'byroncujano'
 // El precio cambia según el país: la página se arma en cada visita y el catálogo se guarda 5 minutos en memoria (disco limitado).
 export const dynamic = 'force-dynamic'
 
-// Tres opciones, en este orden (Byron, 2026-12-30).
-const CODIGOS = ['REELS_SUELTO', KIT_REELS, 'REELS_PLAN_10'] as const
+// Tres tarjetas, en este orden; donde hay dos códigos la persona elige la cantidad con un interruptor (Byron, 2026-12-30).
+const GRUPOS = [['REELS_SUELTO', 'REELS_PACK_PROPIEDAD'], [KIT_REELS], [PLAN_REELS, 'REELS_PLAN_60']] as const
+const CODIGOS = GRUPOS.flat()
+const OPCION: Record<string, string> = { REELS_SUELTO: '1 reel', REELS_PACK_PROPIEDAD: '5 reels', [PLAN_REELS]: '20 reels', REELS_PLAN_60: '60 reels' }
 const FABRICA = 'REELS_FABRICA'
-let fabrica: { instalacion: number; mensual: number } | null = null
-type Fila = { codigo: string; precio_unitario: number | null; precio_usa?: number | null; visible_pagina: boolean; activo: boolean }
+let filaFabrica: Fila | undefined
+type Fila = { codigo: string; precio_unitario: number | null; precio_usa?: number | null; precio_setup?: number | null; precio_mensual?: number | null; precio_usa_setup?: number | null; precio_usa_mensual?: number | null; visible_pagina: boolean; activo: boolean }
 let guardado: { hasta: number; filas: Fila[] } | null = null
 /** Precios de la escalera: salen del catálogo (un solo lugar). Una compra que no está en el catálogo no se muestra. */
 async function preciosCatalogo(usa: boolean): Promise<Record<string, number>> {
@@ -30,37 +32,43 @@ async function preciosCatalogo(usa: boolean): Promise<Record<string, number>> {
       const { data, error } = await getServiceClient().from('catalogo_aiuda').select('*').in('codigo', [...CODIGOS, FABRICA])
       if (error) throw error
       guardado = { hasta: Date.now() + 300_000, filas: (data || []) as Fila[] }
-      const f = (data || []).find((x) => x.codigo === FABRICA && x.activo)
-      fabrica = f && Number(f.precio_setup) > 0 && Number(f.precio_mensual) > 0 ? { instalacion: Number(f.precio_setup), mensual: Number(f.precio_mensual) } : null
+      filaFabrica = (data || []).find((x) => x.codigo === FABRICA && x.activo)
     }
     for (const f of guardado.filas.filter((x) => x.codigo !== FABRICA)) {
       const precio = Number((usa && f.precio_usa) || f.precio_unitario)
       if (f.visible_pagina && f.activo && precio > 0) out[f.codigo] = precio
     }
-    if (!paypalConfigurado()) delete out[PLAN_REELS]   // el plan mensual solo se vende con la suscripción de PayPal
+    if (!paypalConfigurado()) Object.keys(PLANES_REELS).forEach((c) => delete out[c])   // el plan mensual solo se vende con la suscripción de PayPal
   } catch { /* sin catálogo: solo el kit con su precio de siempre */ }
   if (!out[KIT_REELS]) out[KIT_REELS] = 25
   return out
 }
+/** Precio de la fábrica completa (se lee después de `preciosCatalogo`, que llena la fila). */
+function precioFabrica(usa: boolean) {
+  const f = filaFabrica
+  const instalacion = Number((usa && f?.precio_usa_setup) || f?.precio_setup), mensual = Number((usa && f?.precio_usa_mensual) || f?.precio_mensual)
+  return instalacion > 0 && mensual > 0 ? { instalacion, mensual } : null
+}
 const LADO = {
   [KIT_REELS]: { tag: 'Tu fábrica en tu equipo', nombre: 'Kit · tu propia fábrica de reels', para: 'Fabricas tus reels animados con tu Claude y tu voz de Gemini: propiedades, planos, inversión y consejos.', lista: ['El armador en tu navegador conectado a tu plan de Claude, o la carpeta para tu agente de IA', '4 estilos animados y la guía para crear el tuyo', 'Voz natural, música, efectos y subtítulos sincronizados', 'Bonos: 30 ideas de reel con su gancho y lista de revisión', 'Garantía de instalación de 7 días · entrega al instante · sin mensualidades'], unidad: 'pago único' },
   REELS_SUELTO: { tag: 'Personalizado', nombre: 'Un reel personalizado', para: 'Nos cuentas qué quieres vender o explicar; recibes un reel listo para publicar.', lista: ['1 reel vertical con voz, música y subtítulos', 'Guion con gancho y solo tus datos, sin cifras inventadas', 'Texto para publicar', 'Después de pagar te pedimos tus datos y fotos por WhatsApp', 'Entrega en 7 días hábiles desde que los recibimos'], unidad: 'por reel' },
+  REELS_PACK_PROPIEDAD: { tag: 'Personalizado', nombre: '5 reels personalizados', para: 'Nos cuentas qué quieres vender o explicar; recibes cinco reels listos para publicar.', lista: ['5 reels verticales con voz, música y subtítulos', 'Guion con gancho y solo tus datos, sin cifras inventadas', 'Texto para publicar', 'Después de pagar te pedimos tus datos y fotos por WhatsApp', 'Entrega en 7 días hábiles desde que los recibimos'], unidad: '5 reels' },
+  REELS_PLAN_60: { tag: 'Cada mes', nombre: 'Plan mensual · 60 reels', para: 'Para equipos y promotoras: 60 reels animados al mes con tu marca.', lista: ['60 reels al mes, con entregas semanales', 'Tu marca, tus colores y tu voz', 'Calendario de ideas del mes, texto para publicar y una ronda de correcciones', 'El Kit incluido: fabrica los que quieras además', 'Se cobra solo cada mes con PayPal; lo cancelas cuando quieras', 'Primera entrega en 7 días hábiles desde que recibimos tus datos'], unidad: 'por mes' },
   REELS_PLAN_10: { tag: 'Cada mes', nombre: 'Plan mensual · 20 reels', para: 'Tu inmobiliaria siempre en movimiento: 20 reels animados al mes con tu marca.', lista: ['20 reels al mes, con entregas semanales', 'Tu marca, tus colores y tu voz', 'Calendario de ideas del mes, texto para publicar y una ronda de correcciones', 'El Kit incluido: fabrica los que quieras además', 'Se cobra solo cada mes con PayPal; lo cancelas cuando quieras', 'Primera entrega en 7 días hábiles desde que recibimos tus datos'], unidad: 'por mes' },
 } as const
 
 const NOTICIAS = [
-  { f: 'diorama', t: 'Tarjetas de crédito', s: 'Diorama nocturno' },
-  { f: 'planta', t: 'Capital que vuelve a NYC', s: 'Planta con personitas' },
-  { f: 'pizarra', t: 'Créditos por El Niño', s: 'Dúo de pizarra' },
-  { f: 'papel', t: 'Constructores se recuperan', s: 'Infografía de papel' },
-  { f: 'tres-d', t: 'Obras para Manabí', s: 'Por dentro en 3D' },
-  { f: 'cartoon', t: 'Créditos 7x7', s: 'Cartoon en penumbra' },
+  { f: 'diorama', ig: 'Df0KJOHj6cz', t: 'Tarjetas de crédito', s: 'Diorama nocturno' },
+  { f: 'planta', ig: 'Df-dVPsHH0Q', t: 'Capital que vuelve a NYC', s: 'Planta con personitas' },
+  { f: 'pizarra', ig: 'DfxlZzFnB4w', t: 'Créditos por El Niño', s: 'Dúo de pizarra' },
+  { f: 'papel', ig: 'Df2sploEuC1', t: 'Constructores se recuperan', s: 'Infografía de papel' },
+  { f: 'cartoon', ig: 'DgDl0HKlIuS', t: 'Créditos 7x7', s: 'Cartoon en penumbra' },
 ]
 const KIT = [
-  { f: 'fab-plantas', t: 'La planta que se dibuja y se vive', s: 'Un plano antes y después, con personajes y la vida diaria' },
-  { f: 'fab-maqueta', t: 'La maqueta en corte', s: 'Isométrica, con cifras que aterrizan en cada frase' },
-  { f: 'fab-gemelo', t: 'El gemelo digital', s: 'El edificio se arma y se mide en pantalla' },
-  { f: 'fab-3d', t: 'Por dentro de la casa', s: 'Un corte en 3D que muestra lo que la foto no ve' },
+  { f: 'fab-plantas', ig: 'DfirVWMCYw0', t: 'La planta que se dibuja y se vive', s: 'Un plano antes y después, con personajes y la vida diaria' },
+  { f: 'fab-maqueta', ig: 'DfQYmftDV_m', t: 'La maqueta en corte', s: 'Isométrica, con cifras que aterrizan en cada frase' },
+  { f: 'fab-gemelo', ig: 'DgQcp6gBWCv', t: 'El gemelo digital', s: 'El edificio se arma y se mide en pantalla' },
+  { f: 'fab-3d', ig: 'DfVsfyXDq5D', t: 'Por dentro de la casa', s: 'Un corte en 3D que muestra lo que la foto no ve' },
 ]
 
 export async function GET(request: Request) {
@@ -72,21 +80,29 @@ export async function GET(request: Request) {
   const wa = whatsappRedes()
   const usd = (n: number) => '$' + (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', lang === 'en' ? '.' : ','))
   const plan = precios[PLAN_REELS]
+  const pack = precios.REELS_PACK_PROPIEDAD, plan60 = precios.REELS_PLAN_60
+  const fabrica = precioFabrica(usa)
   const paypalOk = paypalConfigurado()
   // Comparación con un reel hecho a pedido: la frase sale de los precios reales; si no se sostiene, no aparece.
   const unReel = precios.REELS_SUELTO || 0
   const frente = !unReel ? '' : precio === unReel ? 'lo mismo que un solo reel hecho a pedido' : precio < unReel ? 'menos que un solo reel hecho a pedido' : precio <= unReel * 1.15 ? 'casi lo mismo que un solo reel hecho a pedido' : ''
   const PROD: Record<string, unknown> = {}
-  for (const c of CODIGOS) if (precios[c]) PROD[c] = { nombre: LADO[c].nombre, precio: precios[c], servicio: c !== KIT_REELS, recurrente: c === PLAN_REELS, campos: c !== KIT_REELS ? PRODUCTOS[c]?.campos || [] : [], plazo: c !== KIT_REELS ? PRODUCTOS[c]?.plazo_es || '' : '' }
-  const escalera = CODIGOS.filter((c) => precios[c]).map((c) => `<article class="tier${c === KIT_REELS ? ' hoy' : ''}"><span class="mono">${LADO[c].tag}</span><h3>${LADO[c].nombre}</h3><p class="para">${LADO[c].para}</p><div class="pr"><b>$${precios[c]}</b><span>${IVA} · ${LADO[c].unidad}</span></div><ul>${LADO[c].lista.map((x) => `<li>${x}</li>`).join('')}</ul><button class="pill${c === KIT_REELS ? '' : ' out'}" data-comprar="${c}">Lo quiero</button></article>`).join('')
-  const waFabrica = `https://wa.me/${wa}?text=${encodeURIComponent('Hola, quiero cotizar la fábrica completa de reels de aiuda. INMO. (Ref: P-aiuda-inmo-fabrica)')}`
+  for (const c of CODIGOS) if (precios[c]) PROD[c] = { nombre: LADO[c].nombre, precio: precios[c], servicio: c !== KIT_REELS, recurrente: esPlanReels(c), campos: c !== KIT_REELS ? PRODUCTOS[c]?.campos || [] : [], plazo: c !== KIT_REELS ? PRODUCTOS[c]?.plazo_es || '' : '' }
+  const unaOpcion = (c: (typeof CODIGOS)[number]) => `<h3>${LADO[c].nombre}</h3><p class="para">${LADO[c].para}</p><div class="pr"><b>${usd(precios[c])}</b><span>${IVA} · ${LADO[c].unidad}</span></div><ul>${LADO[c].lista.map((x) => `<li>${x}</li>`).join('')}</ul><button class="pill${c === KIT_REELS ? '' : ' out'}" data-comprar="${c}">Lo quiero</button>`
+  const escalera = GRUPOS.map((grupo) => {
+    const hay = grupo.filter((c) => precios[c])
+    if (!hay.length) return ''
+    const sel = hay.length > 1 ? `<div class="sel">${hay.map((c, i) => `<button type="button" class="${i ? '' : 'on'}" data-ver="${c}"><b>${OPCION[c]}</b>${usd(precios[c])}</button>`).join('')}</div>` : ''
+    return `<article class="tier${hay[0] === KIT_REELS ? ' hoy' : ''}"><span class="mono">${LADO[hay[0]].tag}</span>${sel}${hay.map((c, i) => `<div class="var${i ? '' : ' on'}" data-v="${c}">${unaOpcion(c)}</div>`).join('')}</article>`
+  }).join('')
   const msg = encodeURIComponent('Hola, vengo de la página del Kit Reels Inmo IA y lo quiero. (Ref: P-321-kit-reels)')
   const waUrl = `https://wa.me/${wa}?text=${msg}`
   const waDuda = `https://wa.me/${wa}?text=${encodeURIComponent('Hola, tengo una pregunta sobre el Kit Reels Inmo IA. (Ref: P-321-kit-reels-duda)')}`
-  const card = (c: { f: string; t: string; s: string }, i: number) =>
-    `<article class="card" data-i="${i}"><video muted loop playsinline preload="none" poster="/kit-reels-321/${c.f}.jpg" data-src="/kit-reels-321/${c.f}.mp4"></video><div class="cap"><b>${c.t}</b><span>${c.s}</span></div></article>`
-  const kitCard = (c: { f: string; t: string; s: string }) =>
-    `<figure class="kc"><video muted loop playsinline preload="none" poster="/kit-reels-321/${c.f}.jpg" data-src="/kit-reels-321/${c.f}.mp4"></video><figcaption><b>${c.t}</b><span>${c.s}</span></figcaption></figure>`
+  const post = (id: string) => `href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener"`
+  const card = (c: { f: string; ig: string; t: string; s: string }, i: number) =>
+    `<a class="card" data-i="${i}" ${post(c.ig)}><video muted loop playsinline preload="none" poster="/kit-reels-321/${c.f}.jpg" data-src="/kit-reels-321/${c.f}.mp4"></video><div class="cap"><b>${c.t}</b><span>${c.s}</span><span class="ig">Ver en Instagram ↗</span></div></a>`
+  const kitCard = (c: { f: string; ig: string; t: string; s: string }) =>
+    `<figure class="kc"><a ${post(c.ig)}><video muted loop playsinline preload="none" poster="/kit-reels-321/${c.f}.jpg" data-src="/kit-reels-321/${c.f}.mp4"></video><figcaption><b>${c.t}</b><span>${c.s}</span><span class="ig">Ver en Instagram ↗</span></figcaption></a></figure>`
 
   const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La fábrica de reels para inmobiliarias · desde $${precio} · aiuda. INMO</title>
@@ -176,7 +192,7 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 .tier.hoy{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.tier h3{font-size:24px;letter-spacing:-.035em;line-height:1.05}.tier .para{color:var(--mut);font-size:14.5px;line-height:1.45}
 .tier .pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.tier .pr b{font-size:54px;letter-spacing:-.05em;font-weight:800;line-height:1}.tier .pr span{color:var(--mut);font-size:13px}
 .tier ul{list-style:none;display:flex;flex-direction:column;gap:9px;font-size:14px;color:#3c3c3c;line-height:1.4;margin-bottom:8px}.tier li::before{content:'→ ';color:var(--oroTxt);font-weight:800}
-.tier button{margin-top:auto}.fabrica{margin-top:50px;background:var(--ink);color:#fff;border:2px solid var(--azul);border-radius:28px;padding:38px 36px;display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}.fabrica>div:first-child{max-width:520px}.fabrica .mono{color:var(--azul);display:block;margin-bottom:10px}
+.tier .var{display:none;flex-direction:column;gap:12px;flex:1}.tier .var.on{display:flex}.tier>.sel{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:14px;padding:4px}.sel button{margin:0;border:0;background:transparent;border-radius:11px;padding:9px 6px;font-family:inherit;font-size:13px;color:var(--mut);cursor:pointer;line-height:1.3}.sel button b{display:block;font-size:15px}.sel button.on{background:var(--ink);color:#fff}.ig{font-weight:700;text-decoration:underline}.card .cap .ig{font-size:11px;opacity:1}.kc a{display:block}.tier button.pill{margin-top:auto}.fabrica{margin-top:50px;background:var(--ink);color:#fff;border:2px solid var(--azul);border-radius:28px;padding:38px 36px;display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}.fabrica>div:first-child{max-width:520px}.fabrica .mono{color:var(--azul);display:block;margin-bottom:10px}
 .fabrica>div>b{font-size:40px;letter-spacing:-.045em}.fabrica>div:first-child>p{color:#c8c8c8;font-size:16px;line-height:1.5;margin-top:10px}.fpr{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}.fpr p b{display:block;font-size:52px;letter-spacing:-.05em;font-weight:800;line-height:1}.fpr p span,.fpr small{color:#9a9a9a;font-size:13px}.fpr .pill{background:var(--azul);color:#17171a}
 .fld small{display:block;color:var(--mut);font-size:12.5px;margin-top:4px;line-height:1.4}.caja textarea,.caja select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:16px;font-family:inherit;outline:0}
 /* caja de compra */
@@ -238,15 +254,15 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 
 <div class="fan" id="fan"><div class="stick"><h2>Así se ve una<br><em>fábrica de reels.</em></h2>
 <div class="stage" id="stage">${NOTICIAS.map(card).join('')}</div>
-<p class="nota mono">Reels reales de nuestra fábrica, publicados en nuestras cuentas.</p></div></div>
+<p class="nota mono">Reels reales de nuestra fábrica, publicados en nuestras cuentas. Toca uno para verlo en Instagram.</p></div></div>
 
 <section id="cuenta"><div class="wrap">
 <div class="head"><span class="mono">La cuenta que nadie te hace</span><h2>${unReel ? `1 reel personalizado cuesta ${usd(unReel)} ${IVA}.` : 'Publicar cuesta.'}<br><em>La fábrica cuesta ${usd(precio)}, una sola vez.</em></h2>
 <p>A pedido pagas por cada reel; con la fábrica los haces tú y no nos vuelves a pagar.</p></div>
 <div class="cmp">
-${unReel ? `<div class="cm"><span class="mono">Personalizado</span><b>${usd(unReel)}</b><p>${IVA}. Te hacemos <b>1 reel</b>.</p></div>` : ''}
+${unReel ? `<div class="cm"><span class="mono">Personalizado</span><b>${usd(unReel)}</b><p>${IVA}. Te hacemos <b>1 reel</b>.${pack ? ` O <b>5 reels</b> por ${usd(pack)}.` : ''}</p></div>` : ''}
 <div class="cm uno"><span class="mono">La fábrica · kit</span><b>${usd(precio)}</b><p>${IVA}, <b>una sola vez</b>. Los reels los haces tú con tu plan de Claude, sin pagarnos por cada uno.</p></div>
-${plan ? `<div class="cm"><span class="mono">Plan mensual</span><b>${usd(plan)}</b><p>${IVA} al mes. Te hacemos <b>20 reels</b>, con entregas semanales: ${usd(plan / 20)} cada uno.</p></div>` : ''}
+${plan ? `<div class="cm"><span class="mono">Plan mensual</span><b>${usd(plan)}</b><p>${IVA} al mes. Te hacemos <b>20 reels</b>, con entregas semanales.${plan60 ? ` O <b>60 reels</b> por ${usd(plan60)} al mes.` : ''}</p></div>` : ''}
 </div>
 <div class="calc">
 <div><b>¿Cuánto ganas por una venta?</b><p>Escribe tu comisión promedio y mira cuánto pesa el kit.</p></div>
@@ -266,9 +282,9 @@ ${plan ? `<div class="cm"><span class="mono">Plan mensual</span><b>${usd(plan)}<
 <section id="escalera"><div class="wrap">
 <div class="head"><span class="mono">Elige cómo fabricarlos</span><h2>Elige cómo tener <em>tus reels.</em></h2>
 <p>El mismo oficio en cada escalón: ganchos que se entienden sin sonido, una sola toma, voz natural, música y efectos que encajan con los cortes, subtítulos sincronizados y solo tus datos. Tú decides cuánto quieres hacer y cuánto hacemos nosotros.</p></div>
-<div class="fabrica"><div><span class="mono">La más completa</span><b>Fábrica completa</b><p>Reels todos los días, con tus estilos, tus cuentas y publicación automática, para inmobiliarias que quieren dominar sus redes. Usa tu propio plan de Claude.</p></div>
-<div class="fpr">${fabrica ? `<p><b>${usd(fabrica.instalacion)}</b><span>instalación</span></p><p><b>${usd(fabrica.mensual)}</b><span>al mes</span></p><small>${IVA}</small>` : ''}<a class="pill lg" href="${waFabrica}" target="_blank" rel="noopener">Cotizar la fábrica</a></div></div>
 <div class="esc4">${escalera}</div>
+<div class="fabrica"><div><span class="mono">Solución empresarial · B2B</span><b>Fábrica completa</b><p>Reels todos los días, con tus estilos, tus cuentas y publicación automática, para inmobiliarias, promotoras y constructoras con equipo de ventas. Usa tu propio plan de Claude.</p></div>
+<div class="fpr">${fabrica ? `<p><b>${usd(fabrica.instalacion)}</b><span>instalación</span></p><p><b>${usd(fabrica.mensual)}</b><span>al mes</span></p><small>${IVA}</small>` : ''}<button class="pill lg" data-fabrica>Comprar la fábrica</button></div></div>
 </div></section>
 
 <section id="kit"><div class="wrap">
@@ -544,6 +560,25 @@ function pantallaEntrega(c){
   '<p class="mut" style="margin-top:16px">Dentro del ZIP está la guía paso a paso y tu licencia. Gracias por comprar en aiuda. INMO.</p>';
   if(!(c&&c.descarga)){setTimeout(function(){leer().then(pantallaEntrega)},3000)}}
 
+function pantallaFabrica(error,v){
+  v=v||{};
+  var campo=function(id,et,tipo,ac){return '<label for="fb_'+id+'">'+et+'</label><input id="fb_'+id+'" type="'+(tipo||'text')+'" autocomplete="'+(ac||'off')+'" value="'+esc(v[id]||'')+'">'};
+  var lista=function(id,et,op){return '<label for="fb_'+id+'">'+et+'</label><select id="fb_'+id+'">'+op.map(function(o){return '<option'+(v[id]===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'};
+  caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Solución empresarial · B2B</div><h3>Comprar la fábrica completa</h3><p class="mut">${fabrica ? `${usd(fabrica.instalacion)} de instalación y ${usd(fabrica.mensual)} al mes, ${IVA}. ` : ''}Déjanos tus datos y te escribimos por WhatsApp para coordinar el pago y la instalación.</p>'+
+  campo('nombre','Nombre completo','text','name')+campo('empresa','Empresa','text','organization')+campo('cargo','Cargo')+campo('telefono','WhatsApp con código de país','tel','tel')+campo('email','Correo','email','email')+campo('ciudad','Ciudad y país')+
+  lista('equipo','Personas en ventas',['1 a 5','6 a 20','Más de 20'])+lista('reels','Reels que necesitas al mes',['Hasta 30','31 a 90','Más de 90'])+campo('redes','Instagram o sitio web')+lista('cuando','¿Cuándo quieres empezar?',['Ya','En 1 a 3 meses','Más adelante'])+
+  '<label for="fb_mensaje">Algo más que debamos saber (opcional)</label><textarea id="fb_mensaje" rows="3">'+esc(v.mensaje||'')+'</textarea>'+
+  '<label class="chk"><input id="fb_c" type="checkbox"><span>Autorizo que aiuda. INMO me contacte sobre esta solicitud.</span></label>'+
+  (error?'<p class="err">'+esc(error)+'</p>':'')+'<button class="btn" id="fb_ok">Enviar solicitud</button>';
+  $('#fb_ok').onclick=enviarFabrica}
+function enviarFabrica(){
+  var b=$('#fb_ok'),v={};['nombre','empresa','cargo','telefono','email','ciudad','equipo','reels','redes','cuando','mensaje'].forEach(function(k){v[k]=$('#fb_'+k).value.trim()});
+  if(!v.nombre||!v.empresa||v.telefono.replace(/\\D/g,'').length<9||!/.+@.+\\..+/.test(v.email)||!$('#fb_c').checked)return pantallaFabrica('Escribe tu nombre, empresa, WhatsApp, un correo válido y acepta la autorización.',v);
+  b.disabled=true;b.innerHTML='<span class="spin"></span>Un momento…';
+  var d={};for(var k in v)d[k]=v[k];d.consentimiento=true;d.utm=utm();d.idioma=document.documentElement.lang;d.sitio='';
+  fetch('/api/publico/reels-fabrica',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||'No se pudo enviar. Intenta de nuevo.');
+    caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>Recibimos tu solicitud</h3><p class="mut">Te escribimos por WhatsApp para coordinar el pago y la instalación.</p>'})}).catch(function(x){pantallaFabrica(x.message,v)})}
+
 function iniciar(cod){
   est.cod=PROD[cod]?cod:'KIT_REELS_INMO';abrir();
   var seguir=est.pase&&est.compra&&est.codGuardado===est.cod;
@@ -554,6 +589,8 @@ function iniciar(cod){
   empezar()}
 function empezar(){est.compra='';est.det={};est.pase?siguientePedido():pantallaDatos()}
 try{var g=JSON.parse(localStorage.getItem(LS)||'null');if(g&&g.pase){est.pase=g.pase;est.compra=g.compra||'';est.codGuardado=g.cod||''}}catch(e){}
+document.querySelectorAll('[data-ver]').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.tier');t.querySelectorAll('[data-ver]').forEach(function(x){x.classList.toggle('on',x===b)});t.querySelectorAll('.var').forEach(function(v){v.classList.toggle('on',v.getAttribute('data-v')===b.getAttribute('data-ver'))})})});
+document.querySelectorAll('[data-fabrica]').forEach(function(b){b.addEventListener('click',function(){abrir();pantallaFabrica()})});
 document.querySelectorAll('[data-comprar]').forEach(function(b){b.addEventListener('click',function(){iniciar(b.getAttribute('data-comprar'))})});
 var pagoRet=new URLSearchParams(location.search).get('pago');
 if(pagoRet&&est.pase&&est.compra&&PROD[est.codGuardado]){est.cod=est.codGuardado;abrir();

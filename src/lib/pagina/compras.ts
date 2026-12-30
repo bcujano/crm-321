@@ -18,7 +18,7 @@ import { KIT_REELS, VERSIONES_KIT, versionElegida, type VersionKit } from '@/lib
 import { armarKit, invitacionFabrica } from '@/lib/kit-reels/servidor'
 import { AGENDABLES } from './agenda'
 import { codigoCompra } from './aviso-banco'
-import { PLAN_REELS, suscripcionReels } from './plan-reels'
+import { esPlanReels, PLANES_REELS, suscripcionReels } from './plan-reels'
 import { PAQUETE, REVISION } from './diagnostico'
 import { abrirEncargo, generarEntregable, prepararPedido } from './pedidos-servidor'
 import type { VisitantePase } from './acceso'
@@ -75,7 +75,7 @@ export async function revisarPedido(v: VisitantePase, codigo: string, detalle: R
 export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo: Record<string, unknown>, forma: Forma, desdeReels = false, usa = false) {
   if (!formasDisponibles().includes(forma)) throw new Error('Esa forma de pago no está disponible.')
   // El plan mensual de reels se cobra solo cada mes: únicamente con la suscripción de PayPal.
-  if (codigo === PLAN_REELS && forma !== 'paypal') throw new Error('El plan mensual se paga con PayPal: se cobra solo cada mes y lo cancelas cuando quieras.')
+  if (esPlanReels(codigo) && forma !== 'paypal') throw new Error('El plan mensual se paga con PayPal: se cobra solo cada mes y lo cancelas cuando quieras.')
   // En EE. UU. y Canadá se cobra en dólares sin IVA: solo PayPal (PayPhone sumaría el IVA de Ecuador y la transferencia es local).
   if (usa && forma !== 'paypal' && paypalConfigurado()) throw new Error('Desde Estados Unidos y Canadá se paga con PayPal (cuenta o tarjeta).')
   const { item, detalle, precio: base } = await revisarPedido(v, codigo, detalleCrudo, usa)
@@ -95,8 +95,8 @@ export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo
     await db().from('pagina_compras').update({ link }).eq('id', compra.id)
     return { compra: compra.id, monto, url: link }
   }
-  if (forma === 'paypal' && codigo === PLAN_REELS) {
-    const sus = await suscripcionReels({ compraId: compra.id, nombre: v.nombre, email: v.email, precio: monto, retorno: `${landingsUrl()}/api/publico/pagina/paypal?compra=${compra.id}&plan=1`, cancelar: `${landingsUrl()}/reels-inmobiliarios?pago=cancelado` })
+  if (forma === 'paypal' && esPlanReels(codigo)) {
+    const sus = await suscripcionReels({ compraId: compra.id, nombre: v.nombre, email: v.email, precio: monto, reels: PLANES_REELS[codigo], retorno: `${landingsUrl()}/api/publico/pagina/paypal?compra=${compra.id}&plan=1`, cancelar: `${landingsUrl()}/reels-inmobiliarios?pago=cancelado` })
     await db().from('pagina_compras').update({ link: sus.aprobar, pasarela_id: sus.id }).eq('id', compra.id)
     return { compra: compra.id, monto, url: sus.aprobar }
   }

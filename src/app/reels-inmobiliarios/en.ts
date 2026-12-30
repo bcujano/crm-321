@@ -1,6 +1,40 @@
 // Versión en inglés de /reels-inmobiliarios (Byron, 2026-12-30): pares [español, inglés] que se aplican sobre el HTML, de la frase más larga
 // a la más corta. Si cambias un texto en route.ts, cambia también su par aquí. En las traducciones se usa ’ (no ') para no romper el JavaScript.
 const PARES: [string, string][] = [
+  ["Reels reales de nuestra fábrica, publicados en nuestras cuentas. Toca uno para verlo en Instagram.", "Real reels from our factory, posted on our accounts (in Spanish). Tap one to see it on Instagram."],
+  ["Ver en Instagram ↗", "See on Instagram ↗"],
+  ["5 reels personalizados", "5 custom reels"],
+  ["Nos cuentas qué quieres vender o explicar; recibes cinco reels listos para publicar.", "Tell us what you want to sell or explain; get five reels ready to post."],
+  ["5 reels verticales con voz, música y subtítulos", "5 vertical reels with voice, music and captions"],
+  ["Plan mensual · 60 reels", "Monthly plan · 60 reels"],
+  ["Para equipos y promotoras: 60 reels animados al mes con tu marca.", "For teams and developers: 60 animated reels a month with your brand."],
+  ["60 reels al mes, con entregas semanales", "60 reels a month, delivered weekly"],
+  ["al mes. Te hacemos <b>20 reels</b>, con entregas semanales.", "per month. We make <b>20 reels</b>, delivered weekly."],
+  [" O <b>5 reels</b> por ", " Or <b>5 reels</b> for "],
+  [" O <b>60 reels</b> por ", " Or <b>60 reels</b> for "],
+  [" al mes.</p>", " a month.</p>"],
+  ["Solución empresarial · B2B", "Business solution · B2B"],
+  ["Reels todos los días, con tus estilos, tus cuentas y publicación automática, para inmobiliarias, promotoras y constructoras con equipo de ventas. Usa tu propio plan de Claude.", "Reels every day, with your styles, your accounts and automatic publishing, for agencies, developers and builders with a sales team. Runs on your own Claude plan."],
+  ["Comprar la fábrica completa", "Buy the full factory"],
+  ["Comprar la fábrica", "Buy the factory"],
+  ["de instalación y ", "setup and "],
+  [" al mes, ", " per month, "],
+  ["Déjanos tus datos y te escribimos por WhatsApp para coordinar el pago y la instalación.", "Leave your details and we’ll message you on WhatsApp to arrange payment and setup."],
+  ["'Empresa'", "'Company'"],
+  ["'Cargo'", "'Role'"],
+  ["'WhatsApp con código de país'", "'WhatsApp with country code'"],
+  ["'Ciudad y país'", "'City and country'"],
+  ["'Personas en ventas',['1 a 5','6 a 20','Más de 20']", "'People in sales',['1 to 5','6 to 20','More than 20']"],
+  ["'Reels que necesitas al mes',['Hasta 30','31 a 90','Más de 90']", "'Reels you need per month',['Up to 30','31 to 90','More than 90']"],
+  ["'Instagram o sitio web'", "'Instagram or website'"],
+  ["'¿Cuándo quieres empezar?',['Ya','En 1 a 3 meses','Más adelante']", "'When do you want to start?',['Now','In 1 to 3 months','Later']"],
+  ["Algo más que debamos saber (opcional)", "Anything else we should know (optional)"],
+  ["Autorizo que aiuda. INMO me contacte sobre esta solicitud.", "I authorize aiuda. INMO to contact me about this request."],
+  ["Enviar solicitud", "Send request"],
+  ["Escribe tu nombre, empresa, WhatsApp, un correo válido y acepta la autorización.", "Enter your name, company, WhatsApp, a valid email and accept the authorization."],
+  ["No se pudo enviar. Intenta de nuevo.", "Could not send. Please try again."],
+  ["Recibimos tu solicitud", "We got your request"],
+  ["Te escribimos por WhatsApp para coordinar el pago y la instalación.", "We’ll message you on WhatsApp to arrange payment and setup."],
   ["El resultado es del mismo nivel. La A es un armador con pantallas que se abre en tu navegador y se conecta a tu plan de Claude en un clic, a tu llave de Anthropic, o por copiar y pegar en claude.ai. La B es una carpeta para tu agente de IA (Claude Code, Codex…): hace todo sola, usa también tus videos como base y te deja crear estilos propios. Eliges una después de pagar y no se cambia.", "The output quality is the same. A is a screen-based builder that opens in your browser and connects to your Claude plan in one click, to your Anthropic key, or by copy and paste into claude.ai. B is a folder for your AI agent (Claude Code, Codex…): it does everything itself, can use your videos as a base and lets you create your own styles. You pick after paying and can’t change it."],
   ["Planos que se dibujan, maquetas en corte, gemelos digitales, casas por dentro, cuentas de inversión, noticias del mercado. Estos cuatro salieron de nuestra fábrica completa. El kit aplica el mismo oficio —una sola toma, voz natural, música y efectos con los cortes, subtítulos sincronizados— a tu propiedad, con tus datos y tu marca. Vertical 1080 × 1920.", "Self-drawing floor plans, cutaway models, digital twins, homes from the inside, investment math, market news. These four came out of our full factory. The kit applies the same craft —one take, natural voice, music and effects on the cuts, synced captions— to your property, with your data and brand. Vertical 1080 × 1920."],
   ["El agente (Opus) investiga la zona con fuentes, escribe la historia y el guion, graba la voz de Gemini, escribe el reel a mano plano por plano, mezcla música y efectos con los cortes, lo revisa cuadro por cuadro y entrega un MP4 vertical 1080 × 1920, el texto para publicar y la nota de revisión. Trae 4 estilos, ejemplo completo e instalador con prueba.", "The agent (Opus) researches the area with sources, writes the story and script, records the Gemini voice, builds the reel shot by shot, mixes music and effects on the cuts, reviews it frame by frame and delivers a vertical 1080 × 1920 MP4, the caption text and a review note. Includes 4 styles, a full example and an installer with a test."],
@@ -372,7 +406,8 @@ const PARES: [string, string][] = [
   ["+ IVA", "+ VAT"],
 ]
 
-export const aIngles = (html: string) => PARES.reduce((h, [es, en]) => h.split(es).join(en), html).replace('<html lang="es">', '<html lang="en">')
+const ORDENADOS = [...PARES].sort((a, b) => b[0].length - a[0].length)   // la frase más larga va primero
+export const aIngles = (html: string) => ORDENADOS.reduce((h, [es, en]) => h.split(es).join(en), html).replace('<html lang="es">', '<html lang="en">')
 
 /** Idioma: lo que pide la dirección (?lang=), lo ya elegido (cookie) o, desde EE. UU./Canadá con navegador que no está en español, inglés. */
 export function idioma(request: Request, usa: boolean): 'es' | 'en' {
