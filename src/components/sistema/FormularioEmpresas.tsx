@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Check, MessageCircle, X } from 'lucide-react'
 import { EMPRESA } from '@/lib/empresa'
+import { PRECIOS_BASE, dolares, type PreciosVitrina } from '@/lib/suscripciones/vitrina'
 import { OPCIONES_CUANDO, OPCIONES_EQUIPO, OPCIONES_INVERSION, OPCIONES_LEADS, OPCIONES_QUIERE } from '@/lib/suscripciones/empresas-formulario'
 
 export const ABRIR_EMPRESAS = 'abrir-formulario-empresas'
@@ -14,7 +15,7 @@ function Opciones({ valor, opciones, onChange }: { valor: string; opciones: read
   return <div className="mt-2 flex flex-wrap gap-2">{opciones.map((o) => <button key={o} type="button" onClick={() => onChange(o)} className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${valor === o ? 'border-accent bg-accent/15 text-text' : 'border-border text-text-muted hover:border-accent/50'}`}>{o}</button>)}</div>
 }
 
-export default function FormularioEmpresas() {
+export default function FormularioEmpresas({ precios = PRECIOS_BASE }: { precios?: PreciosVitrina }) {
   const [abierto, setAbierto] = useState(false)
   const [paso, setPaso] = useState(1)
   const [d, setD] = useState({ nombre: '', telefono: '', email: '', empresa: '', cargo: '', equipo: '', leads_mes: '', quiere: [] as string[], cuando: '', inversion: '', sitio: '' })
@@ -76,7 +77,7 @@ export default function FormularioEmpresas() {
           {paso === 3 && (<div className="mt-5 space-y-4">
             <h3 className="font-display text-2xl text-text">Para ver si somos el equipo correcto</h3>
             <div><p className="text-sm text-text">¿Cuándo quieres empezar?</p><Opciones valor={d.cuando} opciones={OPCIONES_CUANDO} onChange={(v) => poner('cuando', v)} /></div>
-            <div><p className="text-sm text-text">El sistema propio parte desde $2.500 de instalación y $150 al mes. ¿Cómo lo ves?</p><Opciones valor={d.inversion} opciones={OPCIONES_INVERSION} onChange={(v) => poner('inversion', v)} /></div>
+            <div><p className="text-sm text-text">El sistema propio parte desde {dolares(precios.empresasInstalacion)} de instalación y {dolares(precios.empresasMes)} al mes. ¿Cómo lo ves?</p><Opciones valor={d.inversion} opciones={OPCIONES_INVERSION} onChange={(v) => poner('inversion', v)} /></div>
           </div>)}
           {error && <p className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
           <div className="mt-6 flex items-center justify-between gap-3">

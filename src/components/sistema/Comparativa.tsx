@@ -1,4 +1,5 @@
 // Suscripción vs sistema propio (plan Empresas): lo que las suscripciones no tienen y el sistema propio sí. Texto fijo de venta; los precios salen de los planes.
+import { PRECIOS_BASE, dolares, type PreciosVitrina } from '@/lib/suscripciones/vitrina'
 import { Check, Minus } from 'lucide-react'
 
 type Celda = true | false | string
@@ -20,18 +21,18 @@ const FILAS: [string, Celda, Celda][] = [
   ['Usuarios', 'Según el plan (1, 2, 10 o 25)', 'Sin tope'],
   ['Personalización', 'Desde tu sistema (Leyenda incluye 1 semana de ajustes)', 'A la medida: etapas, campos, reportes, agentes'],
   ['Actualizaciones y soporte', 'Automáticas · ayuda en línea y WhatsApp', 'Por versión y contrato con tiempos de respuesta'],
-  ['Precio', 'Desde $19,90 al mes (y un demo gratis)', 'Desde $2.500 de instalación + desde $150 al mes'],
 ]
 const Pinta = ({ v, destaca = false }: { v: Celda; destaca?: boolean }) =>
   v === true ? <Check size={18} className="mx-auto text-accent" /> : v === false ? <Minus size={18} className="mx-auto text-text-muted/40" /> : <span className={destaca ? 'font-medium text-text' : 'text-text-muted'}>{v}</span>
 
-export default function Comparativa() {
+export default function Comparativa({ precios = PRECIOS_BASE }: { precios?: PreciosVitrina }) {
+  const filas: typeof FILAS = [...FILAS, ['Precio', `Desde ${dolares(precios.basico)} al mes (y un demo gratis)`, `Desde ${dolares(precios.empresasInstalacion)} de instalación + desde ${dolares(precios.empresasMes)} al mes`]]
   return (
     <div data-rev className="overflow-x-auto rounded-3xl border border-border bg-surface">
       <table className="w-full min-w-[680px] text-sm">
         <thead><tr className="border-b border-border text-left text-xs uppercase tracking-wider text-text-muted"><th className="px-5 py-4 font-medium">Qué necesitas</th><th className="px-4 py-4 font-medium">Suscripción</th><th className="px-4 py-4 font-medium text-accent">Sistema propio · Empresas</th></tr></thead>
         <tbody>
-          {FILAS.map(([t, a, b]) => (
+          {filas.map(([t, a, b]) => (
             <tr key={t} className="border-b border-border last:border-0">
               <td className="px-5 py-3.5 text-text">{t}</td>
               <td className="px-4 py-3.5 text-center sm:text-left"><Pinta v={a} /></td>

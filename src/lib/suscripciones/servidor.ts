@@ -11,6 +11,7 @@ import { redondear, type Cobro } from '@/lib/cobros/reglas'
 import { clienteDeEmpresa } from '@/lib/cliente-empresa'
 import { cuentaDe, modulosDe, olvidarCuenta, olvidarModulos } from './cuenta'
 import { eventoCompra } from './medicion'
+import { formasEnMercado, planEnMercado, precioDeExtra, type Mercado } from './mercado'
 import { auditar, EMPRESA_PLATAFORMA as EMPRESA_321 } from './soporte'
 import { confirmarCobro } from '@/lib/cobros/servidor'
 import { cancelarSuscripcionPaypal, consultarSuscripcionPaypal, crearPlanPaypal, crearProductoPaypal, crearSuscripcionPaypal, paypalConfigurado, webhookPaypalConfigurado } from './paypal'
@@ -28,7 +29,7 @@ export interface Suscripcion {
 }
 
 const COLUMNAS_BASE = 'id,codigo,nombre,descripcion,caracteristicas,precio_mensual,precio_anual,cuota_inicial,usuarios_max,leads_max,publicado,orden,paypal_planes'
-const COLUMNAS_PLAN = 'id,codigo,nombre,descripcion,caracteristicas,precio_mensual,precio_anual,cuota_inicial,usuarios_max,leads_max,modulos,proximamente,es_demo,a_medida,publicado,orden,paypal_planes'
+const COLUMNAS_PLAN = '*'
 const num = (v: unknown) => Number(v) || 0
 const normalizarPlan = (p: Record<string, unknown>): PlanSaas => ({
   ...(p as unknown as PlanSaas), precio_mensual: num(p.precio_mensual), precio_anual: p.precio_anual == null ? null : num(p.precio_anual), cuota_inicial: num(p.cuota_inicial),
@@ -48,20 +49,20 @@ export async function leerPlanes(db: Cliente, soloPublicados: boolean): Promise<
 }
 
 /** Planes que se muestran en la landing: los publicados (se pueden comprar) y los «próximamente» (solo se ven con su precio). */
-export async function leerPlanesVisibles(db: Cliente): Promise<PlanSaas[]> {
+export async function leerPlanesVisibles(db: Cliente, mercado: Mercado = 'local'): Promise<PlanSaas[]> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let { data, error } = (await db.from('planes_saas').select(COLUMNAS_PLAN).or('publicado.eq.true,proximamente.eq.true,a_medida.eq.true').order('orden')) as { data: any[] | null; error: { message: string } | null }
   if (error && /column/i.test(error.message)) ({ data, error } = (await db.from('planes_saas').select(COLUMNAS_BASE).eq('publicado', true).order('orden')) as { data: any[] | null; error: { message: string } | null })
   if (error) throw new Error(/planes_saas/.test(error.message) ? 'Falta pegar la migración 120 en Supabase.' : 'No se pudieron leer los planes.')
-  return (data || []).map((p) => normalizarPlan(p as Record<string, unknown>))
+  return (data || []).map((p) => planEnMercado(normalizarPlan(p as Record<string, unknown>), mercado))
 }
 
-export async function leerPlan(db: Cliente, codigo: string): Promise<PlanSaas | null> {
+export async function leerPlan(db: Cliente, codigo: string, mercado: Mercado = 'local'): Promise<PlanSaas | null> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let { data, error } = (await db.from('planes_saas').select(COLUMNAS_PLAN).eq('codigo', codigo).maybeSingle()) as { data: any; error: { message: string } | null }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   if (error && /column/i.test(error.message)) ({ data } = (await db.from('planes_saas').select(COLUMNAS_BASE).eq('codigo', codigo).maybeSingle()) as { data: any })
-  return data ? normalizarPlan(data as Record<string, unknown>) : null
+  return data ? planEnMercado(normalizarPlan(data as Record<string, unknown>), mercado) : null
 }
 
 /** Formas de pago que hoy se pueden ofrecer: PayPal solo con credenciales Y webhook (sin aviso no hay cobro automático confiable). */
@@ -77,16 +78,16 @@ export async function formasDisponibles(): Promise<FormaSuscripcion[]> {
 // ── Registro de una empresa nueva ──────────────────────────────────────────────────────────────────────────────
 
 /** Crea empresa, usuario administrador y suscripción pendiente. Si algo falla, deshace lo anterior (nunca queda una empresa a medias). */
-export async function registrarEmpresa(db: Cliente, d: DatosRegistro): Promise<{ empresaId: string; suscripcion: Suscripcion; plan: PlanSaas }> {
+export async function registrarEmpresa(db: Cliente, d: DatosRegistro, mercado: Mercado = 'local'): Promise<{ empresaId: string; suscripcion: Suscripcion; plan: PlanSaas }> {
   const error = errorDelRegistro(d)
   if (error) throw new Error(error)
-  const plan = await leerPlan(db, d.plan)
+  const plan = await leerPlan(db, d.plan, mercado)
   if (!plan || !plan.publicado) throw new Error('Ese plan no está disponible.')
   const precio = precioDelPeriodo(plan, d.periodo)
   if (precio == null) throw new Error('Ese plan no se ofrece en ese período.')
   const gratis = precio === 0
   if (gratis !== (d.forma === 'gratis')) throw new Error(gratis ? 'Este plan no lleva pago.' : 'Elige cómo quieres pagar.')
-  if (!gratis && !(await formasDisponibles()).includes(d.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
+  if (!gratis && !formasEnMercado(await formasDisponibles(), mercado).includes(d.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
 
   const email = d.email.trim().toLowerCase()
   const { data: existe } = await db.from('agents').select('id').ilike('email', email).limit(1)
@@ -126,11 +127,12 @@ export async function registrarEmpresa(db: Cliente, d: DatosRegistro): Promise<{
 // ── Pago ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 async function planPaypalDe(db: Cliente, plan: PlanSaas, periodo: Periodo, precio: number): Promise<string> {
-  const guardado = plan.paypal_planes?.[periodo]
-  if (guardado && Math.abs(guardado.precio - precio) < 0.005) return guardado.id
+  const todos = (plan.paypal_planes || {}) as Record<string, { id: string; precio: number } | undefined>
+  const guardado = [todos[periodo], todos[`${periodo}_${precio}`]].find((g) => g && Math.abs(g.precio - precio) < 0.005)
+  if (guardado) return guardado.id
   const productoId = (plan.paypal_planes as Record<string, unknown>).producto as string | undefined || await crearProductoPaypal(`${EMPRESA.marca} · ${plan.nombre}`, `prod-${plan.id}`)
   const id = await crearPlanPaypal({ productoId, nombre: plan.nombre, periodo, precio, cuotaInicial: 0, idPeticion: `plan-${plan.id}-${periodo}-${precio}` })
-  await db.from('planes_saas').update({ paypal_planes: { ...plan.paypal_planes, producto: productoId, [periodo]: { id, precio } } }).eq('id', plan.id)
+  await db.from('planes_saas').update({ paypal_planes: { ...plan.paypal_planes, producto: productoId, [todos[periodo] ? `${periodo}_${precio}` : periodo]: { id, precio } } }).eq('id', plan.id)
   return id
 }
 
@@ -239,7 +241,7 @@ export async function confirmarRetornoPaypal(db: Cliente, suscripcionId: string)
 
 export { cuentaDe, olvidarCuenta, puedeEntrar }
 
-export async function estadoParaEmpresa(empresaId: string) {
+export async function estadoParaEmpresa(empresaId: string, mercado: Mercado = 'local') {
   const db = getServiceClient()
   const { data } = await db.from('suscripciones').select('*').eq('empresa_id', empresaId).neq('estado', 'cancelada').order('created_at', { ascending: false }).limit(1)
   let s = (data?.[0] as Suscripcion | undefined) || null
@@ -252,10 +254,10 @@ export async function estadoParaEmpresa(empresaId: string) {
   const cuenta = (emp?.estado_cuenta as EstadoCuenta) || 'activa'
   const pend = (cobros || []).find((c) => c.estado === 'pendiente' || c.estado === 'por_verificar')
   return {
-    empresa: emp?.nombre || '', cuenta, suscripcion: s, plan: plan ? normalizarPlan(plan as Record<string, unknown>) : null,
+    empresa: emp?.nombre || '', cuenta, suscripcion: s, plan: plan ? planEnMercado(normalizarPlan(plan as Record<string, unknown>), mercado) : null,
     texto: textoEstado(cuenta, s.proximo_cobro, hoy), cobros: cobros || [],
     pendiente: pend ? { enlace: `${appUrl()}/cobro/${pend.token}`, monto: Number(pend.monto), concepto: pend.concepto as string } : null,
-    formas: await formasDisponibles(),
+    formas: formasEnMercado(await formasDisponibles(), mercado),
   }
 }
 
@@ -272,13 +274,13 @@ export async function pagarAhora(empresaId: string, nombre: string, email: strin
 }
 
 /** Cambiar la forma de pago de lo que está por pagar (la primera vez o un período vencido), sin cambiar de plan. */
-export async function cambiarForma(empresaId: string, p: { forma: FormaSuscripcion; nombre: string; email: string }): Promise<PasoPago> {
+export async function cambiarForma(empresaId: string, p: { forma: FormaSuscripcion; nombre: string; email: string }, mercado: Mercado = 'local'): Promise<PasoPago> {
   const db = getServiceClient()
   const { data } = await db.from('suscripciones').select('*').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
   const s = data?.[0] as Suscripcion | undefined
   if (!s) throw new Error('No tienes una suscripción.')
   if (!(s.estado === 'pendiente' || s.estado === 'por_pagar')) throw new Error('Tu plan está al día: puedes cambiar el método cuando te toque pagar de nuevo.')
-  if (p.forma === 'gratis' || !(await formasDisponibles()).includes(p.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
+  if (p.forma === 'gratis' || !formasEnMercado(await formasDisponibles(), mercado).includes(p.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
   if (s.forma === 'paypal' && s.estado === 'por_pagar') throw new Error('Tu pago con PayPal es automático; para cambiar de método escríbenos y lo hacemos sin perder nada.')
   const plan = (await db.from('planes_saas').select(COLUMNAS_PLAN).eq('id', s.plan_id).maybeSingle()).data
   if (!plan) throw new Error('Tu plan ya no existe. Escríbenos.')
@@ -291,17 +293,17 @@ export async function cambiarForma(empresaId: string, p: { forma: FormaSuscripci
  * Mejorar el plan (del demo gratis a uno de pago). La suscripción vuelve a «pendiente» con el plan nuevo: sigue entrando con Ventas (como el demo)
  * y los módulos del plan nuevo se abren al confirmarse el primer pago. Pasar de un plan de pago a otro todavía se hace con soporte.
  */
-export async function mejorarPlan(empresaId: string, p: { plan: string; periodo: Periodo; forma: FormaSuscripcion; nombre: string; email: string }): Promise<PasoPago> {
+export async function mejorarPlan(empresaId: string, p: { plan: string; periodo: Periodo; forma: FormaSuscripcion; nombre: string; email: string }, mercado: Mercado = 'local'): Promise<PasoPago> {
   const db = getServiceClient()
   const { data } = await db.from('suscripciones').select('*').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
   const s = data?.[0] as Suscripcion | undefined
   if (!s) throw new Error('No tienes una suscripción.')
   if (!(s.precio === 0 || s.estado === 'pendiente')) throw new Error('Para cambiar entre planes de pago escríbenos y lo hacemos sin perder nada.')
-  const plan = await leerPlan(db, p.plan)
+  const plan = await leerPlan(db, p.plan, mercado)
   if (!plan || !plan.publicado || plan.precio_mensual === 0) throw new Error('Ese plan no está disponible.')
   const precio = precioDelPeriodo(plan, p.periodo)
   if (precio == null) throw new Error('Ese plan no se ofrece en ese período.')
-  if (!(await formasDisponibles()).includes(p.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
+  if (!formasEnMercado(await formasDisponibles(), mercado).includes(p.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
   const ahora = new Date().toISOString()
   const { data: nueva, error } = await db.from('suscripciones').update({
     plan_id: plan.id, periodo: p.periodo, forma: p.forma, precio, cuota_inicial: plan.cuota_inicial, estado: 'pendiente', proximo_cobro: null, paypal_subscription_id: null, cancelar_al_final: false, updated_at: ahora,
@@ -566,29 +568,29 @@ const SOLO_LEYENDA = new Set(['AGENTE_REDES', 'REELS_EXTRA_10'])
 export interface ExtraVista { codigo: string; nombre: string; descripcion: string; modulo: string; precio_mensual: number; estado: 'disponible' | 'pendiente' | 'activo' | 'vencido' | 'incluido'; proximo_cobro: string | null; cancelar_al_final: boolean; /** Si no se puede activar desde este plan, desde cuál. Se ve igual, para dar ganas. */ desde?: string }
 
 /** Las herramientas sueltas que puede activar una empresa: solo planes de pago que no incluyen todo (Básico y Pro). */
-export async function extrasDe(empresaId: string): Promise<{ puedeComprar: boolean; motivo: string; formas: FormaSuscripcion[]; extras: ExtraVista[] }> {
+export async function extrasDe(empresaId: string, mercado: Mercado = 'local'): Promise<{ puedeComprar: boolean; motivo: string; formas: FormaSuscripcion[]; extras: ExtraVista[] }> {
   const db = getServiceClient()
   const { data: s } = await db.from('suscripciones').select('plan_id,estado,precio').eq('empresa_id', empresaId).neq('estado', 'cancelada').limit(1)
   const plan = s?.[0] ? (await db.from('planes_saas').select('codigo,modulos').eq('id', s[0].plan_id).maybeSingle()).data : null
   const modulosPlan = ((plan?.modulos as string[]) || ['ventas'])
-  const { data: cat } = await db.from('extras_saas').select('codigo,nombre,descripcion,modulo,precio_mensual').eq('publicado', true).order('orden')
+  const { data: cat } = await db.from('extras_saas').select('*').eq('publicado', true).order('orden')
   const { data: mios } = await db.from('empresa_extras').select('extra_codigo,estado,proximo_cobro,cancelar_al_final').eq('empresa_id', empresaId).neq('estado', 'cancelado')
   const porCodigo = new Map((mios || []).map((m) => [m.extra_codigo as string, m]))
-  const extras: ExtraVista[] = (cat || []).map((e) => {
+  const extras: ExtraVista[] = (cat || []).filter((e) => precioDeExtra(e, mercado) != null || porCodigo.has(e.codigo as string)).map((e) => {
     const m = porCodigo.get(e.codigo as string)
     const estado: ExtraVista['estado'] = modulosPlan.includes(e.modulo as string) ? 'incluido' : m ? (m.estado as ExtraVista['estado']) : 'disponible'
-    return { codigo: e.codigo as string, nombre: e.nombre as string, descripcion: e.descripcion as string, modulo: e.modulo as string, precio_mensual: Number(e.precio_mensual), estado, proximo_cobro: (m?.proximo_cobro as string | null) ?? null, cancelar_al_final: !!m?.cancelar_al_final, ...(SOLO_LEYENDA.has(e.codigo as string) && plan?.codigo !== 'LEYENDA' && estado === 'disponible' ? { desde: 'Leyenda' } : {}) }
+    return { codigo: e.codigo as string, nombre: e.nombre as string, descripcion: e.descripcion as string, modulo: e.modulo as string, precio_mensual: precioDeExtra(e, mercado) ?? Number(e.precio_mensual), estado, proximo_cobro: (m?.proximo_cobro as string | null) ?? null, cancelar_al_final: !!m?.cancelar_al_final, ...(SOLO_LEYENDA.has(e.codigo as string) && plan?.codigo !== 'LEYENDA' && estado === 'disponible' ? { desde: 'Leyenda' } : {}) }
   })
   const esDePago = !!plan && !!s?.[0] && Number(s[0].precio) > 0 && s[0].estado !== 'pendiente'
   const puedeComprar = esDePago && (plan!.codigo === 'BASICO' || plan!.codigo === 'PRO' || plan!.codigo === 'LEYENDA')
   const motivo = puedeComprar ? '' : !s?.[0] || !esDePago ? 'Las herramientas sueltas se activan desde un plan de pago. Empieza con el Básico y suma lo que necesites.' : 'Tu plan ya incluye las herramientas de estos módulos o se amplía con tu equipo.'
-  return { puedeComprar, motivo, formas: await formasDisponibles(), extras }
+  return { puedeComprar, motivo, formas: formasEnMercado(await formasDisponibles(), mercado), extras }
 }
 
 /** Activar una herramienta: crea el cobro del primer mes. Se abre al confirmarse el pago (PayPhone o transferencia). */
-export async function comprarExtra(empresaId: string, p: { codigo: string; forma: FormaSuscripcion }): Promise<PasoPago> {
+export async function comprarExtra(empresaId: string, p: { codigo: string; forma: FormaSuscripcion }, mercado: Mercado = 'local'): Promise<PasoPago> {
   const db = getServiceClient()
-  const info = await extrasDe(empresaId)
+  const info = await extrasDe(empresaId, mercado)
   if (!info.puedeComprar) throw new Error(info.motivo)
   if (!info.formas.includes(p.forma)) throw new Error('Esa forma de pago no está disponible todavía.')
   const ex = info.extras.find((e) => e.codigo === p.codigo)
@@ -615,12 +617,12 @@ export async function comprarExtra(empresaId: string, p: { codigo: string; forma
 /** PayPal: un plan mensual por herramienta y precio (se crea la primera vez); la suscripción lleva `custom_id = x:<id de la activación>`. */
 async function pasoPaypalDeExtra(db: Cliente, p: { empresaExtraId: string; empresaId: string; codigo: string; nombre: string; precio: number }): Promise<PasoPago> {
   const { data: cat } = await db.from('extras_saas').select('paypal_planes').eq('codigo', p.codigo).maybeSingle()
-  const pl = ((cat?.paypal_planes as Record<string, unknown>) || {}) as { producto?: string; mensual?: { id: string; precio: number } }
-  let planId = pl.mensual && Math.abs(pl.mensual.precio - p.precio) < 0.005 ? pl.mensual.id : ''
+  const pl = ((cat?.paypal_planes as Record<string, unknown>) || {}) as Record<string, { id: string; precio: number } | undefined> & { producto?: string }
+  let planId = [pl.mensual, pl[`mensual_${p.precio}`]].find((g) => g && Math.abs(g.precio - p.precio) < 0.005)?.id || ''
   if (!planId) {
-    const productoId = pl.producto || await crearProductoPaypal(`${EMPRESA.marca} · Herramienta ${p.nombre}`, `prod-extra-${p.codigo}`)
+    const productoId = (pl.producto as string | undefined) || await crearProductoPaypal(`${EMPRESA.marca} · Herramienta ${p.nombre}`, `prod-extra-${p.codigo}`)
     planId = await crearPlanPaypal({ productoId, nombre: `Herramienta ${p.nombre}`, periodo: 'mensual', precio: p.precio, cuotaInicial: 0, idPeticion: `plan-extra-${p.codigo}-${p.precio}` })
-    await db.from('extras_saas').update({ paypal_planes: { producto: productoId, mensual: { id: planId, precio: p.precio } } }).eq('codigo', p.codigo)
+    await db.from('extras_saas').update({ paypal_planes: { ...pl, producto: productoId, [pl.mensual ? `mensual_${p.precio}` : 'mensual']: { id: planId, precio: p.precio } } }).eq('codigo', p.codigo)
   }
   const { data: ag } = await db.from('agents').select('nombre,email').eq('empresa_id', p.empresaId).order('created_at').limit(1)
   const { id, aprobar } = await crearSuscripcionPaypal({

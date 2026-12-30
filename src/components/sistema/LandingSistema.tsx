@@ -22,6 +22,8 @@ import PlanesLanding from '@/components/suscripcion/PlanesLanding'
 import TemaToggle from '@/components/TemaToggle'
 import MarcaInmo from '@/components/MarcaInmo'
 import { EMPRESA } from '@/lib/empresa'
+import { esSoloEcuador, type Mercado } from '@/lib/suscripciones/mercado'
+import { PRECIOS_BASE, dolares, type PreciosVitrina } from '@/lib/suscripciones/vitrina'
 
 const SECCIONES = [['gestion', 'Sistema'], ['ahorro', 'Ahorro'], ['problemas', 'Problemas'], ['marketing', 'Marketing'], ['solo', 'Solo aquí'], ['hecho', 'Quiénes somos'], ['planes', 'Planes'], ['preguntas', 'Preguntas']] as const
 const PALABRAS = ['delega.', 'gestiona.', 'crece.']
@@ -88,7 +90,9 @@ function Titulo({ ojo, children, sub }: { ojo: string; children: React.ReactNode
 }
 const Acento = ({ children }: { children: React.ReactNode }) => <em className="font-display italic text-accent">{children}</em>
 
-export default function LandingSistema() {
+export default function LandingSistema({ mercado = 'local', precios = PRECIOS_BASE }: { mercado?: Mercado; precios?: PreciosVitrina }) {
+  const usa = mercado === 'usa'
+  const sirve = (t: string) => !usa || !esSoloEcuador(t)
   const raiz = useRef<HTMLDivElement>(null)
   const [activa, setActiva] = useState('')
   const barra = useRef<HTMLDivElement>(null)
@@ -149,7 +153,7 @@ export default function LandingSistema() {
   return (
     <div ref={raiz} className="relative min-h-screen bg-surface-alt text-text">
       <div className="fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent"><div ref={barra} className="h-full origin-left scale-x-0 bg-gradient-to-r from-orange-500 via-orange-400 to-emerald-400" /></div>
-      <FormularioEmpresas />
+      <FormularioEmpresas precios={precios} />
 
       {/* Menú: píldora flotante */}
       <header className="fixed inset-x-0 top-3 z-40 px-3">
@@ -179,23 +183,23 @@ export default function LandingSistema() {
               <Link href="/registro?plan=FREE" className="btn btn-primario !min-h-12 !rounded-full !px-7 !text-base">Crear mi demo gratis <ArrowRight size={16} /></Link>
               <Link href="/demo" className="btn btn-borde !min-h-12 !rounded-full !px-7 !text-base"><Play size={15} /> Explorar el sistema en vivo</Link>
             </div>
-            <p data-rev className="mt-3 text-sm text-text-muted"><b className="text-base text-text">Desde $19,90 al mes.</b> Demo gratis, sin tarjeta ni vencimiento.</p>
+            <p data-rev className="mt-3 text-sm text-text-muted"><b className="text-base text-text">Desde {dolares(precios.basico)} al mes.</b> Demo gratis, sin tarjeta ni vencimiento.</p>
           </div>
         </div>
         <div id="vista" className="relative mx-auto mt-10 max-w-5xl px-4 [perspective:1400px] sm:px-5">
-          <div id="vista-marco" className="[transform-style:preserve-3d]"><Marco escenas={ESCENAS.slice(0, 1)} activa={0} eager /></div>
+          <div id="vista-marco" className="[transform-style:preserve-3d]"><Marco escenas={ESCENAS.filter((e) => sirve(e.solucion)).slice(0, 1)} activa={0} eager /></div>
           <div className="pointer-events-none absolute -bottom-3 right-6 hidden w-64 sm:block [animation:flota_7s_ease-in-out_infinite]"><AvisoVivo /></div>
           <p className="mt-4 text-center text-xs text-text-muted">Pantalla real del sistema con datos de ejemplo.</p>
         </div>
         <ul data-rev className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-2 px-5 text-xs">
-          {['Responde y da seguimiento 24/7', 'Gerentes de IA en cada área', 'Datos del Municipio de Quito', 'Reportes por WhatsApp', 'Tus datos, tuyos y exportables'].map((c) => <li key={c} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-text-muted"><Check size={12} className="text-accent" />{c}</li>)}
+          {['Responde y da seguimiento 24/7', 'Gerentes de IA en cada área', 'Datos del Municipio de Quito', 'Reportes por WhatsApp', 'Tus datos, tuyos y exportables'].filter(sirve).map((c) => <li key={c} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-text-muted"><Check size={12} className="text-accent" />{c}</li>)}
         </ul>
       </section>
 
       {/* Cinta */}
       <div className="mt-14 overflow-hidden border-y border-border bg-surface py-4" aria-hidden>
         <div data-cinta><div className="cinta-anim flex w-max gap-10 whitespace-nowrap font-display text-2xl text-text-muted [animation:cinta_40s_linear_infinite]">
-          {[...CINTA, ...CINTA, ...CINTA, ...CINTA].map((t, i) => <span key={i} className="flex items-center gap-10">{t}<i className="h-1.5 w-1.5 rounded-full bg-accent" /></span>)}
+          {[...CINTA.filter(sirve), ...CINTA.filter(sirve), ...CINTA.filter(sirve), ...CINTA.filter(sirve)].map((t, i) => <span key={i} className="flex items-center gap-10">{t}<i className="h-1.5 w-1.5 rounded-full bg-accent" /></span>)}
         </div></div>
       </div>
 
@@ -210,13 +214,13 @@ export default function LandingSistema() {
       {/* Cuántos sueldos te ahorras */}
       <section id="ahorro" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
         <Titulo ojo="Lo que te ahorras de verdad" sub="Cada gerente de IA hace el trabajo de un puesto que otra empresa tendría que contratar. Esta es la cuenta, nivel por nivel.">Cuenta los <Acento>sueldos</Acento> que dejas de pagar</Titulo>
-        <div className="mt-12"><AhorroSueldos /></div>
+        <div className="mt-12"><AhorroSueldos empresasMes={precios.empresasMes} /></div>
       </section>
 
       {/* Dolores → soluciones, con capturas reales */}
       <section id="problemas" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
         <Titulo ojo="Lo que te frena hoy" sub="Cada dolor tiene su solución dentro del mismo sistema. Mira cómo se ve de verdad.">Si esto te pasa, <Acento>ya lo resolvimos</Acento></Titulo>
-        <div data-rev className="mt-12"><Pantallas escenas={ESCENAS} /></div>
+        <div data-rev className="mt-12"><Pantallas escenas={ESCENAS.filter((e) => sirve(e.solucion))} /></div>
       </section>
 
       {/* Marketing con IA */}
@@ -250,7 +254,7 @@ export default function LandingSistema() {
       <section id="solo" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
         <Titulo ojo="Solo aquí" sub="Lo que un CRM genérico no tiene, porque no nació dentro de una inmobiliaria.">Datos oficiales y radar de tu mercado, <Acento>dentro de tu CRM</Acento></Titulo>
         <div className="-mx-5 mt-12 flex snap-x gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0">
-          {SOLO.map((m) => (
+          {SOLO.filter((x) => sirve(x.t)).map((m) => (
             <div key={m.t} data-rev className="w-[82vw] shrink-0 snap-center overflow-hidden rounded-3xl border border-border bg-surface md:w-auto">
               <div className="relative aspect-[16/9] overflow-hidden border-b border-border bg-[#0b0b0d]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -274,7 +278,7 @@ export default function LandingSistema() {
               ['Tus negocios, no solo contactos', 'Propiedades, avalúos, obras y Airbnb conviven con tus leads.'],
               ['Datos de Quito', 'Predio, suelo y factibilidad con datos oficiales del Municipio de Quito.'],
               ['IA que conoce el oficio', 'Califica, da seguimiento y te dice a quién llamar primero con la lógica de quien vende todos los días.'],
-            ].map(([t, x]) => <div key={t} data-rev className="rounded-3xl border border-border bg-surface-alt p-5"><b className="font-display text-lg text-text">{t}</b><p className="mt-1.5 text-sm leading-relaxed text-text-muted">{x}</p></div>)}
+            ].filter(([t]) => sirve(t)).map(([t, x]) => <div key={t} data-rev className="rounded-3xl border border-border bg-surface-alt p-5"><b className="font-display text-lg text-text">{t}</b><p className="mt-1.5 text-sm leading-relaxed text-text-muted">{x}</p></div>)}
           </div>
         </div>
       </section>
@@ -282,11 +286,11 @@ export default function LandingSistema() {
       {/* Planes */}
       <section id="planes" className="relative scroll-mt-20 overflow-hidden py-20">
         <div className="relative mx-auto max-w-6xl px-5">
-          <Titulo ojo="Planes" sub="Empieza gratis y sube cuando lo necesites. Si solo te falta una herramienta, actívala suelta por mes: de $3 a $35 según su valor.">Elige hasta dónde <Acento>quieres llegar</Acento></Titulo>
+          <Titulo ojo="Planes" sub="Empieza gratis y sube cuando lo necesites. Si solo te falta una herramienta, actívala suelta por mes según su valor.">Elige hasta dónde <Acento>quieres llegar</Acento></Titulo>
           <div className="mt-12"><PlanesLanding /></div>
           <div id="incluye" className="mt-20 scroll-mt-24"><Titulo ojo="El detalle, plan por plan" sub="Cada herramienta con lo que hace y para qué te sirve. Elige un plan y míralo todo.">Todo lo que <Acento>incluye</Acento> cada plan</Titulo></div>
-          <div className="mt-10"><Plegable titulo="el detalle de cada herramienta"><TodoIncluido /></Plegable></div>
-          <div className="mt-16"><Titulo ojo="Suscripción o sistema propio" sub="Si prefieres tu propia instalación, con tu marca y todo corriendo en tu PC, esto es lo que cambia.">Lo que suma <Acento>tener el sistema propio</Acento></Titulo><div className="mt-8"><Plegable titulo="la comparación completa"><Comparativa /></Plegable></div>
+          <div className="mt-10"><Plegable titulo="el detalle de cada herramienta"><TodoIncluido usa={usa} /></Plegable></div>
+          <div className="mt-16"><Titulo ojo="Suscripción o sistema propio" sub="Si prefieres tu propia instalación, con tu marca y todo corriendo en tu PC, esto es lo que cambia.">Lo que suma <Acento>tener el sistema propio</Acento></Titulo><div className="mt-8"><Plegable titulo="la comparación completa"><Comparativa precios={precios} /></Plegable></div>
             <div data-rev className="mt-6 text-center"><button onClick={abrirFormularioEmpresas} className="btn btn-primario !rounded-full !px-8">Hablar con el equipo sobre Empresas</button></div></div>
         </div>
       </section>
@@ -295,7 +299,7 @@ export default function LandingSistema() {
       <section id="preguntas" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-16">
         <Titulo ojo="Preguntas frecuentes">Lo que casi todos preguntan</Titulo>
         <div data-rev className="mt-10 divide-y divide-border rounded-3xl border border-border bg-surface">
-          {PREGUNTAS.map((q) => (
+          {PREGUNTAS.map((q) => ({ ...q, r: q.r.replace(/con tarjeta o transferencia[^.]*\./, usa ? 'los pagos son solo con PayPal.' : '$&').replace('de $3 a $35', precios.extras).replace(' o la consulta de predios', usa ? ' o los avalúos' : ' o la consulta de predios') })).map((q) => (
             <details key={q.p} className="group p-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-text marker:hidden">{q.p}<span className="text-accent transition-transform group-open:rotate-45">+</span></summary>
               <p className="mt-3 text-sm leading-relaxed text-text-muted">{q.r}</p>

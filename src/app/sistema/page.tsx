@@ -1,6 +1,9 @@
 // LANDING PÚBLICA DEL SISTEMA (donde empieza la venta). Recorrido por scroll con demostraciones del sistema en movimiento (datos de ejemplo rotulados).
 // El contenido y los precios viven en components/sistema; los planes salen en vivo de Dirección → Planes.
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
+import { mercadoDe } from '@/lib/suscripciones/mercado'
+import { leerVitrina } from '@/lib/suscripciones/vitrina-servidor'
 import LandingSistema from '@/components/sistema/LandingSistema'
 
 // La imagen que se ve al compartir el enlace (WhatsApp, Facebook, anuncios): una pieza comercial con la captura del sistema funcionando (public/sistema/og-sistema.jpg, 1200×630).
@@ -14,6 +17,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: TITULO, description: DESCRIPCION, images: ['/sistema/og-sistema.jpg'] },
 }
 
-export default function SistemaPage() {
-  return <LandingSistema />
+export default async function SistemaPage() {
+  const mercado = mercadoDe(await headers())
+  return <LandingSistema mercado={mercado} precios={await leerVitrina(mercado)} />
 }

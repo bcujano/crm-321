@@ -25,7 +25,7 @@ function Corre({ valor, formato }: { valor: number; formato: (n: number) => stri
   return <>{formato(v)}</>
 }
 
-export default function AhorroSueldos() {
+export default function AhorroSueldos({ empresasMes = 150 }: { empresasMes?: number }) {
   const [precios, setPrecios] = useState<Record<string, number>>({})
   const [i, setI] = useState(2)            // arranca en Leyenda: el golpe más grande sin irse a Empresas
   const [auto, setAuto] = useState(true)
@@ -38,7 +38,7 @@ export default function AhorroSueldos() {
   }, [auto, niveles.length])
 
   const n = niveles[i], c = COLOR[n.plan]
-  const precio = n.plan === 'EMPRESAS' ? 150 : precios[n.plan]
+  const precio = n.plan === 'EMPRESAS' ? empresasMes : precios[n.plan]
   const veces = precio ? Math.round(n.sueldosMes / precio) : null
   const pctPlan = precio ? Math.max(1.5, Math.min(100, (precio / n.sueldosMes) * 100)) : 4
   const un = costoMensualDePuesto()

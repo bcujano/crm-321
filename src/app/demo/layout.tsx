@@ -3,7 +3,7 @@ import PixelInmo from '@/components/sistema/PixelInmo'
 
 export const metadata: Metadata = {
   title: 'Explora el demo de aiuda. INMO',
-  openGraph: { title: 'Explora el demo de aiuda. INMO', description: 'Deja de hacerlo todo tú mismo: la IA lo hace por ti. Desde $19,90 al mes.', type: 'website', images: [{ url: '/sistema/og-sistema.jpg', width: 1200, height: 630, alt: 'aiuda. INMO: deja de hacerlo todo tú mismo, la IA lo hace por ti' }] },
+  openGraph: { title: 'Explora el demo de aiuda. INMO', description: 'Deja de hacerlo todo tú mismo: la IA lo hace por ti.', type: 'website', images: [{ url: '/sistema/og-sistema.jpg', width: 1200, height: 630, alt: 'aiuda. INMO: deja de hacerlo todo tú mismo, la IA lo hace por ti' }] },
   twitter: { card: 'summary_large_image', images: ['/sistema/og-sistema.jpg'] },
 }
 

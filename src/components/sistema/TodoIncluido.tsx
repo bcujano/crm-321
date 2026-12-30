@@ -4,18 +4,20 @@
 // Cada plan muestra lo que SUMA, agrupado por área, con qué hace, para qué sirve y su valor; lo del nivel anterior queda resumido.
 import { useState } from 'react'
 import { Check } from 'lucide-react'
+import { esSoloEcuador } from '@/lib/suscripciones/mercado'
 import { AREAS, incluidoEn, ITEMS, ORDEN_NIVEL, type Nivel } from '@/lib/suscripciones/catalogo-items'
 
 const NOMBRE: Record<string, string> = { FREE: 'Free (demo)', BASICO: 'Básico', PRO: 'Pro', LEYENDA: 'Leyenda', EMPRESAS: 'Empresas' }
 const COLOR: Record<string, string> = { FREE: '#94a3b8', BASICO: '#ff8a45', PRO: '#ff6a1a', LEYENDA: '#ea580c', EMPRESAS: '#34d399' }
 const Valor = ({ v }: { v: number }) => <span className="inline-flex gap-0.5" aria-label={`Valor ${v} de 5`}>{[1, 2, 3, 4, 5].map((n) => <i key={n} className={`h-1.5 w-3 rounded-full ${n <= v ? 'bg-accent' : 'bg-border'}`} />)}</span>
 
-export default function TodoIncluido() {
+export default function TodoIncluido({ usa = false }: { usa?: boolean }) {
+  const visibles = (l: typeof ITEMS) => (usa ? l.filter((i) => !esSoloEcuador(i.nombre)) : l)
   const [nivel, setNivel] = useState<Nivel>('LEYENDA')
   const k = ORDEN_NIVEL.indexOf(nivel)
-  const nuevos = ITEMS.filter((i) => i.rec === nivel)
-  const heredados = k > 0 ? incluidoEn(ORDEN_NIVEL[k - 1]).length : 0
-  const total = incluidoEn(nivel).length
+  const nuevos = visibles(ITEMS.filter((i) => i.rec === nivel))
+  const heredados = k > 0 ? visibles(incluidoEn(ORDEN_NIVEL[k - 1])).length : 0
+  const total = visibles(incluidoEn(nivel)).length
   const c = COLOR[nivel]
   return (
     <div>

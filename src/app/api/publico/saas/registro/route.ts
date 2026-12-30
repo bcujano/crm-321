@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { limitar } from '@/lib/limite-peticiones'
 import { eventoRegistro, guardarAtribucion, sanearMedicion } from '@/lib/suscripciones/medicion'
+import { mercadoDe } from '@/lib/suscripciones/mercado'
 import { iniciarPago, leerPlan, registrarEmpresa } from '@/lib/suscripciones/servidor'
 import { errorDelRegistro, type Periodo, type FormaSuscripcion } from '@/lib/suscripciones/reglas'
 
@@ -21,12 +22,13 @@ export async function POST(request: NextRequest) {
   }
   const db = getServiceClient()
   // Plan sin costo (demo): no hay período ni forma de pago que elegir.
-  const elegido = await leerPlan(db, datos.plan).catch(() => null)
+  const mercado = mercadoDe(request.headers)
+  const elegido = await leerPlan(db, datos.plan, mercado).catch(() => null)
   if (elegido && elegido.publicado && elegido.precio_mensual === 0) { datos.forma = 'gratis'; datos.periodo = 'mensual' }
   const error = errorDelRegistro(datos)
   if (error) return NextResponse.json({ error }, { status: 400 })
   try {
-    const { empresaId, suscripcion, plan } = await registrarEmpresa(db, datos)
+    const { empresaId, suscripcion, plan } = await registrarEmpresa(db, datos, mercado)
     // Medición de la publicidad: de qué anuncio llegó y aviso del registro a Meta (mismo event_id que el Pixel del navegador).
     const medicion = sanearMedicion(b.medicion), eventId = t(b.event_id, 80) || `reg-${empresaId}`
     await guardarAtribucion(db, empresaId, medicion, { plan: datos.plan, periodo: datos.periodo, forma: datos.forma, event_id: eventId })

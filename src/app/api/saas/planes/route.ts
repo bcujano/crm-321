@@ -36,6 +36,7 @@ export async function PATCH(request: NextRequest) {
   if (b.precio_mensual !== undefined) { const n = dinero(b.precio_mensual); if (n && n > 0) c.precio_mensual = n }
   if (b.precio_anual !== undefined) { if (b.precio_anual === null || b.precio_anual === '') c.precio_anual = null; else { const n = dinero(b.precio_anual); if (n && n > 0) c.precio_anual = n } }
   if (b.cuota_inicial !== undefined) { const n = dinero(b.cuota_inicial); if (n !== undefined) c.cuota_inicial = n }
+  for (const k of ['precio_usa_mensual', 'precio_usa_anual', 'cuota_usa']) if (b[k] !== undefined) { if (b[k] === null || b[k] === '') c[k] = null; else { const n = dinero(b[k]); if (n !== undefined && n > 0) c[k] = n } }
   if (b.usuarios_max !== undefined) { const n = entero(b.usuarios_max); if (n !== undefined) c.usuarios_max = n }
   if (b.leads_max !== undefined) { const n = entero(b.leads_max); if (n !== undefined) c.leads_max = n }
   if (typeof b.publicado === 'boolean') c.publicado = b.publicado
