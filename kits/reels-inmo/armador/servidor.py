@@ -35,7 +35,7 @@ def claude_exe() -> str | None:
     return shutil.which("claude") or shutil.which("claude.cmd") or shutil.which("claude.exe")
 
 
-def correr_claude(trabajo: str, modelo: str, pedido: str, con_web: bool) -> None:
+def correr_claude(trabajo: str, modelo: str, pedido: str, con_web: bool, token: str = "") -> None:
     t = TRABAJOS[trabajo]
     exe = claude_exe()
     if not exe:
@@ -43,8 +43,13 @@ def correr_claude(trabajo: str, modelo: str, pedido: str, con_web: bool) -> None
         return
     cmd = [exe, "-p", "--model", MODELOS.get(modelo, "opus"), "--no-session-persistence", "--output-format", "text"]
     cmd += ["--allowedTools", "WebSearch", "WebFetch"] if con_web else ["--tools", ""]
+    # El token del plan (claude setup-token) viaja solo al proceso de Claude: no se guarda ni se escribe en ningún archivo.
+    entorno = os.environ.copy()
+    if token.startswith("sk-ant-oat"):
+        entorno.pop("ANTHROPIC_API_KEY", None)
+        entorno["CLAUDE_CODE_OAUTH_TOKEN"] = token
     try:
-        r = subprocess.run(cmd, input=pedido, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1500)
+        r = subprocess.run(cmd, input=pedido, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1500, env=entorno)
     except subprocess.TimeoutExpired:
         t.update(estado="error", error="Claude tardó más de 25 minutos. Intenta de nuevo con un pedido más corto.")
         return
@@ -55,7 +60,7 @@ def correr_claude(trabajo: str, modelo: str, pedido: str, con_web: bool) -> None
     if r.returncode != 0 or not txt:
         msg = (r.stderr or r.stdout or "").strip()[-500:]
         if "expired" in msg.lower() or "login" in msg.lower() or "authenticate" in msg.lower():
-            msg = "Tu sesión de Claude Code venció. Abre Claude Code una vez, inicia sesión y vuelve a intentar. (" + msg[-120:] + ")"
+            msg = "Tu sesión de Claude Code venció. Abre una terminal, escribe «claude setup-token» y pega el resultado en «Tus llaves y accesos» (campo 2). (" + msg[-120:] + ")"
         t.update(estado="error", error=msg or "Claude no respondió.")
         return
     t.update(estado="listo", texto=txt)
@@ -135,7 +140,7 @@ class Manejador(BaseHTTPRequestHandler):
             return
         tid = uuid.uuid4().hex[:12]
         TRABAJOS[tid] = {"estado": "trabajando", "desde": time.time()}
-        threading.Thread(target=correr_claude, args=(tid, str(b.get("modelo") or "opus"), pedido, bool(b.get("web"))), daemon=True).start()
+        threading.Thread(target=correr_claude, args=(tid, str(b.get("modelo") or "opus"), pedido, bool(b.get("web")), str(b.get("token") or "").strip()), daemon=True).start()
         self._json(200, {"id": tid})
 
 

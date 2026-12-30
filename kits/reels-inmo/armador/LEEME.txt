@@ -1,6 +1,6 @@
 FÁBRICA DE REELS VIRALES PARA INMOBILIARIAS · el armador en tu navegador
 
-Qué es: la fábrica completa en un archivo. Escribes el tema y los datos (una propiedad, un consejo, una cuenta de inversión…), eliges un estilo y el armador te escribe el guion, graba la voz natural de Gemini, anima el reel plano por plano con Opus, lo revisa solo y descarga el MP4 vertical 1080 × 1920 con música, efectos y subtítulos sincronizados. Usa tus fotos como base.
+Qué es: tu fábrica de reels en un archivo. Escribes el tema y los datos (una propiedad, un consejo, una cuenta de inversión…), eliges un estilo y el armador te escribe el guion, graba la voz natural de Gemini, anima el reel plano por plano con Opus, lo revisa solo y descarga el MP4 vertical 1080 × 1920 con música, efectos y subtítulos sincronizados. Usa tus fotos como base.
 
 Qué necesitas
 - Google Chrome o Microsoft Edge actualizados.
@@ -18,6 +18,8 @@ Abrirlo con tu plan de Claude (recomendado)
 
 Abrirlo sin Python
 Doble clic en «Abrir aqui.html» y usa tu llave de Anthropic o copiar y pegar. El armador funciona igual; solo cambia cómo habla con Claude.
+
+Si dice que la sesión venció: abre una terminal, escribe «claude setup-token» y pega el resultado en el armador, en «Tus llaves y accesos».
 
 Tus llaves
 Se quedan en tu navegador (solo si marcas «Recordar»). Nunca pasan por servidores nuestros.

@@ -31,7 +31,7 @@
   .dos { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .tres { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
   button { font:inherit; font-size:15px; font-weight:600; border:0; border-radius:10px; padding:11px 16px; background:var(--acento); color:#fff; cursor:pointer; min-height:44px; }
   button:hover:not(:disabled) { background:#34343a; } button:disabled { opacity:.45; cursor:not-allowed; }
-  button.sec { background:#fff; color:var(--texto); border:1px solid var(--borde); } button.oro { background:var(--oro); color:#17171a; }
+  button.sec { background:#fff; color:var(--texto); border:1px solid var(--borde); } button.oro { background:var(--oro); color:#17171a; } button.sec:hover:not(:disabled) { background:#f1f0ec; }
   .fila { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
   .modo { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:6px 0 4px; }
   @media (max-width:700px) { .modo { grid-template-columns:1fr; } }
@@ -65,16 +65,24 @@
     <label data-m="plan"><input type="radio" name="mc" value="plan"><b>Con claude.ai (copiar y pegar)</b>Copias el pedido, lo pegas en claude.ai con Opus y pegas aquí la respuesta.</label>
   </div>
   <p class="estado" id="estadoPuente"></p>
-  <div id="boxApi" hidden><label class="c" for="claveClaude">Llave de Anthropic</label><input type="password" id="claveClaude" placeholder="sk-ant-…" autocomplete="off"></div>
   <div class="dos">
     <div><label class="c" for="modelo">Modelo</label><select id="modelo"><option value="opus" selected>Opus · el nivel de estos reels</option><option value="sonnet">Sonnet · más rápido, menos fino</option></select></div>
     <div></div>
   </div>
   <div class="dos">
-    <div><label class="c" for="claveGemini">Llave de Google (Gemini) para la voz</label><input type="password" id="claveGemini" placeholder="AIza…" autocomplete="off"></div>
     <div><label class="c" for="voz">Voz</label><select id="voz"></select></div>
+    <div></div>
   </div>
-  <p class="estado">La llave de Google es gratis: <b>aistudio.google.com/apikey</b>. Sin voz no se puede entregar un reel completo.</p>
+  <h3 style="margin:16px 0 2px;font-size:15px">Tus llaves y accesos</h3>
+  <p class="estado">Aquí van todas. Solo la de Google es obligatoria; de Claude usa la que corresponda a tu forma de conectar.</p>
+  <label class="c" for="claveGemini">1 · Llave de Google (Gemini) para la voz · obligatoria</label><input type="password" id="claveGemini" placeholder="AIza…" autocomplete="off">
+  <p class="estado">Gratis: <b>aistudio.google.com/apikey</b> → «Create API key».</p>
+  <label class="c" for="tokenClaude">2 · Token de tu plan de Claude · para «Con mi plan», si te dice que la sesión venció</label><input type="password" id="tokenClaude" placeholder="sk-ant-oat…" autocomplete="off">
+  <p class="estado">Abre una terminal, escribe <b>claude setup-token</b>, autoriza en el navegador y pega aquí el texto que empieza con sk-ant-oat.</p>
+  <label class="c" for="claveClaude">3 · Llave de la API de Anthropic · solo para «Con mi llave»</label><input type="password" id="claveClaude" placeholder="sk-ant-api…" autocomplete="off">
+  <p class="estado"><b>console.anthropic.com</b> → API Keys. Se cobra aparte de tu plan.</p>
+  <div class="fila"><button class="sec" id="probarClaude">Probar Claude</button></div>
+  <p class="estado" id="estadoClaude"></p>
   <div class="fila"><button class="sec" id="probarVoz">▶ Probar la voz</button><label class="estado" style="margin:0"><input type="checkbox" id="recordar"> Recordar mis llaves en este equipo</label></div>
   <p class="estado" id="estadoVoz"></p>
 </section>
@@ -164,26 +172,33 @@ const FUENTES = 'Inter, Montserrat, Outfit, Nunito, Oswald, League Gothic, Archi
 
 // ───── 1 · conexión ─────
 $('voz').innerHTML = ['mujer', 'hombre'].map((g) => `<optgroup label="${g === 'mujer' ? 'Voces de mujer' : 'Voces de hombre'}">${Audio321.VOCES[g].map((v) => `<option>${v}</option>`).join('')}</optgroup>`).join('')
-function cargarLlaves() { try { const g = JSON.parse(localStorage.getItem(LS) || 'null'); if (g) { $('claveClaude').value = g.claude || ''; $('claveGemini').value = g.gemini || ''; $('recordar').checked = true; if (g.modelo) $('modelo').value = g.modelo; if (g.voz) $('voz').value = g.voz; if (g.modo) S.modo = g.modo } } catch {} }
-function guardarLlaves() { try { if ($('recordar').checked) localStorage.setItem(LS, JSON.stringify({ claude: $('claveClaude').value, gemini: $('claveGemini').value, modelo: $('modelo').value, voz: $('voz').value, modo: S.modo })); else localStorage.removeItem(LS) } catch {} }
+function cargarLlaves() { try { const g = JSON.parse(localStorage.getItem(LS) || 'null'); if (g) { $('claveClaude').value = g.claude || ''; $('tokenClaude').value = g.token || ''; $('claveGemini').value = g.gemini || ''; $('recordar').checked = true; if (g.modelo) $('modelo').value = g.modelo; if (g.voz) $('voz').value = g.voz; if (g.modo) S.modo = g.modo } } catch {} }
+function guardarLlaves() { try { if ($('recordar').checked) localStorage.setItem(LS, JSON.stringify({ claude: $('claveClaude').value, token: $('tokenClaude').value, gemini: $('claveGemini').value, modelo: $('modelo').value, voz: $('voz').value, modo: S.modo })); else localStorage.removeItem(LS) } catch {} }
 function pintarModo() {
   document.querySelectorAll('#modo label').forEach((l) => { l.classList.toggle('on', l.dataset.m === S.modo); l.querySelector('input').checked = l.dataset.m === S.modo; l.classList.toggle('no', l.dataset.m === 'puente' && !PUENTE.activo) })
-  $('boxApi').hidden = S.modo !== 'api'; $('filaZona').hidden = S.modo === 'plan'
+  $('filaZona').hidden = S.modo === 'plan'
   pintarAcciones()
 }
 document.querySelectorAll('#modo input').forEach((i) => i.addEventListener('change', () => { if (i.value === 'puente' && !PUENTE.activo) { $('estadoPuente').innerHTML = '<span class="mal">Para usar tu plan en un clic, abre este archivo con «Iniciar» (Iniciar.bat en Windows, Iniciar.command en Mac) o con la skill instaladora.</span>'; pintarModo(); return } S.modo = i.value; pintarModo(); guardarLlaves() }))
-;['claveClaude', 'claveGemini', 'modelo', 'voz', 'recordar'].forEach((id) => $(id).addEventListener('change', guardarLlaves))
+;['claveClaude', 'tokenClaude', 'claveGemini', 'modelo', 'voz', 'recordar'].forEach((id) => $(id).addEventListener('change', guardarLlaves))
 cargarLlaves()
 ;(async () => {
   try {
     if (PUENTE.clave.startsWith('__')) throw 0
     const r = await fetch('/api/estado', { headers: { 'X-Armador': PUENTE.clave } }); const j = await r.json()
-    if (j.claude) { PUENTE.activo = true; S.modo = 'puente'; $('estadoPuente').innerHTML = `<span class="ok">✓ Conectado a tu Claude Code (${esc(j.version || 'sesión activa')}). El guion y la animación se escriben con tu plan.</span>` }
+    if (j.claude) { PUENTE.activo = true; S.modo = 'puente'; $('estadoPuente').innerHTML = `<span class="ok">✓ Encontré tu Claude Code (${esc(j.version || 'instalado')}). Pulsa «Probar Claude» para confirmar que tu sesión está activa.</span>` }
     else $('estadoPuente').innerHTML = '<span class="mal">El puente está abierto pero no encuentra Claude Code. Instálalo e inicia sesión, o usa tu llave de API o copiar y pegar.</span>'
   } catch { S.modo = S.modo === 'puente' ? 'plan' : S.modo; $('estadoPuente').textContent = 'Abierto sin puente: usa tu llave de Anthropic o copiar y pegar con claude.ai. (Con «Iniciar» tu plan responde en un clic.)' }
   pintarModo()
 })()
 
+$('probarClaude').onclick = async () => {
+  const e = $('estadoClaude')
+  if (S.modo === 'plan') { e.textContent = 'Con copiar y pegar no hace falta probar: el pedido lo pegas tú en claude.ai.'; return }
+  e.textContent = 'Preguntando a Claude…'
+  try { await pedirClaude('Responde únicamente con la palabra: listo', { etiqueta: 'La prueba' }); e.innerHTML = '<span class="ok">✓ Claude responde.</span>' } catch (x) { e.innerHTML = `<span class="mal">${esc(x.message)}</span>` }
+  $('estadoReel').textContent = $('estadoGuion').textContent = ''
+}
 $('probarVoz').onclick = async () => {
   const k = $('claveGemini').value.trim(); if (!k) { $('estadoVoz').innerHTML = '<span class="mal">Pega primero tu llave de Google.</span>'; return }
   $('estadoVoz').textContent = 'Pidiendo la voz a Google…'
@@ -196,7 +211,7 @@ function sonar(f32) { ctxAudio = ctxAudio || new AudioContext(); const b = ctxAu
 async function pedirClaude(pedido, { web = false, etiqueta = 'Claude' } = {}) {
   const modelo = $('modelo').value
   if (S.modo === 'puente') {
-    const r = await fetch('/api/claude', { method: 'POST', headers: { 'X-Armador': PUENTE.clave, 'Content-Type': 'application/json' }, body: JSON.stringify({ pedido, modelo, web }) })
+    const r = await fetch('/api/claude', { method: 'POST', headers: { 'X-Armador': PUENTE.clave, 'Content-Type': 'application/json' }, body: JSON.stringify({ pedido, modelo, web, token: $('tokenClaude').value.trim() }) })
     const j = await r.json(); if (!r.ok) throw new Error(j.error || 'El puente no respondió.')
     const t0 = Date.now()
     for (;;) {
