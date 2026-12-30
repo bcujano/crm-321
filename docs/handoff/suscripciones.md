@@ -2,6 +2,9 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-30 — sql 138 pegado; «Eliminar» sin probar todavía
+- Byron confirmó `sql/138` pegado. No se probó el borrado: el `.env.local` de este equipo apunta a un proyecto de Supabase que ya no resuelve (producción usa otro). Falta que Byron elimine una empresa de prueba (p. ej. «dsafs») desde Suscriptores y confirme.
+
 ## 2026-12-14 (noche 2) — Eliminar empresas desde Suscriptores (Byron lo pidió)
 - Botón rojo «Eliminar» por empresa en Dirección → Planes → Suscriptores: pide confirmar y escribir el nombre exacto. Acción `eliminar` en `/api/saas/soporte` (`eliminarEmpresa` en `servidor.ts`): borra datos, usuarios (también su acceso en Auth) y la empresa. Nunca 321; se niega si tiene PayPal activo (cancelar primero en PayPal).
 - **Byron debe pegar `sql/138_eliminar_empresa.sql`** (función `eliminar_empresa`); sin ella el botón avisa «Falta pegar la migración 138». No se probó borrando una empresa real (tsc y pruebas en verde).
