@@ -2,6 +2,10 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-30 (tarde) — Ojo: todo lo de hoy corre sobre la base PROVISIONAL (ver `infraestructura.md`)
+- «Eliminar» se probó en producción, que usa la provisional desde el 29-dic. Al volver a la original: confirmar que tiene `sql/138` (y 139–141) antes de usar el botón.
+- La nota de volver a la original (cambiar 3 variables) no menciona trasladar lo creado en la provisional (leads del sitio, compras de la página personal). Hay export diario en `Documentos\respaldos-crm321`; falta el paso de importarlo.
+
 ## 2026-12-30 — sql 138 pegado; «Eliminar» PROBADO por Byron (funcionó)
 - Byron confirmó `sql/138` pegado. No se probó el borrado: el `.env.local` de este equipo apunta a un proyecto de Supabase que ya no resuelve (producción usa otro). Byron eliminó una empresa de prueba desde Suscriptores y confirmó que funcionó.
 
