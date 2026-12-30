@@ -13,6 +13,18 @@
 **Qué NO trae:** leads, conversaciones, pagos, usuarios, la página personal de Byron (`/byroncujano/...` da 404), cotizaciones, citas. n8n, postpro y el agente de redes siguen apuntando a la base original: no funcionan hasta restaurar.
 **Ojo:** otro proyecto de Byron («Andra's Project») recibió por error 8 migraciones (tablas `agents`, `obras*`, `reservas`, etc.); revisar y limpiar.
 
+## Para dirección · 2026-12-29 (~20:15 Ecuador) · Redes sigue parado, ahora por la base provisional (revisión de redes)
+
+- **Qué cambió:** hasta las 12:21 Ecuador `/api/meta/responder` daba 500. Desde las 14:34 responde, pero con `propias: []` y `activas: []`: la
+  base provisional no tiene las fichas de las marcas. n8n se detiene a propósito («El CRM no devolvio cuentas propias»), así que no sale nada.
+  Precisión a la nota de arriba: el agente de redes ya consulta la base provisional, porque pasa por el CRM.
+- **Base original:** sigue pausada (`ouvbfijqyzhqnbsddbxr` no existe en DNS, 20:11 Ecuador).
+- **Eventos sin procesar desde el informe del 28:** 12, todos DM de Instagram de Byron Cujano: 5 envíos o cambios propios, 5 mensajes automáticos
+  de una misma cuenta ajena y 2 de una persona que contestó a Byron («Amén por eso hermano», «Qué bueno saber que estamos en la misma sintonía»).
+  **Ningún cliente esperando.** Sigue sin atender `@edkakuro` (321, comentó «Airbnb» el 26-dic).
+- **Necesita de Byron:** pagar y despausar la base original. **Recomendación:** eso, y no rehacer las fichas a mano en la provisional.
+- **Después:** volver las 3 variables de Vercel a la original, correr `npx tsx scripts/redes/revision.mts 240` y `GET /api/meta/responder?diagnostico=1`.
+
 ## Para dirección · 2026-12-28 (~20:20 Ecuador) · Vercel volvió; Supabase SIGUE pausado (revisión de redes)
 
 - **Vercel: resuelto.** Recibo de Vercel a las 18:25 Ecuador. Responden 200 el inicio de sesión del CRM, Academy y `/cargotectura`.
