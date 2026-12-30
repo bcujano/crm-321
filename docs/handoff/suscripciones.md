@@ -2,6 +2,12 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-30 — «Transferencia» en el registro (Ecuador): falta solo el dato del banco
+
+- No hay cambio de código. La tarjeta sale sola cuando existen banco, número y titular en Academy → Configuración → transferencia.
+- En la base provisional no estaba cargado (`academy_config` sin la clave `transferencia`). Lo escribe Byron.
+- EE. UU. y Canadá no la ven (solo PayPal).
+
 ## 2026-12-30 (noche 3) — Precios por país CONSTRUIDOS (Byron aprobó la tabla)
 - `lib/suscripciones/mercado.ts` (con pruebas): US/CA usan las columnas `_usa`, solo PayPal, sin lo que es solo de Quito. La landing escribe los precios desde la base (`vitrina-servidor.ts`); Dirección → Planes edita los tres precios de EE. UU. (los de extras, solo por SQL).
 - `sql/142` pegado en la provisional y comprobado (precios de ambos mercados leídos de la base). Pegarlo también en la original al restaurar. Sin probar desde una conexión de EE. UU. (falta Byron con VPN).
