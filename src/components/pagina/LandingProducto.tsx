@@ -10,7 +10,6 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { KitPagina } from './PaginaPublica'
 import type { ItemCatalogo } from '@/lib/pagina/tipos'
 import { formatoUSD } from '@/lib/pagina/precios'
-import { masImpuestos } from '@/lib/pagina/impuestos'
 import { ganga, nombreCategoria, rutaProducto, vecinos } from '@/lib/pagina/producto'
 import { CINE as C } from './cine/colores'
 import { marcar } from '@/lib/pagina/rastreo'
@@ -185,7 +184,6 @@ export default function LandingProducto({ k, x, vp }: { k: KitPagina; x: ItemCat
               <>
                 {g.suelto.registrado < g.suelto.normal && <p className="text-[14px]" style={{ color: C.suave }}>{l.normal} <span className="lp-tacha relative inline-block text-[22px]" style={{ fontFamily: ANTON }}>{formatoUSD(g.suelto.normal, idioma)}</span></p>}
                 <p className="mt-2 leading-none" style={{ fontFamily: ANTON, fontSize: 'clamp(76px, 9vw, 128px)', color: C.lima, textShadow: '0 0 50px rgba(212,255,58,.35)' }}>{g.suelto.normal === 0 ? l.gratis : formatoUSD(cuenta, idioma)}</p>
-                {masImpuestos(x.codigo) && g.suelto.normal > 0 && <p className="mt-1 text-[14px]" style={{ color: C.suave }}>{idioma === 'en' ? '+ tax' : '+ imp.'}</p>}
                 {g.suelto.registrado < g.suelto.normal && <p className="mt-2 text-[15px]" style={{ color: C.brillo }}>{g.suelto.promo ? l.promo : l.registrado}</p>}
                 {(idioma === 'es' ? x.unidad_es : x.unidad_en) && g.suelto.normal > 0 && <p className="mt-1 text-[13px] uppercase tracking-[0.14em]" style={{ fontFamily: MONO, color: C.suave }}>/ {idioma === 'es' ? x.unidad_es : x.unidad_en}</p>}
               </>

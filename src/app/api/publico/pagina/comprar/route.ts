@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { limitar } from '@/lib/limite-peticiones'
 import { visitanteDelPase } from '@/lib/pagina/acceso'
-import { crearCompra, formasDisponibles, revisarPedido, totalesDe, type Forma } from '@/lib/pagina/compras'
+import { crearCompra, formasDisponibles, revisarPedido, type Forma } from '@/lib/pagina/compras'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
 import { limpiarDetalle } from '@/lib/pagina/pedidos-servidor'
 import { PAQUETE } from '@/lib/pagina/diagnostico'
@@ -37,9 +37,13 @@ export async function POST(request: NextRequest) {
   try {
     if (b.accion === 'revisar') {
       const r = await revisarPedido(v, codigo, detalle, usa)
-      return NextResponse.json({ precio: r.precio, resumen: r.resumen, totales: await totalesDe(v, codigo, r.precio, usa) })
+      return NextResponse.json({ precio: r.precio, resumen: r.resumen })
     }
-    return NextResponse.json(await crearCompra(v, codigo, detalle, forma, b.origen === 'reels', usa))
+    // Datos para unir el pago con el anuncio (API de Conversiones de Meta).
+    const m = (b.meta && typeof b.meta === 'object' ? b.meta : {}) as Record<string, unknown>
+    const meta = { fbp: String(m.fbp || '').slice(0, 120), fbc: String(m.fbc || '').slice(0, 250), ip: (request.headers.get('x-forwarded-for') || '').split(',')[0].trim(),
+      ua: (request.headers.get('user-agent') || '').slice(0, 300), ic: String(b.event_id || '').slice(0, 80) }
+    return NextResponse.json(await crearCompra(v, codigo, detalle, forma, b.origen === 'reels', usa, meta))
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : 'No se pudo iniciar la compra.' }, { status: 400 })
   }

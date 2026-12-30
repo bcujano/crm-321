@@ -218,3 +218,11 @@ Cuenta: margen = precio × 0,94 − 9,07 × reels.
 - CRM: registro, compra iniciada, pago no completado, pago confirmado (etiqueta, caliente y venta cerrada si es lead AiUDA; `lib/pagina/venta-lead.ts`) y cada mes del plan quedan en la ficha del lead.
 - Voz propia con Qwen: descartada por Byron.
 - Sin probar: un cobro real con los montos nuevos.
+
+## 15. Precio final y medición para pauta (2026-12-30, Byron)
+
+- **Anula el «+ imp.» de §14:** el precio publicado es el que se cobra (20, 25, 89, 179, 250; EE. UU. igual que antes). Con tarjeta no se suma nada; el IVA va incluido (PayPhone lo desglosa).
+- Pixel en `/reels-inmobiliarios`: el de aiuda. INMO (`INMO_PIXEL_ID` o `ACADEMY_PIXEL_ID` = 2860985190944909). Navegador: PageView, ViewContent, InitiateCheckout, Lead, AddPaymentInfo, Purchase, Contact. API de Conversiones: InitiateCheckout, Lead y Purchase, con el mismo event_id, fbp/fbc, IP y navegador.
+- UTM y fbclid se guardan en el navegador al entrar.
+- Para la campaña: optimizar por `Lead` al inicio; pasar a `Purchase` cuando haya unas 50 compras por semana. URL con `?utm_source=meta&utm_medium=paid&utm_campaign=...&utm_content=...`.
+- Pendiente: en la base provisional `/byroncujano` perdió su pixel propio (690860821360424) y está usando el de las landings de 321.

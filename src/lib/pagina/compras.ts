@@ -18,7 +18,7 @@ import { KIT_REELS, VERSIONES_KIT, versionElegida, type VersionKit } from '@/lib
 import { armarKit, invitacionFabrica } from '@/lib/kit-reels/servidor'
 import { AGENDABLES } from './agenda'
 import { codigoCompra } from './aviso-banco'
-import { cobroDe, desglose, masImpuestos, type Cobro } from './impuestos'
+import { esReels, pixelReels } from './reels'
 import { registrarVentaEnLead } from './venta-lead'
 import { esPlanReels, PLANES_REELS, suscripcionReels } from './plan-reels'
 import { PAQUETE, REVISION } from './diagnostico'
@@ -73,15 +73,8 @@ export async function revisarPedido(v: VisitantePase, codigo: string, detalle: R
   return { item, ...p }
 }
 
-/** El total de cada forma de pago, para mostrarlo antes de pagar (solo lo publicado «+ imp.»). */
-export async function totalesDe(v: VisitantePase, codigo: string, precio: number, usa = false): Promise<Record<string, Cobro> | undefined> {
-  if (!masImpuestos(codigo)) return undefined
-  const { pagina } = await leerPagina(v.pagina_slug)
-  return Object.fromEntries(formasDisponibles().map((f) => [f, cobroDe(precio, f, pagina?.ajustes, usa)]))
-}
-
 /** `desdeReels`: la compra se hizo en /reels-inmobiliarios y PayPal devuelve allá; si no, a la página personal. */
-export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo: Record<string, unknown>, forma: Forma, desdeReels = false, usa = false) {
+export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo: Record<string, unknown>, forma: Forma, desdeReels = false, usa = false, meta?: { fbp: string; fbc: string; ip: string; ua: string; ic: string }) {
   if (!formasDisponibles().includes(forma)) throw new Error('Esa forma de pago no está disponible.')
   // El plan mensual de reels se cobra solo cada mes: únicamente con la suscripción de PayPal.
   if (esPlanReels(codigo) && forma !== 'paypal') throw new Error('El plan mensual se paga con PayPal: se cobra solo cada mes y lo cancelas cuando quieras.')
@@ -90,16 +83,17 @@ export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo
   const { item, detalle, precio: base } = await revisarPedido(v, codigo, detalleCrudo, usa)
   const { pagina } = await leerPagina(v.pagina_slug)
   if (base <= 0) throw new Error('Esto es gratis: agéndalo por WhatsApp.')
-  // Lo publicado «+ imp.» (reels) suma IVA y, con tarjeta, el servicio (lib/pagina/impuestos.ts). El resto ya lleva el IVA incluido.
-  const recargo = forma === 'transferencia' ? 0 : Number(pagina?.ajustes.recargo_tarjeta_pct) || 0
-  const cobro = masImpuestos(codigo) ? cobroDe(base, forma, pagina?.ajustes, usa) : null
-  const monto = cobro ? cobro.total : Math.round(base * (1 + recargo / 100) * 100) / 100
+  // Recargo de tarjeta si se fijó en el panel. En los reels el precio publicado es el final: nunca se suma nada.
+  const recargo = forma === 'transferencia' || esReels(codigo) ? 0 : Number(pagina?.ajustes.recargo_tarjeta_pct) || 0
+  const monto = Math.round(base * (1 + recargo / 100) * 100) / 100
   const referencia = nuevaReferenciaCompra()
   const descripcion = `${item.nombre_es} · ${v.nombre}`.slice(0, 100)
-  const { data: compra, error } = await db().from('pagina_compras').insert({ visitante_id: v.id, codigo, detalle: cobro ? { ...detalle, cobro } : detalle, monto, forma, referencia }).select('*').single()
+  const { data: compra, error } = await db().from('pagina_compras').insert({ visitante_id: v.id, codigo, detalle: meta && esReels(codigo) ? { ...detalle, meta } : detalle, monto, forma, referencia }).select('*').single()
   if (error || !compra) throw new Error('No se pudo registrar la compra.')
+  if (meta?.ic && esReels(codigo)) void enviarEventoMeta({ evento: 'InitiateCheckout', eventId: meta.ic, url: `${landingsUrl()}/reels-inmobiliarios`, nombre: v.nombre, telefono: v.telefono, email: v.email,
+    fbp: meta.fbp || null, fbc: meta.fbc || null, ip: meta.ip || null, ua: meta.ua || null, valor: monto, contenido: codigo, contenidoId: codigo, categoria: 'reels', pixelId: pixelReels() }).catch(() => undefined)
   // Toda compra iniciada queda en la ficha, se pague o no.
-  if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Inició la compra de «${item.nombre_es}» por $${monto.toFixed(2)} (${forma}, ref. ${referencia}${cobro ? `; ${desglose(cobro)}` : ''}). Falta el pago.` }).catch(() => undefined)
+  if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Inició la compra de «${item.nombre_es}» por $${monto.toFixed(2)} (${forma}, ref. ${referencia}). Falta el pago.` }).catch(() => undefined)
 
   const volver = desdeReels ? `${landingsUrl()}/reels-inmobiliarios?pago=cancelado` : `${landingsUrl()}/${v.pagina_slug}?compra=${compra.id}`
   if (forma === 'payphone') {
@@ -136,10 +130,13 @@ export async function confirmarCompra(id: string, p: { pasarelaId?: string; resp
   // Meta: la compra se cuenta desde el servidor (el navegador ya está en la pasarela). Mismo Pixel que la página.
   void (async () => {
     const { data: v } = await db().from('pagina_visitantes').select('nombre,telefono,email,pagina_slug').eq('id', c.visitante_id).maybeSingle()
-    const pixelId = pixelDePagina(v?.pagina_slug ? (await leerPagina(v.pagina_slug)).pagina?.ajustes : null)
-    await enviarEventoMeta({ evento: 'Purchase', eventId: `compra-${id}`, url: `${landingsUrl()}/${v?.pagina_slug || ''}`, nombre: v?.nombre, telefono: v?.telefono, email: v?.email,
+    const reels = esReels(c.codigo)
+    const m = ((c.detalle as { meta?: Record<string, string> })?.meta) || {}
+    const pixelId = (reels && pixelReels()) || pixelDePagina(v?.pagina_slug ? (await leerPagina(v.pagina_slug)).pagina?.ajustes : null)
+    const envio = await enviarEventoMeta({ evento: 'Purchase', eventId: `compra-${id}`, url: `${landingsUrl()}/${reels ? 'reels-inmobiliarios' : v?.pagina_slug || ''}`, fbp: m.fbp || null, fbc: m.fbc || null, ip: m.ip || null, ua: m.ua || null, nombre: v?.nombre, telefono: v?.telefono, email: v?.email,
       valor: Number(c.monto) || 0, contenido: c.codigo, contenidoId: c.codigo, categoria: 'pagina_personal', pixelId })
-  })().catch(() => undefined)
+    if (!envio.ok) console.error('[meta] Purchase', id, envio.error)
+  })().catch((e) => console.error('[meta] Purchase', id, e))
   return entregar(id)
 }
 

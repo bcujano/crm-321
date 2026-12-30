@@ -8,7 +8,6 @@ import { DIAGNOSTICO_IA, PAQUETE, REVISION } from '@/lib/pagina/diagnostico'
 import type { Idioma, ItemCatalogo } from '@/lib/pagina/tipos'
 import { PRODUCTOS, type Campo } from '@/lib/pagina/pedidos'
 import { formatoUSD } from '@/lib/pagina/precios'
-import { masImpuestos } from '@/lib/pagina/impuestos'
 import type { ColoresRegistro } from './Registro'
 import { CompararKit, ElegirKit, etiquetaVersion } from './KitReels'
 import { KIT_REELS, type VersionKit } from '@/lib/kit-reels/kit'
@@ -53,13 +52,6 @@ export function Comprar({ pase, codigo, detalle, idioma, colores, whatsapp, cerr
   const [error, setError] = useState('')
   const [tr, setTr] = useState<{ texto: string; referencia: string; correo: string; monto: number; compra: string } | null>(null)
   useEffect(() => { fetch(`/api/publico/pagina/comprar?codigo=${encodeURIComponent(codigo)}`).then((r) => r.json()).then((j) => setFormas(j.formas || [])).catch(() => setFormas(['transferencia'])) }, [])
-  // Lo publicado «+ imp.» muestra el total de cada forma de pago (lo calcula el servidor, el mismo que cobra).
-  const [totales, setTotales] = useState<Record<string, { total: number }>>({})
-  useEffect(() => {
-    if (!masImpuestos(codigo)) return
-    fetch('/api/publico/pagina/comprar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pase, codigo, detalle, accion: 'revisar' }) })
-      .then((r) => r.json()).then((j) => setTotales(j.totales || {})).catch(() => undefined)
-  }, [])
   const pagar = async (forma: string) => {
     setError(''); setCargando(forma)
     try {
@@ -94,7 +86,7 @@ export function Comprar({ pase, codigo, detalle, idioma, colores, whatsapp, cerr
         <div className="space-y-2">
           {formas.map((f) => (
             <button key={f} onClick={() => pagar(f)} disabled={!!cargando} className="flex min-h-[52px] w-full items-center justify-between rounded-xl border px-4 text-base disabled:opacity-60" style={{ borderColor: c.borde, background: '#fff' }}>
-              {t[f as 'payphone' | 'paypal' | 'transferencia']} {cargando === f ? <Loader2 size={16} className="animate-spin" /> : totales[f] && <b>{formatoUSD(totales[f].total, idioma)}</b>}
+              {t[f as 'payphone' | 'paypal' | 'transferencia']} {cargando === f && <Loader2 size={16} className="animate-spin" />}
             </button>
           ))}
         </div>
@@ -251,7 +243,7 @@ export function Pedido({ pase, item, idioma, colores, cerrar, continuar }: {
       {revision ? (
         <div className="space-y-4">
           {revision.resumen && <p className="rounded-xl border p-3 text-sm" style={estilo}>{revision.resumen}</p>}
-          <p className="flex items-baseline justify-between text-sm"><span style={{ color: c.suave }}>{t.total}</span><b className="text-2xl">{formatoUSD(revision.precio, idioma)}{masImpuestos(item.codigo) ? (idioma === 'en' ? ' + tax' : ' + imp.') : ''}</b></p>
+          <p className="flex items-baseline justify-between text-sm"><span style={{ color: c.suave }}>{t.total}</span><b className="text-2xl">{formatoUSD(revision.precio, idioma)}</b></p>
           <p className="text-xs" style={{ color: c.suave }}>{t.plazo}: {plazo}</p>
           <button onClick={() => continuar(valores)} className="flex min-h-[52px] w-full items-center justify-center rounded-xl text-base" style={{ background: c.boton, color: c.botonTexto, fontWeight: 600 }}>{t.pagar}</button>
           <button onClick={() => setRevision(null)} className="w-full text-sm underline underline-offset-4" style={{ color: c.suave }}>{t.cambiar}</button>

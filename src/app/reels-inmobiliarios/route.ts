@@ -1,5 +1,6 @@
 // Embudo de venta del Kit Reels Inmo IA (marca aiuda. INMO). Página propia, sin la marca personal de Byron. Compra completa dentro de la página: PayPhone o transferencia; en EE. UU. y Canadá, PayPal y su propio precio.
 // El precio sale del catálogo (fila KIT_REELS_INMO): un solo lugar. Los clips son reels reales de 321 (noticias) y salidas reales del kit.
+import { pixelReels } from '@/lib/pagina/reels'
 import { getServiceClient } from '@/lib/supabase'
 import { whatsappRedes } from '@/lib/empresa'
 import { VERSIONES_KIT, KIT_REELS } from '@/lib/kit-reels/kit'
@@ -74,7 +75,7 @@ const KIT = [
 export async function GET(request: Request) {
   const usa = esMercadoUsa(request.headers)
   const lang = idioma(request, usa)
-  const IVA = usa ? 'USD' : '+ imp.'
+  const IVA = usa ? 'USD' : 'precio final'
   const precios = await preciosCatalogo(usa)
   const precio = precios[KIT_REELS]
   const wa = whatsappRedes()
@@ -82,6 +83,8 @@ export async function GET(request: Request) {
   const plan = precios[PLAN_REELS]
   const pack = precios.REELS_PACK_PROPIEDAD, plan60 = precios.REELS_PLAN_60
   const fabrica = precioFabrica(usa)
+  // Solo dígitos: el id va escrito dentro de un <script>.
+  const pixel = (pixelReels() || '').replace(/\D/g, '')
   const paypalOk = paypalConfigurado()
   // Comparación con un reel hecho a pedido: la frase sale de los precios reales; si no se sostiene, no aparece.
   const unReel = precios.REELS_SUELTO || 0
@@ -241,7 +244,7 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 .oferta .costo{max-width:560px;margin:26px auto 0;font-size:16.5px;line-height:1.55;font-weight:600}
 @media(max-width:900px){.vs,.caja2,.calc{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-</style></head><body>
+</style>${pixel ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixel}');fbq('track','PageView')</script>` : ''}</head><body>
 <nav><a class="logo" href="#top">aiuda<i>.</i><small>INMO</small></a><ul><li><a href="#cuenta">La cuenta</a></li><li><a href="#kit">Ejemplos</a></li><li><a href="#recibes">Qué incluye</a></li><li><a href="#escalera">Planes</a></li><li><a href="#preguntas">Preguntas</a></li></ul><div class="der"><span class="idi"><a href="?lang=es" data-l="es">ES</a><a href="?lang=en" data-l="en">EN</a></span><a class="pill" href="#comprar">Comprar →</a></div></nav>
 
 <header class="hero" id="top">
@@ -257,12 +260,12 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 <p class="nota mono">Reels reales de nuestra fábrica, publicados en nuestras cuentas. Toca uno para verlo en Instagram.</p></div></div>
 
 <section id="cuenta"><div class="wrap">
-<div class="head"><span class="mono">La cuenta que nadie te hace</span><h2>${unReel ? `1 reel personalizado cuesta ${usd(unReel)} ${IVA}.` : 'Publicar cuesta.'}<br><em>La fábrica cuesta ${usd(precio)}, una sola vez.</em></h2>
+<div class="head"><span class="mono">La cuenta que nadie te hace</span><h2>${unReel ? `1 reel personalizado cuesta ${usd(unReel)}${usa ? ' USD' : ''}.` : 'Publicar cuesta.'}<br><em>La fábrica cuesta ${usd(precio)}, una sola vez.</em></h2>
 <p>A pedido pagas por cada reel; con la fábrica los haces tú y no nos vuelves a pagar.</p></div>
 <div class="cmp">
-${unReel ? `<div class="cm"><span class="mono">Personalizado</span><b>${usd(unReel)}</b><p>${IVA}. Te hacemos <b>1 reel</b>.${pack ? ` O <b>5 reels</b> por ${usd(pack)}.` : ''}</p></div>` : ''}
-<div class="cm uno"><span class="mono">La fábrica · kit</span><b>${usd(precio)}</b><p>${IVA}, <b>una sola vez</b>. Los reels los haces tú con tu plan de Claude, sin pagarnos por cada uno.</p></div>
-${plan ? `<div class="cm"><span class="mono">Plan mensual</span><b>${usd(plan)}</b><p>${IVA} al mes. Te hacemos <b>20 reels</b>, con entregas semanales.${plan60 ? ` O <b>60 reels</b> por ${usd(plan60)} al mes.` : ''}</p></div>` : ''}
+${unReel ? `<div class="cm"><span class="mono">Personalizado</span><b>${usd(unReel)}</b><p>${usa ? 'USD' : 'Precio final'}. Te hacemos <b>1 reel</b>.${pack ? ` O <b>5 reels</b> por ${usd(pack)}.` : ''}</p></div>` : ''}
+<div class="cm uno"><span class="mono">La fábrica · kit</span><b>${usd(precio)}</b><p>${usa ? 'USD' : 'Precio final'}, <b>una sola vez</b>. Los reels los haces tú con tu plan de Claude, sin pagarnos por cada uno.</p></div>
+${plan ? `<div class="cm"><span class="mono">Plan mensual</span><b>${usd(plan)}</b><p>${usa ? 'USD' : 'Precio final'} al mes. Te hacemos <b>20 reels</b>, con entregas semanales.${plan60 ? ` O <b>60 reels</b> por ${usd(plan60)} al mes.` : ''}</p></div>` : ''}
 </div>
 <div class="calc">
 <div><b>¿Cuánto ganas por una venta?</b><p>Escribe tu comisión promedio y mira cuánto pesa el kit.</p></div>
@@ -442,6 +445,8 @@ function bar(){var cr=cmp.getBoundingClientRect(),fr=fanEl.getBoundingClientRect
 addEventListener('scroll',bar,{passive:true});bar();
 
 // ───── compra dentro de la página (PayPhone o transferencia), sin salir a WhatsApp ─────
+var LSA='aiudaInmoOrigen';
+try{var qo=new URLSearchParams(location.search),ao={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(function(k){if(qo.get(k))ao[k]=qo.get(k).slice(0,200)});if(Object.keys(ao).length){ao.t=Date.now();localStorage.setItem(LSA,JSON.stringify(ao))}}catch(e){}
 var caja=$('#caja'),vel=$('#vel'),LS='aiudaInmoCompra',est={cod:'KIT_REELS_INMO',pase:'',compra:'',estado:'',monto:0,forma:'',tr:null,link:'',ver:'',timer:0,det:{},codGuardado:''};
 function guardar(){try{localStorage.setItem(LS,JSON.stringify({pase:est.pase,compra:est.compra,cod:est.cod}))}catch(e){}}
 function pr(){return PROD[est.cod]||{nombre:'Kit Reels Inmo IA',precio:PRECIO,servicio:false,campos:[],plazo:''}}
@@ -464,17 +469,24 @@ function pantallaDatos(error){
   '<label class="chk"><input id="c" type="checkbox"><span>Autorizo que aiuda. INMO me contacte para entregarme mi compra y darme soporte.</span></label>'+
   (error?'<p class="err">'+esc(error)+'</p>':'')+'<button class="btn" id="sig">Continuar</button>';
   $('#sig').onclick=registrar}
-function utm(){var o={},q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){if(q.get(k))o[k]=q.get(k)});return o}
+function origen(){try{return JSON.parse(localStorage.getItem(LSA)||'{}')}catch(e){return {}}}
+function utm(){var a=origen(),o={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){if(a[k])o[k]=a[k]});return o}
+function ck(n){var m=document.cookie.match('(^|; )'+n+'=([^;]*)');return m?m[2]:''}
+function meta(){var a=origen();return {fbp:ck('_fbp'),fbc:ck('_fbc')||(a.fbclid?'fb.1.'+a.t+'.'+a.fbclid:'')}}
+function eid(p){return p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function px(ev,d,id){try{window.fbq&&fbq('track',ev,d||{},id?{eventID:id}:undefined)}catch(e){}}
+function datos(valor){return {content_ids:[est.cod],content_name:pr().nombre,content_type:'product',currency:'USD',value:valor}}
 function registrar(){
   var b=$('#sig'),n=$('#n').value.trim(),t=$('#t').value.trim(),e=$('#e').value.trim();
   if(n.length<3||t.replace(/\\D/g,'').length<9||!/.+@.+\\..+/.test(e)||!$('#c').checked){return pantallaDatos('Escribe tu nombre, un WhatsApp, un correo válido y acepta la autorización.')}
   b.disabled=true;b.innerHTML='<span class="spin"></span>Un momento…';
-  api('registro',{slug:PAGINA,nombre:n,telefono:t,email:e,consentimiento:true,compra:est.cod,origen:'reels-inmobiliarios',utm:utm(),sitio:''}).then(function(j){
-    est.pase=j.pase;guardar();siguientePedido()}).catch(function(x){pantallaDatos(x.message)})}
+  var lid=eid('lead'),m=meta();
+  api('registro',{event_id:lid,fbp:m.fbp,fbc:m.fbc,slug:PAGINA,nombre:n,telefono:t,email:e,consentimiento:true,compra:est.cod,origen:'reels-inmobiliarios',utm:utm(),sitio:''}).then(function(j){
+    est.pase=j.pase;guardar();px('Lead',datos(pr().precio),lid);siguientePedido()}).catch(function(x){pantallaDatos(x.message)})}
 function siguientePedido(){hayForm()?pantallaPedido():revisar()}
 function revisar(){
   caja.innerHTML=cab(2,'Revisando tu pedido…')+'<p class="mut"><span class="spin"></span>Un momento.</p>';
-  api('comprar',{pase:est.pase,codigo:est.cod,accion:'revisar',detalle:est.det,origen:'reels'}).then(function(r){est.monto=r.precio;est.tot=r.totales||null;pantallaForma()}).catch(function(x){hayForm()?pantallaPedido(x.message):pantallaDatos(x.message)})}
+  api('comprar',{pase:est.pase,codigo:est.cod,accion:'revisar',detalle:est.det,origen:'reels'}).then(function(r){est.monto=r.precio;pantallaForma()}).catch(function(x){hayForm()?pantallaPedido(x.message):pantallaDatos(x.message)})}
 
 function campoHtml(c){
   var id='f_'+c.id,v=est.det[c.id]!=null?est.det[c.id]:(c.defecto!=null?c.defecto:''),lab='<label for="'+id+'">'+esc(c.es)+(c.requerido?' *':'')+'</label>',ay=c.ayuda_es?'<small>'+esc(c.ayuda_es)+'</small>':'';
@@ -488,22 +500,20 @@ function pantallaPedido(error){
     if(falta.length)return pantallaPedido('Falta: '+falta.join(', ')+'.');
     est.det=det;revisar()}}
 
-function total(f){var c=est.tot&&est.tot[f];return c?c.total:est.monto}
-function partes(f){var c=est.tot&&est.tot[f];if(!c||!c.iva_pct)return '';return c.servicio_pct?'incluye '+c.servicio_pct+' % de servicio y '+c.iva_pct+' % de IVA':'incluye '+c.iva_pct+' % de IVA, sin recargo'}
-function forma(f,nombre,detalle){var p=partes(f);return '<button data-f="'+f+'"><span>'+nombre+'<small>'+detalle+'</small>'+(p?'<small>'+p+'</small>':'')+'</span><b>$'+total(f).toFixed(2)+' →</b></button>'}
 function pantallaForma(error){
   var rec=pr().recurrente;
   caja.innerHTML=cab(hayForm()?3:2,'¿Cómo pagas?','Cobro a nombre de Tresdosuno Soluciones Inmobiliarias SAS.')+
-  '<div class="tot"><span>'+esc(pr().nombre)+'</span><b>$'+est.monto.toFixed(2)+' '+IVA+(rec?' /mes':'')+'</b></div>'+
-  '<p class="mut" style="margin-top:-8px">'+(USA?'En dólares. ':'Cada forma de pago muestra el total con impuestos. ')+(rec?'Se cobra solo cada mes y lo cancelas cuando quieras desde tu PayPal.':'')+'</p>'+
-  (rec?'<div class="formas">'+forma('paypal','PayPal · cobro automático cada mes','Apruebas una vez y se cobra cada mes')+'</div>'
-   :USA&&PAYPAL?'<div class="formas">'+forma('paypal','PayPal · en dólares','Con tu cuenta PayPal o con tarjeta de crédito o débito')+'</div>':'<div class="formas">'+forma('payphone','Tarjeta (PayPhone)','Débito o crédito, confirmación inmediata')+
-  forma('transferencia','Transferencia bancaria','Recibes los datos y subes tu comprobante')+(PAYPAL?forma('paypal','PayPal · en dólares, desde cualquier país','Con tu cuenta PayPal o con tarjeta de crédito o débito'):'')+'</div>')+
+  '<div class="tot"><span>'+esc(pr().nombre)+'</span><b>$'+est.monto.toFixed(2)+(rec?' /mes':'')+'</b></div>'+
+  '<p class="mut" style="margin-top:-8px">'+(USA?'En dólares. ':'Precio final, sin recargos. ')+''+(rec?' Se cobra solo cada mes y lo cancelas cuando quieras desde tu PayPal.':'')+'</p>'+
+  (rec?'<div class="formas"><button data-f="paypal"><span>PayPal · cobro automático cada mes<small>Apruebas una vez; PayPal cobra $'+pr().precio+' cada mes</small></span><span>→</span></button></div>'
+   :USA&&PAYPAL?'<div class="formas"><button data-f="paypal"><span>PayPal · en dólares<small>Con tu cuenta PayPal o con tarjeta de crédito o débito</small></span><span>→</span></button></div>':'<div class="formas"><button data-f="payphone"><span>Tarjeta (PayPhone)<small>Débito o crédito, confirmación inmediata</small></span><span>→</span></button>'+
+  '<button data-f="transferencia"><span>Transferencia bancaria<small>Recibes los datos y subes tu comprobante</small></span><span>→</span></button>'+(PAYPAL?'<button data-f="paypal"><span>PayPal · en dólares, desde cualquier país<small>Con tu cuenta PayPal o con tarjeta de crédito o débito</small></span><span>→</span></button>':'')+'</div>')+
   (error?'<p class="err">'+esc(error)+'</p>':'');
   [].forEach.call(caja.querySelectorAll('[data-f]'),function(bt){bt.onclick=function(){crear(bt.dataset.f)}})}
 function crear(f){
+  px('AddPaymentInfo',datos(est.monto));
   caja.innerHTML=cab(hayForm()?3:2,'Preparando tu pago…')+'<p class="mut"><span class="spin"></span>Un momento.</p>';
-  api('comprar',{pase:est.pase,codigo:est.cod,forma:f,detalle:est.det,origen:'reels'}).then(function(j){
+  api('comprar',{pase:est.pase,codigo:est.cod,forma:f,detalle:est.det,origen:'reels',meta:meta(),event_id:est.ic}).then(function(j){
     est.compra=j.compra;est.monto=j.monto;est.forma=f;est.tr=j.transferencia||null;est.link=j.url||'';guardar();
     f==='payphone'?pantallaPayphone():f==='paypal'?pantallaPaypal():pantallaTransferencia()}).catch(function(x){pantallaForma(x.message)})}
 
@@ -538,10 +548,11 @@ function subirComprobante(){
 function leer(){return api('compras',{pase:est.pase}).then(function(j){return (j.compras||[]).filter(function(c){return c.id===est.compra})[0]||null})}
 function vigilar(){clearInterval(est.timer);var n=0;est.timer=setInterval(function(){n++;leer().then(function(c){if(!c)return;est.estado=c.estado;
   if(c.estado==='entregado'||c.estado==='pagado'){clearInterval(est.timer);fin(c)}}).catch(function(){})},4000)}
-function fin(c){if(pr().servicio)return pantallaServicio(c);c.version_kit?pantallaEntrega(c):pantallaElegir()}
+function fin(c){try{if(!localStorage.getItem('px_'+c.id)){localStorage.setItem('px_'+c.id,'1');px('Purchase',datos(Number(c.monto)),'compra-'+c.id)}}catch(e){}
+  if(pr().servicio)return pantallaServicio(c);c.version_kit?pantallaEntrega(c):pantallaElegir()}
 
 function pantallaServicio(c){
-  caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>'+(pr().recurrente?'¡Tu plan está activo!':'¡Pago confirmado!')+'</h3><p class="mut">Recibimos tu pedido de <b>'+esc(pr().nombre)+'</b>.'+(pr().recurrente?' PayPal te cobra $'+est.monto.toFixed(2)+' cada mes; lo cancelas cuando quieras desde tu PayPal.':'')+' Te escribimos por WhatsApp para pedirte tus datos y fotos.'+(pr().plazo?' Plazo: <b>'+esc(pr().plazo)+'</b>.':'')+' Cuando esté listo lo verás aquí.</p>'+
+  caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>'+(pr().recurrente?'¡Tu plan está activo!':'¡Pago confirmado!')+'</h3><p class="mut">Recibimos tu pedido de <b>'+esc(pr().nombre)+'</b>.'+(pr().recurrente?' PayPal te cobra $'+pr().precio+' cada mes; lo cancelas cuando quieras desde tu PayPal.':'')+' Te escribimos por WhatsApp para pedirte tus datos y fotos.'+(pr().plazo?' Plazo: <b>'+esc(pr().plazo)+'</b>.':'')+' Cuando esté listo lo verás aquí.</p>'+
   '<div class="tot"><span>Referencia</span><b style="font-size:20px">'+esc(c&&c.referencia||'')+'</b></div>'+
   (c&&c.descarga?'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(c.descarga)+'">Descargar mi entrega</a>':'<p class="mut">Guarda esta referencia: con ella te atendemos más rápido.</p>')}
 function pantallaElegir(error){
@@ -578,23 +589,27 @@ function enviarFabrica(){
   var b=$('#fb_ok'),v={};['nombre','empresa','cargo','telefono','email','ciudad','equipo','reels','redes','cuando','mensaje'].forEach(function(k){v[k]=$('#fb_'+k).value.trim()});
   if(!v.nombre||!v.empresa||v.telefono.replace(/\\D/g,'').length<9||!/.+@.+\\..+/.test(v.email)||!$('#fb_c').checked)return pantallaFabrica('Escribe tu nombre, empresa, WhatsApp, un correo válido y acepta la autorización.',v);
   b.disabled=true;b.innerHTML='<span class="spin"></span>Un momento…';
-  var d={};for(var k in v)d[k]=v[k];d.consentimiento=true;d.utm=utm();d.idioma=document.documentElement.lang;d.sitio='';
+  var d={};for(var k in v)d[k]=v[k];d.consentimiento=true;d.utm=utm();d.idioma=document.documentElement.lang;d.sitio='';var lid=eid('b2b'),m=meta();d.event_id=lid;d.fbp=m.fbp;d.fbc=m.fbc;
   fetch('/api/publico/reels-fabrica',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||'No se pudo enviar. Intenta de nuevo.');
+    px('Lead',{content_name:'Fábrica de reels B2B',content_category:'b2b'},lid);
     caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>Recibimos tu solicitud</h3><p class="mut">Te escribimos por WhatsApp para coordinar el pago y la instalación.</p>'})}).catch(function(x){pantallaFabrica(x.message,v)})}
 
 function iniciar(cod){
   est.cod=PROD[cod]?cod:'KIT_REELS_INMO';abrir();
+  est.ic=eid('ic');px('InitiateCheckout',datos(pr().precio),est.ic);
   var seguir=est.pase&&est.compra&&est.codGuardado===est.cod;
   if(seguir){leer().then(function(c){
     if(!c)return empezar();
     if(c.estado==='entregado'||c.estado==='pagado')return fin(c);
-    est.forma=c.forma;revisar()}).catch(function(){empezar()});return}
+    est.monto=Number(c.monto);est.forma=c.forma;pantallaForma()}).catch(function(){empezar()});return}
   empezar()}
 function empezar(){est.compra='';est.det={};est.pase?siguientePedido():pantallaDatos()}
 try{var g=JSON.parse(localStorage.getItem(LS)||'null');if(g&&g.pase){est.pase=g.pase;est.compra=g.compra||'';est.codGuardado=g.cod||''}}catch(e){}
 document.querySelectorAll('[data-ver]').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.tier');t.querySelectorAll('[data-ver]').forEach(function(x){x.classList.toggle('on',x===b)});t.querySelectorAll('.var').forEach(function(v){v.classList.toggle('on',v.getAttribute('data-v')===b.getAttribute('data-ver'))})})});
 document.querySelectorAll('[data-fabrica]').forEach(function(b){b.addEventListener('click',function(){abrir();pantallaFabrica()})});
 document.querySelectorAll('[data-comprar]').forEach(function(b){b.addEventListener('click',function(){iniciar(b.getAttribute('data-comprar'))})});
+px('ViewContent',datos(PRECIO));
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a[href^="https://wa.me"]'))px('Contact')});
 var pagoRet=new URLSearchParams(location.search).get('pago');
 if(pagoRet&&est.pase&&est.compra&&PROD[est.codGuardado]){est.cod=est.codGuardado;abrir();
   if(pagoRet==='cancelado'){caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">PayPal</div><h3>No terminaste la suscripción</h3><p class="mut">No se cobró nada. Si quieres tu plan, puedes intentarlo de nuevo.</p><button class="btn" id="otra">Intentarlo de nuevo</button>';$('#otra').onclick=function(){iniciar(est.cod)}}
