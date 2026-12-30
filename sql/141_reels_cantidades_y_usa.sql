@@ -2,6 +2,11 @@
 -- Reel personalizado: 1 por $20 o 5 por $89. Plan mensual: 20 reels por $179 o 60 por $250. Fábrica completa: $500 + $150 al mes.
 -- precio_usa = Ecuador × 1,66 (la proporción del plan ya aprobado, 179 → 297). El kit se queda en $39. Se puede pegar más de una vez.
 
+-- La base en vivo no tenía estas categorías de lead: sin ellas no se puede guardar ningún contacto de la línea AiUDA
+-- (la solicitud «Comprar la fábrica» responde con error).
+alter type public.service_type add value if not exists 'agente_ia';
+alter type public.service_type add value if not exists 'crm_ia';
+
 alter table public.catalogo_aiuda add column if not exists precio_usa_setup numeric;
 alter table public.catalogo_aiuda add column if not exists precio_usa_mensual numeric;
 

@@ -198,3 +198,9 @@ Cuenta: margen = precio × 0,94 − 9,07 × reels.
 - Del §4: hechos 1 (solo garantía; soporte sin prometer) y 2 (bonos). Sin construir: 3 a 8.
 - Del §7 (EE. UU. y Canadá): resuelto el precio propio. Faltan inglés, textos legales, soporte y confirmar la garantía. **Impuestos y contador: tema cerrado por Byron (2026-12-30), no volver a plantearlo.**
 - Del §8: el plan ya sale más barato por reel que el pack. Faltan explicar la diferencia con Leyenda y corregir el pack $50 de `direccion-plan-usa-canada.md`.
+
+## 12. Cantidades, fábrica B2B e Instagram (2026-12-30)
+
+- Publicado (f30189aa): interruptor 1 reel / 5 reels y 20 / 60 al mes; fábrica B2B debajo de las tarjetas con formulario al CRM (`/api/publico/reels-fabrica`); 9 videos de muestra enlazados a su reel de Instagram. Se quitó «Obras para Manabí» (no está publicado).
+- **Falta pegar `sql/141`**: 5 reels $89, 60 reels $250, precios de EE. UU. × 1,66 y las categorías `agente_ia` y `crm_ia` que la base provisional no tiene.
+- Hasta pegarlo: el formulario de la fábrica da error y no guarda el lead. Cualquier otro formulario que clasifique un lead como AiUDA falla igual (infraestructura: revisar al migrar la base).
