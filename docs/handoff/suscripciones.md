@@ -2,9 +2,9 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
-## 2026-12-30 (noche) — ⚠️ NO pautar todavía: precios mal en la base provisional
+## 2026-12-30 (noche) — Precios de la base provisional CORREGIDOS (antes: Básico $250 y Leyenda sin publicar)
 - Producción: BASICO sale a **$250/mes, $2.500/año** (la landing dice $19,90; decidido $19,90 / $199) y LEYENDA está **sin publicar** (decidido $249,90). PRO bien. Causa: `sql/123` solo cambia el precio del Básico si estaba en $150/$1.500. Formas visibles: PayPal y PayPhone (sin transferencia).
-- Sin corregir: espera el visto bueno de Byron. Tampoco se probó un registro completo en la provisional.
+- Corregido con el visto bueno de Byron y comprobado en `/api/publico/saas/planes`: BASICO 19,90 / 199 y LEYENDA 249,90 publicada. Los extras están bien. Falta: un registro real hasta la pantalla de pago (lo hace Byron) y el traslado a la base original. La transferencia no aparece como forma de pago.
 
 ## 2026-12-30 (tarde) — Ojo: todo lo de hoy corre sobre la base PROVISIONAL (ver `infraestructura.md`)
 - «Eliminar» se probó en producción, que usa la provisional desde el 29-dic. Al volver a la original: confirmar que tiene `sql/138` (y 139–141) antes de usar el botón.
