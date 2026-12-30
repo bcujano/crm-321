@@ -11,6 +11,10 @@ solución enseguida.
 | R-INMO1 | corredor independiente | pov-cuarto-calido | kit, $25 + IVA |
 | R-INMO3 | inmobiliaria o promotora con equipo | editorial-interfaces | fábrica, $500 + $150 al mes + IVA |
 
+- **Estado (30-dic, tarde): los 3 terminados y «por aprobar»**, ninguno publicado. Defectos vistos en los cuadros: R-INMO2 deja vacía casi
+  media pantalla y la marca de agua tapa precio y botón (Byron: «Déjalo así»); R-INMO1 corta el mensaje del cliente y la hora en los 2
+  primeros segundos (corrección propuesta, sin respuesta); en R-INMO3 la marca de agua pisa el titular. Marca de agua:
+  `motor/marca_agua.py` la pone al final sin saber dónde están el precio y el botón.
 - **Dónde:** `publicaciones_programadas` de la base PROVISIONAL, con `aprobacion_manual: true` y fecha 2027-01-31. Nada se publica ni va a Meta.
 - **Estudio:** en la PC de Byron corre un segundo `motor.estudio_local` con `SUPABASE_URL` y `SUPABASE_SERVICE_KEY` de la provisional
   pasadas por entorno. `postpro-321/.env.local` no se tocó y el estudio de siempre sigue abierto apuntando a la original.
