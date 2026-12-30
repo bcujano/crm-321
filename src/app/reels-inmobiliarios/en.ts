@@ -239,7 +239,6 @@ const PARES: [string, string][] = [
   ["Por qué no es otro «reel con IA»", "Why it isn’t just another AI reel"],
   ["voz de Gemini + música + efectos", "Gemini voice + music + effects"],
   ["Armador o carpeta para tu agente", "Builder or folder for your agent"],
-  ["Apruebas una vez; PayPal cobra $", "Approve once; PayPal charges $"],
   ["La carpeta para tu agente de IA", "The folder for your AI agent"],
   ["te lo muestra · tú dices «dale»", "shows it to you · you say go"],
   ["Música y efectos con los cortes", "Music and effects on the cuts"],
@@ -265,7 +264,9 @@ const PARES: [string, string][] = [
   ["El estudio en tu navegador", "The studio in your browser"],
   [" · entrega al instante</p>", " · instant delivery</p>"],
   ["<div class=\"paso-n\">Paso '", "<div class=\"paso-n\">Step '"],
-  ["'En dólares. ':'Más IVA. '", "'In US dollars. ':'Plus VAT. '"],
+  ["'En dólares. ':'Cada forma de pago muestra el total con impuestos. '", "'In US dollars. ':'Each payment method shows the total with tax. '"],
+  ["'incluye '+c.servicio_pct+' % de servicio y '+c.iva_pct+' % de IVA':'incluye '+c.iva_pct+' % de IVA, sin recargo'", "'includes '+c.servicio_pct+'% service fee and '+c.iva_pct+'% VAT':'includes '+c.iva_pct+'% VAT, no surcharge'"],
+  ["'Apruebas una vez y se cobra cada mes'", "'Approve once, charged monthly'"],
   ["Recibimos tu pedido de <b>", "We received your order: <b>"],
   ["Chrome o Edge actualizados", "Up-to-date Chrome or Edge"],
   ["Te hacemos <b>1 reel</b>.", "We make <b>1 reel</b> for you."],
@@ -403,7 +404,7 @@ const PARES: [string, string][] = [
   ["'es-EC'", "'en-US'"],
   ["¿Dudas?", "Questions?"],
   [">Bono<", ">Bonus<"],
-  ["+ IVA", "+ VAT"],
+  ["+ imp.", "+ tax"],
 ]
 
 const ORDENADOS = [...PARES].sort((a, b) => b[0].length - a[0].length)   // la frase más larga va primero

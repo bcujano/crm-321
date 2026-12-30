@@ -47,9 +47,14 @@ export async function POST(request: NextRequest) {
 /** Compra de la página personal: se verifica con PayPhone (estado y monto) antes de entregar. */
 async function compraDePagina(referencia: string, estado: number, b: Record<string, unknown>) {
   const db = getServiceClient()
-  const { data: c } = await db.from('pagina_compras').select('id,monto,estado').eq('referencia', referencia).maybeSingle()
+  const { data: c } = await db.from('pagina_compras').select('id,monto,estado,visitante_id').eq('referencia', referencia).maybeSingle()
   if (!c || ['pagado', 'entregado'].includes(c.estado)) return
-  if (estado !== 3) { await db.from('pagina_compras').update({ estado: 'cancelado', respuesta: b }).eq('id', c.id); return }
+  if (estado !== 3) {
+    await db.from('pagina_compras').update({ estado: 'cancelado', respuesta: b }).eq('id', c.id)
+    const { data: v } = await db.from('pagina_visitantes').select('lead_id').eq('id', c.visitante_id).maybeSingle()
+    if (v?.lead_id) await db.from('lead_activities').insert({ lead_id: v.lead_id, type: 'nota', description: `PayPhone no completó el pago (ref. ${referencia}).` })
+    return
+  }
   const venta = await consultarVenta(referencia)
   if (venta && Number(venta.statusCode) === 3 && Number(venta.amount) === Math.round(Number(c.monto) * 100)) {
     await confirmarCompra(c.id, { pasarelaId: String(b.TransactionId ?? ''), respuesta: b })

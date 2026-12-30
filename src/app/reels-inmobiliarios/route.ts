@@ -74,7 +74,7 @@ const KIT = [
 export async function GET(request: Request) {
   const usa = esMercadoUsa(request.headers)
   const lang = idioma(request, usa)
-  const IVA = usa ? 'USD' : '+ IVA'
+  const IVA = usa ? 'USD' : '+ imp.'
   const precios = await preciosCatalogo(usa)
   const precio = precios[KIT_REELS]
   const wa = whatsappRedes()
@@ -474,7 +474,7 @@ function registrar(){
 function siguientePedido(){hayForm()?pantallaPedido():revisar()}
 function revisar(){
   caja.innerHTML=cab(2,'Revisando tu pedido…')+'<p class="mut"><span class="spin"></span>Un momento.</p>';
-  api('comprar',{pase:est.pase,codigo:est.cod,accion:'revisar',detalle:est.det,origen:'reels'}).then(function(r){est.monto=r.precio;pantallaForma()}).catch(function(x){hayForm()?pantallaPedido(x.message):pantallaDatos(x.message)})}
+  api('comprar',{pase:est.pase,codigo:est.cod,accion:'revisar',detalle:est.det,origen:'reels'}).then(function(r){est.monto=r.precio;est.tot=r.totales||null;pantallaForma()}).catch(function(x){hayForm()?pantallaPedido(x.message):pantallaDatos(x.message)})}
 
 function campoHtml(c){
   var id='f_'+c.id,v=est.det[c.id]!=null?est.det[c.id]:(c.defecto!=null?c.defecto:''),lab='<label for="'+id+'">'+esc(c.es)+(c.requerido?' *':'')+'</label>',ay=c.ayuda_es?'<small>'+esc(c.ayuda_es)+'</small>':'';
@@ -488,14 +488,17 @@ function pantallaPedido(error){
     if(falta.length)return pantallaPedido('Falta: '+falta.join(', ')+'.');
     est.det=det;revisar()}}
 
+function total(f){var c=est.tot&&est.tot[f];return c?c.total:est.monto}
+function partes(f){var c=est.tot&&est.tot[f];if(!c||!c.iva_pct)return '';return c.servicio_pct?'incluye '+c.servicio_pct+' % de servicio y '+c.iva_pct+' % de IVA':'incluye '+c.iva_pct+' % de IVA, sin recargo'}
+function forma(f,nombre,detalle){var p=partes(f);return '<button data-f="'+f+'"><span>'+nombre+'<small>'+detalle+'</small>'+(p?'<small>'+p+'</small>':'')+'</span><b>$'+total(f).toFixed(2)+' →</b></button>'}
 function pantallaForma(error){
   var rec=pr().recurrente;
   caja.innerHTML=cab(hayForm()?3:2,'¿Cómo pagas?','Cobro a nombre de Tresdosuno Soluciones Inmobiliarias SAS.')+
-  '<div class="tot"><span>'+esc(pr().nombre)+'</span><b>$'+est.monto.toFixed(2)+(rec?' /mes':'')+'</b></div>'+
-  '<p class="mut" style="margin-top:-8px">'+(USA?'En dólares. ':'Más IVA. ')+'Verás el total exacto antes de pagar.'+(rec?' Se cobra solo cada mes y lo cancelas cuando quieras desde tu PayPal.':'')+'</p>'+
-  (rec?'<div class="formas"><button data-f="paypal"><span>PayPal · cobro automático cada mes<small>Apruebas una vez; PayPal cobra $'+pr().precio+' cada mes</small></span><span>→</span></button></div>'
-   :USA&&PAYPAL?'<div class="formas"><button data-f="paypal"><span>PayPal · en dólares<small>Con tu cuenta PayPal o con tarjeta de crédito o débito</small></span><span>→</span></button></div>':'<div class="formas"><button data-f="payphone"><span>Tarjeta (PayPhone)<small>Débito o crédito, confirmación inmediata</small></span><span>→</span></button>'+
-  '<button data-f="transferencia"><span>Transferencia bancaria<small>Recibes los datos y subes tu comprobante</small></span><span>→</span></button>'+(PAYPAL?'<button data-f="paypal"><span>PayPal · en dólares, desde cualquier país<small>Con tu cuenta PayPal o con tarjeta de crédito o débito</small></span><span>→</span></button>':'')+'</div>')+
+  '<div class="tot"><span>'+esc(pr().nombre)+'</span><b>$'+est.monto.toFixed(2)+' '+IVA+(rec?' /mes':'')+'</b></div>'+
+  '<p class="mut" style="margin-top:-8px">'+(USA?'En dólares. ':'Cada forma de pago muestra el total con impuestos. ')+(rec?'Se cobra solo cada mes y lo cancelas cuando quieras desde tu PayPal.':'')+'</p>'+
+  (rec?'<div class="formas">'+forma('paypal','PayPal · cobro automático cada mes','Apruebas una vez y se cobra cada mes')+'</div>'
+   :USA&&PAYPAL?'<div class="formas">'+forma('paypal','PayPal · en dólares','Con tu cuenta PayPal o con tarjeta de crédito o débito')+'</div>':'<div class="formas">'+forma('payphone','Tarjeta (PayPhone)','Débito o crédito, confirmación inmediata')+
+  forma('transferencia','Transferencia bancaria','Recibes los datos y subes tu comprobante')+(PAYPAL?forma('paypal','PayPal · en dólares, desde cualquier país','Con tu cuenta PayPal o con tarjeta de crédito o débito'):'')+'</div>')+
   (error?'<p class="err">'+esc(error)+'</p>':'');
   [].forEach.call(caja.querySelectorAll('[data-f]'),function(bt){bt.onclick=function(){crear(bt.dataset.f)}})}
 function crear(f){
@@ -538,7 +541,7 @@ function vigilar(){clearInterval(est.timer);var n=0;est.timer=setInterval(functi
 function fin(c){if(pr().servicio)return pantallaServicio(c);c.version_kit?pantallaEntrega(c):pantallaElegir()}
 
 function pantallaServicio(c){
-  caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>'+(pr().recurrente?'¡Tu plan está activo!':'¡Pago confirmado!')+'</h3><p class="mut">Recibimos tu pedido de <b>'+esc(pr().nombre)+'</b>.'+(pr().recurrente?' PayPal te cobra $'+pr().precio+' cada mes; lo cancelas cuando quieras desde tu PayPal.':'')+' Te escribimos por WhatsApp para pedirte tus datos y fotos.'+(pr().plazo?' Plazo: <b>'+esc(pr().plazo)+'</b>.':'')+' Cuando esté listo lo verás aquí.</p>'+
+  caja.innerHTML='<button class="x" aria-label="Cerrar">×</button><div class="paso-n">Listo</div><h3>'+(pr().recurrente?'¡Tu plan está activo!':'¡Pago confirmado!')+'</h3><p class="mut">Recibimos tu pedido de <b>'+esc(pr().nombre)+'</b>.'+(pr().recurrente?' PayPal te cobra $'+est.monto.toFixed(2)+' cada mes; lo cancelas cuando quieras desde tu PayPal.':'')+' Te escribimos por WhatsApp para pedirte tus datos y fotos.'+(pr().plazo?' Plazo: <b>'+esc(pr().plazo)+'</b>.':'')+' Cuando esté listo lo verás aquí.</p>'+
   '<div class="tot"><span>Referencia</span><b style="font-size:20px">'+esc(c&&c.referencia||'')+'</b></div>'+
   (c&&c.descarga?'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+esc(c.descarga)+'">Descargar mi entrega</a>':'<p class="mut">Guarda esta referencia: con ella te atendemos más rápido.</p>')}
 function pantallaElegir(error){
@@ -585,7 +588,7 @@ function iniciar(cod){
   if(seguir){leer().then(function(c){
     if(!c)return empezar();
     if(c.estado==='entregado'||c.estado==='pagado')return fin(c);
-    est.monto=Number(c.monto);est.forma=c.forma;pantallaForma()}).catch(function(){empezar()});return}
+    est.forma=c.forma;revisar()}).catch(function(){empezar()});return}
   empezar()}
 function empezar(){est.compra='';est.det={};est.pase?siguientePedido():pantallaDatos()}
 try{var g=JSON.parse(localStorage.getItem(LS)||'null');if(g&&g.pase){est.pase=g.pase;est.compra=g.compra||'';est.codGuardado=g.cod||''}}catch(e){}

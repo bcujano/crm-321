@@ -77,9 +77,9 @@ export async function POST(request: NextRequest) {
       notas, stage: 'nuevo', temperature: califica ? 'caliente' : 'tibio', agent_id: adm?.[0]?.id ?? undefined,
       anuncio_id: t(utm.utm_content, 25) || undefined, pieza_codigo: extraerCodigo(utm.utm_content) ?? undefined, pieza_via: 'enlace',
       // Solo al crear: a un lead que ya existe no se le cambian las etiquetas (podría sacarlo de su seguimiento de 321).
-      tags: ['aiuda', 'pagina-personal'],
+      tags: ['aiuda', 'pagina-personal', ...(/REELS/.test(compra || '') ? ['reels'] : [])],
     })
-    await createActivity({ lead_id: lead.id, type: 'nota', description: `${isNew ? 'Se registró' : 'Volvió a registrarse'} en la página personal de Byron · ${califica ? 'califica' : 'no califica'}: ${motivo}`, metadata: { pagina: slug, perfil, respuestas, red, utm } }).catch(() => undefined)
+    await createActivity({ lead_id: lead.id, type: 'nota', description: `${isNew ? 'Se registró' : 'Volvió a registrarse'} ${b.origen === 'reels-inmobiliarios' ? `en /reels-inmobiliarios para comprar ${compra}` : `en la página personal de Byron · ${califica ? 'califica' : 'no califica'}: ${motivo}`}`, metadata: { pagina: slug, perfil, respuestas, red, utm } }).catch(() => undefined)
 
     const { data: v, error } = await db.from('pagina_visitantes').insert({
       pagina_slug: slug, nombre, telefono, email, empresa_nombre: empresa || null, ruc: ruc || null, ruc_verificado: rucVerificado,

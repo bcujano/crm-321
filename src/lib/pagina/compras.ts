@@ -18,6 +18,8 @@ import { KIT_REELS, VERSIONES_KIT, versionElegida, type VersionKit } from '@/lib
 import { armarKit, invitacionFabrica } from '@/lib/kit-reels/servidor'
 import { AGENDABLES } from './agenda'
 import { codigoCompra } from './aviso-banco'
+import { cobroDe, desglose, masImpuestos, type Cobro } from './impuestos'
+import { registrarVentaEnLead } from './venta-lead'
 import { esPlanReels, PLANES_REELS, suscripcionReels } from './plan-reels'
 import { PAQUETE, REVISION } from './diagnostico'
 import { abrirEncargo, generarEntregable, prepararPedido } from './pedidos-servidor'
@@ -71,6 +73,13 @@ export async function revisarPedido(v: VisitantePase, codigo: string, detalle: R
   return { item, ...p }
 }
 
+/** El total de cada forma de pago, para mostrarlo antes de pagar (solo lo publicado «+ imp.»). */
+export async function totalesDe(v: VisitantePase, codigo: string, precio: number, usa = false): Promise<Record<string, Cobro> | undefined> {
+  if (!masImpuestos(codigo)) return undefined
+  const { pagina } = await leerPagina(v.pagina_slug)
+  return Object.fromEntries(formasDisponibles().map((f) => [f, cobroDe(precio, f, pagina?.ajustes, usa)]))
+}
+
 /** `desdeReels`: la compra se hizo en /reels-inmobiliarios y PayPal devuelve allá; si no, a la página personal. */
 export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo: Record<string, unknown>, forma: Forma, desdeReels = false, usa = false) {
   if (!formasDisponibles().includes(forma)) throw new Error('Esa forma de pago no está disponible.')
@@ -81,13 +90,16 @@ export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo
   const { item, detalle, precio: base } = await revisarPedido(v, codigo, detalleCrudo, usa)
   const { pagina } = await leerPagina(v.pagina_slug)
   if (base <= 0) throw new Error('Esto es gratis: agéndalo por WhatsApp.')
-  // Recargo de tarjeta (PayPhone/PayPal) si Byron lo fijó en el panel; la transferencia paga el precio publicado.
+  // Lo publicado «+ imp.» (reels) suma IVA y, con tarjeta, el servicio (lib/pagina/impuestos.ts). El resto ya lleva el IVA incluido.
   const recargo = forma === 'transferencia' ? 0 : Number(pagina?.ajustes.recargo_tarjeta_pct) || 0
-  const monto = Math.round(base * (1 + recargo / 100) * 100) / 100
+  const cobro = masImpuestos(codigo) ? cobroDe(base, forma, pagina?.ajustes, usa) : null
+  const monto = cobro ? cobro.total : Math.round(base * (1 + recargo / 100) * 100) / 100
   const referencia = nuevaReferenciaCompra()
   const descripcion = `${item.nombre_es} · ${v.nombre}`.slice(0, 100)
-  const { data: compra, error } = await db().from('pagina_compras').insert({ visitante_id: v.id, codigo, detalle, monto, forma, referencia }).select('*').single()
+  const { data: compra, error } = await db().from('pagina_compras').insert({ visitante_id: v.id, codigo, detalle: cobro ? { ...detalle, cobro } : detalle, monto, forma, referencia }).select('*').single()
   if (error || !compra) throw new Error('No se pudo registrar la compra.')
+  // Toda compra iniciada queda en la ficha, se pague o no.
+  if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Inició la compra de «${item.nombre_es}» por $${monto.toFixed(2)} (${forma}, ref. ${referencia}${cobro ? `; ${desglose(cobro)}` : ''}). Falta el pago.` }).catch(() => undefined)
 
   const volver = desdeReels ? `${landingsUrl()}/reels-inmobiliarios?pago=cancelado` : `${landingsUrl()}/${v.pagina_slug}?compra=${compra.id}`
   if (forma === 'payphone') {
@@ -109,7 +121,6 @@ export async function crearCompra(v: VisitantePase, codigo: string, detalleCrudo
   if (!transferenciaLista(tr)) throw new Error('La transferencia todavía no está configurada. Escríbenos por WhatsApp.')
   // Con correo de aviso, el pago se confirma solo cuando llega el aviso del banco; sin él, lo confirma Byron a mano.
   const correo = pagina?.ajustes.aviso_banco.correo || ''
-  if (v.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Pidió pagar por transferencia «${item.nombre_es}» (${referencia}, $${monto}). ${correo ? 'Se confirma solo cuando llegue el aviso del banco.' : 'Falta confirmar el pago en Mi página → Compras.'}` }).catch(() => undefined)
   if (!correo) await notificar({ nivel: 'info', departamento: 'ventas', titulo: `Transferencia pendiente: ${item.nombre_es}`, detalle: `${v.nombre} · $${monto} · ref. ${referencia}`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
   return { compra: compra.id, monto, transferencia: { texto: textoTransferencia(tr), referencia, correo } }
 }
@@ -120,6 +131,8 @@ export async function confirmarCompra(id: string, p: { pasarelaId?: string; resp
   if (!c) throw new Error('Compra no encontrada')
   if (['pagado', 'entregado'].includes(c.estado)) return c
   await db().from('pagina_compras').update({ estado: 'pagado', pagado_at: new Date().toISOString(), pasarela_id: p.pasarelaId || c.pasarela_id, respuesta: p.respuesta ?? c.respuesta }).eq('id', id)
+  const { data: comprador } = await db().from('pagina_visitantes').select('lead_id').eq('id', c.visitante_id).maybeSingle()
+  await registrarVentaEnLead(comprador?.lead_id, c.codigo, Number(c.monto) || 0).catch((e) => console.error('[pagina] venta en lead', e))
   // Meta: la compra se cuenta desde el servidor (el navegador ya está en la pasarela). Mismo Pixel que la página.
   void (async () => {
     const { data: v } = await db().from('pagina_visitantes').select('nombre,telefono,email,pagina_slug').eq('id', c.visitante_id).maybeSingle()
@@ -262,6 +275,8 @@ export async function capturarPaypal(compraId: string) {
   const r = await capturarOrdenPaypal(c.pasarela_id)
   if (r.ok && r.referencia === c.referencia && Math.round(r.monto * 100) === Math.round(Number(c.monto) * 100)) return confirmarCompra(c.id, { pasarelaId: c.pasarela_id, respuesta: r.respuesta })
   await db().from('pagina_compras').update({ estado: r.ok ? 'por_verificar' : 'cancelado', respuesta: r.respuesta }).eq('id', c.id)
+  const { data: quien } = await db().from('pagina_visitantes').select('lead_id').eq('id', c.visitante_id).maybeSingle()
+  if (quien?.lead_id) await createActivity({ lead_id: quien.lead_id, type: 'nota', description: `PayPal ${r.ok ? 'no cuadra con la compra: por verificar' : 'no completó el pago'} (ref. ${c.referencia}).` }).catch(() => undefined)
   if (r.ok) await notificar({ nivel: 'importante', departamento: 'ventas', titulo: 'Pago de PayPal por verificar', detalle: `Ref. ${c.referencia}: el monto o la referencia no coinciden. Revísalo en PayPal.`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
   return null
 }

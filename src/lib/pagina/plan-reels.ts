@@ -8,6 +8,7 @@
 import { getServiceClient } from '@/lib/supabase'
 import { notificar } from '@/lib/notificar'
 import { createActivity } from '@/lib/leads-service'
+import { registrarVentaEnLead } from './venta-lead'
 import { paypalBase, paypalToken } from './paypal'
 import { consultarSuscripcionPaypal, crearSuscripcionPaypal } from '@/lib/suscripciones/paypal'
 
@@ -112,6 +113,7 @@ export async function avisoReels(evento: Evento): Promise<boolean> {
     const det = (compra.detalle as Record<string, unknown>) || {}
     const ren = ((det.renovaciones as unknown[]) || []).concat([{ fecha: new Date().toISOString().slice(0, 10), monto, venta: String(r.id || '') }])
     await db().from('pagina_compras').update({ detalle: { ...det, renovaciones: ren, plan_estado: 'activo' } }).eq('id', compra.id)
+    await registrarVentaEnLead(v?.lead_id, compra.codigo, monto).catch(() => undefined)
     await notificar({ nivel: 'importante', departamento: 'ventas', titulo: 'Plan mensual de reels: nuevo mes cobrado', detalle: `${quien} · $${monto}. Toca la tanda del mes ${ren.length + 1} (${PLANES_REELS[compra.codigo]} reels).`, enlace: '/marketing/mi-pagina' }).catch(() => undefined)
     if (v?.lead_id) await createActivity({ lead_id: v.lead_id, type: 'nota', description: `Se cobró un nuevo mes del plan de ${PLANES_REELS[compra.codigo]} reels ($${monto}, PayPal automático).` }).catch(() => undefined)
     return true

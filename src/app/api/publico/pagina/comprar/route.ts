@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { limitar } from '@/lib/limite-peticiones'
 import { visitanteDelPase } from '@/lib/pagina/acceso'
-import { crearCompra, formasDisponibles, revisarPedido, type Forma } from '@/lib/pagina/compras'
+import { crearCompra, formasDisponibles, revisarPedido, totalesDe, type Forma } from '@/lib/pagina/compras'
 import { PRODUCTOS } from '@/lib/pagina/pedidos'
 import { limpiarDetalle } from '@/lib/pagina/pedidos-servidor'
 import { PAQUETE } from '@/lib/pagina/diagnostico'
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   try {
     if (b.accion === 'revisar') {
       const r = await revisarPedido(v, codigo, detalle, usa)
-      return NextResponse.json({ precio: r.precio, resumen: r.resumen })
+      return NextResponse.json({ precio: r.precio, resumen: r.resumen, totales: await totalesDe(v, codigo, r.precio, usa) })
     }
     return NextResponse.json(await crearCompra(v, codigo, detalle, forma, b.origen === 'reels', usa))
   } catch (e) {

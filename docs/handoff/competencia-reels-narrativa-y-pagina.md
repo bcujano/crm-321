@@ -210,3 +210,11 @@ Cuenta: margen = precio × 0,94 − 9,07 × reels.
 - **A:** la sesión de la terminal de Byron estaba vencida. Ahora el armador tiene campos para la llave de Google, el token del plan (`claude setup-token`) y la llave de Anthropic, y un botón «Probar Claude». Falta un reel completo en A.
 - **Arreglado:** reintento cuando Gemini contesta sin audio; aviso claro cuando se acaba el cupo diario; nombres de los subtítulos (`sub…`) que chocaban con los títulos; botones blancos ilegibles al pasar el mouse.
 - **Pendiente de decidir:** la llave gratis de Google da ~10 voces al día por modelo y 3 por minuto; un reel usa 7 (≈1 reel al día). Opciones: grabar la voz en **una sola toma** (1 pedido por reel) o avisar en la página que hace falta activar facturación.
+
+## 14. Impuestos por forma de pago y compras en el CRM (2026-12-30, pedido de Byron)
+
+- Precios de reels se publican «+ imp.». Total: tarjeta PayPhone y PayPal = precio + 6 % de servicio, y sobre eso 15 % de IVA; transferencia = precio + 15 % IVA. EE. UU. y Canadá: el precio en USD, sin sumar nada. Código: `src/lib/pagina/impuestos.ts`. Kit de $25: $30,48 tarjeta, $28,75 transferencia.
+- Los demás productos de la página personal siguen con el IVA incluido (no se tocaron); las páginas de 321 (cargotectura) siguen diciendo «+ IVA».
+- CRM: registro, compra iniciada, pago no completado, pago confirmado (etiqueta, caliente y venta cerrada si es lead AiUDA; `lib/pagina/venta-lead.ts`) y cada mes del plan quedan en la ficha del lead.
+- Voz propia con Qwen: descartada por Byron.
+- Sin probar: un cobro real con los montos nuevos.

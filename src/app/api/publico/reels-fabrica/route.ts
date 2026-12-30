@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   const resumen = ([
     ['Origen', 'Página de reels · Comprar la fábrica (B2B)'], ['Empresa', empresa], ['Cargo', t(b.cargo, 80)], ['Ciudad y país', t(b.ciudad, 100)],
     ['Equipo', t(b.equipo, 40)], ['Reels al mes', t(b.reels, 40)], ['Redes o sitio web', t(b.redes, 200)], ['Cuándo quiere empezar', t(b.cuando, 40)],
-    ['Mensaje', t(b.mensaje, 600)], ['Precio mostrado', esMercadoUsa(request.headers) ? 'Estados Unidos / Canadá (USD)' : 'Ecuador y resto (+ IVA)'],
+    ['Mensaje', t(b.mensaje, 600)], ['Precio mostrado', esMercadoUsa(request.headers) ? 'Estados Unidos / Canadá (USD)' : 'Ecuador y resto (+ imp.)'],
     ['Idioma', b.idioma === 'en' ? 'Inglés' : 'Español'], ['Campaña', t(utm.utm_campaign, 80)],
   ] as [string, string][]).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n')
 
