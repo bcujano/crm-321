@@ -2,6 +2,10 @@
 
 > Guía completa: [`../48-suscripciones.md`](../48-suscripciones.md). Borradores legales: [`../legal/borrador-contrato-saas.md`](../legal/borrador-contrato-saas.md).
 
+## 2026-12-30 (noche) — ⚠️ NO pautar todavía: precios mal en la base provisional
+- Producción: BASICO sale a **$250/mes, $2.500/año** (la landing dice $19,90; decidido $19,90 / $199) y LEYENDA está **sin publicar** (decidido $249,90). PRO bien. Causa: `sql/123` solo cambia el precio del Básico si estaba en $150/$1.500. Formas visibles: PayPal y PayPhone (sin transferencia).
+- Sin corregir: espera el visto bueno de Byron. Tampoco se probó un registro completo en la provisional.
+
 ## 2026-12-30 (tarde) — Ojo: todo lo de hoy corre sobre la base PROVISIONAL (ver `infraestructura.md`)
 - «Eliminar» se probó en producción, que usa la provisional desde el 29-dic. Al volver a la original: confirmar que tiene `sql/138` (y 139–141) antes de usar el botón.
 - La nota de volver a la original (cambiar 3 variables) no menciona trasladar lo creado en la provisional (leads del sitio, compras de la página personal). Hay export diario en `Documentos\respaldos-crm321`; falta el paso de importarlo.
