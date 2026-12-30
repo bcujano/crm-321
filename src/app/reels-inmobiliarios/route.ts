@@ -69,7 +69,7 @@ export async function GET(request: Request) {
   const paypalOk = paypalConfigurado()
   // Comparación con un reel hecho a pedido (pack ÷ 5): la frase sale de los precios reales; si no se sostiene, no aparece.
   const unReel = precios.REELS_SUELTO || (pack ? pack / 5 : 0)
-  const frente = !unReel ? '' : precio < unReel ? 'menos que un solo reel hecho a pedido' : precio <= unReel * 1.15 ? 'casi lo mismo que un solo reel hecho a pedido' : ''
+  const frente = !unReel ? '' : precio === unReel ? 'lo mismo que un solo reel hecho a pedido' : precio < unReel ? 'menos que un solo reel hecho a pedido' : precio <= unReel * 1.15 ? 'casi lo mismo que un solo reel hecho a pedido' : ''
   const PROD: Record<string, unknown> = {}
   for (const c of CODIGOS) if (precios[c]) PROD[c] = { nombre: LADO[c].nombre, precio: precios[c], servicio: c !== KIT_REELS, recurrente: c === PLAN_REELS, campos: c !== KIT_REELS ? PRODUCTOS[c]?.campos || [] : [], plazo: c !== KIT_REELS ? PRODUCTOS[c]?.plazo_es || '' : '' }
   const escalera = CODIGOS.filter((c) => precios[c]).map((c) => `<article class="tier${c === KIT_REELS ? ' hoy' : ''}"><span class="mono">${LADO[c].tag}</span><h3>${LADO[c].nombre}</h3><p class="para">${LADO[c].para}</p><div class="pr"><b>$${precios[c]}</b><span>${IVA} · ${LADO[c].unidad}</span></div><ul>${LADO[c].lista.map((x) => `<li>${x}</li>`).join('')}</ul><button class="pill${c === KIT_REELS ? '' : ' out'}" data-comprar="${c}">Lo quiero</button></article>`).join('')
@@ -198,7 +198,7 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 .paso-n{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--oroTxt);text-transform:uppercase;margin-bottom:8px}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .7s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes g{to{transform:rotate(360deg)}}
 .hero p.sub b{color:var(--ink)}
-.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:50px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:50px}
 .cm{border:1.5px solid var(--line);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:8px}.cm>b{font-size:56px;letter-spacing:-.05em;line-height:1;font-weight:800}.cm p{color:var(--mut);font-size:14.5px;line-height:1.5}.cm p b{color:var(--ink)}
 .cm.uno{background:var(--ink);color:#fff;border-color:var(--ink)}.cm.uno .mono{color:#9a9a9a}.cm.uno p{color:#c8c8c8}.cm.uno p b{color:#fff}
 .calc{margin-top:18px;border:1.5px dashed var(--line);border-radius:24px;padding:24px 26px;display:grid;grid-template-columns:1fr auto;gap:12px 24px;align-items:center}
@@ -226,7 +226,7 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 <h1>La fábrica de reels<br><span class="swap" id="swap"><span>para inmobiliarias.</span></span></h1>
 <p class="sub">Mientras decides si grabar, otro corredor ya publicó. Con tus fotos o solo una idea, tienes un reel animado con voz, música y subtítulos, y con cifras de tu propiedad y de la zona <b>con su fuente</b>. Hazlo tú, o lo hacemos nosotros.</p>
 <div class="acc"><a class="pill lg" href="#comprar">Quiero mi fábrica · ${usd(precio)}</a><a class="pill lg out" href="#kit">Ver ejemplos</a></div>
-<p class="price-tag">${usd(precio)} ${IVA} · pago único · sin mensualidades · garantía de instalación de 7 días${unReel ? ` · un reel hecho a pedido cuesta ${usd(unReel)}` : ''}</p>
+<p class="price-tag">${usd(precio)} ${IVA} · pago único · sin mensualidades · garantía de instalación de 7 días${precio === unReel ? ' · lo que cuesta un solo reel hecho a pedido' : ''}</p>
 </header>
 
 <div class="fan" id="fan"><div class="stick"><h2>Así se ve una<br><em>fábrica de reels.</em></h2>
@@ -234,12 +234,13 @@ button.pill{border:0;cursor:pointer;font-family:inherit}button.pill.out{border:1
 <p class="nota mono">Reels reales de nuestra fábrica, publicados en nuestras cuentas.</p></div></div>
 
 <section id="cuenta"><div class="wrap">
-<div class="head"><span class="mono">La cuenta que nadie te hace</span><h2>${unReel ? `Un reel a pedido cuesta ${usd(unReel)}.` : 'Publicar cuesta.'}<br><em>La fábrica cuesta ${usd(precio)}, una sola vez.</em></h2>
-<p>Hagamos la cuenta con nuestros propios precios, sin adornos. Lo que cuesta un reel hecho a pedido, y lo que cuesta cada reel cuando tienes la fábrica.</p></div>
+<div class="head"><span class="mono">La cuenta que nadie te hace</span><h2>${plan ? `Diez reels a pedido cuestan ${usd(plan)}.` : pack ? `Diez reels a pedido cuestan ${usd(pack * 2)}.` : 'Publicar cuesta.'}<br><em>La fábrica cuesta ${usd(precio)}, una sola vez.</em></h2>
+<p>Son los mismos precios que ves abajo. A pedido pagas por cada reel; con la fábrica los haces tú y no nos vuelves a pagar.</p></div>
 <div class="cmp">
-${pack ? `<div class="cm"><span class="mono">Hecho a pedido · pack</span><b>${usd(pack / 5)}</b><p>por reel. Diez reels son <b>${usd((pack / 5) * 10)}</b>. Cada reel nuevo, otro pago.</p></div>` : ''}
-${plan ? `<div class="cm"><span class="mono">Plan mensual</span><b>${usd(plan / 10)}</b><p>por reel, ${usd(plan)} cada mes. Siempre publicando, siempre pagando.</p></div>` : ''}
-<div class="cm uno"><span class="mono">La fábrica · kit</span><b>${usd(precio)}</b><p>una sola vez. El reel 10 te sale en <b>${usd(precio / 10)}</b>; el reel 50, en <b>${usd(precio / 50)}</b>. Tú pones tu plan de Claude, que ya pagas.</p></div>
+${precios.REELS_SUELTO ? `<div class="cm"><span class="mono">Un reel a pedido</span><b>${usd(precios.REELS_SUELTO)}</b><p>${IVA}. Te hacemos <b>1 reel</b>.</p></div>` : ''}
+${pack ? `<div class="cm"><span class="mono">Pack de 5</span><b>${usd(pack)}</b><p>${IVA}. Te hacemos <b>5 reels</b>: ${usd(pack / 5)} cada uno.</p></div>` : ''}
+${plan ? `<div class="cm"><span class="mono">Plan mensual</span><b>${usd(plan)}</b><p>${IVA} al mes. Te hacemos <b>10 reels</b>: ${usd(plan / 10)} cada uno.</p></div>` : ''}
+<div class="cm uno"><span class="mono">La fábrica · kit</span><b>${usd(precio)}</b><p>${IVA}, <b>una sola vez</b>. Los reels los haces tú con tu plan de Claude, sin pagarnos por cada uno.</p></div>
 </div>
 <div class="calc">
 <div><b>¿Cuánto ganas por una venta?</b><p>Escribe tu comisión promedio y mira cuánto pesa el kit.</p></div>
