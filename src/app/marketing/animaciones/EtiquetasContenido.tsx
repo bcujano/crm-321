@@ -5,7 +5,7 @@ import Ayuda from '@/components/Ayuda'
 import { ETIQUETAS_CONTENIDO, type EtiquetaContenido } from '@/lib/marketing/etiquetas'
 import { MAX_CUENTAS_EXTRA, alternarCuentaExtra } from '@/lib/marketing/cuentas-extra'
 
-export interface CuentaContenido { ig_id: string; usuario: string; nombre: string; pagina_id: string }
+export interface CuentaContenido { ig_id: string; usuario: string; nombre: string; pagina_id: string; /** false = la cuenta no tiene su ficha de marca en la Biblioteca */ con_ficha?: boolean }
 
 export function EtiquetasContenido({ etiquetas, cuenta, cuentas, alCambiar, deshabilitado, extras }: {
   etiquetas: string[]; cuenta: string; cuentas: CuentaContenido[]; deshabilitado?: boolean
@@ -30,7 +30,7 @@ export function EtiquetasContenido({ etiquetas, cuenta, cuentas, alCambiar, desh
         onChange={(ev) => alCambiar({ cuenta_ig: ev.target.value, pagina_id: cuentas.find((c) => c.ig_id === ev.target.value)?.pagina_id || '' })}
         className="max-w-[11rem] rounded-full border border-border bg-white px-2 py-0.5 text-[10px] text-text-muted disabled:opacity-50">
         <option value="">Cuenta: sin elegir</option>
-        {cuentas.map((c) => <option key={c.ig_id} value={c.ig_id}>@{c.usuario}</option>)}
+        {cuentas.map((c) => <option key={c.ig_id} value={c.ig_id}>@{c.usuario}{c.con_ficha === false ? ' (sin ficha)' : ''}</option>)}
       </select>
       <Ayuda termino="cuenta_contenido" />
       {extras !== undefined && (
@@ -44,10 +44,11 @@ export function EtiquetasContenido({ etiquetas, cuenta, cuentas, alCambiar, desh
                 <>
                   <p className="text-text-muted">Cada cuenta recibe una copia cuando sale la principal, si el reel puede salir por su marca (hasta {MAX_CUENTAS_EXTRA}).</p>
                   {cuentas.filter((c) => c.ig_id !== cuenta).map((c) => (
-                    <label key={c.ig_id} className="flex items-center gap-1.5">
-                      <input type="checkbox" checked={extras.includes(c.ig_id)} disabled={deshabilitado}
+                    <label key={c.ig_id} className={`flex items-center gap-1.5 ${c.con_ficha === false ? 'opacity-50' : ''}`}
+                      title={c.con_ficha === false ? 'Esta cuenta no tiene su ficha de marca en la Biblioteca: créala en Marketing → Biblioteca → Marca para poder subir por ella.' : undefined}>
+                      <input type="checkbox" checked={extras.includes(c.ig_id)} disabled={deshabilitado || c.con_ficha === false}
                         onChange={() => alCambiar({ cuentas_extra: alternarCuentaExtra(extras, c.ig_id, cuenta) })} />
-                      <span>@{c.usuario}</span>
+                      <span>@{c.usuario}{c.con_ficha === false ? ' · sin ficha de marca' : ''}</span>
                     </label>
                   ))}
                   {cuentas.filter((c) => c.ig_id !== cuenta).length === 0 && <p className="text-text-muted">No hay otras cuentas conectadas.</p>}

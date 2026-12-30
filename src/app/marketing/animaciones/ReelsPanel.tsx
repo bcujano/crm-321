@@ -21,7 +21,7 @@ import { mediosDePieza } from '@/lib/descarga'
 import { codigoPieza } from '@/lib/marketing/cola'
 
 const EN_PROCESO = ['por_generar', 'generando']
-interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string; pagina_nombre: string; es_la_de_siempre: boolean }
+interface CuentaIG { ig_id: string; usuario: string; nombre: string; seguidores: number | null; pagina_id: string; pagina_nombre: string; es_la_de_siempre: boolean; con_ficha?: boolean }
 const campo = 'w-full rounded-md border border-border px-1.5 py-1 text-[11px] bg-white'
 // El id de Instagram de un reel publicado (no la historia que sale con él)
 // Costos guardados por el estudio: un campo puede faltar (p. ej. los clips 2…N guardan solo el total y una nota): nunca debe tumbar la lista
