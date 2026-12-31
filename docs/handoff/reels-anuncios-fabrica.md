@@ -1,5 +1,13 @@
 # Reels de anuncio para vender la fábrica de reels
 
+## 2026-12-30 (noche) · R-INMO4/5/6 cargados «por aprobar» y R-321F1 publicado
+
+- **Cargados en la provisional**, sin marca de agua, `aprobacion_manual: true`, fecha 2027-01-31. Nada publicado:
+  R-INMO4 `9e4d9c46-959a-459d-a079-c7d053b3ab11` · R-INMO5 `f0bd9dfd-6e99-4385-8206-14d1786f4959` · R-INMO6 `8f354b28-e5dd-47b0-8f14-5bde6966bb55`.
+- **R-321F1 está publicado** (30-dic, 20:27 a 20:37 de Ecuador) en Instagram y Facebook de tres cuentas; se aprobó desde el CRM con sesión de usuario.
+- **Precio:** la página ya dice «precio final» y R-321F1, R-INMO1, R-INMO2 y R-INMO3 dicen «+ IVA». Corregir antes de pautarlos.
+- Por confirmar: que el reel de $20 se entrega con el nivel que muestra R-INMO5; y la firma «de Tresdosuno» en R-INMO5 y R-INMO6 (cuenta AiUDA).
+
 ## 2026-12-30 (noche) · ENTREGA: R-INMO4, 5 y 6 fabricados (ficha de «HyperFrames setup y pruebas»)
 
 Piezas terminadas en `C:\dev\anuncio-fabrica\`. Son de máxima calidad; al lado hay una `-celular.mp4` más liviana.
