@@ -1,5 +1,22 @@
 # Reels de anuncio para vender la fábrica de reels
 
+## 2026-12-30 (noche) · ORDEN: fabricar tres anuncios nuevos con la fórmula de viani.pro (aprobado por Byron)
+
+Byron aprobó fabricarlos («Sí, fabrícalas») sobre las tres versiones de `docs/handoff/referencia-anuncios-viani.md`. Reemplazan como
+candidatos a R-INMO1/2/3, que dicen «+ IVA» (no borrarlos).
+
+| Código | Versión | Segundo 1 (dolor) | Oferta |
+|---|---|---|---|
+| R-INMO4 | Demo de chat: pedido escrito en pantalla y el reel que sale | «Esa casa lleva meses sin una llamada» | Kit, $25 |
+| R-INMO5 | El video es el anuncio: «¿Qué hay detrás del precio de una casa?» explicado completo | la pregunta, sobre la obra animada | Reel a pedido de tu propiedad, $20 |
+| R-INMO6 | Por cliente: terrenos, suites, inmobiliaria, tres muestras en un solo reel | el dolor de quien vende y no le escriben | Kit, $25 |
+
+Reglas: precio final (sin «+ IVA» ni «+ imp.»); solo nicho inmobiliario; 9:16 de 26 a 50 s; voz y subtítulo con la palabra clave resaltada;
+se entiende sin sonido; dibujos, textos y marca propios (nada del competidor); sin cifras de vistas ni promesas de ventas; no decir «este
+anuncio salió de la fábrica» si no se hizo con el kit que se vende; las muestras que se presenten como salidas del kit deben ser del kit;
+en R-INMO5 cada cifra con su fuente o no va; destino `/reels-inmobiliarios` (firma aiuda. INMO); la marca de agua no tapa precio ni botón.
+Entrega: «por aprobar» en la base provisional. Nada se publica ni va a Meta sin el «dale» de Byron.
+
 ## 2026-12-30 (noche) · R-321F1: anuncio del kit para la cuenta de 321, con el estilo de un video que mandó Byron
 
 - Byron: «hazlo así con este estilo, ajústalo a nuestro producto y oferta y promesa; debe salir de la cuenta de 321». Terminado y
