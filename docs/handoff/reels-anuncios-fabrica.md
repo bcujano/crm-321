@@ -1,5 +1,34 @@
 # Reels de anuncio para vender la fábrica de reels
 
+## 2026-12-30 (noche) · ENTREGA: R-INMO4, 5 y 6 fabricados (ficha de «HyperFrames setup y pruebas»)
+
+Piezas terminadas en `C:\dev\anuncio-fabrica\`. Son de máxima calidad; al lado hay una `-celular.mp4` más liviana.
+Permiso de Byron: fabricarlas y dejarlas «por aprobar» en la base PROVISIONAL. No publicar ni llevar nada a Meta.
+Destino: https://crm.321archlab.com/reels-inmobiliarios · fecha 2027-01-31 · `aprobacion_manual: true`.
+**No pasar por la marca de agua automática**: el video ya cierra con la firma, y la marca tapaba precio y botón en R-INMO2.
+
+| Código | Archivo | Público | Oferta |
+|---|---|---|---|
+| R-INMO4 | reel-r-inmo4-chat-es.mp4 | corredor con una casa que nadie llama | Kit, $25 precio final, un solo pago |
+| R-INMO5 | reel-r-inmo5-precio-es.mp4 | corredor al que le dicen «está cara» | 1 reel a pedido, $20 precio final |
+| R-INMO6 | reel-r-inmo6-cliente-es.mp4 | vende terrenos, suites o tiene inmobiliaria | Kit, $25 precio final, un solo pago |
+
+### Textos propuestos
+**R-INMO4** Esa casa lleva meses sin una llamada. Quizá no es la casa: es cómo la enseñas. Escribes el pedido, apruebas el guion y tu Claude arma el reel. Kit de reels: $25 precio final, un solo pago.
+
+**R-INMO5** «Está cara». Antes de bajar el precio, enséñales lo que hay detrás: terreno, estructura, acabados y papeles. Hacemos un reel de tu propiedad por $20, precio final.
+
+**R-INMO6** ¿Terrenos, suites o una inmobiliaria? Tú pones los datos, tu Claude arma el reel y tú lo apruebas. Kit de reels: $25 precio final, un solo pago.
+
+### Decisiones
+- R-INMO5 no lleva cifras de costos: la fuente no se pudo verificar, y la orden pide fuente o no ponerlas. El único número es el precio, $20.
+- Los reels que se ven en pantallas y teléfonos de R-INMO4 y R-INMO6 se hicieron con el kit que se vende (`kits/reels-inmo` de origin/main). Son propiedades de ejemplo, y su reproducción está acelerada en algunas tomas.
+- Las muestras usan la voz de respaldo del kit (cupo diario de Gemini agotado); en los anuncios no se oye.
+- Los anuncios en sí se hicieron con código a medida, no con el kit; por eso no dicen «este anuncio salió de la fábrica».
+- Ninguna toma pasa de 3 segundos.
+
+Pendiente al anotar: cargarlos «por aprobar» en la base provisional (pedido a CONTENIDO). Los textos propuestos no dicen que Claude se paga aparte.
+
 ## 2026-12-30 (noche) · ORDEN: fabricar tres anuncios nuevos con la fórmula de viani.pro (aprobado por Byron)
 
 Byron aprobó fabricarlos («Sí, fabrícalas») sobre las tres versiones de `docs/handoff/referencia-anuncios-viani.md`. Reemplazan como
