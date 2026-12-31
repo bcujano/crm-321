@@ -13,6 +13,19 @@
 **Qué NO trae:** leads, conversaciones, pagos, usuarios, la página personal de Byron (`/byroncujano/...` da 404), cotizaciones, citas. n8n, postpro y el agente de redes siguen apuntando a la base original: no funcionan hasta restaurar.
 **Ojo:** otro proyecto de Byron («Andra's Project») recibió por error 8 migraciones (tablas `agents`, `obras*`, `reservas`, etc.); revisar y limpiar.
 
+## Para dirección · 2026-12-30 (~20:20 Ecuador) · Redes sigue parado, sin cambios desde ayer (revisión de redes)
+
+- **Causa (la misma):** la base provisional no tiene las fichas de las marcas; `/api/meta/responder` devuelve `propias: []` y n8n se detiene.
+  La base original sigue pausada (`ouvbfijqyzhqnbsddbxr` no existe en DNS). La última ejecución buena fue el 25-dic 01:37 Ecuador.
+- **Eventos sin procesar desde el informe del 29:** 20, todos DM de Instagram: 8 por envíos propios de Byron (uno llegó a @aiuda.ia), 11
+  mensajes automáticos de otras cuentas y 1 pregunta de seguimiento sobre trading. **Ningún cliente esperando.** Sigue sin atender
+  `@edkakuro` (321, comentó «Airbnb» el 26-dic).
+- **El aviso diario de n8n** (9:00) falla con «No llegan eventos de Meta hace 127 horas». Es engañoso: los eventos sí llegan, pero no se procesan.
+- **Aparte:** `C:\dev\crm-321\node_modules` está vacía; los scripts que se corren desde la carpeta principal (`revision.mts`) fallan ahí.
+  No se tocó (regla 6 de CLAUDE.md).
+- **Necesita de Byron:** pagar y despausar la base original. **Recomendación:** eso, y no rehacer las fichas en la provisional.
+- **Después:** los mismos pasos del 29, con `revision.mts 264`.
+
 ## Para dirección · 2026-12-29 (~20:15 Ecuador) · Redes sigue parado, ahora por la base provisional (revisión de redes)
 
 - **Qué cambió:** hasta las 12:21 Ecuador `/api/meta/responder` daba 500. Desde las 14:34 responde, pero con `propias: []` y `activas: []`: la
