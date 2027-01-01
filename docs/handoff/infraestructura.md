@@ -13,6 +13,27 @@
 **Qué NO trae:** leads, conversaciones, pagos, usuarios, la página personal de Byron (`/byroncujano/...` da 404), cotizaciones, citas. n8n, postpro y el agente de redes siguen apuntando a la base original: no funcionan hasta restaurar.
 **Ojo:** otro proyecto de Byron («Andra's Project») recibió por error 8 migraciones (tablas `agents`, `obras*`, `reservas`, etc.); revisar y limpiar.
 
+## Para dirección · 2027-01-01 (~11:30 Ecuador) · URGENTE: el dominio 321archlab.com está suspendido (revisión de redes)
+
+- **Qué pasa:** `321archlab.com`, `www` y `crm.` resuelven a `127.0.0.1` en 8.8.8.8 y 1.1.1.1: nadie puede abrir el CRM, el sitio ni las
+  landings por su dirección, y n8n no llega al CRM (`ECONNREFUSED 127.0.0.1:443`). Es más grave que la base provisional: afecta a todo lo que usa el dominio.
+- **Desde cuándo:** última llamada buena de n8n, 30-dic 23:33 Ecuador; primera fallida, 31-dic 07:00. El registro del dominio cambió el 31-dic 03:52.
+- **Causa (del registro público, falta confirmarla en el proveedor):** el registrador (PDR / PublicDomainRegistry) cambió los servidores DNS a los
+  de estacionamiento (`dns10/dns11.parkpage.foundationapi.com`), que responden como `verification-hold.suspended-domain.com`. El dominio cumplía
+  año el 30/31-dic. Dos posibilidades: renovación sin pagar, o correo del titular sin verificar. Que el registro público diga que vence el
+  2027-12-31 no prueba que esté pagado: puede ser la prórroga automática.
+- **Vercel está bien:** `crm-321.vercel.app` responde 200, y `crm.` y `academy.` también si se fuerza la IP de Vercel. No hay que tocar código ni desplegar.
+- **Necesita de Byron (hoy):** entrar al proveedor donde compró el dominio, pagar la renovación si está pendiente, y buscar en el correo del
+  titular el mensaje de verificación. Entrar escribiendo la dirección del proveedor, no desde enlaces de correos. Después, comprobar que los
+  DNS vuelven a ser los de antes (`A → 76.76.21.21` para Vercel).
+- **Recomendación mientras tanto:** pausar los anuncios que llevan a páginas del dominio (no revisé cuáles están encendidos).
+- **Redes:** además sigue apagado a propósito: las 4 fichas ya están en la provisional (`propias` llena) con `activas: []`. Al volver el dominio,
+  el agente seguirá sin contestar hasta restaurar la base original.
+- **Eventos sin procesar desde el informe del 30:** 25. 6 avisos de publicaciones propias, 14 de mensajes enviados por Byron (6 son la copia que
+  recibe su otra cuenta) y 5 de otras cuentas (4 de una mentoría, 1 promoción). **Ningún cliente esperando.** Desde el 31-dic 10:16 no llegó
+  ningún evento más. `@edkakuro` (321, «Airbnb», 26-dic) sigue sin atender.
+- **No hecho:** no se registró en Dirección → Decisiones (esta rutina tiene prohibido escribir en la base).
+
 ## Para dirección · 2026-12-30 (~20:20 Ecuador) · Redes sigue parado, sin cambios desde ayer (revisión de redes)
 
 - **Causa (la misma):** la base provisional no tiene las fichas de las marcas; `/api/meta/responder` devuelve `propias: []` y n8n se detiene.
