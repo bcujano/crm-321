@@ -32,6 +32,10 @@
 - **Eventos sin procesar desde el informe del 30:** 25. 6 avisos de publicaciones propias, 14 de mensajes enviados por Byron (6 son la copia que
   recibe su otra cuenta) y 5 de otras cuentas (4 de una mentoría, 1 promoción). **Ningún cliente esperando.** Desde el 31-dic 10:16 no llegó
   ningún evento más. `@edkakuro` (321, «Airbnb», 26-dic) sigue sin atender.
+- **Actualización 20:15 Ecuador (misma situación):** el dominio sigue en `127.0.0.1` y con los DNS de suspensión; `crm-321.vercel.app/login` responde 200.
+  Fallaron las 18 ejecuciones de n8n del día desde las 09:00 (17 eventos + el chequeo diario); ninguna llegó al CRM. De los 17 eventos, todos DM de
+  Instagram de Byron Cujano: 11 enviados por Byron, 5 de conocidos (saludos de año nuevo; uno es un audio que no se escuchó) y 1 de un prospector de viajes.
+  **Ningún cliente esperando**; `@edkakuro` sigue sin atender.
 - **No hecho:** no se registró en Dirección → Decisiones (esta rutina tiene prohibido escribir en la base).
 
 ## Para dirección · 2026-12-30 (~20:20 Ecuador) · Redes sigue parado, sin cambios desde ayer (revisión de redes)
